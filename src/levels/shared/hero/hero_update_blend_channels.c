@@ -3,7 +3,6 @@
 #include "game/math.h"
 #include "structs/hero.h"
 
-extern Hero g_hero;
 
 /* Sets the target values for the hero's three blend channels from what the hero is doing, then eases the channels toward those targets. */
 void hero_l01_update_blend_channels(void) {

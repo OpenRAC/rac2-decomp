@@ -72,7 +72,7 @@ void guard_handle_hit_handover_pal(Moby *moby) {
                     if (moby->next_seq!=17) anim_start_blended_pal(moby,17,0,5);
                     vars->reaction.land_anim_time=vars->reaction.big_land_time;
                     vars->reaction.top_anim_time=vars->reaction.big_top_time;
-                    *(s32 *)&vars->reaction.area_path=-1;
+                    vars->reaction.area_path=-1;
                     FastVecScale(vars->reaction.velocity,vars->reaction.velocity,0.05f);
                 } else qzero(vars->reaction.velocity);
                 alive=1;
@@ -128,14 +128,14 @@ void guard_aim_partner_hands_pal(Moby *moby) {
     if(partner && *(short *)(partner+0xAA)==0x114B && partner[0x20]!=254 && partner[0x20]!=253) {
         moby_copy_color(moby,partner);
         moby_transform_joint_to_world(moby,0,vars->torso->position);
-        math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8,&vars->torso_turn_velocity,0,vars->torso_yaw,*(f32 *)&vars->move.turn_accel,*(f32 *)&vars->move.turn_braking,vars->move.max_turn_speed);
+        math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8,&vars->torso_turn_velocity,0,vars->torso_yaw,vars->move.turn_accel,vars->move.turn_braking,vars->move.max_turn_speed);
         vars->torso->anim_speed=moby->anim_speed;
         if(moby->state>=1 && moby->state<=3) guard_spray_flame_sprites_pal(moby);
         if(vars->aim.found==1 && !vars->is_blind) {
             moby_transform_joint_to_world(vars->torso,4,vec);
             FastVecSub(vec,vars->aim.position,vec);
-            *(f32 *)&vars->torso_turn.goal[1]=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(vec),vec[2]),*(float *)(((u8 *)vars->torso)+0xF4));
-            *(f32 *)&vars->torso_turn.goal[2]=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(((u8 *)vars->torso)+0xF8));
+            vars->torso_turn.goal[1]=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(vec),vec[2]),*(float *)(((u8 *)vars->torso)+0xF4));
+            vars->torso_turn.goal[2]=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(((u8 *)vars->torso)+0xF8));
         }
         joint_turn_update(vars->torso,&vars->torso_turn,3,0.028800001f,0.43200004f);
         if(!vars->is_blind && vars->torso->seq>=8 && vars->torso->seq<11) {

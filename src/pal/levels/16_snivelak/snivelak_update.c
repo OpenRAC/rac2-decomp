@@ -12,6 +12,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "globals/camera_position_data.h"
 typedef struct {
     u8 reserved00[0x20];
     float health;
@@ -74,7 +75,7 @@ extern float g_snivelak_aim_time __attribute__((sda));
 extern float g_snivelak_aim_decay_rate __attribute__((sda));
 extern unsigned int g_frame_l16_counter;
 extern float g_snivelak_room_fade;
-extern float g_camera_l16_position[4];
+extern CameraPositionData g_camera_l16_position;
 extern void UpdateSnivelakBossDamage_pal(u8 *);
 extern void game_set_stored_value_pair(int, int);
 extern void snivelak_finish_boss_intro_state_pal(u8 *);
@@ -459,7 +460,7 @@ void snivelak_update_pal(Moby *moby)
                 *(VecQuad *)work.vectors.position = q;
             }
             FastVecAdd(work.vectors.position, work.vectors.position, moby->position);
-            FastVecSub(work.vectors.offset, g_camera_l16_position, work.vectors.position);
+            FastVecSub(work.vectors.offset, g_camera_l16_position.position, work.vectors.position);
             vec_scale_to_length(work.vectors.offset, work.vectors.offset, 1.0f);
             part_spawn_blast_effect_moby_pal(moby, work.vectors.position, work.vectors.offset, 0.0f);
             snd_play_from_class_bank(6, 0, (char *)moby, 0xf78);

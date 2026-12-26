@@ -24,54 +24,51 @@ extern int g_area_start_mode;
 
 /* Clears the hero's carried objects and state, then restores the normal setup. */
 void hero_reset_carried_objects(void) {
-    Hero *hero;
     Moby *hero_moby;
     int handle;
 
-    hero = &g_hero;
-    if (hero->vehicle_mode == HERO_AS_CLANK) {
-        hero->health.vehicle_mode_hp = hero->health.hp;
-        hero->health.hp = hero->health.saved_hp;
-        if (hero->clank_pack_moby != 0) {
-            DeleteMoby(hero->clank_pack_moby);
-            hero->clank_pack_moby = 0;
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
+        g_hero.health.vehicle_mode_hp = g_hero.health.hp;
+        g_hero.health.hp = g_hero.health.saved_hp;
+        if (g_hero.clank_pack_moby != 0) {
+            DeleteMoby(g_hero.clank_pack_moby);
+            g_hero.clank_pack_moby = 0;
         }
-        if (hero->antenna_moby != 0) {
-            DeleteMoby(hero->antenna_moby);
-            hero->antenna_moby = 0;
+        if (g_hero.antenna_moby != 0) {
+            DeleteMoby(g_hero.antenna_moby);
+            g_hero.antenna_moby = 0;
         }
     }
     attachment_reset_all();
     g_hero.vehicle_mode = HERO_AS_RATCHET;
-    hero = &g_hero;
     hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
     level_run_slot_callback(3);
     {
-        Moby *oldActor = hero->vehicle_moby;
+        Moby *oldActor = g_hero.vehicle_moby;
         if (oldActor != 0)
             oldActor->flags &= 0xFFF9;
     }
-    *(int *)&hero->vehicle_moby = 0;
+    g_hero.vehicle_moby = 0;
     hero_clear_tracked_slots();
     {
-        Moby *actor = hero->own_moby;
-        hero->moby = actor;
-        qcopy(actor->position, hero->motion.pos);
+        Moby *actor = g_hero.own_moby;
+        g_hero.moby = actor;
+        qcopy(actor->position, g_hero.motion.pos);
         actor->ray_collision = 0;
     }
-    hero->anim_frame_rate = 1.0f;
+    g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    hero_moby = hero->moby;
+    hero_moby = g_hero.moby;
     if (hero_moby->seq != 0xFF) {
         handle = anim_copy_entry_data(hero_moby, hero_moby->seq,
                               hero_moby->frame, g_str_carried_object_a);
-        *(int *)&hero->moby->cur_frame_data = handle;
+        g_hero.moby->cur_frame_data = handle;
     }
-    hero_moby = hero->moby;
+    hero_moby = g_hero.moby;
     handle = anim_copy_entry_data(hero_moby, hero_moby->next_seq,
                           hero_moby->next_frame, g_str_carried_object_b);
-    *(int *)&hero->moby->next_frame_data = handle;
-    if (hero->state.current != HERO_STATE_CUTSCENE ||
+    g_hero.moby->next_frame_data = handle;
+    if (g_hero.state.current != HERO_STATE_CUTSCENE ||
         (g_area_start_mode != 2 && g_area_start_mode != 6))
         hero_l00_set_move_state(HERO_STATE_IDLE, 1);
 }

@@ -115,8 +115,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
         else
             collision = coll_test_point(self->position, 0, self, 0.05f) != 0;
         if (collision) {
-            CollisionHit *col = &g_collision_result;
-            Moby *obj = col->moby;
+            Moby *obj = g_collision_result.moby;
             if (obj != 0) {
                 char *hero;
                 if ((*(long long *)&obj->update_dist & ((long long)0xA000 << 31)) && obj != (hero = g_hero.moby)
@@ -132,18 +131,18 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     hit.pos.f[3] = 5627.925f;
                     hit.count = 1;
                     hit.flag = 1;
-                    hit.type = *(unsigned short *)(col->moby + 0xAA);
-                    QueueMobyImpact(col->moby, &hit);
+                    hit.type = *(unsigned short *)(g_collision_result.moby + 0xAA);
+                    QueueMobyImpact(g_collision_result.moby, &hit);
                     }
-                    StartAttachedEffect_pal(col->moby, 0x3F, (int)self->parent);
-                    *(VecQuad *)a40 = *(VecQuad *)(col->moby + 0x10);
+                    StartAttachedEffect_pal(g_collision_result.moby, 0x3F, (int)self->parent);
+                    *(VecQuad *)a40 = *(VecQuad *)(g_collision_result.moby + 0x10);
                     a40[2] = a40[2] + 5.0f;
                     *(VecQuad *)a30 = *(VecQuad *)a40;
                     a30[2] = a30[2] - 10.0f;
-                    *(VecQuad *)self->position = (VecQuad)col->point.q;
+                    *(VecQuad *)self->position = (VecQuad)g_collision_result.point.q;
                     self->state = 2;
                     self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                    *(VecQuad *)vars->hit_normal = (VecQuad)col->normal.q;
+                    *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
                     vars->has_hit = 1;
                     for (i = 0; i < 3; i++) {
                         vec_scale_to_length(spark, &g_hero_l00_velocity, math_random_float_range(0.20000002f, 0.40000004f));
@@ -168,10 +167,10 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     }
                 }
             } else {
-                *(VecQuad *)self->position = (VecQuad)col->point.q;
+                *(VecQuad *)self->position = (VecQuad)g_collision_result.point.q;
                 self->state = 2;
                 self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                *(VecQuad *)vars->hit_normal = (VecQuad)col->normal.q;
+                *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
                 for (i = 0; i < 6; i++) {
                     vec_scale_to_length(a30, &g_hero_l00_velocity, math_random_float_range(0.20000002f, 0.40000004f));
                     a30[0] += math_random_float_range(-0.15f, 0.15f);

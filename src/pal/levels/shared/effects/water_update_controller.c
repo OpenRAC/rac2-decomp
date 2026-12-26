@@ -71,7 +71,7 @@ void water_update_controller_pal(char *moby) {
             int i;
             for (i = *(int *)((u8 *)vars + 0x10); i < *(int *)((u8 *)moby + 4); i++) {
                 jitter = math_random_float_range(-4.0f, 4.0f);
-                x = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190 + 0);
+                x = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190);
                 x += jitter;
                 y = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
                 func_002FD1B8_ripple(*(char **)((u8 *)moby + 8) + i * 0x1190, 1, 1,
@@ -82,10 +82,10 @@ void water_update_controller_pal(char *moby) {
     if (*(unsigned char *)((u8 *)vars + 0x14)) return;
     if (*(int *)((u8 *)vars + 0x20) != -1) {
         char *path = g_route_path_table[*(int *)((u8 *)vars + 0x20)];
-        if (point_in_path_xy(g_hero.motion.pos, path + 0x10, *(int *)((u8 *)path + 0)))
+        if (point_in_path_xy(g_hero.motion.pos, path + 0x10, *(int *)((u8 *)path)))
             *(float *)((u8 *)((D00189E20 *)&g_hero) + 0x330) = *(float *)((u8 *)*(char **)((u8 *)moby + 0x28) + 0x18);
     }
-    half = (*(float *)((u8 *)vars + 0) - *(float *)((u8 *)vars + 4)) * 0.5f;
+    half = (*(float *)((u8 *)vars) - *(float *)((u8 *)vars + 4)) * 0.5f;
     *(float *)((u8 *)*(char **)((u8 *)moby + 0x28) + 0x18) =
         *(float *)((u8 *)vars + 4) + (FastCos(*(float *)((u8 *)vars + 8)) * half + half);
     if ((u32)(*(Hero *)((D00189E20 *)&g_hero)).state.control_mode != 20 && (u32)(*(Hero *)((D00189E20 *)&g_hero)).state.control_mode != 25 &&
@@ -96,7 +96,7 @@ void water_update_controller_pal(char *moby) {
         int i;
         for (i = *(int *)((u8 *)vars + 0x10); i < *(int *)((u8 *)moby + 4); i++) {
             jitter = math_random_float_range(-4.0f, 4.0f);
-            x = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190 + 0);
+            x = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190);
             x += jitter;
             y = *(float *)((u8 *)*(char **)((u8 *)moby + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
             func_002FD1B8_ripple(*(char **)((u8 *)moby + 8) + i * 0x1190, 1, 1,

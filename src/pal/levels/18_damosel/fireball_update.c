@@ -22,7 +22,7 @@ extern void part_l18_spawn_ring_of_sparks_pal(void *,int);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern VecQuad g_default_quad MACRO_ADDR;
-extern u8 g_hero_ground_hit[];
+extern CollisionHit g_hero_ground_hit;
 typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; VecQuad q[0x10]; } ObjectView;
 #define OBJ ((ObjectView *)obj)
 #define STATE ((ObjectView *)st)
@@ -45,7 +45,7 @@ extern float g_fireball_radius __attribute__((sda));
 extern int g_fireball_ring_spark_count __attribute__((sda));
 static inline int same_group(FireballVars *st) {
     int valid=0;
-    if(((CollisionHit *)g_hero_ground_hit)->moby && (u8 *)st->owner) valid=*(short *)((u8 *)(((CollisionHit *)g_hero_ground_hit)->moby) + 0xaa)==st->owner->oclass;
+    if(((CollisionHit *)&g_hero_ground_hit)->moby && (u8 *)st->owner) valid=*(short *)((u8 *)(((CollisionHit *)&g_hero_ground_hit)->moby) + 0xaa)==st->owner->oclass;
     return valid;
 }
 static inline float clamp_speed(float speed, float low, float high) {
@@ -84,17 +84,17 @@ void fireball_update_pal(u8 *obj) {
                 ratio=(float)st->life; ratio/=denominator;
                 random=math_random_float_range(0.9f,1.0f);
                 spark=part_spawn_spinning_spark_pal(pos,g_fireball_spark_size,1,1,random*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*ratio),amount,&g_default_quad,g_fireball_spark_lifetime,0);
-                if(spark) { ParticleRender *particle; spark->lifetime=100; particle=&spark->render; particle->flags=2; particle->alpha=127; particle->lifetime=*(u8 *)&spark->lifetime; }
+                if(spark) { ParticleRender *particle; spark->lifetime=100; particle=&spark->render; particle->flags=2; particle->alpha=127; particle->lifetime=spark->lifetime; }
             }
         }
         }
-        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&((CollisionHit *)g_hero_ground_hit)->point.q);
+        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&((CollisionHit *)&g_hero_ground_hit)->point.q);
         else qcopy(obj+0x10,delta);
-        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-((CollisionHit *)g_hero_ground_hit)->point.f[2]<0)) {
+        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-((CollisionHit *)&g_hero_ground_hit)->point.f[2]<0)) {
             if(!same_group(st)) {
-                vec_scale_to_length((char *)pos,(char *)(u8 *)&((CollisionHit *)g_hero_ground_hit)->normal.q,g_fireball_collision_radius);
-                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&((CollisionHit *)g_hero_ground_hit)->point.q,(char *)pos);
-                reflect_vector(st->velocity,st->velocity,(u8 *)&((CollisionHit *)g_hero_ground_hit)->normal.q);
+                vec_scale_to_length((char *)pos,(char *)(u8 *)&((CollisionHit *)&g_hero_ground_hit)->normal.q,g_fireball_collision_radius);
+                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&((CollisionHit *)&g_hero_ground_hit)->point.q,(char *)pos);
+                reflect_vector(st->velocity,st->velocity,(u8 *)&((CollisionHit *)&g_hero_ground_hit)->normal.q);
                 PlayMobySound(1,0,obj);
                 if (obj[0x20] == 0) {
                     moby_set_state(obj,1,-1);

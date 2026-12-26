@@ -113,13 +113,13 @@ void hero_grabber_update_pal(Moby *moby)
             g_hero.collision_off_frames = 2;
             qcopy(scratch.vec.pos, moby->position);
             scratch.vec.pos[2] += 2.0f;
-            FastVecSub(scratch.vec.delta, scratch.vec.pos, (g_hero.motion.pos));
+            FastVecSub(scratch.vec.delta, scratch.vec.pos, g_hero.motion.pos);
             vec_clamp_length(scratch.vec.delta, 0.080000006f);
-            FastVecAdd((g_hero.motion.pos), (g_hero.motion.pos), scratch.vec.delta);
-            vec_clear_128((g_hero.motion.velocity));
-            vec_clear_128((g_hero.motion.displacement));
-            vec_clear_128((g_hero.motion.resolved_velocity));
-            vec_clear_128((g_hero.motion.resolved_velocity_z));
+            FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, scratch.vec.delta);
+            vec_clear_128(g_hero.motion.velocity);
+            vec_clear_128(g_hero.motion.displacement);
+            vec_clear_128(g_hero.motion.resolved_velocity);
+            vec_clear_128(g_hero.motion.resolved_velocity_z);
             if (state->pull_frames > 50) state->pull_frames = 50;
         }
         break;

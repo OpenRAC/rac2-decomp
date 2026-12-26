@@ -101,10 +101,9 @@ void gorn_cutscene_update(Moby *moby)
         distance = 25.0f;
         FastVecAdd(ahead, target_pos, step);
         if (CollLine(target_pos, ahead, 0, target_moby, 0) != 0) {
-            CollisionHit *hit = &g_hit_l15_result;
 
-            if ((u8 *)hit->moby != 0 && ((Moby *)hit->moby)->oclass == 0x1211 /* moby class 4625 */)
-                distance = fast_vec_dist(hit->point.f, target_pos);
+            if ((u8 *)g_hit_l15_result.moby != 0 && ((Moby *)g_hit_l15_result.moby)->oclass == 0x1211 /* moby class 4625 */)
+                distance = fast_vec_dist(g_hit_l15_result.point.f, target_pos);
         }
         if (distance < 16.0f)
             distance = -32.0f;

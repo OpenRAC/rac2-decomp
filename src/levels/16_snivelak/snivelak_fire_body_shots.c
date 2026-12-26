@@ -18,7 +18,6 @@ void snivelak_fire_body_shots(Moby *moby)
     SnivelakVars *state;
     float angle;
     float radius;
-    float zero = 0.0f;
     float scale = 0.016666668f;
     state = moby->pvars;
     moby_transform_joint_point(state->body, 2, matrix);
@@ -27,13 +26,13 @@ void snivelak_fire_body_shots(Moby *moby)
     vec_scale_to_length(direction, direction, g_snivelak_shot_speed * scale);
     SpawnEA7Moby(moby, direction, origin, 0, (float)state->info.damage);
     angle = math_random_angle();
-    radius = math_random_float_range(zero, 4.0f);
+    radius = math_random_float_range(0.0f, 4.0f);
     FastVecSub(direction, g_snivelak_shot_origin, moby->position);
     vec_scale_to_length(direction, direction, -4.0f);
     FastVecAdd(direction, direction, g_snivelak_shot_origin);
     offset[0] = FastCos(angle) * radius;
     offset[1] = FastSin(angle) * radius;
-    offset[2] = zero;
+    offset[2] = 0.0f;
     FastVecAdd(direction, direction, offset);
     FastVecSub(direction, direction, origin);
     vec_scale_to_length(direction, direction, g_snivelak_shot_speed * scale);

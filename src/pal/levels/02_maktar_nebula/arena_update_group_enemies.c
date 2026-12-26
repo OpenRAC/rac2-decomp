@@ -103,7 +103,7 @@ void arena_cancel_challenge_menu_pal(Moby *moby) {
     moby_set_state(moby, 1, -1);
     if (vars->camera != 0) {
         cam_end_override(vars->camera);
-        *(s32 *)&vars->camera = 0;
+        vars->camera = 0;
     }
     if (g_arena_l02_active_flag != 0)
         load_scene_chunk(0, vars->request_key);

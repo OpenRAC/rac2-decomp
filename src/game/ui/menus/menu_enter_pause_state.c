@@ -24,6 +24,9 @@
 #include "vector_math.h"
 #include "globals/loader_memory.h"
 #include "globals/map_overlay_state.h"
+#include "globals/view_params.h"
+#include "structs/collision.h"
+#include "globals/screen_width.h"
 
 typedef struct {
     u8 pad0[0xB0];
@@ -45,9 +48,9 @@ typedef struct {
     void (*upd)(void);
 } Cutscene;
 
-extern int g_collision_hit[];
+extern CollisionHit g_collision_hit;
 extern MenuSystem g_menu_system;
-extern View g_view_params;
+extern ViewParams g_view_params;
 extern LoaderMemory g_loader_memory;
 extern MapOverlayState g_map_overlay_state;
 extern Cutscene g_pause_cinema_controller;
@@ -60,7 +63,7 @@ extern int g_frame_counter_3[] __attribute__((sda));
 extern int D_001B1598_sda __attribute__((sda));
 extern int g_vram_frame_base[] __attribute__((sda));
 extern int g_vram_fb_offset[] __attribute__((sda));   /* the two frame buffers */
-extern int g_screen_width[] __attribute__((sda));   /* the screen size pair: [0] width, [1] height */
+extern ScreenWidth g_screen_width __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_save_at_end_action[16] __attribute__((sda));
 extern u8 g_pause_camera_scale_vec[16] __attribute__((sda));
@@ -87,7 +90,7 @@ void menu_enter_pause_state(void)
     int *buffer_ptr;
     void (*upd)(void);
 
-    g_collision_hit[4] |= 0x80000000;
+    (s32)g_collision_hit.flags |= 0x80000000;
     g_menu_system.close_locked = 0;
     g_menu_system.previous = 0;
     switch (g_menu_system.opened_as) {
@@ -176,10 +179,10 @@ void menu_enter_pause_state(void)
         float scale = 0.62f;
         g_menu_system.saved_fov = g_view_params.fov;
         g_view_params.fov = scale;
-        g_view_params.f21C = zfar;
-        g_view_params.f228 = fog;
-        g_view_params.i22C = 0;
-        g_view_params.i218 = 0;
+        g_view_params.fog_far = zfar;
+        g_view_params.fog_near_value = fog;
+        *(int *)&g_view_params.fog_far_value = 0;
+        *(int *)&g_view_params.fog_near = 0;
     }
     UpdateViewContext();
     cam_reset_active_position();
@@ -233,7 +236,7 @@ void menu_enter_pause_state(void)
         LoadStashedHudBanks(0);
     }
     if (g_menu_system.restored_from == 0) {
-        gfx_copy_image_to_gs_blocks(g_menu_system.background, g_vram_fb_offset[1], g_screen_width[1] << 11);
+        gfx_copy_image_to_gs_blocks(g_menu_system.background, g_vram_fb_offset[1], g_screen_width.height << 11);
     } else {
         menu_upload_pause_background_to_gs();
     }

@@ -34,7 +34,6 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     float sign;
     float pitch_sign;
     float dot;
-    Hero *hero;
 
     if (orbit->frames_left <= 0) {
         return 1;
@@ -48,9 +47,8 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
         cam_compute_aim_angles(goal_orbit.v, &goal->pos, &target, &fwd, &side, &up);
     } else {
         qcopy(&target, &goal->pos);
-        hero = &g_hero;
-        vec_scale_to_length(&fwd, hero->moby->rot_rows, 1.0f);
-        vec_scale_to_length(&up, hero->moby->rot_rows[2], 1.0f);
+        vec_scale_to_length(&fwd, g_hero.moby->rot_rows, 1.0f);
+        vec_scale_to_length(&up, g_hero.moby->rot_rows[2], 1.0f);
         goal_orbit.v[2] = 0.0f;
         goal_orbit.v[1] = 0.0f;
         goal_orbit.v[0] = 3.1415927f;

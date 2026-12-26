@@ -44,7 +44,7 @@ void security_robot_update(Moby *self)
     if (self->state==1) return;
     if (state->alert_kind==0) {
         unsigned char phase;
-        *(int *)&state->partner=0;
+        state->partner=0;
         phase=self->behavior;
         if (phase!=0 && phase!=2 && phase!=1 && phase!=7 && phase!=8) security_robot_play_idle(self);
     }

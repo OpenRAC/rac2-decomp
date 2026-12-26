@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/gs_packet.h"
+#include "globals/screen_width.h"
 
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
 union QuadCursor { QuadDmaTag *tag; int *words; unsigned char *bytes; int addr; };
 extern union QuadCursor g_dma_packet_cursor __attribute__((sda));
-extern int g_screen_width[] __attribute__((sda));
+extern ScreenWidth g_screen_width __attribute__((sda));
 extern char g_dma_packet_template_a[];
 
 /* DrawTexturedQuad, adapted from OpenRAC/rac1-decomp src/game/draw.c (GPL-3.0).
@@ -14,10 +15,10 @@ extern char g_dma_packet_template_a[];
 void DrawTexturedQuad(int x, int y, int width, int height, int u, int v, int u_width, int v_height,
                    unsigned long rgba, unsigned long tex)
 {
-    int top_edge = y * 16 + g_screen_width[5];
-    int bottom_edge = (y + height) * 16 + g_screen_width[5];
-    int left_fixed = x * 16 + g_screen_width[4] - 8;
-    int right_fixed = (x + width) * 16 + g_screen_width[4] - 8;
+    int top_edge = y * 16 + g_screen_width.top;
+    int bottom_edge = (y + height) * 16 + g_screen_width.top;
+    int left_fixed = x * 16 + g_screen_width.left - 8;
+    int right_fixed = (x + width) * 16 + g_screen_width.left - 8;
     int u_right = (u + u_width) * 16;
     int u_left = u * 16;
     int top_fixed = top_edge - 8;

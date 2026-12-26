@@ -96,7 +96,7 @@ void cutscene_update_frame(void) {
             }
             complete = cutscene_apply_camera_key();
             for (i = 0; i < g_tutorial_probe_context.count; i++) {
-                object = ((SequenceState *)&g_tutorial_probe_context)->actors[i];
+                object = g_tutorial_probe_context.objects[i];
                 { int frame = ((SequenceState *)&g_tutorial_probe_context)->frame >> 1;
                 object->next_frame = frame + 1;
                 object->frame = frame; }

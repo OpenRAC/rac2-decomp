@@ -73,7 +73,6 @@ void UpdateTimedGroundActor_us2(Moby *actor)
     TimedGroundActorVars *vars = actor->pvars;
     int i, hit, action;
     float (*particles)[2];
-    Hero *hero;
 
     if ((actor->state) >= 2)
     moby_forward_position_call(actor, g_vehicle_gravity_direction, 1);
@@ -104,7 +103,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
     switch (actor->state) {
     case 0:
         (actor->state) = 1;
-        *(int *)&vars->radius_58 = 0;
+        vars->radius_58 = 0;
         actor->scale = 0.00025f;
         actor->collision = 0;
         particles = g_ring_angle_table;
@@ -118,8 +117,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
             level_store_value_pair_us2(0, spider_bot_draw_timer);
         /* fall through */
     case 1:
-        hero = &g_hero;
-        action = hero->state.current;
+        action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_US2_L00_004010A0_00();
@@ -138,17 +136,16 @@ void UpdateTimedGroundActor_us2(Moby *actor)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(((Moby *)actor)->position, vars, 0.0030555557f);
         if (CollLine(&scratch.previous, ((Moby *)actor)->position, 0, actor, 0)) {
-            CollisionHit *collision = &g_collision_hit;
-            Moby *other = (char *)collision->moby;
-            if (other && (other == hero->moby || other->oclass == 0x907))
+            Moby *other = (char *)g_collision_hit.moby;
+            if (other && (other == g_hero.moby || other->oclass == 0x907))
                 break;
-            qcopy(((Moby *)actor)->position, (Vec4f *)&collision->point);
+            qcopy(((Moby *)actor)->position, (Vec4f *)&g_collision_hit.point);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state_us2(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(((Moby *)actor)->position, ((Moby *)actor)->rot, actor);
             (actor->state) = 2;
             anim_start_blended(actor, 1, 0, 10);
-            *(int *)&actor->anim_speed = 0;
+            actor->anim_speed = 0;
         }
         break;
     case 2:
@@ -231,7 +228,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
                 vars->timer = 0;
             } else
                 vars->timer = g_ridden_vehicle_value;
-            *(int *)&vars->radius_64 = 0;
+            vars->radius_64 = 0;
         }
         break;
     case 6:

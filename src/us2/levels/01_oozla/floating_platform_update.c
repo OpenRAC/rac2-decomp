@@ -82,7 +82,7 @@ void floating_platform_update_us2(Moby *m)
         if(0.0f<height) {
             if(s->unk_C0==-1) {
                 STUB_printf(g_str_swing_debug_format,m->oclass,m->uid);
-                *(int *)&s->attached=0;
+                s->attached=0;
                 DeleteMoby(m);
                 return;
             }

@@ -14,5 +14,5 @@ void tex_load_pif_from_disc_table_pal(void)
     char *data = g_setup_entry_buffer;
     load_read_disc_with_pause(data, g_disc_table.font.sector + g_disc_table.misc_base, g_disc_table.font.size);
     LoadPifAsPSMT8H(data, local, g_pif_vram_address, 0x3FFC00);
-    *(volatile unsigned long long *)&g_disc_table_pif_word = local[0];
+    g_disc_table_pif_word = local[0];
 }

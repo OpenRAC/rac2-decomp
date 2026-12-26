@@ -69,7 +69,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
         }
         break;
     case 1:
-        if (IsPointInCuboid((g_hero.motion.pos), vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             level_apply_index_for_key((int)moby);
             if (req_push_queue(g_request_l11_queue, 0x70)) {
                 req_launch_queued(g_request_l11_queue);
@@ -92,7 +92,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
         break;
     case 3:
         if (g_level_event_flag_c &&
-            IsPointInCuboid((g_hero.motion.pos), vars->cuboid_index)) {
+            IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             level_apply_index_for_key((int)moby);
             if (req_push_queue(g_request_l11_queue, 0x71)) {
                 req_launch_queued(g_request_l11_queue);
@@ -118,7 +118,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
                 if (moby->mission != MISSION_NONE) {
                     if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
                         moby_mark_table_entry_flagged(moby->mission);
-                    level_capture_checkpoint_state((g_hero.motion.pos), (g_hero.motion.rot));
+                    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 } else {
                     MemcardSave(0, -1);
                 }
@@ -142,11 +142,11 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
     track = 0;
     if (moby->next_seq == 1) {
         track = 1;
-        if (vec_distance_xy(moby->position, (g_hero.motion.pos)) < 8.0f &&
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
             FastDiffRots(moby->rot[2],
                 fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
                               g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
-            if (FastVecLength((g_hero.motion.displacement)) > 0.01f)
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 vars->timer_114 = 100;
             else
                 fast_dec_word_timer(&vars->timer_114);

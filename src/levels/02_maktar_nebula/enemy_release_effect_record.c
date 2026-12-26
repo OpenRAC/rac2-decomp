@@ -26,7 +26,7 @@ void enemy_release_effect_record(Moby *self) {
     if (state->unk_2F6 == 1)
         IncrementMaktarTypeCounter(self->parent, 0x9CA);
     state->unk_2F6 = 0;
-    *(s32 *)&state->partner = 0;
+    state->partner = 0;
     if (state->joint3_part.attached != 0) {
         state->joint3_part.scale_on = 0;
         state->joint3_part.scale.f[0] = state->joint3_part.scale.f[1] = state->joint3_part.scale.f[2] = 1.0f;

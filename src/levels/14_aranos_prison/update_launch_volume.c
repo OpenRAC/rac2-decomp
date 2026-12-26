@@ -29,8 +29,6 @@ void UpdateLaunchVolume(Moby *self) {
     AranosPrisonSwingVars *state = self->pvars;
     unsigned short *list_entry;
     Moby *member;
-    Hero *hero_base;
-    Hero *hero_now;
     int inside;
     float top_height;
     float rise_height;
@@ -62,9 +60,8 @@ void UpdateLaunchVolume(Moby *self) {
             }
         }
     }
-    hero_base = &g_hero;
-    if ((hero_base->ground_moby == self && hero_base->grounded_frames != 0) ||
-        hero_base->ground_distance < 0.5f) {
+    if ((g_hero.ground_moby == self && g_hero.grounded_frames != 0) ||
+        g_hero.ground_distance < 0.5f) {
         FastVecSub(local_offset, g_hero.motion.pos, self->position);
         vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
         local_offset[3] = 1.0f;
@@ -72,15 +69,14 @@ void UpdateLaunchVolume(Moby *self) {
         inside = math_fabs(local_offset[0]) < 1.0f && math_fabs(local_offset[1]) < 1.0f;
         if (inside) {
             transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
-            hero_now = &g_hero;
             top_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
-            rise_height = top_height - hero_now->motion.pos[2];
+            rise_height = top_height - g_hero.motion.pos[2];
             rise_height *= 2.0f; duration = square_root(rise_height / 0.0055555557f);
             fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / 0.0055555557f);
-            FastVecSub(launch_velocity, projected, hero_now->motion.pos); FastVecScale(launch_velocity, launch_velocity, 1.0f / duration);
+            FastVecSub(launch_velocity, projected, g_hero.motion.pos); FastVecScale(launch_velocity, launch_velocity, 1.0f / duration);
             launch_velocity[2] = square_root(rise_height * 0.0055555557f);
             hero_l00_set_move_state(0x44, 1);
-            qcopy(hero_now->motion.velocity, launch_velocity);
+            qcopy(g_hero.motion.velocity, launch_velocity);
         }
     }
 }

@@ -76,7 +76,7 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         distance_to_end=vec_distance_xy(self->position, &motion);
         if (g_hero.ground_moby!=self && g_frame_l12_counter%25==0) {
             FastVecSub(&temp, self->position, &motion);
-            angle=FastVecDot(&temp, (g_hero.motion.displacement));
+            angle=FastVecDot(&temp, g_hero.motion.displacement);
             if (math_fabs(angle)<vars->speed*0.9f) {
                 if (vars->acceleration>3.0f) vars->acceleration-=0.5f;
                 if (vars->braking<9.0f) vars->braking+=0.5f;

@@ -47,7 +47,7 @@ void ship_start_chain(Moby *moby)
     inv = 1.0f / fast_vec_dist(base + 0x10, base + 0x20);
     fast = inv * 0.016666668f * g_ship_chain_fast_scale;
     slow = inv * 0.00027777778f * g_ship_chain_slow_scale;
-    *(s32 *)&state->fly_height = 0;
+    state->fly_height = 0;
     state->ship_part = moby;
     state->draw_flags |= 2;
     state->unk_0E0 = 0;

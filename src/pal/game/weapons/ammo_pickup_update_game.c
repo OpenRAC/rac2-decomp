@@ -63,7 +63,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         if (FastVecLength(vars+0x10) != 0.0f) break;
         eligible=1;
         if (math_fabs(object->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
-        else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>g_hero.reach_distance) eligible=0;
+        else if (vec_distance_xy(object->position,g_hero.motion.pos)>g_hero.reach_distance) eligible=0;
         item=*(s32 *)((u8 *)vars + 8);
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -74,7 +74,7 @@ void ammo_pickup_update_game_pal(Moby *object)
         if (object->position[2]<*(f32 *)((u8 *)vars + 0x28)-2.0f) eligible=1;
         if (!g_hero.health.hp) eligible=0;
         if (eligible) {
-            stub_empty_7(item,*(s32 *)((u8 *)vars + 0));
+            stub_empty_7(item,*(s32 *)((u8 *)vars));
             sound_item=*(s32 *)((u8 *)vars + 8);
             current=counts[sound_item];
             if (old<current) {
@@ -108,11 +108,11 @@ void ammo_pickup_update_game_pal(Moby *object)
         object->position[2]+=*(f32 *)((u8 *)vars + 0x24);
         speed=FastVecLength(vars+0x10);
         ApproachValue(&speed,1.2800001f,0.0096f);
-        FastVecSub(vars+0x10,((Hero *)&g_hero)->motion.body_center,object->position);
+        FastVecSub(vars+0x10,g_hero.motion.body_center,object->position);
         if (object->scale==0.0f || FastVecLength(vars+0x10)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars+0x10,vars+0x10,speed);
         FastVecAdd(object->position,object->position,vars+0x10);
-        f=fast_vec_dist(object->position,((Hero *)&g_hero)->motion.body_center)/(speed*25.0f+0.01f);
+        f=fast_vec_dist(object->position,g_hero.motion.body_center)/(speed*25.0f+0.01f);
         if (f>1.0f) f=1.0f;
         else if (f<0.3f) f=0.3f;
         ApproachValue(&object->scale,object->pclass->scale*f,object->pclass->scale*0.1f);

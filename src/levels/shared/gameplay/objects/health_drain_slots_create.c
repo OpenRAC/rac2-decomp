@@ -123,7 +123,6 @@ void gfx_draw_quad_sphere_large(Moby *object)
     int face, corner;
     unsigned int color;
     long flags;
-    float quarter;
 
     packet.tex0 = GetEffectTextureDescriptor(g_sphere_quad_texture_id);
     flags = (long)g_sphere_quad_flag_base;
@@ -134,20 +133,19 @@ void gfx_draw_quad_sphere_large(Moby *object)
     packet.tex1 = 0xFF9000000260L;
     packet.alpha = flags;
     packet.clamp = GS_CLAMP_REPEAT;
-    quarter = 0.25f;
     vec_clear_128(matrix);
     vec_clear_128(&matrix[1]);
     vec_clear_128(&matrix[2]);
     matrix[0].f[0] = state->unk_10 + state->unk_10;
     matrix[1].f[1] = state->unk_10 + state->unk_10;
-    matrix[2].f[2] = state->unk_10 * quarter;
+    matrix[2].f[2] = state->unk_10 * 0.25f;
     color = g_sphere_quad_base_color + (state->unk_24 << 24);
     packet.colors[3] = color;
     packet.colors[2] = color;
     packet.colors[1] = color;
     packet.colors[0] = color;
     gravity_get_up_direction(object->position, (char *)&offset, 1);
-    FastVecScale(&offset, &offset, quarter);
+    FastVecScale(&offset, &offset, 0.25f);
     u_base = packet.uv[0];
     v_base = &packet.uv[0][1];
     for (face = 0; face < 64; face++) {
@@ -325,8 +323,8 @@ void hero_lightning_burst_update(Moby *object)
             first_angle = math_random_angle();
             second_angle = math_random_angle();
             vec_build_spherical_offset(point.f, state->radius, first_angle, second_angle);
-            FastVecAdd(&point, &point, (Vec4 *)g_hero.motion.body_center);
-            if (CollLine((Vec4 *)g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
+            FastVecAdd(&point, &point, g_hero.motion.body_center);
+            if (CollLine(g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
                 qcopy(&point, &g_hero_l00_position);
             part_claim_lightning_bolt(object, &point, 10);
         }
@@ -335,7 +333,7 @@ void hero_lightning_burst_update(Moby *object)
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 120;
             object->state = 3;
-            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 15.0f, 0, object, 0);
+            count = coll_process_hit(g_hero.motion.body_center, 15.0f, 0, object, 0);
             if (count > 0) {
                 hit = g_area_hit_targets;
                 remaining = count;
@@ -344,7 +342,7 @@ void hero_lightning_burst_update(Moby *object)
                     if ((*(unsigned long long *)(*hit + 0x30) & 0x500000000000ULL) != 0 &&
                         *hit != g_hero.moby && *(short *)(*hit + 0xaa) != 0xce7 /* moby class 3303 */ &&
                         *(short *)(*hit + 0xaa) != MOBY_CLASS_SPACE_TOURIST) {
-                        FastVecSub(&point, (Vec4 *)(*hit + 0x10), (Vec4 *)g_hero.motion.body_center);
+                        FastVecSub(&point, (Vec4 *)(*hit + 0x10), g_hero.motion.body_center);
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->push, &req->push, 1.0f);
@@ -406,7 +404,7 @@ void hero_lightning_burst_update(Moby *object)
     }
     if (state->light != -1) {
         light = &g_light_table[state->light];
-        vec_scale_to_length(&point, (Vec4 *)g_hero.ground_normal, 0.5f);
+        vec_scale_to_length(&point, g_hero.ground_normal, 0.5f);
         FastVecAdd(&light->position, (Vec4 *)g_hero.moby->position, &point);
         FastVecSub(&point, &g_camera_l00_position, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);

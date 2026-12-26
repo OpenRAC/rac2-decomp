@@ -61,12 +61,12 @@ void UpdateHeroEasingTargetsAndPointEffects(void)
             if ((unsigned short)g_hero.dust_flags & 1)
                 matrix = g_hero.moby->rot_rows;
             --g_hero.dust_frames;
-            moby_transform_joint_to_world((char *)g_hero.moby, 22, (char *)&position);
+            moby_transform_joint_to_world(g_hero.moby, 22, (char *)&position);
             for (index = 0; index < g_hero.dust_count; ++index) {
                 draw = math_random_float_range(-g_hero.dust_size_range, g_hero.dust_size_range);
                 part_spawn_spark_effect(&position, matrix, g_hero.dust_size + draw);
             }
-            moby_transform_joint_to_world((char *)g_hero.moby, 23, (char *)&position);
+            moby_transform_joint_to_world(g_hero.moby, 23, (char *)&position);
             for (index = 0; index < g_hero.dust_count; ++index) {
                 draw = math_random_float_range(-g_hero.dust_size_range, g_hero.dust_size_range);
                 part_spawn_spark_effect(&position, matrix, g_hero.dust_size + draw);

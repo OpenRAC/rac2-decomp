@@ -11,6 +11,7 @@
 #include "structs/moby_blocks.h"
 #include "game/camera.h"
 #include "globals/camera_move_state.h"
+#include "structs/camera.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -80,7 +81,7 @@ typedef struct FollowCameraGlobal {
     char pad3b4[0x404-0x3b4];
     int state;
 } FollowCameraGlobal;
-extern FollowCameraGlobal g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern CameraMoveState g_camera_move_state;
 extern int g_hero_locked_flag;
 extern char *g_area_hit_targets[];
@@ -205,7 +206,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         }
     }
     {
-    CameraHooks *hooks=&g_camera_l00_state.hooks;
+    CameraHooks *hooks=(CameraHooks *)&g_camera_l00_state.target_look;
     FollowCameraGlobal *camera;
     if (hooks->update) hooks->update();
     camera=(FollowCameraGlobal *)((char *)hooks-0x3a0);
@@ -216,27 +217,27 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         else if (target_state==253) camera->target=0;
         else {
             if (math_fabs(g_pad_state.analog[0])>=0.3f || math_fabs(g_pad_state.analog[1])>=0.3f) camera->target_ticks=640;
-            if (g_camera_l00_state.target_ticks>400) {
-                fast_dec_word_timer(&g_camera_l00_state.target_ticks);
-                if (g_camera_l00_state.target_ticks<401) g_camera_l00_state.target_ticks=0;
+            if (g_camera_l00_state.follow.look_frames>400) {
+                fast_dec_word_timer(&g_camera_l00_state.follow.look_frames);
+                if (g_camera_l00_state.follow.look_frames<401) g_camera_l00_state.follow.look_frames=0;
             } else {
-                g_camera_l00_state.target_ticks++;
-                if (g_camera_l00_state.target_ticks>400) g_camera_l00_state.target_ticks=400;
-                value=IntToFloat(g_camera_l00_state.target_ticks);value/=IntToFloat(400);
-                follow_camera_turn_to_point_at(g_camera_l00_state.target+0x10,value*1.5707964897155762f,0.0f);
+                g_camera_l00_state.follow.look_frames++;
+                if (g_camera_l00_state.follow.look_frames>400) g_camera_l00_state.follow.look_frames=400;
+                value=IntToFloat(g_camera_l00_state.follow.look_frames);value/=IntToFloat(400);
+                follow_camera_turn_to_point_at((char *)g_camera_l00_state.follow.look_moby+0x10,value*1.5707964897155762f,0.0f);
                 follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
             }
         }
     }
     }
     if (g_hero.lock_target && (signed char)g_hero.lock_target->state>=0) {
-        g_camera_l00_state.target_ticks++;
-        if (g_camera_l00_state.target_ticks>400) g_camera_l00_state.target_ticks=400;
-        value=IntToFloat(g_camera_l00_state.target_ticks);value/=IntToFloat(400);
+        g_camera_l00_state.follow.look_frames++;
+        if (g_camera_l00_state.follow.look_frames>400) g_camera_l00_state.follow.look_frames=400;
+        value=IntToFloat(g_camera_l00_state.follow.look_frames);value/=IntToFloat(400);
         follow_camera_turn_to_point_at(g_hero.lock_target->position,value*1.5707964897155762f,0.0f);
         follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
     }
-    if (!g_camera_l00_state.target && !g_hero.lock_target) g_camera_l00_state.target_ticks=0;
+    if (!g_camera_l00_state.follow.look_moby && !g_hero.lock_target) g_camera_l00_state.follow.look_frames=0;
     if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
         follow_camera_start_slide();follow_camera_set_lateral_spring(1,1);
         ref_L00_004224D0_00(0.06f,0.2f);follow_camera_no_pull_back();
@@ -280,7 +281,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         }
     }
     state[4]=0;
-    count=coll_process_hit((g_hero.motion.pos),1,(int)g_hero.moby,0,15.0f);
+    count=coll_process_hit(g_hero.motion.pos,1,(int)g_hero.moby,0,15.0f);
     if (count>0) {
     int target_index;
     for(target_index=0;target_index<count;target_index++) {

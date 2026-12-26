@@ -188,7 +188,7 @@ extern int sceCdReadClock(CdClock *);
 extern void clock_to_local_time(unsigned char *);
 extern void map_copy_band_colours(void);
 extern void save_build_packet(int);
-extern unsigned char g_cd_clock_buffer[8] __attribute__((sda));
+extern SaveClock g_cd_clock_buffer __attribute__((sda));
 extern unsigned char g_map_occlusion_data[];
 extern int g_current_map_index __attribute__((sda));
 extern void save_load_game_data_reset_menu(int, int);
@@ -197,8 +197,8 @@ extern void save_load_game_data_reset_menu(int, int);
 void save_start_to_slot(int saveName, int slotIndex)
 {
     MemoryCardState *state = &g_memcard_state;
-    sceCdReadClock((CdClock *)g_cd_clock_buffer);
-    clock_to_local_time(g_cd_clock_buffer);
+    sceCdReadClock((CdClock *)&g_cd_clock_buffer);
+    clock_to_local_time((unsigned char *)&g_cd_clock_buffer);
     map_copy_band_colours();
     map_fill_buffer(g_map_occlusion_data + (g_current_map_index << 11));
     save_build_packet(saveName);
@@ -214,19 +214,17 @@ void save_start_to_slot(int saveName, int slotIndex)
 /* Clears the chosen slot, then starts saving the game into it. */
 void save_clear_slot_and_start(int saveName, int slotIndex)
 {
-    MemoryCardState *state;
     save_load_game_data_reset_menu(saveName, slotIndex);
-    sceCdReadClock((CdClock *)g_cd_clock_buffer);
-    clock_to_local_time(g_cd_clock_buffer);
+    sceCdReadClock((CdClock *)&g_cd_clock_buffer);
+    clock_to_local_time((unsigned char *)&g_cd_clock_buffer);
     save_build_packet(saveName);
-    state = &g_memcard_state;
-    state->chosen_card = 0;
-    state->card[0].save_index = slotIndex;
-    *(int *)((u8 *)state + slotIndex * 0x1C + 0x30) = 0;
-    *(int *)&state->buf = saveName;
-    if (state->job < 0) {
-        state->job_card = 0;
-        state->job = CARD_JOB_SAVE;
+    g_memcard_state.chosen_card = 0;
+    g_memcard_state.card[0].save_index = slotIndex;
+    *(int *)((u8 *)&g_memcard_state + slotIndex * 0x1C + 0x30) = 0;
+    *(int *)&g_memcard_state.buf = saveName;
+    if (g_memcard_state.job < 0) {
+        g_memcard_state.job_card = 0;
+        g_memcard_state.job = CARD_JOB_SAVE;
     }
 }
 

@@ -19,7 +19,7 @@ void moby_replace_tracked(Moby *object)
         scale = replacement->scale;
         replacement->draw_dist = (unsigned short)source->draw_dist;
         replacement->update_dist = (char)source->update_dist;
-        *(long long *)&replacement->light = *(long long *)&source->light;
+        replacement->light = source->light;
         replacement->glow_color = source->glow_color;
         numerator = source->scale;
         denominator = source->pclass->scale;

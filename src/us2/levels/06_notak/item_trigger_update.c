@@ -60,7 +60,7 @@ void item_l06_trigger_update_us2(Moby *m)
             break;
         if (g_coin_door_state != 0)
             break;
-        if (p->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), p->cuboid) == 0)
+        if (p->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, p->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

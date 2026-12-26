@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "globals/player_stats.h"
 
-extern int g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -20,7 +21,7 @@ extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 /* short_cuts_page_enter_pal, the PAL copy of short_cuts_page_enter: the same C, with the last flag also requiring g_current_map_index > 0. */
 int short_cuts_page_enter_pal(void)
 {
-    if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
+    if (g_ui[0] != 0 && ((unsigned char *)&g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
         if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))

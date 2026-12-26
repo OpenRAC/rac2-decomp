@@ -10,8 +10,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
-extern unsigned char g_collision_l06_result[];
-#define COLLISION (*(CollisionHit *)g_collision_l06_result)
+extern CollisionHit g_collision_l06_result;
+#define COLLISION (*(CollisionHit *)&g_collision_l06_result)
 extern char *SpawnChildMoby(char *, Vector *);
 extern void flock_release_second_member(char *, char *);
 typedef struct { Vector velocity; char *owner; char *successor; short timeout; unsigned char handoff, cooldown; } FlockStatePrefix;
@@ -109,7 +109,7 @@ void flock_second_member_update_pal(Moby *object)
         break;
     case 1:
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.2f;
-        *(int *)&object->position[3] = 0;
+        object->position[3] = 0;
         work.probe.whole = *(VecQuad *)object->position;
         state->successor = SpawnChildMoby(state->owner, &work.probe);
         object->state = 2;

@@ -555,48 +555,43 @@ extern int save_test_flag_bit_2(int, int);
 
 extern MapMarkerEntry g_map_marker_table[];
 
-/* Progress-condition dispatcher. The retail dispatch reads the code-address table it
-   already has at g_progress_condition_jumps (twelve entries, one per condition) and jumps through it;
-   `cases` only keeps the labels alive. The bodies are laid out in the retail's order,
-   which puts the ninth condition's bit test before the eighth one's table lookup. */
 /* Checks one kind of progress condition (a flag, a counter, a bit, or a callback) and returns whether it is true. */
 int progress_condition_met(short kind, int arg)
 {
-    static void *cases[12] = {&&always_true, &&map_visited, &&item_owned, &&help_unlocked, &&marker_set, &&marker_at_least_two, &&game_flag, &&call_function, &&request_bit, &&level_progress, &&save_bit, &&not_met};
     int kindIndex = kind;
 
-    if ((unsigned)kindIndex >= 12)
-        goto not_met;
-    goto *g_progress_condition_jumps[kindIndex];
-always_true:
-    return 1;
-map_visited:
-    return g_map_visited_flags[arg] != 0;
-item_owned:
-    return g_item_owned_flags[arg] != 0;
-help_unlocked:
-    return g_help_unlocked_flags[arg] != 0;
-marker_set:
-    if (arg < 0x72)
-        return g_map_marker_table[arg].fourth != 0;
-    goto not_met;
-marker_at_least_two:
-    if (arg < 0x72)
-        return g_map_marker_table[arg].fourth >= 2;
-    goto not_met;
-game_flag:
-    return g_game_flag_table[arg] != 0;
-call_function:
-    return ((int (*)(void))arg)() != 0;
-request_bit: {
-    unsigned int mask = 1u << (arg & 0x1F);
-    return (g_scene_played_bits[(unsigned)arg >> 2] & mask) != 0;
-}
-level_progress:
-    return g_level_progress_flags[(arg & 0xFFFF) + (arg >> 16) * 4] != 0;
-save_bit:
-    return save_test_flag_bit_2(g_selected_map_index[0], arg);
-not_met:
+    switch (kindIndex) {
+    case 0:
+            return 1;
+    case 1:
+            return g_map_visited_flags[arg] != 0;
+    case 2:
+            return g_item_owned_flags[arg] != 0;
+    case 3:
+            return g_help_unlocked_flags[arg] != 0;
+    case 4:
+            if (arg < 0x72)
+                return g_map_marker_table[arg].fourth != 0;
+            break;
+    case 5:
+            if (arg < 0x72)
+                return g_map_marker_table[arg].fourth >= 2;
+            break;
+    case 6:
+            return g_game_flag_table[arg] != 0;
+    case 7:
+            return ((int (*)(void))arg)() != 0;
+    case 9: {
+            unsigned int mask = 1u << (arg & 0x1F);
+            return (g_scene_played_bits[(unsigned)arg >> 2] & mask) != 0;
+        }
+    case 8:
+            return g_level_progress_flags[(arg & 0xFFFF) + (arg >> 16) * 4] != 0;
+    case 10:
+            return save_test_flag_bit_2(g_selected_map_index[0], arg);
+    case 11:
+                break;
+    }
     return 0;
 }
 

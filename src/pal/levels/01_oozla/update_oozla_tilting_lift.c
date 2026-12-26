@@ -125,7 +125,7 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    *(VecQuad *)current_position=*(VecQuad *)(moby->position);
    math_approach_with_velocity((u8 *)vars+0x80,y,(u8 *)vars+0x90,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,scaled_x,(u8 *)vars+0x94,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
-   mat_transform_offset_two_matrices((g_hero.motion.pos),out,moby->position,old_tilt,(u8 *)vars+0x80);
+   mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,old_tilt,(u8 *)vars+0x80);
   } else {
    math_approach_with_velocity((u8 *)vars+0x80,0.0f,(u8 *)vars+0x90,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,0.0f,(u8 *)vars+0x94,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);

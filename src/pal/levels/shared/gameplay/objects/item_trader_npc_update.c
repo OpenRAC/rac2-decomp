@@ -258,16 +258,16 @@ void item_trader_npc_update_pal(Moby *moby)
     active = 0;
     if (moby->next_seq == 1) {
         active = 1;
-        if (vec_distance_xy(moby->position, (g_hero.motion.pos)) < 8 &&
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
                                                        g_hero.motion.body_center[1] - moby->position[1])) < 1.57079649f) {
-            if (FastVecLength((g_hero.motion.displacement)) > 0.01f)
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 data->timer_114 = 100;
             else
                 fast_dec_word_timer(&data->timer_114);
         } else if (data->timer_114) {
             data->timer_114 = 0;
-            qcopy(data->unk_100, (g_hero.motion.body_center));
+            qcopy(data->unk_100, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&data->timer_118)) {
             data->timer_118 = FloatToInt((math_random_float_range(180, 300) * 5 + 2) * 0.16666667f);
@@ -277,7 +277,7 @@ void item_trader_npc_update_pal(Moby *moby)
             FastVecAdd(data->unk_100, data->unk_100, moby->position);
         }
         if (data->timer_114) {
-            qcopy(dest, (g_hero.motion.body_center));
+            qcopy(dest, g_hero.motion.body_center);
             speed = 0.04f;
             blend = 0.3f;
         } else

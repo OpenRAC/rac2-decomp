@@ -105,7 +105,7 @@ void spawner_moby_update_pal(Moby *moby)
                 target->state != 0xFD) {
                 qcopy(state->unk_F0, (target->position));
             } else {
-                *(int *)&state->target = 0;
+                state->target = 0;
                 state->unk_134 = 2;
             }
         }

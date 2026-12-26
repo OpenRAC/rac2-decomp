@@ -43,8 +43,6 @@ void dynamo_update(Moby *moby)
     float marker_position[4];
     HitInfo hit;
     State *state = moby->pvars;
-    Hero *hero_bytes;
-    Hero *hero;
     float distance;
     int i;
 
@@ -56,8 +54,7 @@ void dynamo_update(Moby *moby)
     }
     moby_transform_joint_to_world(moby, 1, g_dynamo_joint_position);
     moby_transform_joint_to_world(moby, 0, g_emitter_origin);
-    hero = &g_hero;
-    if (hero->state.current == HERO_STATE_LOOK)
+    if (g_hero.state.current == HERO_STATE_LOOK)
         stub_empty_8(0x1D, 1);
     moby_transform_joint_to_world(moby, 0, muzzle_position);
 
@@ -66,8 +63,7 @@ void dynamo_update(Moby *moby)
         moby->state = 1;
         state->target = 0;
     case 1:
-        hero_bytes = &g_hero;
-        if (hero_bytes->item_use_locked != 0)
+        if (g_hero.item_use_locked != 0)
             break;
         state->target = FindNearestEligibleTarget(moby);
         if (state->target != 0) {
@@ -76,11 +72,11 @@ void dynamo_update(Moby *moby)
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, marker_position, 0x26, 0.0f, -1, 90.0f, 4);
             FastVecSub(to_target, state->target + 0x10, muzzle_position);
         }
-        if (!(g_pad_held_flags & hero_bytes->items[0].button_mask))
+        if (!(g_pad_held_flags & g_hero.items[0].button_mask))
             break;
         if (state->target == 0)
             break;
-        if (hero_bytes->grounded_frames != 0)
+        if (g_hero.grounded_frames != 0)
             g_dynamo_launch_mode = 12;
         else
             g_dynamo_launch_mode = 4;
@@ -88,13 +84,11 @@ void dynamo_update(Moby *moby)
         stub_empty_10();
         break;
     case 2: {
-        Hero *player;
         WeaponRow *level;
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
-        player = &g_hero;
-        *(int *)&player->anim_speed = 0;
+        g_hero.anim_speed = 0;
         if (g_statistics_table[36].count < 0xFFFF)
             g_statistics_table[36].count++;
         if (g_frame_counter > g_statistics_table[36].last_time)
@@ -114,7 +108,7 @@ void dynamo_update(Moby *moby)
         hit.kind = 3;
         QueueMobyImpact(state->target, &hit);
         moby->state = 3;
-        if (player->grounded_frames) {
+        if (g_hero.grounded_frames) {
             g_dynamo_launch_mode = 15;
             AllocEffectSlot(moby, state->target, 7);
             AllocEffectSlot(moby, state->target, 7);
@@ -129,12 +123,10 @@ void dynamo_update(Moby *moby)
         break;
     }
     case 3: {
-        Hero *player;
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
-        player = &g_hero;
-        player->anim_speed = 1.0f;
+        g_hero.anim_speed = 1.0f;
         g_dynamo_launch_mode = 7;
         moby->state = 4;
         break;

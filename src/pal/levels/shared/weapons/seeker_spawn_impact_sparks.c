@@ -54,7 +54,6 @@ char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     float velocity[4];
     float angle;
     WeaponRow *entry;
-    Hero *hero;
     void *target;
 
     entry = (WeaponRow *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
@@ -66,11 +65,10 @@ char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     } else {
         vec_scale_to_length(velocity, g_hero.facing, angle);
     }
-    hero = &g_hero;
     target = 0;
-    if (hero->aim_target != 0) {
-        vec_compute_object_to_target(hero->aim_target, position, velocity, 0, angle);
-        target = hero->aim_target;
+    if (g_hero.aim_target != 0) {
+        vec_compute_object_to_target(g_hero.aim_target, position, velocity, 0, angle);
+        target = g_hero.aim_target;
     }
     return effect_spawn_owned_moby_pal(position, velocity, moby, target);
 }

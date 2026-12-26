@@ -60,7 +60,7 @@ s32 counter_meter_draw(void)
     Style style;
     char text[16];
     Meter *meter = *(Meter **)(g_counter_meter_current + 0x68);
-    f32 t, fade, bottom, size, z, half, round_half;
+    f32 t, fade, bottom, size, z, round_half;
     s32 margin, icon_texture, x, y, x2, y2, width, height, shifted_mode, shifted_mode_2, text_offset;
     char *label;
 
@@ -83,10 +83,9 @@ s32 counter_meter_draw(void)
     /* The distance still left to fade, times 16, is how far the icon and number are still offset
        from their resting place. */
     do {
-        half = 0.5f;
         t = (fade - meter->fade) * size;
-        fade = t * half;
-        margin = (s32)(g_counter_meter_margin_scale * g_hud_l08_scale + half);
+        fade = t * 0.5f;
+        margin = (s32)(g_counter_meter_margin_scale * g_hud_l08_scale + 0.5f);
     } while (0);
     shifted_mode = 1;
     style = g_counter_meter_style;
@@ -94,7 +93,7 @@ s32 counter_meter_draw(void)
     icon_texture = GetIconFrame(0xEAA2, mode_get_selector());
     x = FloatToInt(g_counter_meter_x_offset + fade);
     t = g_hud_l08_scale;
-    y = FloatToInt(bottom + (f32)screen_y(fade - (f32)g_counter_meter_fade_offset, t, half, shifted_mode));
+    y = FloatToInt(bottom + (f32)screen_y(fade - (f32)g_counter_meter_fade_offset, t, 0.5f, shifted_mode));
     round_half = 0.5f;
     shifted_mode_2 = 1;
     width = FloatToInt(size * meter->fade);

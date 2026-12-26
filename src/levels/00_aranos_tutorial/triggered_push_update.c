@@ -42,17 +42,17 @@ void triggered_push_update(Moby *object) {
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)g_hero.motion.pos, state->cuboid) != 0) {
-        *(volatile u8 *)&object->state = 1;
+    if (object->state == 0 && ref_L00_003CF438_00((s32)g_hero.motion.pos, state->cuboid) != 0) {
+        object->state = 1;
         state->push_count = 0;
         ref_L00_003CF438_01(0, 0, object);
     }
-    if (*(volatile u8 *)&object->state == 1) {
-        angle = *(volatile f32 *)&object->rot[2];
+    if (object->state == 1) {
+        angle = object->rot[2];
         pi = 3.141593f;
         ratio = 0.4166667f;
         args.first = ref_L00_003CF438_02(angle + pi) * ratio;
-        args.second = ref_L00_003CF438_03(*(volatile f32 *)&object->rot[2] + pi) * ratio;
+        args.second = ref_L00_003CF438_03(object->rot[2] + pi) * ratio;
         args.flag = 0;
         ref_L00_003CF438_04(object->position, object->position, &args);
         count = state->push_count + 1;

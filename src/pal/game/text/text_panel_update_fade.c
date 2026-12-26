@@ -32,7 +32,6 @@ void text_panel_update_fade_pal(UiTextBox *object)
     int i;
     float height_float;
     float height_scale;
-    float zero;
 
     if (counter > 0) {
         alpha += 9;
@@ -44,7 +43,7 @@ void text_panel_update_fade_pal(UiTextBox *object)
     }
 
     if (alpha == 0) {
-        *(int *)*(int *)&panel->fade = 0;
+        *(int *)panel->fade = 0;
         return;
     }
 
@@ -93,18 +92,17 @@ void text_panel_update_fade_pal(UiTextBox *object)
     half_height = ((panel->line_count << 4) >> 1) + panel->text_y;
     panel->half_width = half_width;
     panel->half_height = half_height;
-    zero = 0.0f;
     ref_L00_00338810_01(&panel->edge, ((float)half_width - 4.0000000000000000000000e+01f)
             * 0.004950495f * 5.6749999523162841796875e-01f
             + 4.9999998882412910461426e-03f);
-    if (zero < g_text_panel_edge_scale_override)
+    if (0.0f < g_text_panel_edge_scale_override)
         ref_L00_00338810_01(&panel->edge, g_text_panel_edge_scale_override);
     half_height = panel->half_height;
     height_float = (float)half_height;
     height_scale = (height_float - 1.4000000000000000000000e+01f) * 6.5789474174380302429199e-03f;
     ref_L00_00338810_01(&panel->corner, height_scale * 8.5000002384185791015625e-01f
             + 2.9999999329447746276855e-02f);
-    if (zero <= g_text_panel_corner_scale_override)
+    if (0.0f <= g_text_panel_corner_scale_override)
         ref_L00_00338810_01(&panel->corner, g_text_panel_corner_scale_override);
     panel->height = height_scale * 3.0600000000000000000000e+02f
             + 2.3500000000000000000000e+01f;

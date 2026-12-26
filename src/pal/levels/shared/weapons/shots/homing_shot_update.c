@@ -75,7 +75,6 @@ void homing_l00_shot_update_pal(Moby *object)
     int locked;
     float distance, length, angle;
     unsigned char kind;
-    CollisionHit *hit;
     int bounce;
 
     owner = 0;
@@ -223,23 +222,22 @@ void homing_l00_shot_update_pal(Moby *object)
     } else if (target != 0) {
         QueueMobyImpact(target, &u.shot);
     }
-    hit = &g_collision_result;
-    if ((char *)hit->moby != 0) {
-        if ((char *)hit->moby != g_hero.moby) {
-            if ((char *)hit->moby != state->owner) {
+    if ((char *)g_collision_result.moby != 0) {
+        if ((char *)g_collision_result.moby != g_hero.moby) {
+            if ((char *)g_collision_result.moby != state->owner) {
                 object->command = 2;
-                qcopy(object->position, hit->point.f);
+                qcopy(object->position, g_collision_result.point.f);
                 owner = object;
                 if (g_weapon_l00_table[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0) {
-                    StartAttachedEffect_pal((char *)hit->moby, 0x45, (int)object->parent);
+                    StartAttachedEffect_pal((char *)g_collision_result.moby, 0x45, (int)object->parent);
                 } else {
-                    StartAttachedEffect_pal((char *)hit->moby, 0x1B, (int)object->parent);
+                    StartAttachedEffect_pal((char *)g_collision_result.moby, 0x1B, (int)object->parent);
                 }
             }
         }
-    } else if (hit->surface > 0) {
+    } else if (g_collision_result.surface > 0) {
         object->command = 1;
-        qcopy(object->position, hit->point.f);
+        qcopy(object->position, g_collision_result.point.f);
     }
 checked:
     if (object->command == 0) {

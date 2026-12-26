@@ -62,7 +62,7 @@ void rotating_parts_update_pal(Moby *self)
             int alpha = 255;
             self->update_dist = alpha;
         }
-        BuildObjectAttachmentTransforms(self, vars->entries, 79, *((int *)&vars->id + 1), *(int *)&vars->id, vars->flags, 7, 0);
+        BuildObjectAttachmentTransforms(self, vars->entries, 79, *((int *)&vars->id + 1), vars->id, vars->flags, 7, 0);
         if (!vars->present) {
             DeleteMoby(self);
             break;

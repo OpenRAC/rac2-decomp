@@ -16,15 +16,14 @@ extern void hero_update_height_zone_flags(char *);
 void camera_point_actor_update(Moby *moby) {
     switch (moby->state) {
     case 0: {
-        Hero *hero_block = &g_hero;
 
         float *source;
         char *dest;
-        hero_block->motion.gravity_point[1] = 200.0f;
-        hero_block->motion.gravity_point[0] = 500.0f;
-        hero_block->motion.gravity_point[2] = 500.0f;
-        hero_block->motion.gravity_point[3] = 1.0f;
-        source = (hero_block->motion.gravity_point);
+        g_hero.motion.gravity_point[1] = 200.0f;
+        g_hero.motion.gravity_point[0] = 500.0f;
+        g_hero.motion.gravity_point[2] = 500.0f;
+        g_hero.motion.gravity_point[3] = 1.0f;
+        source = (g_hero.motion.gravity_point);
         dest = g_arena_anchor_pos;
         qcopy(dest, source);
         moby->update_dist = 0xFF;

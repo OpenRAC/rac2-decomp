@@ -46,7 +46,7 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     vec_scale_to_length(&spread, &spread, math_random_float_range(0.00020000001f, 0.002f));
     FastVecAdd(vars->velocity, &spread, velocity);
     if (g_hero.ground_moby != 0 && moby_get_ride(g_hero.ground_moby) != 0)
-        FastVecAdd(vars->velocity, vars->velocity, (g_hero.motion.displacement));
+        FastVecAdd(vars->velocity, vars->velocity, g_hero.motion.displacement);
 
     vars->lifetime = 100;
     count = 0;

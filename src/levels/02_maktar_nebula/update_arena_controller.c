@@ -16,6 +16,7 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "structs/camera.h"
 /* UpdateArenaController in its own unit (-G8 -Wa,-G64 with the qcopy profile: the class table
  * and the loadout bytes are small data reached through $gp).
  * The Maktar arena's encounter driver, the counterpart of Joba's arena_controller_update
@@ -100,7 +101,7 @@ extern char * g_moby_l02_list_head[] __attribute__((sda));
 extern int g_challenge_progress_copy[] __attribute__((sda));
 extern char * g_matrix_l02_record_table[] __attribute__((sda));
 extern char * g_boss_owner_slots[] __attribute__((sda));
-extern char g_camera_l02_state[] __attribute__((section(".data")));
+extern CameraSystem g_camera_l02_state __attribute__((section(".data")));
 extern int g_arena_l02_active_flag __attribute__((section(".data")));
 extern char g_boss_damage_totals[] __attribute__((section(".data")));
 
@@ -341,11 +342,11 @@ void UpdateArenaController(char *actor) {
             arena->wave++;
             for(i=5;i>=0;i--) arena->spawned_counts[i]=0;
             arena->alive_count=0;
-            { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(g->owner==arena->boss) g->owner=0; }
+            { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==arena->boss) g->owner=0; }
             challenge=arena->challenge;
             challenge_u16=(u16)arena->challenge;
             arena->boss=0;
-            if(arena->wave>=*(short *)((g_arena_challenge_table_2[challenge]) + 0)) {
+            if(arena->wave>=*(short *)((g_arena_challenge_table_2[challenge]))) {
                 if(challenge_u16-7U<2 || challenge==13) g_hero.beam_hit=g_saved_hero_flag;
                 tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 if(!arena->challenge && !g_game_flag_table[arena_get_challenge_save_index(0)]) moby_set_state(actor,11,-1);
@@ -402,7 +403,7 @@ void UpdateArenaController(char *actor) {
             }
         } else if(arena->challenge==12) {
             if(g_hero.health.hp<g_current_map_index[4]) {
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(g->owner==arena->boss) g->owner=0; }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==arena->boss) g->owner=0; }
                 arena->boss=0;
                 level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x326a),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
@@ -410,7 +411,7 @@ void UpdateArenaController(char *actor) {
             }
             if(arena->frames>=7201) {
                 part_queue_moby_for_glow(arena->boss,0,chainblade_reset_to_idle);
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(g->owner==arena->boss) g->owner=0; }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==arena->boss) g->owner=0; }
                 arena->boss=0;
                 moby_set_state(actor,5,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
@@ -429,26 +430,26 @@ void UpdateArenaController(char *actor) {
                 for(i=arena->spawned_counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_PX6_BLADEBALL);
                 for(i=arena->spawned_counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22 /* moby class 2850 */);
                 for(i=arena->spawned_counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER);
-                for(i=arena->spawned_counts[0];i<*(short *)(wave_row + 0);i++) spawned|=arena_claim_enemy(actor,0x9ca /* moby class 2506 */);
+                for(i=arena->spawned_counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,0x9ca /* moby class 2506 */);
             }
             if(!arena->spawned_counts[4] && *(unsigned char *)(wave_row + 0x10) && !arena->spawned_counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a, *b;
                 a=arena_claim_boss(actor,MOBY_CLASS_CHAINBLADE,0); b=arena_claim_boss(actor,MOBY_CLASS_B2_BRAWLER_LEGS,1);
                 chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); arena->boss=a;
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
                 if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
                 if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=b; FastMemSet(buf+224,0,224); }
                 arena_start_announcer_message(actor,15); script_queue_keyed_request(arena->track,arena->trackVolume);
             } else if(!arena->spawned_counts[4] && *(unsigned char *)(wave_row + 0x10)) {
                 char *a;
                 a=arena_claim_boss(actor,MOBY_CLASS_CHAINBLADE,0); arena->boss=a;
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
                 { char *snd=arena->boss; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
                 arena_start_announcer_message(actor,14); script_queue_keyed_request(arena->track,arena->trackVolume);
             } else if(!arena->spawned_counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a;
                 a=arena_claim_boss(actor,MOBY_CLASS_B2_BRAWLER_LEGS,0); arena->boss=a;
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
                 { char *snd=arena->boss; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
                 arena_start_announcer_message(actor,20); script_queue_keyed_request(arena->track,arena->trackVolume);
             }

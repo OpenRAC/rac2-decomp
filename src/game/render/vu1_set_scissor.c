@@ -27,7 +27,7 @@ void VU1_setScissor(int x0, int x1, int y0, int y1)
     scissor |= (unsigned long)y0 << 32;
     scissor |= (unsigned long)y1 << 48;
 
-    *(unsigned int *)(g_dma_packet_cursor + 0) = DMA_CNT(2);
+    *(unsigned int *)g_dma_packet_cursor = DMA_CNT(2);
     *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(2);

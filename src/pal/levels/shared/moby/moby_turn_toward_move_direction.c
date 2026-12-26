@@ -67,7 +67,6 @@ void moby_push_toward_target_pal(Moby *object, void *target)
 }
 
 extern void part_spawn_at_attachment_points(unsigned char *);
-extern void *g_pulse_tint_kind_jump_table[];
 extern int g_pulse_tint_kind_1_7_color_a __attribute__((sda));
 extern int g_pulse_tint_kind_1_7_color_b[3] __attribute__((sda));
 extern float g_pulse_tint_kind_1_7_speed __attribute__((sda));
@@ -95,11 +94,8 @@ extern unsigned char *g_pulse_tint_moby_base[3] __attribute__((sda));
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
    FastTweenColor on the pair in object->tint, and, when the state's stamp is not the frame counter,
    stamps the counter into the state of every entity of its group and registers
-   part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. The kind selects its arm through the
-   level's jump table; `cases` only keeps the labels alive, and the labels are named after the
-   kind that reaches them. */
+   part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. */
 void moby_pulse_tint_pal(Moby *object) {
-    static void *cases[9] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c1, &&c8};
     BotVars *state = object->pvars;
     int pair[2];
     float scale;
@@ -111,64 +107,65 @@ void moby_pulse_tint_pal(Moby *object) {
 
     if (object->in_view != 0) {
         kind = object->behavior;
-        if (kind < 9)
-            goto *g_pulse_tint_kind_jump_table[kind];
-        goto c0;
-c1:
-        pair[0] = g_pulse_tint_kind_1_7_color_a;
-        pair[1] = g_pulse_tint_kind_1_7_color_b[0];
-        scale = g_pulse_tint_kind_1_7_speed * 0.0003490659f;
-        goto join;
-c8:
-        pair[0] = g_pulse_tint_kind_2_8_color_a;
-        pair[1] = g_pulse_tint_kind_2_8_color_b[0];
-        scale = g_pulse_tint_kind_8_speed * 0.0003490659f;
-        goto join;
-c2:
-        pair[0] = g_pulse_tint_kind_2_8_color_a;
-        pair[1] = g_pulse_tint_kind_2_8_color_b[0];
-        scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
-        goto join;
-c3:
-        pair[0] = g_pulse_tint_kind_3_color_a;
-        pair[1] = g_pulse_tint_kind_3_color_b[0];
-        scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
-        goto join;
-c4:
-        pair[0] = g_pulse_tint_kind_4_color_a;
-        pair[1] = g_pulse_tint_kind_4_color_b[0];
-        scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
-        goto join;
-c5:
-        pair[0] = g_pulse_tint_kind_5_color_a;
-        pair[1] = g_pulse_tint_kind_5_color_b[0];
-        scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
-        goto join;
-c6:
-        pair[0] = g_pulse_tint_kind_6_color_a;
-        pair[1] = g_pulse_tint_kind_6_color_b[0];
-        scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
-        goto join;
-c0:
-        pair[0] = g_pulse_tint_default_color_a;
-        pair[1] = g_pulse_tint_default_color_b[0];
-        scale = g_pulse_tint_default_speed * 0.0003490659f;
-join:
-        angle = FastAddRotations(state->phase, scale);
-        state->phase = angle;
-        wave = FastSin(angle);
-        object->glow_color = FastTweenColor(pair[0], pair[1], wave * 0.5f + 0.5f);
-        if (state->stamp != g_pulse_tint_frame_counter) {
-            for (id_list = g_pulse_tint_group_id_lists[object->group];
-                 object->group != 0xFF && object->group <= g_pulse_tint_group_count && id_list != 0 &&
-                 ((id_list != 0 && (short)id_list[-1] >= 0) || id_list == g_pulse_tint_group_id_lists[object->group]);
-                 id_list++) {
-                other = (Moby *)(g_pulse_tint_moby_base[0] + ((*id_list & 0x7FFF) << 8));
-                if (other == 0)
-                    break;
-                ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
-            }
-            gfx_add_draw_callback_first(part_spawn_at_attachment_points, object);
-        }
+        switch (kind) {
+        case 1:
+        case 7:
+                    pair[0] = g_pulse_tint_kind_1_7_color_a;
+                    pair[1] = g_pulse_tint_kind_1_7_color_b[0];
+                    scale = g_pulse_tint_kind_1_7_speed * 0.0003490659f;
+                    goto join;
+        case 8:
+                    pair[0] = g_pulse_tint_kind_2_8_color_a;
+                    pair[1] = g_pulse_tint_kind_2_8_color_b[0];
+                    scale = g_pulse_tint_kind_8_speed * 0.0003490659f;
+                    goto join;
+        case 2:
+                    pair[0] = g_pulse_tint_kind_2_8_color_a;
+                    pair[1] = g_pulse_tint_kind_2_8_color_b[0];
+                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    goto join;
+        case 3:
+                    pair[0] = g_pulse_tint_kind_3_color_a;
+                    pair[1] = g_pulse_tint_kind_3_color_b[0];
+                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    goto join;
+        case 4:
+                    pair[0] = g_pulse_tint_kind_4_color_a;
+                    pair[1] = g_pulse_tint_kind_4_color_b[0];
+                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    goto join;
+        case 5:
+                    pair[0] = g_pulse_tint_kind_5_color_a;
+                    pair[1] = g_pulse_tint_kind_5_color_b[0];
+                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    goto join;
+        case 6:
+                    pair[0] = g_pulse_tint_kind_6_color_a;
+                    pair[1] = g_pulse_tint_kind_6_color_b[0];
+                    scale = g_pulse_tint_kind_2_6_speed * 0.0003490659f;
+                    goto join;
+        case 0:
+        default:
+                    pair[0] = g_pulse_tint_default_color_a;
+                    pair[1] = g_pulse_tint_default_color_b[0];
+                    scale = g_pulse_tint_default_speed * 0.0003490659f;
+            join:
+                    angle = FastAddRotations(state->phase, scale);
+                    state->phase = angle;
+                    wave = FastSin(angle);
+                    object->glow_color = FastTweenColor(pair[0], pair[1], wave * 0.5f + 0.5f);
+                    if (state->stamp != g_pulse_tint_frame_counter) {
+                        for (id_list = g_pulse_tint_group_id_lists[object->group];
+                             object->group != 0xFF && object->group <= g_pulse_tint_group_count && id_list != 0 &&
+                             ((id_list != 0 && (short)id_list[-1] >= 0) || id_list == g_pulse_tint_group_id_lists[object->group]);
+                             id_list++) {
+                            other = (Moby *)(g_pulse_tint_moby_base[0] + ((*id_list & 0x7FFF) << 8));
+                            if (other == 0)
+                                break;
+                            ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
+                        }
+                        gfx_add_draw_callback_first(part_spawn_at_attachment_points, object);
+                    }
     }
+}
 }

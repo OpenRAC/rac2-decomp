@@ -30,16 +30,15 @@ int MemcardSave(int request, int level) {
  map_copy_band_colours();
  map_fill_buffer(g_map_occlusion_data + (g_current_map_index << 11));
  {
-  MemoryCardState *card_state = &g_memcard_state;
-  int active_card = card_state->chosen_card;
+  int active_card = g_memcard_state.chosen_card;
   int pending;
-  if (active_card == -1 || card_state->card[active_card].save_index < 0) return request == 0;
-  pending = card_state->save_requests | request;
-  card_state->save_requests = pending;
+  if (active_card == -1 || g_memcard_state.card[active_card].save_index < 0) return request == 0;
+  pending = g_memcard_state.save_requests | request;
+  g_memcard_state.save_requests = pending;
   if (pending == 0) goto done;
   if (request == 0) g_save_menu_flags |= 0x200;
-  if (card_state->state >= CARD_FORMAT || card_state->job >= 0) goto done;
-  card_state->level_index = g_current_map_index;
+  if (g_memcard_state.state >= CARD_FORMAT || g_memcard_state.job >= 0) goto done;
+  g_memcard_state.level_index = g_current_map_index;
   was_unlocked = 0;
   if (level >= 0) {
    g_current_map_index = level;
@@ -67,5 +66,5 @@ int MemcardSave(int request, int level) {
   }
  }
  done:
- { MemoryCardState *final_state = &g_memcard_state; return final_state->job == CARD_SAVE_GAME; }
+ { return g_memcard_state.job == CARD_SAVE_GAME; }
 }

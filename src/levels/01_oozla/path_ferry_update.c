@@ -81,7 +81,7 @@ void path_ferry_update(Moby *object)
             qcopy(object->position, outbound+0x10);
             object->rot[2] = fast_arc_tan(*(float *)((u8 *)outbound + 0x20) - object->position[0], *(float *)((u8 *)outbound + 0x24) - object->position[1]);
             context->water_z = object->position[2];
-            *(int *)&context->child = 0;
+            context->child = 0;
             animation = object->next_seq;
             if (animation != (rand() & 1)) {
                 index = rand() & 1;
@@ -182,13 +182,13 @@ void path_ferry_update(Moby *object)
         ApproachValue(&context->sink, context->sink_goal, 0.33333334f);
         {
             float rate = context->rate_2B4;
-            math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)outbound + 0)-1), rate*0.005f, rate*0.0016666667f, context->sink*(rate*0.016666668f));
+            math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)outbound)-1), rate*0.005f, rate*0.0016666667f, context->sink*(rate*0.016666668f));
         }
         path_sample_position(outbound, 0, object->position, &direction, 0, context->lookahead);
         object->rot[2] = math_move_angle_toward_target(object->rot[2], direction.f[2], 0.5f);
         lookahead = context->lookahead+6.0f;
         qzero_nc(&target);
-        if (lookahead < (float)(*(int *)((u8 *)outbound + 0)-1)) {
+        if (lookahead < (float)(*(int *)((u8 *)outbound)-1)) {
             float yaw;
             qcopy(&target, object->position);
             qcopy(&velocity, object->rot);
@@ -213,7 +213,7 @@ void path_ferry_update(Moby *object)
             child = part_spawn_ripple(&velocity, rate, 13000.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
-        if ((float)(*(int *)((u8 *)outbound + 0)-1) <= context->lookahead) {
+        if ((float)(*(int *)((u8 *)outbound)-1) <= context->lookahead) {
             actuator_end_looping_waves(context->rumble);
             context->rumble = -1;
             if (g_hero.ground_moby == (char *)object && g_hero.grounded_frames) actuator_play_waves(&g_ferry_rumble_waves_c);
@@ -298,10 +298,10 @@ void path_ferry_update(Moby *object)
     case 6: {
         float rate;
         rate = context->rate_2B8*0.0022222223f;
-        math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)inbound + 0)-1), rate, rate, context->rate_2B8*0.16666667f);
+        math_step_value_toward_target(&context->lookahead, (float *)(&context->lookahead_velocity), (float)(*(int *)((u8 *)inbound)-1), rate, rate, context->rate_2B8*0.16666667f);
         path_sample_position(inbound, 0, object->position, object->rot, 0, context->lookahead);
         object->position[2] -= 1.5f;
-        if ((float)(*(int *)((u8 *)inbound + 0)-1) <= context->lookahead) {
+        if ((float)(*(int *)((u8 *)inbound)-1) <= context->lookahead) {
             object->state_time = 0;
             if (object->next_seq != 7) anim_start_blended(object, 7, 0, 10);
             object->state = 7; context->lookahead = 0.0f;

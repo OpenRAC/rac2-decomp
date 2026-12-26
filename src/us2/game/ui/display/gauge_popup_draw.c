@@ -71,11 +71,9 @@ int gauge_popup_draw_us2(void)
     int shadow_color;
     int text_color;
     int one;
-    float half;
 
     if (g_ui[0] != 0 && ((g_subtitle_state.state == 0 && g_subtitle_state.pending == -1) || g_gauge_popup_mode == 2)) {
         one = 1;
-        half = 0.5f;
         saved_opacity = g_view_params.fov;
         g_view_params.fov = 0.62f;
         UpdateViewContext();
@@ -83,12 +81,12 @@ int gauge_popup_draw_us2(void)
         shadow_color = FastTweenColor(0x442D00, 0x60442D00, pulse);
         text_color = FastTweenColor(0xF0C070, 0x55F0C070, pulse);
         text = image_table_find(g_ui[0]->images, 0xA6);
-        y = (float)label_y(text, 206.0f, g_hud_scale[0], half, one);
+        y = (float)label_y(text, 206.0f, g_hud_scale[0], 0.5f, one);
         scale = 1.0f;
         zero = 0.0f;
         gfx_draw_scaled_object_two_axes(text, shadow_color, 484.0f, y, scale, scale, zero);
         text = image_table_find(g_ui[0]->images, 0xA7);
-        gfx_draw_scaled_object_two_axes(text, text_color, 484.0f, (float)label_y(text, 206.0f, g_hud_scale[0], half, one), 1.0f, 1.0f, 0.0f);
+        gfx_draw_scaled_object_two_axes(text, text_color, 484.0f, (float)label_y(text, 206.0f, g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
         switch (g_gauge_popup_mode) {
         case 0:
             if (zero <= g_gauge_popup_amount && g_gauge_popup_amount <= scale) {
@@ -106,10 +104,10 @@ int gauge_popup_draw_us2(void)
                 color1 = FastTweenColor(g_gauge_popup_color_a & 0xFFFFFF, g_gauge_popup_color_a, pulse);
                 color2 = FastTweenColor(g_gauge_popup_color_b & 0xFFFFFF, g_gauge_popup_color_b, pulse);
                 hud_unit = g_hud_scale[0];
-                top = hud_coord((float)(285 - (int)((scale - g_gauge_popup_amount) * 157.0f)), hud_unit, half, one);
-                hud_unit = (float)hud_coord(128.0f, g_hud_scale[0], half, one);
+                top = hud_coord((float)(285 - (int)((scale - g_gauge_popup_amount) * 157.0f)), hud_unit, 0.5f, one);
+                hud_unit = (float)hud_coord(128.0f, g_hud_scale[0], 0.5f, one);
                 step = hud_unit * 0.25f;
-                lower = (float)hud_coord(285.0f, g_hud_scale[0], half, one);
+                lower = (float)hud_coord(285.0f, g_hud_scale[0], 0.5f, one);
                 edge = lower - step;
                 upper = edge + scale;
                 for (i = 0; i < 5; i++) {

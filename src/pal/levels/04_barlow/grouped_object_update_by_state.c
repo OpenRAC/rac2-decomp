@@ -19,11 +19,10 @@ extern void water_update_controller_pal(void *);
 void grouped_object_update_by_state_pal(Moby *moby)
 {
     GroupedObjectVars *state;
-    Hero *globals = &g_hero;
-    Moby *player = globals->ship_moby;
+    Moby *player = g_hero.ship_moby;
     if (player && player->oclass == 0x45 &&
         (unsigned char)(char)player->state != 0xFE && (unsigned char)(char)player->state != 0xFD &&
-        globals->state.current == HERO_STATE_RIDE) return;
+        g_hero.state.current == HERO_STATE_RIDE) return;
     state = moby->pvars;
     if (state) {
         int index = state->group_index;

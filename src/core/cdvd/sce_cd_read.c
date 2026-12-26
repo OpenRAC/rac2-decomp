@@ -116,7 +116,7 @@ int sceCdRead(int lba, int sectors, void *buf, unsigned char *mode) {
                       (void *)r1_func_00120A88, r1_D_001324C0);
     if (rpc_result < 0) {
         r1_D_00131414 = 0;
-        *(volatile int *)&r1_D_001313F0 = 0;
+        r1_D_001313F0 = 0;
         r1_func_00118C90(*(volatile int *)&r1_D_001313E8);
         return 0;
     }

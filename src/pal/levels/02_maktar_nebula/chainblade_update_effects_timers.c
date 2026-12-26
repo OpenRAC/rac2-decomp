@@ -33,7 +33,7 @@ void chainblade_update_effects_timers_pal(Moby *self) {
         state->throw_frames = -1;
     }
     state->throw_frames = (unsigned short)state->throw_frames + 1;
-    state->timer = *(u16 *)&state->timer + 1;
+    state->timer = state->timer + 1;
     joint_turn_set_cheat_scale(self, &state->joint6_turn, 6, 1, 2.5f);
 }
 

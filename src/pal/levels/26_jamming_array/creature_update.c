@@ -81,7 +81,7 @@ void creature_update_pal(Moby *object) {
             DeleteMoby(object);
             return;
         }
-        if (((flags & 2UL) == 2UL) || (unsigned char)*(char *)&private->reaction.phase > 1) {
+        if (((flags & 2UL) == 2UL) || (unsigned char)private->reaction.phase > 1) {
             moby_set_state(object, 6, 2);
             private->idle_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
         }
@@ -96,7 +96,7 @@ void creature_update_pal(Moby *object) {
         workspace.choices = g_creature_action_choices;
         if (flag_set_first_pending(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
             anim_start_blended_pal(object, workspace.choices.action[math_random_int_below(4)], 0, 17);
-        moby_check_target_point_from_offset((char *)object, (g_hero.motion.pos));
+        moby_check_target_point_from_offset((char *)object, g_hero.motion.pos);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             next = workspace.choices.action[math_random_int_below(4)];
             if (next == object->next_seq) next = (next + math_random_int_below(3)) % 4;
@@ -124,7 +124,7 @@ void creature_update_pal(Moby *object) {
         if (object->seq == object->next_seq && time >= 18.0f && time <= 24.0f) {
             for (i = 0; i < 2; i++)
                 coll_sweep_from_object(object, *(char **)((char *)private + 0x270 + i * 4) + 0x10,
-                              0x4000001, 0, 1, 0, 0.333f, (float)(unsigned char)*(char *)&private->info.damage, 1.0f);
+                              0x4000001, 0, 1, 0, 0.333f, (float)(unsigned char)private->info.damage, 1.0f);
         }
         break;
     }

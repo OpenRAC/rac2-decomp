@@ -88,7 +88,7 @@ void UpdateOwnedParticleTrails(Moby *owner)
                 vec_scale_to_length(&push, &trail->velocity, 1.0f);
                 weapon = &ref_003054E8_02[g_item_slot_to_record[WEAPON_ID]];
                 make_hit_descriptor((char *)&hit_info, (int)owner, 0x210000, (Quad16 *)&push, weapon->damage);
-                hit_info.source_class = *(u16 *)&owner->oclass;
+                hit_info.source_class = owner->oclass;
                 hit_info.strength = 3;
                 hit_info.kind = 5;
                 QueueMobyImpact(hit, &hit_info);

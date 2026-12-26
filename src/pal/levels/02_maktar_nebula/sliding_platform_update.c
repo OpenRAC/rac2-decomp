@@ -26,9 +26,9 @@ void sliding_l02_platform_update_pal(Moby *self) {
     qcopy(offset, self->position);
     switch (self->state) {
     case 0:
-        *(s32 *)&state->actor_10 = 0;
-        *(s32 *)&state->actor_14 = 0;
-        *(s32 *)&state->actor_18 = 0;
+        state->actor_10 = 0;
+        state->actor_14 = 0;
+        state->actor_18 = 0;
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended_pal(self, 0, 0, 0);
         self->anim_speed = 0.0f;

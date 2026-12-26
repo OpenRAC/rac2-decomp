@@ -42,7 +42,6 @@ typedef struct {
 } LiftVars;
 
 
-extern Hero g_hero;
 extern LiftPath *g_path_l17_table[];
 extern int g_pad_held_flags[];        /* the buttons pressed this frame; 0x10 is triangle */
 extern float g_lift_speed __attribute__((sda));

@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "structs/disc_table.h"
+#include "globals/hero_moby_default.h"
 
 extern DiscTable g_disc_table;
 extern char g_is_pal_video[] __attribute__((sda));
@@ -10,7 +11,7 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_iop_block_table __attribute__((sda));
 extern int g_current_weapon_channel __attribute__((sda));
 extern int g_save_menu_flags __attribute__((sda));
-extern int g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 
 extern int mem_compute_sized_offset(int, void *);
 extern void save_load_packet(char *);
@@ -38,6 +39,6 @@ void save_load_game_data_reset_menu(void)
     g_iop_block_table = -1;
     g_save_menu_flags &= ~0x200;
     g_current_weapon_channel = -1;
-    g_hero_moby_default[12] = -1;
-    g_hero_moby_default[6] = -1;
+    g_hero_moby_default.audio = -1;
+    g_hero_moby_default.format = -1;
 }

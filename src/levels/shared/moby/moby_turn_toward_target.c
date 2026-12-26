@@ -22,21 +22,17 @@ extern void CalculateAimedLaunchVelocity(void *velocity, void *position, int han
 void moby_l00_turn_toward_target(char *object, void *target, float *velocity, float acceleration, float damping, float limit)
 {
     Vec4 difference, projection;
-    Hero *base;
     float angle, magnitude;
-    float zero;
     FastVecSub(&difference, target, object + 0x10);
-    base = &g_hero;
-    zero = 0.0f;
-    angle = FastVecDot(&difference, base->moby->rot_rows[2]);
-    FastVecScale(&projection, base->moby->rot_rows[2], angle);
+    angle = FastVecDot(&difference, g_hero.moby->rot_rows[2]);
+    FastVecScale(&projection, g_hero.moby->rot_rows[2], angle);
     FastVecSub(&difference, &difference, &projection);
-    angle = FastVecDot(&difference, base->moby->rot_rows);
+    angle = FastVecDot(&difference, g_hero.moby->rot_rows);
     magnitude = FastVecLength(&difference);
-    if (magnitude != zero) {
+    if (magnitude != 0.0f) {
         angle = FastArcSin(angle / magnitude);
         angle = 1.5707964f - angle;
-        if (FastVecDot(&difference, base->moby->rot_rows[1]) < zero)
+        if (FastVecDot(&difference, g_hero.moby->rot_rows[1]) < 0.0f)
             angle = -angle;
         math_approach_with_velocity((float *)(object + 0xf8), angle, velocity, acceleration, damping, limit, 0);
     }

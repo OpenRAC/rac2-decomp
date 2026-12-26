@@ -34,7 +34,7 @@ char *homing_l20_shot_spawn(char *template, char *position, char *direction, cha
         state->power = power;
         state->angle = math_random_angle();
         state->speed = math_random_float_range(0.052359886f, 0.10471977f);
-        *(int *)&state->homing = 0;
+        state->homing = 0;
         value = IntToFloat(travel_frames);
         state->homing_step = 1.0f / value;
         FastVecScale(&predicted, direction, (float)(travel_frames >> 1));

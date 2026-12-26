@@ -110,7 +110,6 @@ void hero_l11_update_state_machine(void) {
     f32 speed_scale;
     s32 lim67;
     s32 *cnt32;
-    Hero *hero_ptr;
     f32 spray_angle;
     f32 spray_speed;
     f32 offset_length;
@@ -801,7 +800,7 @@ void hero_l11_update_state_machine(void) {
                 vB0[0] = FastCos(g_hero.motion.move_yaw) * push_strength;
                 push_y = FastSin(g_hero.motion.move_yaw) * push_strength;
                 velocity_push = g_hero.motion.velocity;
-                (*(s32*)&vB0[2]) = 0;
+                vB0[2] = 0;
                 vB0[1] = push_y;
                 FastVecAdd((s32) velocity_push, (s32) velocity_push, (s32) ((VecQuad*)vB0));
             }
@@ -840,7 +839,7 @@ void hero_l11_update_state_machine(void) {
         swing_velocity = g_hero.motion.velocity;
         side_offset[0] = FastCos(side_angle) * 0.15f;
         side_offset_y = FastSin(side_angle) * 0.15f;
-        (*(s32*)&side_offset[2]) = 0;
+        side_offset[2] = 0;
         side_offset[1] = side_offset_y;
         FastVecAdd((s32) side_offset, (s32) side_offset, (s32) swing_base_position);
         FastVecAdd((s32) ((VecQuad*)vB0), (s32) side_offset, (s32) swing_velocity);
@@ -1059,7 +1058,7 @@ void hero_l11_update_state_machine(void) {
         if ((combo_target != 0) && (g_hero.state_timer < 4)) {
             attack_position = &g_hero.motion;
             target_gap = vec_distance_xy(combo_target + 0x10, (s32) attack_position);
-            if ((*(s32*)&g_hero_control_locked) != 0) {
+            if (g_hero_control_locked != 0) {
                 target_gap = fast_vec_dist((s32)g_hero.melee_target + 0x10, (s32) attack_position);
             }
             target_gap = target_gap - 0.5f;
@@ -1159,7 +1158,7 @@ void hero_l11_update_state_machine(void) {
             break;
     case HERO_STATE_WALL_BONK:                                      /* switch 1 */
         ApproachValue((s32)&g_hero.ground_speed, 0.0f, 0.006666667f);
-        if ((*(s32*)&g_hero_control_locked) != 0) {
+        if (g_hero_control_locked != 0) {
             vec_scale_to_length((s32)g_hero.motion.velocity, (s32)g_hero.pushback_dir, g_hero.ground_speed);
             if (g_hero.ground_distance > 0.0f) {
                 hero_apply_mode_transform((s32)g_hero.motion.velocity, (s32)g_hero.motion.resolved_velocity_z, 0.0069444445f);
@@ -1410,7 +1409,7 @@ void hero_l11_update_state_machine(void) {
         g_hero.target_speed = 0.19166668f;
         pad_clamp_stick_to_unit_range((s32)((VecQuad*)v0), (s32) (g_hero.swim_stick), 0.17f);
         turn_rate = (g_hero.stick_magnitude * 0.020362178f) * v0[0];
-        if ((*(s32*)&g_hero_control_locked) == 0) {
+        if (g_hero_control_locked == 0) {
             if (g_hero.state_timer < 0x3C) {
                 turn_rate *= 0.1f;
                 g_hero.target_speed = 0.5f;
@@ -1421,7 +1420,7 @@ void hero_l11_update_state_machine(void) {
         }
         hero_approach_speed(0.027777778f, 0.004166667f);
         hero_compute_push_direction(99999.0f);
-        if ((*(s32*)&g_hero_control_locked) != 0) {
+        if (g_hero_control_locked != 0) {
             qcopy(v10, g_hero.ground_point);
             hero_apply_mode_transform_reversed((s32) ((VecQuad*)v10), (s32) ((VecQuad*)v10), 0.17f);
             vec_spring_to_target((s32) g_hero.motion.pos, (s32) ((VecQuad*)v10), (s32) (g_hero.swim_pos_vel), 0.04f, 0.3f, 0.125f);
@@ -1601,7 +1600,7 @@ void hero_l11_update_state_machine(void) {
         snd_update_slot_object(4, (s32) g_hero.moby, 0xD);
         gauge_angle = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * 0.00029088825f;
         gauge_popup_show(2, math_update_angle_and_blend((s32) (&g_hero.levitator_gauge_angle), 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
-        thrust_held = (s32) ((PadDwords *)&g_pad_state)->held_pressed.l & PAD_CROSS;
+        thrust_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             thrust_held = 0;
         }
@@ -1870,8 +1869,7 @@ void hero_l11_update_state_machine(void) {
         g_hero.motion.move_yaw = fast_arc_tan(v0[0], v0[1]);
         goal_distance = vec_length_xy((s32)((VecQuad*)v0));
         if (goal_distance > 0.2f) {
-            hero_ptr = &g_hero;
-            hero_ptr->stick_magnitude = 1.0f;
+            g_hero.stick_magnitude = 1.0f;
             g_hero.motion.move_yaw = fast_arc_tan(v0[0], v0[1]);
             g_hero.target_speed = goal_distance;
             if (goal_distance < g_hero_speed_limit_table[0][2]) {
@@ -2112,7 +2110,7 @@ void hero_l11_update_state_machine(void) {
         hero_base = ((void*)(g_hero.motion.velocity)) - 0xF0;
         (*(s32*)((s8 *)(hero_base) + 0xF8)) = 0;
         if ((*(s16*)((s8 *)(hero_base) + 0x34E)) != 0) {
-            hero_apply_mode_transform((s32)g_hero.motion.velocity, (s32)((char *)&g_hero + 0xF0) + 0x30, 0.0061111115f);
+            hero_apply_mode_transform((s32)g_hero.motion.velocity, (s32)g_hero.motion.resolved_velocity, 0.0061111115f);
         } else {
             hero_apply_mode_transform((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, 0.004f);
         }

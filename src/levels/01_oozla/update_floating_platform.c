@@ -57,7 +57,7 @@ void UpdateFloatingPlatform(Moby *moby)
         if(0.0f<height) {
             if(vars->linked_moby==-1) {
                 STUB_printf(g_str_swing_debug_format,moby->oclass,moby->uid);
-                *(int *)&vars->attached=0;
+                vars->attached=0;
                 DeleteMoby(moby);
                 return;
             }
@@ -86,7 +86,7 @@ void UpdateFloatingPlatform(Moby *moby)
         FastVecAdd(target,target,((u8 *)vars->attached)+0x10);
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             float dotX,dotY,y,x,scale;
-            FastVecSub(delta,((Hero *)&g_hero)->motion.pos,moby->position);
+            FastVecSub(delta,g_hero.motion.pos,moby->position);
             dotX=FastVecDot(delta,moby->rot_rows);
             dotY=FastVecDot(delta,moby->rot_rows[1]);
             scale=g_swing_object_scale;
@@ -96,7 +96,7 @@ void UpdateFloatingPlatform(Moby *moby)
             *(VecQuad *)prevPos=*(VecQuad *)moby->position;
             math_approach_with_velocity(vars->rotation_b,y,(float *)(vars->tilt_velocity),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
             math_approach_with_velocity(&vars->rotation_b[1],x,(float *)(&vars->tilt_velocity[1]),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
-            mat_transform_offset_two_matrices(((Hero *)&g_hero)->motion.pos,out,moby->position,prevRot,vars->rotation_b);
+            mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,prevRot,vars->rotation_b);
         } else {
             math_approach_with_velocity(vars->rotation_b,0.0f,(float *)(vars->tilt_velocity),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
             math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)(&vars->tilt_velocity[1]),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);

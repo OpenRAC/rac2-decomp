@@ -12,6 +12,7 @@
 #include "game/camera.h"
 #include "game/math.h"
 #include "globals/pool_effect_slots.h"
+#include "structs/collision.h"
 
 extern PoolEffectSlots g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
@@ -35,14 +36,12 @@ extern void Ffc961fca_FUN_00283738(char *dst, char *src, char *tail);
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-extern int D_L00_002A27F0[];
 extern void DeleteMoby(void *);
 extern void refresh_moby_spatial_bounds_from_basis(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone. */
 void swingshot_hook_update(Moby *hook)
 {
-    static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     Moby *swingshot;
     unsigned char *hook_vars;
     int state;
@@ -61,70 +60,69 @@ void swingshot_hook_update(Moby *hook)
     else
         hook->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     state = hook->state;
-    if ((unsigned int)state < 8)
-        goto *D_L00_002A27F0[state];
-    goto activate_one;
-c0:
-    if (hook->anim_flags & MOBY_ANIM_ENDED) {
-        if (hook->next_seq != 1)
-            anim_start_blended(hook, 1, 0, 10);
-        hook->state = 1;
-        hook->anim_speed = 1.0f;
+    switch (state) {
+    case 0:
+            if (hook->anim_flags & MOBY_ANIM_ENDED) {
+                if (hook->next_seq != 1)
+                    anim_start_blended(hook, 1, 0, 10);
+                hook->state = 1;
+                hook->anim_speed = 1.0f;
+            }
+            goto finish;
+    case 1:
+            if ((*(unsigned char **)hook_vars)[0x20] == 2) {
+                if (hook->next_seq != 3)
+                    anim_start_blended(hook, 3, 0, 10);
+                hook->state = 3;
+                hook->anim_speed = 1.0f;
+            } else if ((*(unsigned char **)hook_vars)[0x20] == 8) {
+                if (hook->next_seq != 2)
+                    anim_start_blended(hook, 2, 0, 10);
+                hook->state = 2;
+                hook->anim_speed = 1.0f;
+            }
+            goto finish;
+    case 2:
+            if (!(hook->anim_flags & MOBY_ANIM_ENDED))
+                goto finish;
+        destroy:
+            DeleteMoby(hook);
+            return;
+    case 3:
+            if (hook->anim_flags & MOBY_ANIM_ENDED) {
+                if (hook->next_seq != 4)
+                    anim_start_blended(hook, 4, 0, 10);
+                hook->state = 4;
+            }
+            goto finish;
+    case 4:
+            if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 3) < 3) {
+                if (hook->next_seq != 5)
+                    anim_start_blended(hook, 5, 0, 10);
+                hook->state = 5;
+            }
+            goto finish;
+    case 5:
+            if (hook->anim_flags & MOBY_ANIM_ENDED)
+                hook->anim_speed = 0.0f;
+            if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 6) < 2) {
+                hook->anim_speed = 1.0f;
+                if (hook->next_seq != 7)
+                    anim_start_blended(hook, 7, 0, 10);
+                hook->state = 7;
+            }
+            goto finish;
+    case 7:
+            if (!(hook->anim_flags & MOBY_ANIM_ENDED))
+                goto finish;
+    default:
+            if (hook->next_seq != 1)
+                anim_start_blended(hook, 1, 0, 10);
+            hook->state = 1;
+    case 6:
+        finish:
+            refresh_moby_spatial_bounds_from_basis(hook);
     }
-    goto finish;
-c1:
-    if ((*(unsigned char **)hook_vars)[0x20] == 2) {
-        if (hook->next_seq != 3)
-            anim_start_blended(hook, 3, 0, 10);
-        hook->state = 3;
-        hook->anim_speed = 1.0f;
-    } else if ((*(unsigned char **)hook_vars)[0x20] == 8) {
-        if (hook->next_seq != 2)
-            anim_start_blended(hook, 2, 0, 10);
-        hook->state = 2;
-        hook->anim_speed = 1.0f;
-    }
-    goto finish;
-c2:
-    if (!(hook->anim_flags & MOBY_ANIM_ENDED))
-        goto finish;
-destroy:
-    DeleteMoby(hook);
-    return;
-c3:
-    if (hook->anim_flags & MOBY_ANIM_ENDED) {
-        if (hook->next_seq != 4)
-            anim_start_blended(hook, 4, 0, 10);
-        hook->state = 4;
-    }
-    goto finish;
-c4:
-    if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 3) < 3) {
-        if (hook->next_seq != 5)
-            anim_start_blended(hook, 5, 0, 10);
-        hook->state = 5;
-    }
-    goto finish;
-c5:
-    if (hook->anim_flags & MOBY_ANIM_ENDED)
-        hook->anim_speed = 0.0f;
-    if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 6) < 2) {
-        hook->anim_speed = 1.0f;
-        if (hook->next_seq != 7)
-            anim_start_blended(hook, 7, 0, 10);
-        hook->state = 7;
-    }
-    goto finish;
-c7:
-    if (!(hook->anim_flags & MOBY_ANIM_ENDED))
-        goto finish;
-activate_one:
-    if (hook->next_seq != 1)
-        anim_start_blended(hook, 1, 0, 10);
-    hook->state = 1;
-c6:
-finish:
-    refresh_moby_spatial_bounds_from_basis(hook);
 }
 
 extern char *g_turret_target_moby __attribute__((sda));
@@ -231,7 +229,7 @@ typedef struct {
 typedef struct { int pad[3], state; } SupportPathEntry;
 typedef struct { int count, pad[3]; SupportPathEntry entries[1]; } SupportPath;
 extern int g_slot_play_counters[] MACRO_ADDR;
-extern char g_collision_hit[];
+extern CollisionHit g_collision_hit;
 extern SupportPath *g_path_table[];
 extern int moby_is_in_special_class_range(void *);
 extern char *moby_get_ride(void *);
@@ -279,19 +277,19 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             vars->support = 0;
             return;
         }
-        if ((*(SupportHit *)g_collision_hit).moby == 0) {
-            moby->position.z = (*(SupportHit *)g_collision_hit).point_z;
+        if (g_collision_hit.moby == 0) {
+            moby->position.z = g_collision_hit.point.f[2];
             vars->support = 0;
             return;
         }
-        if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) != 0) return;
+        if (moby_is_in_special_class_range(g_collision_hit.moby) != 0) return;
         vars->support = 0;
         vars->flags |= 8;
-        if (moby_get_ride((*(SupportHit *)g_collision_hit).moby) != 0) {
+        if (moby_get_ride(g_collision_hit.moby) != 0) {
             if (moby != 0) moby->occlusion = 0x7F80;
-            moby_get_attachment_rotation_angles(member, (*(SupportHit *)g_collision_hit).moby, &moby->position, moby->rotation, &vars->link_pos, &vars->link_rot);
+            moby_get_attachment_rotation_angles(member, g_collision_hit.moby, &moby->position, moby->rotation, &vars->link_pos, &vars->link_rot);
             vars->stack_level = 0;
-            vars->standing_on = (*(SupportHit *)g_collision_hit).moby;
+            vars->standing_on = g_collision_hit.moby;
         }
         return;
     }
@@ -318,24 +316,24 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                 if (CollLine(&probe_top, &probe_bottom, 2, 0, 0) == 0) {
                     vars->support = 0;
                 } else {
-                    if ((*(SupportHit *)g_collision_hit).moby == 0) {
-                        moby->position.z = (*(SupportHit *)g_collision_hit).point_z;
+                    if (g_collision_hit.moby == 0) {
+                        moby->position.z = g_collision_hit.point.f[2];
                         vars->support = 0;
-                    } else if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) == 0 && (u16)((*(SupportHit *)g_collision_hit).moby->oclass - 0x128) >= 2) {
+                    } else if (moby_is_in_special_class_range(g_collision_hit.moby) == 0 && (u16)(((SupportHit *)&g_collision_hit)->moby->oclass - 0x128) >= 2) {
                         vars->support = 0;
                         moby->update_distance = 0xFF;
                         vars->flags |= 8;
-                    } else if ((*(SupportHit *)g_collision_hit).moby->vars == 0) {
+                    } else if (((SupportHit *)&g_collision_hit)->moby->vars == 0) {
                         vars->support = 0;
-                    } else if ((*(SupportHit *)g_collision_hit).moby->group != moby->group) {
+                    } else if (((SupportHit *)&g_collision_hit)->moby->group != moby->group) {
                         vars->support = 0;
-                    } else if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) != 0) {
-                        vars->support = (*(SupportHit *)g_collision_hit).moby;
+                    } else if (moby_is_in_special_class_range(g_collision_hit.moby) != 0) {
+                        vars->support = g_collision_hit.moby;
                         stacked_position = &moby->position;
-                        below = (*(SupportHit *)g_collision_hit).moby;
+                        below = g_collision_hit.moby;
                         qcopy_nc(stacked_position, &below->position);
                         FastVecAdd(stacked_position, stacked_position, &below->offset);
-                        vars = (*(SupportHit *)g_collision_hit).moby->vars;
+                        vars = ((SupportHit *)&g_collision_hit)->moby->vars;
                         if (moby_is_in_special_class_range(moby) != 0) {
                             vars->above = moby;
                         } else {
@@ -344,7 +342,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                         }
                     } else {
                         vars->support = 0;
-                        moby->position.z = (*(SupportHit *)g_collision_hit).point_z;
+                        moby->position.z = g_collision_hit.point.f[2];
                     }
                 }
             }
@@ -362,11 +360,11 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             probe_up.z += vars->height * 0.5f;
             probe_down.z = 0.1f;
             if (CollLine(&probe_up, &probe_down, 2, moby, 0) != 0) {
-                if ((*(SupportHit *)g_collision_hit).moby != 0 && moby_get_ride((*(SupportHit *)g_collision_hit).moby) != 0) {
+                if (g_collision_hit.moby != 0 && moby_get_ride(g_collision_hit.moby) != 0) {
                     if (moby != 0) moby->occlusion = 0x7F80;
-                    moby_get_attachment_rotation_angles(member, (*(SupportHit *)g_collision_hit).moby, &member->position, member->rotation, &vars->link_pos, &vars->link_rot);
+                    moby_get_attachment_rotation_angles(member, g_collision_hit.moby, &member->position, member->rotation, &vars->link_pos, &vars->link_rot);
                     vars->stack_level = 0;
-                    vars->standing_on = (*(SupportHit *)g_collision_hit).moby;
+                    vars->standing_on = g_collision_hit.moby;
                     vars->flags |= 8;
                 }
             }

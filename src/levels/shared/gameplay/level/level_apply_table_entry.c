@@ -24,10 +24,6 @@
  * SOFTWARE.
  */
 
-/* The resident table already holds the retail label addresses. The unused
- * label list keeps each C branch available; it is not read by the program. */
-extern void *g_level_l01_pointer_table[];
-
 extern s32 g_teleporter_notice_ids_map1 __attribute__((sda));
 extern s32 g_teleporter_notice_ids_map8 __attribute__((sda));
 extern s32 g_teleporter_notice_ids_map9 __attribute__((sda));
@@ -47,33 +43,26 @@ void level_apply_table_entry(s8 *moby) {
     vars = *(s8 **)(0x68 + moby);
     idx = g_current_map_index;
     idx -= 1;
-    {
-    static void *volatile rc2_labels[] = {&&rc2_case_0, &&rc2_default, &&rc2_default, &&rc2_default, &&rc2_default, &&rc2_default, &&rc2_default, &&rc2_case_7, &&rc2_case_8, &&rc2_default, &&rc2_default, &&rc2_case_11, &&rc2_default, &&rc2_default, &&rc2_default, &&rc2_default, &&rc2_case_16, &&rc2_default, &&rc2_default, &&rc2_case_19};
-    u32 rc2_selector = (u32)(idx);
-    if (rc2_selector > 19U) goto rc2_default;
-goto *g_level_l01_pointer_table[rc2_selector];
-
-    rc2_case_0:
+    switch (idx) {
+    case 0:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map1)[*(s32 *)(vars + 0x10)], 1);
         return;
-    rc2_case_7:
+    case 7:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map8)[*(s32 *)(vars + 0x10)], 1);
         return;
-    rc2_case_8:
+    case 8:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map9)[*(s32 *)(vars + 0x10)], 1);
         return;
-    rc2_case_11:
+    case 11:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map12)[*(s32 *)(vars + 0x10)], 1);
         return;
-    rc2_case_16:
+    case 16:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map17)[*(s32 *)(vars + 0x10)], 1);
         return;
-    rc2_case_19:
+    case 19:
         ref_L08_00398A90_06(4, (&g_teleporter_notice_ids_map20)[*(s32 *)(vars + 0x10)], 1);
         return;
-    rc2_default:
+    default:
         return;
-    
-rc2_switch_end: ;
-}
+    }
 }

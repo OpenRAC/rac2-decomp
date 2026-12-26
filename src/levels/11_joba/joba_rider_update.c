@@ -76,7 +76,7 @@ int joba_rider_update(Moby *moby)
         ++g_active_rider_count;
         pvars->blocks.move = &pvars->move.radius;
         moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-        *(s32 *)&pvars->ride_height = 0;
+        pvars->ride_height = 0;
         pvars->start_path_count = 0;
         pvars->route_point = 0;
         pvars->info.look_range = FloatToInt(20.0f);

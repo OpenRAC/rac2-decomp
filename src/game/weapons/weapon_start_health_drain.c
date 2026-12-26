@@ -78,7 +78,7 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                     int colored=0;
                     if(((Moby *)slot->object)->flags&0x20) {
                         char *tint=*(char **)((u8 *)((Moby *)slot->object)->pvars + 0x10);
-                        if(tint && *(short *)((u8 *)tint + 0)) {red=*(unsigned char *)((u8 *)tint + 4);green=*(unsigned char *)((u8 *)tint + 5);blue=*(unsigned char *)((u8 *)tint + 6);colored=1;}
+                        if(tint && *(short *)((u8 *)tint)) {red=*(unsigned char *)((u8 *)tint + 4);green=*(unsigned char *)((u8 *)tint + 5);blue=*(unsigned char *)((u8 *)tint + 6);colored=1;}
                     }
                     if(!colored) get_moby_color(slot->object,&red,&green,&blue);
                     }

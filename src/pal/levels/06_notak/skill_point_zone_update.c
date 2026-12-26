@@ -40,7 +40,7 @@ void skill_point_zone_update_pal(Moby *obj)
         state->line_kind=0; state->hero_cranked=0;
         break;
     case 1:
-        if (IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_00) && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !g_skill_point_zone_flag) {
+        if (IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_00) && !*(int *)g_skill_point_state && *(int *)(g_skill_point_state + 0x24)==-1 && !g_skill_point_zone_flag) {
             if (((s32)g_frame_counter * 5 + 2) / 6-g_subtitle_history[54].last_time>900 || !g_subtitle_history[54].last_time) subtitle_request_voice_line_pal(0x9df,0x36);
             else if (g_subtitle_history[54].last_time<((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[54].last_time=((s32)g_frame_counter * 5 + 2) / 6;
         }
@@ -59,7 +59,7 @@ void skill_point_zone_update_pal(Moby *obj)
                             if((g_moby_nibble_table[g_current_map_index][(short)slot>>1]&7)!=7) g_moby_nibble_table[g_current_map_index][(short)slot>>1]+=1;
                         }
                     }
-                    if(!*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && !state->has_spoken) {
+                    if(!*(int *)g_skill_point_state && *(int *)(g_skill_point_state + 0x24)==-1 && !state->has_spoken) {
                         if(g_subtitle_history[55].count) {
                             if(((s32)g_frame_counter * 5 + 2) / 6-g_subtitle_history[55].last_time>900 || !g_subtitle_history[55].last_time) subtitle_request_voice_line_pal(0x9e0,0x37);
                             else if(g_subtitle_history[55].last_time<((s32)g_frame_counter * 5 + 2) / 6) g_subtitle_history[55].last_time=((s32)g_frame_counter * 5 + 2) / 6;
@@ -77,7 +77,7 @@ void skill_point_zone_update_pal(Moby *obj)
             if(g_hero.state.current==HERO_STATE_CRANK) state->hero_cranked=1;
             if(state->hero_cranked && g_hero.state.current!=HERO_STATE_CRANK) {
                 for(p=g_moby_l06_list_head;p;p=p->next) {
-                    if(p->oclass==0xb57 && fast_vec_dist(p->position,(char *)(g_hero.motion.pos))<3.0f && *(float *)(p->pvars + 0)!=1.0f && state->hero_cranked) {
+                    if(p->oclass==0xb57 && fast_vec_dist(p->position,g_hero.motion.pos)<3.0f && *(float *)(p->pvars)!=1.0f && state->hero_cranked) {
                         state->hero_cranked=0;
                         (state->line_kind)++;
                         if(state->line_kind==3 || state->line_kind==6) subtitle_request_voice_line_pal(0x9e2,0x39);
@@ -85,7 +85,7 @@ void skill_point_zone_update_pal(Moby *obj)
                 }
             }
         }
-        if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_04)) {
+        if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)g_skill_point_state && *(int *)(g_skill_point_state + 0x24)==-1 && IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_04)) {
             (state->frames_inside)++;
             if(IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_04) && state->frames_inside>200 && !g_subtitle_history[50].count) subtitle_request_voice_line_pal(0x9db,0x32);
         } else {
@@ -93,7 +93,7 @@ void skill_point_zone_update_pal(Moby *obj)
             else state->frames_inside=0;
         }
         if(IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_18)) g_skill_point_zone_entered=1;
-        if(IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_1C) && !*(int *)(g_skill_point_state + 0) && *(int *)(g_skill_point_state + 0x24)==-1 && g_skill_point_zone_entered) {
+        if(IsPointInCuboid((char *)(g_hero.motion.pos),state->cuboid_index_1C) && !*(int *)g_skill_point_state && *(int *)(g_skill_point_state + 0x24)==-1 && g_skill_point_zone_entered) {
             if(g_subtitle_history[56].count) subtitle_request_voice_line_pal(0x9e1,0x38);
             else {
                 g_subtitle_history[56].count++;

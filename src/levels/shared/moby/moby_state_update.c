@@ -11,6 +11,8 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
+#include "globals/camera_position_data.h"
+#include "globals/particle_template.h"
 typedef struct {
     int tableIndex; u8 pad04[12]; float origin[4];
     float angle, angularSpeed; int counter, timer; u8 pad30[16];
@@ -31,8 +33,8 @@ extern char g_str_moby_format[];
 extern int g_frame_l16_counter MACRO_ADDR;
 extern int g_last_frame_counter MACRO_ADDR;
 extern CameraSystem g_camera_l16_state;
-extern u8 g_particle_template[] MACRO_ADDR;
-extern float g_camera_l16_position[4];
+extern ParticleTemplate g_particle_template MACRO_ADDR;
+extern CameraPositionData g_camera_l16_position;
 extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side(void *);
 extern int coll_sweep_from_object(u8 *, void *, float, int, float, float, int, int, int);
@@ -115,7 +117,7 @@ void moby_state_update(Moby *object)
             coll_sweep_from_object(object, point, 6.0f, 0x10000, 3.0f, 1.0f, 0, 1, 0);
             PlayMobySound(1,0,(char *)object);
             for (i=0;i<2;i++) {
-                FastVecSub(normal,g_camera_l16_position,point);
+                FastVecSub(normal,g_camera_l16_position.position,point);
                 vec_scale_to_length(normal,normal,1.0f);
                 part_spawn_blast_effect_moby(object,point,normal,0.0f);
                 FastVecAdd(point,point,step);
@@ -126,7 +128,7 @@ void moby_state_update(Moby *object)
             g_camera_l16_state.shake[0].frames=60;
             g_camera_l16_state.shake[0].frames_max=0;
             mat_get_euler_angles(object->rot_rows,object->rot);
-            part_spawn_masked_debris((char *)object, 0xFFF, (float *)g_particle_template, 2.0f, 4.0f, 10.0f, 20.0f, 255);
+            part_spawn_masked_debris((char *)object, 0xFFF, (float *)&g_particle_template, 2.0f, 4.0f, 10.0f, 20.0f, 255);
             state->counter=0;
             state->timer=180;
             state->flags=0;

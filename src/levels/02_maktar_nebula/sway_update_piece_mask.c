@@ -15,9 +15,7 @@
 
 extern char *g_actor_entry_table __attribute__((sda));
 
-extern int D_L02_002A5520[];
 
-extern int D_L02_002A5560[];
 
 extern char g_stage_draw_callback[];
 
@@ -53,7 +51,6 @@ extern char *g_matrix_l02_record_table __attribute__((sda));
 
 extern char g_hero_position[];
 
-extern int D_L02_002A5600[];
 
 extern int D_0017A80;
 
@@ -128,80 +125,70 @@ void sway_update_pieces(Moby *actor) {
 }
 
 /* Maps the values 0, 1, 3, 5, 6, 7, 8, 10, 11 and 13 to 0..9 (in no regular order) and any other
-   value to -1. The dispatch reads the level's own jump table (fourteen words in the level's data
-   at 0x2A5520, one per value); `cases` only keeps the labels alive, and each label is named after
-   the value that reaches it. */
+   value to -1. */
 s32 arena_get_challenge_progress_index(u32 challenge) {
-    static void *cases[14] = {&&c0, &&c1, &&dflt, &&c3, &&dflt, &&c5, &&c6, &&c7, &&c8, &&dflt,
-                              &&c10, &&c11, &&dflt, &&c13};
-    if (challenge < 14)
-        goto *D_L02_002A5520[challenge];
-    goto dflt;
-c0:
-    return 0;
-c6:
-    return 1;
-c3:
-    return 2;
-c1:
-    return 3;
-c5:
-    return 4;
-c7:
-    return 5;
-c10:
-    return 6;
-c11:
-    return 7;
-c8:
-    return 8;
-c13:
-    return 9;
-dflt:
-    return -1;
+    switch (challenge) {
+    case 0:
+        return 0;
+    case 6:
+        return 1;
+    case 3:
+        return 2;
+    case 1:
+        return 3;
+    case 5:
+        return 4;
+    case 7:
+        return 5;
+    case 10:
+        return 6;
+    case 11:
+        return 7;
+    case 8:
+        return 8;
+    case 13:
+        return 9;
+    default:
+        return -1;
+    }
 }
 
 /* Maps a value below 14 to an id (0x31 to 0x3B and 0x91 to 0x93, in no regular order) and any
-   other value to -1. The dispatch reads the level's own jump table (fourteen words in the level's
-   data at 0x2A5560, one per value); `cases` only keeps the labels alive, and each label is named
-   after the value that reaches it. */
+   other value to -1. */
 /* Turns a challenge number (0 to 13) into the id of its entry in the save table. */
 s32 arena_get_challenge_save_index(s32 challenge) {
-    static void *cases[14] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7, &&c8, &&c9, &&c10,
-                              &&c11, &&c12, &&c13};
-    if ((u32)challenge < 14)
-        goto *D_L02_002A5560[challenge];
-    goto dflt;
-c0:
-    return 0x31;
-c2:
-    return 0x32;
-c3:
-    return 0x33;
-c1:
-    return 0x34;
-c4:
-    return 0x35;
-c5:
-    return 0x36;
-c6:
-    return 0x37;
-c7:
-    return 0x38;
-c9:
-    return 0x39;
-c10:
-    return 0x3A;
-c11:
-    return 0x3B;
-c8:
-    return 0x91;
-c12:
-    return 0x92;
-c13:
-    return 0x93;
-dflt:
-    return -1;
+    switch (challenge) {
+    case 0:
+        return 0x31;
+    case 2:
+        return 0x32;
+    case 3:
+        return 0x33;
+    case 1:
+        return 0x34;
+    case 4:
+        return 0x35;
+    case 5:
+        return 0x36;
+    case 6:
+        return 0x37;
+    case 7:
+        return 0x38;
+    case 9:
+        return 0x39;
+    case 10:
+        return 0x3A;
+    case 11:
+        return 0x3B;
+    case 8:
+        return 0x91;
+    case 12:
+        return 0x92;
+    case 13:
+        return 0x93;
+    default:
+        return -1;
+    }
 }
 
 /* Counts the arena controller's timer up by one each frame and runs the usual per-frame upkeep. */
@@ -234,7 +221,7 @@ void arena_reset_controller(Moby *actor) {
     state->spawn_slot = 0;
     state->boss = 0;
     moby_set_state(actor, 1, -1);
-    *(u32 *)&state->camera = 0;
+    state->camera = 0;
 }
 
 extern s32 arena_register_spawned_enemy(Moby *, Moby *);
@@ -466,23 +453,23 @@ void arena_pick_nearest_attackers(Moby *actor) {
             break;
         switch (entity->oclass) {
         case 0x9CA /* moby class 2506 */: {
-            char *q = entity->pvars;
+                char *q = entity->pvars;
 
-            if (*(s16 *)(q + 0x2F6) == 1) {
-                *(s16 *)(q + 0x2F6) = 0;
-                IncrementMaktarTypeCounter(actor, entity->oclass);
+                if (*(s16 *)(q + 0x2F6) == 1) {
+                    *(s16 *)(q + 0x2F6) = 0;
+                    IncrementMaktarTypeCounter(actor, entity->oclass);
+                }
+                break;
             }
-            break;
-        }
         case 0xB22 /* moby class 2850 */: {
-            char *q = entity->pvars;
+                char *q = entity->pvars;
 
-            if (*(s16 *)(q + 0x4EA) == 1) {
-                *(s16 *)(q + 0x4EA) = 0;
-                IncrementMaktarTypeCounter(actor, entity->oclass);
+                if (*(s16 *)(q + 0x4EA) == 1) {
+                    *(s16 *)(q + 0x4EA) = 0;
+                    IncrementMaktarTypeCounter(actor, entity->oclass);
+                }
+                break;
             }
-            break;
-        }
         }
     }
     for (i = 0; i < 2; i++) {
@@ -607,13 +594,12 @@ void IncrementMaktarTypeCounter(Moby *actor, s32 classId) {
     MaktarNebulaArenaVars *counts = actor->pvars;
     s32 result = MOBY_CLASS_B2_BRAWLER_LEGS;
     if (classId == result)
-        goto low_return;
+        return;
     if (classId >= 0xA45)
         goto high;
     result = 0x9CA /* moby class 2506 */;
     if (classId == result)
         goto inc50;
-low_return:
     return;
 high:
     result = MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER;
@@ -814,7 +800,7 @@ void arena_cancel_challenge_menu(Moby *actor) {
     moby_set_state(actor, 1, -1);
     if (state->camera != 0) {
         cam_end_override(state->camera);
-        *(s32 *)&state->camera = 0;
+        state->camera = 0;
     }
     if (g_arena_l02_active_flag != 0)
         load_scene_chunk(0, state->request_key);
@@ -883,49 +869,6 @@ void arena_run_scenery_setup(Moby *actor) {
     }
 }
 
-/* Maps a value below 14 to an id (0x2F48 to 0x2F51, 0x2F6E and 0x3240 to 0x3242, in no regular
-   order); any other value gives 0x2F48. The dispatch reads the level's own jump table (fourteen
-   words in the level's data at 0x2A5600, one per value); `cases` only keeps the labels alive, and
-   each label is named after the value that reaches it. */
-/* Returns the text id for a challenge's name. */
-s32 arena_get_challenge_name_text(u32 challenge) {
-    static void *cases[14] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7, &&c8, &&c9, &&c10,
-                              &&c11, &&c12, &&c13};
-    if (challenge < 14)
-        goto *D_L02_002A5600[challenge];
-    goto dflt;
-c0:
-    return 0x2F48;
-c2:
-    return 0x2F49;
-c4:
-    return 0x2F4A;
-c9:
-    return 0x2F4B;
-c6:
-    return 0x2F4C;
-c3:
-    return 0x2F4D;
-c1:
-    return 0x2F4E;
-c5:
-    return 0x2F4F;
-c7:
-    return 0x2F6E;
-c10:
-    return 0x2F50;
-c11:
-    return 0x2F51;
-c8:
-    return 0x3240;
-c12:
-    return 0x3241;
-c13:
-    return 0x3242;
-dflt:
-    return 0x2F48;
-}
-
 /* Timer for one of the thirty-nine messages, refused while one is running. */
 s32 arena_start_announcer_message(Moby *actor, s32 messageId) {
     MaktarNebulaArenaVars *state = actor->pvars;
@@ -942,16 +885,13 @@ s32 arena_start_announcer_message(Moby *actor, s32 messageId) {
         char *table = (char *)state + 0x180;
         messageTime = *(s32 *)(table + index * 4);
     }
-    {
-        MusicStreamState *hudState = &g_music_state;
 
-        if (hudState->secondary.handle != 0)
-            goto fail;
-        if (hudState->queued_secondary_track != -1)
-            goto fail;
-        hudState->queued_volume = 0;
-        hudState->queued_secondary_track = (messageTime & 0x3FFF) + 0x7D0;
-    }
+    if (g_music_state.secondary.handle != 0)
+        goto fail;
+    if (g_music_state.queued_secondary_track != -1)
+        goto fail;
+    g_music_state.queued_volume = 0;
+    g_music_state.queued_secondary_track = (messageTime & 0x3FFF) + 0x7D0;
     {
         char *table = (char *)state + 0x1D0;
         *(u16 *)(table + messageId * 2) = 1;

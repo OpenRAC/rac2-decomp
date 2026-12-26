@@ -110,15 +110,13 @@ int leviathan_update_helper(Moby *moby)
             mat_align_to_dir(vars->source->rot_rows,g_hit_matrix_buf,0);
         }
         {
-        float half=0.5f;
-        float one=1.f;
         vars->height=vars->previousHeight=moby->position[2];
         { u16 distance=90; moby->draw_dist=distance; moby->update_dist=distance; }
-        vars->f228=0.1f; vars->w22C=0; vars->f230=one; vars->f234=0.1f;
-        vars->f170=half;vars->f174=half;vars->b1B7=1;
+        vars->f228=0.1f; vars->w22C=0; vars->f230=1.f; vars->f234=0.1f;
+        vars->f170=0.5f;vars->f174=0.5f;vars->b1B7=1;
         vars->f238=0.1f; vars->b150=12; vars->w188=3; vars->b156=5;
         vars->f17C=0.15f; vars->range=16.f; vars->phase=1;
-        if (!vars->healthSet) {vars->health=one;vars->healthSet=1;}
+        if (!vars->healthSet) {vars->health=1.f;vars->healthSet=1;}
         }
         vars->w50=0;vars->f84=0.5f;vars->f54=0.2f;vars->f5C=vars->f58=0.75f;
         vars->f60=1.5707965f;vars->f80=0.52359885f;
@@ -161,9 +159,9 @@ int leviathan_update_helper(Moby *moby)
         spawn->state=0;spawn->command=0;spawn->in_view=1;
         qcopy(spawn->position,vars->source->position);
         spawn->position[2]+=1.f;refresh_moby_spatial_bounds(spawn);moby_copy_hero_light(spawn);
-        effect_vars=spawn->pvars;*(float *)(effect_vars + 0)=0.1f;
+        effect_vars=spawn->pvars;*(float *)effect_vars=0.1f;
         anim_start_blended(spawn,1,0,20);
-        { float duration=*(float *)(effect_vars + 0); spawn->state=2;spawn->anim_speed=duration+duration; }
+        { float duration=*(float *)effect_vars; spawn->state=2;spawn->anim_speed=duration+duration; }
         goto success;
     }
     gfx_update_color_fade(moby,&vars->damageState);

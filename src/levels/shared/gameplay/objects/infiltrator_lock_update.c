@@ -124,9 +124,9 @@ void infiltrator_lock_update(Moby *obj) {
         }
         matrix_mul_vec3(vec,g_level_data_block_d_gp,obj->rot_rows);
         FastVecAdd(vec,vec,obj->position);
-        FastVecSub((g_hero.motion.platform_delta),vec,(g_hero.motion.pos));
+        FastVecSub(g_hero.motion.platform_delta,vec,(g_hero.motion.pos));
         g_hero.motion.platform_delta[2]=0;
-        vec_clamp_length((g_hero.motion.platform_delta),0.012500001f);
+        vec_clamp_length(g_hero.motion.platform_delta,0.012500001f);
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],3.1415927f),0.017453296f);
         g_hero.gadget_hold_timer=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);

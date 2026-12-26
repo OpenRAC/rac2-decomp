@@ -90,15 +90,13 @@ char *weapon_l23_find_best_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
-                CollisionHit *col;
                 if(++tries>6) break;
-                col=&g_last_ray_hit;
-                hit=col->moby;
+                hit=g_last_ray_hit.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[disabled_count++]=hit; hit->collision=0;
                         if(disabled_count>127) break;
-                        qcopy(&frame.ray,&col->point);
+                        qcopy(&frame.ray,&g_last_ray_hit.point);
                         continue;
                     }
                     if(hit==candidate) break;

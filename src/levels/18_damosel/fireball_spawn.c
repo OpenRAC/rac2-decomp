@@ -42,7 +42,7 @@ char *fireball_spawn(int owner, char *position, char *velocity, int value, float
         state->life = timer;
         state->bounces = 0;
         *(int *)object->rot = 0;
-        *(int *)&object->rot[1] = 0;
+        object->rot[1] = 0;
         angle = fast_arc_tan(*(float *)velocity, *(float *)(velocity+4));
         object->rot[2] = angle;
         state->damage = extra;

@@ -32,8 +32,8 @@ void part_update_burst_ember_pal(char *p) {
   }
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   vec_clear_128(&c);
-  { Hero *hero = &g_hero;
-  c.source=hero->moby;c.flags=0x10000;c.kind=2;c.source_class=0x820;c.strength=1;c.damage=1.0f;c.has_push=0; }
+  { 
+  c.source=g_hero.moby;c.flags=0x10000;c.kind=2;c.source_class=0x820;c.strength=1;c.damage=1.0f;c.has_push=0; }
   if((g_game_time[0]+*(unsigned char *)(q+0x17))%10==0)
    coll_process_hit(0.2f,p+16,16,(int)c.source,(int)&c);
   break;

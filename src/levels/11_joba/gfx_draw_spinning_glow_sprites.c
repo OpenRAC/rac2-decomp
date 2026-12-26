@@ -49,8 +49,8 @@ void gfx_draw_spinning_glow_sprites(Moby *moby)
     FillQuadPacket(&packets[1], g_glow_quad_params_b[0], g_glow_quad_params_d[0],
                       g_glow_l11_quad_uvs, g_glow_render_quads_b, 1);
     for (i = 0; i < 4; i++) {
-        *(int *)&packets[0].colors[i] += *(int *)vars;
-        *(int *)&packets[1].colors[i] += *(int *)vars;
+        packets[0].colors[i] += *(int *)vars;
+        packets[1].colors[i] += *(int *)vars;
     }
     vec_clear_128(angles);
     angles[0] = 0.52359879f;

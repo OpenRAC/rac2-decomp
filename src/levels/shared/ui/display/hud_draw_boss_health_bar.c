@@ -47,9 +47,7 @@ void hud_draw_boss_health_bar(float fraction)
     left = g_boss_bar_left;
     right = left + width;
     t = (float)g_boss_bar_bottom[0] * g_hud_label_scale[0] + 0.5f;
-    do {
-        bottom = t;
-    } while (0);
+    bottom = t;
     if (g_is_pal_video[0])
         bottom -= g_boss_bar_height_offset;
     AppendScreenRectPacket(left, top, right, bottom, color, 0);

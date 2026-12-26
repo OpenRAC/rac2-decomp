@@ -159,14 +159,13 @@ extern float g_info_panel_counter_offset_y;
 /* Places the four counter text objects relative to the info panel position (PAL). */
 void planet_screen_place_counters_pal(UiPlanetScreen *self)
 {
-    float zero = 0.0f;
 
     widget_set_position(&self->hint, g_info_panel_counter_offset_x + ((Vec2f *)self->position)->x,
-            g_info_panel_counter_offset_y + ((Vec2f *)self->position)->y, zero, zero);
+            g_info_panel_counter_offset_y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(self->counters, g_info_panel_counter_x0 + ((Vec2f *)self->position)->x,
-            g_info_panel_counter_y0 + ((Vec2f *)self->position)->y, zero, zero);
+            g_info_panel_counter_y0 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->counters[1], g_info_panel_counter_x1 + ((Vec2f *)self->position)->x,
-            g_info_panel_counter_y1 + ((Vec2f *)self->position)->y, zero, zero);
+            g_info_panel_counter_y1 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->counters[2], g_info_panel_counter_x2 + ((Vec2f *)self->position)->x,
-            g_info_panel_counter_y2 + ((Vec2f *)self->position)->y, zero, zero);
+            g_info_panel_counter_y2 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
 }

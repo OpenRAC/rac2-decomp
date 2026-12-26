@@ -50,7 +50,7 @@ void three_part_turret_init_update_pal(Moby *self)
     if ((unsigned char)self->state == 0) {
         data->unk_018 = ((char *)&data->unk_110);
         data->sound = 1;
-        *(int *)&data->angle = 0;
+        data->angle = 0;
         data->ticks = 0;
         data->range *= 0.01745329424738884f;
         {

@@ -83,7 +83,7 @@ void smasher_robot_update_aim_and_init_pal(Moby *object)
             matrix_from_basis_rows(state->last_target, object->rot_rows);
             gravity_get_up_direction(object->position, state->up, 0);
             if (!arena_is_point_in_inner_zone((int)object->parent, object->position)) {
-                *(s32 *)&state->info.health = 0;
+                state->info.health = 0;
                 moby_set_state(object, 11, 5);
             }
         }

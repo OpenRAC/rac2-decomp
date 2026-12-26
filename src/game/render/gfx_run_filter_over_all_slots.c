@@ -5,8 +5,10 @@
 #include "game/math.h"
 #include "game/ui.h"
 #include "structs/disc_table.h"
+#include "globals/loader_memory.h"
+#include "globals/hero_moby_default.h"
 
-extern char g_loader_memory[];
+extern LoaderMemory g_loader_memory;
 extern char g_ram_end[];
 extern int g_packet_buffer_size[] __attribute__((sda));
 extern char g_free_memory_start[];
@@ -64,7 +66,7 @@ int iop_send_block(int source, int destination, int length)
 /* Works out where each big memory area starts and stores the addresses in one table. */
 void InitMemSlots(void)
 {
-    int *state = (int *)g_loader_memory;
+    int *state = (int *)&g_loader_memory;
     unsigned int start, size;
 
     memset(state, 0, 0x9C);
@@ -137,7 +139,7 @@ extern int g_is_pal_video __attribute__((sda));
 extern int g_iop_block_table[] __attribute__((sda));
 extern int g_vram_iop_offset __attribute__((sda));
 extern int g_vram_image_address __attribute__((sda));
-extern int g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 
 extern DiscTable g_disc_table;
 
@@ -212,7 +214,7 @@ void InitOnce(void)
     iop_init_remote_buffer_server();
     sce_cd_disk_ready(0);
     pad_init_ports();
-    state = (int *)g_loader_memory;
+    state = (int *)&g_loader_memory;
     g_iop_block_table[0] = -1;
     g_iop_block_table[12] = -1;
     g_vram_iop_offset = 0;
@@ -223,8 +225,8 @@ void InitOnce(void)
     g_iop_block_table[31] = 0x1D0000;
     g_iop_block_table[32] = 0x1E0000;
     g_iop_block_table[1] = state[0x78 / 4];
-    g_hero_moby_default[12] = -1;
-    g_hero_moby_default[6] = -1;
+    g_hero_moby_default.audio = -1;
+    g_hero_moby_default.format = -1;
     sce_cd_disk_ready(0);
     mc_show_message_on_problem();
     gfx_init_view_context();

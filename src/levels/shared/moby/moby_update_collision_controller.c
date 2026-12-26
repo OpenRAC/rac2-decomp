@@ -6,6 +6,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 
 typedef struct {
     float b0[4];
@@ -37,7 +38,7 @@ extern void ref_L11_00458DF0_00(char *p);
 extern void ref_L11_00458DF0_01(char *p, float scale);
 
 
-extern float g_camera_l11_state[];
+extern CameraSystem g_camera_l11_state;
 
 
 extern unsigned char g_hero_l11_position[];
@@ -205,10 +206,10 @@ void part_draw_billboard_sprite(char *position, void *color, void *alpha, int te
     local.k0 = (int)color + ((int)alpha << 24);
     local.v112 = 0;
     local.v220 = 0.0f;
-    local.f216 = fast_arc_tan(g_camera_l11_state[0x50] - *(float *)position,
-                                g_camera_l11_state[0x51] - *(float *)(position + 4));
-    pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l11_state + 0x50),
-                      g_camera_l11_state[0x52] - *(float *)(position + 8));
+    local.f216 = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)position,
+                                g_camera_l11_state.pos[1] - *(float *)(position + 4));
+    pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l11_state.pos),
+                      g_camera_l11_state.pos[2] - *(float *)(position + 8));
     local.f212 = -pitch;
     local.v208 = roll;
     euler_to_matrix(&local.m00, &local.v208);
@@ -230,17 +231,15 @@ extern void gfx_draw_aimed_packet(void *, int, int, int, int, float, float, floa
    own color. */
 void part_spawn_two_glow_effects(Moby *moby)
 {
-  float one;
   char *position = moby->position;
   int brightness = math_random_int_range(0x2F, 0x3F);
   int second_roll;
   float angle;
   gfx_draw_aimed_packet(position, (float) 0x103080, brightness, 0xB, 2, 2.0f, math_random_angle(), 1.0f);
-  one = 1.0f;
   second_roll = math_random_int_range(0x1F, 0x3F);
   brightness = second_roll;
   angle = math_random_angle();
-  gfx_draw_aimed_packet(position, 0x606060, brightness, 0xB, 2, one, angle, one);
+  gfx_draw_aimed_packet(position, 0x606060, brightness, 0xB, 2, 1.0f, angle, 1.0f);
 }
 
 

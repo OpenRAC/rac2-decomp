@@ -361,7 +361,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
 
     moby_transform_joint_to_world(moby, 0, position);
     settings = g_fin_query_settings;
-    target = SelectBestTargetInCone(moby->position, (g_hero.facing), ANGLE_22_5, ANGLE_45, &found_count, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &settings);
+    target = SelectBestTargetInCone(moby->position, g_hero.facing, ANGLE_22_5, ANGLE_45, &found_count, 0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &settings);
     CalculateAimedLaunchVelocity(velocity, position, target, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 10.0f,
                                  0.16666667f, THROW_GRAVITY, 0);
     is_ready = 1;

@@ -54,18 +54,12 @@ extern void BeginPreviewTransition(void);
 extern void credits_begin(void);
 
 /* Applies a requested change of mode: g_requested_game_mode holds the requested mode (-2 when none) and
-   g_current_game_mode the current one. The first dispatch runs the handler of the mode being left and the
+   g_current_game_mode the current one. The first switch runs the handler of the mode being left and the
    second the handler of the mode being entered; unless that one holds the change (hold), the
-   request becomes the current mode and is cleared. Both dispatches read the tables retail has in
-   its data (ten code addresses each, one per mode, g_mode_leave_jump_table and g_mode_enter_jump_table); `leaving` and
-   `entering` only keep the labels alive. A handler reached through a table starts with no known
-   values, so g_requested_game_mode is read again where retail reads it (the compare in the first handler of
-   mode 3) without any qualifier on the global. */
+   request becomes the current mode and is cleared. */
 /* Switches the game to a newly requested mode: shuts down the old mode, starts the new one and clears the request. */
 void game_mode_apply_request(void)
 {
-    static void *leaving[12] = {&&L1_3, &&L1_4, &&L1_1, &&L1_2, &&L1_6, &&L1_5, &&L1_7, &&L1_8, &&L1_9, &&L1_0, &&L1_def, &&shared};
-    static void *entering[11] = {&&L2_3, &&L2_0, &&L2_4, &&L2_1, &&L2_2, &&L2_6, &&L2_5, &&L2_7, &&L2_8, &&L2_9, &&L2_def};
     int oldMode = g_current_game_mode;
     int newMode;
     int hold;
@@ -78,122 +72,120 @@ void game_mode_apply_request(void)
     }
     if (g_request_enabled_flag == 0)
         return;
-    if ((unsigned)oldMode >= 10)
-        goto L1_def;
-    goto *g_mode_leave_jump_table[oldMode];
-L1_3:
-    if (g_requested_game_mode != GAME_MODE_MESSAGE || g_requested_mode_arg_a == 8)
-        RestoreMenuDisplayState();
-    goto E1;
-L1_4:
-    menu_end();
-    goto E1;
-L1_1:
-    mpeg_resume_after_movie();
-    goto shared;
-L1_2:
-    cutscene_end();
-shared:
-    g_fov_tangent = 0.62f;
-    cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
-    UpdateViewContext();
-    goto E1;
-L1_6:
-    if (g_requested_mode_arg_a != 4)
-        scene_end_playback();
-    goto E1;
-L1_5:
-    shop_reset_menu_camera();
-    goto E1;
-L1_7:
-    moby_show_all();
-    goto E1;
-L1_8:
-    game_noop();
-    goto E1;
-L1_9:
-    credits_end();
-    goto E1;
-L1_def:
-    raise_kernel_trap();
-L1_0:
-E1:
-    request_set_setting_a(10);
-    hold = 0;
-    newMode = g_requested_game_mode;
-    if ((unsigned)newMode >= 10)
-        goto L2_def;
-    goto *g_mode_enter_jump_table[newMode];
-L2_3:
-    if (g_previous_game_mode != GAME_MODE_MESSAGE || menu_get_mode() == 8)
-        menu_init_pause_state(g_requested_mode_arg_a);
-L2_0:
-    hold = 0;
-    goto E2;
-L2_4:
-    menu_set_mode(g_requested_mode_arg_a, g_requested_mode_arg_b);
-    goto E2;
-L2_1:
-    mpeg_start_movie_from_toc(g_requested_mode_arg_b);
-    hold = 0;
-    goto E2;
-L2_2:
-    if ((unsigned)(g_current_game_mode - 1) >= 2) {
-        float f;
-        ApproachValue(&g_mode_fade_scale, 1.2f, 0.10000001f);
-        f = g_mode_fade_scale;
-        g_screen_fade = f;
-        if (1.0f < f)
-            g_screen_fade = 1.0f;
-        if (1.2f <= f) {
+    switch (oldMode) {
+    case 3:
+            if (g_requested_game_mode != GAME_MODE_MESSAGE || g_requested_mode_arg_a == 8)
+                RestoreMenuDisplayState();
+            goto E1;
+    case 4:
+            menu_end();
+            goto E1;
+    case 1:
+            mpeg_resume_after_movie();
+            goto shared;
+    case 2:
+            cutscene_end();
+        shared:
+            g_fov_tangent = 0.62f;
+            cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+            UpdateViewContext();
+            goto E1;
+    case 6:
+            if (g_requested_mode_arg_a != 4)
+                scene_end_playback();
+            goto E1;
+    case 5:
+            shop_reset_menu_camera();
+            goto E1;
+    case 7:
+            moby_show_all();
+            goto E1;
+    case 8:
+            game_noop();
+            goto E1;
+    case 9:
+            credits_end();
+            goto E1;
+    default:
+            raise_kernel_trap();
+    case 0:
+        E1:
+            request_set_setting_a(10);
             hold = 0;
-            g_mode_fade_scale = 1.0f;
-            cutscene_start(g_requested_mode_arg_a);
-        } else {
-            hold = 1;
-        }
-    } else {
-        cutscene_start(g_requested_mode_arg_a);
-    }
-    goto E2;
-L2_6:
-    if (g_requested_mode_arg_a == 5) {
-        data_set_small_value_and_refresh(g_requested_mode_arg_b, 1);
-    } else if (g_requested_mode_arg_a == 6) {
-        scene_init_playback_state();
-    } else {
-        if (g_previous_game_mode == GAME_MODE_MENU)
-            scene_init_list(g_requested_mode_arg_b);
-        else
-            scene_reset_state_on_start();
-        g_mode_change_flag = 1;
-    }
-    goto E2;
-L2_5:
-    OpenVendorMenu(g_requested_mode_arg_a);
-    goto E2;
-L2_7:
-    {
-        int fallback = g_moby_hide_mode_a;
-        moby_hide_all(g_requested_mode_arg_a ? g_requested_mode_arg_a : fallback, g_requested_mode_arg_b);
-    }
-    goto E2;
-L2_8:
-    BeginPreviewTransition();
-    goto E2;
-L2_9:
-    credits_begin();
-    goto E2;
-L2_def:
-    raise_kernel_trap();
-E2:
-    if (hold == 0) {
-        int state;
-        if (g_requested_mode_done_flag != 0)
-            *g_requested_mode_done_flag = 1;
-        state = g_requested_game_mode;
-        g_requested_game_mode = GAME_MODE_NONE;
-        g_current_game_mode = state;
-        g_requested_mode_done_flag = 0;
-    }
+            newMode = g_requested_game_mode;
+            switch (newMode) {
+            case 3:
+                    if (g_previous_game_mode != GAME_MODE_MESSAGE || menu_get_mode() == 8)
+                        menu_init_pause_state(g_requested_mode_arg_a);
+            case 0:
+                    hold = 0;
+                    goto E2;
+            case 4:
+                    menu_set_mode(g_requested_mode_arg_a, g_requested_mode_arg_b);
+                    goto E2;
+            case 1:
+                    mpeg_start_movie_from_toc(g_requested_mode_arg_b);
+                    hold = 0;
+                    goto E2;
+            case 2:
+                    if ((unsigned)(g_current_game_mode - 1) >= 2) {
+                        float f;
+                        ApproachValue(&g_mode_fade_scale, 1.2f, 0.10000001f);
+                        f = g_mode_fade_scale;
+                        g_screen_fade = f;
+                        if (1.0f < f)
+                            g_screen_fade = 1.0f;
+                        if (1.2f <= f) {
+                            hold = 0;
+                            g_mode_fade_scale = 1.0f;
+                            cutscene_start(g_requested_mode_arg_a);
+                        } else {
+                            hold = 1;
+                        }
+                    } else {
+                        cutscene_start(g_requested_mode_arg_a);
+                    }
+                    goto E2;
+            case 6:
+                    if (g_requested_mode_arg_a == 5) {
+                        data_set_small_value_and_refresh(g_requested_mode_arg_b, 1);
+                    } else if (g_requested_mode_arg_a == 6) {
+                        scene_init_playback_state();
+                    } else {
+                        if (g_previous_game_mode == GAME_MODE_MENU)
+                            scene_init_list(g_requested_mode_arg_b);
+                        else
+                            scene_reset_state_on_start();
+                        g_mode_change_flag = 1;
+                    }
+                    goto E2;
+            case 5:
+                    OpenVendorMenu(g_requested_mode_arg_a);
+                    goto E2;
+            case 7:
+                    {
+                        int fallback = g_moby_hide_mode_a;
+                        moby_hide_all(g_requested_mode_arg_a ? g_requested_mode_arg_a : fallback, g_requested_mode_arg_b);
+                    }
+                    goto E2;
+            case 8:
+                    BeginPreviewTransition();
+                    goto E2;
+            case 9:
+                    credits_begin();
+                    goto E2;
+            default:
+                    raise_kernel_trap();
+                E2:
+                    if (hold == 0) {
+                        int state;
+                        if (g_requested_mode_done_flag != 0)
+                            *g_requested_mode_done_flag = 1;
+                        state = g_requested_game_mode;
+                        g_requested_game_mode = GAME_MODE_NONE;
+                        g_current_game_mode = state;
+                        g_requested_mode_done_flag = 0;
+                    }
+            }
+}
 }

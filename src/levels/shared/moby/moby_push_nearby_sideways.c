@@ -23,17 +23,15 @@ void moby_push_nearby_sideways(Moby *self)
     u8 *pos;
     int n;
     int i;
-    Hero *game;
 
     n = coll_process_hit(self->position, g_sideways_push_hit_param, 0, self, 0);
     if (n == 0)
         return;
     for (i = 0; i < n; i++) {
-        game = &g_hero;
         obj = g_moby_pointer_list_2[i];
-        if (obj == game->moby) {
-            qcopy(seen, game->motion.pos);
-            if (game->grounded_frames == 0)
+        if (obj == g_hero.moby) {
+            qcopy(seen, g_hero.motion.pos);
+            if (g_hero.grounded_frames == 0)
                 continue;
             pos = obj->position;
         } else {

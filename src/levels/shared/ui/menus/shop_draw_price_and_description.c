@@ -14,8 +14,7 @@ extern unsigned int level_get_native_table_entry(int);
 void shop_draw_price_and_description(void) {
     unsigned int colors[4];
     char text[256];
-    VendorState *model = &g_level_vendor_state;
-    int price = model->rows.armor[model->selected].price;
+    int price = g_level_vendor_state.rows.armor[g_level_vendor_state.selected].price;
     int y;
     unsigned long long color;
     if (price > 0) {
@@ -35,7 +34,7 @@ void shop_draw_price_and_description(void) {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
         text_draw_centered_medium(256, y, 0x80F0F0F0ULL,
-            (unsigned char *)GetLocalizedString(level_get_native_table_entry(model->rows.armor[model->selected].armor)), -1);
+            (unsigned char *)GetLocalizedString(level_get_native_table_entry(g_level_vendor_state.rows.armor[g_level_vendor_state.selected].armor)), -1);
     } else {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;

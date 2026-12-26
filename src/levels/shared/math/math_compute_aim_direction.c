@@ -34,10 +34,10 @@ void math_compute_aim_direction(char *result, char *target, float blend, float l
         *(VecQuad *)probe = g_hero_l00_position;
     FastVecSub(result, probe, target);
     vec_scale_to_length(result, result, 1.0f);
-    alignment = FastVecDot(result, (g_hero.facing));
+    alignment = FastVecDot(result, g_hero.facing);
     if (alignment < FastCos(maxAngle)) {
-        FastVecCross(axis, result, (g_hero.facing));
-        math_apply_axis_rotation_to_quat(result, (g_hero.facing), axis, maxAngle);
+        FastVecCross(axis, result, g_hero.facing);
+        math_apply_axis_rotation_to_quat(result, g_hero.facing, axis, maxAngle);
         vec_scale_to_length(result, result, blend);
     } else {
         FastVecScale(result, result, blend);

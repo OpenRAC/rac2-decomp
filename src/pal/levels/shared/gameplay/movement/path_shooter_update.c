@@ -75,7 +75,7 @@ void path_shooter_update_pal(Moby *obj) {
         break;
     case 6:
         if(AimAtPathCursorAndAdvance_pal(obj)) {
-            if(vars->stop_point==*(int *)((u8 *)(g_path_zone_table[vars->zone]) + 0)-1) {
+            if(vars->stop_point==*(int *)((u8 *)(g_path_zone_table[vars->zone]))-1) {
                 moby_set_state(obj,3,-1);
                 if(obj->next_seq!=9)anim_start_blended_pal(obj,9,0,17);
             } else {

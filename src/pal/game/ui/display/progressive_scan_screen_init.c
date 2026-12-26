@@ -19,11 +19,11 @@ void progressive_scan_screen_init_pal (UiToggleScreen *menu, UiPool *owner)
   UiPromptBar *prompt_bar;
   s32 alloc;
   s32 text, second;
-  *(s32 *)&menu->pool = owner;
+  menu->pool = owner;
   if (owner != 0)
     {
       alloc = ui_use_cell (16, pool_alloc_cell (owner, owner));
-      *(s32 *)&menu->position = alloc;
+      menu->position = alloc;
       ((s32 *) alloc)[1] = 0;
       ((s32 *) alloc)[2] = 0;
       ((s32 *) alloc)[3] = 0;

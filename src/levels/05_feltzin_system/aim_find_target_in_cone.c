@@ -90,15 +90,13 @@ char *aim_l05_find_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *pitch
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,obj,0)) {
-                CollisionHit *col;
                 if(++tries>6) break;
-                col=&g_collision_l05_result;
-                hit=col->moby;
+                hit=g_collision_l05_result.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[n++]=hit; hit->collision=0;
                         if(n>127) break;
-                        qcopy(&frame.ray,&col->point);
+                        qcopy(&frame.ray,&g_collision_l05_result.point);
                         continue;
                     }
                     if(hit==candidate) break;

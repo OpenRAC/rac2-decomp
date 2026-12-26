@@ -24,8 +24,6 @@ void UpdateLaunchVolume_pal(Moby *self) {
     AranosPrisonSwingVars *state = self->pvars;
     unsigned short *list;
     Moby *rider;
-    Hero *hero;
-    Hero *hero2;
     int inside;
     float target_height;
     float rise;
@@ -57,9 +55,8 @@ void UpdateLaunchVolume_pal(Moby *self) {
             }
         }
     }
-    hero = &g_hero;
-    if ((hero->ground_moby == self && hero->grounded_frames != 0) ||
-        hero->ground_distance < 0.5f) {
+    if ((g_hero.ground_moby == self && g_hero.grounded_frames != 0) ||
+        g_hero.ground_distance < 0.5f) {
         FastVecSub(off, g_hero.motion.pos, self->position);
         vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
         off[3] = 1.0f;
@@ -67,15 +64,14 @@ void UpdateLaunchVolume_pal(Moby *self) {
         inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
         if (inside) {
             transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
-            hero2 = &g_hero;
             target_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
-            rise = target_height - hero2->motion.pos[2];
+            rise = target_height - g_hero.motion.pos[2];
             rise *= 2.0f; duration = square_root(rise / 0.008f);
             fall = (target_height - tmp[2]) * 2.0f; duration += square_root(fall / 0.008f);
-            FastVecSub(vec, tmp, hero2->motion.pos); FastVecScale(vec, vec, 1.0f / duration);
+            FastVecSub(vec, tmp, g_hero.motion.pos); FastVecScale(vec, vec, 1.0f / duration);
             vec[2] = square_root(rise * 0.008f);
             hero_l00_set_move_state_pal(0x44, 1);
-            qcopy(hero2->motion.velocity, vec);
+            qcopy(g_hero.motion.velocity, vec);
         }
     }
 }

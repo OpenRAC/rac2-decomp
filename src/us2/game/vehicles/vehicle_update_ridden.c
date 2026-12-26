@@ -71,7 +71,6 @@ void vehicle_update_ridden_us2(Moby *moby)
     char *vars = moby->pvars;
     int i, hit, action;
     float (*particles)[2];
-    Hero *hero;
 
     if ((moby->state) >= 2)
     gravity_get_dir_at_object(moby, g_vehicle_gravity_direction, 1);
@@ -116,8 +115,7 @@ void vehicle_update_ridden_us2(Moby *moby)
             level_store_value_pair_us2(0, hud_draw_timer_b);
         /* fall through */
     case 1:
-        hero = &g_hero;
-        action = hero->state.current;
+        action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             cam_clear_moby_in_view();
@@ -136,17 +134,16 @@ void vehicle_update_ridden_us2(Moby *moby)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(((Moby *)moby)->position, vars, 0.0030555557f);
         if (CollLine(&scratch.previous, ((Moby *)moby)->position, 0, moby, 0)) {
-            CollisionHit *collision = &g_collision_hit;
-            Moby *other = (char *)collision->moby;
-            if (other && (other == hero->moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
+            Moby *other = (char *)g_collision_hit.moby;
+            if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
-            qcopy(((Moby *)moby)->position, (Vec4f *)&collision->point);
+            qcopy(((Moby *)moby)->position, (Vec4f *)&g_collision_hit.point);
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
             cam_switch_to_camera_27(((Moby *)moby)->position, ((Moby *)moby)->rot, moby);
             (moby->state) = 2;
             anim_start_blended(moby, 1, 0, 10);
-            *(int *)&moby->anim_speed = 0;
+            moby->anim_speed = 0;
         }
         break;
     case 2:

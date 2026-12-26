@@ -76,7 +76,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
 
         FastVecSub(&delta, &g_sound_slot_positions[slot], &origin);
         vec_scale_to_length(basis, &delta, 1);
-        FastVecCross(&axis[1], axis, ((Vec4 *)g_hero.gravity_dir));
+        FastVecCross(&axis[1], axis, g_hero.gravity_dir);
         vec_scale_to_length(&axis[1], &axis[1], -1.0f);
         FastVecCross(&axis[2], &axis[1], axis);
         qcopy(packets[0].corners, &width);

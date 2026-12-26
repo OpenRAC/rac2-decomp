@@ -14,7 +14,6 @@ extern void museum_info_stand_advance_state(char *);
 
 /* Updates a museum info stand: waits for the player to look at it and press the button, then moves the hero to the exhibit and back. */
 void museum_info_stand_update_us2(Moby *object) {
-    Hero *hero;
     MuseumInfoVars *state = object->pvars;
     int id;
 
@@ -55,26 +54,24 @@ void museum_info_stand_update_us2(Moby *object) {
         } else {
             id = 0x133F;
         }
-        hero = &g_hero;
-        if (hero->ground_moby == object && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == object && g_hero.grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 Moby *entry = g_museum_entries + (state->entry << 8);
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction(entry->position, entry->rot, 0x6F, 1);
-                hero->hide_hero = 1;
+                g_hero.hide_hero = 1;
             }
         }
         break;
     case 4:
         break;
     case 5: {
-        Hero *h = &g_hero;
 
-        if (h->state.current == HERO_STATE_STAND_STILL) {
-            h->hide_hero = 0;
-            hero_reset_position_and_direction(&h->motion, h->motion.rot, 0, 0);
+        if (g_hero.state.current == HERO_STATE_STAND_STILL) {
+            g_hero.hide_hero = 0;
+            hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0, 0);
         }
         object->state = 3;
         break;

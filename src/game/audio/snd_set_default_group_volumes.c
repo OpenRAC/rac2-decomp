@@ -12,12 +12,11 @@ extern s32 g_effects_volume;
 /* Sets the starting volume of each of the six sound groups. */
 void snd_set_default_group_volumes(void)
 {
-    SoundVoices *sound_state = &g_sound_state;
     int max_volume = g_effects_volume;
-    sound_state->group_volume[0] = max_volume * 7 / 10;
-    sound_state->group_volume[1] = g_music_volume;
-    sound_state->group_volume[2] = max_volume;
-    sound_state->group_volume[3] = max_volume * 6 / 10;
-    sound_state->group_volume[4] = 614;
-    sound_state->group_volume[5] = max_volume * 25 / 32;
+    g_sound_state.group_volume[0] = max_volume * 7 / 10;
+    g_sound_state.group_volume[1] = g_music_volume;
+    g_sound_state.group_volume[2] = max_volume;
+    g_sound_state.group_volume[3] = max_volume * 6 / 10;
+    g_sound_state.group_volume[4] = 614;
+    g_sound_state.group_volume[5] = max_volume * 25 / 32;
 }

@@ -42,7 +42,6 @@ void arena_update_fighters_inside_pal(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
     Moby *entry;
-    Hero *player;
 
     FOR_EACH_ID(cursor, 0xC0) {
         entry = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
@@ -86,8 +85,7 @@ void arena_update_fighters_inside_pal(Moby *object) {
             break;
         }
     }
-    player = &g_hero;
-    if (arena_is_target_outside(object, player->moby, 1))
+    if (arena_is_target_outside(object, g_hero.moby, 1))
         hero_record_play_counters();
 }
 

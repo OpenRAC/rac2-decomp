@@ -3,7 +3,6 @@
 #include "game/audio.h"
 #include "structs/hero.h"
 
-extern Hero g_hero;
 
 /* Keeps a sound slot playing the wanted object, starting a new sound if it changed or stopped. */
 void snd_update_slot_object(int index, int wanted, int handle)

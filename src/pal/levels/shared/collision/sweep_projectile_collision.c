@@ -62,7 +62,6 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     float forward[4];
     float hit_point[4];
     float target[4];
-    Collision *collision;
     Moby *hit_moby;
     Moby *result = 0;
     float remaining;
@@ -111,11 +110,10 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     }
 
     if (collided) {
-        collision = &g_probe_hit;
-        if (collision->moby) {
-            if (collision->moby != vars->ignored) {
+        if (g_probe_hit.moby) {
+            if (g_probe_hit.moby != vars->ignored) {
                 projectile->command = 2;
-                hit_moby = collision->moby;
+                hit_moby = g_probe_hit.moby;
                 if (hit_moby->oclass == 0xA1F)
                     qcopy(pos, projectile->position);
                 else
@@ -127,18 +125,18 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
                 vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
                 vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
             }
-        } else if (collision->count > 0) {
+        } else if (g_probe_hit.count > 0) {
             *(VecQuad *)forward = *(VecQuad *)direction;
-            sceVu0Normalize(&collision->hit.normal, &collision->hit.normal);
+            sceVu0Normalize(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal);
             sceVu0Normalize(forward, forward);
-            dot = FastVecDot(forward, &collision->hit.normal);
+            dot = FastVecDot(forward, &g_probe_hit.hit.normal);
             if (dot > 0 && dot < 0.707f) {
-                FastVecScale(&collision->hit.normal, &collision->hit.normal, dot);
-                FastVecAdd(direction, direction, &collision->hit.normal);
+                FastVecScale(&g_probe_hit.hit.normal, &g_probe_hit.hit.normal, dot);
+                FastVecAdd(direction, direction, &g_probe_hit.hit.normal);
                 add_vectors(target, pos, direction);
                 projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
                 projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-                *(VecQuad *)hit_point = (VecQuad)collision->hit.point.q;
+                *(VecQuad *)hit_point = (VecQuad)g_probe_hit.hit.point.q;
                 part_l04_spawn_burst_pal(hit_point, direction, 4, 0);
             } else {
                 projectile->command = 1;

@@ -102,9 +102,6 @@ extern s32 g_player_stats;
    run out, one of the messages not yet played is chosen at random and started (PAL: 50 Hz timings). */
 void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, float threshold) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    MusicStreamState *music = &g_music_state;
-    Hero *hero;
-    Hero *hero_again;
     s32 id23;
     s32 id24;
     s32 list[12];
@@ -115,9 +112,9 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
     s32 count;
     float time_total;
 
-    if (music->secondary.handle != 0)
+    if (g_music_state.secondary.handle != 0)
         return;
-    if (music->queued_secondary_track != -1)
+    if (g_music_state.queued_secondary_track != -1)
         return;
     if (state->action_delay != 0)
         return;
@@ -154,14 +151,12 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
                 list_ptr[candidate_count++] = id;
         }
     }
-    hero = &g_hero;
-    if ((float)hero->health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
+    if ((float)g_hero.health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
         id23 = 0x23;
         if (state->unk_216 == 0)
             list[candidate_count++] = id23;
     }
-    hero_again = &g_hero;
-    if (hero_again->health.hp <= 0) {
+    if (g_hero.health.hp <= 0) {
         id24 = 0x24;
         if (state->unk_218 == 0)
             list[candidate_count++] = id24;

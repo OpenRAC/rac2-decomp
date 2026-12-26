@@ -273,33 +273,30 @@ void projectile_falling_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_collision_result;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_collision_result.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 <= 0x121) {
-                    reread = &g_collision_result;
-                    model = reread->moby;
+                    model = g_collision_result.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        qcopy(obj->position, &g_collision_result.point);
+                        reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_collision_result.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    qcopy(obj->position, &g_collision_result.point);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
                 }
             }
         }
@@ -322,7 +319,6 @@ void projectile_bouncing_update(Moby *obj) {
     AranosProjectileFallingVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -348,34 +344,30 @@ void projectile_bouncing_update(Moby *obj) {
     frame.packet.strength = 1;
     (ctx->fade_frames)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        collision = &g_collision_result;
-        hit = collision->moby;
+        hit = g_collision_result.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer_18 < 0x122) {
-                reread = &g_collision_result;
-                model = reread->moby;
+                model = g_collision_result.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_collision_result.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_collision_result;
-            if (collision->surface > 0) {
+            if (g_collision_result.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                qcopy(position, &g_collision_result.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_result.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer_18)) {
@@ -495,7 +487,7 @@ void path_walker_update(Moby *self)
         break;
     case 4:
         path=g_launch_path_table[d->launch_path];
-        if (d->path_point>=*(int *)(path + 0)) {
+        if (d->path_point>=*(int *)path) {
             d->launch_path=-1;
             d->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
@@ -505,7 +497,7 @@ void path_walker_update(Moby *self)
             vec_scale_to_length(delta,delta,d->move.speed);
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) (d->path_point)++;
-            if (d->path_point>=*(int *)(path + 0)-6 && d->move.speed>=0.10000001f)
+            if (d->path_point>=*(int *)path-6 && d->move.speed>=0.10000001f)
                 d->move.speed-=0.0022222223f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;

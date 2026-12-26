@@ -194,13 +194,12 @@ extern char g_str_slot_award[];
 extern int g_hovering_object_count __attribute__((sda));
 extern int g_one_shot_flag __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
-extern void *D_L02_002A52D0[5];
 
 extern PlayerStats g_player_stats __attribute__((sda));
 
 /* Re-arms the actor (moby_set_state with 1), builds a random point near it (a, from
    moby_compute_local_point, plus the offset b from math_random_planar_offset) and acts on the mode at +0x5C of
-   its state (the one slot_machine_roll_result rolls), through the level's own jump table. Mode 1 starts
+   its state (the one slot_machine_roll_result rolls). Mode 1 starts
    an effect (part_spawn_bolt_pickups). Mode 2 sets the word at +0xA4, decrements g_hovering_object_count and
    changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object SpawnWeaponAmmoPickup
    makes at the point. Mode 4 calls moby_create_effect_at_position and prints g_str_slot_award. Mode 5 runs a
@@ -208,7 +207,6 @@ extern PlayerStats g_player_stats __attribute__((sda));
    adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
 void slot_machine_award_prize(Moby *actor) {
-    static void *tab[] = { &&prize_bolts, &&prize_state_five, &&prize_ammo, &&prize_spawn_effect, &&prize_jackpot };
     SlotVars *state = actor->pvars;
     float spawn_point[4];
     float random_offset[4];
@@ -221,43 +219,41 @@ void slot_machine_award_prize(Moby *actor) {
     moby_compute_local_point(actor, spawn_point, 3.0f, 0.0f, 2.0f);
     FastVecAdd(spawn_point, random_offset, spawn_point);
     prize_mode = state->mode_5C - 1;
-    if (prize_mode < 5)
-        goto *D_L02_002A52D0[prize_mode];
-    goto other;
-prize_bolts:
-    PlayMobySound(2, 0x20, actor);
-    part_spawn_bolt_pickups(actor, 0xF, 0x41, 3, -1, 4, 0.0f);
-    goto done;
-prize_state_five:
-    state->has_started = 1;
-    g_hovering_object_count--;
-    moby_set_state(actor, 5, -1);
-    goto done;
-prize_ammo:
-    PlayMobySound(2, 0x20, actor);
-    PickAmmoDropItem(actor, &ammo_item);
-    pickup_velocity = *(char **)(SpawnWeaponAmmoPickup(spawn_point, ammo_item, -1, 0) + 0x68);
-    FastVecScale(pickup_velocity, pickup_velocity, 0.35f);
-    goto done;
-prize_spawn_effect:
-    PlayMobySound(2, 0x20, actor);
-    moby_create_effect_at_position(spawn_point, 0);
-    STUB_printf(g_str_slot_award);
-    goto done;
-prize_jackpot:
-    PlayMobySound(2, 0x20, actor);
-    if (g_player_stats.once == 0) {
-        g_player_stats.once = 1;
-        snd_play_from_global_bank(1, 0, 0);
-        msg_box_show_short_text_id(0x1233, -1);
-        g_one_shot_flag = 1;
+    switch (prize_mode) {
+    case 0:
+        PlayMobySound(2, 0x20, actor);
+        part_spawn_bolt_pickups(actor, 0xF, 0x41, 3, -1, 4, 0.0f);
+        return;
+    case 1:
+        state->has_started = 1;
+        g_hovering_object_count--;
+        moby_set_state(actor, 5, -1);
+        return;
+    case 2:
+        PlayMobySound(2, 0x20, actor);
+        PickAmmoDropItem(actor, &ammo_item);
+        pickup_velocity = *(char **)(SpawnWeaponAmmoPickup(spawn_point, ammo_item, -1, 0) + 0x68);
+        FastVecScale(pickup_velocity, pickup_velocity, 0.35f);
+        return;
+    case 3:
+        PlayMobySound(2, 0x20, actor);
+        moby_create_effect_at_position(spawn_point, 0);
+        STUB_printf(g_str_slot_award);
+        return;
+    case 4:
+        PlayMobySound(2, 0x20, actor);
+        if (g_player_stats.once == 0) {
+            g_player_stats.once = 1;
+            snd_play_from_global_bank(1, 0, 0);
+            msg_box_show_short_text_id(0x1233, -1);
+            g_one_shot_flag = 1;
+        }
+        g_player_bolts += 300;
+        return;
+    default:
+        PlayMobySound(3, 0x20, actor);
+        return;
     }
-    g_player_bolts += 300;
-    goto done;
-other:
-    PlayMobySound(3, 0x20, actor);
-done:
-    return;
 }
 
 /* DrawScrollingTileBands moved to L02_003E7B58.c */
@@ -553,21 +549,21 @@ void actor_update_loop_effect(Moby *actor) {
     CombatActorVars *state = actor->pvars;
 
     if (actor->state < 4) {
-        *(s32 *)&state->aim_moby = 0;
+        state->aim_moby = 0;
         goto done;
     }
 
     if (state->unk_4EA == 1) {
         state->unk_4E8 =
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
-        *(s32 *)&state->aim_moby = (s32)state->aim.moby;
+        state->aim_moby = state->aim.moby;
     } else {
         if (arena_take_enemy_quota((int)actor->parent, actor->oclass) == 0)
             goto done;
         state->unk_4EA = 1;
         state->unk_4E8 =
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
-        *(s32 *)&state->aim_moby = (s32)state->aim.moby;
+        state->aim_moby = state->aim.moby;
     }
     return;
 
@@ -631,7 +627,7 @@ void actor_tear_down(Moby *actor) {
     if (state->unk_4EA == 1)
         IncrementMaktarTypeCounter((int)actor->parent, 0xB22);
     state->unk_4EA = 0;
-    *(s32 *)&state->aim_moby = 0;
+    state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
     if (actor->in_view != 0) {

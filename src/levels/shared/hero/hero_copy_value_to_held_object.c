@@ -10,6 +10,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "structs/camera.h"
 
 extern f32 ApproachValue(void *value, float target, float step);
 extern float FastDiffRots(float, float);
@@ -98,7 +99,7 @@ typedef struct {
     unsigned char pad_15C[0x214];
     HopVector basis;
 } HopSavedState;
-extern unsigned char g_camera_l03_state[];
+extern CameraSystem g_camera_l03_state;
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
 extern void cam_set_view_space_vector_length(void *, void *, float);
@@ -335,8 +336,8 @@ void HeroUpdateHopVelocity(void) {
 
         qcopy(&temp, &(*(HopPlayer *)g_hero_l03).field_190);
         if ((*(HopPlayer *)g_hero_l03).field_1454) {
-            (*(HopPlayer *)g_hero_l03).facing_angle = (*(HopSavedState *)g_camera_l03_state).angle;
-            qcopy(&(*(HopPlayer *)g_hero_l03).field_190, &(*(HopSavedState *)g_camera_l03_state).basis);
+            (*(HopPlayer *)g_hero_l03).facing_angle = g_camera_l03_state.rot[2];
+            qcopy(&(*(HopPlayer *)g_hero_l03).field_190, g_camera_l03_state.matrix[0]);
         }
         hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)g_hero_l03).field_494);
         if ((*(HopPlayer *)g_hero_l03).field_1454) {

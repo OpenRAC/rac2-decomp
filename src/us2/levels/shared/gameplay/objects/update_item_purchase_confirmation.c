@@ -22,14 +22,13 @@ extern void BuildShopChannelList(void);
 extern void PrepareVendorSelectionPreview_us2(void);
 
 void UpdateItemPurchaseConfirmation_us2(int *answer) {
-    VendorState *model = &g_level_vendor_state;
-    int cost = model->rows.mods[model->selected].price;
-    int state = model->buy_step;
+    int cost = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].price;
+    int state = g_level_vendor_state.buy_step;
     int category;
     int group;
     int enabled;
     if (state == 1) {
-        if (*(int *)((char *)model + 0x740) != 0) {
+        if (*(int *)((char *)&g_level_vendor_state + 0x740) != 0) {
             ref_L00_00373F48_00();
             g_level_vendor_state.buy_step = 2;
         } else g_level_vendor_state.buy_step = 0;
@@ -42,11 +41,11 @@ void UpdateItemPurchaseConfirmation_us2(int *answer) {
     } else if (state == 3) {
         *answer = 0;
         if (save_count_items_above_baseline() < cost) {
-            PlayMobySound(2, 17, *(char **)((char *)model + 0x28));
+            PlayMobySound(2, 17, *(char **)((char *)&g_level_vendor_state + 0x28));
             g_level_vendor_state.buy_step = 4;
         } else {
-            int g = g_level_vendor_state.rows.mods[model->selected].item;
-            int c = g_level_vendor_state.rows.mods[model->selected].mod;
+            int g = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item;
+            int c = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].mod;
             if ((unsigned long)g_weapon_mods_owned[g] & ((1U << (c * 2)) & 255UL)) *answer = 0;
             else *answer = 1;
             g_level_vendor_state.buy_step = 4;
@@ -55,9 +54,9 @@ void UpdateItemPurchaseConfirmation_us2(int *answer) {
         if (*answer != 0) {
         if (save_count_items_above_baseline() >= cost) {
             shop_set_message_text((void *)GetLocalizedString(0x2c61));
-            PlayMobySound(7, 17, *(char **)((char *)model + 0x28));
+            PlayMobySound(7, 17, *(char **)((char *)&g_level_vendor_state + 0x28));
             level_try_spend_counter(cost);
-            level_spawn_on_second_mode(g_spawn_second_mode_table[model->selected]);
+            level_spawn_on_second_mode(g_spawn_second_mode_table[g_level_vendor_state.selected]);
             category = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].mod;
             group = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item;
             switch (category) {
@@ -88,9 +87,9 @@ void UpdateItemPurchaseConfirmation_us2(int *answer) {
             BuildShopChannelList();
         } else {
             shop_set_message_text((void *)GetLocalizedString(0x2c62));
-            PlayMobySound(0, 17, *(char **)((char *)model + 0x28));
+            PlayMobySound(0, 17, *(char **)((char *)&g_level_vendor_state + 0x28));
         }
-        } else PlayMobySound(0, 17, *(char **)((char *)model + 0x28));
+        } else PlayMobySound(0, 17, *(char **)((char *)&g_level_vendor_state + 0x28));
         g_level_vendor_state.buy_step = 0;
         PrepareVendorSelectionPreview_us2();
     }

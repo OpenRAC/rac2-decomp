@@ -43,7 +43,7 @@ void platform_rider_update_pal(Moby *moby) {
             return;
         }
         if (math_fabs(*(float *)((char *)((state->index << 7) + (int)g_matrix_l02_record_table) + 0x28) - 2.0f) < 0.01f) {
-            *(int *)&moby->update = (int)elevator_l02_l02_update_pal;
+            moby->update = elevator_l02_l02_update_pal;
             return;
         }
         state->flags |= 0x10;

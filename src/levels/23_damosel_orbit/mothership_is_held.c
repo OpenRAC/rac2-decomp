@@ -12,6 +12,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/game_flag_table.h"
 
 extern int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0_c, float red, float green,
     float blue);
@@ -81,15 +82,14 @@ void part_l23_spawn_hit_sparks(Moby *hitMoby) {
         VecQuad q;
         float f[4];
     } hitOffset;
-    Hero *heroBase = &g_hero;
 
-    if (heroBase->moby == hitMoby) {
+    if (g_hero.moby == hitMoby) {
         hitOffset.q = 0;
         hitOffset.f[0] = 1.3f;
         hitOffset.f[2] = 4.5f;
         hitOffset.f[3] = 1.0f;
         matrix_mul_vec3((char *)&hitOffset, (char *)&hitOffset, hitMoby->rot_rows[0]);
-        FastVecAdd((char *)&hitOffset, (char *)&hitOffset, heroBase->motion.pos);
+        FastVecAdd((char *)&hitOffset, (char *)&hitOffset, g_hero.motion.pos);
         SpawnExplosion((char *)&hitOffset, 3.0f, 0, 10, 10, 10, 25, 30, 0, 0, 1, 0, 0, 20.0f);
     } else {
         SpawnExplosion(hitMoby->position, 1.5f, 0, 25, 20, 20, 15, 25, 1, 0, 0, 0, 0, 20.0f);
@@ -271,7 +271,7 @@ int mothership_is_value_not_in_slots(int value) {
 
 extern int g_boss_part_age_counter __attribute__((sda));
 
-extern unsigned char g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
@@ -296,7 +296,7 @@ void mothership_destroy_parts(void) {
         DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
-    flags = g_game_flag_table;
+    flags = (unsigned char *)&g_game_flag_table;
     g_boss_part_age_counter = 1;
     flags[0xA1] = 1;
     flags[0x88] = 1;
@@ -504,9 +504,8 @@ void mothership_update_charged_blast(Moby *boss) {
     fast_dec_word_timer(&g_charged_l23_blast_timer_2);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
         math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
-        Hero *hero = &g_hero;
 
-        if (hero->grounded_frames >= 11 && g_charged_l23_blast_timer == 0) {
+        if (g_hero.grounded_frames >= 11 && g_charged_l23_blast_timer == 0) {
             g_charged_blast_fired_flag = 1;
             g_charged_l23_blast_timer = g_charged_blast_timer_start;
             if (g_charged_blast_armed_flag != 0) {
@@ -522,30 +521,22 @@ void mothership_update_charged_blast(Moby *boss) {
             else
                 g_charged_l23_blast_timer += 2;
         } else {
-            Hero *hero = &g_hero;
 
-            if (hero->air_frames >= 11)
+            if (g_hero.air_frames >= 11)
                 g_charged_blast_armed_flag = 1;
         }
     }
     if (g_charged_blast_armed_flag != 0 && g_charged_l23_blast_timer > g_charged_blast_timer_max) {
-        Hero *hero = &g_hero;
 
-        if (hero->grounded_frames >= 11)
+        if (g_hero.grounded_frames >= 11)
             g_charged_l23_blast_timer = g_charged_blast_timer_max;
     }
-    {
-        Hero *hero = &g_hero;
 
-        if (hero->grounded_frames != 0 && (int)hero->ground_moby == 0)
-            g_charged_blast_armed_flag = 0;
-    }
-    {
-        Hero *hero = &g_hero;
+    if (g_hero.grounded_frames != 0 && (int)g_hero.ground_moby == 0)
+        g_charged_blast_armed_flag = 0;
 
-        if (hero->grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 && g_charged_l23_blast_timer <= g_charged_blast_timer_max)
-            g_charged_l23_blast_timer = g_charged_blast_timer_max + 5;
-    }
+    if (g_hero.grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 && g_charged_l23_blast_timer <= g_charged_blast_timer_max)
+        g_charged_l23_blast_timer = g_charged_blast_timer_max + 5;
     if (g_charged_l23_blast_timer == g_charged_blast_timer_max) {
         PlayMobySound(10, 0, (char *)boss);
         PlayMobySound(0x11, 0, (char *)boss);
@@ -553,10 +544,9 @@ void mothership_update_charged_blast(Moby *boss) {
     if (g_charged_l23_blast_timer < 0) {
         g_charged_l23_blast_timer++;
         if (g_charged_l23_blast_timer_2 == 0) {
-            Hero *hero = &g_hero;
 
-            if (hero->grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
-                FastVecSub(impulse, (&hero->motion), (float *)boss->position);
+            if (g_hero.grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
+                FastVecSub(impulse, (&g_hero.motion), (float *)boss->position);
                 vec_scale_to_length(impulse, impulse, 3.0f);
                 spawnPos = *(VecQuad *)boss->position;
                 impulse[3] = HIT_PUSH_MARK;
@@ -573,10 +563,9 @@ void mothership_update_charged_blast(Moby *boss) {
             PlayMobySound(7, 0, (char *)boss);
             PlayMobySound(12, 0, (char *)boss);
             if (state->range < 15.0f && state->level > state->limit) {
-                Hero *hero = &g_hero;
 
-                if (hero->invulnerable_frames == 0) {
-                    FastVecSub(impulse, (&hero->motion), (float *)boss->position);
+                if (g_hero.invulnerable_frames == 0) {
+                    FastVecSub(impulse, (&g_hero.motion), (float *)boss->position);
                     vec_scale_to_length(impulse, impulse, g_blast_impulse_length);
                     spawnPos = *(VecQuad *)boss->position;
                     impulse[3] = HIT_PUSH_MARK;

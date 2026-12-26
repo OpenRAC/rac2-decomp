@@ -42,34 +42,33 @@ void level_update_glow_objects_pal(char *arg0)
 
     {
         Moby *node;
-        Hero *state = &g_hero;
 
-        node = state->items[2].moby;
+        node = g_hero.items[2].moby;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
         }
-        node = state->items[1].moby;
+        node = g_hero.items[1].moby;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
         }
-        node = state->items[1].moby2;
+        node = g_hero.items[1].moby2;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
         }
-        node = state->items[4].moby;
+        node = g_hero.items[4].moby;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
         }
-        node = state->items[4].moby2;
+        node = g_hero.items[4].moby2;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
         }
-        node = state->items[4].moby3;
+        node = g_hero.items[4].moby3;
         if (node != 0) {
             v = node->flags;
             node->flags = v & 0xFFFE;
@@ -81,11 +80,10 @@ void level_update_glow_objects_pal(char *arg0)
    0x50A object, writes its flags, the packed constant at +0x38 and the level's tag, then runs
    the two level entry points on the argument. */
 void level_spawn_glow_object_pal(char *arg0) {
-    Hero *base = &g_hero;
     Moby *node;
 
-    base->items[2].item_id = ITEM_MEGACORP_HELMET;
-    if ((int)base->items[2].moby == 0) {
+    g_hero.items[2].item_id = ITEM_MEGACORP_HELMET;
+    if ((int)g_hero.items[2].moby == 0) {
         node = CreateMoby(0x50A);
         if (node != 0) {
             node->draw_dist = 0x20;
@@ -93,13 +91,13 @@ void level_spawn_glow_object_pal(char *arg0) {
                 node->flags | 2;
             node->in_view = 1;
             node->light = 0x20202000000000UL;
-            *(int *)&node->update = 0;
+            node->update = 0;
             if (node->pclass->metal_part_count != 0)
                 node->metal_dist = 0x10;
             node->flags =
                 node->flags | 0x800;
-            *(int *)&base->items[2].moby = (int)node;
-            base->items[2].state = HERO_ITEM_READY;
+            g_hero.items[2].moby = node;
+            g_hero.items[2].state = HERO_ITEM_READY;
         }
     }
     part_spawn_effect_from_record(arg0);

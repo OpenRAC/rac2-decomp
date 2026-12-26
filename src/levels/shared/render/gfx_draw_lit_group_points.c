@@ -69,7 +69,7 @@ void gfx_draw_lit_group_points(Moby *obj)
             continue;
         qcopy(group_point, entry + 0x30);
         *(VecQuad *)scratch = 0;
-        *(float *)(scratch + 0) = vars->unk_50;
+        *(float *)scratch = vars->unk_50;
         *(float *)(scratch + 4) = vars->unk_54;
         *(float *)(scratch + 8) = vars->unk_58;
         *(VecQuad *)offset = *(VecQuad *)scratch;
@@ -82,7 +82,7 @@ void gfx_draw_lit_group_points(Moby *obj)
         FastVecSub(scratch, (char *)&g_camera_l00_state.pos[0], group_point);
         vec_scale_to_length(scratch, scratch, 1.0f);
         *(VecQuad *)facing_base = 0;
-        *(float *)(facing_base + 0) = vars->unk_40;
+        *(float *)facing_base = vars->unk_40;
         *(float *)(facing_base + 4) = vars->unk_44;
         *(float *)(facing_base + 8) = vars->unk_48;
         *(VecQuad *)facing = *(VecQuad *)facing_base;

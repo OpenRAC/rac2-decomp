@@ -48,7 +48,7 @@ void label_draw_pal(UiLabel *widget)
     scale = (char *)widget->base.scale;
     color = *(int *)widget->base.colors;
     y = *(float *)(position + 4) + y_offset;
-    texture = GetEffectTextureDescriptor(*(int *)&widget->style);
+    texture = GetEffectTextureDescriptor(widget->style);
     FontPrintScaled_pal(x, y, color, widget->text, width, *(float *)(scale), texture,
             widget->font);
 }

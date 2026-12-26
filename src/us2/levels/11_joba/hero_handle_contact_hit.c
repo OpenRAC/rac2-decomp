@@ -62,7 +62,7 @@ int hero_handle_contact_hit_us2(long apply)
         direction.q = (VecQuad)entry->direction.q;
         if (entry->direction.f[3] == HIT_PUSH_MARK) special = 1;
     } else if (entry->object) {
-        FastVecSub(&direction, (Vec4 *)g_hero.motion.pos, entry->object+0x10);
+        FastVecSub(&direction, g_hero.motion.pos, entry->object+0x10);
     } else hero_build_relative_point((float *)&direction, 0, -1.0f, 0.0f, 0.0f);
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
@@ -91,7 +91,7 @@ int hero_handle_contact_hit_us2(long apply)
         hero_flatten_push_vector((int)&direction, special, 0.083333336f, 0.050000004f);
         break;
     }
-    FastVecAdd((Vec4 *)g_hero.motion.velocity, (Vec4 *)g_hero.motion.velocity, &direction);
-    FastVecAdd((Vec4 *)g_hero.motion.displacement, (Vec4 *)g_hero.motion.displacement, &direction);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &direction);
+    FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, &direction);
     return 1;
 }

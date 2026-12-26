@@ -23,7 +23,7 @@ void DrawCenteredCaptureBackground(int w, int h) {
 
     stripCount = w / 32;
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_KEEP | GS_BLEND_FIXED(128));
-    *(int *)((char *)g_dma_packet_cursor + 0) = (stripCount + 5) | 0x10000000;
+    *(int *)((char *)g_dma_packet_cursor) = (stripCount + 5) | 0x10000000;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
     *(int *)((char *)g_dma_packet_cursor + 0xC) = (stripCount + 5) | 0x50000000;
@@ -71,7 +71,7 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
 
     vu1_add_vif_code(0x13000000);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED);
-    *(int *)((char *)g_dma_packet_cursor + 0) = DMA_CNT(6);
+    *(int *)((char *)g_dma_packet_cursor) = DMA_CNT(6);
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
     *(int *)((char *)g_dma_packet_cursor + 0xC) = VIF_DIRECT(6);
@@ -83,7 +83,7 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
     half_height = screen_height << 3;
     g_dma_packet_cursor += 4;
     packet = (long *)g_dma_packet_cursor;
-    *(long *)((char *)packet + 0) = 0x1000000000000001L;
+    *(long *)((char *)packet) = 0x1000000000000001L;
     *(long *)((char *)packet + 8) = 0xE;
     *(long *)((char *)packet + 0x10) = 0x33003;
     *(long *)((char *)packet + 0x18) = 0x47;

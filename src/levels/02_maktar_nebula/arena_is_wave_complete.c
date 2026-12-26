@@ -10,7 +10,7 @@ int arena_l02_is_wave_complete(Moby *actor) {
     char *wave_entry = *(char **)(challenge_row + 0x4) + state->wave * 0x14;
     int ok;
 
-    ok = state->count_1 == *(short *)(wave_entry + 0);
+    ok = state->count_1 == *(short *)wave_entry;
     if (state->count_2 != *(short *)(wave_entry + 2))
         ok = 0;
     if (state->count_3 != *(short *)(wave_entry + 4))

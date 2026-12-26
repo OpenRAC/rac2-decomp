@@ -106,7 +106,7 @@ void item_list_draw(UiItemList *object)
         bottom_alpha = item_list_get_alpha((char *)object, low,
                 ((Vec2f *)object->position)->y + object->row_height * current + object->icon_size + (float)object->frames,
                 high, g_menu_list_highlight_float, g_menu_list_highlight_int);
-        *(unsigned int *)(colours + 0) = (*(unsigned int *)(colours + 0) & 0xFFFFFF) | ((unsigned int)top_alpha << 24);
+        *(unsigned int *)colours = (*(unsigned int *)colours & 0xFFFFFF) | ((unsigned int)top_alpha << 24);
         *(unsigned int *)(colours + 4) = (*(unsigned int *)(colours + 4) & 0xFFFFFF) | ((unsigned int)top_alpha << 24);
         *(unsigned int *)(colours + 8) = (*(unsigned int *)(colours + 8) & 0xFFFFFF) | ((unsigned int)bottom_alpha << 24);
         *(unsigned int *)(colours + 0xC) = (*(unsigned int *)(colours + 0xC) & 0xFFFFFF) | ((unsigned int)bottom_alpha << 24);

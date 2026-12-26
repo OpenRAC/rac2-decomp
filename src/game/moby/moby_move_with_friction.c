@@ -169,7 +169,6 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
     unsigned char *slots;
     WeaponRow *weapons;
     int stride;
-    Hero *hero;
     Moby *spawn;
     AmmoSpawnData *data;
     float spread, speed;
@@ -187,12 +186,11 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
         rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
     }
     vec_random_direction(velocity, 1.0f / 30.0f, 1.0f / 15.0f);
-    hero = &g_hero;
-    vec_transform_and_set_height(hero->moby, velocity, velocity, 0,
+    vec_transform_and_set_height(g_hero.moby, velocity, velocity, 0,
                   math_random_float_range(4.0f, 8.0f) * (1.0f / 60.0f));
     spread = math_random_float_range(180.0f, 360.0f);
     speed = math_random_float_range(10.0f, 15.0f);
-    spawn = cam_moby_create(hero->moby, 2, 0xCDB, 0, position, rotation, velocity,
+    spawn = cam_moby_create(g_hero.moby, 2, 0xCDB, 0, position, rotation, velocity,
                           255, spread, speed);
     if (spawn) {
         spawn->state = 1;

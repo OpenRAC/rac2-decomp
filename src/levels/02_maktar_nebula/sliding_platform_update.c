@@ -25,9 +25,9 @@ void sliding_l02_platform_update(Moby *moby) {
     qcopy(start_pos, moby->position);
     switch (moby->state) {
     case 0:
-        *(s32 *)&vars->actor_10 = 0;
-        *(s32 *)&vars->actor_14 = 0;
-        *(s32 *)&vars->actor_18 = 0;
+        vars->actor_10 = 0;
+        vars->actor_14 = 0;
+        vars->actor_18 = 0;
         moby_set_state(moby, 2, -1);
         if (moby->next_seq != 0) anim_start_blended(moby, 0, 0, 0);
         moby->anim_speed = 0.0f;

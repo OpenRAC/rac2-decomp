@@ -31,7 +31,7 @@ void gfx_l00_draw_billboard_flare(char *actor) {
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     FastVecSub(difference, g_camera_l00_position, basis[3]);
     vec_scale_to_length(basis[0], difference, 1.0f);
-    FastVecCross(basis[1], basis[0], (g_hero.gravity_dir));
+    FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
     FastVecScale(difference, basis[0], 0.2f);

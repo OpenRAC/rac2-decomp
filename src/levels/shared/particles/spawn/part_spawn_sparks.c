@@ -37,7 +37,7 @@ void part_spawn_sparks(void *position, int count, float gravity)
         axis[3] = axis[2] = 1.0f;
     } else {
         /* Leaves only the part of to_camera that is square to the view. */
-        FastVecSub(view, position, (g_hero.motion.gravity_point));
+        FastVecSub(view, position, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, view, 1.0f);
         FastVecScale(view, axis, FastVecDot(axis, to_camera));
         FastVecSub(to_camera, to_camera, view);

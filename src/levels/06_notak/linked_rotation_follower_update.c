@@ -141,7 +141,7 @@ int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
         vars->turn_step = 0.3490659f;
     else
         vars->turn_step = -0.3490659f;
-    *(s32 *)&vars->speed_scale = 0;
+    vars->speed_scale = 0;
     vars->info.unk_09 = 1;
     return 0;
 }

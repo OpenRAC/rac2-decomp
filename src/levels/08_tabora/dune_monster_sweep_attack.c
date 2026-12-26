@@ -53,7 +53,7 @@ void dune_monster_sweep_attack(Moby *actor) {
         *(int *)(hit + 0x14) = 1;
         *(float *)(hit + 0x1C) = (float)vars->info.damage;
         *(int *)(hit + 0x20) = 1;
-        *(float *)(hit + 0) = FastCos(actor->rot[2]);
+        *(float *)hit = FastCos(actor->rot[2]);
         *(float *)(hit + 4) = FastSin(actor->rot[2]);
         *(u8 *)(hit + 0x19) = 1;
         *(u16 *)(hit + 0x1A) = (u16)actor->oclass;

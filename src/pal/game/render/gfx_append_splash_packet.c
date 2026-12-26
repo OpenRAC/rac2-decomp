@@ -17,7 +17,7 @@ void gfx_append_splash_packet_pal(void)
 {
     unsigned char *p;
 
-    *(unsigned int *)(g_dma_packet_cursor + 0) = 0x10000003u;
+    *(unsigned int *)g_dma_packet_cursor = 0x10000003u;
     *(unsigned int *)(g_dma_packet_cursor + 4) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 8) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 0xC) = 0x50000003u;
@@ -26,7 +26,7 @@ void gfx_append_splash_packet_pal(void)
     qcopy(p, g_qcopy_source_block);
     p += 16;
     g_dma_packet_cursor = p;
-    *(unsigned long long *)(p + 0) = 0x101;
+    *(unsigned long long *)p = 0x101;
     *(unsigned long long *)(p + 8) = 0x80000000u;
     *(unsigned long long *)(p + 16) = 0x8FE86FF8u;
     *(unsigned long long *)(p + 24) = 0x8FE88FF8u;

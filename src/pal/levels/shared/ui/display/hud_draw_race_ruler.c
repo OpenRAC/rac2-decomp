@@ -254,7 +254,6 @@ s32 hud_draw_race_ruler_pal(void)
     float fr, fs, fm, fe, route_heading, fa, fd;
     int n33, n20, ne, i, col, idx, v, va, v3, vy;
     int j;
-    int one;
     int one2;
     int none;
     int one3;
@@ -280,8 +279,7 @@ s32 hud_draw_race_ruler_pal(void)
         STUB_printf(g_str_l04_debug_tune_format, g_debug_l04_tune_value_a, g_debug_l04_tune_value_b, g_debug_l04_tune_value_c, g_debug_l04_tune_value_d);
     }
     p = h->pvars;
-    one = 1;
-    if (h->command == one)
+    if (h->command == 1)
         menu_draw_box_two_labels();
     if (g_race_banner_timer > 0) {
         DrawRaceTimerHud(h);
@@ -294,7 +292,7 @@ s32 hud_draw_race_ruler_pal(void)
             hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f), 143.0f, 366.0f);
         } else {
         gfx_draw_rounded_box(HC(112.0f), HC(142.0f), 0xAF, g_screen_width - 0xAF, 0x60, 0x60442D00);
-        hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f) /* FAKEMATCH: was HCN; drops one n20 ref so n20 lands at 23/250 */, 175.0f,
+        hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f) /* FAKEMATCH: was HCN; drops 1 n20 ref so n20 lands at 23/250 */, 175.0f,
                       (float)(g_screen_width - 0xAF));
         }
         {

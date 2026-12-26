@@ -44,7 +44,7 @@ void cam_update_state_us2(void) {
     }
     if (stub_empty_21()) {
         p = g_active_camera + 0x140;
-        qcopy(p, (g_hero.view_pos));
+        qcopy(p, g_hero.view_pos);
         qcopy(p + 0x230, g_hero.view_dir);
         FastVecCross(p + 0x240, p + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
         vec_scale_to_length(p + 0x240, p + 0x240, 1.0f);

@@ -24,8 +24,7 @@ void LoadClassIntoFreeCacheSlot(int value)
         return;
     i = 0;
     {
-        Hero *hero = &g_hero;
-        int primary_index = hero->selected_item[0];
+        int primary_index = g_hero.selected_item[0];
         int second_index = g_menu_choice_table;
         WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[primary_index]].is_weapon;
         WeaponRow *rec2 = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[second_index]].is_weapon;
@@ -45,10 +44,9 @@ void LoadClassIntoFreeCacheSlot(int value)
         second_value = -1;
     slot_a = -1;
     for (; i < 3; i++) {
-        Table2 *cache = &g_load_slots;
-        /* A cache slot may be -1. Its word belongs to the preceding part of
+        /* A &g_load_slots slot may be -1. Its word belongs to the preceding part of
            the complete table owner, not to slots[-1]. */
-        int slot_value = *(int *)((char *)&g_disc_table + (0x4B40 + cache->slots[i] * 20));
+        int slot_value = *(int *)((char *)&g_disc_table + (0x4B40 + g_load_slots.slots[i] * 20));
 
         if (primary_value == slot_value)
             slot_a = i;
@@ -58,19 +56,16 @@ void LoadClassIntoFreeCacheSlot(int value)
     for (i = 0; i == slot_a || i == slot_b; i++)
         ;
     {
-        Hero *hero = &g_hero;
-        int cur = hero->pending_item[0];
+        int cur = g_hero.pending_item[0];
 
         if (cur) {
-            Table2 *cache = &g_load_slots;
-            int slot_id = cache->slots[i];
+            int slot_id = g_load_slots.slots[i];
 
             if (slot_id != -1) {
-                DiscTable *toc = &g_disc_table;
                 WeaponRow *rec = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[cur]].is_weapon;
 
-                if (rec->moby_class[0] == toc->held_items[slot_id].oclass)
-                    hero->pending_item[0] = 0;
+                if (rec->moby_class[0] == g_disc_table.held_items[slot_id].oclass)
+                    g_hero.pending_item[0] = 0;
             }
         }
     }

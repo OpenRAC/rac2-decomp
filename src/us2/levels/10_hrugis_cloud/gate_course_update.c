@@ -15,6 +15,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "globals/mission_state.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GateCourseUpdateVars {
@@ -27,7 +28,7 @@ typedef struct GateCourseUpdateVars {
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
-extern PathPhase g_mission_state NOT_SDA;
+extern MissionState g_mission_state NOT_SDA;
 extern PathRoute *g_gate_l10_path_table[] NOT_SDA;
 extern int g_mission_time_value MACRO_ADDR;
 extern char *g_moby_base_table MACRO_ADDR;
@@ -69,13 +70,13 @@ void gate_course_update_us2(Moby *self)
         g_mission_initialized = 1;
         g_gate_first = 0; g_gate_second = 0;
         g_gate_scan_start_index = 0; g_gate_l10_path_index = 0; g_gate_frame_counter = 0;
-        g_mission_time_value = 0; g_mission_state.reset = 0;
+        g_mission_time_value = 0; g_mission_state.waiting = 0;
         music_Unpause();
         cloud_destroy_leftover_objects();
         if (g_gate_pending_moby) DeleteMoby(g_gate_pending_moby);
         entry_init_all_registered(); g_gate_pending_moby = 0;
         hero_set_state_value_b(1);
-        g_mission_state.route = state->unk_20;
+        g_mission_state.unk_038 = state->unk_20;
         hero_set_state_value_a(0);
         list = level_get_object_list(); n = level_get_saved_value();
         for (i = 0; i < n; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
@@ -91,18 +92,18 @@ void gate_course_update_us2(Moby *self)
             if (!old_first) g_gate_first = object; else g_gate_second = object;
             if (g_gate_l10_path_index == path->pointCount - 1) {
                 FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);
-                *(int *)&object->rot_rows[0][3] = 0;
+                object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
                 FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index + 1], &path->point[g_gate_l10_path_index]);
-                *(int *)&object->rot_rows[0][3] = 0;
+                object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
             FastVecCross(object->rot_rows[1], object->rot_rows, &up);
             vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
             FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
             qcopy(object->position, &path->point[g_gate_l10_path_index]);
-            *(int *)&object->position[3] = 0;
+            object->position[3] = 0;
             }
             g_gate_l10_path_index++;
         }
@@ -141,18 +142,18 @@ void gate_course_update_us2(Moby *self)
             g_gate_second = object;
             if (g_gate_l10_path_index == path->pointCount - 1) {
                 FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);
-                *(int *)&object->rot_rows[0][3] = 0;
+                object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
                 FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index + 1], &path->point[g_gate_l10_path_index]);
-                *(int *)&object->rot_rows[0][3] = 0;
+                object->rot_rows[0][3] = 0;
                 vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
             FastVecCross(object->rot_rows[1], object->rot_rows, &up);
             vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
             FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
             qcopy(object->position, &path->point[g_gate_l10_path_index]);
-            *(int *)&object->position[3] = 0;
+            object->position[3] = 0;
             }
             g_gate_l10_path_index++;
         }

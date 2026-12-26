@@ -157,7 +157,7 @@ void UpdatePathCamera(CameraSettings *settings) {
     } else {
         other_path = g_guard_path_table[path_index];
         if (*(int *)((u8 *)settings + 0x24) < 0) {
-            find_nearest_path_point(other_path, (Vec4 *)g_hero.motion.pos, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+            find_nearest_path_point(other_path, g_hero.motion.pos, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
             sample_distance = *(short *)((u8 *)settings + 0x36) == 1 ? -(settings->sample_distance * 4.0f) : settings->sample_distance;
             Spline_AdvanceByDistance(other_path, &sampled, &cursor_index, &cursor_distance, 1, sample_distance);
             qcopy(&desired, &sampled);
@@ -173,13 +173,13 @@ void UpdatePathCamera(CameraSettings *settings) {
     }
     if (*(int *)((u8 *)settings + 0x24) < 0) {
         look_path = g_guard_path_table[*(int *)((u8 *)settings + 0x20)];
-        find_nearest_path_point(look_path, (Vec4 *)g_hero.motion.pos, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+        find_nearest_path_point(look_path, g_hero.motion.pos, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
         if (g_current_map_index == 14 && *(int *)((u8 *)settings + 0x30) == 0)
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
         else
             Spline_AdvanceByDistance(look_path, &tangent, &cursor_index, &cursor_distance, 1, look_ahead);
         FastVecSub(&tangent, &tangent, &point);
-        FastVecAdd(&point, (Vec4 *)g_hero.motion.pos, &tangent);
+        FastVecAdd(&point, g_hero.motion.pos, &tangent);
     } else {
         final_advance_index = g_hero.rail_segment;
         final_advance_distance = g_hero.rail_seg_frac;

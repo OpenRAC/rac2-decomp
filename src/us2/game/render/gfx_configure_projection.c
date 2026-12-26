@@ -16,7 +16,6 @@ extern ScreenAdjustOffsets g_screen_adjust_offsets;
 /* Sets up the screen size and view limits from the given values, then applies them (USA v2.00). */
 void gfx_configure_projection_us2(int width, int height, float scale, float limit_a, float limit_b, float limit_c, float limit_d)
 {
-    ViewParams *context = &g_view_params;
     int half_w = width >> 1;
     int half_h = height >> 1;
     float half_height_f;
@@ -28,16 +27,16 @@ void gfx_configure_projection_us2(int width, int height, float scale, float limi
     g_screen_width.top = (2048 - half_h) << 4;
     g_screen_width.right = (half_w + 2048) << 4;
     g_screen_width.bottom = (half_h + 2048) << 4;
-    context->fov = scale;
-    context->half_width = IntToFloat(width) * 0.5f;
+    g_view_params.fov = scale;
+    g_view_params.half_width = IntToFloat(width) * 0.5f;
     half_height_f = IntToFloat(height) * 0.5f;
-    context->half_height = half_height_f;
-    context->center_x4 = context->half_width * 4.0f;
-    context->center_y4 = half_height_f * 4.0f;
-    context->fog_near = limit_a;
-    context->fog_far = limit_b;
-    context->fog_near_value = limit_c;
-    context->fog_far_value = limit_d;
+    g_view_params.half_height = half_height_f;
+    g_view_params.center_x4 = g_view_params.half_width * 4.0f;
+    g_view_params.center_y4 = half_height_f * 4.0f;
+    g_view_params.fog_near = limit_a;
+    g_view_params.fog_far = limit_b;
+    g_view_params.fog_near_value = limit_c;
+    g_view_params.fog_far_value = limit_d;
     UpdateViewContext();
 }
 
@@ -45,10 +44,8 @@ void gfx_configure_projection_us2(int width, int height, float scale, float limi
 /* Sets the default screen size and view limits from the display adjust offsets, then applies the display config. */
 void gfx_init_view_context_us2(void)
 {
-    ScreenAdjustOffsets *dimensions = &g_screen_adjust_offsets;
-    ViewParams *view = &g_view_params;
-    short width = dimensions->width;
-    short height = dimensions->height;
+    short width = g_screen_adjust_offsets.width;
+    short height = g_screen_adjust_offsets.height;
     int half_width = width >> 1;
     int half_height = height >> 1;
     float half_height_f;
@@ -62,11 +59,11 @@ void gfx_init_view_context_us2(void)
     g_screen_width.right = (half_width + 2048) << 4;
     g_screen_width.bottom = (half_height + 2048) << 4;
 
-    view->fov = 0.62f;
-    view->half_width = IntToFloat(width) * 0.5f;
-    half_height_f = IntToFloat(dimensions->height) * 0.5f;
-    view->half_height = half_height_f;
-    view->center_x4 = view->half_width * 4.0f;
-    view->center_y4 = half_height_f * 4.0f;
+    g_view_params.fov = 0.62f;
+    g_view_params.half_width = IntToFloat(width) * 0.5f;
+    half_height_f = IntToFloat(g_screen_adjust_offsets.height) * 0.5f;
+    g_view_params.half_height = half_height_f;
+    g_view_params.center_x4 = g_view_params.half_width * 4.0f;
+    g_view_params.center_y4 = half_height_f * 4.0f;
     UpdateFog();
 }

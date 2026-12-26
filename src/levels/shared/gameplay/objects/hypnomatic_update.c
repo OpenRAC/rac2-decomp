@@ -17,6 +17,7 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "structs/camera.h"
+#include "structs/point_light.h"
 
 extern void flyer_alert_group(struct Moby *self);
 extern void reflect_vector(void *, void *, void *);
@@ -31,7 +32,7 @@ typedef struct SparkDrawVars {
 extern char *g_hit_l00_result;
 extern char g_collision_position[];
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
-extern EffectLightRecord g_light_table[];
+extern PointLight g_light_table[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern void spark_spawn_orbit(Moby *, char *);
 
@@ -122,7 +123,7 @@ char *spark_move_projectile(Moby *moby)
     }
     light_index = ctx->light_index;
     if (light_index != -1) {
-        light = g_light_table + light_index;
+        light = ((EffectLightRecord *)&g_light_table) + light_index;
         qcopy(light->position, moby->position);
         light->position[3] = 4.0f;
         light->x = 0.25f;
@@ -629,7 +630,7 @@ void tracked_state_update(unsigned char *moby) {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group, -1, 7, 0);
+        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), vars->tie_group, -1, 7, 0);
         vars->unk_C5A = 1;
         self->state = 1;
         break;
@@ -707,13 +708,11 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
 /* Returns 1 if the player can still use the weapon right now, otherwise 0. */
 int weapon_can_use_held(float value)
 {
-    Hero *hero;
 
     if (!(value <= 0.0f)) {
-        hero = &g_hero;
-        if (hero->moby->oclass == 0 && hero->vehicle_mode == HERO_AS_RATCHET) {
-            if (hero->state.current != HERO_STATE_RIDE && hero->state.control_mode != HERO_MODE_DYING) {
-                if (hero->health.hp > 0)
+        if (g_hero.moby->oclass == 0 && g_hero.vehicle_mode == HERO_AS_RATCHET) {
+            if (g_hero.state.current != HERO_STATE_RIDE && g_hero.state.control_mode != HERO_MODE_DYING) {
+                if (g_hero.health.hp > 0)
                     goto ok;
             }
         }

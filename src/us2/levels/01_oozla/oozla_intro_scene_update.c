@@ -72,10 +72,10 @@ void oozla_intro_scene_update_us2(void)
                 g_ship_trail_state.frame < g_oozla_intro_frame_end) {
                 angle = 0;
                 ((float *)&angle)[2] = -0.13f;
-                euler_rotation_basis((g_hero.basis), &angle);
+                euler_rotation_basis(g_hero.basis, &angle);
                 camera->distance += (12.0f - camera->distance) * 0.07f;
                 moby_transform_joint_to_world(trail, 0, (char *)camera);
-                vec_scale_to_length(camera->position, (g_hero.basis),
+                vec_scale_to_length(camera->position, g_hero.basis,
                              camera->distance);
                 FastVecAdd(camera->position, camera->target,
                              camera->position);

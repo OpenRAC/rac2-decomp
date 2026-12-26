@@ -59,20 +59,14 @@ void hero_update(void) {
                 }
                 if (hero->locked_on && hero->stick_magnitude > 0.15f && !hero->lock_no_strafe) {
                     float angle;
-                    {
-                        HeroTuningBlock *camera = &g_hero_tuning_block;
-                        camera->unk_1498 = 0.27f;
-                        camera->unk_1494 = 0.037f;
-                        camera->unk_1334 = 0.025f;
-                        camera->unk_1338 = 0.27f;
-                    }
+                    g_hero_tuning_block.unk_1498 = 0.27f;
+                    g_hero_tuning_block.unk_1494 = 0.037f;
+                    g_hero_tuning_block.unk_1334 = 0.025f;
+                    g_hero_tuning_block.unk_1338 = 0.27f;
                     if (g_hero_flag_a) angle = hero_get_direction_angle_delta(hero->lock_dir, 0);
                     else angle = fast_subtract_rotations(hero->lock_yaw, hero->motion.rot[2]);
-                    {
-                        HeroTuningBlock *camera = &g_hero_tuning_block;
-                        camera->angle = angle;
-                        camera->negative_angle = -angle;
-                    }
+                    g_hero_tuning_block.angle = angle;
+                    g_hero_tuning_block.negative_angle = -angle;
                 }
             }
         }
@@ -96,7 +90,7 @@ void hero_update(void) {
             if ((char *)hero->antenna_flash_request) {
                 PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, (void *)hero->moby);
                 hero->antenna_flash_timer = 0x39;
-                hero->antenna_flash_kind = *(u16 *)&hero->antenna_flash_request;
+                hero->antenna_flash_kind = hero->antenna_flash_request;
             }
             hero->antenna_flash_request = 0;
         }

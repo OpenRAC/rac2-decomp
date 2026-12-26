@@ -158,7 +158,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
             math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], 0.0028000001f, 0.0024f,
                           0.120000005f);
             ++ctx->counter;
-        } else if (vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
+        } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 1.2f) {
             RELEASE();
             ctx->direction = 0;
             STOP_SOUND();
@@ -177,7 +177,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
         break;
     case 3:
         if (F(obj, 0x18) > ctx->otherTarget) {
-            if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->trigger)) {
+            if (IsPointInCuboid(g_hero.motion.pos, ctx->trigger)) {
                 if (F(obj, 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < F(obj, 0x18))
                     break;
                 math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, 0.120000005f);
@@ -186,7 +186,7 @@ void UpdateAranosVerticalLift_pal(Moby *moby) {
                 F(obj, 0x18) -= 0.08f;
                 ++ctx->counter;
             }
-        } else if (vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos) > 1.0f) {
+        } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 1.0f) {
             PlayMobySound(1, 0, obj);
             RELEASE();
             ctx->direction = 1;

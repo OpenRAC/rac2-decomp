@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -27,7 +28,7 @@ extern s32 g_explosion_particle_trim;
 extern s32 g_001AFC6C __attribute__((sda));
 extern f32 g_explosion_speed_a __attribute__((sda));
 extern f32 g_explosion_speed_b __attribute__((sda));
-extern s8 g_active_camera[];
+extern CameraSystem g_active_camera;
 
 struct Vec4 { f32 x; f32 y; f32 z; f32 w; };
 struct Obj { s8 pad[0x10]; struct Vec4 pos; };
@@ -96,7 +97,7 @@ void explosion_effect_update(struct Obj *moby)
     }
     j = 0;
     if (0x32 - g_explosion_particle_trim > 0) {
-        camera = (struct Tab *)g_active_camera;
+        camera = (struct Tab *)&g_active_camera;
         do {
             j++;
             angle = fast_arc_tan(camera->f140 - moby->pos.x, camera->f144 - moby->pos.y);

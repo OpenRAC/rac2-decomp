@@ -342,33 +342,30 @@ void falling_fragment_update_splash(Moby *fragment) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_ground_hit_info record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_ground_hit_info;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_ground_hit_info.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    reread = &g_ground_hit_info;
-                    model = reread->moby;
+                    model = g_ground_hit_info.moby;
                     if (model->update != g_fragment_model_ptr || model->oclass == 0x336) {
                         fragment->command = 1;
-                        qcopy(fragment->position, &reread->point);
-                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        qcopy(fragment->position, &g_ground_hit_info.point);
+                        reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_ground_hit_info.surface >= 1) {
                     fragment->command = 1;
-                    qcopy(fragment->position, &collision->point);
-                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    qcopy(fragment->position, &g_ground_hit_info.point);
+                    reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
                 }
             }
         }
@@ -391,7 +388,6 @@ void falling_fragment_update(Moby *fragment) {
     FallingFragmentVars *vars = fragment->pvars;
     char *position = fragment->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -417,34 +413,30 @@ void falling_fragment_update(Moby *fragment) {
     frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, fragment, &frame.packet)) {
-        collision = &g_ground_hit_info;
-        hit = collision->moby;
+        hit = g_ground_hit_info.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                reread = &g_ground_hit_info;
-                model = reread->moby;
+                model = g_ground_hit_info.moby;
                 if (model->update != g_fragment_model_ptr || model->oclass == 0x336) {
                     fragment->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_ground_hit_info.point;
                         void *dest = fragment->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_ground_hit_info;
-            if (collision->surface > 0) {
+            if (g_ground_hit_info.surface > 0) {
                 fragment->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
+                qcopy(position, &g_ground_hit_info.point);
+                reflect_vector(&frame.velocity, vars, &g_ground_hit_info.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_ground_hit_info.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {

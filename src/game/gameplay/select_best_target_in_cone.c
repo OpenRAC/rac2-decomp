@@ -32,7 +32,6 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
     int j;
     int k;
     float *info;
-    float zero;
     float lenCombined, scaled, dot2, dist, fraction, horizontal, elevation, limit, dot, lenSide, lenOther, score, temp;
 
     *count = 0;
@@ -73,23 +72,22 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         dist = FastVecLength(delta);
         if (range < dist || dist < 0.1f)
             continue;
-        zero = 0.0f;
-        fraction = cubic_hermite_scalar(-2.0f, zero, 1.0f, zero, dist / range);
-        horizontal = zero;
+        fraction = cubic_hermite_scalar(-2.0f, 0.0f, 1.0f, 0.0f, dist / range);
+        horizontal = 0.0f;
         elevation = horizontal;
         if (angle < 3.141593f || vertical < 3.141593f) {
             if (!g_ground_check_inhibit) {
                 temp = fast_arc_tan(delta[0], delta[1]);
                 horizontal = FastDiffRots(temp, fast_arc_tan(direction[0], direction[1]));
                 limit = angle;
-                if (zero < angleMin)
+                if (0.0f < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
                 if (limit <= horizontal)
                     continue;
                 temp = fast_arc_tan(vec_length_xy(delta), delta[2]);
                 elevation = FastDiffRots(temp, fast_arc_tan(vec_length_xy(direction), direction[2]));
                 limit = vertical;
-                if (zero < verticalMin)
+                if (0.0f < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;
                 if (limit <= elevation)
                     continue;
@@ -101,17 +99,17 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 FastVecScale(component, axis, temp);
                 FastVecSub(other, direction, component);
                 dot = FastVecDot(other, side);
-                if (dot < zero)
+                if (dot < 0.0f)
                     continue;
                 lenSide = FastVecLength(side);
-                if (lenSide == zero)
+                if (lenSide == 0.0f)
                     continue;
                 lenOther = FastVecLength(other);
-                if (lenOther == zero)
+                if (lenOther == 0.0f)
                     continue;
                 horizontal = 1.57079637f - FastArcSin(dot / (lenSide * lenOther));
                 limit = angle;
-                if (zero < angleMin)
+                if (0.0f < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
                 if (limit <= horizontal)
                     continue;
@@ -121,7 +119,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 dot2 = FastVecDot(combined, delta);
                 elevation = 1.57079637f - FastArcSin(dot2 / (lenCombined * dist));
                 limit = vertical;
-                if (zero < verticalMin)
+                if (0.0f < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;
                 if (limit <= elevation)
                     continue;

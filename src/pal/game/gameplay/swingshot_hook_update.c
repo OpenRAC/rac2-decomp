@@ -7,12 +7,10 @@
 
 
 extern unsigned char g_swingshot_peer_flag;
-extern int D_L00_002A27F0[];
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone (PAL build). */
 void swingshot_hook_update_pal(Moby *self)
 {
-    static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     Moby *peer;
     unsigned char *data;
     int state;
@@ -31,70 +29,69 @@ void swingshot_hook_update_pal(Moby *self)
     else
         self->flags &= 0xFFBE;
     state = self->state;
-    if ((unsigned int)state < 8)
-        goto *D_L00_002A27F0[state];
-    goto activate_one;
-c0:
-    if (self->anim_flags & 2) {
-        if (self->next_seq != 1)
-            anim_start_blended(self, 1, 0, 8);
-        self->state = 1;
-        self->anim_speed = 1.0f;
+    switch (state) {
+    case 0:
+            if (self->anim_flags & 2) {
+                if (self->next_seq != 1)
+                    anim_start_blended(self, 1, 0, 8);
+                self->state = 1;
+                self->anim_speed = 1.0f;
+            }
+            goto finish;
+    case 1:
+            if ((*(unsigned char **)data)[0x20] == 2) {
+                if (self->next_seq != 3)
+                    anim_start_blended(self, 3, 0, 8);
+                self->state = 3;
+                self->anim_speed = 1.0f;
+            } else if ((*(unsigned char **)data)[0x20] == 8) {
+                if (self->next_seq != 2)
+                    anim_start_blended(self, 2, 0, 8);
+                self->state = 2;
+                self->anim_speed = 1.0f;
+            }
+            goto finish;
+    case 2:
+            if (!(self->anim_flags & 2))
+                goto finish;
+        destroy:
+            DeleteMoby(self);
+            return;
+    case 3:
+            if (self->anim_flags & 2) {
+                if (self->next_seq != 4)
+                    anim_start_blended(self, 4, 0, 8);
+                self->state = 4;
+            }
+            goto finish;
+    case 4:
+            if ((unsigned int)((*(unsigned char **)data)[0x20] - 3) < 3) {
+                if (self->next_seq != 5)
+                    anim_start_blended(self, 5, 0, 8);
+                self->state = 5;
+            }
+            goto finish;
+    case 5:
+            if (self->anim_flags & 2)
+                self->anim_speed = 0.0f;
+            if ((unsigned int)((*(unsigned char **)data)[0x20] - 6) < 2) {
+                self->anim_speed = 1.0f;
+                if (self->next_seq != 7)
+                    anim_start_blended(self, 7, 0, 8);
+                self->state = 7;
+            }
+            goto finish;
+    case 7:
+            if (!(self->anim_flags & 2))
+                goto finish;
+    default:
+            if (self->next_seq != 1)
+                anim_start_blended(self, 1, 0, 8);
+            self->state = 1;
+    case 6:
+        finish:
+            refresh_moby_spatial_bounds_from_basis(self);
     }
-    goto finish;
-c1:
-    if ((*(unsigned char **)data)[0x20] == 2) {
-        if (self->next_seq != 3)
-            anim_start_blended(self, 3, 0, 8);
-        self->state = 3;
-        self->anim_speed = 1.0f;
-    } else if ((*(unsigned char **)data)[0x20] == 8) {
-        if (self->next_seq != 2)
-            anim_start_blended(self, 2, 0, 8);
-        self->state = 2;
-        self->anim_speed = 1.0f;
-    }
-    goto finish;
-c2:
-    if (!(self->anim_flags & 2))
-        goto finish;
-destroy:
-    DeleteMoby(self);
-    return;
-c3:
-    if (self->anim_flags & 2) {
-        if (self->next_seq != 4)
-            anim_start_blended(self, 4, 0, 8);
-        self->state = 4;
-    }
-    goto finish;
-c4:
-    if ((unsigned int)((*(unsigned char **)data)[0x20] - 3) < 3) {
-        if (self->next_seq != 5)
-            anim_start_blended(self, 5, 0, 8);
-        self->state = 5;
-    }
-    goto finish;
-c5:
-    if (self->anim_flags & 2)
-        self->anim_speed = 0.0f;
-    if ((unsigned int)((*(unsigned char **)data)[0x20] - 6) < 2) {
-        self->anim_speed = 1.0f;
-        if (self->next_seq != 7)
-            anim_start_blended(self, 7, 0, 8);
-        self->state = 7;
-    }
-    goto finish;
-c7:
-    if (!(self->anim_flags & 2))
-        goto finish;
-activate_one:
-    if (self->next_seq != 1)
-        anim_start_blended(self, 1, 0, 8);
-    self->state = 1;
-c6:
-finish:
-    refresh_moby_spatial_bounds_from_basis(self);
 }
 
 extern char *g_turret_target_moby __attribute__((sda));

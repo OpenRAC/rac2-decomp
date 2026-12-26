@@ -117,7 +117,7 @@ void group_try_claim_attack_slot(Moby *moby) {
     {
         s32 selfIndex = ((s32)self - g_moby_list_start) >> 8;
 
-        *(u16 *)&vars->attack_turn_timer = 0x12C;
+        vars->attack_turn_timer = 0x12C;
         *vars->attacker_slot = selfIndex;
     }
 }

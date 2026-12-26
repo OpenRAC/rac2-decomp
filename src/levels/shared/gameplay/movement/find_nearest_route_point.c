@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/racer_trail_entry.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerFindVars {
@@ -38,7 +39,7 @@ typedef struct {
 extern L04_Route *g_route_path_table[];
 extern float ProjectLinkedRouteDistance(void *, void *, int, int, int, int);
 
-extern u8 g_racer_trail_pool[];
+extern RacerTrailEntry g_racer_trail_pool[];
 
 /* Finds the nearest point on the current route or one of its four links. */
 void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *point,

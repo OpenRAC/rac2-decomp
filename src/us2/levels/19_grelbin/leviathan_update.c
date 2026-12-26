@@ -110,7 +110,7 @@ void leviathan_update_us2(Moby *moby)
         Moby *attackTarget;
         if (!vars->has_camera && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->camera=cam_alloc_override_slot(5);
-            *(float *)((u8 *)((char *)vars->camera) + 0)=10.0f;
+            *(float *)((u8 *)((char *)vars->camera))=10.0f;
             *(float *)((u8 *)((char *)vars->camera) + 4)=0.1f;
             *(s32 *)((u8 *)((char *)vars->camera) + 0xC)=0;
             vars->has_camera=1;
@@ -261,7 +261,7 @@ void leviathan_update_us2(Moby *moby)
             particle=part_spawn_fading_drift(vars->mouth_position,particle_vel,20,0x804040,count,48,48,630000.0f*size_scale,4200.0f,0.00405555591f,0);
             if (particle) {
                 char *g=g_leviathan_data;
-                particle->texture=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4) + 0);
+                particle->texture=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4));
             }
         }
         make_hit_descriptor(hit_matrix,moby,0x10001,g_particle_effect_template,(float)vars->info.damage);
@@ -308,16 +308,14 @@ void leviathan_update_us2(Moby *moby)
             }
         }
         if (math_is_value_within_step_us2(moby,11.0f) && moby->seq==6) {
-            Hero *ctx;
             char *next;
             char *dead=(void *)vars->aim.moby;
             --g_active_yeti_count;
             DeleteMoby(dead);
-            ctx=&g_hero;
-            next=ctx->moby;
+            next=g_hero.moby;
             vars->aim.found=1;
             vars->aim.moby=next;
-            qcopy(vars->aim.position,(ctx->motion.near_ground_point));
+            qcopy(vars->aim.position,(g_hero.motion.near_ground_point));
         }
         break;
     }

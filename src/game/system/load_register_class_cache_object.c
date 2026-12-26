@@ -21,11 +21,11 @@ void load_register_class_cache_object(char *object, int mapBase, int mapEntries,
 {
     if (object == 0) {
         moby_queue_class_update(id, 1);
-        g_class_slot_lookup[id] = *(unsigned char *)&g_class_cache_next;
+        g_class_slot_lookup[id] = g_class_cache_next;
         g_class_cache_next = g_class_cache_next + 1;
     } else {
         g_class_cache_ids[g_class_cache_count] = id;
-        g_class_slot_lookup[id] = *(unsigned char *)&g_class_cache_count;
+        g_class_slot_lookup[id] = g_class_cache_count;
         g_class_cache_objects[g_class_cache_count] = object;
         g_class_cache_sizes[g_class_cache_count] = (unsigned char)object[0x2D] << 10;
         if ((unsigned char)object[0x2D] == 255)

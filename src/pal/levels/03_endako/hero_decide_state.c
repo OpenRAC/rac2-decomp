@@ -1445,7 +1445,7 @@ void hero_l03_decide_state_pal(void) {
             break;
         }
         if (g_hero.state_timer < 0x8) {
-            g_hero.jump_buffer_lockout = 0xA - *(u16 *)&g_hero.state_timer;
+            g_hero.jump_buffer_lockout = 0xA - g_hero.state_timer;
         }
         hero_resolve_stick_direction(0, 1.0f);
         if ((g_hero.state.prev == HERO_STATE_PACK_LONG_JUMP) && (g_hero.state_timer < 3)) {
@@ -1969,7 +1969,7 @@ void hero_l03_decide_state_pal(void) {
             break;
         }
         if (g_hero.state_timer < 0x8) {
-            g_hero.jump_buffer_lockout = 0xA - *(u16 *)&g_hero.state_timer;
+            g_hero.jump_buffer_lockout = 0xA - g_hero.state_timer;
         }
         if (g_hero.stick_magnitude > 0.3f) {
             hero_l03_set_move_state_pal(HERO_STATE_CLANK_RUN, 1);

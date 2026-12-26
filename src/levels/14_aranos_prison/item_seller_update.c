@@ -168,14 +168,14 @@ void item_seller_update(Moby *obj) {
     }
 
     speed = .02f;
-    if (vec_distance_xy((int)obj->position, (g_hero.motion.pos)) < 8.f
+    if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
         && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                      g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
         if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)data)->look_frames = 120;
         else fast_dec_word_timer((int)&((ItemSellerVars *)data)->look_frames);
     } else if (((ItemSellerVars *)data)->look_frames) {
         ((ItemSellerVars *)data)->look_frames = 0;
-        qcopy((void *)((ItemSellerVars *)data)->unk_100, (Vec4 *)g_hero.motion.body_center);
+        qcopy((void *)((ItemSellerVars *)data)->unk_100, g_hero.motion.body_center);
     }
     if (fast_dec_word_timer((int)&((ItemSellerVars *)data)->look_delay)) {
         ((ItemSellerVars *)data)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
@@ -185,7 +185,7 @@ void item_seller_update(Moby *obj) {
         FastVecAdd((int)((ItemSellerVars *)data)->unk_100, (int)((ItemSellerVars *)data)->unk_100, (int)obj->position);
     }
     if (((ItemSellerVars *)data)->look_frames) {
-        qcopy(&target, (Vec4 *)g_hero.motion.body_center);
+        qcopy(&target, g_hero.motion.body_center);
         speed = .04f;
     } else {
         qcopy(&target, (void *)((ItemSellerVars *)data)->unk_100);

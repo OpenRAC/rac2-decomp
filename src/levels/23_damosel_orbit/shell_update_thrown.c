@@ -59,7 +59,6 @@ void shell_update_thrown(Moby *shell) {
     ShellVars *pvars = shell->pvars;
     char *position = shell->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -87,34 +86,30 @@ void shell_update_thrown(Moby *shell) {
     frame.packet.strength = 1;
     (pvars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, shell, &frame.packet)) {
-        collision = &g_last_ray_hit;
-        hit = collision->moby;
+        hit = g_last_ray_hit.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || pvars->timer < 0x122) {
-                reread = &g_last_ray_hit;
-                model = reread->moby;
+                model = g_last_ray_hit.moby;
                 if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
                     shell->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_last_ray_hit.point;
                         void *dest = shell->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, pvars, &reread->normal);
+                    reflect_vector(&frame.velocity, pvars, &g_last_ray_hit.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_last_ray_hit;
-            if (collision->surface > 0) {
+            if (g_last_ray_hit.surface > 0) {
                 shell->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, pvars, &collision->normal);
+                qcopy(position, &g_last_ray_hit.point);
+                reflect_vector(&frame.velocity, pvars, &g_last_ray_hit.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&pvars->timer)) {

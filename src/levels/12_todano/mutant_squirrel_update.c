@@ -202,7 +202,7 @@ void mutant_squirrel_update(Moby *moby) {
                 FastVecAdd(temp,temp,moby->position);
                 if(!(14.0f<=anim_time)) release=0;
                 sub_object_start_move((void *)vars->target_374,temp,moby->rot,release);
-                if(release) *(int *)&vars->target_374=0;
+                if(release) vars->target_374=0;
             }
         }
         if(moby->anim_flags&MOBY_ANIM_ENDED) {

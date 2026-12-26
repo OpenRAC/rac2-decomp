@@ -9,6 +9,7 @@
 #include "globals/view_params.h"
 #include "structs/world_quad.h"
 #include "structs/moby.h"
+#include "structs/camera.h"
 
 extern void gfx_setup_offscreen_target(int, int, float);
 extern void gfx_call_sync_helper(void);
@@ -20,7 +21,7 @@ typedef struct {
     char reserved150[0x370 - 0x150];
     Vec4f matrix[4];
 } CaptureCamera;
-extern CaptureCamera g_active_camera;
+extern CameraSystem g_active_camera;
 extern ViewParams g_view_params;
 extern char g_preview_camera_matrix[];
 extern Vec4f g_preview_quad_a __attribute__((sda));
@@ -53,9 +54,9 @@ void gfx_render_object_preview_to_texture(void)
         moby->flags |= 1;
         tex_upload_object_textures(scene, -1);
         moby->flags &= ~1;
-        view_matrix = g_active_camera.matrix;
+        view_matrix = g_active_camera.matrix[0];
         FastMemCopy(saved_matrix, view_matrix, 0x40);
-        do { view_position = view_matrix - 0x230; } while (0);
+        view_position = view_matrix - 0x230;
         qcopy(&saved_position, view_position);
         saved_scale = g_view_params.fov;
         gfx_setup_offscreen_target(8, 8, 1.0f);

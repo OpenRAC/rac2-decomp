@@ -30,18 +30,18 @@ void UpdateHeroHeldTarget(void)
     Moby *object;
 
     if (screen < 0 || !(g_weapon_mods_owned[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
-        *(int *)&hero->lock_target = 0;
+        hero->lock_target = 0;
         return;
     }
     object = (char *)hero->lock_target;
     if (object) {
         if (30.0f < fast_vec_dist(hero->motion.pos, object->position))
-            *(int *)&hero->lock_target = 0;
+            hero->lock_target = 0;
         if ((g_pad_pressed_flags & 3) != 3)
-            *(int *)&hero->lock_target = 0;
+            hero->lock_target = 0;
         if (!(char *)hero->lock_target || (hero->lock_target->flags & 0x1000))
             return;
-        *(int *)&hero->lock_target = 0;
+        hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)
             g_progress_statistics[36].count++;
         if (g_frame_counter > g_progress_statistics[36].last_time)
@@ -69,13 +69,12 @@ void UpdateHeroHeldTarget(void)
 /* Switches the hero's two linked objects to the animation chosen for the current move. */
 void hero_set_linked_objects_anim(void)
 {
-    Hero *hero = &g_hero;
     Moby *firstObj;
     void *secondObj;
     int animIds[2];
 
-    firstObj = hero->items[3].moby;
-    secondObj = hero->items[3].moby2;
+    firstObj = g_hero.items[3].moby;
+    secondObj = g_hero.items[3].moby2;
 
     if (firstObj == 0)
         return;

@@ -14,6 +14,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "globals/game_flag_table.h"
 
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
@@ -22,7 +23,7 @@ extern int g_cutscene_flags[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_b;
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
-extern u8 g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 extern void conversation_clear_target_on_talk(void *);
 
 /* Per-frame update of Barlow's hint NPC: advances its conversation states and turns toward the hero or a periodically chosen idle target. */
@@ -71,8 +72,8 @@ void barlow_hint_npc_update_us2(Moby *moby) {
         }
         break;
     case 3:
-        if (!((GameFlags *)g_game_flag_table)->b[0xA4]) {
-            ((GameFlags *)g_game_flag_table)->b[0xA4] = 1;
+        if (!((GameFlags *)&g_game_flag_table)->b[0xA4]) {
+            ((GameFlags *)&g_game_flag_table)->b[0xA4] = 1;
             message = GetLocalizedString(0x31C3);
             settings_store_four(message, 0, GetLocalizedString(0x312C), 1);
             menu_set_size_limits(0x40, 0);

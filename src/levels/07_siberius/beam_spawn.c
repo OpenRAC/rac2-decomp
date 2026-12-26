@@ -44,7 +44,7 @@ u8 *beam_spawn(Moby *owner, Moby *support, void *first, void *second, float scal
         next = ((u8 *)vars->end_offset);
         qcopy(next, second);
         vars->support = support;
-        *(u32 *)&vars->strength = 0;
+        vars->strength = 0;
         vars->angle = math_random_angle();
         vars->distance = scale;
         if (support != 0) {

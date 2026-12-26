@@ -45,8 +45,8 @@ void hero_steer_along_rail_paths(Moby *actor) {
     bestDistance = 9999.0f;
     for (i = 0; i < state->count; i++) {
         curve = g_launch_path_table[state->paths[i]];
-        find_nearest_path_point(curve, (g_hero.motion.pos), point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
-        distance = fast_vec_dist((g_hero.motion.pos), point);
+        find_nearest_path_point(curve, g_hero.motion.pos, point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
+        distance = fast_vec_dist(g_hero.motion.pos, point);
         if (distance < bestDistance) {
             bestCurve = curve;
             qcopy(previous, point);
@@ -63,19 +63,19 @@ void hero_steer_along_rail_paths(Moby *actor) {
         if (state->radius < bestDistance) return;
         if (!result) {
             FastVecSub(step, point, previous);
-            FastVecSub(delta, point, (g_hero.motion.pos));
+            FastVecSub(delta, point, g_hero.motion.pos);
             g_hero.slide_pitch = fast_arc_tan(vec_length_xy(step), step[2]);
             g_hero.slide_yaw = fast_arc_tan(delta[0], delta[1]);
             delta[2] = 0;
             ApproachValue(&g_hero.slide_speed, state->speed, 0.0036111111f);
             length = FastVecLength(delta);
-            if (length > 0.001f) vec_scale_to_length((g_hero.motion.platform_delta), delta, g_hero.slide_speed);
+            if (length > 0.001f) vec_scale_to_length(g_hero.motion.platform_delta, delta, g_hero.slide_speed);
             g_hero.motion.platform_delta[3] = 0;
-            qcopy(state->velocity, (g_hero.motion.platform_delta));
+            qcopy(state->velocity, g_hero.motion.platform_delta);
             if (g_hero.slide_timer < 30) g_hero.slide_timer = 30;
         } else {
             FastVecScale(state->velocity, state->velocity, 0.99f);
-            qcopy((g_hero.motion.platform_delta), state->velocity);
+            qcopy(g_hero.motion.platform_delta, state->velocity);
             g_hero.motion.platform_delta[3] = 0;
         }
     }

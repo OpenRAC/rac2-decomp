@@ -108,6 +108,6 @@ next:
     }
     qcopy((((u8 *)state->home)), moby->position);
     hit_relay_create(moby,moby->position,5,0.2f,2.0f);
-    *(int *)&state->attack_distance = 0;
+    state->attack_distance = 0;
     state->aim_target = state->near_record;
 }

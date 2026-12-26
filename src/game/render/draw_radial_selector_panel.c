@@ -39,7 +39,7 @@ int DrawRadialSelectorPanel(unsigned char *menu)
     RadialPositions positions = g_radial_positions;
     int colors[4], colors2[4];
     float open_fade, label_fade, angle;
-    float one, zero, minus, scale, half;
+    float one, zero, minus, scale;
     char *tex;
     int b3 = 0x8710;
     int b0, b1, b2;
@@ -57,45 +57,44 @@ int DrawRadialSelectorPanel(unsigned char *menu)
     tex = (char *)image_table_find((char *)g_ui + b0, 8);
     do {
         scale = 208.0f;
-        half = 0.5f;
         one = 1.0f;
         zero = 0.0f;
-        draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+        draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
         minus = -1.0f;
         b1 = 0x8710;
         b2 = 0x8710;
     } while (0);
     tex = (char *)image_table_find((char *)g_ui + b0, 9);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 10);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 11);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 12);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 13);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 14);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 15);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 7);
-    draw_background(tex, 0x60442D00, one, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b0, 7);
-    draw_background(tex, 0x60442D00, minus, one, zero, scale, half);
+    draw_background(tex, 0x60442D00, minus, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b1, 134);
-    draw_background(tex, 0x55F0C070, one, one, zero, scale, half);
+    draw_background(tex, 0x55F0C070, one, one, zero, scale, 0.5f);
     tex = (char *)image_table_find((char *)g_ui + b2, 134);
-    draw_background(tex, 0x55F0C070, minus, one, zero, scale, half);
+    draw_background(tex, 0x55F0C070, minus, one, zero, scale, 0.5f);
     if (*(int *)(menu+0x74) >= 0) {
         colors[0] = math_ping_pong_blend_values(0x80442D00,0x80FFDE8D,25,0,0);
         previous = *(int *)(menu+0x74)-1;
         if (previous < 0) previous = 7;
-        draw_background((char *)image_table_find((char *)g_ui + b3, 16), colors[0], one, one, (float)previous, scale, half);
+        draw_background((char *)image_table_find((char *)g_ui + b3, 16), colors[0], one, one, (float)previous, scale, 0.5f);
         {
             int k = *(int *)(menu+0x74);
-            AppendScreenRectPacket(positions.unk_000[k][0],(int)((float)positions.unk_000[k][1]*g_hud_scale+half),
-                positions.unk_000[k][0]+33,(int)((float)(positions.unk_000[k][1]+7)*g_hud_scale+half),colors[0],0);
+            AppendScreenRectPacket(positions.unk_000[k][0],(int)((float)positions.unk_000[k][1]*g_hud_scale+0.5f),
+                positions.unk_000[k][0]+33,(int)((float)(positions.unk_000[k][1]+7)*g_hud_scale+0.5f),colors[0],0);
         }
     }
     selectedAvailable = 0;

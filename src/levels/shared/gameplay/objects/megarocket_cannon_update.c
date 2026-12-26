@@ -92,7 +92,7 @@ void megarocket_cannon_update(Moby *moby)
     matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, moby->rot_rows);
     FastVecAdd(&nozzle, &nozzle, moby->position);
     if (g_hero.lock_target != 0)
-        *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
+        g_hero.aim_target = g_hero.lock_target;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & 1)) {
         unsigned int color;

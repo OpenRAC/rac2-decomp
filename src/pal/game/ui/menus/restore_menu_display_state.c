@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "structs/menu.h"
 
 /* restore_menu_display_state_pal, the PAL copy of RestoreMenuDisplayState: the same C, where PAL adds a
    0x30-byte copy and two calls, tests field_1F4, and FadeToBlack takes 0xD. */
@@ -29,7 +30,6 @@ typedef struct {
     char field_200[0x30];
 } GameState_PAL;
 
-extern char g_menu_system[];
 extern char g_camera_eye_state[];
 extern float g_fov_tangent[];
 
@@ -39,11 +39,11 @@ extern s16 snd_pump_music_and_disc_read_pal(int);
 
 void restore_menu_display_state_pal(void)
 {
-    GameState_PAL *menu = (GameState_PAL *)(void *)g_menu_system;
+    GameState_PAL *menu = (GameState_PAL *)(void *)&g_menu_system;
     VecQuad *dst;
     int mode;
 
-    *(int *)(void *)g_menu_system = 0;
+    *(int *)(void *)&g_menu_system = 0;
     gfx_select_packet_buffer_setup();
     dst = (VecQuad *)g_camera_eye_state;
     qcopy(dst, &menu->field_050);
@@ -62,16 +62,16 @@ void restore_menu_display_state_pal(void)
     if (mode == 3 || mode == 4 || mode == 6 || mode == 5) {
         FadeToBlack(0xD);
     }
-    if (((GameState_PAL *)(void *)g_menu_system)->field_1F4 == 0) {
+    if (g_menu_system.unk_1F4[0] == 0) {
         snd_ContinueAllSoundsInGroup(0x5D);
-        if (((GameState_PAL *)(void *)g_menu_system)->field_01C != 2 || flag_is_word_set() == 0)
+        if (g_menu_system.close_request != 2 || flag_is_word_set() == 0)
             music_Unpause();
         snd_Pump();
     }
     UpdateSoundVoices_pal();
-    if (((GameState_PAL *)(void *)g_menu_system)->field_0DB) {
+    if (g_menu_system.map_is_read) {
         snd_pump_music_and_disc_read_pal(1);
-        ((GameState_PAL *)(void *)g_menu_system)->field_0DB = 0;
+        g_menu_system.map_is_read = 0;
     }
     pad_clear_port_state();
 }

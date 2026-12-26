@@ -2,6 +2,7 @@
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
+#include "globals/screen_adjust_offsets.h"
 
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,7 +18,7 @@ extern s32 g_screen_wipe_fill_color __attribute__((sda));
 extern s32 g_screen_wipe_max_band_height __attribute__((sda));
 extern s32 g_screen_wipe_band_color_end __attribute__((sda));
 extern s32 g_screen_wipe_margin __attribute__((sda));
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern float IntToFloat(short);
 
 /* Draws the transition overlay. The height at +0x124 of the object's state drops by g_screen_wipe_height_step;
@@ -44,7 +45,7 @@ void gfx_draw_screen_wipe(Moby *actor) {
     color = g_screen_wipe_band_color_start;
     state->unk_124 -= g_screen_wipe_height_step;
     ratio = IntToFloat(state->unk_124);
-    height = (float)g_screen_adjust_offsets[0xA9];
+    height = (float)g_screen_adjust_offsets.height;
     ratio = ratio / height;
     ratio = ratio * ratio;
     {
@@ -55,9 +56,9 @@ void gfx_draw_screen_wipe(Moby *actor) {
     }
     VU1_addGSregister(GS_REG_ALPHA, 0x8000000049LL);
     for (i = 0; i < g_screen_wipe_band_count; i++)
-        AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
+        AppendScreenRectPacket(0, 0, g_screen_adjust_offsets.width, g_screen_adjust_offsets.height, color, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
-    screen = g_screen_adjust_offsets;
+    screen = (short *)&g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->unk_124, g_screen_wipe_fill_color, 0);
     spriteId = GetEffectTextureDescriptor(0x10);
     color = g_screen_wipe_band_color_end;

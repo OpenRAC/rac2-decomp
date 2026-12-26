@@ -84,7 +84,7 @@ void drone_reset_to_idle_pal(Moby *moby)
     moby->collision = 0;
     moby->in_view = 0;
     vars->unk_1EC = 0;
-    *(s32 *)&vars->target = 0;
+    vars->target = 0;
 }
 
 typedef struct {

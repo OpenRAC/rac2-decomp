@@ -43,17 +43,17 @@ void group_entity_base_update(Moby *moby)
         speed_limit *= 0.016666667f;
         vars->reaction.behavior = 3;
         vars->reaction.radius = 0.5f;
-        *(s32 *)&vars->reaction.height = 0;
+        vars->reaction.height = 0;
         vars->reaction.bounce = 0.15f;
         vars->reaction.small_hit = 1.0f;
         vars->reaction.big_hit = 1.0f;
         vars->move.radius = 0.45f;
-        *(s32 *)&vars->move.clearance = 0;
+        vars->move.clearance = 0;
         vars->move.accel = accel_step;
         vars->move.braking = accel_step;
         vars->move.max_speed = speed_limit;
         vars->move.flags |= 0x15;
-        *(s32 *)&vars->info.aim_height = 0;
+        vars->info.aim_height = 0;
         qcopy(vars->goal_offset, moby->position);
         if (vars->was_hit)
             moby_set_state(moby, 1, 0);

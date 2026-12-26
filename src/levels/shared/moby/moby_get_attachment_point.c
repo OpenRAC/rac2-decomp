@@ -159,7 +159,7 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(long long *)(work + 0x70) = 0;
     *(int *)(work + 0xDC) = 0;
 
-    yaw = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
+    yaw = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)position,
                         g_camera_l00_state.pos[1] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = yaw;
 
@@ -169,7 +169,7 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(float *)(work + 0xD0) = math_random_angle();
     euler_to_matrix((char *)work + 0x90, (char *)work + 0xD0);
 
-    *(float *)(work + 0xC0) = *(float *)(position + 0);
+    *(float *)(work + 0xC0) = *(float *)position;
     *(float *)(work + 0xC4) = *(float *)(position + 4);
     *(float *)(work + 0xC8) = *(float *)(position + 8);
     *(float *)(work + 0xCC) = 1.0f;
@@ -270,7 +270,7 @@ void rotating_parts_update(Moby *self)
             int alpha = 255;
             self->update_dist = alpha;
         }
-        BuildObjectAttachmentTransforms(self, st->entries, 0x50, *((int *)&st->id + 1), *(int *)&st->id, st->flags, 7, 0);
+        BuildObjectAttachmentTransforms(self, st->entries, 0x50, *((int *)&st->id + 1), st->id, st->flags, 7, 0);
         if (!st->present) {
             DeleteMoby(self);
             break;
@@ -419,12 +419,10 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
 
     char delta[0x10];
     char upPart[0x10];
-    float zero;
     float angle;
     float length;
     float upDot;
 
-    zero = 0.0f;
 
     FastVecSub(delta, rec, obj + 0x10);
 
@@ -434,10 +432,10 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
 
     angle = FastVecDot(delta, g_hero.moby->rot_rows);
     length = FastVecLength(delta);
-    if (length == zero)
+    if (length == 0.0f)
         return;
     angle = 1.57079637050628662f - FastArcSin(angle / length);
-    if (FastVecDot(delta, g_hero.moby->rot_rows[1]) < zero)
+    if (FastVecDot(delta, g_hero.moby->rot_rows[1]) < 0.0f)
         angle = -angle;
 
     math_approach_with_velocity(obj + 0xF8, angle, mob, fa, fb, fc, 0);

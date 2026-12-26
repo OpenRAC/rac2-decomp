@@ -50,14 +50,13 @@ extern int g_wobbling_light_slot __attribute__((sda));
 void moby_start_forward_light(Moby *moby)
 {
     float position[4];
-    float one = 1.0f;
 
     vec_clear_128(position);
     position[0] = 4.0f;
-    position[2] = one;
+    position[2] = 1.0f;
     matrix_mul_vec3(position, position, moby->rot_rows);
     FastVecAdd(position, position, moby->position);
-    g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, one, 0.0f);
+    g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 }
 
 

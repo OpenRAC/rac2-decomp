@@ -79,7 +79,7 @@ void hover_init_defaults(Moby *moby) {
         vars->target_z = height <= vars->spawn_position[2] ? height : vars->spawn_position[2];
     }
     if (vars->height > 0.0f) moby->position[2] = vars->height - 0.5f;
-    *(s32 *)&vars->child = puff_spawn_linked_child(moby);
+    vars->child = puff_spawn_linked_child(moby);
     vars->burrow_frames = 0;
     if (vars->index_in_group == 1 || vars->index_in_group == 4) {
         STUB_printf(g_str_hover_init_debug, moby->uid, vars->index_in_group, vars->index_in_group + 1);

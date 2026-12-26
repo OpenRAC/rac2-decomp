@@ -5,8 +5,7 @@
 /* Returns the angle of a vector in the current view mode space, turning it first when needed. */
 float cam_get_view_space_angle(char *vec)
 {
-    Hero *hero_base = &g_hero;
-    int view_mode = hero_base->gravity_mode;
+    int view_mode = g_hero.gravity_mode;
     float rotated[4] __attribute__((aligned(16)));
 
     if (view_mode == HERO_GRAVITY_WORLD_DOWN)
@@ -16,6 +15,6 @@ float cam_get_view_space_angle(char *vec)
     if (view_mode >= 3)
         return 0.0f;
     qcopy(rotated, vec);
-    transform_vector(rotated, rotated, hero_base->inv_rot_matrix);
+    transform_vector(rotated, rotated, g_hero.inv_rot_matrix);
     return fast_arc_tan(rotated[2], vec_length_xy((char *)rotated));
 }

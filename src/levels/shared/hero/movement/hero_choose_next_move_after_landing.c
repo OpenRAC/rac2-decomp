@@ -42,7 +42,7 @@ void hero_choose_next_move_after_landing(void)
         g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
         if (ref_L00_002CA898_00(3, 0)) {
             set_hero_animation(5, 0, -1.0f);
-            vec_clamp_length((g_hero.motion.momentum), 0.083333335816860199f);
+            vec_clamp_length(g_hero.motion.momentum, 0.083333335816860199f);
         }
         return;
     }

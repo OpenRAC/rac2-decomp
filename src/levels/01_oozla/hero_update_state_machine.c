@@ -113,7 +113,6 @@ void hero_l01_update_state_machine(void) {
     f32 speed_scale;
     s32 lim67;
     s32 *cnt32;
-    Hero *hero;
     f32 work_vec0[4] __attribute__((aligned(16)));
     f32 work_vec1[4] __attribute__((aligned(16)));
     f32 work_vec2[8] __attribute__((aligned(16)));
@@ -780,7 +779,7 @@ void hero_l01_update_state_machine(void) {
         if ((lunge_target_moby != 0) && (g_hero.state_timer < 4)) {
             position = &g_hero.motion;
             distance_to_target = vec_distance_xy(lunge_target_moby + 0x10, (s32) position);
-            if ((*(s32*)&g_hero_input_lock) != 0) {
+            if (g_hero_input_lock != 0) {
                 distance_to_target = fast_vec_dist((s32)g_hero.melee_target + 0x10, (s32) position);
             }
             distance_to_target = distance_to_target - 0.5f;
@@ -880,7 +879,7 @@ void hero_l01_update_state_machine(void) {
             break;
     case HERO_STATE_WALL_BONK:                                      /* switch 1 */
         ApproachValue((s32)&g_hero.ground_speed, 0.0f, 0.006666667f);
-        if ((*(s32*)&g_hero_input_lock) != 0) {
+        if (g_hero_input_lock != 0) {
             vec_scale_to_length((s32)g_hero.motion.velocity, (s32)g_hero.pushback_dir, g_hero.ground_speed);
             if (g_hero.ground_distance > 0.0f) {
                 hero_apply_mode_transform((s32)g_hero.motion.velocity, (s32)g_hero.motion.resolved_velocity_z, 0.0069444445f);
@@ -1131,7 +1130,7 @@ void hero_l01_update_state_machine(void) {
         g_hero.target_speed = 0.19166668f;
         pad_clamp_stick_to_unit_range((s32)((VecQuad*)work_vec0), (s32) (g_hero.swim_stick), 0.17f);
         roll_step = (g_hero.stick_magnitude * 0.020362178f) * work_vec0[0];
-        if ((*(s32*)&g_hero_input_lock) == 0) {
+        if (g_hero_input_lock == 0) {
             if (g_hero.state_timer < 0x3C) {
                 roll_step *= 0.1f;
                 g_hero.target_speed = 0.5f;
@@ -1142,7 +1141,7 @@ void hero_l01_update_state_machine(void) {
         }
         hero_approach_speed(0.027777778f, 0.004166667f);
         hero_compute_push_direction(99999.0f);
-        if ((*(s32*)&g_hero_input_lock) != 0) {
+        if (g_hero_input_lock != 0) {
             qcopy(work_vec1, g_hero.ground_point);
             hero_apply_mode_transform_reversed((s32) ((VecQuad*)work_vec1), (s32) ((VecQuad*)work_vec1), 0.17f);
             vec_spring_to_target((s32) g_hero.motion.pos, (s32) ((VecQuad*)work_vec1), (s32) (g_hero.swim_pos_vel), 0.04f, 0.3f, 0.125f);
@@ -1175,7 +1174,7 @@ void hero_l01_update_state_machine(void) {
         g_hero_joint_eases_l01[HERO_JOINT_HEAD_BASE].rot_target.f[2] = half_lean;
         break;
     case HERO_STATE_SLIDE:                                      /* switch 1 */
-        map_index = (*(s32*)&g_current_map_index);
+        map_index = g_current_map_index;
         if (map_index == 0) {
             snd_update_slot_object(2, (s32) g_hero.moby, 0x13);
             map_index_2 = g_current_map_index;
@@ -1183,7 +1182,7 @@ void hero_l01_update_state_machine(void) {
             if (map_index != 1) {
                 snd_update_slot_object(2, (s32) g_hero.moby, 6);
             }
-            map_index_2 = (*(s32*)&g_current_map_index);
+            map_index_2 = g_current_map_index;
         }
         if ((u32) map_index_2 < 2U) {
             EmitHeroRandomizedMotionEffects(4, 2, 1);
@@ -1290,7 +1289,7 @@ void hero_l01_update_state_machine(void) {
         snd_update_slot_object(4, (s32) g_hero.moby, 0xD);
         gauge_angle = (f32) math_lerp_int(0x2D0, 0xB4, g_hero.levitator_power * 0.02f) * 0.00029088825f;
         gauge_popup_show(2, math_update_angle_and_blend((s32) (&g_hero.levitator_gauge_angle), 0x60FFFFFF, 0x40FFC0A0, gauge_angle), 0, 1.0f - (g_hero.levitator_power * 0.02f));
-        button_held = (s32) ((PadDwords *)&g_pad_state)->held_pressed.l & PAD_CROSS;
+        button_held = g_pad_state.held & PAD_CROSS;
         if (g_hero.levitator_power == 0.0f) {
             button_held = 0;
         }
@@ -1552,8 +1551,7 @@ void hero_l01_update_state_machine(void) {
         g_hero.motion.move_yaw = fast_arc_tan(work_vec0[0], work_vec0[1]);
         target_distance = vec_length_xy((s32)((VecQuad*)work_vec0));
         if (target_distance > 0.2f) {
-            hero = &g_hero;
-            hero->stick_magnitude = 1.0f;
+            g_hero.stick_magnitude = 1.0f;
             g_hero.motion.move_yaw = fast_arc_tan(work_vec0[0], work_vec0[1]);
             g_hero.target_speed = target_distance;
             if (target_distance < g_hero_speed_param_table[0][2]) {

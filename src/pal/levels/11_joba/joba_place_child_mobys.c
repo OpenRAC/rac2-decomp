@@ -28,7 +28,6 @@ void joba_place_child_mobys_pal(u8 *moby) {
     Moby *parent = moby;
     SlidingGateVars *vars = parent->pvars;
     Moby *child;
-    Hero *hero;
     f32 spawn_point[4];
     s32 delay;
     s32 i;
@@ -59,7 +58,6 @@ void joba_place_child_mobys_pal(u8 *moby) {
         vars->child_18->position[3] = spawn_point[3];
     }
 
-    hero = &g_hero;
     child = (u8 *)vars->child_10;
     delay = 0;
     for (i = 0; i < 3; i++) {
@@ -74,9 +72,9 @@ void joba_place_child_mobys_pal(u8 *moby) {
         }
         *(s32 *)child->rot = 0;
         child->rot[1] = 0.0f;
-        child->rot[2] = fast_arc_tan(hero->motion.pos[0] - child->position[0],
-                                          hero->motion.pos[1] - child->position[1]);
-        *(s32 *)&child->rot[3] = 0;
+        child->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - child->position[0],
+                                          g_hero.motion.pos[1] - child->position[1]);
+        child->rot[3] = 0;
         euler_rotation_basis(child->rot_rows, child->rot);
         switch (child->oclass) {
         case 0xD98:

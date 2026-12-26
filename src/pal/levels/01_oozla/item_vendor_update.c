@@ -18,10 +18,11 @@
 #include "game/camera.h"
 #include "game/save.h"
 #include "game/animation.h"
+#include "globals/player_bolts.h"
 
 extern u8 g_removal_trigger_flag[] MACRO_ADDR;
 extern u8 g_cheats[] MACRO_ADDR;
-extern s32 g_player_bolts[] MACRO_ADDR;
+extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern u8 g_level_flag_byte;
 extern s32 g_pad_held_flags;
 extern WeaponRow g_weapon_l01_table[];
@@ -66,7 +67,7 @@ void item_vendor_update_pal(Moby *moby)
             goto remove_self;
         flag = g_level_flag_byte;
         if (flag >> 7) {
-            if (g_player_bolts[0] < (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
+            if (g_player_bolts.bolts < (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
@@ -109,14 +110,14 @@ void item_vendor_update_pal(Moby *moby)
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
-            if (g_player_bolts[0] < (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
+            if (g_player_bolts.bolts < (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
         }
         break;
     case 3:
-        if ((&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price < g_player_bolts[0]) {
+        if ((&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price < g_player_bolts.bolts) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
@@ -125,7 +126,7 @@ void item_vendor_update_pal(Moby *moby)
         }
         break;
     case 4:
-        if (g_player_bolts[0] < (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price) {
+        if (g_player_bolts.bolts < (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
@@ -156,7 +157,7 @@ void item_vendor_update_pal(Moby *moby)
             STATE_CHILD[0x31] = 1;
             moby_set_byte_on_group(moby->group, 1);
             if (!g_removal_trigger_flag[0]) {
-                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price;
+                g_player_bolts.bolts = g_player_bolts.bolts - (&g_weapon_l01_table[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price;
                 module_call_table_handler(150);
                 help_unlock_entry(46);
                 moby_handle_request_slot_state(46);
@@ -189,8 +190,8 @@ remove_self:
     if (!moby->next_seq) {
         active = 1;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
-            FastDiffRots(moby->rot[2], fast_arc_tan(((Hero *)(((char *)&g_hero + 0x80) - 0x80))->motion.body_center[0] - moby->position[0],
-                                                   ((Hero *)(((char *)&g_hero + 0x80) - 0x80))->motion.body_center[1] - moby->position[1])) < 1.5707965f) {
+            FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
+                                                   g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
             if (0.01f < FastVecLength(g_hero.motion.displacement))
                 *(s32 *)(state + 0x114) = 100;
             else

@@ -76,48 +76,39 @@ extern CameraSystem g_camera_l11_state;
    (arena_is_wave_complete.c): they reach the level's globals through $gp. */
 
 /* maps the class index to its measured identifier */
-/* The level's own jump table: the address of each case body. */
-extern void *jtbl_002BB0E0[13];
-
 /* Maps a challenge index (0 to 12) to the text id of its title (PAL copy of arena_get_challenge_title_text_id). */
 s32 arena_get_challenge_title_text_id_pal(s32 class_index) {
-    static void * tab[] = {
-        &&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7,
-        &&c8, &&c9, &&c10, &&c11, &&c12
-    };
 
-    if ((u32)class_index >= 13) {
-        goto def;
+    switch (class_index) {
+    case 0:
+        return 0xe8b;
+    case 1:
+        return 0xe8c;
+    case 2:
+        return 0xe8d;
+    case 3:
+        return 0xe8e;
+    case 4:
+        return 0xe8f;
+    case 5:
+        return 0xe90;
+    case 6:
+        return 0xe91;
+    case 7:
+        return 0xe92;
+    case 9:
+        return 0xe95;
+    case 10:
+        return 0xe96;
+    case 8:
+        return 0x140c;
+    case 11:
+        return 0x140d;
+    case 12:
+        return 0x140e;
+    default:
+        return 0xe8b;
     }
-    goto *jtbl_002BB0E0[class_index];
-c0:
-    return 0xe8b;
-c1:
-    return 0xe8c;
-c2:
-    return 0xe8d;
-c3:
-    return 0xe8e;
-c4:
-    return 0xe8f;
-c5:
-    return 0xe90;
-c6:
-    return 0xe91;
-c7:
-    return 0xe92;
-c8:
-    return 0xe95;
-c9:
-    return 0xe96;
-c10:
-    return 0x140c;
-c11:
-    return 0x140d;
-c12:
-    return 0x140e;
-def:
-    return 0xe8b;
 }
 
 /* Claims the shared call slot for the state entry the identifier names. */

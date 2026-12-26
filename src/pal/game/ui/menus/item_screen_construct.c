@@ -48,7 +48,6 @@ extern UiState *g_ui[] __attribute__((sda));
 void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
 {
     int *buf;
-    float zero;
     float scale;
 
     self->pool = arg;
@@ -60,7 +59,6 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
         buf[3] = 0;
         buf[0] = 0;
     }
-    zero = 0.0f;
     scale = 0.7f;
     self->enabled = 1;
     (self->position)[0] = 250.0f;
@@ -93,7 +91,7 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
     *widget_get_colors(&self->counters[2]) = 0x80F0F0F0;
     label_set_alignment(&self->hint, 0);
     label_set_alignment(&self->status, 1);
-    widget_set_scale(&self->status, 0.9f, 0.9f, zero, zero);
+    widget_set_scale(&self->status, 0.9f, 0.9f, 0.0f, 0.0f);
     sprite_set_image(&self->back, g_ui[0]->images, 0x9E);
     sprite_set_image(&self->inner, g_ui[0]->images, 0x9F);
     sprite_set_image(&self->frame, g_ui[0]->images, 0xA0);
@@ -105,7 +103,7 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
     self->group = 3;
     icon_init(&self->icon, g_menu_icon_desc, arg);
     *widget_get_colors(&self->icon) = 0x60F0F0B0;
-    widget_set_scale(&self->icon, 32.0f, 32.0f, zero, zero);
+    widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80F0F0F0;
     *widget_get_colors(&self->name_label) = 0x80F0F0F0;
     label_set_text(&self->title, GetLocalizedString(0xb65));
@@ -116,9 +114,9 @@ void item_screen_init_pal(UiItemScreen *self, UiPool *arg)
     label_set_alignment(self->counters, 0);
     label_set_alignment(&self->counters[1], 0);
     label_set_alignment(&self->counters[2], 0);
-    widget_set_scale(self->counters, scale, scale, zero, zero);
-    widget_set_scale(&self->counters[1], scale, scale, zero, zero);
-    widget_set_scale(&self->counters[2], scale, scale, zero, zero);
+    widget_set_scale(self->counters, scale, scale, 0.0f, 0.0f);
+    widget_set_scale(&self->counters[1], scale, scale, 0.0f, 0.0f);
+    widget_set_scale(&self->counters[2], scale, scale, 0.0f, 0.0f);
     self->selected = 0;
     label_set_text(&self->hint, GetLocalizedString(0xb60));
     item_screen_update_pal(self, 0);

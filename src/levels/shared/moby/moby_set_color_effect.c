@@ -46,6 +46,6 @@ void moby_set_color_effect(Moby *a0, s32 mode)
         }
     } else {
         cam_end_override((void *)state->color);
-        *(int *)&state->color = 0;
+        state->color = 0;
     }
 }

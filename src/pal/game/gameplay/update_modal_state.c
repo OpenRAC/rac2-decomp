@@ -101,7 +101,7 @@ void UpdateModalState_pal(void)
 {
     float delta[4], target[4], transform[16];
     float distance;
-    ModalState *load_dialog, *save_dialog, *phase_dialog;
+    ModalState *phase_dialog;
     PadState *save_input;
 
     UpdateSoundVoices_pal();
@@ -329,12 +329,11 @@ void UpdateModalState_pal(void)
                 /* Set once, unlike a shared pointer, so alias analysis knows its
                  * base and the cancel arm's store has no tie to g_save_menu_flags. The
                  * accept body below merges with case 23's copy at jump2. */
-                ModalState *pick_dialog = &g_modal_state;
-                if (pick_dialog->input_delay)
+                if (g_modal_state.input_delay)
                     break;
                 if (g_pad_state.pressed & PAD_CROSS) {
                     save_load_game_data_reset_menu_pal();
-                    pick_dialog->result = 2;
+                    g_modal_state.result = 2;
                     g_save_menu_flags &= ~2;
                     g_save_menu_flags &= ~4;
                     g_save_menu_flags |= 0x20;
@@ -343,33 +342,30 @@ void UpdateModalState_pal(void)
                 }
                 if (!(g_pad_state.pressed & PAD_TRIANGLE))
                     break;
-                pick_dialog->result = 1;
+                g_modal_state.result = 1;
                 g_save_menu_flags &= ~2;
                 g_save_menu_flags &= ~4;
                 { game_mode_end(0, 0); break; }
             }
             if (g_menu_panel_flag)
                 goto accept_reload;
-            {
-                if (g_modal_state.input_delay)
+            if (g_modal_state.input_delay)
+                break;
+            if (!(g_pad_state.pressed & PAD_CROSS) || g_message_panel_flags) {
+                if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_message_panel_flags)
                     break;
-                if (!(g_pad_state.pressed & PAD_CROSS) || g_message_panel_flags) {
-                    if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_message_panel_flags)
-                        break;
-                }
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
-                g_modal_state.result = 1;
-                { game_mode_end(0, 0); break; }
             }
+            g_save_menu_flags &= ~2;
+            g_save_menu_flags &= ~4;
+            g_modal_state.result = 1;
+            { game_mode_end(0, 0); break; }
         case 23:
         case 24:
-            load_dialog = &g_modal_state;
-            if (load_dialog->input_delay)
+            if (g_modal_state.input_delay)
                 break;
             if (g_pad_state.pressed & PAD_CROSS) {
                 save_load_game_data_reset_menu_pal();
-                load_dialog->result = 2;
+                g_modal_state.result = 2;
                 g_save_menu_flags &= ~2;
                 g_save_menu_flags &= ~4;
                 g_save_menu_flags |= 0x20;
@@ -377,7 +373,7 @@ void UpdateModalState_pal(void)
                 break;
             }
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                load_dialog->result = 1;
+                g_modal_state.result = 1;
                 g_save_menu_flags |= 0x20;
                 { game_mode_end(0, 0); break; }
             }
@@ -385,19 +381,18 @@ void UpdateModalState_pal(void)
         case 4:
             if (g_menu_panel_active) {
                 if (!g_message_panel_flags) {
-                    save_dialog = &g_modal_state;
-                    if (save_dialog->input_delay)
+                    if (g_modal_state.input_delay)
                         break;
                     save_input = (PadState *)&g_pad_state;
                     if (save_input->pressed & 0x40) {
                         save_load_game_data_reset_menu_pal();
-                        save_dialog->result = 2;
+                        g_modal_state.result = 2;
                         g_save_menu_flags &= ~2;
                         g_save_menu_flags &= ~4;
                         load_data_and_setup_callback();
                     }
-                    if (!save_dialog->input_delay && (save_input->pressed & 0x10)) {
-                        save_dialog->result = 1;
+                    if (!g_modal_state.input_delay && (save_input->pressed & 0x10)) {
+                        g_modal_state.result = 1;
                         g_save_menu_flags |= 0x20;
                         g_save_menu_flags &= ~2;
                         g_save_menu_flags &= ~4;

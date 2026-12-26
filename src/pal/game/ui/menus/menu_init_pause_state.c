@@ -44,13 +44,13 @@ typedef struct {
 void menu_init_pause_state_pal(int mode)
 {
     if (get_pal_return_value_a() != 4 || menu_get_mode() != 8)
-        ((State *)&g_menu_system)->f1F4 = 0;
-    if (!((State *)&g_menu_system)->f1F4) {
+        g_menu_system.unk_1F4[0] = 0;
+    if (!g_menu_system.unk_1F4[0]) {
         snd_PauseAllSoundsInGroup(0x5D);
         music_Pause(0);
     }
     g_menu_system.map_is_read = 0;
-    if (!((State *)&g_menu_system)->f1F4)
+    if (!g_menu_system.unk_1F4[0])
         snd_Pump();
     g_menu_system.state = 1;
     if (!g_current_game_mode) ConfigureMenuChoiceList_pal();
@@ -63,16 +63,16 @@ void menu_init_pause_state_pal(int mode)
     g_menu_system.close_request = 0;
     g_menu_system.background = 0;
     g_menu_system.update_count = 0;
-    ((State *)&g_menu_system)->f1C0 = 0;
-    ((State *)&g_menu_system)->f1C4 = 0;
-    ((State *)&g_menu_system)->f1C8 = 0;
+    g_menu_system.fade = 0;
+    g_menu_system.fade_step = 0;
+    g_menu_system.fade_target = 0;
     if (mode != 6) {
         map_set_current_and_refresh(g_current_map_index);
         menu_update_entry_states();
         g_pause_state_word = 0;
         menu_update_unlock_entries_pal();
     }
-    ((State *)&g_menu_system)->f1F4 = 0;
+    g_menu_system.unk_1F4[0] = 0;
     g_menu_system.loaded_class = 0;
     g_menu_system.card_icon_hidden = 1;
 }

@@ -95,8 +95,8 @@ void hero_lightning_burst_update_pal(Moby *object)
             first_angle = math_random_angle();
             second_angle = math_random_angle();
             vec_build_spherical_offset(point.f, state->radius, first_angle, second_angle);
-            FastVecAdd(&point, &point, (Vec4 *)g_hero.motion.body_center);
-            if (CollLine((Vec4 *)g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
+            FastVecAdd(&point, &point, g_hero.motion.body_center);
+            if (CollLine(g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
                 qcopy(&point, &g_hero_l00_position);
             part_claim_lightning_bolt_pal(object, &point, 8);
         }
@@ -105,7 +105,7 @@ void hero_lightning_burst_update_pal(Moby *object)
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 100;
             object->state = 3;
-            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 0, object, 0, 15.0f);
+            count = coll_process_hit(g_hero.motion.body_center, 0, object, 0, 15.0f);
             if (count > 0) {
                 hit = g_area_hit_targets;
                 remaining = count;
@@ -114,7 +114,7 @@ void hero_lightning_burst_update_pal(Moby *object)
                     if ((*(unsigned long long *)(*hit + 0x30) & 0x500000000000ULL) != 0 &&
                         *hit != g_hero.moby && *(short *)(*hit + 0xaa) != 0xce7 &&
                         *(short *)(*hit + 0xaa) != 0xbb8) {
-                        FastVecSub(&point, (Vec4 *)(*hit + 0x10), (Vec4 *)g_hero.motion.body_center);
+                        FastVecSub(&point, (Vec4 *)(*hit + 0x10), g_hero.motion.body_center);
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->push, &req->push, 1.0f);
@@ -176,7 +176,7 @@ void hero_lightning_burst_update_pal(Moby *object)
     }
     if (state->light != -1) {
         light = &g_light_table[state->light];
-        vec_scale_to_length(&point, (Vec4 *)g_hero.ground_normal, 0.5f);
+        vec_scale_to_length(&point, g_hero.ground_normal, 0.5f);
         FastVecAdd(&light->position, (Vec4 *)g_hero.moby->position, &point);
         FastVecSub(&point, &g_camera_l00_position, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);

@@ -8,7 +8,6 @@
 #include "structs/hero.h"
 
 #include "structs/moby.h"
-extern Hero g_hero;
 extern int g_pad_pressed_flags;
 extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));

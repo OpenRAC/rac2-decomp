@@ -27,18 +27,18 @@ void UpdateHeroHeldTarget_pal(void)
     char *object;
 
     if (screen < 0 || !(g_weapon_mods_owned[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
-        *(int *)&hero->lock_target = 0;
+        hero->lock_target = 0;
         return;
     }
     object = (char *)hero->lock_target;
     if (object) {
         if (30.0f < fast_vec_dist(hero->motion.pos, object + 0x10))
-            *(int *)&hero->lock_target = 0;
+            hero->lock_target = 0;
         if ((g_pad_pressed_flags & 3) != 3)
-            *(int *)&hero->lock_target = 0;
+            hero->lock_target = 0;
         if (!(char *)hero->lock_target || (hero->lock_target->flags & 0x1000))
             return;
-        *(int *)&hero->lock_target = 0;
+        hero->lock_target = 0;
         if (g_progress_statistics[36].count < 0xFFFF)
             g_progress_statistics[36].count++;
         if ((((int)(g_frame_counter) * 5 + 2) / 6) > g_progress_statistics[36].last_time)

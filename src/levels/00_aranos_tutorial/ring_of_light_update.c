@@ -71,13 +71,13 @@ void ring_of_light_update(Moby *obj) {
             ctx->frames = 0;
             qcopy(obj->position, ctx->home);
         }
-        if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->cuboid_index_220)) {
+        if (IsPointInCuboid(g_hero.motion.pos, ctx->cuboid_index_220)) {
             gfx_add_draw_callback_first(gfx_draw_scrolling_rings, obj);
         }
     }
     camera = (char *)(Vec4 *)&g_hero.motion;
     if (IsPointInCuboid(camera, ctx->cuboid_index_20C)) {
-        qcopy(&frame.offset, (Vec4 *)g_hero.motion.pos);
+        qcopy(&frame.offset, g_hero.motion.pos);
         frame.offset.f[2] += 0.75f;
         camera -= 0x80;
         if (coll_test_point(&frame.offset, 2, *(char **)(camera + 0x2290), 0.5f)) {

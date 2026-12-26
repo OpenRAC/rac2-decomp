@@ -1,6 +1,7 @@
 #include "common.h"
 #include "enums/game_mode.h"
 #include "game/save.h"
+#include "globals/player_bolts.h"
 
 typedef struct {
     int value;
@@ -19,7 +20,7 @@ typedef struct {
 } CounterState;
 extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
-extern int g_player_bolts[] __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int level_has_value_pair_us2(void);
 extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
@@ -38,21 +39,21 @@ void UpdateBoltCounter_us2(void)
     if (level_has_value_pair_us2())
         return;
     resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
-    if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts[0] < g_bolt_counter_state.shown) {
+    if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts.bolts < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {
         falling = g_bolt_counter_state.falling;
-        if (!falling && g_bolt_counter_state.active == -1 && g_player_bolts[0] < g_bolt_counter_state.shown) {
+        if (!falling && g_bolt_counter_state.active == -1 && g_player_bolts.bolts < g_bolt_counter_state.shown) {
             index = g_bolt_counter_state.rows[0].state != 0;
             row = &g_bolt_counter_state.rows[index];
             falling = 1;
             row->state = falling;
             row->timer = 0;
             row->age = 0;
-            row->value = g_bolt_counter_state.shown - g_player_bolts[0];
+            row->value = g_bolt_counter_state.shown - g_player_bolts.bolts;
             g_bolt_counter_state.active = index;
             g_bolt_counter_state.falling = falling;
-        } else if (!falling && g_bolt_counter_state.active == -1 && g_bolt_counter_state.shown + g_bolt_counter_state.pending < g_player_bolts[0]) {
+        } else if (!falling && g_bolt_counter_state.active == -1 && g_bolt_counter_state.shown + g_bolt_counter_state.pending < g_player_bolts.bolts) {
             index = g_bolt_counter_state.rows[0].state != 0;
             row = &g_bolt_counter_state.rows[index];
             row->state = 1;
@@ -69,7 +70,7 @@ void UpdateBoltCounter_us2(void)
         if (row->state != 3) {
             previous = row->value;
             if (previous >= 0) {
-                row->value = g_player_bolts[0] - g_bolt_counter_state.shown + g_bolt_counter_state.pending;
+                row->value = g_player_bolts.bolts - g_bolt_counter_state.shown + g_bolt_counter_state.pending;
                 if (row->value != previous)
                     row->timer = 0;
             }

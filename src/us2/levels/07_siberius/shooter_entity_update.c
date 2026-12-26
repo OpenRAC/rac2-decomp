@@ -86,7 +86,7 @@ void shooter_entity_update_us2(Moby *object)
             moby_transform_joint_to_world(object, 4, origin);
             target_object = (void *)state->aim.moby;
             if (target_object == g_hero.moby) {
-                qcopy(target_position, (g_hero.motion.near_ground_point));
+                qcopy(target_position, g_hero.motion.near_ground_point);
                 if (state->platform) {
                     moby_transform_point_by_attachment(object, state->platform, target_position, axis);
                     FastVecAdd(target_position, target_position, axis);

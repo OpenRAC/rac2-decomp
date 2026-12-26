@@ -23,7 +23,6 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
     float spread;
     float axis[4] __attribute__((aligned(16)));
     float rotation[4] __attribute__((aligned(16)));
-    Hero *h = &g_hero;
 
     {
         int index = g_hoverbomb_weapon_index[0];
@@ -32,13 +31,13 @@ void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)
         factor = entry->shot_speed * 0.016666668f;
     }
 
-    if (h->item_near_wall == 1) {
+    if (g_hero.item_near_wall == 1) {
         vec_scale_to_length(out, obj->rot_rows[1], -factor);
         qcopy(axis, obj->rot_rows);
     } else {
-        vec_scale_to_length(out, (h->facing), factor);
-        qcopy(axis, (h->basis[2]));
-        if (h->item_mode != 0) {
+        vec_scale_to_length(out, g_hero.facing, factor);
+        qcopy(axis, g_hero.basis[2]);
+        if (g_hero.item_mode != 0) {
             math_compute_aim_direction(out, flag, factor, 32.0f, 0.6981318f);
             qcopy(axis, g_scratch_vec_secondary);
         }

@@ -157,18 +157,18 @@ void hint_message_controller_update_pal(Moby *moby) {
     if ((!g_progress_statistics[9].count || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics[9].last_time) > 90000U) &&
         ((g_subtitle_history.f98 & (1U << g_current_map_index)) < 1U))
         subtitle_request_voice_line_pal(0x9b5, 12);
-    if (!g_subtitle_history.f9c && IsPointInCuboid((g_hero.motion.pos), vars->area[0]) && !g_progress_statistics[1].count)
+    if (!g_subtitle_history.f9c && IsPointInCuboid(g_hero.motion.pos, vars->area[0]) && !g_progress_statistics[1].count)
         subtitle_request_voice_line_pal(0x9b6, 13);
-    if (IsPointInCuboid((g_hero.motion.pos), vars->area[1]) && !g_subtitle_history.fa8)
+    if (IsPointInCuboid(g_hero.motion.pos, vars->area[1]) && !g_subtitle_history.fa8)
         subtitle_request_voice_line_pal(0x9b7, 14);
-    if (IsPointInCuboid((g_hero.motion.pos), vars->area[2])) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->area[2])) {
         if (vars->messageActive)
             subtitle_begin_close();
         vars->messageActive = 0;
     }
-    if (IsPointInCuboid((g_hero.motion.pos), vars->area[4]))
+    if (IsPointInCuboid(g_hero.motion.pos, vars->area[4]))
         g_subtitle_history.fc0 = 0xffff;
-    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid((g_hero.motion.pos), vars->repeatArea) && !g_subtitle_history.fc0) {
+    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid(g_hero.motion.pos, vars->repeatArea) && !g_subtitle_history.fc0) {
         if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= ((s32)g_frame_counter * 5 + 2) / 6 - 2U) {
             g_subtitle_history.fc2++;
             if (g_subtitle_history.fc2 >= 150) {
@@ -181,60 +181,60 @@ void hint_message_controller_update_pal(Moby *moby) {
             g_subtitle_history.fc2 = 0;
         }
     }
-    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid((g_hero.motion.pos), vars->lateArea) &&
+    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid(g_hero.motion.pos, vars->lateArea) &&
         (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history.fe8) > 3000U)
         subtitle_request_voice_line_pal(0x9bc, 19);
-    if (IsPointInCuboid((g_hero.motion.pos), vars->completeArea0) ||
-        IsPointInCuboid((g_hero.motion.pos), vars->completeArea1)) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->completeArea0) ||
+        IsPointInCuboid(g_hero.motion.pos, vars->completeArea1)) {
         g_game_flag_table.flag9b = 1;
         g_subtitle_history.fe4 = 0xffff;
     }
-    if (!g_subtitle_history.fb4 && IsPointInCuboid((g_hero.motion.pos), vars->area[3]) && g_progress_statistics[33].count < 100)
+    if (!g_subtitle_history.fb4 && IsPointInCuboid(g_hero.motion.pos, vars->area[3]) && g_progress_statistics[33].count < 100)
         subtitle_request_voice_line_pal(0x9b8, 15);
-    if (!g_subtitle_history.fcc && IsPointInCuboid((g_hero.motion.pos), vars->area[5]) && g_progress_statistics[34].count < 3)
+    if (!g_subtitle_history.fcc && IsPointInCuboid(g_hero.motion.pos, vars->area[5]) && g_progress_statistics[34].count < 3)
         subtitle_request_voice_line_pal(0x9ba, 17);
-    if (!g_subtitle_history.fd8 && IsPointInCuboid((g_hero.motion.pos), vars->area[6]) && !g_progress_statistics[0].count)
+    if (!g_subtitle_history.fd8 && IsPointInCuboid(g_hero.motion.pos, vars->area[6]) && !g_progress_statistics[0].count)
         subtitle_request_voice_line_pal(0x9bb, 18);
-    if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid((g_hero.motion.pos), vars->weaponArea) &&
+    if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) &&
         !g_subtitle_history.f2b8 && !g_game_flag_table.flags7b.bits.bit1)
         g_progress_statistics[37].count = 0;
-    if (IsPointInCuboid((g_hero.motion.pos), vars->weaponArea) &&
+    if (IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) &&
         (!g_progress_statistics[37].count || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics[37].last_time) > 60000U) &&
         g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.state.current != HERO_STATE_DYING &&
         ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&vars->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
         subtitle_request_voice_line_pal(0x9e3, 0x3a);
-    if (IsPointInCuboid((g_hero.motion.pos), vars->weaponArea) && g_hero.locked_on_frames)
+    if (IsPointInCuboid(g_hero.motion.pos, vars->weaponArea) && g_hero.locked_on_frames)
         g_game_flag_table.flags7b.bits.bit1 = 1;
-    if (IsPointInCuboid((g_hero.motion.pos), vars->exitArea))
+    if (IsPointInCuboid(g_hero.motion.pos, vars->exitArea))
         g_game_flag_table.flags7b.bits.bit0 = 1;
-    if (!IsPointInCuboid((g_hero.motion.pos), vars->departureArea))
+    if (!IsPointInCuboid(g_hero.motion.pos, vars->departureArea))
         vars->departed = 1;
     if (!g_map_visited_flags[2] && vars->departed)
         trigger_subtitle_in_cuboid_pal(0x9e4, 0x3b, 1, vars->messageArg, -1);
     if (!g_subtitle_history.f48) {
         for (scan_moby = g_hint_moby_list; scan_moby; scan_moby = scan_moby->next) {
-            if (scan_moby->oclass == 0x326 && fast_vec_dist(scan_moby->position, (g_hero.motion.pos)) < 10.0f &&
+            if (scan_moby->oclass == 0x326 && fast_vec_dist(scan_moby->position, g_hero.motion.pos) < 10.0f &&
                 !g_hint_scene.unk_00 && g_hint_scene.queued_secondary_track == -1 && !g_subtitle_history.f48 &&
                 !moby_is_state_one(scan_moby)) {
                 if (g_hero.health.hp < g_player_stats)
                     subtitle_request_voice_line_pal(0x9af, 6);
-                else if (fast_vec_dist(scan_moby->position, (g_hero.motion.pos)) < 1.0f && !g_subtitle_history.f2e8)
+                else if (fast_vec_dist(scan_moby->position, g_hero.motion.pos) < 1.0f && !g_subtitle_history.f2e8)
                     subtitle_request_voice_line_pal(0x9e7, 0x3e);
             }
         }
     }
     if (level_get_table_entry_short(3) == 2 && level_get_table_entry_short(1) != 2 && !(g_game_flag_table.flags75 & 2) &&
-        IsPointInCuboid((g_hero.motion.pos), vars->missionArea)) {
+        IsPointInCuboid(g_hero.motion.pos, vars->missionArea)) {
         g_game_flag_table.flags75 |= 2;
         hud_queue_hint_message(0xa3c, 0x93);
     }
     for (i = 0; i < 11; i++) {
-        if (IsPointInCuboid((g_hero.motion.pos), vars->dialogueAreas[i]))
+        if (IsPointInCuboid(g_hero.motion.pos, vars->dialogueAreas[i]))
             break;
     }
     in_dialogue_area = i < 11;
-    if (IsPointInCuboid((g_hero.motion.pos), vars->specialArea)) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->specialArea)) {
         if (vars->lastDialogue != 4 && !g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
             s32 key = vars->specialDialogue;
             g_music_state.queued_volume = 0;

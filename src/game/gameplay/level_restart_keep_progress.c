@@ -68,19 +68,16 @@ void level_restart_keep_progress(int selected)
     WeaponRecord first, second;
     int resident, hadCard, i, j, k;
     unsigned char control;
-    PlayerProgressState *gameState;
     unsigned char *card, *block, *slots;
     int *words;
     MemoryCardState *state;
-    Hero *hud;
     card = g_subtitle_history;
     g_player_bolts.keep_progress_restart_count++;
     g_player_bolts.f3a = 1;
     g_player_bolts.f3b = 0;
     resident = g_equipment_bits;
     hadCard = *(unsigned short *)(card + 0x84);
-    gameState = &g_player_bolts;
-    savedState = *gameState;
+    savedState = g_player_bolts;
     for (j = 0; j < 56; j++) {
         saved.flags[j] = g_item_owned_flags[j];
         saved.words[j] = g_help_entry_state[j];
@@ -153,8 +150,7 @@ void level_restart_keep_progress(int selected)
             words[16] = (float)first.f.value * (float)words[16] / (float)second.f.value;
         }
     }
-    hud = &g_hero;
-    hud->pack_disabled = 1;
+    g_hero.pack_disabled = 1;
     g_equipment_bits_gp = resident;
     if (selected >= 0) {
         state = &g_memcard_state;

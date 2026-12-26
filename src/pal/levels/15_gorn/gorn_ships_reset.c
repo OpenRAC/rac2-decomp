@@ -62,7 +62,7 @@ void gorn_ships_reset_pal(Moby *self) {
         path = (GornPath *)g_path_l15_table[*(int *)(state + 0x448)];
         *(int *)(state + 0x44C) = 1;
         GornCopyQuad(g_moby_base[0][id].position, path->points);
-        *(int *)&g_moby_base[0][id].position[3] = 0;
+        g_moby_base[0][id].position[3] = 0;
         follower_set_state(&g_moby_base[0][id], 2);
         velocity = motion->velocity;
         follower_set_push_vector(&g_moby_base[0][id], &path->points[(*(int *)(state + 0x44C))++]);

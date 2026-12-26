@@ -17,7 +17,7 @@ void part_spawn_scaled_bolts(Moby *moby, s32 multiplier, f32 height)
     u32 level;
     s32 amount;
 
-    if (fast_vec_dist(moby->position, (g_hero.motion.pos)) < CLOSE_DISTANCE) {
+    if (fast_vec_dist(moby->position, g_hero.motion.pos) < CLOSE_DISTANCE) {
         flags = 3;
     }
     level = g_current_map_index;

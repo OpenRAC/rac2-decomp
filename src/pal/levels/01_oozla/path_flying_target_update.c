@@ -37,10 +37,10 @@ void path_flying_target_update_pal(Moby *moby)
         if (state->path == -1) { DeleteMoby(moby); return; }
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
-        last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path + 0)*16);
+        last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path)*16);
         state->speed = (g_flying_target_speed_scale * 0.020000001f) / first;
         state->is_loop = math_fabs(first-last) < 0.1f;
-        state->path_distance = state->start_amount * *(int *)((u8 *)path + 0);
+        state->path_distance = state->start_amount * *(int *)((u8 *)path);
         moby->state = 1;
         moby->scale *= g_flying_target_damping;
         moby->update_dist = 255;
@@ -50,7 +50,7 @@ void path_flying_target_update_pal(Moby *moby)
         moby->rot[1] *= 0.5f;
         moby->position[2] += state->bob;
         state->path_distance += state->speed;
-        if (state->path_distance > *(int *)((u8 *)path + 0)) state->path_distance -= *(int *)((u8 *)path + 0);
+        if (state->path_distance > *(int *)((u8 *)path)) state->path_distance -= *(int *)((u8 *)path);
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (old_height < moby->position[2]) {
                 if (moby->next_seq != 0) anim_start_blended_pal(moby,0,0,10);

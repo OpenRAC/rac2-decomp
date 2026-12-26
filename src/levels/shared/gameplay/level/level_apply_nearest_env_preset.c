@@ -54,12 +54,11 @@ void level_apply_nearest_env_preset(Moby *object)
     {
         EnvironmentPreset *row = (EnvironmentPreset *)(best * 32 + (int)g_env_preset_table);
         if (row->audioEnabled) {
-            SoundVoices *sound = &g_sound_state;
-            sound->reverb_depth = row->audioMode;
-            sound->reverb_type = row->audio1;
-            sound->reverb_delay = row->audio2;
-            sound->reverb_feedback = row->audio3;
-            sound->reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
+            g_sound_state.reverb_depth = row->audioMode;
+            g_sound_state.reverb_type = row->audio1;
+            g_sound_state.reverb_delay = row->audio2;
+            g_sound_state.reverb_feedback = row->audio3;
+            g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
         }
     }
     snd_start_music_stream_no_loop(g_env_preset_table[best].musicTrack, 1, 1024);

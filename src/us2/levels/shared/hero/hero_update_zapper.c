@@ -63,18 +63,18 @@ void hero_update_zapper_us2(void) {
                 Obj2318 *object;
                 for (k = 0; (object = g_target_l00_list[k]) != 0; k++) {
                     if (object->type && object->type->kind == 5 && object && object->state != 254 && object->state != 253 && moby_get_target_info(object)) {
-                        FastVecSub(v, object->pos, (g_hero.motion.pos));
+                        FastVecSub(v, object->pos, g_hero.motion.pos);
                         if (!(16.0f < vec_length_xy(v))) g_hero.beam_target = object;
                     }
                 }
                 if (g_hero.beam_target && (((Obj2318 *)g_hero.beam_target))->type->kind == 5 && (((Obj2318 *)g_hero.beam_target))->state != 254 && (((Obj2318 *)g_hero.beam_target))->state != 253
-                    && CollLine((g_hero.glow_pos[3]), (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
-                    FastVecSub(v, (((Obj2318 *)g_hero.beam_target))->pos, (g_hero.motion.pos));
+                    && CollLine(g_hero.glow_pos[3], (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
+                    FastVecSub(v, (((Obj2318 *)g_hero.beam_target))->pos, g_hero.motion.pos);
                     if (vec_length_xy(v) < 16.0f) {
                         record = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         if (record->unk_58 > 0) {
-                            if (record->level) clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 1);
-                            else clank_zapper_spawn((g_hero.glow_pos[3]), (int)g_hero.moby, g_hero.beam_target, 0);
+                            if (record->level) clank_zapper_spawn(g_hero.glow_pos[3], (int)g_hero.moby, g_hero.beam_target, 1);
+                            else clank_zapper_spawn(g_hero.glow_pos[3], (int)g_hero.moby, g_hero.beam_target, 0);
                             { WeaponRow *r = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                             g_hero.beam_timer = 120;
                             r->unk_58--; }
@@ -90,7 +90,7 @@ void hero_update_zapper_us2(void) {
                     Obj2318 *weapon = g_hero.items[3].moby2;
                     weapon->colour = 0x800000ff;
                     weapon->flags |= 0x10;
-                    qcopy(v, (g_hero.glow_pos[3]));
+                    qcopy(v, g_hero.glow_pos[3]);
                     moby_transform_joint_to_world(weapon, 6, a);
                     moby_transform_joint_to_world(weapon, 7, b);
                     *(VecQuad *)c = 0;
@@ -114,7 +114,7 @@ void hero_update_zapper_us2(void) {
                         if (effect) effect->texture = *g_part_tex_l00_by_type.owner;
                     }
                 }
-                qcopy(v, (g_hero.glow_pos[3]));
+                qcopy(v, g_hero.glow_pos[3]);
                 if (angle < 1.3962636f) {
                     for (j = 0; j < 20; j++) {
                         a[0] = v[0] + math_random_signed_float_range(0.0f, 0.04f);

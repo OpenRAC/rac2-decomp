@@ -25,7 +25,6 @@
  */
 #include "structs/moby.h"
 
-extern s8 g_cam_mode_table[];
 extern s8 coll_convert_packed_points_to_vectors(void *, s8 *, s32);
 extern int moby_get_joint_matrix(void *, s8 *, s8 *, s16);
 extern s32 target_seeker_update(void *);
@@ -42,48 +41,39 @@ s32 cam_moby_update(Moby *arg0) {
     u32 cam_mode;
     f32 coord;
 
-    static void *tgt[] = {&&case02, &&case02, &&case4, &&case5, &&case13, &&case13};
-
     vars = (arg0->pvars);
     result = 0;
     cam_mode = (*(u8 *)((s8 *)(vars) + (0x5D)));
-    if (cam_mode >= 6) {
-        goto done;
-    }
-    {
-        s8 *table = g_cam_mode_table;
+    switch (cam_mode) {
+    case 0:
+    case 2:
+        if ((*(u8 *)((s8 *)(vars) + (0x5D))) == 0) {
+            (*(s8 *)((s8 *)(vars) + (0x58))) = coll_convert_packed_points_to_vectors(arg0, buffer, 0x20);
+        } else {
+            moby_get_joint_matrix(arg0, buffer + 0x200, buffer, (*(s16 *)((s8 *)(vars) + (0x36))));
+        }
+        (*(s8 **)((s8 *)(vars) + (0x30))) = buffer;
+        result = target_seeker_update(arg0);
+        if (!((*(u8 *)((s8 *)(vars) + (0x5C))) == 0 && (g_game_time & 3) != 0)) {
+            result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
+        }
+        (*(s8 **)((s8 *)(vars) + (0x30))) = 0;
+        break;
 
-        goto *(void *)*(s32 *)(table + cam_mode * 4);
-    }
+    case 4:
+        result = stub_return_one_a(arg0);
+        break;
 
-case02:
-    if ((*(u8 *)((s8 *)(vars) + (0x5D))) == 0) {
-        (*(s8 *)((s8 *)(vars) + (0x58))) = coll_convert_packed_points_to_vectors(arg0, buffer, 0x20);
-    } else {
-        moby_get_joint_matrix(arg0, buffer + 0x200, buffer, (*(s16 *)((s8 *)(vars) + (0x36))));
-    }
-    (*(s8 **)((s8 *)(vars) + (0x30))) = buffer;
-    result = target_seeker_update(arg0);
-    if (!((*(u8 *)((s8 *)(vars) + (0x5C))) == 0 && (g_game_time & 3) != 0)) {
+    case 5:
+        result = stub_return_one_b(arg0);
+        break;
+
+    case 1:
+    case 3:
+        result = cam_moby_update_colliding(arg0);
         result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
+        break;
     }
-    (*(s8 **)((s8 *)(vars) + (0x30))) = 0;
-    goto done;
-
-case4:
-    result = stub_return_one_a(arg0);
-    goto done;
-
-case5:
-    result = stub_return_one_b(arg0);
-    goto done;
-
-case13:
-    result = cam_moby_update_colliding(arg0);
-    result = (FastDecTimer(vars + 0x34) != 0) ? 1 : result;
-    goto done;
-
-done:
     coord = (arg0->position[0]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;

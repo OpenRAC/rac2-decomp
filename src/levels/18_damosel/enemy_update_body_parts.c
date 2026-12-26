@@ -414,15 +414,15 @@ void extermibot_destroy_piece_and_parts(Moby *moby) {
     PlayMobySound(6, 0, moby);
     if ((u32)(void *)vars->target_7C0) {
         DeleteMoby((void *)vars->target_7C0);
-        *(u32 *)&vars->target_7C0 = 0;
+        vars->target_7C0 = 0;
     }
     if ((u32)(void *)vars->child_7C4) {
         DeleteMoby((void *)vars->child_7C4);
-        *(u32 *)&vars->child_7C4 = 0;
+        vars->child_7C4 = 0;
     }
     if ((u32)(void *)vars->child_7C8) {
         DeleteMoby((void *)vars->child_7C8);
-        *(u32 *)&vars->child_7C8 = 0;
+        vars->child_7C8 = 0;
     }
     DeleteMoby(moby);
 }

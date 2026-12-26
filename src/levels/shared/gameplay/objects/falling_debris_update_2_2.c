@@ -37,12 +37,9 @@ void falling_l04_debris_update_2(Moby *self)
                 g_debris_initialized = 1;
             }
         }
-        {
-            MusicStreamState *context = &g_music_state;
-            if (!(int)context->secondary.handle && context->queued_secondary_track == -1) {
-                *(Moby * *)&context->queued_volume = self;
-                context->queued_secondary_track = 0xDB9;
-            }
+        if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
+            *(Moby * *)&g_music_state.queued_volume = self;
+            g_music_state.queued_secondary_track = 0xDB9;
         }
     }
     /* Fall through to move the object on its first update. */

@@ -86,14 +86,13 @@ extern void water_start_effect(void);
 void water_update(Moby *owner)
 {
     L08SpawnBlock spawn_block;
-    Hero *world = &g_hero;
-    Moby *hero = world->ship_moby;
+    Moby *hero = g_hero.ship_moby;
     WaterVars *vars;
     int spawn_count;
 
     if (hero != 0 && hero->oclass == 0x45 &&
         hero->state != 0xFE && hero->state != 0xFD &&
-        world->state.current == HERO_STATE_RIDE)
+        g_hero.state.current == HERO_STATE_RIDE)
         return;
     vars = owner->pvars;
     if (vars == 0)

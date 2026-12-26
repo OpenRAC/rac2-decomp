@@ -22,7 +22,6 @@ void spark_l20_burst_update(Moby *object)
 {
     float position[4], velocity[4];
     float speed, heading, tilt;
-    YeedilStatePrefix *state;
 
     switch (object->state) {
     case 0:
@@ -32,13 +31,12 @@ void spark_l20_burst_update(Moby *object)
     case 1:
         if (g_hero_vehicle_mode[0] != 2)
             break;
-        state = &g_yeedil_state_prefix;
-        if (state->mode != 7)
+        if (g_yeedil_state_prefix.mode != 7)
             break;
-        if (state->state == 157)
-            SpawnExplosion(state->second + 0x10, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, 0, 20.0f);
-        if ((unsigned int)(state->state - 171) < 149) {
-            moby_transform_joint_to_world(state->first, 0, position);
+        if (g_yeedil_state_prefix.state == 157)
+            SpawnExplosion(g_yeedil_state_prefix.second + 0x10, 1.5f, 1, 40, 20, 30, 40, 50, 1, 1, 1, 0, 0, 20.0f);
+        if ((unsigned int)(g_yeedil_state_prefix.state - 171) < 149) {
+            moby_transform_joint_to_world(g_yeedil_state_prefix.first, 0, position);
             position[2] += 0.03f;
             speed = math_random_float_range(0.028333336114883423f, 0.05000000447034836f);
             heading = math_random_angle();
@@ -82,8 +80,8 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
         if ((type_data2->has_shadow)) {
             moby->shadow_range = 0x18;
             moby->flags |= 0x400;
-            *(int *)&moby->height_min = 0;
-            *(int *)&moby->height_max = 0;
+            moby->height_min = 0;
+            moby->height_max = 0;
             moby->shadow_light = 0;
         }
         type_data3 = (unsigned char *volatile)moby->pclass;
@@ -114,12 +112,10 @@ extern int g_cutscene_scene_word;
 void cutscene_start_scene(void)
 {
     int *base;
-    int *other;
 
     level_clear_first_table_entry();
     base = g_cutscene_table;
-    other = &g_cutscene_scene_word;
-    *(int *)(base + 0x40) = (int)other;
+    *(int *)(base + 0x40) = (int)&g_cutscene_scene_word;
     *(int *)(base + 0x41) = 0xB;
     g_cutscene_l20_started_flag = 1;
     game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 0xB, 0, 0);
@@ -135,7 +131,7 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
 
     effect = CreateMoby(0x12C2 /* moby class 4802 */);
     if (effect) {
-        *(int *)&effect->parent = (int)owner;
+        effect->parent = owner;
         effect->update_dist = 0xFF;
         pos_addr = (int)(char *)effect + 0x10;
         qcopy((void *)pos_addr, position);

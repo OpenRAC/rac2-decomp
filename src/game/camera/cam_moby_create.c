@@ -57,8 +57,8 @@ char *cam_moby_create(Moby *parent, int mode, int type, int index,
                 obj->next_seq = (s8)parent->next_seq;
             }
             update_moby_animation_state(obj);
-            *(int *)&obj->anim_speed = 0;
-            *(int *)&obj->anim_time = 0;
+            obj->anim_speed = 0;
+            obj->anim_time = 0;
             MobyAnimAdvance(obj);
         }
         cam_moby_init_tracking(obj, mode, index, target, vector, speed, tag);

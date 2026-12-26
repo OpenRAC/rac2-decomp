@@ -213,109 +213,101 @@ extern void menu_clear_confirm_pending(void);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
    the block at g_menu_system, change the flags of g_save_menu_flags or call the helpers. Types 6 to 11 store 0
-   through `result` and return 1 (type 7 falls through into type 8). The dispatch reads the table
-   retail already has at g_menu_request_jump_table (fourteen code addresses, one per type; types 0 and 1 go to the
-   common return); `cases` only keeps the labels alive. */
+   through `result` and return 1 (type 7 falls through into type 8). */
 int menu_process_request_pal(int type, int value, int *result)
 {
-    static void *cases[12] = {&&L3, &&L4, &&L5, &&L6, &&L7, &&L8, &&L10, &&L11, &&L9, &&L2, &&L12, &&L13};
     int ret = 0;
 
-    if ((unsigned)type >= 14)
-        goto done;
-    goto *g_menu_request_jump_table[type];
-L3:
-    g_menu_system.next = value;
-    goto done;
-L4:
-    snd_play_from_global_bank(4, 0, 0);
-    menu_clear_confirm_pending();
-    g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
-    g_message_panel_flags = 0;
-    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
-    goto done;
-L5:
-    snd_play_from_global_bank(4, 0, 0);
-    g_save_menu_flags = (g_save_menu_flags | 4) & ~2;
-    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
-    g_message_panel_flags = 1;
-    goto done;
-L6: {
-    MenuSystem *root;
-    int index = value >> 16;
-    if (index != 0) {
-        MenuSystem *first = &g_menu_system;
-        first->scene_moby = g_map_targets[index];
+    switch (type) {
+    case 3:
+            g_menu_system.next = value;
+            goto done;
+    case 4:
+            snd_play_from_global_bank(4, 0, 0);
+            menu_clear_confirm_pending();
+            g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
+            g_message_panel_flags = 0;
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
+            goto done;
+    case 5:
+            snd_play_from_global_bank(4, 0, 0);
+            g_save_menu_flags = (g_save_menu_flags | 4) & ~2;
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
+            g_message_panel_flags = 1;
+            goto done;
+    case 6: {
+            int index = value >> 16;
+            if (index != 0) {
+                g_menu_system.scene_moby = g_map_targets[index];
+            }
+            g_menu_system.return_page = g_menu_system.current;
+            g_menu_system.return_kind = g_menu_system.opened_as;
+            g_menu_system.close_request = MENU_CLOSE_SCENE;
+            g_menu_system.action_value = value & 0xFFFF;
+            ret = 1;
+            snd_play_menu_sound_if_enabled(0, 0x11);
+            *result = 0;
+            goto done;
+        }
+    case 7: {
+            g_menu_system.action_value = value;
+            g_menu_system.return_page = g_menu_system.current;
+            g_menu_system.close_request = MENU_CLOSE_MOVIE;
+            g_menu_system.return_kind = g_menu_system.opened_as;
+            snd_play_menu_sound_if_enabled(0, 0x11);
+            *result = 0;
+        }
+    case 8: {
+            g_menu_system.return_page = g_menu_system.current;
+            g_menu_system.return_kind = g_menu_system.opened_as;
+            g_menu_system.close_request = MENU_CLOSE_MOVIE_IN_LANGUAGE;
+            g_menu_system.action_value = value;
+            ret = 1;
+            snd_play_menu_sound_if_enabled(0, 0x11);
+            *result = 0;
+            goto done;
+        }
+    case 10: {
+            g_menu_system.return_page = g_menu_system.current;
+            g_menu_system.return_kind = g_menu_system.opened_as;
+            g_menu_system.close_request = MENU_CLOSE_MOVIE_LANGUAGE_0;
+            g_menu_system.action_value = value;
+            ret = 1;
+            snd_play_menu_sound_if_enabled(0, 0x11);
+            *result = 0;
+            goto done;
+        }
+    case 11: {
+            g_menu_system.return_page = g_menu_system.current;
+            g_menu_system.return_kind = g_menu_system.opened_as;
+            g_menu_system.close_request = 7;
+            ret = 1;
+            snd_play_menu_sound_if_enabled(0, 0x11);
+            *result = 0;
+            goto done;
+        }
+    case 9:
+            g_language = value;
+            ret = 1;
+            *result = 0;
+            goto done;
+    case 2:
+            snd_play_menu_sound_if_enabled(2, 0x11);
+            goto done;
+    case 12:
+            snd_play_from_global_bank(4, 0, 0);
+            settings_store_four(0, 0, 0, 0);
+            menu_set_size_limits(0, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 9, (int)g_menu_system.current, 0);
+            goto done;
+    case 13:
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 11, (int)g_menu_system.current, 0);
+    case 0:
+    case 1:
+    default:
+        done:
+            return ret;
     }
-    root = &g_menu_system;
-    root->return_page = root->current;
-    root->return_kind = root->opened_as;
-    root->close_request = MENU_CLOSE_SCENE;
-    root->action_value = value & 0xFFFF;
-    ret = 1;
-    snd_play_menu_sound_if_enabled(0, 0x11);
-    *result = 0;
-    goto done;
-}
-L7: {
-    MenuSystem *root = &g_menu_system;
-    root->action_value = value;
-    root->return_page = root->current;
-    root->close_request = MENU_CLOSE_MOVIE;
-    root->return_kind = root->opened_as;
-    snd_play_menu_sound_if_enabled(0, 0x11);
-    *result = 0;
-}
-L8: {
-    MenuSystem *root = &g_menu_system;
-    root->return_page = root->current;
-    root->return_kind = root->opened_as;
-    root->close_request = MENU_CLOSE_MOVIE_IN_LANGUAGE;
-    root->action_value = value;
-    ret = 1;
-    snd_play_menu_sound_if_enabled(0, 0x11);
-    *result = 0;
-    goto done;
-}
-L10: {
-    MenuSystem *root = &g_menu_system;
-    root->return_page = root->current;
-    root->return_kind = root->opened_as;
-    root->close_request = MENU_CLOSE_MOVIE_LANGUAGE_0;
-    root->action_value = value;
-    ret = 1;
-    snd_play_menu_sound_if_enabled(0, 0x11);
-    *result = 0;
-    goto done;
-}
-L11: {
-    MenuSystem *root = &g_menu_system;
-    root->return_page = root->current;
-    root->return_kind = root->opened_as;
-    root->close_request = 7;
-    ret = 1;
-    snd_play_menu_sound_if_enabled(0, 0x11);
-    *result = 0;
-    goto done;
-}
-L9:
-    g_language = value;
-    ret = 1;
-    *result = 0;
-    goto done;
-L2:
-    snd_play_menu_sound_if_enabled(2, 0x11);
-    goto done;
-L12:
-    snd_play_from_global_bank(4, 0, 0);
-    settings_store_four(0, 0, 0, 0);
-    menu_set_size_limits(0, 0);
-    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 9, (int)g_menu_system.current, 0);
-    goto done;
-L13:
-    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 11, (int)g_menu_system.current, 0);
-done:
-    return ret;
 }
 
 

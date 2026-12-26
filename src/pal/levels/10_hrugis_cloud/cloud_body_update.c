@@ -22,7 +22,7 @@ void cloud_body_update_pal(Moby *object)
         object->position[0] = 512.0f;
         object->position[1] = 512.0f;
         object->position[2] = 512.0f;
-        *(s32 *)&object->position[3] = 0;
+        object->position[3] = 0;
         object->scale = object->pclass->scale * 4.0f;
         (state->shadow) = CreateMoby(0x11CD);
         (state->shadow)[0x30] = 0xFF;

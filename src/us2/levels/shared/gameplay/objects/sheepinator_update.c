@@ -18,6 +18,7 @@
 #include "game/ui.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "structs/camera.h"
 
 typedef struct {
     Vec4 position;
@@ -50,7 +51,7 @@ extern int g_sheepinator_shot_counter[] __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_collection_progress_flag[] MACRO_ADDR;
 extern PointLight g_light_table[];
-extern Vec4 g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 extern s32 hero_l00_set_move_state_us2(int, int);
 extern char *ref_L00_003C6298_00(void *, void *, void *, void *);
 extern void value_set_entry_by_index_us2(int, int);
@@ -106,7 +107,7 @@ void sheepinator_update_us2(Moby *gun)
         direction.q = 0;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
             ((g_hero.moby->flags) & 1)) {
-            copy_matrix3x4(work.aim.matrix, g_camera_l00_state);
+            copy_matrix3x4(work.aim.matrix, ((Vec4 *)&g_camera_l00_state));
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
             transform_vector(&direction, &direction, work.aim.inverse);
@@ -114,7 +115,7 @@ void sheepinator_update_us2(Moby *gun)
             FastVecScale(&direction, gun->rot_rows[1], -1.0f);
         } else {
             direction.f[0] = 1.0f;
-            matrix_mul_vec3(&direction, &direction, ((Vec4 *)g_hero.basis));
+            matrix_mul_vec3(&direction, &direction, g_hero.basis);
         }
         context->yaw = fast_arc_tan(direction.f[0], direction.f[1]);
         context->pitch = fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
@@ -146,7 +147,7 @@ clear_target:
             float ticks = 1.0f;
             weapon = (char *)&g_weapon_l00_table[g_sheepinator_weapon_index].is_weapon;
             upgraded = 0;
-            if ((*(int *)((char *)(weapon) + 0))) upgraded = (*(unsigned char *)((char *)(weapon) + 4)) == 2;
+            if ((*(int *)((char *)(weapon)))) upgraded = (*(unsigned char *)((char *)(weapon) + 4)) == 2;
             if (upgraded) g_sheepinator_l00_drain_rate = 35.0f;
             else g_sheepinator_l00_drain_rate = 10.0f;
             scale = ticks * 0.0166666675f;
@@ -217,7 +218,7 @@ have_target:
             rate = IntToFloat(g_sheepinator_l00_light_timer) * 0.05f;
             {
                 PointLight *color = &g_light_table[g_sheepinator_l00_light];
-                (*(float *)((char *)(color) + 0)) = rate;
+                (*(float *)((char *)(color))) = rate;
                 (*(float *)((char *)(color) + 4)) = rate;
                 (*(float *)((char *)(color) + 8)) = rate * 0.25f;
             }

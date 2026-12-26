@@ -365,7 +365,7 @@ void lock_on_tether_update_boldan(Moby *moby)
                     FastVecSub(vb, vb, s2B0);
                 }
             } else {
-                *(int *)&vb[2] = 0;
+                vb[2] = 0;
             }
             flat_length_to_point = FastVecLength(vb);
             if (flat_length_to_point == 0.0f)
@@ -419,7 +419,7 @@ void lock_on_tether_update_boldan(Moby *moby)
             FastVecScale(axial_part, g_hero.moby->rot_rows[2], axial_a);
             FastVecSub(s2B0, s2B0, axial_part);
         } else {
-            *(int *)&s2B0[2] = 0;
+            s2B0[2] = 0;
         }
         vec_scale_to_length(s2B0, s2B0, 1.0f);
         s2B0[3] = HIT_PUSH_MARK;
@@ -446,7 +446,7 @@ void lock_on_tether_update_boldan(Moby *moby)
             FastVecScale(hb.q, g_hero.moby->rot_rows[2], axial_b);
             FastVecSub(s2B0, s2B0, hb.q);
         } else {
-            *(int *)&s2B0[2] = 0;
+            s2B0[2] = 0;
         }
         vec_scale_to_length(s2B0, s2B0, 1.0f);
         s2B0[3] = HIT_PUSH_MARK;

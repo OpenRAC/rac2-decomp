@@ -19,7 +19,6 @@
 #include "pvars/sheep.h"
 #include "structs/moby.h"
 
-extern Hero g_hero;
 extern CollisionHit g_collision_result;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;

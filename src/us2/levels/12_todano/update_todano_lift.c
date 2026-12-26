@@ -45,18 +45,18 @@ void UpdateTodanoLift_us2(Moby *object)
                     data->direction = (data->direction + 1) & 1;
             } else if (data->direction) {
                 if (math_fabs(g_hero.motion.pos[2] - data->start_position[2]) < 4.0f &&
-                    vec_distance_xy((g_hero.motion.pos), object->position) < 24.0f)
+                    vec_distance_xy(g_hero.motion.pos, object->position) < 24.0f)
                     data->direction = 0;
             } else {
                 if (math_fabs(g_hero.motion.pos[2] - reference) < 4.0f &&
-                    vec_distance_xy((g_hero.motion.pos), object->position) < 24.0f)
+                    vec_distance_xy(g_hero.motion.pos, object->position) < 24.0f)
                     data->direction = 1;
             }
         }
         rate = 0.003888888983055949f;
         if (data->direction) {
             if (g_hero.motion.pos[2] < object->position[2] - 1.0f &&
-                IsPointInCuboid((g_hero.motion.pos), data->cuboid_index)) {
+                IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
                 target += 3.0f;
                 rate = 0.007777777966111898f;
             } else {

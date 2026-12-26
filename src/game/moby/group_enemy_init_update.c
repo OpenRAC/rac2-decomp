@@ -71,7 +71,7 @@ int group_enemy_init_update(Moby *self)
             vars->hit_box->update_dist=self->update_dist;
             vars->hit_box->draw_dist=(unsigned short)self->draw_dist;
             vars->hit_box->in_view=1;
-            *(long long *)&vars->hit_box->light=*(long long *)&self->light;
+            vars->hit_box->light=self->light;
             vars->hit_box->flags|=0x41;
             qcopy_nc(vars->hit_box->position,self->position);
             refresh_moby_spatial_bounds(vars->hit_box);

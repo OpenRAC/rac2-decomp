@@ -20,7 +20,6 @@ typedef struct {
     f32 velocity[4]; /* velocity[3]: how much alpha it loses each frame */
 } Streak;
 
-extern Hero g_hero;
 
 extern float g_fragment_fan_angle __attribute__((sda)); /* degrees */
 extern float g_fragment_jitter_range __attribute__((sda));

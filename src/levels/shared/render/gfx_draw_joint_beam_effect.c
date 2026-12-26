@@ -39,7 +39,7 @@ void gfx_draw_joint_beam_effect(Moby *object)
     Vec4A up, matrix[4], adjustment[4], frame[4], point;
     BeamState *state = object->pvars;
     int i;
-    if (*(Moby * *)((char *)&g_hero + 0x1310) == 0 ||
+    if (*(Moby * *)&g_hero.items[3].moby == 0 ||
         ((*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x260 && (*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x96C))
         return;
     packet.tex1 = 0xFF9000000260ULL;
@@ -47,10 +47,10 @@ void gfx_draw_joint_beam_effect(Moby *object)
     packet.clamp = GS_CLAMP_REPEAT;
     if (state->alternate) {
         jointIndices = g_joint_beam_pairs_a[0];
-        moby_transform_point_list(*(Moby * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
+        moby_transform_point_list(*(Moby * *)&g_hero.items[3].moby, 2, &jointIndices, joints);
     } else {
         jointIndices = g_joint_beam_pairs_b[0];
-        moby_transform_point_list(*(Moby * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
+        moby_transform_point_list(*(Moby * *)&g_hero.items[3].moby, 2, &jointIndices, joints);
     }
     *(VecQuad *)&up = 0;
     up.y = 1.0f;

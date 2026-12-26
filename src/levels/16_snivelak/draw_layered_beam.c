@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/camera_position_data.h"
 
 extern unsigned int g_effect_texture_a __attribute__((sda));
 extern unsigned int g_effect_texture_b __attribute__((sda));
@@ -27,7 +28,7 @@ extern float g_billboard_side_length_c __attribute__((sda));
 extern float g_billboard_side_length_a __attribute__((sda));
 extern float g_billboard_side_length_b __attribute__((sda));
 extern float g_billboard_size __attribute__((sda));
-extern float g_camera_l16_position[];
+extern CameraPositionData g_camera_l16_position;
 extern void gfx_init_quad_packet_block_copy(void *);
 
 /* Draws layered beam quads with scrolling texture coordinates and an end glow. */
@@ -84,7 +85,7 @@ void DrawLayeredBeam(u8 *unused, int ua, float uf, int ub, int uc,
     vec_scale_to_length(nearPoint, state, -0.17f);
     position = object->position;
     FastVecAdd(nearPoint, position, nearPoint);
-    FastVecSub(viewDelta, position, g_camera_l16_position);
+    FastVecSub(viewDelta, position, g_camera_l16_position.position);
     vec_scale_to_length(beamStep, state, -4.0f);
     FastVecAdd(farPoint, nearPoint, beamStep);
     FastVecCross(side, viewDelta, beamStep);

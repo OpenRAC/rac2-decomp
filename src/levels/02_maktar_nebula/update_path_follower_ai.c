@@ -42,7 +42,7 @@ void UpdatePathFollowerAI(Moby *self) {
     if (!((u8 *)self)[0x95]) {
         if (self == g_hero.lock_moby) {
             moby_set_state((u8 *)self, 5, 1); qcopy(state->home,self->position);
-        } else if (vec_distance_xy(self->position, (Vec4 *)g_hero.motion.pos) < state->max_distance) self->flags |= MOBY_IS_TARGET;
+        } else if (vec_distance_xy(self->position, g_hero.motion.pos) < state->max_distance) self->flags |= MOBY_IS_TARGET;
         else self->flags &= ~MOBY_IS_TARGET;
     }
     switch (((u8 *)self)[0x20]) {
@@ -66,7 +66,7 @@ void UpdatePathFollowerAI(Moby *self) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits((u8 *)self, 0.002222222276031971f, g_controller_speed_limit_b * 0.016666668f, 0.0034906589426100254f, 0.20943954586982727f);
         }
-        enemy_follow_path_toward_point(self, (int)((Vec4 *)g_hero.motion.pos));
+        enemy_follow_path_toward_point(self, (int)(g_hero.motion.pos));
         if (state->move.target_distance < 6) moby_set_state((u8 *)self, 1, -1);
         break;
     case 2:
@@ -141,7 +141,7 @@ void UpdatePathFollowerAI(Moby *self) {
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {
         step = state->route_step;
         pathCount = state->route_length;
-        path_find_route_node_containing_point((Vec4 *)g_hero.motion.pos, state->route_nodes, pathCount, &step);
+        path_find_route_node_containing_point(g_hero.motion.pos, state->route_nodes, pathCount, &step);
         if (state->route_step < step) {
             path = g_route_polygons[((L02_PathState *)state)->refs[step].id];
             if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) state->route_step = step;

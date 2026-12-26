@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxUpdateScreenFadeVars {
@@ -13,7 +14,7 @@ typedef struct GfxUpdateScreenFadeVars {
 extern void DrawQuadFaces_pal(void *);
 extern void part_draw_lightning_bolts_pal(void *);
 extern void part_draw_trail_nodes(void *);
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern unsigned long g_screen_fade_texture_desc[] __attribute__((sda));
 
 /* Per-frame screen fade of the object: while it is in state 2 (and stays there
@@ -33,7 +34,7 @@ void gfx_update_screen_fade_pal(Moby *object)
         if (object->state == state) {
             t = IntToFloat(vars->unk_04) / IntToFloat(0x32);
             alpha = FloatToInt(math_square(1.0f - t) * 128.0f);
-            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (alpha << 24) | 0xFFFFFF);
+            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (alpha << 24) | 0xFFFFFF);
             part_draw_lightning_bolts_pal(object);
             goto done;
         }
@@ -41,7 +42,7 @@ void gfx_update_screen_fade_pal(Moby *object)
     if (vars->unk_04 >= 0x58) {
         t = IntToFloat(vars->unk_04 - 0x57) / IntToFloat(0xC);
         alpha = FloatToInt(math_ease_out_quad(t) * 128.0f);
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (alpha << 24) | 0xFFFFFF);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (alpha << 24) | 0xFFFFFF);
     }
 done:
     part_draw_trail_nodes(object);

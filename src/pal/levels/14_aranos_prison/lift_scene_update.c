@@ -30,7 +30,6 @@ extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern char g_hero_position[];
-extern Hero g_hero;
 extern int g_current_map_index __attribute__((sda));
 extern int g_player_stats __attribute__((sda));
 extern int g_hero_mode_state __attribute__((sda));

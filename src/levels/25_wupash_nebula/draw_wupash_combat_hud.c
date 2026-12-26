@@ -7,8 +7,9 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "globals/hud_state_data.h"
 
-extern char g_hud_l25_state[] __attribute__((nosda));
+extern HudStateData g_hud_l25_state __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
 extern char *g_mission_moby __attribute__((sda));
 extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda));
@@ -77,20 +78,18 @@ int DrawWupashCombatHud(void)
     int selection=1, color, result;
     char *message;
     float edge, ammoCount, ammoStart, ammoWidth;
-    float half;
-    HudState *hud=(HudState *)g_hud_l25_state;
+    HudState *hud=(HudState *)&g_hud_l25_state;
     char *fmt;
     int textX, textX2;
     hud_draw_fading_icon_pairs(0,selection,selection,selection);
-    half=0.5f;
     message=GetLocalizedString(0x31d1);
     sprintf(text,fmt=g_str_hud_message_format,message,hud->count1);
     textX=g_hud_text_x_left-60;
-    text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_screen_scale,half,1),0x80808080,text,128);
+    text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_screen_scale,0.5f,1),0x80808080,text,128);
     message=GetLocalizedString(0x31d2);
     sprintf(text,fmt,message,hud->count2+1);
     textX2=g_hud_text_x_right-60;
-    text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_screen_scale,half,1),0x80808080,text,128);
+    text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_screen_scale,0.5f,1),0x80808080,text,128);
     if (g_hud_l25_resource_base) {
         g_hud_icon_a=image_table_find(g_hud_l25_resource_base+0x8710,128);
         g_hud_icon_b=image_table_find(g_hud_l25_resource_base+0x8710,129);
@@ -98,8 +97,8 @@ int DrawWupashCombatHud(void)
         g_hud_fill_icon_a=image_table_find(g_hud_l25_resource_base+0x8710,131);
         g_hud_fill_icon_b=image_table_find(g_hud_l25_resource_base+0x8710,132);
         g_hud_fill_icon_c=image_table_find(g_hud_l25_resource_base+0x8710,133);
-        icon_x=IntToFloat(g_screen_width)*half;
-        icon_y=(float)hud_coord(g_hud_l25_layout_mode,200.0f,half,4.0f,selection);
+        icon_x=IntToFloat(g_screen_width)*0.5f;
+        icon_y=(float)hud_coord(g_hud_l25_layout_mode,200.0f,0.5f,4.0f,selection);
         gfx_draw_scaled_object(g_hud_icon_a,icon_x,icon_y,0x60442d00,1.0f,0.0f);
         gfx_draw_scaled_object(g_hud_icon_b,icon_x,icon_y,0x55f0c070,1.0f,0.0f);
         selection=ship_item_get_owned_level(SHIP_ITEM_SHIELD);
@@ -133,7 +132,7 @@ int DrawWupashCombatHud(void)
             }
             break;
         }
-        fill=(float)((HudState *)g_hud_l25_state)->health*0.01f;
+        fill=(float)((HudState *)&g_hud_l25_state)->health*0.01f;
         if(fill>0.3f) {
             I(state,0x28)=1;
         } else if(fast_dec_word_timer(state+0x24)) {
@@ -179,21 +178,20 @@ int DrawWupashCombatHud(void)
     }
     module_l00_call_handler_2();
     {
-    float four=4.0f, half2=0.5f;
     char *dark_sprite, *light_sprite;
     int sprite_y;
     float sprite_x;
     dark_sprite=image_table_find(g_hud_l25_resource_base+0x8710,186);
     state=image_table_find(g_hud_l25_resource_base+0x8710,187);   /* the second texture reuses state */
     light_sprite=image_table_find(g_hud_l25_resource_base+0x8710,188);
-    sprite_x=g_hud_sprite_origin_x+four;
-    sprite_y=label_y(dark_sprite,g_hud_sprite_origin_y+four,g_hud_screen_scale,half2,1);
+    sprite_x=g_hud_sprite_origin_x+4.0f;
+    sprite_y=label_y(dark_sprite,g_hud_sprite_origin_y+4.0f,g_hud_screen_scale,0.5f,1);
     gfx_draw_scaled_object(dark_sprite,sprite_x,(float)sprite_y,0x60442d00,0.8f,0.0f);
-    sprite_x=g_hud_sprite_origin_x+four;
-    sprite_y=label_y(state,g_hud_sprite_origin_y+four,g_hud_screen_scale,half2,1);
+    sprite_x=g_hud_sprite_origin_x+4.0f;
+    sprite_y=label_y(state,g_hud_sprite_origin_y+4.0f,g_hud_screen_scale,0.5f,1);
     gfx_draw_scaled_object(state,sprite_x,(float)sprite_y,0x60241700,0.8f,0.0f);
-    sprite_x=g_hud_sprite_origin_x+four;
-    sprite_y=label_y(light_sprite,g_hud_sprite_origin_y+four,g_hud_screen_scale,half2,1);
+    sprite_x=g_hud_sprite_origin_x+4.0f;
+    sprite_y=label_y(light_sprite,g_hud_sprite_origin_y+4.0f,g_hud_screen_scale,0.5f,1);
     gfx_draw_scaled_object(light_sprite,sprite_x,(float)sprite_y,0x55f0c070,0.8f,0.0f);
     }
     hud_draw_object_markers();

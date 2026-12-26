@@ -10,6 +10,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "globals/particle_template.h"
 
 /* Interfaces as the call sites load them; ignored results stay unqualified.
  * Retail's call to path_follow_points loads a1, f12 and f13 although the callee
@@ -21,7 +22,7 @@ extern int path_follow_points(void *, void *, float, float);
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
 extern void *snivelak_spawn_aimed_shot(void *, void *, void *, int, float);
 extern void boss_turret_update(void *);
-extern float g_particle_template[4] __attribute__((sda));
+extern ParticleTemplate g_particle_template __attribute__((sda));
 extern u8 *g_aim_target_moby NOT_SDA;
 /* Partial view shared with the matched sibling death/debris update. */
 extern struct {
@@ -92,7 +93,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
                 vec_random_direction(position, 0.13333334f, 0.20000002f);
                 position[2] = math_fabs(position[2]);
                 position[2] *= 2.5f;
-                FastVecAdd(position, position, g_particle_template);
+                FastVecAdd(position, position, (float *)&g_particle_template);
                 child = cam_moby_create(moby, 1, moby->oclass, i,
                     moby->position, moby->rot, position, 255, 30.0f, 15.0f);
                 child->update = moby_fade_out_update;
@@ -111,7 +112,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
             position[2] = math_random_float_range(7.0f, 9.0f) * 0.016666668f;
             position[2] = math_fabs(position[2]);
             position[2] += position[2];
-            FastVecAdd(position, position, g_particle_template);
+            FastVecAdd(position, position, (float *)&g_particle_template);
             child = cam_moby_create(moby, 3, 0xecb, 0, moby->position,
                 moby->rot, position, 255, 180.0f, 25.0f);
             moby_copy_hero_light(child);

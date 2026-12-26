@@ -11,12 +11,11 @@ extern void UpdateSelectedItemPurchaseDialog(int *a, int *b);
 /* Dispatch on a mode word held in the level's own data, once the module's registry word is set. */
 void shop_dispatch_purchase_confirm_pal(void)
 {
-    VendorState *d = &g_level_vendor_state;
     int v;
 
-    if (d->buy_step == 0)
+    if (g_level_vendor_state.buy_step == 0)
         return;
-    v = d->mode;
+    v = g_level_vendor_state.mode;
     if (v == 0)
         VendorPurchaseDialogUpdate(&g_purchase_dialog_selection, &g_purchase_dialog_result);
     else if (v == 1)

@@ -208,7 +208,7 @@ void joba_hud_draw_challenge(Moby *moby)
     three = 3;
     FontSetWindow(&count_window, x, y, g_challenge_hud_f_window_left[0], g_challenge_hud_f_window_right[0], g_challenge_hud_f_window_flags, height, 0, three);
     x = hud_coord((f32)g_challenge_hud_e_x, g_hud_label_y_param, half);
-    do { y = hud_coord((f32)g_challenge_hud_e_y[0], g_hud_label_y_param, half); } while (0);
+    y = hud_coord((f32)g_challenge_hud_e_y[0], g_hud_label_y_param, half);
     height = hud_coord((f32)g_challenge_hud_e_height, g_hud_label_y_param, half);
     FontSetWindow(&count_label_window, x, y, g_challenge_hud_e_window_left[0], g_challenge_hud_e_window_right[0], g_challenge_hud_e_window_flags, height, 0, three);
     x = hud_coord((f32)g_challenge_hud_b_x, g_hud_label_y_param, half);
@@ -219,7 +219,7 @@ void joba_hud_draw_challenge(Moby *moby)
     FontSetWindow(&time_window, x, y, g_challenge_hud_b_window_left[0], g_challenge_hud_b_window_right[0], g_challenge_hud_b_window_flags, height, 0, three);
     three2 = 3;
     x = hud_coord((f32)g_challenge_hud_a_x, g_hud_label_y_param, half);
-    do { scaled = (f32)g_challenge_hud_a_y[0] * g_hud_label_y_param + half; y = scaled; } while (0);
+    scaled = (f32)g_challenge_hud_a_y[0] * g_hud_label_y_param + half; y = scaled;
     do { height = hud_coord((f32)g_challenge_hud_a_height, g_hud_label_y_param, half); } while (0);
     FontSetWindow(&time_label_window, x, y, g_challenge_hud_a_window_left[0], g_challenge_hud_a_window_right[0], g_challenge_hud_a_window_flags, height, 0, three);
     x = hud_coord((f32)g_challenge_hud_d_x, g_hud_label_y_param, half);

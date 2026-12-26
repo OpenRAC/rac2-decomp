@@ -31,11 +31,10 @@ extern unsigned char *fast_shot_create_child(char *, char *, char *, int, float)
 void hero_launch_hit_effect(Moby *moby, float strength, int unused1, int mirror) {
     DamoselEnemy2Vars *vars = moby->pvars;
     Vecs v;
-    Hero *base = &g_hero;
     float one;
 
-    FastVecScale((char *)&v.a, base->moby->rot_rows[2], 3.0f);
-    FastVecAdd((char *)&v.a, (char *)&v.a, base->motion.pos);
+    FastVecScale((char *)&v.a, g_hero.moby->rot_rows[2], 3.0f);
+    FastVecAdd((char *)&v.a, (char *)&v.a, g_hero.motion.pos);
     one = 1.0f;
     v.c = 0;
     ((float *)&v.c)[1] = one;

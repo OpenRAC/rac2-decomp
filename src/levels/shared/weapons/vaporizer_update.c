@@ -166,7 +166,7 @@ void vaporizer_update(Moby *object)
             if (data->scoped == 0) g_render_state_word = 0;
             data->scoped = 1;
         }
-        if ((int)g_hero.lock_target) *(int *)&g_hero.aim_target = (int)g_hero.lock_target;
+        if ((int)g_hero.lock_target) g_hero.aim_target = g_hero.lock_target;
         if (g_hero.item_mode) {
             if (g_pad_pressed_flags & 8) data->zoom_fov -= 0.01f;
             else if (g_pad_pressed_flags & 2) data->zoom_fov += 0.01f;
@@ -208,7 +208,7 @@ void vaporizer_update(Moby *object)
         }
         break;
     case 2:
-        if ((int)g_hero.lock_target) *(int *)&g_hero.aim_target = (int)g_hero.lock_target;
+        if ((int)g_hero.lock_target) g_hero.aim_target = g_hero.lock_target;
         if (FastDecTimer(&data->firing_delay) || data->scoped) {
             PlayMobySound(0, 0, object);
             AimAndSpawnBeamWithMuzzleFlashes(object);

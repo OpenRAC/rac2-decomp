@@ -21,7 +21,7 @@ void moby_show_with_linked_parts(Moby *moby)
             *(unsigned short *)(*part_slot + 0x34) &= 0xFFFE;
             *(unsigned char *)(*part_slot + 0x31) = 1;
             *(unsigned short *)(*part_slot + 0x34) &= 0xFF7F;
-            *(long long *)&moby->light = *(long long *)(*part_slot + 0x38);
+            moby->light = *(long long *)(*part_slot + 0x38);
         }
         part_slot++;
     }

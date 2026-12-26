@@ -114,12 +114,11 @@ void cutscene_start_us2(int n)
     }
     {
         int ticks = 0;
-        ScenePlaybackState *state = &g_scene_playback_state;
 
-        state->wait = -3;
+        g_scene_playback_state.wait = -3;
         snd_resume_music_stream();
         load_chunk_part_from_disc(1);
-        for (; state->wait < ticks; ticks--)
+        for (; g_scene_playback_state.wait < ticks; ticks--)
             sceGsSyncV(0);
     }
 }
@@ -139,8 +138,6 @@ extern void hero_destroy_equipment_pieces(void);
 void cutscene_end_us2(void)
 {
     char *o;
-    Hero *p;
-    ScenePlaybackState *b;
     float g, f;
     int i;
 
@@ -168,21 +165,19 @@ void cutscene_end_us2(void)
         if (!((unsigned char)o[0x20] & 0x80) && *(short *)(o + 0xAA) == 0xCB)
             *(unsigned short *)(o + 0x34) &= 0xFF7F;
     }
-    p = &g_hero;
-    if ((int)p->moby) {
+    if ((int)g_hero.moby) {
         stub_empty_9(1);
-        g = coll_probe_ground_height_below((&p->motion), 0, 0.5f);
+        g = coll_probe_ground_height_below((&g_hero.motion), 0, 0.5f);
         if (2.0f < g) {
-            if (math_fabs(p->motion.pos[2] - g) < 4.5f)
-                p->motion.pos[2] = g;
+            if (math_fabs(g_hero.motion.pos[2] - g) < 4.5f)
+                g_hero.motion.pos[2] = g;
         }
         g_hero.hide_hero = 0;
         stub_empty_4();
-        b = &g_scene_playback_state;
-        if (b->restore) {
-            f = coll_probe_ground_height_below(b->pos, 0, 0.5f);
-            if (2.0f < f && math_fabs(b->pos[2] - f) < 2.0f)
-                b->pos[2] = f;
+        if (g_scene_playback_state.restore) {
+            f = coll_probe_ground_height_below(g_scene_playback_state.pos, 0, 0.5f);
+            if (2.0f < f && math_fabs(g_scene_playback_state.pos[2] - f) < 2.0f)
+                g_scene_playback_state.pos[2] = f;
             stub_empty_14(g_scene_playback_state.pos, g_scene_playback_state.rot, 0, 1);
         }
     }

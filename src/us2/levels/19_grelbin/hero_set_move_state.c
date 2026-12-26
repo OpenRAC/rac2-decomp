@@ -715,7 +715,7 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
             break;
         }
         if (action != HERO_STATE_AIMED_ATTACK) g_hero.camera_id = HERO_CAMERA_FOLLOW;
-        g_hero.speed_scale = 1.0f; g_hero.heading_locked = 0; *(u32 *)&g_hero.melee_target = 0; g_hero.wrench_hit_latch = 0;
+        g_hero.speed_scale = 1.0f; g_hero.heading_locked = 0; g_hero.melee_target = 0; g_hero.wrench_hit_latch = 0;
         switch (g_hero.state.current) {
         case HERO_STATE_WRENCH_SLAM:
             if (g_progress_statistics[0].count < 0xFFFF) g_progress_statistics[0].count++;
@@ -729,7 +729,7 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
                 animation_14 = hero_get_slot_object(0);
                 if (moby_is_class_71((u8 *)animation_14)) anim_start_blended((u8 *)animation_14, 10, 4, selected_14 + 2);
             }
-            goto finish;
+            break;
         case HERO_STATE_WRENCH_THROW:
             if (g_progress_statistics[1].count < 0xFFFF) g_progress_statistics[1].count++;
             if (g_frame_counter > g_progress_statistics[1].last_time) g_progress_statistics[1].last_time = g_frame_counter;
@@ -745,7 +745,7 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
                 if (g_hero.state.prev == HERO_STATE_LOOK) selected_15 = 17;
                 set_hero_animation(0x1A, 0, (f32)selected_15); hero_select_anim_frame(6, 21);
             }
-            goto finish;
+            break;
         case HERO_STATE_AIMED_ATTACK:
             g_hero.attack_record = 3;
             UpdateHeroAimTarget(64.0f, 0.174532949924469f, 0.349065899848938f);
@@ -754,7 +754,7 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
                 if (g_hero.state.prev == HERO_STATE_LOOK) selected_83 = 17;
                 set_hero_animation(0x1A, 0, (f32)selected_83);
             }
-            goto finish;
+            break;
         case HERO_STATE_WALLOPER_ATTACK:
             if ((s32)g_hero.items[0].moby) {
                 actuator_play_pattern(19);
@@ -764,7 +764,7 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
                 }
                 hero_l00_select_aim_target(11.0f, 0.8726646900177002f, -1.0f);
             }
-            goto finish;
+            break;
         case HERO_STATE_WRENCH_COMBO:
         if (g_statistics_table[10].count < 0xFFFF) g_statistics_table[10].count++;
         if (g_frame_counter > g_statistics_table[10].last_time) g_statistics_table[10].last_time = g_frame_counter;
@@ -792,7 +792,7 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
             animation_13 = hero_get_slot_object(0);
             if (moby_is_class_71((u8 *)animation_13)) anim_start_blended((u8 *)animation_13, mode + 3, current, selected_13);
         }
-        goto finish;
+        break;
         case HERO_STATE_GLOVE_THROW:
             if (animate) set_hero_animation(0x2C, 7, 9.0f);
             if (g_hero.items[0].item_id == ITEM_BOMB_GLOVE && g_hero.throw_target) {
@@ -801,9 +801,9 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
                                             g_hero.throw_target->position[1] - g_hero.motion.pos[1]);
                 FastVecSub(g_hero.melee_target_dir, g_hero.throw_target->position, g_hero.motion.pos);
             }
-            goto finish;
+            break;
         case HERO_STATE_ATTACK_147:
-            if (g_hero.vehicle_moby->oclass != 0xEC0) goto finish;
+            if (g_hero.vehicle_moby->oclass != 0xEC0) break;
             enemy_reset_timer_by_kind(g_hero.moby); set_hero_animation(10, 1, 5.0f);
         }
         break;
@@ -939,7 +939,6 @@ s32 hero_l19_set_move_state_us2(s32 action, s32 animate) {
     default:
         break;
     }
-finish:
     if (was_gliding && !g_hero.item_select_blocked) g_hero.restore_item[0] = ITEM_PLAIN_PACK;
     if (g_hero.magnet_mode == 0 && g_hero.items[1].item_id == ITEM_GRAVITY_BOOTS && g_hero.saved_item[1]) g_hero.restore_item[1] = ITEM_PLAIN_PACK;
     if ((u32)(g_hero.state.control_mode - 13) > 2 && (g_hero.state.current != HERO_STATE_FALL || g_hero.state.prev != HERO_STATE_GRAPPLE_PULL) &&

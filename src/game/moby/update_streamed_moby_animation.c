@@ -28,7 +28,6 @@ int update_streamed_moby_animation(AnimationStream *stream)
     MobyClass **resource;
     int i, animation;
     u8 *table;
-    MusicStreamState *dialogue;
     switch (stream->state) {
     case 0:
         if (g_sequence_active_flag != 0) break;
@@ -58,9 +57,8 @@ int update_streamed_moby_animation(AnimationStream *stream)
             moby->command++;
             if (moby->command > 120) moby->command = 120;
             if (moby->command < 120) return 0;
-            dialogue = &g_music_state;
-            if (dialogue->secondary.state != STREAM_READY) return 0;
-            if (dialogue->secondary.track >= 6000) return 0;
+            if (g_music_state.secondary.state != STREAM_READY) return 0;
+            if (g_music_state.secondary.track >= 6000) return 0;
             moby->command = 0;
             moby->state++;
             anim_start_blended(moby, animation + 1, 0, 24);

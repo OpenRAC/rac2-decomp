@@ -17,7 +17,7 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         moby->in_view = 1;
         moby->command = type;
         moby->state = 0;
-        *(unsigned long long *)&moby->light = owner->light;
+        moby->light = owner->light;
         qcopy(moby->position, position);
         vars = moby->pvars;
         qcopy(vars, velocity);

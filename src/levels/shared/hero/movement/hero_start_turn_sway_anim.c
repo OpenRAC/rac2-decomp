@@ -40,6 +40,7 @@ extern void cam_set_view_space_height(void *dst, void *src, float k);
 #include "game/particles.h"
 #include "game/animation.h"
 #include "game/collision.h"
+#include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingDebris2Vars {
@@ -94,7 +95,7 @@ extern void hero_start_pose_offset(float, float, float);
 extern void hero_resolve_stick_direction(int, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_camera_l04_state[];
+extern CameraSystem g_camera_l04_state;
 typedef struct {
     unsigned char pad0[0x20];
     Vec4 field20;
@@ -393,8 +394,8 @@ void hero_steer_airborne_by_state(void) {
 
             qcopy(probe_start, ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]));
             if ((*(HopPlayer *)((Hero *)&g_hero)).field1454) {
-                (*(HopPlayer *)((Hero *)&g_hero)).move_yaw = (*(HopSavedState *)g_camera_l04_state).yaw;
-                qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), (*(HopSavedState *)g_camera_l04_state).direction.f);
+                (*(HopPlayer *)((Hero *)&g_hero)).move_yaw = g_camera_l04_state.rot[2];
+                qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), g_camera_l04_state.matrix[0]);
             }
             hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)((Hero *)&g_hero)).field494);
             if ((*(HopPlayer *)((Hero *)&g_hero)).field1454) {
@@ -628,7 +629,7 @@ ASM_FUNC("asm/levels", ripple_emit_sub_block);
 /* Fills in the default settings of a small movement-control block. */
 void MoveCtl_Init(char *settings)
 {
-    *(int *)(settings + 0) = 640;
+    *(int *)settings = 640;
     *(float *)(settings + 8) = 0.5f;
     *(int *)(settings + 0x14) = 0;
     *(float *)(settings + 4) = 1.0f;
@@ -846,7 +847,7 @@ void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 eff
         FastVecSub((f32 *)((u8 *)new_effect + 0x20), (f32 *)spawn_pos, half_velocity);
         new_effect->field0A = (u16)life_time;
         *(f32 *)((u8 *)new_effect + 0x1C) = 0.005f;
-        new_effect->field08 = (u8)(*(u8 *)&new_effect->field0A - 5);
+        new_effect->field08 = (u8)(new_effect->field0A - 5);
         new_effect->field2C = 1.0f;
     }
     return (u32)new_effect;
@@ -1199,7 +1200,7 @@ void water_update_controller(char *self) {
             int i;
             for (i = *(int *)((u8 *)state + 0x10); i < *(int *)((u8 *)self + 4); i++) {
                 r = math_random_float_range(-4.0f, 4.0f);
-                x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 0);
+                x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190);
                 x += r;
                 y = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
                 func_002FD1B8_ripple(*(char **)((u8 *)self + 8) + i * 0x1190, 1, 1,
@@ -1210,10 +1211,10 @@ void water_update_controller(char *self) {
     if (*(unsigned char *)((u8 *)state + 0x14)) return;
     if (*(int *)((u8 *)state + 0x20) != -1) {
         char *p = g_route_path_table[*(int *)((u8 *)state + 0x20)];
-        if (point_in_path_xy(g_hero.motion.pos, p + 0x10, *(int *)((u8 *)p + 0)))
-            ((Hero *)&g_hero)->water_surface_z = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
+        if (point_in_path_xy(g_hero.motion.pos, p + 0x10, *(int *)((u8 *)p)))
+            g_hero.water_surface_z = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
     }
-    half = (*(float *)((u8 *)state + 0) - *(float *)((u8 *)state + 4)) * 0.5f;
+    half = (*(float *)((u8 *)state) - *(float *)((u8 *)state + 4)) * 0.5f;
     *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18) =
         *(float *)((u8 *)state + 4) + (FastCos(*(float *)((u8 *)state + 8)) * half + half);
     if ((u32)(*(Hero *)((Hero *)&g_hero)).state.control_mode != 20 && (u32)(*(Hero *)((Hero *)&g_hero)).state.control_mode != 25 &&
@@ -1224,7 +1225,7 @@ void water_update_controller(char *self) {
         int i;
         for (i = *(int *)((u8 *)state + 0x10); i < *(int *)((u8 *)self + 4); i++) {
             r = math_random_float_range(-4.0f, 4.0f);
-            x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 0);
+            x = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190);
             x += r;
             y = *(float *)((u8 *)*(char **)((u8 *)self + 8) + i * 0x1190 + 4) + math_random_float_range(-4.0f, 4.0f);
             func_002FD1B8_ripple(*(char **)((u8 *)self + 8) + i * 0x1190, 1, 1,
@@ -1273,7 +1274,6 @@ void falling_l04_debris_update(Moby *obj) {
     FallingDebris2Vars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -1299,34 +1299,30 @@ void falling_l04_debris_update(Moby *obj) {
     frame.packet.strength = 1;
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        collision = &g_probe_hit;
-        hit = collision->moby;
+        hit = g_probe_hit.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
-                reread = &g_probe_hit;
-                model = reread->moby;
+                model = g_probe_hit.moby;
                 if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_probe_hit.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_probe_hit;
-            if (collision->surface > 0) {
+            if (g_probe_hit.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                qcopy(position, &g_probe_hit.point);
+                reflect_vector(&frame.velocity, ctx, &g_probe_hit.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_probe_hit.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {

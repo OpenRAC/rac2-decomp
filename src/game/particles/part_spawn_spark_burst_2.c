@@ -245,22 +245,21 @@ int cam_resolve_position(float *out, int test_line)
     float near[4] __attribute__((aligned(16)));
     float far[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    Hero *hero = &g_hero;
     float distance;
     CameraFollow *camera = (CameraFollow *)g_camera_follow_state;
 
-    if (hero->frames_off_ground == 0) {
+    if (g_hero.frames_off_ground == 0) {
         hero_copy_vector_to_out(FOLLOW_TARGET(camera), (VecQuad *)out);
         return 1;
     }
     hero_copy_vector_to_out(FOLLOW_TARGET(camera), (VecQuad *)base);
-    distance = hero->ground_distance;
+    distance = g_hero.ground_distance;
     if ((distance >= AIM_RANGE) || (test_line == 0)) {
         FastVecScale(offset, camera->backwards, 0.2f);
         FastVecAdd(near, base, offset);
         FastVecScale(offset, camera->backwards, -AIM_RANGE);
         FastVecAdd(far, base, offset);
-        if (CollLine(near, far, 0x12, hero->moby, 0) != 0) {
+        if (CollLine(near, far, 0x12, g_hero.moby, 0) != 0) {
             qcopy(out, g_coll_hit_position);
             return 0;
         }
@@ -298,8 +297,6 @@ void cam_compute_offset(void *out, int uses_aimed_point, float scale)
     F7242f0a4_FUN_00282D30(out, camera + 12, F7242f0a4_FUN_00282DB0(camera + 12, vectors));
 }
 
-extern void *g_cam_offset_mode_targets[7];
-
 typedef struct {
     u8 unk_00[0x70];
     /* 0x70 */ Moby *target;
@@ -309,28 +306,31 @@ typedef struct {
    Returns 0 in modes 3 to 7, else 1. */
 int cam_add_offset_by_mode(CameraWithTarget *self, void *point, void *out, int mode)
 {
-    /* KEPT: a switch with its table written out. Retail's table is g_cam_offset_mode_targets; this one keeps the
-       labels. */
-    static void *arms[7] = {&&transformed, &&direct, &&zero, &&zero, &&zero, &&zero, &&zero};
     VecQuad local;
     int result = 1;
     f32 *offset = &self->target->anim_flags;
 
-    if ((unsigned int)(mode - 1) >= 7) {
-        goto direct;
+    switch (mode) {
+    case 3:
+    case 4:
+    case 5:
+        FastVecAdd(out, point, offset);
+        result = 0;
+        break;
+    case 6:
+    case 7:
+        FastVecAdd(out, point, offset);
+        result = 0;
+        break;
+    case 1:
+        hero_copy_vector_to_out((int)self, &local);
+        FastVecAdd(out, point, &local);
+        break;
+    case 2:
+    default:
+        FastVecAdd(out, point, offset);
+        break;
     }
-    goto *g_cam_offset_mode_targets[mode - 1];
-zero:
-    FastVecAdd(out, point, offset);
-    result = 0;
-    goto done;
-transformed:
-    hero_copy_vector_to_out((int)self, &local);
-    FastVecAdd(out, point, &local);
-    goto done;
-direct:
-    FastVecAdd(out, point, offset);
-done:
     return result;
 }
 
@@ -374,8 +374,7 @@ void cam_set_mode_state(int request)
         float back[4];
         float matrix[16];
     } work;
-    ActiveCamera *active = &g_active_camera;
-    Camera *camera = active->camera;
+    Camera *camera = g_active_camera.camera;
 
     moby_clear_visible_flags();
     if (request == CAMERA_RESETS) {
@@ -385,21 +384,21 @@ void cam_set_mode_state(int request)
         copy_matrix3x4(camera, work.matrix);
         vec_scale_to_length(work.back, work.matrix, -1.0f);
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);
-        FastVecAdd(position, (g_hero.motion.pos), work.up);
+        FastVecAdd(position, g_hero.motion.pos, work.up);
         FastVecAdd(position, position, work.back);
-        active->camera->unk_8A = 1;
+        g_active_camera.camera->unk_8A = 1;
     } else if (request == CAMERA_MODE_2) {
-        active->unk_293 = 0;
+        g_active_camera.unk_293 = 0;
         camera->mode = 2;
-        active->unk_2B4 = 0.018f;
-        active->unk_2A8 = 0.018f;
+        g_active_camera.unk_2B4 = 0.018f;
+        g_active_camera.unk_2A8 = 0.018f;
     } else if (request == CAMERA_MODE_3) {
         camera->mode = 3;
     } else if (request == CAMERA_MODE_5) {
-        active->unk_293 = 0;
+        g_active_camera.unk_293 = 0;
         camera->mode = 5;
-        active->unk_2B4 = 0.018f;
-        active->unk_2A8 = 0.018f;
+        g_active_camera.unk_2B4 = 0.018f;
+        g_active_camera.unk_2A8 = 0.018f;
     }
 }
 

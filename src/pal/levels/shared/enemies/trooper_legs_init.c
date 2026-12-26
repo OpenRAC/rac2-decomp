@@ -77,7 +77,7 @@ void trooper_legs_init_pal(Moby *moby) {
         torso->light=moby->light;torso->glow_color=moby->glow_color;torso->in_view=1;
         torso->scale*=g_trooper_legs_scale;
         moby_transform_joint_to_world(moby,0,torso->position);qcopy(torso->rot,moby->rot);
-        torso_vars=torso->pvars;*(InitBlock *)&torso_vars->info=*(InitBlock *)&vars->info;
+        torso_vars=torso->pvars;torso_vars->info=vars->info;
         torso_vars->info.health=vars->info.health;torso_vars->info.max_health=(u16)vars->info.max_health;torso_vars->info.weight=vars->info.weight;
         torso_vars->info.unk_0F=stage;torso_vars->info.aim_height=0.7f;torso_vars->info.radius=2;torso_vars->info.unk_2D=1;torso_vars->info.look_height=3;torso_vars->info.morph=1;torso_vars->legs=moby;
         moby_transform_joint_point(moby,0,transform);copy_matrix3x4(torso->rot_rows,transform);

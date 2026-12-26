@@ -84,7 +84,7 @@ void SpawnerMobyUpdate(Moby *moby)
                 target->state != 0xFD) {
                 qcopy(state->target_position, (((char *)target->position)));
             } else {
-                *(int *)&state->target = 0;
+                state->target = 0;
                 state->target_kind = 2;
             }
         }

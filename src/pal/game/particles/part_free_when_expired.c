@@ -69,7 +69,7 @@ void part_update_bubble_pal(char *self)
     if (f1 < f0) {
         *(float *)(self + 0xC) = f1;
     }
-    vec[0] = *(float *)(state + 0);
+    vec[0] = *(float *)state;
     vec[1] = *(float *)(state + 4);
     vec[2] = *(float *)(state + 8);
     f0 = vec_length_xy((void *)vec);
@@ -77,7 +77,7 @@ void part_update_bubble_pal(char *self)
     FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
     ApproachValue(&vec[2], 0.026f, 0.002f);
     *(float *)(state + 4) = vec[1];
-    *(float *)(state + 0) = vec[0];
+    *(float *)state = vec[0];
     *(float *)(state + 8) = vec[2];
     f0 = FastAddRotations(*(float *)(state + 0x14), *(float *)(state + 0x18));
     *(float *)(state + 0x14) = f0;

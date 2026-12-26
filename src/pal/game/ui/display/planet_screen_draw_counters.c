@@ -27,14 +27,13 @@ extern void widget_set_position(char *, float, float, float, float);
    is scheduled differently from retail */
 void planet_screen_draw_counters_pal(char *self)
 {
-    float zero = 0.0f;
 
     sprintf(self + 0x6C0, g_str_string_format, GetLocalizedString(0xBCC));
     label_set_alignment(self + 0x470, 0);
     label_draw_pal(self + 0x470);
     sprintf(self + 0x6C0, g_str_count_format, save_count_filled_slots());
     widget_set_position(self + 0x470, widget_get_position(self + 0x470)[0] + (float)g_info_panel_counter_shift_x,
-                  widget_get_position(self + 0x470)[1], zero, zero);
+                  widget_get_position(self + 0x470)[1], 0.0f, 0.0f);
     label_set_alignment(self + 0x470, 2);
     label_draw_pal(self + 0x470);
 
@@ -43,7 +42,7 @@ void planet_screen_draw_counters_pal(char *self)
     label_draw_pal(self + 0x4C8);
     sprintf(self + 0x6D8, g_str_count_format, save_get_baseline_count());
     widget_set_position(self + 0x4C8, widget_get_position(self + 0x4C8)[0] + (float)g_info_panel_counter_shift_x,
-                  widget_get_position(self + 0x4C8)[1], zero, zero);
+                  widget_get_position(self + 0x4C8)[1], 0.0f, 0.0f);
     label_set_alignment(self + 0x4C8, 2);
     label_draw_pal(self + 0x4C8);
 
@@ -52,7 +51,7 @@ void planet_screen_draw_counters_pal(char *self)
     label_draw_pal(self + 0x520);
     sprintf(self + 0x6F0, g_str_count_format, save_count_items_above_baseline());
     widget_set_position(self + 0x520, widget_get_position(self + 0x520)[0] + (float)g_info_panel_counter_shift_x,
-                  widget_get_position(self + 0x520)[1], zero, zero);
+                  widget_get_position(self + 0x520)[1], 0.0f, 0.0f);
     label_set_alignment(self + 0x520, 2);
     label_draw_pal(self + 0x520);
 

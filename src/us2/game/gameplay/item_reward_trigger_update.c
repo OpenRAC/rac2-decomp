@@ -60,7 +60,7 @@ void item_reward_trigger_update_us2(Moby *moby)
             break;
         if (g_current_game_mode != GAME_MODE_PLAY)
             break;
-        if (vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid) == 0)
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

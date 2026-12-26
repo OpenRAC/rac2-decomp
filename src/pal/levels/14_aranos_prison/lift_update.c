@@ -100,7 +100,7 @@ void lift_l14_update_pal(Moby *moby)
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
-            int away = IsPointInCuboid((Vec4 *)g_hero.motion.pos, state->cuboid_index) == 0;
+            int away = IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) == 0;
             if (ridden || away)
                 math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, 0.120000005f);
         }

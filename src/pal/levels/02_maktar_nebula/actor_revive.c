@@ -66,7 +66,7 @@ void actor_tear_down_pal(Moby *moby) {
     if (state->unk_4EA == 1)
         IncrementMaktarTypeCounter((int)moby->parent, 0xB22);
     state->unk_4EA = 0;
-    *(s32 *)&state->aim_moby = 0;
+    state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
     if (moby->in_view != 0) {

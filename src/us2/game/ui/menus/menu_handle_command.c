@@ -32,10 +32,6 @@
 /* menu_handle_command_us2, the USA v2.00 copy of menu_handle_command: the same C, where
  * case 4 also sets a v2.00-only flag. */
 
-/* The resident table already holds the retail label addresses. The unused
- * label list keeps each C branch available; it is not read by the program. */
-extern void *g_menu_command_jump_table[];
-
 extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
@@ -47,17 +43,12 @@ s32 menu_handle_command_us2(s32 command) {
     s32 result;
 
     result = 0;
-    {
-    static void *rc2_labels[] = {&&rc2_case_0, &&rc2_case_1, &&rc2_case_2, &&rc2_case_3, &&rc2_case_4};
-    u32 rc2_selector = (u32)(command);
-    if (rc2_selector > 4U) goto rc2_switch_end;
-goto *g_menu_command_jump_table[rc2_selector];
-
-    rc2_case_0:
+    switch (command) {
+    case 0:
         g_hero.move_lock_timer = 10;
         result = 1;
-        goto rc2_switch_end;
-    rc2_case_1:
+        break;
+    case 1:
         result = 1;
         g_hero.move_lock_timer = 10;
         if (g_menu_action_callback_a != 0) {
@@ -65,8 +56,8 @@ goto *g_menu_command_jump_table[rc2_selector];
             ((void (*)(s32))g_menu_action_callback_a)(0);
             select_moby_context(1);
         }
-        goto rc2_switch_end;
-    rc2_case_2:
+        break;
+    case 2:
         result = 1;
         g_hero.move_lock_timer = 10;
         if (g_menu_action_callback_b != 0) {
@@ -74,19 +65,17 @@ goto *g_menu_command_jump_table[rc2_selector];
             ((void (*)(s32))g_menu_action_callback_b)(0);
             select_moby_context(1);
         }
-        goto rc2_switch_end;
-    rc2_case_3:
+        break;
+    case 3:
         result = menu_send_request(3, g_page_options);
-        goto rc2_switch_end;
-    rc2_case_4:
+        break;
+    case 4:
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 8, 4, 0) == 0) {
             request_set_setting_b(3);
             g_menu_flags[0] = 1;
             result = 1;
         }
-        goto rc2_switch_end;
-    
-rc2_switch_end: ;
-}
+        break;
+    }
     return result;
 }

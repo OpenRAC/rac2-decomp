@@ -10,10 +10,11 @@
 
 #include "structs/vector.h"
 #include "structs/flight_motion.h"
+#include "globals/feltzin_challenge_state.h"
 extern BeamEntry g_beam_records[];
 extern CameraSystem g_camera_l05_state;
 extern CollisionHit g_collision_l05_result;
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern void hero_apply_damage_pal(float value);
 
 /* Updates the beam records owned by this object: each one sweeps from the object toward its target and back, and hurts the player on a hit. */
@@ -29,7 +30,7 @@ void beam_update_records_pal(char *obj)
         if (rec->owner != obj) continue;
         position = (char *)&rec->position;
         state = moby_get_motion_data(obj);
-        if (g_feltzin_challenge_state[11] == 1 || state->is_active == 0) {
+        if (g_feltzin_challenge_state.pending == 1 || state->is_active == 0) {
             rec->owner = 0;
             continue;
         }

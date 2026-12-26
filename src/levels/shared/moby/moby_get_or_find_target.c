@@ -12,13 +12,12 @@ u8 *moby_get_or_find_target(void *origin, void *direction, float cone_angle, flo
 {
     Vec3f class_list;
     float found_count[4];
-    Hero *hero = &g_hero;
-    Moby *target = hero->lock_target;
+    Moby *target = g_hero.lock_target;
     float *health;
     if (target != 0 && (target->state) != 0xfe && (target->state) != 0xfd) {
         health = moby_get_target_info(target);
         if (health != 0 && *health > 0.0f)
-            return hero->lock_target;
+            return g_hero.lock_target;
     }
     class_list = g_target_point;
     return SelectBestTargetInCone(origin, direction, cone_angle, vertical_angle, found_count, 0, 0, 0, range, vertical_min, angle_min, allow_special, &class_list);

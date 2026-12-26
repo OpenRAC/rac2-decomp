@@ -118,7 +118,7 @@ void MuseumVehicleUpdate_us2(Moby *obj) {
         if (activate) {
             hero_l00_set_move_state_us2(HERO_STATE_RIDE,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
             qcopy(((unsigned int *)g_hero.motion.rot),obj->rot);qcopy(((unsigned int *)g_hero.motion.pos),obj->position);
-            g_hero.ship_moby=obj;obj->state=3;obj->collision=0;I((char *)g_hero.moby,0x9C)=-1;
+            g_hero.ship_moby=obj;obj->state=3;obj->collision=0;I(g_hero.moby,0x9C)=-1;
         }
         break;
     case 3:
@@ -139,13 +139,13 @@ void MuseumVehicleUpdate_us2(Moby *obj) {
             g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_l00_set_move_state_us2(HERO_STATE_HIGH_JUMP,1);
             g_hero.ship_moby=0;g_hero.ship_class=-1;
         }
-        obj->collision=0;I((char *)g_hero.moby,0x9C)=0;UpdateHoverVehicleMotion(obj,0);
+        obj->collision=0;I(g_hero.moby,0x9C)=0;UpdateHoverVehicleMotion(obj,0);
         { unsigned int timer=obj->state_time; unsigned int old=timer++; obj->state_time=timer;
         if (old>=31) {obj->collision=I(obj->pclass,0x10);obj->state=1;} }
         break;
     case 6: break;
     case 5:
-        obj->collision=I(obj->pclass,0x10);I((char *)g_hero.moby,0x9C)=0;
+        obj->collision=I(obj->pclass,0x10);I(g_hero.moby,0x9C)=0;
         hero_l00_set_move_state_us2(HERO_STATE_IDLE,1);moby_transform_joint_to_world(obj,0,pos);
         SpawnExplosionEffects(obj,vars,pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         qcopy(obj->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;obj->state=0;
@@ -162,7 +162,7 @@ void MuseumVehicleUpdate_us2(Moby *obj) {
     obj->position[2]+=vars->bob*vars->power.throttle;
     moby_wobble(obj,&vars->yaw_rate,&vars->pitch_rate,roll_rate*0.017453294f,yaw_rate*(vars->power.throttle*angle_scale),pitch_rate*(vars->power.throttle*angle_scale));
     obj->rot[2]=vars->roll;obj->rot[0]=FastAddRotations(obj->rot[0],vars->pitch);obj->rot[1]=FastAddRotations(obj->rot[1],vars->yaw);
-    if (obj->state==3) {moby_transform_joint_to_world(obj,(int)g_vehicle_joint_index,((unsigned int *)g_hero.motion.pos));{Hero *h = &g_hero;h->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(((unsigned int *)g_hero.motion.rot),obj->rot);
+    if (obj->state==3) {moby_transform_joint_to_world(obj,(int)g_vehicle_joint_index,((unsigned int *)g_hero.motion.pos));{g_hero.motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(((unsigned int *)g_hero.motion.rot),obj->rot);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,obj);
     }
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(obj);obj->shadow_range=60;}

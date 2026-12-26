@@ -65,7 +65,6 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     float angle;
     float radius_rand;
     float fade_rand;
-    float zero_target;
     u32 frame_count;
     unsigned long long prev_count;
     int lifetime;
@@ -86,8 +85,7 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     if (vec_distance_xy((void *)moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
-        zero_target = 0.0f;
-        ApproachValue((float *)vars, zero_target, 0.016666667f);
+        ApproachValue((float *)vars, 0.0f, 0.016666667f);
         if (vars->start_z == 0.0f) {
             DeleteMoby(moby);
             return;
@@ -161,55 +159,53 @@ void level_script_update(void *incoming)
         }
     }
     if (g_current_map_index != 20) return;
-    {
-        if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
-            {
-                Hero *hero = ((Hero *)&g_hero);
-                int owner = g_yeedil_state_prefix.refs.named.owner;
+    if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
+        {
+            Hero *hero = ((Hero *)&g_hero);
+            int owner = g_yeedil_state_prefix.refs.named.owner;
+            hero->lock_moby = owner;
+            if (g_yeedil_state_prefix.mode == 4) {
+                hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
+                target = g_yeedil_state_prefix.refs.named.secondary_target;
+                lower = g_level_script_lower_a;
+                upper = g_level_script_upper_a;
+            } else {
+                lower = g_level_script_lower_b;
+                /* Same value as the store above. It leaves no instruction of its
+                 * own, but it keeps owner live into this arm. */
                 hero->lock_moby = owner;
-                if (g_yeedil_state_prefix.mode == 4) {
-                    hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
-                    target = g_yeedil_state_prefix.refs.named.secondary_target;
-                    lower = g_level_script_lower_a;
-                    upper = g_level_script_upper_a;
-                } else {
-                    lower = g_level_script_lower_b;
-                    /* Same value as the store above. It leaves no instruction of its
-                     * own, but it keeps owner live into this arm. */
-                    hero->lock_moby = owner;
-                    target = g_yeedil_state_prefix.refs.named.alternate;
-                    upper = g_level_script_upper_b;
+                target = g_yeedil_state_prefix.refs.named.alternate;
+                upper = g_level_script_upper_b;
+            }
+            {
+                YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
+                if (g_yeedil_state_prefix.state == lower) {
+                    FastMemSet(camera,0,0x50);
+                    g_level_script_flags[0] = 1;
+                    camera->scale = 0.8f;
                 }
-                {
-                    YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
-                    if (g_yeedil_state_prefix.state == lower) {
-                        FastMemSet(camera,0,0x50);
-                        g_level_script_flags[0] = 1;
-                        camera->scale = 0.8f;
+                if (lower < g_yeedil_state_prefix.state && g_yeedil_state_prefix.state < upper) {
+                    moby_transform_joint_point(target,0,matrix);
+                    copy_matrix3x4(g_hero_matrix,matrix);
+                    value = camera->scale;
+                    value += (12.0f-value)*0.07f;
+                    camera->scale = value;
+                    moby_transform_joint_to_world(target,0,camera);
+                    vec_scale_to_length(&camera->point,g_hero_matrix,camera->scale);
+                    FastVecAdd(&camera->point,camera,&camera->point);
+                    InitializeBoltPointChain(target);
+                    beam_update_chain_points(target);
+                    gfx_add_draw_callback_third(beam_draw_ribbons_level,target);
+                    if (g_yeedil_state_prefix.mode == 5 && g_yeedil_state_prefix.state == upper-1) {
+                        offset.q = 0;
+                        offset.f[0] = 18.0f; offset.f[1] = -2.5f; offset.f[2] = 1.0f;
+                        matrix_mul_vec3(&offset,&offset,g_level_script_matrix);
+                        FastVecAdd(&offset,&offset,g_level_script_matrix-0x230);
+                        FastVecSub(&work,g_level_script_matrix-0x230,&offset);
+                        vec_scale_to_length(&work,&work,1.0f);
+                        part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
                     }
-                    if (lower < g_yeedil_state_prefix.state && g_yeedil_state_prefix.state < upper) {
-                        moby_transform_joint_point(target,0,matrix);
-                        copy_matrix3x4(g_hero_matrix,matrix);
-                        value = camera->scale;
-                        value += (12.0f-value)*0.07f;
-                        camera->scale = value;
-                        moby_transform_joint_to_world(target,0,camera);
-                        vec_scale_to_length(&camera->point,g_hero_matrix,camera->scale);
-                        FastVecAdd(&camera->point,camera,&camera->point);
-                        InitializeBoltPointChain(target);
-                        beam_update_chain_points(target);
-                        gfx_add_draw_callback_third(beam_draw_ribbons_level,target);
-                        if (g_yeedil_state_prefix.mode == 5 && g_yeedil_state_prefix.state == upper-1) {
-                            offset.q = 0;
-                            offset.f[0] = 18.0f; offset.f[1] = -2.5f; offset.f[2] = 1.0f;
-                            matrix_mul_vec3(&offset,&offset,g_level_script_matrix);
-                            FastVecAdd(&offset,&offset,g_level_script_matrix-0x230);
-                            FastVecSub(&work,g_level_script_matrix-0x230,&offset);
-                            vec_scale_to_length(&work,&work,1.0f);
-                            part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
-                        }
-                    } else g_hero.lock_moby = 0;
-                }
+                } else g_hero.lock_moby = 0;
             }
         }
     }
@@ -232,14 +228,11 @@ void level_script_update(void *incoming)
             qcopy(matrix,(u8 *)g_yeedil_state_prefix.refs.named.target+0x10);
             FastVecAdd(matrix,matrix,&g_level_script_offset_vec);
             SpawnExplosion(matrix, 1.0f, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
-            {
-                CameraSystem *effect = &g_camera_l20_state;
-                effect->shake[0].amplitude = 0.09f;
-                effect->shake[0].frames = 0x37;
-                effect->shake[2].amplitude = 0.08f;
-                effect->shake[2].frames = 0x46;
-                effect->shake[0].frames_max = 0;
-            }
+            g_camera_l20_state.shake[0].amplitude = 0.09f;
+            g_camera_l20_state.shake[0].frames = 0x37;
+            g_camera_l20_state.shake[2].amplitude = 0.08f;
+            g_camera_l20_state.shake[2].frames = 0x46;
+            g_camera_l20_state.shake[0].frames_max = 0;
         }
     }
 }

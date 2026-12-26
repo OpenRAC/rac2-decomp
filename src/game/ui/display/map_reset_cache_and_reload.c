@@ -48,10 +48,9 @@ void map_reset_cache_and_reload(void)
     g_map_overlay_state[0x2B0 / 4] = -1;
     if (g_map_overlay_state[0x238 / 4] == -1) goto empty;
     if (g_map_overlay_state[0x23C / 4] == 0 && g_map_overlay_flag != 0) {
-        DiscTable *toc = &g_disc_table;
-        int size = toc->full_maps[g_map_overlay_state[0x230 / 4]].size;
+        int size = g_disc_table.full_maps[g_map_overlay_state[0x230 / 4]].size;
         record_count = size << 7;
-        load_read_disc_with_pause((void *)picture_buffer, toc->full_maps[g_map_overlay_state[0x230 / 4]].sector + toc->menu_base, size);
+        load_read_disc_with_pause((void *)picture_buffer, g_disc_table.full_maps[g_map_overlay_state[0x230 / 4]].sector + g_disc_table.menu_base, size);
         snd_pump_music_and_disc_read(1);
         g_map_overlay_state[0x23C / 4] = 1;
         g_map_overlay_state[0x240 / 4] = record_count;

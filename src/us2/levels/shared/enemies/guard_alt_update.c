@@ -13,6 +13,7 @@
 #include "game/animation.h"
 #include "game/particles.h"
 #include "game/collision.h"
+#include "structs/collision.h"
 
 
 /* A 0x80-byte record of the level table at g_moby_slot_table; its point is at +0x30. */
@@ -20,7 +21,7 @@ typedef struct { u8 pad0[0x30]; VecQuad v; u8 pad40[0x40]; } L13Cam;
 
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
-extern char g_collision_l13_result[];
+extern CollisionHit g_collision_l13_result;
 extern s32 *g_guard_path_table[];
 extern char g_str_guard_alt_msg_a[];
 extern char g_str_guard_alt_msg_b[];
@@ -661,7 +662,7 @@ void guard_alt_update_us2(Moby *moby)
                 }
                 moby_set_state(moby, 0x15, -1);
             } else {
-                hit = *(u8 **)(g_collision_l13_result + 0x18);
+                hit = *(u8 * *)&g_collision_l13_result.moby;
                 if (hit != 0 && (hit == g_hero.moby || hit == st->aim.moby
                                  || hit->oclass == 0xC87 || hit->oclass == 0xC86
                                  || hit->oclass == 0x1F4 || hit->oclass == 0x200

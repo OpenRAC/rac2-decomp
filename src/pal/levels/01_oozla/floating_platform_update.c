@@ -79,7 +79,7 @@ void floating_platform_update_pal(Moby *moby)
         if(0.0f<height) {
             if(vars->unk_C0==-1) {
                 STUB_printf(g_str_swing_debug_format,moby->oclass,moby->uid);
-                *(int *)&vars->attached=0;
+                vars->attached=0;
                 DeleteMoby(moby);
                 return;
             }
@@ -101,7 +101,7 @@ void floating_platform_update_pal(Moby *moby)
         FastVecAdd(target,target,((u8 *)vars->attached)+0x10);
         if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
             float dot_x,dot_y,tilt_y,tilt_x,scale;
-            FastVecSub(delta,((Hero *)&g_hero)->motion.pos,moby->position);
+            FastVecSub(delta,g_hero.motion.pos,moby->position);
             dot_x=FastVecDot(delta,moby->rot_rows);
             dot_y=FastVecDot(delta,moby->rot_rows[1]);
             scale=g_swing_object_scale;
@@ -111,7 +111,7 @@ void floating_platform_update_pal(Moby *moby)
             *(VecQuad *)prev_pos=*(VecQuad *)moby->position;
             math_approach_with_velocity(vars->rotation_b,tilt_y,(float *)((u8 *)vars+0xA0),g_swing_tilt_accel*6.981318e-06f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
             math_approach_with_velocity(&vars->rotation_b[1],tilt_x,(float *)((u8 *)vars+0xA4),g_swing_tilt_accel*6.981318e-06f,g_swing_tilt_max_speed*1.44f,g_swing_tilt_damping*0.0003490659f,0);
-            mat_transform_offset_two_matrices(((Hero *)&g_hero)->motion.pos,out,moby->position,prev_rot,vars->rotation_b);
+            mat_transform_offset_two_matrices(g_hero.motion.pos,out,moby->position,prev_rot,vars->rotation_b);
         } else {
             math_approach_with_velocity(vars->rotation_b,0.0f,(float *)((u8 *)vars+0xA0),g_swing_return_accel*6.981318e-06f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);
             math_approach_with_velocity(&vars->rotation_b[1],0.0f,(float *)((u8 *)vars+0xA4),g_swing_return_accel*6.981318e-06f,g_swing_return_max_speed*1.44f,g_swing_return_damping*0.0003490659f,0);

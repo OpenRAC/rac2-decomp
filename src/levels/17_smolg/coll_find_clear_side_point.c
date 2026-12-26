@@ -306,33 +306,30 @@ void splash_projectile_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_l17_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_collision_l17_result;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_collision_l17_result.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    reread = &g_collision_l17_result;
-                    model = reread->moby;
+                    model = g_collision_l17_result.moby;
                     if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        qcopy(obj->position, &g_collision_l17_result.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_collision_l17_result.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    qcopy(obj->position, &g_collision_l17_result.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
                 }
             }
         }
@@ -356,7 +353,6 @@ void aging_projectile_update(Moby *obj) {
     AgingProjectileVars *vars = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -382,34 +378,30 @@ void aging_projectile_update(Moby *obj) {
     frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        collision = &g_collision_l17_result;
-        hit = collision->moby;
+        hit = g_collision_l17_result.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
-                reread = &g_collision_l17_result;
-                model = reread->moby;
+                model = g_collision_l17_result.moby;
                 if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_collision_l17_result.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_collision_l17_result;
-            if (collision->surface > 0) {
+            if (g_collision_l17_result.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
+                qcopy(position, &g_collision_l17_result.point);
+                reflect_vector(&frame.velocity, vars, &g_collision_l17_result.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_l17_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {
@@ -439,7 +431,6 @@ void platform_attach_path_to_lift(Moby *moby)
     char *template;
     char *position;
     char *matrix;
-    Hero *hero;
     int path_ref;
     int i;
 
@@ -460,8 +451,7 @@ void platform_attach_path_to_lift(Moby *moby)
         FastVecAdd(point, point, position);
         point += 0x10;
     }
-    hero = &g_hero;
-    hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_D0;
+    g_hero.path_constrain_pending = vars->path_ref_D0;
 }
 
 /* raises the state word to 0x920 and runs a three-argument setup, or, when it is already 0x929,
@@ -498,15 +488,14 @@ int ride_platform_is_carrying(Moby *moby)
 /* Returns 1 when the given object is the one the player is standing on or attached to. */
 int platform_is_object_under_player(int moby)
 {
-    Hero *hero = &g_hero;
 
-    if (hero->state.control_mode == HERO_MODE_LEDGE || hero->state.current == HERO_STATE_LEDGE_JUMP) {
-        if ((int)hero->ledge_moby != moby)
+    if (g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
+        if ((int)g_hero.ledge_moby != moby)
             goto zero;
         return 1;
     }
-    if (hero->air_frames == 0) {
-        if ((int)hero->ground_moby == moby)
+    if (g_hero.air_frames == 0) {
+        if ((int)g_hero.ground_moby == moby)
             return 1;
     }
 zero:
@@ -522,7 +511,6 @@ void platform_attach_path_to_transform(Moby *moby)
     char *template;
     char *position;
     char *matrix;
-    Hero *hero;
     int path_ref;
     int i;
 
@@ -543,8 +531,7 @@ void platform_attach_path_to_transform(Moby *moby)
         FastVecAdd(point, point, position);
         point += 0x10;
     }
-    hero = &g_hero;
-    hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_128;
+    g_hero.path_constrain_pending = vars->path_ref_128;
 }
 
 /* Stores the second argument in the object's sub-record at 0xA4. */

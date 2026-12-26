@@ -8,36 +8,31 @@ extern CameraSystem g_camera_l00_state;
 /* Copies the hero turning values from the animation data and slows the turn depending on which way the hero is leaning. */
 void hero_update_turn_from_anim(void)
 {
-    Hero *hero = &g_hero;
     float factor;
-    hero->lock_yaw=hero->motion.move_yaw;
-    qcopy_nc(hero->lock_dir,hero->motion.move_dir);
-    FastDecTimer(&hero->strafe_lean_timer);
-    FastDecTimer(&hero->strafe_turn_timer);
+    g_hero.lock_yaw=g_hero.motion.move_yaw;
+    qcopy_nc(g_hero.lock_dir,g_hero.motion.move_dir);
+    FastDecTimer(&g_hero.strafe_lean_timer);
+    FastDecTimer(&g_hero.strafe_turn_timer);
     factor=1.0f;
-    if(hero->vehicle_mode==HERO_AS_RATCHET) {
-        if(hero->strafe_anim_state==0) {
-            hero->strafe_turn_timer=5;
-            if(hero->strafe_lean_timer!=0) factor=-0.25f;
-        } else if(hero->strafe_anim_state==1) {
-            hero->strafe_lean_timer=5;
-            if(hero->strafe_turn_timer!=0)
-                factor=(4.0f-(float)hero->strafe_turn_timer)*0.25f;
+    if(g_hero.vehicle_mode==HERO_AS_RATCHET) {
+        if(g_hero.strafe_anim_state==0) {
+            g_hero.strafe_turn_timer=5;
+            if(g_hero.strafe_lean_timer!=0) factor=-0.25f;
+        } else if(g_hero.strafe_anim_state==1) {
+            g_hero.strafe_lean_timer=5;
+            if(g_hero.strafe_turn_timer!=0)
+                factor=(4.0f-(float)g_hero.strafe_turn_timer)*0.25f;
         }
     }
+    g_hero.motion.move_yaw=g_camera_l00_state.rot[2];
+    g_hero.ground_speed*=factor;
+    qcopy_nc(g_hero.motion.move_dir,g_camera_l00_state.matrix[0]);
+    g_hero.motion.yaw_rate=g_hero.saved_yaw_rate;
+    hero_steer_heading(0,0.037f,0.25f,0.2036217749118805f);
     {
-        Hero *hero_block = &g_hero;
-        CameraSystem *anim=&g_camera_l00_state;
-        hero_block->motion.move_yaw=anim->rot[2];
-        hero_block->ground_speed*=factor;
-        qcopy_nc(hero_block->motion.move_dir,anim->matrix[0]);
-        hero_block->motion.yaw_rate=hero_block->saved_yaw_rate;
-        hero_steer_heading(0,0.037f,0.25f,0.2036217749118805f);
-        {
-            float saved=hero_block->motion.yaw_rate;
-            hero_block->motion.yaw_error=0.0f;
-            hero_block->saved_yaw_rate=saved;
-        }
-        hero_block->motion.yaw_rate=0.0f;
+        float saved=g_hero.motion.yaw_rate;
+        g_hero.motion.yaw_error=0.0f;
+        g_hero.saved_yaw_rate=saved;
     }
+    g_hero.motion.yaw_rate=0.0f;
 }

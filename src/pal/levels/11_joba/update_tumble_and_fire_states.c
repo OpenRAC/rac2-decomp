@@ -49,7 +49,7 @@ void UpdateTumbleAndFireStates_pal(Moby *object)
             height -= g_l11_enemy_height_step;
             object->rot[2] = angle;
             *(int *)object->rot = 0;
-            *(int *)&object->rot[1] = 0;
+            object->rot[1] = 0;
             frames = projectile_compute_flight_time(height,
                 *(float *)((arena_get_center_point((void *)object->parent)) + 8),
                 state->unk_2A0[2], state->unk_2A0[3]);
@@ -72,7 +72,7 @@ void UpdateTumbleAndFireStates_pal(Moby *object)
             FastVecAdd(pos, pos, delta);
         } else {
             *(int *)object->rot = 0;
-            *(int *)&object->rot[1] = 0;
+            object->rot[1] = 0;
             moby_set_state(object, 4, -1);
         }
         break;

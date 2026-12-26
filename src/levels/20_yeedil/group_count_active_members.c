@@ -36,34 +36,20 @@ int group_count_active_members(int group) {
     unsigned short *id_list = (unsigned short *)g_group_l20_id_lists[group];
     int count = 0;
 
-    if ((group & 0xFF) == 0xFF) {
-        goto end;
-    }
-    if (g_group_count < group) {
-        goto end;
-    }
-    if (id_list == 0) {
-        goto end;
-    }
+    if ((group & 0xFF) == 0xFF) goto end;
+    if (g_group_count < group) goto end;
+    if (id_list == 0) goto end;
     for (;;) {
         char *object = (char *)g_group_l20_member_table + ((*id_list & 0x7FFF) << 8);
 
-        if (object == 0) {
-            goto end;
-        }
+        if (object == 0) goto end;
         if (*(unsigned char *)(object + 0x20) != 6 && *(signed char *)(object + 0x20) >= 0) {
             count++;
         }
         id_list++;
-        if ((group & 0xFF) == 0xFF) {
-            goto end;
-        }
-        if (g_group_count < group) {
-            goto end;
-        }
-        if (id_list == 0) {
-            goto end;
-        }
+        if ((group & 0xFF) == 0xFF) goto end;
+        if (g_group_count < group) goto end;
+        if (id_list == 0) goto end;
         if (*(short *)(id_list - 1) >= 0) {
             continue;
         }
@@ -190,25 +176,13 @@ int enemy_is_valid_target(Moby *moby, Moby *candidate) {
     YeedilBossVars *state = moby->pvars;
     short class_id;
 
-    if (coll_point_inside_region(candidate->position, state->aim_target) == 0) {
-        goto ret0;
-    }
+    if (coll_point_inside_region(candidate->position, state->aim_target) == 0) goto ret0;
     class_id = candidate->oclass;
-    if (class_id < 0x1FF) {
-        goto ret0;
-    }
-    if (class_id < 0x201) {
-        goto other;
-    }
-    if (class_id != 0x12D3) {
-        goto ret0;
-    }
-    if (moby_is_first_state(candidate) != 0) {
-        goto ret0;
-    }
-    if (moby_get_targeted_flag(candidate) != 0) {
-        goto ret0;
-    }
+    if (class_id < 0x1FF) goto ret0;
+    if (class_id < 0x201) goto other;
+    if (class_id != 0x12D3) goto ret0;
+    if (moby_is_first_state(candidate) != 0) goto ret0;
+    if (moby_get_targeted_flag(candidate) != 0) goto ret0;
     return 1;
 other:
     return moby_is_state_six(candidate) == 0;

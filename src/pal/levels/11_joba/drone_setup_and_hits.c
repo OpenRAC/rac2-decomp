@@ -32,7 +32,7 @@ void drone_setup_and_hits_pal(Moby *object) {
         state->move.walk_angle = 0.52359885f;
         state->move.arrive_distance = 2.0f;
         state->move.gravity = 0.004f;
-        *(s32 *)&state->reaction.height = 0;
+        state->reaction.height = 0;
         moby_set_controller_speed_limits(object, 0.4f, 0.40000004f,
                       0.0025132746f, 0.062831864f);
         if (state->info.max_health == 0) {

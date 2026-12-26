@@ -15,7 +15,7 @@ void camera_marker_update_pal(Moby *object)
     float amount;
     if (g_camera_target_view.current) {
         (*(VecQuad *)object->position)=(*(VecQuad *)((char *)(g_camera_target_view.current)+0x30));
-        FastVecSub(&difference,object->position,(Vec4 *)g_hero.motion.pos);
+        FastVecSub(&difference,object->position,g_hero.motion.pos);
         amount=FastVecDot(&difference,g_hero.moby->rot_rows[2]);
         FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
         FastVecSub(&difference,&difference,&projected);
@@ -29,7 +29,7 @@ void camera_marker_update_pal(Moby *object)
                 amount=FastVecDot(object->position,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
                 FastVecSub(&difference,object->position,&projected);
-                amount=FastVecDot((Vec4 *)g_hero.motion.pos,g_hero.moby->rot_rows[2]);
+                amount=FastVecDot(g_hero.motion.pos,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
                 FastVecAdd(object->position,&difference,&projected);
             }

@@ -30,7 +30,6 @@ extern void spin_wait(s32);
 
 /* Runs the music and disc read steps once, or repeatedly until the disc read is idle when asked. Returns the read state. */
 s16 snd_pump_music_and_disc_read(s32 wait_until_idle) {
-    MusicStreamState *state;
 
     if (wait_until_idle != 0) {
         while (1) {
@@ -52,6 +51,5 @@ s16 snd_pump_music_and_disc_read(s32 wait_until_idle) {
         snd_Pump();
         snd_hold_command_batches();
     }
-    state = &g_music_state;
-    return state->read_state;
+    return g_music_state.read_state;
 }

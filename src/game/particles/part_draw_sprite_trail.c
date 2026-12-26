@@ -7,9 +7,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "globals/hero_moby_default.h"
 
 
-extern int g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 
 /* Draws a line of glowing sprites from a place on, one step apart. Their size goes from one value to another, and each
    is moved a little at random. */
@@ -23,7 +24,7 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
     places[0] = *(VecQuad *)start;
     amount_step = 1.0f / IntToFloat(count);
     for (i = 0; i < count; i++) {
-        short *state = (short *)g_hero_moby_default;
+        short *state = (short *)&g_hero_moby_default;
         float amount = IntToFloat(i) * amount_step;
         float size = from_size + (to_size - from_size) * amount;
         float angle = math_random_angle();

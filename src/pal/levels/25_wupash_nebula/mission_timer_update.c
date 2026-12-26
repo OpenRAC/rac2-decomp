@@ -79,23 +79,21 @@ void mission_timer_update_pal(Moby *moby)
     float cam_target[4] __attribute__((aligned(16)));
     int delay;
     int active = 1;
-    HudStateData *mission;
     switch (moby->state) {
     case 0:
-        mission = &g_hud_l25_state;
         
-        mission->scale=8.0f;
-        mission->death_callback=moby_tick_death_timer;
+        g_hud_l25_state.scale=8.0f;
+        g_hud_l25_state.death_callback=moby_tick_death_timer;
         g_mission_moby=moby;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
         moby->draw_dist=0x1ff; moby->update_dist=0xff; moby->state=1;
         vars->timer_2C=125; vars->time_left=250;
         vars->warning_time=150; vars->timer_34=600; vars->is_warning=0;
-        mission->health=(float *)vars->health_source;
-        mission->enabled=1;
+        g_hud_l25_state.health=(float *)vars->health_source;
+        g_hud_l25_state.enabled=1;
         g_mission_timer_reset_value=450;
-        mission->owner=moby;
+        g_hud_l25_state.owner=moby;
         if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         
@@ -112,7 +110,7 @@ void mission_timer_update_pal(Moby *moby)
             level_store_value_pair_pal(0,DrawWupashCombatHud);
             g_mission_timer_active=active;
         }
-        /* Retail executes this counted wait before reading the mission state:
+        /* Retail executes this counted wait before reading the &g_hud_l25_state state:
            6, decrement, padded backward bgez, decrement in its delay slot. */
         for (delay=6; delay>=0; delay--) {}
         if (g_hud_l25_state.paused || g_mission_timer_limit<6) break;

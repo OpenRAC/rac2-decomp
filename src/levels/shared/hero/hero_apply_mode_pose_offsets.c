@@ -199,11 +199,10 @@ void hero_apply_reference_tilt_rotation(V_c *target_up, M_c *matrix, void *out_a
     eased_tilt = 0.0f;
     {
         QM_c *d = (QM_c *)matrix;
-        Hero *s = &g_hero;
-        d->q[0] = *(VecQuad *)s->rot_matrix;
-        d->q[1] = *(VecQuad *)&s->rot_matrix[4];
-        d->q[2] = *(VecQuad *)&s->rot_matrix[8];
-        d->q[3] = *(VecQuad *)&s->rot_matrix[12];
+        d->q[0] = *(VecQuad *)g_hero.rot_matrix;
+        d->q[1] = *(VecQuad *)&g_hero.rot_matrix[4];
+        d->q[2] = *(VecQuad *)&g_hero.rot_matrix[8];
+        d->q[3] = *(VecQuad *)&g_hero.rot_matrix[12];
     }
     d = FastVecDot(target_up, &matrix->r[2]);
     tilt_angle = fast_arc_tan(d, square_root(1.0f - d * d));

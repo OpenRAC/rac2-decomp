@@ -44,12 +44,11 @@ Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale,
         p->unk02 = *g_part_tex_bubble;
         p->life = math_random_int_range(0x3A, 0x75);
         if (floor == -1.0f) {
-            Hero *hero = &g_hero;
 
-            if (hero->state.current == HERO_STATE_SLIDE)
-                m->floor = hero->motion.pos[2] + 0.4f;
+            if (g_hero.state.current == HERO_STATE_SLIDE)
+                m->floor = g_hero.motion.pos[2] + 0.4f;
             else
-                m->floor = hero->water_surface_z;
+                m->floor = g_hero.water_surface_z;
         } else {
             m->floor = floor;
         }

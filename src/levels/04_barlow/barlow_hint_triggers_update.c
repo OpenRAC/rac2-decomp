@@ -61,22 +61,22 @@ void barlow_hint_triggers_update(Moby *moby)
         sparkle_init_table(moby);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_00) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_subtitle_history[2519].count && !g_statistics_table[115].count) {
+        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_00) && !*(int *)g_barlow_hint_state && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_subtitle_history[2519].count && !g_statistics_table[115].count) {
             subtitle_request_voice_line(0x9D7,0x2E); g_subtitle_history[46].count=65535;
         }
-        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_0C) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_inside_flag) {
+        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_0C) && !*(int *)g_barlow_hint_state && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_inside_flag) {
             if (++pvars->frames>1200) { subtitle_request_voice_line(0x9DE,0x35); pvars->frames=0; }
         }
-        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_28) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table.pad_000[116]>>g_current_map_index)^1)&1)) {
+        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_28) && !*(int *)g_barlow_hint_state && *(int *)(g_barlow_hint_state + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table.pad_000[116]>>g_current_map_index)^1)&1)) {
             frame=g_frame_counter; last_frame=g_subtitle_history[35].maximum;
             if(frame-last_frame>300 || !last_frame) subtitle_request_voice_line(0x9CC,0x23);
             else if(last_frame<frame) g_subtitle_history[35].maximum=frame;
         }
         if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_40)) g_game_flag_table.pad_000[116]|=BarlowLevelBit(g_current_map_index);
-        if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_08) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_seen_flag && g_subtitle_history[49].levels>=0) subtitle_request_voice_line(0x9DA,0x31);
-        if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && IsPointInCuboid(((HeroStateView *)&g_hero)->b+0x80,pvars->cuboid_index_14)) {
+        if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_08) && !*(int *)g_barlow_hint_state && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_seen_flag && g_subtitle_history[49].levels>=0) subtitle_request_voice_line(0x9DA,0x31);
+        if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)g_barlow_hint_state && *(int *)(g_barlow_hint_state + 0x24)==-1 && IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_14)) {
                 ++pvars->inside_frames;
-                if(IsPointInCuboid(((HeroStateView *)&g_hero)->b+0x80,pvars->cuboid_index_14) && pvars->inside_frames>240) {
+                if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_14) && pvars->inside_frames>240) {
                     frame=g_frame_counter; last_frame=g_subtitle_history[50].maximum;
                     if(frame-last_frame>1080 || !last_frame) subtitle_request_voice_line(0x9DB,0x32);
                     else if(last_frame<frame) g_subtitle_history[50].maximum=frame;

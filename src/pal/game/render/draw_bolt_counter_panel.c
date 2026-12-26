@@ -2,6 +2,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/text.h"
+#include "globals/player_bolts.h"
 
 /* draw_bolt_counter_panel_pal, the PAL copy of DrawBoltCounterPanel: the same C, where panel100 grows by 0x10 and
    the padding after the text element by another 0x10, callee label_draw becomes
@@ -18,7 +19,7 @@ extern void meter_draw(void *);
 extern void FontPrintScaled_pal(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
-extern int g_player_bolts[] __attribute__((sda)); /* the player's bolts */
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern unsigned char g_bolt_multiplier[] __attribute__((sda)); /* bolt multiplier */
 extern char g_str_apostrophe[], g_str_period[], g_str_multiplier_format[]; /* "'", ".", "x%d" */
@@ -121,7 +122,7 @@ void draw_bolt_counter_panel_pal(void *owner)
     y += -10.0f;
     color = *widget_get_colors(&object->text);
     digits = 1;
-    n = g_player_bolts[0];
+    n = g_player_bolts.bolts;
     while (n >= 10) { n /= 10; digits++; }
     apostrophe = g_language_settings[4] != 3 && g_language_settings[4] != 5 && g_language_settings[4] != 4;
     sprintf(separator, apostrophe ? g_str_apostrophe : g_str_period);

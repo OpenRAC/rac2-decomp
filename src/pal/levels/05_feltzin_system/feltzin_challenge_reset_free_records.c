@@ -5,7 +5,8 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "game/moby.h"
-extern int g_feltzin_challenge_state[];
+#include "globals/feltzin_challenge_state.h"
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern unsigned char g_ship_settings_byte_a;
 extern unsigned char g_ship_settings_byte_b;
 extern unsigned char g_ship_settings_byte_c;
@@ -37,23 +38,22 @@ extern ShipItem g_ship_items_l05[];
 void feltzin_challenge_reset_free_records_pal(void)
 {
     char *challenge;
-    int one = 1;
 
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    challenge = (char *)g_feltzin_challenge_state;
+    challenge = (char *)&g_feltzin_challenge_state;
     *(int *)(challenge + 0x28) = 100;
     *(float *)(challenge + 0x30) = 8.0f;
     *(int *)(challenge + 0x10) = 0;
     *(int *)(challenge + 0xC) = 0;
     g_feltzin_challenge_active = 0;
     *(int *)(challenge + 0x14) = 0;
-    *(int *)(challenge + 0x2C) = one;
+    *(int *)(challenge + 0x2C) = 1;
     g_feltzin_menu_started = 0;
     hero_set_state_value_b(0);
     if (cam_is_mode_active() != 0) {
         *(int *)(challenge + 0x2C) = 0;
-        *(unsigned char *)(g_feltzin_controller_moby + 0x20) = one;
+        *(unsigned char *)(g_feltzin_controller_moby + 0x20) = 1;
     }
     table_reset_working_values_pal();
     level_clear_object_records();
@@ -85,7 +85,7 @@ void feltzin_challenge_shutdown_pal(void)
 
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    challenge = (char *)g_feltzin_challenge_state;
+    challenge = (char *)&g_feltzin_challenge_state;
     g_feltzin_menu_mode = -2;
     *(int *)(challenge + 0x10) = 0;
     *(int *)(challenge + 0x28) = 100;

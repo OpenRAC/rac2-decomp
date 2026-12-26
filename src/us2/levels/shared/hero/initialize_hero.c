@@ -86,14 +86,14 @@ void InitializeHero_us2(void)
         vec_clear_128(&g_hero_joint_eases[i].pos_vel);
     }
     for (i = 0; i < 9; i++)
-        ((HeroStateView *)&g_hero)->i[0x242C / 4 + i] = -1;
+        g_hero.sound_slots[i] = -1;
     g_hero.reach_distance = 2.125f;
     g_hero.reach_height = 1.25f;
     if (g_player_stats[0] == 0)
         hero_update_collection_progress_us2();
     g_hero.health.vehicle_mode_hp = 4;
     g_hero.health.hp = g_player_stats[0];
-    g_hero.health.saved_hp = *(unsigned short *)&g_hero.health.hp;
+    g_hero.health.saved_hp = g_hero.health.hp;
     g_hero.idle_look_timer = math_random_int_range(180, 300);
     g_hero.idle_look_ease_rate = 0.007f;
     g_hero.idle_look_damping = 0.3f;

@@ -36,12 +36,12 @@ void hrugis_boss_init_pal(Moby *moby) {
     moby->draw_dist = 0x1FF;
     vars->unk_2BC = math_random_angle();
     vars->unk_2B8 = moby->position[2];
-    *(s32 *)&vars->list_2C0 = 0;
-    *(s32 *)&vars->list_2C4 = 0;
-    *(s32 *)&vars->childpos = 0;
+    vars->list_2C0 = 0;
+    vars->list_2C4 = 0;
+    vars->childpos = 0;
     moby->scale = moby->pclass->scale * 6.4f;
     vars->fire_delay = 0x21C;
-    *(s32 *)&vars->unk_2D0 = 0;
-    *(s32 *)&vars->unk_2CC = 0;
+    vars->unk_2D0 = 0;
+    vars->unk_2CC = 0;
     moby->parts_left = 0xFF;
 }

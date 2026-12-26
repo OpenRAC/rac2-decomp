@@ -5,10 +5,11 @@
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "globals/mission_state.h"
 
 extern u8 *SpawnFreeLevelObjectById_pal(s32, s32);
 extern u8 *g_curve_point_records MACRO_ADDR;
-extern u8 g_mission_state[];
+extern MissionState g_mission_state;
 extern f32 g_child_curve_distance NOT_SDA;
 extern s32 g_boss_flag_a __attribute__((sda));
 
@@ -40,7 +41,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
         }
     }
     if (!best) return;
-    target = g_curve_point_records + *(s32 *)g_mission_state * 128;
+    target = g_curve_point_records + g_mission_state.idx * 128;
     child_pos = ((u8 *)vars->childpos) + 0x10;
     qcopy(child_pos, best + 0x30);
     FastVecSub(delta, target + 0x30, child_pos);
@@ -72,7 +73,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     FastVecSub(delta, vars->segment_start, vars->segment_end);
     vec_scale_to_length(scaled, delta, 8.0f);
     FastVecAdd(vars->segment_end, scaled, vars->segment_end);
-    *(s32 *)&vars->unk_2D4 = 0;
+    vars->unk_2D4 = 0;
     vars->turn_speed = 0.013962637f;
     g_boss_flag_a = 1;
 }

@@ -17,9 +17,6 @@ extern int arena_queue_voice_line(char *, int);
 /* Collects the actions the Joba boss may use now and starts a random one after a random cooldown. */
 void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delta, float level_value) {
     JobaArenaVars *state = moby->pvars;
-    MusicStreamState *world = &g_music_state;
-    Hero *hero;
-    Hero *hero2;
     s32 id23;
     s32 id24;
     s32 off;
@@ -31,9 +28,9 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
     s32 counter;
     float accum;
 
-    if (world->secondary.handle != 0)
+    if (g_music_state.secondary.handle != 0)
         return;
-    if (world->queued_secondary_track != -1)
+    if (g_music_state.queued_secondary_track != -1)
         return;
     if (state->action_delay != 0)
         return;
@@ -68,14 +65,12 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
                 list_ptr[num_candidates++] = id;
         }
     }
-    hero = &g_hero;
-    if ((float)hero->health.hp < (float)g_player_stats * g_joba_boss_low_health_fraction) {
+    if ((float)g_hero.health.hp < (float)g_player_stats * g_joba_boss_low_health_fraction) {
         id23 = 0x18;
         if (state->unk_2D0 == 0)
             candidates[num_candidates++] = id23;
     }
-    hero2 = &g_hero;
-    if (hero2->health.hp <= 0) {
+    if (g_hero.health.hp <= 0) {
         id24 = math_random_int_below(2) + 0x19;
         off = id24 * 2;
         if (*(s16 *)((char *)state + off + 0x2A0) == 0)

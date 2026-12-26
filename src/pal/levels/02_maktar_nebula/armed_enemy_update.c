@@ -65,7 +65,7 @@ void armed_enemy_update_pal(Moby *self) {
         state->info.aim_height = 0.75f;
         if (math_random_int_below(2) == 0)
             self->flags |= MOBY_MIRRORED;
-        *(s32 *)&state->child = 0;
+        state->child = 0;
         enemy_release_effect_record(self);
     }
     if (self->in_view != 0) {

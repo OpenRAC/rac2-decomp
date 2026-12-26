@@ -61,6 +61,22 @@ Keep matching notes and provenance notes (carried code, licence credit) unchange
 
 [refactor.md](refactor.md) has the rules for making matched code easier to read.
 
+## Natural code
+
+A match that needs an odd shape is often a sign that something else is wrong. Try these first:
+
+| Odd shape | Usual cause |
+|---|---|
+| `goto *table[i]` with a kept list of labels | A `switch`. Read the table in the game's data for the order of the cases. |
+| A `switch` that gives no table | Two groups of cases with the same body. Write the body twice; the compiler merges it. |
+| A `switch` table that is not next to the file's other tables | The function had a source file of its own. |
+| `volatile` on normal data | A plain `*(int *)p` load: stores to the stack before it stay before it. A member load can move. |
+| `*(int *)&s->field = 0` | `s->field = 0`. |
+| `one = 1.0f`, `zero = 0` | The number itself. |
+| `goto end` in a `switch` | `break`, with the shared code after the `switch`. |
+
+Then compare the object. If only the odd shape matches, mark it.
+
 ## Format
 
 4 spaces, K&R braces, 120 columns. No tabs and no trailing spaces in new code.

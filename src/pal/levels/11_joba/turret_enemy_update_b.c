@@ -98,13 +98,13 @@ void turret_enemy_update_b_pal(Moby *object)
             pos = object->position;
             gravity_get_up_direction(pos, state->up, 0);
             if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
-                *(s32 *)&state->info.health = 0;
+                state->info.health = 0;
                 moby_set_state(object, 0xC, 4);
             }
         }
         if (object->state >= 2 && state->info.morph == 2)
             flamethrower_robot_deactivate_pal(object);
         state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, 100.0f, 100.0f);
-        *(s32 *)&state->target = (s32)state->aim.moby;
+        state->target = state->aim.moby;
     }
 }

@@ -181,7 +181,7 @@ void chainblade_update_us2(Moby *self)
         break;
     case 9:
         if (flag_set_first_pending((u8 *)self)) {
-            *(int *)&self->anim_speed=0; self->state_time=0;
+            self->anim_speed=0; self->state_time=0;
             moby_set_anim_type_three(self,0,-1); self->collision=self->pclass->collision;
         }
         if (self->state_time>60) {
@@ -201,7 +201,7 @@ void chainblade_update_us2(Moby *self)
             *(Quadword *)position=*(Quadword *)((ChainbladeVars *)state)->waypoint;
             chainblade_steer_toward(self,(Quadword *)position,yaw,0.0f);
         } else moby_step_at_own_position_factor((u8 *)self,self->rot[2]);
-        if (self->anim_flags&2) { SET_MODE((state->previous_state),(state->previous_behavior)); *(int *)&self->anim_speed=0; }
+        if (self->anim_flags&2) { SET_MODE((state->previous_state),(state->previous_behavior)); self->anim_speed=0; }
         break;
     case 11:
         if (flag_set_first_pending((u8 *)self)) {

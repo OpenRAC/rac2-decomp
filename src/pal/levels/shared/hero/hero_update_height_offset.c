@@ -73,7 +73,6 @@ int hero_try_start_move_from_buffer_pal(int window, int no_idle_fallback)
 {
     int index;
     int r;
-    Hero *p;
 
     if (PadPressedWithin(0x40, window, &index) == 0)
         return 0;
@@ -84,9 +83,8 @@ int hero_try_start_move_from_buffer_pal(int window, int no_idle_fallback)
             return 1;
         }
     }
-    p = &g_hero;
-    if (p->locked_on != 0) {
-        if (0.9f < p->stick_magnitude) {
+    if (g_hero.locked_on != 0) {
+        if (0.9f < g_hero.stick_magnitude) {
             if (hero_classify_input_direction() != 2) {
                 hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
                 return 1;

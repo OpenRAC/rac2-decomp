@@ -35,7 +35,7 @@ u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {
-            *(u32 *)&record->parent = (u32)obj;
+            record->parent = obj;
             switch (id) {
             case 0xD4A:
                 rotor_reset_group(record);

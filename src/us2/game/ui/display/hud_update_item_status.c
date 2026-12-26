@@ -16,7 +16,7 @@
 #include "game/save.h"
 
 /* UpdateItemStatusHud (3,316 bytes, boot): the weapon quick-select HUD. A FAKEMATCH unit (owner ruling,
- * 13 November 2026; config/fakematch.tsv): three marked sites below. It builds with the switches of
+ * 13 November 2026; config/fakematch.tsv): one marked site below. It builds with the switches of
  * tools/compiler/transformers/cea0_rules.py and earlier ones (config/cflags.txt;
  * docs/build/compiler-notes.md). */
 
@@ -108,9 +108,9 @@ void hud_update_item_status_us2(Hud *self)
             }
             widget = (UiBar *)menu_return_object_unchanged(&g_ui[0]->hud) + i;
             widget_set_visible(widget, 0);
-            /* FAKEMATCH: volatile x store + volatile g_radial_menu_pages load below keep the x/y/color zero stores ahead of the slot-table load (retail +0x114..+0x124) */
-            *(volatile int *)&x = 0; y = 0; color = 0;
-            shop_choose_item_colors((*(MenuSlots * volatile *)&g_radial_menu_pages[0])->slots[i].item, &x, &y, &color); /* FAKEMATCH: volatile load, see above */
+            /* KEPT: the address of the slots is read as an int, so the three zeros are stored before it. */
+            x = 0; y = 0; color = 0;
+            shop_choose_item_colors(((MenuSlot *)*(int *)g_radial_menu_pages[0])[i].item, &x, &y, &color);
             {
                 UIColor *c = widget_get_colors(&self->slots[i]);
                 c->word = (c->word & 0xFF000000) | (color & 0xFFFFFF);

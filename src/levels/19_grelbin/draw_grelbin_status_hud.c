@@ -188,22 +188,20 @@ int DrawGrelbinStatusHud(void)
         int y;
         float x;
         unsigned int bar_color_start, bar_color_end;
-        int one, entry;
-        float half, fade, z;
+        int entry;
+        float fade, z;
         entry = 0x8710;
         hero_begin_saved_float_hold();
-        one = 1;
         hero_set_saved_float_and_update();
-        half = 0.5f;
         str = (unsigned char *)image_table_find(g_hud_l19_text_table + entry,0xA8);
         x = (float)(g_screen_width / 2);
-        y = label_y(str, g_hud_label_y_base, g_hud_scale_factor_global, half, 1);
+        y = label_y(str, g_hud_label_y_base, g_hud_scale_factor_global, 0.5f, 1);
         fade = 1.0f;
         z = 0.0f;
         sprite((char *)str, color_mask & 0x60442D00, x, g_screen_height / 2 + y, fade, fade, z);
         str = (unsigned char *)image_table_find(g_hud_l19_text_table + entry,0xA9);
         x = (float)(g_screen_width / 2);
-        y = label_y(str, g_hud_label_y_base, g_hud_scale_factor_global, half, 1);
+        y = label_y(str, g_hud_label_y_base, g_hud_scale_factor_global, 0.5f, 1);
         sprite((char *)str, color_mask & 0x55F0C070, x, g_screen_height / 2 + y, fade, fade, z);
         delta = ((Hero *)hero)->ship_hp - ((HudState *)vars)->level;
         delta *= 0.2f;
@@ -220,7 +218,7 @@ int DrawGrelbinStatusHud(void)
         *(struct Palette *)colors = palette;
         colors[1] = FastTweenColor(bar_color_start,bar_color_end,ratio);
         gfx_draw_screen_rectangle((int)g_hud_rect_left,
-            g_screen_height - hud_coord(g_hud_scale_mode, g_hud_bar_height, half, one, -4.0f),
+            g_screen_height - hud_coord(g_hud_scale_mode, g_hud_bar_height, 0.5f, 1, -4.0f),
             (int)(g_hud_rect_left + g_hud_rect_width * ratio),
             hud_bar_bottom(),
             0xFFFFF1, colors);

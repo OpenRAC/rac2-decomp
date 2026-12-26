@@ -71,7 +71,7 @@ void homing_helper_update(Moby *object)
         if (fast_dec_word_timer(&sub->frames)) {
             object->state = 3;
             vec_clear_128(velocity);
-            *(int *)&sub->speed = 0;
+            sub->speed = 0;
         }
         break;
     }
@@ -93,9 +93,9 @@ void homing_helper_update(Moby *object)
         vec_scale_to_length(right, right, sub->mode ? -1.0f : 1.0f);
         drift = sub->drift;
         FastVecCross(normal, right, forward);
-        *(int *)&object->rot_rows[0][3] = 0;
-        *(int *)&object->rot_rows[1][3] = 0;
-        *(int *)&object->rot_rows[2][3] = 0;
+        object->rot_rows[0][3] = 0;
+        object->rot_rows[1][3] = 0;
+        object->rot_rows[2][3] = 0;
         vec_scale_to_length(delta, delta, sub->speed);
         FastVecAdd(delta, delta, drift);
         object_step_along_direction(object, 0);

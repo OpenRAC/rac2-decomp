@@ -29,7 +29,6 @@ void snivelak_fire_arm_shot_pal(Moby *moby)
     u8 **children;
     s32 index;
     float angle;
-    float zero;
     float degree;
     float spread;
     if (g_snivelak_target) {
@@ -43,12 +42,11 @@ void snivelak_fire_arm_shot_pal(Moby *moby)
         FastVecAdd(forward, forward, origin);
         *(VecQuad *)hero = *(VecQuad *)(g_snivelak_target + 0x10);
         hero[2] += 2.0f;
-        zero = 0.0f;
         degree = 0.017453294f;
         angle = fast_arc_tan(moby->position[0] - *(float *)(g_snivelak_target + 0x10), moby->position[1] - *(float *)(g_snivelak_target + 0x14));
-        spread = math_random_signed_float_range(zero, g_snivelak_arm_spread_a);
+        spread = math_random_signed_float_range(0.0f, g_snivelak_arm_spread_a);
         angle = FastAddRotations(angle, spread * degree);
-        spread = math_random_float_range(zero, g_snivelak_arm_spread_b);
+        spread = math_random_float_range(0.0f, g_snivelak_arm_spread_b);
         vec_build_spherical_offset(random, g_snivelak_arm_shot_radius, angle, spread * degree);
         FastVecAdd(random, random, hero);
         snivelak_spawn_shot_from_matrix_pal(moby, origin, 150);

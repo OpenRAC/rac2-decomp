@@ -11,6 +11,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "structs/camera.h"
 
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
@@ -18,14 +19,14 @@ extern unsigned char g_bolt_multiplier MACRO_ADDR;
 
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_camera_l04_state[];
+extern CameraSystem g_camera_l04_state;
 typedef struct {
     unsigned char pad0[0x158];
     float yaw;
     unsigned char pad15C[0x370 - 0x15C];
     Vec4 direction;
 } HopSavedState;
-#define HOP_SAVED (*(HopSavedState *)g_camera_l04_state)
+#define HOP_SAVED (*(HopSavedState *)&g_camera_l04_state)
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 /* Per-state airborne steering; shares the hop-velocity state cases with

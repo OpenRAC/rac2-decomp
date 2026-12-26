@@ -31,9 +31,9 @@ void sliding_l11_gate_update_pal(Moby *self) {
     qcopy(offset, self->position);
     switch (self->state) {
     case 0:
-        *(s32 *)&state->child_10 = 0;
-        *(s32 *)&state->child_14 = 0;
-        *(s32 *)&state->child_18 = 0;
+        state->child_10 = 0;
+        state->child_14 = 0;
+        state->child_18 = 0;
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended_pal(self, 0, 0, 0);
         ((Moby *)self)->anim_speed = 0.0f;

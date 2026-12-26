@@ -52,7 +52,7 @@ void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
     if (mode == 1)
         vec_scale_to_length(scratch, moby->rot_rows[1], -step_speed);
     else
-        vec_scale_to_length(scratch, (g_hero.facing), step_speed);
+        vec_scale_to_length(scratch, g_hero.facing, step_speed);
 
     rec2 = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     second_value = *(float *)(rec2 + 0x70);

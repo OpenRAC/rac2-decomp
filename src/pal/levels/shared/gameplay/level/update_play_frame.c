@@ -11,13 +11,13 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "structs/moby.h"
+#include "structs/pad.h"
 
 /* update_play_frame_pal, the PAL copy of update_play_frame: the same C, with a second gate before
  * the third call, a state test on three more paths and the times scaled for 50 Hz. */
 
-typedef struct PadState { char pad000[0x1A4]; unsigned int pressed; } PadState;
+typedef struct OwnPadState { char pad000[0x1A4]; unsigned int pressed; } OwnPadState;
 
-extern char g_pad_state[];
 
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_pad_press_window MACRO_ADDR;
@@ -108,7 +108,7 @@ void update_play_frame_pal(void)
     }
 
     if (!level_is_counter_positive()) {
-        if ((((PadState *)g_pad_state)->pressed & 0x800) || g_pad_device_idle_flag) {
+        if ((g_pad_state.pressed & 0x800) || g_pad_device_idle_flag) {
             if (g_pad_hold_frame_count < 8)
                 goto normal;
             if (g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal()
@@ -123,7 +123,7 @@ void update_play_frame_pal(void)
             }
         }
     }
-    if (g_pad_hold_frame_count >= 8 && (((PadState *)g_pad_state)->pressed & 0x500)) {
+    if (g_pad_hold_frame_count >= 8 && (g_pad_state.pressed & 0x500)) {
         if (g_hero.state.control_mode != 22 && g_hero.state.current != HERO_STATE_STAND_STILL && !level_is_mode_98_to_100_pal() && blocked
             && g_hero.state.current != HERO_STATE_VISIBOMB
             && !g_game_l00_mode) {
@@ -156,7 +156,7 @@ void update_play_frame_pal(void)
 normal:
     if (g_hero.state.current != HERO_STATE_VISIBOMB)
         hero_update_hit_streak_effect();
-    if (((PadState *)g_pad_state)->pressed & 0x200) {
+    if (g_pad_state.pressed & 0x200) {
         if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_RIDE) {
             module_l00_call_handler_with_arg_4_pal(((s32)(360) * 5 + 2) / 6);
             module_call_table_handler(((s32)(180) * 5 + 2) / 6);

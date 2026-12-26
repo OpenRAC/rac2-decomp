@@ -25,7 +25,6 @@ extern int g_grid_label_rect_bottom;
 void item_screen_update_labels(UiItemScreen *menu)
 {
     int sel = 0;
-    float zero;
 
     if (menu->group == 3)
         sel = menu->column + menu->row * 2;
@@ -35,13 +34,12 @@ void item_screen_update_labels(UiItemScreen *menu)
     switch (sel) {
     case 0:
         label_set_text(&menu->name_label, GetLocalizedString(0xAD2));
-        zero = 0.0f;
         sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0x2DBB));
         label_set_alignment(menu->counters, 0);
         label_draw(menu->counters);
         sprintf(menu->counter_texts, g_str_count_format, save_count_filled_slots());
         widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(menu->counters)[1], zero, zero);
+                      widget_get_position(menu->counters)[1], 0.0f, 0.0f);
         label_set_alignment(menu->counters, 2);
         label_draw(menu->counters);
         sprintf(menu->counter_texts[1], g_str_string_format, GetLocalizedString(0x2DBC));
@@ -49,7 +47,7 @@ void item_screen_update_labels(UiItemScreen *menu)
         label_draw(&menu->counters[1]);
         sprintf(menu->counter_texts[1], g_str_count_format, save_get_baseline_count());
         widget_set_position(&menu->counters[1], widget_get_position(&menu->counters[1])[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(&menu->counters[1])[1], zero, zero);
+                      widget_get_position(&menu->counters[1])[1], 0.0f, 0.0f);
         label_set_alignment(&menu->counters[1], 2);
         label_draw(&menu->counters[1]);
         sprintf(menu->counter_texts[2], g_str_string_format, GetLocalizedString(0x2DBD));
@@ -57,7 +55,7 @@ void item_screen_update_labels(UiItemScreen *menu)
         label_draw(&menu->counters[2]);
         sprintf(menu->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
         widget_set_position(&menu->counters[2], widget_get_position(&menu->counters[2])[0] + (float)g_grid_label_x_shift,
-                      widget_get_position(&menu->counters[2])[1], zero, zero);
+                      widget_get_position(&menu->counters[2])[1], 0.0f, 0.0f);
         label_set_alignment(&menu->counters[2], 2);
         label_draw(&menu->counters[2]);
         break;

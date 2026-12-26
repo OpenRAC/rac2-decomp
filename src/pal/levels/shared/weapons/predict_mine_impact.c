@@ -28,24 +28,23 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
     ArcVector previous;
     ArcVector probe;
     int timer;
-    Hero *hero = &g_hero;
     int i;
     char *vars;
 
-    if (((Hero *)hero)->state.current == HERO_STATE_STAND_STILL)
+    if (g_hero.state.current == HERO_STATE_STAND_STILL)
         return 0;
     if (g_game_l00_mode != GAME_MODE_PLAY)
         return 0;
     qcopy(previous, object->position);
     if (object->state == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
-        *(int *)&position[2] = 0;
-        FastVecAdd(position, position, ((Hero *)hero)->motion.pos);
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(g_hero.facing[0], g_hero.facing[1]))) * 0.859039f;
+        position[2] = 0;
+        FastVecAdd(position, position, g_hero.motion.pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (((Hero *)hero)->ground_moby != 0 && moby_get_ride(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
-            FastVecAdd(velocity, velocity, ((Hero *)hero)->motion.displacement);
+        if (g_hero.ground_moby != 0 && moby_get_ride(g_hero.ground_moby) != 0 && mode != 0) {
+            FastVecAdd(velocity, velocity, g_hero.motion.displacement);
         }
         timer = 100;
     } else {
@@ -62,8 +61,7 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
         }
     }
     {
-        Hero *player = &g_hero;
-        Moby *moby = ((Hero *)player)->moby;
+        Moby *moby = g_hero.moby;
 
         *(VecQuad *)probe = *(VecQuad *)moby->position;
         probe[2] = position[2];

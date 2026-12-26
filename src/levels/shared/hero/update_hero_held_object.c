@@ -108,24 +108,24 @@ void UpdateHeroHeldObject(void) {
         bob_speed = g_turn_rate_table[0] * 0.0002908882452175021f;
     else
         bob_speed = g_turn_rate_scale * 0.0002908882452175021f;
-    ApproachValue((float *)(&g_hero.held_bob_speed), bob_speed, 0.006981317885220051f);
-    g_hero.held_bob_phase = FastAddRotations(((Hero5940 *)&g_hero)->angle, ((Hero5940 *)&g_hero)->angleVelocity);
+    ApproachValue(&g_hero.held_bob_speed, bob_speed, 0.006981317885220051f);
+    g_hero.held_bob_phase = FastAddRotations(g_hero.held_bob_phase, g_hero.held_bob_speed);
     offset[2] += FastSin(g_hero.held_bob_phase) * 0.02f;
 
     transform_vector(obj->position, offset, base_matrix);
     if (!hero_is_action_allowed())
-        FastVecAdd(obj->position, obj->position, (g_hero.motion.platform_carry));
+        FastVecAdd(obj->position, obj->position, g_hero.motion.platform_carry);
     euler_to_matrix(mount_rotation, mount_data + 0x10);
     multiply_matrix3x3(obj->rot_rows, base_matrix, mount_rotation);
     mat_get_euler_angles(obj->rot_rows, obj->rot);
     mat_build_rotation_from_angles(((float *)(g_hero.view_quat)), obj->rot);
 
     if (g_hero.item_mode_blend < 1.0f) {
-        math_step_value_toward_target(&g_hero.item_mode_blend, (float *)(&g_hero.item_mode_blend_vel), 1.0f,
+        math_step_value_toward_target(&g_hero.item_mode_blend, &g_hero.item_mode_blend_vel, 1.0f,
                       g_hero_item_time_scale * 0.016666667f, g_hero_item_step_scale * 0.00027777778f,
                       g_hero_item_time_scale * 0.016666667f);
         matrix_mul_vec3(point, ((float *)(g_hero.view_offset)), ((Hero5940 *)&g_hero));
-        FastVecAdd(point, point, (g_hero.motion.pos));
+        FastVecAdd(point, point, g_hero.motion.pos);
         lerp_vector(obj->position, point, obj->position, g_hero.item_mode_blend);
         mat_build_rotation_from_angles(a, obj->rot);
         quaternion_nlerp(blended_quat, ((float *)(g_hero.view_start_quat)), a, g_hero.item_mode_blend);
@@ -146,7 +146,7 @@ void UpdateHeroHeldObject(void) {
             target = (g_hero.held_offset - height) + fast_vec_dist(g_hero_l00_position, point);
             g_hero.held_offset_goal = target;
             if (target > 0.0f)
-                ((Hero5940 *)&g_hero)->offsetTarget = 0.0f;
+                g_hero.held_offset_goal = 0.0f;
             else if (target < -1.5f)
                 g_hero.held_offset_goal = -1.5f;
         } else {
@@ -154,9 +154,9 @@ void UpdateHeroHeldObject(void) {
         }
     }
 
-    math_step_value_toward_target((float *)(&g_hero.held_offset), (float *)(&g_hero.held_offset_vel), ((Hero5940 *)&g_hero)->offsetTarget,
+    math_step_value_toward_target(&g_hero.held_offset, &g_hero.held_offset_vel, g_hero.held_offset_goal,
                   0.0041666669f, 0.0041666669f, 0.083333336f);
-    copy_matrix3x4((g_hero.basis), base_matrix);
+    copy_matrix3x4(g_hero.basis, base_matrix);
     qcopy_nc((VecQuad *)g_hero.facing, base_matrix);
     qcopy_nc((VecQuad *)g_hero.held_pose_rot, &g_hero_saved_vector);
 
@@ -166,7 +166,7 @@ void UpdateHeroHeldObject(void) {
     if (obj->update)
         obj->update(obj);
     if (allowed)
-        ((Hero5940 *)&g_hero)->flags &= ~5;
+        (int)g_hero.items[0].button_mask &= ~5;
 }
 
 /* hero_update_collection_progress */

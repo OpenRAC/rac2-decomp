@@ -33,7 +33,7 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
         *(unsigned char *)(ATTACHMENT + 0x30) = actor->update_dist;
         *(unsigned short *)(ATTACHMENT + 0x32) = (unsigned short)actor->draw_dist;
         *(unsigned char *)(ATTACHMENT + 0x31) = 1;
-        *(long long *)(ATTACHMENT + 0x38) = *(long long *)&actor->light;
+        *(long long *)(ATTACHMENT + 0x38) = actor->light;
         refresh_moby_spatial_bounds(ATTACHMENT);
         *(int *)(ATTACHMENT + 0x98) = 0;
         ((Moby *)ATTACHMENT)->flags |= 2;

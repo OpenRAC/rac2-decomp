@@ -30,7 +30,7 @@ void update_timed_events_pal(void)
     if(!g_ring_blocked && fast_dec_word_timer(&g_ring_timer)) {
         int time=g_orb_delay_time;
         short on;
-        unsigned short counter=*(unsigned short *)&g_ring_growth_frames;
+        unsigned short counter=g_ring_growth_frames;
         unsigned short delay=g_ring_start_alpha;
         int next=g_ring_timer;
         {

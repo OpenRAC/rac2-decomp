@@ -70,7 +70,7 @@ void mutant_firefly_init(Moby *moby)
     vars->aim_height = vars->info.aim_height;
     vars->glow_slot = -1;
     vars->glow_level = 0.0f;
-    *(s32 *)&vars->spark_effect = 0;
+    vars->spark_effect = 0;
     moby->flags = moby->flags | (rand() & -0x8000);
     vars->range = 0.0f;
     vars->reaction.area_path = vars->chase_path;

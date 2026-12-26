@@ -33,7 +33,7 @@ void font_queue_vu_state(void) {
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
         g_loaded_vu1_program = VU_PROGRAM_TEXT;
     }
-    *(int *)((char *)g_dma_packet_cursor + 0) = DMA_CNT(0);
+    *(int *)((char *)g_dma_packet_cursor) = DMA_CNT(0);
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0x11000000;
     *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x01000404;

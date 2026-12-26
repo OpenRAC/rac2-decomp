@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu_item.h"
 #include "structs/vector.h"
 #include "structs/menu.h"
 #include "enums/item_id.h"
@@ -6,6 +7,7 @@
 #include "game/text.h"
 #include "game/particles.h"
 #include "globals/weapon_entry_data.h"
+#include "globals/game_flag_table.h"
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
@@ -13,7 +15,7 @@ extern int widget_is_visible(void *);
 extern int icon_get_id(void *);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
-extern unsigned char g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 extern WeaponEntryData g_weapon_table[];
 extern MenuSystem g_menu_system;
 extern int g_help_entry_state[];
@@ -22,11 +24,7 @@ extern int g_grid_labels[4], g_grid_offset[2];
 typedef struct { int value[4]; } GridLabels;
 
 typedef struct {
-    unsigned short icon;
-    short frame, type, item, unused;
-} GridCell;
-typedef struct {
-    GridCell *cells;
+    MenuGridCell *cells;
     int columns, rows, selectedColumn, selectedRow;
     float *iconStep, *iconOrigin, *cellStep, *cellOrigin, *labelOrigin;
     void *background, *cellBackground, *selection, *meter;
@@ -84,13 +82,13 @@ void DrawItemGrid(Grid *grid)
                 POSITION(grid->cellBackground, grid->cellStep, grid->cellOrigin, col, row);
                 DRAW(grid->cellBackground);
             }
-            if (grid->cells[index].type == 2) {
+            if (grid->cells[index].kind == 2) {
                 icon_set(grid->sprite, grid->cells[index].icon, grid->cells[index].frame);
                 widget_set_visible(grid->sprite, 1);
                 POSITION(grid->sprite, grid->iconStep, grid->iconOrigin, col, row);
             } else if (g_item_owned_flags[grid->cells[index].item] || grid->cells[index].item == 7 ||
                        (grid->cells[index].item == 55 &&
-                        (g_game_flag_table[0x84] || g_game_flag_table[0x86] || g_game_flag_table[0x89]))) {
+                        (g_game_flag_table.first_084 || g_game_flag_table.second_086 || g_game_flag_table.third))) {
                 POSITION(grid->sprite, grid->iconStep, grid->iconOrigin, col, row);
                 widget_set_visible(grid->sprite, 1);
                 *(int *)widget_get_colors(grid->sprite) = 0x60F0F0B0;
@@ -123,7 +121,7 @@ void DrawItemGrid(Grid *grid)
                     if (icon_get_id(grid->sprite) == WEAPON(49)->icon)
                         label_set_text((int)grid->label, GetLocalizedString(WEAPON(49)->text_id));
                     if (icon_get_id(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[ITEM_HYPNOMATIC]) {
-                        count = !!g_game_flag_table[0x84] + !!g_game_flag_table[0x86] + !!g_game_flag_table[0x89];
+                        count = !!g_game_flag_table.first_084 + !!g_game_flag_table.second_086 + !!g_game_flag_table.third;
                         if (count > 0) {
                             GridLabels labels = *(GridLabels *)g_grid_labels;
                             label_set_text((int)grid->label, GetLocalizedString(labels.value[count]));

@@ -333,7 +333,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
         }
         height=cam_get_view_space_height(to_hit);
         if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-        *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end + 0)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
+        *(VecQuad *)wall_ray_end=0; *(float *)((u8 *)wall_ray_end)=1.0f; *(float *)((u8 *)wall_ray_end + 8)=down;
         matrix_mul_vec3(wall_ray_end,wall_ray_end,(char *)&ledgeHero);
         found_wall=0;
         FastVecAdd(wall_ray_end,wall_ray_end,top_point);
@@ -371,7 +371,7 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
                     vec_scale_to_length(out,(char *)&ledgeHero+0x2c0,-hang_drop);
                     FastVecAdd(out,hang_offset,out);
                     FastVecAdd(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)wall_normal + 0),*(float *)((u8 *)wall_normal + 4));
+                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)wall_normal),*(float *)((u8 *)wall_normal + 4));
                     *(int *)((u8 *)out + 0x28)=1;
                 }
                 return 1;
@@ -1101,7 +1101,7 @@ void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 v
 
 /* Turns a moby to face a target point. */
 int moby_l01_turn_toward_target(char *moby, char *target) {
-    float angle = fast_arc_tan(*(float *)(target + 0) - *(float *)(moby + 0x10),
+    float angle = fast_arc_tan(*(float *)target - *(float *)(moby + 0x10),
                             *(float *)(target + 4) - *(float *)(moby + 0x14));
     return moby_step_controller(moby, target, angle);
 }

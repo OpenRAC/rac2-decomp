@@ -21,7 +21,6 @@ extern void hud_update_counter_element(void *);
 void weapon_menu_update_entry(void)
 {
     int selected;
-    Hero *state;
     WeaponRow *record;
     int is_active;
     unsigned short label;
@@ -42,14 +41,13 @@ void weapon_menu_update_entry(void)
             g_weapon_table[*lookup].max_ammo);
         return;
     }
-    state = &g_hero;
-    if (state->vehicle_mode == HERO_AS_GIANT_CLANK) {
+    if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         if (g_weapon_menu_entry.handle != -1) {
             set_animation_parameter(g_weapon_menu_entry.handle, 0);
             g_weapon_menu_entry.handle = -1;
         }
-        state->vehicle_hud_element = hud_set_slot_contents(0x10, 0xFFFF,
-            hud_init_counter_element, hud_update_counter_element, menu_draw_progress_bar_panel, (int)&state->vehicle_hud_time, 0xC8);
+        g_hero.vehicle_hud_element = hud_set_slot_contents(0x10, 0xFFFF,
+            hud_init_counter_element, hud_update_counter_element, menu_draw_progress_bar_panel, (int)&g_hero.vehicle_hud_time, 0xC8);
     } else if (g_weapon_menu_entry.handle != -1) {
         set_animation_parameter(g_weapon_menu_entry.handle, 0);
         g_weapon_menu_entry.handle = -1;

@@ -49,7 +49,7 @@ void crawler_update_hits_aim_pal(Moby *object)
     moby_store_ground_height(object);
     if (object->position[2] < state->ground_z + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
-            *(s32 *)&state->info.health = 0;
+            state->info.health = 0;
             object->state = 11;
             return;
         }

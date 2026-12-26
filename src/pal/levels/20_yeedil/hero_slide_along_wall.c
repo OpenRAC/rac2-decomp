@@ -6,12 +6,13 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/collision.h"
 typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
     unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
-extern unsigned char g_collision_contact[];
-#define CONTACT ((ContactView *)g_collision_contact)
+extern CollisionHit g_collision_contact;
+#define CONTACT ((ContactView *)&g_collision_contact)
 extern void hero_build_relative_point(float *, float, float, int, float);
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. (PAL version) */
 void hero_slide_along_wall_pal(int force)
@@ -20,7 +21,7 @@ void hero_slide_along_wall_pal(int force)
     float height, radius, angle;
     float lower_height;
     int kind;
-    if (cam_get_view_space_vector_length((g_hero.motion.velocity)) < 0.002f) return;
+    if (cam_get_view_space_vector_length(g_hero.motion.velocity) < 0.002f) return;
     height = 0.37f;
     radius = 0.5f;
     if ((unsigned int)(g_hero.state.control_mode - 0x11) < 2) {
@@ -33,11 +34,11 @@ void hero_slide_along_wall_pal(int force)
     hero_build_relative_point(&offset.x, 0.0f, 0.0f, 1, height);
     lower_height = height * 0.3f;
     hero_build_relative_point(&lower_offset.x, 0.0f, 0.0f, 1, lower_height);
-    if (force || vec_length_xy((g_hero.motion.velocity)) < 0.01f) {
+    if (force || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
         vec_scale_to_length(&start, &g_hero, radius);
         vec_scale_to_length(&lower_start, &g_hero, radius * 1.4f);
     } else {
-        cam_set_view_space_height((VecQuad *)&start, (VecQuad *)(g_hero.motion.velocity), 0.0f);
+        cam_set_view_space_height((VecQuad *)&start, g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(&start, &start, radius);
         FastVecScale(&lower_start, &start, 1.4f);
     }
@@ -54,10 +55,10 @@ void hero_slide_along_wall_pal(int force)
         g_hero.moby_ahead = CONTACT->contact;
         cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);
         vec_scale_to_length(&CONTACT->normal, &CONTACT->normal, 1.0f);
-        dot = FastVecDot(&CONTACT->normal, (g_hero.motion.velocity));
+        dot = FastVecDot(&CONTACT->normal, g_hero.motion.velocity);
         if (dot < 0.0f) {
             FastVecScale(&CONTACT->normal, &CONTACT->normal, -dot);
-            FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), &CONTACT->normal);
+            FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &CONTACT->normal);
         }
     }
 }

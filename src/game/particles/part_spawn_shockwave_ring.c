@@ -50,8 +50,8 @@ Moby *part_spawn_shockwave_ring(Moby *parent, void *position, void *unk_vector, 
         qcopy(ring->unk_00, unk_vector);
         qcopy(moby->rot, rotation_copy);
         ring->duration = duration;
-        ring->timer = *(u16 *)&ring->duration - 4;
-        moby->scale = IntToFloat(duration - (short)(*(u16 *)&ring->duration - 4)) * ring->full_size
+        ring->timer = ring->duration - 4;
+        moby->scale = IntToFloat(duration - (short)(ring->duration - 4)) * ring->full_size
                       / IntToFloat(ring->duration);
         ring->alpha = alpha;
         refresh_moby_spatial_bounds(moby);

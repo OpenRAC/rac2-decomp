@@ -108,7 +108,7 @@ case 2:
             else if(vars->bit==4) text=0x1351;
             accepted=TryClaimNotice(1,text,1)!=0;
         }
-        if((*(int *)(g_pad_held_flags + 0)&16) && can_use && accepted) moby->state=4;
+        if((*(int *)g_pad_held_flags&16) && can_use && accepted) moby->state=4;
         break;
 case 3:
         break;

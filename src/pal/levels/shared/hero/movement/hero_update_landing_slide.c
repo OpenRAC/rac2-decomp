@@ -13,47 +13,44 @@
  * and they build it a second time for the store, so both spellings are kept here. */
 void hero_update_landing_slide_pal(void)
 {
-    Hero *p = &g_hero;
     f32 v;
     f32 dist, range, ang;
 
-    if (p->wall_hit != 0) {
-        if (0.0f < p->ground_distance) {
-            if (p->motion.full_speed < 0.060000002f) {
-                dist = FastVecLength(p->motion.velocity);
+    if (g_hero.wall_hit != 0) {
+        if (0.0f < g_hero.ground_distance) {
+            if (g_hero.motion.full_speed < 0.060000002f) {
+                dist = FastVecLength(g_hero.motion.velocity);
                 if (dist < 0.060000002f) {
-                    if (p->stick_magnitude < 0.2f) {
-                        int state = p->state.control_mode;
+                    if (g_hero.stick_magnitude < 0.2f) {
+                        int state = g_hero.state.control_mode;
 
                         if (state == 0 || state == 2 || state == 4 || state == 10
                             || state == 1) {
-                            Hero *q = &g_hero;
 
-                            q->wall_push_timer = 4;
+                            g_hero.wall_push_timer = 4;
                         }
                     }
                 }
             }
         }
     }
-    p = &g_hero;
-    if (p->wall_push_timer != 0) {
-        dist = vec_distance_xy(p->motion.pos, p->wall_contact_point);
-        range = p->capsule_radius * 0.9f;
+    if (g_hero.wall_push_timer != 0) {
+        dist = vec_distance_xy(g_hero.motion.pos, g_hero.wall_contact_point);
+        range = g_hero.capsule_radius * 0.9f;
         if (dist < range) {
-            f32 dx = p->motion.pos[0] - p->wall_contact_point[0];
-            f32 dy = p->motion.pos[1] - p->wall_contact_point[1];
+            f32 dx = g_hero.motion.pos[0] - g_hero.wall_contact_point[0];
+            f32 dy = g_hero.motion.pos[1] - g_hero.wall_contact_point[1];
 
             ang = fast_arc_tan(dx, dy);
-            if (dist < p->capsule_radius * 0.05f)
-                ang = p->motion.rot[2];
+            if (dist < g_hero.capsule_radius * 0.05f)
+                ang = g_hero.motion.rot[2];
             v = dist - range;
-            math_spring_float_to_goal(&v, (f32 *)(&p->wall_push_speed), 0.0f, 0.0432f, 0.43200004f, 0.056f);
-            p->motion.platform_delta[0] = FastCos(ang) * p->wall_push_speed;
-            p->motion.platform_delta[1] = FastSin(ang) * p->wall_push_speed;
-            p->motion.platform_delta[2] = 0.0f;
+            math_spring_float_to_goal(&v, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.0432f, 0.43200004f, 0.056f);
+            g_hero.motion.platform_delta[0] = FastCos(ang) * g_hero.wall_push_speed;
+            g_hero.motion.platform_delta[1] = FastSin(ang) * g_hero.wall_push_speed;
+            g_hero.motion.platform_delta[2] = 0.0f;
         }
     } else {
-        *(int *)((char *)(u8 *)p + 0x274) = 0;
+        g_hero.wall_push_speed = 0;
     }
 }

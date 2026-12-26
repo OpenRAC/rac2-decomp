@@ -42,7 +42,7 @@ int hero_choose_idle_anim_pal(int *selected)
         if (index == 2) {
             if (g_current_map_index != 7 && g_current_map_index != 0x13) continue;
             if (g_hero.item_hands == 2) continue;
-            qcopy(&origin, (g_hero.motion.body_center));
+            qcopy(&origin, g_hero.motion.body_center);
             qcopy(&raised, &origin);
             raised.f[2] += 8.0f;
             if (CollLine(&origin, &raised, 2, g_hero.moby, 0)) continue;

@@ -88,7 +88,6 @@ void vehicle_update_ridden(Moby *obj)
     VehicleVars *vars = obj->pvars;
     int i, hit, action;
     float (*particles)[2];
-    Hero *hero;
 
     if ((obj->state) >= 2)
     gravity_get_dir_at_object(obj, g_vehicle_gravity_direction, 1);
@@ -133,8 +132,7 @@ void vehicle_update_ridden(Moby *obj)
             level_store_value_pair(0, hud_draw_timer_b);
         /* fall through */
     case 1:
-        hero = &g_hero;
-        action = hero->state.current;
+        action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             cam_clear_moby_in_view();
@@ -153,11 +151,10 @@ void vehicle_update_ridden(Moby *obj)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(obj->position, vars, 0.0030555557f);
         if (CollLine(&scratch.previous, obj->position, 0, obj, 0)) {
-            CollisionHit *collision = &g_collision_hit;
-            Moby *other = (char *)collision->moby;
-            if (other && (other == hero->moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
+            Moby *other = (char *)g_collision_hit.moby;
+            if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
-            qcopy(obj->position, (Vec4f *)&collision->point);
+            qcopy(obj->position, (Vec4f *)&g_collision_hit.point);
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
             cam_switch_to_camera_27(obj->position, obj->rot, obj);

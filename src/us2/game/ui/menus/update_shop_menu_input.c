@@ -142,13 +142,10 @@ void UpdateShopMenuInput_us2(void)
                     if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;
                 }
 activate:
-                {
-                    VendorState *active = &g_vendor_menu_state;
-                    if (active->models_ready) active->change_step = 1;
-                    active->buy_step = 1;
-                    PlayMobySound(0, 17, active->moby);
-                    goto finish;
-                }
+                if (g_vendor_menu_state.models_ready) g_vendor_menu_state.change_step = 1;
+                g_vendor_menu_state.buy_step = 1;
+                PlayMobySound(0, 17, g_vendor_menu_state.moby);
+                goto finish;
 rejected:
                 PlayMobySound(2, 17, g_vendor_menu_state.moby);
         }

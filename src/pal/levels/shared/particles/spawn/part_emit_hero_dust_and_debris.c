@@ -20,19 +20,17 @@ void part_emit_hero_dust_and_debris_pal(int dust, int debris, int model) {
         moby_spawn_scaled_effect(&velocity, 2.25f);
     }
     if (dust > 0) {
-        Hero *player = &g_hero;
         do {
             --dust;
-            velocity.f[0] = player->motion.pos[0] + math_random_float_range(-0.3f, 0.3f);
-            velocity.f[1] = player->motion.pos[1] + math_random_float_range(-0.3f, 0.3f);
-            velocity.f[2] = player->water_surface_z;
+            velocity.f[0] = g_hero.motion.pos[0] + math_random_float_range(-0.3f, 0.3f);
+            velocity.f[1] = g_hero.motion.pos[1] + math_random_float_range(-0.3f, 0.3f);
+            velocity.f[2] = g_hero.water_surface_z;
             size = math_random_float_range(0.3f, 0.6f);
-            part_spawn_ripple(&velocity, &player->water_surface_z, -1, size, 5250.0f);
+            part_spawn_ripple(&velocity, &g_hero.water_surface_z, -1, size, 5250.0f);
         } while (dust);
     }
     if (debris > 0) {
         int remaining = debris;
-        Hero *player = &g_hero;
         do {
             --remaining;
             angle = math_random_angle();
@@ -40,9 +38,9 @@ void part_emit_hero_dust_and_debris_pal(int dust, int debris, int model) {
             velocity.f[0] = FastCos(angle) * radius;
             velocity.f[1] = FastSin(angle) * radius;
             velocity.f[2] = math_random_float_range(0.060000002f, 0.16000001f);
-            position.f[0] = player->motion.pos[0] + velocity.f[0] * 8.0f;
-            position.f[1] = player->motion.pos[1] + velocity.f[0] * 8.0f;
-            position.f[2] = player->water_surface_z - math_random_float_range(0.0f, 0.2f);
+            position.f[0] = g_hero.motion.pos[0] + velocity.f[0] * 8.0f;
+            position.f[1] = g_hero.motion.pos[1] + velocity.f[0] * 8.0f;
+            position.f[2] = g_hero.water_surface_z - math_random_float_range(0.0f, 0.2f);
             kind = math_random_int_below(2);
             life = math_random_int_range(90, 120);
             part_spawn_water_drop_pal(&position, &velocity, kind, life);

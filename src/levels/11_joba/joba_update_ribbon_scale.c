@@ -31,7 +31,7 @@ void joba_update_ribbon_scale(Moby *moby)
         previous=1.0f;
         dst=g_path_l11_table[state->area_path];
         src=g_path_l11_table[state->source_path];
-        for(i=0;i<*(int *)(dst + 0);i++) qcopy_nc(dst+16+i*16,src+16+i*16);
+        for(i=0;i<*(int *)dst;i++) qcopy_nc(dst+16+i*16,src+16+i*16);
         g_moby_l11_table[state->center_moby].flags&=0xfffe;
         g_moby_l11_table[state->center_moby].enabled=1;
         g_moby_l11_table[state->center_moby].mask=255;
@@ -64,7 +64,7 @@ void joba_update_ribbon_scale(Moby *moby)
         int i;
         u8 *dst, *vertex;
         dst=g_path_l11_table[state->area_path];
-        for (i=0;i<*(int *)(dst + 0);i++) {
+        for (i=0;i<*(int *)dst;i++) {
             vertex=dst+16+i*16;
             FastVecSub(vector,vertex,g_moby_l11_table[state->center_moby].position);
             FastVecScale(vector,vector,(state->previous)/previous);

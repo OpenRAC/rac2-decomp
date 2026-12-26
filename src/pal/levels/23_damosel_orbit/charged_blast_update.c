@@ -109,7 +109,7 @@ void charged_blast_update_pal(Moby *moby) {
             if(*(short *)((u8 *)vars + 0x40)) { if(g_shot_hero_voice!=-1) {snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=snd_start_in_slot(21,0,0);} }
             else if(g_shot_alt_voice!=-1) {snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=snd_start_in_slot(21,0,0);}
             if(!g_hero_special_mode) {
-                *(float *)((u8 *)vars + 0)=FastCos(g_hero.motion.rot[2])*0.8000001f;
+                *(float *)((u8 *)vars)=FastCos(g_hero.motion.rot[2])*0.8000001f;
                 *(float *)((u8 *)vars + 4)=FastSin(g_hero.motion.rot[2])*0.8000001f;*(float *)((u8 *)vars + 8)=0.0f;moby->state=1;
             } else {FastVecScale(vars,moby->rot_rows,2.0f);moby->state=1;}
             *(int *)((u8 *)vars + 0x14)=0;
@@ -130,7 +130,7 @@ void charged_blast_update_pal(Moby *moby) {
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
         multiply_matrix3x3(moby->rot_rows,frame.matrix,moby->rot_rows);
         if(*(short *)((u8 *)vars + 0x40)) {
-            if(fast_vec_dist((Vec4 *)g_hero.motion.pos,moby->position)<g_shot_hit_distance) { *(int *)((u8 *)vars + 0x44)=0;*(short *)((u8 *)vars + 0x42)=0; }
+            if(fast_vec_dist(g_hero.motion.pos,moby->position)<g_shot_hit_distance) { *(int *)((u8 *)vars + 0x44)=0;*(short *)((u8 *)vars + 0x42)=0; }
         } else {FastVecScale(&frame.motion,vars+0x50,1.2f);vec_scale_to_length(&frame.scratch,&frame.motion,1.0f);qcopy(moby->rot_rows,&frame.scratch);}
         if(*(int *)((u8 *)vars + 0x44) && *(short *)((u8 *)vars + 0x40) && *(short *)((u8 *)vars + 0x42) && *(int *)((u8 *)vars + 0x14)>=5) {
             FastVecSub(&frame.scratch,moby->position,*(char **)(vars+0x44)+0x10);

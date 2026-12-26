@@ -11,7 +11,6 @@
 #include "structs/vector.h"
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int,
                                int, int, int);
-extern void *D_L06_002E1DA0[];
 extern void initialize_path_moby_group_pal(int);
 extern void update_path_moby_spacing_pal(char *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
@@ -33,7 +32,6 @@ extern int g_switch_explode_param_c __attribute__((sda));
 /* Updates a switch-like object (moby classes 2155 and 2157) that controls a group of other mobys, turning them on and off (PAL: 50 Hz timings). */
 void group_switch_update_pal(char *moby)
 {
-    static void *cases[5] = {&&c0, &&c1, &&c2, &&done, &&c4};
     char *s1 = moby;
     GroupSwitchVars *state;
     unsigned short *id_ptr;
@@ -48,82 +46,82 @@ void group_switch_update_pal(char *moby)
 
     state_index = ((Moby *)s1)->state;
     state = ((Moby *)s1)->pvars;
-    if (state_index < 5)
-        goto *D_L06_002E1DA0[state_index];
-    goto done;
-c0:
-    ((Moby *)s1)->update_dist = 0xFE;
-    initialize_path_moby_group_pal(((Moby *)s1)->group);
-    goto done;
-c1:
-    if (state->stop_region != -1 && coll_point_inside_region(g_hero_l06_position, state->stop_region) != 0) {
-        FOR_EACH_ID(id_ptr) {
-            member = D_L06_001B281C_abs[0] + ((*id_ptr & 0x7FFF) << 8);
-            if (member == 0)
-                break;
-            member->in_view = 0;
-            member->flags |= 1;
+    switch (state_index) {
+    case 0:
+        ((Moby *)s1)->update_dist = 0xFE;
+        initialize_path_moby_group_pal(((Moby *)s1)->group);
+        break;
+    case 1:
+        if (state->stop_region != -1 && coll_point_inside_region(g_hero_l06_position, state->stop_region) != 0) {
+            FOR_EACH_ID(id_ptr) {
+                member = D_L06_001B281C_abs[0] + ((*id_ptr & 0x7FFF) << 8);
+                if (member == 0)
+                    break;
+                member->in_view = 0;
+                member->flags |= 1;
+            }
+            moby_set_state(s1, 4, -1);
         }
-        moby_set_state(s1, 4, -1);
-    }
-    update_path_moby_spacing_pal(s1);
-    sound_slot = VOICE_ROW(state->sound);
-    if ((int)sound_slot->voice.moby != (int)s1 || sound_slot->voice.state == VOICE_FREE)
-        state->sound = PlayMobySound(0, 4, s1);
-    if (((Moby *)s1)->in_view == 0)
-        goto done;
-    if (fast_dec_word_timer(&state->delay)) {
-        if (((Moby *)s1)->flags & 0x10) {
-            ((Moby *)s1)->flags &= 0xFFEF;
-            state->delay = state->delay_length;
-        } else {
-            ((Moby *)s1)->flags |= 0x10;
-            state->delay = 4;
+        update_path_moby_spacing_pal(s1);
+        sound_slot = VOICE_ROW(state->sound);
+        if ((int)sound_slot->voice.moby != (int)s1 || sound_slot->voice.state == VOICE_FREE)
+            state->sound = PlayMobySound(0, 4, s1);
+        if (((Moby *)s1)->in_view == 0)
+            break;
+        if (fast_dec_word_timer(&state->delay)) {
+            if (((Moby *)s1)->flags & 0x10) {
+                ((Moby *)s1)->flags &= 0xFFEF;
+                state->delay = state->delay_length;
+            } else {
+                ((Moby *)s1)->flags |= 0x10;
+                state->delay = 4;
+            }
         }
-    }
-    if (moby_get_hit(s1, 0x4010000, 0)) {
-        cls = ((Moby *)s1)->oclass == 0x86B ? 2 : 3;
-        part_explode_object_into_pieces_pal(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, cls, 0, 0xFFFF,
-                          0xFF, 0);
-        ((Moby *)s1)->parts_left = (1 << cls) - 0x8000;
-        SpawnExplosion_pal(((Moby *)s1)->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
-        moby_set_state(s1, 2, -1);
-        *(int *)&state->next_speed = 0;
-        *(int *)&state->speed = 0;
-        state->restart_delay = 0x96;
-        ((Moby *)s1)->collision = 0;
-    }
-    ((Moby *)s1)->hit_slot = 0xFF;
-    ((Moby *)s1)->rot[2] = FastAddRotations(((Moby *)s1)->rot[2], 3.141593f);
-    euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
-    goto done;
-c4:
-    if (coll_point_inside_region(g_hero_l06_position, state->stop_region) == 0) {
-        FOR_EACH_ID(id_ptr_b) {
-            member_b = D_L06_001B281C_abs[0] + ((*id_ptr_b & 0x7FFF) << 8);
-            if (member_b == 0)
-                break;
-            *(unsigned char *)(member_b + 0x31) = 1;
-            *(unsigned short *)(member_b + 0x34) &= 0xFFFE;
+        if (moby_get_hit(s1, 0x4010000, 0)) {
+            cls = ((Moby *)s1)->oclass == 0x86B ? 2 : 3;
+            part_explode_object_into_pieces_pal(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, cls, 0, 0xFFFF,
+                              0xFF, 0);
+            ((Moby *)s1)->parts_left = (1 << cls) - 0x8000;
+            SpawnExplosion_pal(((Moby *)s1)->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
+            moby_set_state(s1, 2, -1);
+            state->next_speed = 0;
+            state->speed = 0;
+            state->restart_delay = 0x96;
+            ((Moby *)s1)->collision = 0;
         }
-        moby_set_state(s1, 1, -1);
+        ((Moby *)s1)->hit_slot = 0xFF;
+        ((Moby *)s1)->rot[2] = FastAddRotations(((Moby *)s1)->rot[2], 3.141593f);
+        euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
+        break;
+    case 4:
+        if (coll_point_inside_region(g_hero_l06_position, state->stop_region) == 0) {
+            FOR_EACH_ID(id_ptr_b) {
+                member_b = D_L06_001B281C_abs[0] + ((*id_ptr_b & 0x7FFF) << 8);
+                if (member_b == 0)
+                    break;
+                *(unsigned char *)(member_b + 0x31) = 1;
+                *(unsigned short *)(member_b + 0x34) &= 0xFFFE;
+            }
+            moby_set_state(s1, 1, -1);
+        }
+        break;
+    case 2:
+        ((Moby *)s1)->rot[1] = (((Moby *)s1)->rot[1] - 0.7853982f) * 0.94f + 0.7853982f;
+        euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
+        ((Moby *)s1)->position[2] = ((Moby *)s1)->position[2] - 0.024000002f;
+        if (math_random_int_below(4) == 0 && ((Moby *)s1)->oclass == 0x86B) {
+            *(VecQuad *)velocity = 0;
+            velocity[2] = 0.10000001f;
+            moby_compute_local_point(s1, point, -1.5f, 0.0f, 1.0f);
+            part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, 0.050000004f, 2.0f, 1.02f);
+        }
+        if (fast_dec_word_timer(&state->restart_delay)) {
+            ((Moby *)s1)->in_view = 0;
+            ((Moby *)s1)->flags |= 1;
+            moby_set_state(s1, 3, -1);
+        }
+    case 3:
+            break;
     }
-    goto done;
-c2:
-    ((Moby *)s1)->rot[1] = (((Moby *)s1)->rot[1] - 0.7853982f) * 0.94f + 0.7853982f;
-    euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
-    ((Moby *)s1)->position[2] = ((Moby *)s1)->position[2] - 0.024000002f;
-    if (math_random_int_below(4) == 0 && ((Moby *)s1)->oclass == 0x86B) {
-        *(VecQuad *)velocity = 0;
-        velocity[2] = 0.10000001f;
-        moby_compute_local_point(s1, point, -1.5f, 0.0f, 1.0f);
-        part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, 0.050000004f, 2.0f, 1.02f);
-    }
-    if (fast_dec_word_timer(&state->restart_delay)) {
-        ((Moby *)s1)->in_view = 0;
-        ((Moby *)s1)->flags |= 1;
-        moby_set_state(s1, 3, -1);
-    }
-done:
     return;
 }

@@ -27,7 +27,7 @@ void cam_start_blend_to_target(Moby *object)
     cameraPosition=camera+0x10;
     target=g_moby_instance_table[0]+state->linked_moby*0x100;
     SetCamera5Pose(camera,cameraPosition,1,0,0);
-    *(s32 *)&state->grow=0; state->grow_speed=0;
+    state->grow=0; state->grow_speed=0;
     euler_rotation_basis(local.rotation,state->rotation);
     matrix_from_basis_rows(local.inverse,local.rotation);
     mat_build_rotation_from_angles(g_cam_blend_start_rotation,(float *)cameraPosition);

@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/text.h"
+#include "globals/player_bolts.h"
 
 
 extern char g_hud_float_params[];
@@ -208,7 +209,7 @@ extern void meter_draw(void *);
 extern void FontPrintScaled(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
-extern int g_player_bolts[] __attribute__((sda)); /* the player's bolts */
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern unsigned char g_bolt_multiplier[] __attribute__((sda)); /* bolt multiplier */
 extern char g_str_apostrophe[], g_str_period[], g_str_multiplier_format[]; /* "'", ".", "x%d" */
@@ -311,7 +312,7 @@ void DrawBoltCounterPanel(void *panel)
     y += -10.0f;
     color = *widget_get_colors(&hud->text);
     digit_count = 1;
-    remaining_bolts = g_player_bolts[0];
+    remaining_bolts = g_player_bolts.bolts;
     while (remaining_bolts >= 10) { remaining_bolts /= 10; digit_count++; }
     apostrophe = g_language_settings[4] != 3 && g_language_settings[4] != 5;
     sprintf(separator, apostrophe ? g_str_apostrophe : g_str_period);

@@ -30,14 +30,14 @@ int Camera_ResolveBlockedView(int arg)
 
     if (g_hero.collision_off_frames)
         return 1;
-    qcopy(old, (g_hero.motion.pos));
+    qcopy(old, g_hero.motion.pos);
     vec_clear_128(offset);
     if (g_hero.path_constrain_pending) {
         hero_check_timed_condition();
         g_hero.path_constrain_pending = 0;
     }
     steep = 0;
-    if (FastVecDot((&g_hero.rot_matrix[8]), (g_hero.gravity_dir)) > -0.92f)
+    if (FastVecDot((&g_hero.rot_matrix[8]), g_hero.gravity_dir) > -0.92f)
         steep = 1;
     if (g_hero.state.control_mode != HERO_MODE_SWIM) {
         if (g_hero.gravity_mode || g_hero.ground_tilt_timer || steep) {
@@ -53,36 +53,35 @@ int Camera_ResolveBlockedView(int arg)
             offset[2] = g_hero.capsule_bottom;
         }
     }
-    FastVecAdd((g_hero.motion.pos), (g_hero.motion.pos), offset);
+    FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, offset);
     for (i = 0; i < 8; i++) {
-        Hero *p = &g_hero;
         float *pos;
 
-        if (p->gravity_mode || steep) {
-            pos = (&p->motion);
-            hit = coll_test_point(p->capsule_radius, pos, 0x324, (int)p->moby);
-            if (!p->triangles_off_timer)
-                hit |= coll_process_triangles(pos, p->capsule_radius);
+        if (g_hero.gravity_mode || steep) {
+            pos = (&g_hero.motion);
+            hit = coll_test_point(g_hero.capsule_radius, pos, 0x324, (int)g_hero.moby);
+            if (!g_hero.triangles_off_timer)
+                hit |= coll_process_triangles(pos, g_hero.capsule_radius);
         } else {
-            float h = p->capsule_top - p->capsule_bottom;
+            float h = g_hero.capsule_top - g_hero.capsule_bottom;
 
             if (h < 0.05f)
                 h = 0.05f;
-            pos = (&p->motion);
-            hit = coll_capsule(p->capsule_radius, pos, 0x324, (int)p->moby, h);
-            if (!p->triangles_off_timer)
-                hit |= coll_process_triangles(pos, p->capsule_radius);
+            pos = (&g_hero.motion);
+            hit = coll_capsule(g_hero.capsule_radius, pos, 0x324, (int)g_hero.moby, h);
+            if (!g_hero.triangles_off_timer)
+                hit |= coll_process_triangles(pos, g_hero.capsule_radius);
         }
         if (!hit)
             break;
-        qcopy((g_hero.motion.pos), g_collision_l01_hit.pushed.f);
-        qcopy((g_hero.wall_contact_normal), g_collision_l01_hit.normal.f);
-        qcopy((g_hero.wall_contact_point), g_collision_l01_hit.point.f);
-        p->wall_hit = 1;
-        *(int *)&p->coll_hit_moby = g_collision_l01_hit.moby;
+        qcopy(g_hero.motion.pos, g_collision_l01_hit.pushed.f);
+        qcopy(g_hero.wall_contact_normal, g_collision_l01_hit.normal.f);
+        qcopy(g_hero.wall_contact_point, g_collision_l01_hit.point.f);
+        g_hero.wall_hit = 1;
+        g_hero.coll_hit_moby = g_collision_l01_hit.moby;
     }
-    FastVecSub((g_hero.motion.pos), (g_hero.motion.pos), offset);
-    FastVecSub(delta, (g_hero.motion.pos), old);
+    FastVecSub(g_hero.motion.pos, g_hero.motion.pos, offset);
+    FastVecSub(delta, g_hero.motion.pos, old);
     {
         float length = FastVecLength(delta);
 
@@ -101,7 +100,7 @@ int Camera_ResolveBlockedView(int arg)
                 else if (delta[2] < -512.0f)
                     delta[2] = -512.0f;
                 vec_scale_to_length(delta, delta, g_hero.capsule_radius);
-                FastVecAdd((g_hero.motion.pos), old, delta);
+                FastVecAdd(g_hero.motion.pos, old, delta);
             }
             return -1;
         }

@@ -19,19 +19,18 @@ extern float math_spring_float_to_goal(float *, float, float *, float, float, fl
 /* Slides the hero smoothly to its wanted spot, or jumps straight there when it is very close. */
 void EaseHeroPositionToGoal(void)
 {
-    Hero *hero = &g_hero;
     float d;
 
     if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
         if (g_hero.air_frames == 0 && g_hero.ground_distance < 0.0f) {
             d = math_fabs(g_hero.ground_distance);
-            if (d < math_fabs(cam_get_view_space_height((Vec4f *)hero->motion.velocity)) + 0.01f) {
+            if (d < math_fabs(cam_get_view_space_height((Vec4f *)g_hero.motion.velocity)) + 0.01f) {
                 if (g_hero.wall_hit == 0
-                    || vec_distance_xy((Vec4f *)hero->wall_contact_point, (Vec4f *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
-                    qcopy((Vec4f *)hero->motion.pos, (Vec4f *)hero->ground_point);
+                    || vec_distance_xy((Vec4f *)g_hero.wall_contact_point, (Vec4f *)g_hero.motion.pos) > g_hero.capsule_radius * 0.5f) {
+                    qcopy((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point);
                     return;
                 }
-                vec_spring_to_target((Vec4f *)hero->motion.pos, (Vec4f *)hero->ground_point, &hero->ground_spring_velocity,
+                vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
                               0.05f, 0.21f, 0.0833333358f);
             } else {
                 vec_spring_to_target((Vec4f *)g_hero.motion.pos, (Vec4f *)g_hero.ground_point, &g_hero.ground_spring_velocity,
@@ -45,11 +44,11 @@ void EaseHeroPositionToGoal(void)
             d = math_fabs(g_hero.motion.pos[2] - g_hero.ground_z);
             if (d < math_fabs(g_hero.motion.velocity[2]) + 0.01f) {
                 if (g_hero.wall_hit == 0
-                    || vec_distance_xy((Vec4f *)hero->wall_contact_point, (Vec4f *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
+                    || vec_distance_xy((Vec4f *)g_hero.wall_contact_point, (Vec4f *)g_hero.motion.pos) > g_hero.capsule_radius * 0.5f) {
                     g_hero.motion.pos[2] = g_hero.ground_z;
                     return;
                 }
-                math_spring_float_to_goal(&hero->motion.pos[2], g_hero.ground_z, &hero->ground_spring_velocity,
+                math_spring_float_to_goal(&g_hero.motion.pos[2], g_hero.ground_z, &g_hero.ground_spring_velocity,
                               0.05f, 0.17f, 0.0833333358f);
             } else {
                 if (g_hero.motion.resolved_velocity[2] < 0.0f) {

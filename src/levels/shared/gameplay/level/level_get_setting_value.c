@@ -94,14 +94,14 @@ void InitializeHero(void)
         vec_clear_128(&g_hero_joint_eases[i].pos_vel);
     }
     for (i = 0; i < 9; i++)
-        ((HeroStateView *)&g_hero)->i[0x242C / 4 + i] = -1;
+        g_hero.sound_slots[i] = -1;
     g_hero.reach_distance = 2.125f;
     g_hero.reach_height = 1.25f;
     if (g_player_stats[0] == 0)
         hero_update_collection_progress();
     g_hero.health.vehicle_mode_hp = 4;
     g_hero.health.hp = g_player_stats[0];
-    g_hero.health.saved_hp = *(unsigned short *)&g_hero.health.hp;
+    g_hero.health.saved_hp = g_hero.health.hp;
     g_hero.idle_look_timer = math_random_int_range(180, 300);
     g_hero.idle_look_ease_rate = 0.007f;
     g_hero.idle_look_damping = 0.3f;
@@ -120,17 +120,16 @@ extern int g_hero_aim_speed_start[] __attribute__((sda));
 /* Sets the hero's starting aim, speed and camera values when a level begins. */
 void hero_reset_to_idle(void)
 {
-    Hero *base = &g_hero;
 
-    base->capsule_radius = 0.45f;
-    base->capsule_top = 0.8f;
-    base->capsule_bottom = 0.7f;
-    base->capsule_top_target = 0.8f;
-    base->capsule_bottom_target = 0.7f;
-    base->vent_updraft = g_current_map_index == 0x1A;
+    g_hero.capsule_radius = 0.45f;
+    g_hero.capsule_top = 0.8f;
+    g_hero.capsule_bottom = 0.7f;
+    g_hero.capsule_top_target = 0.8f;
+    g_hero.capsule_bottom_target = 0.7f;
+    g_hero.vent_updraft = g_current_map_index == 0x1A;
     g_hero_aim_speed_start[0] = 0;
-    base->state.current = HERO_STATE_IDLE;
-    base->anim_frame_rate = 1.0f;
+    g_hero.state.current = HERO_STATE_IDLE;
+    g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
     hero_l00_set_move_state(HERO_STATE_IDLE, 1);
     trail_reset_slots();

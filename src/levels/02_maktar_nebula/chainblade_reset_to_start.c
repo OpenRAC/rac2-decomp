@@ -24,13 +24,12 @@ extern int g_chainblade_start_waypoint __attribute__((sda));
 void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     ChainbladeVars *state = self->pvars;
     float randomAngle;
-    Hero *hero;
 
     state->info.health = (float)state->info.max_health;
     randomAngle = math_random_float_range(0.0f, 1.5707965f);
     state->orbit_speed = 0.0f;
     state->is_blocked = 0;
-    *(int *)&state->child = 0;
+    state->child = 0;
     state->throw_frames = 0;
     state->reaction.flags = 0;
     state->random_angle = randomAngle;
@@ -51,10 +50,9 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
 
         *dst = *(VecQuad *)&g_chainblade_start_waypoint;
     }
-    hero = &g_hero;
-    self->rot[2] = fast_arc_tan(hero->motion.pos[0] - self->position[0],
-                                            hero->motion.pos[1] - self->position[1]);
-    *(int *)&state->boss = 0;
+    self->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
+                                            g_hero.motion.pos[1] - self->position[1]);
+    state->boss = 0;
     state->was_hit = 0;
     state->phase = 0;
     chainblade_spawn_chain_links(self);

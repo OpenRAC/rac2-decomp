@@ -105,7 +105,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         launch_ctx->point_index = 0;
         moby->f30 = 0xFF;
         if (!(g_progress_flags_c[0] & 2) && g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.health.hp > 0 && !g_game_l00_mode &&
-            (launch_ctx->flag == -1 || IsPointInCuboid((g_hero.motion.pos), launch_ctx->flag))) {
+            (launch_ctx->flag == -1 || IsPointInCuboid(g_hero.motion.pos, launch_ctx->flag))) {
             req_push_queue(g_request_l00_queue, 0x21);
             req_launch_queued(g_request_l00_queue);
             if (g_frame_l00_counter < 5)

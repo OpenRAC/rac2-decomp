@@ -34,9 +34,8 @@ void cutscene_end_scripted(void)
 {
     int i;
     Moby *obj;
-    SceneMusicState *context = &g_scene_music_state;
-    unsigned short state = context->state;
-    if ((unsigned int)(state - 6) >= 2) context->state = 5;
+    unsigned short state = g_scene_music_state.state;
+    if ((unsigned int)(state - 6) >= 2) g_scene_music_state.state = 5;
     FadeToBlack(12);
     while (g_scene_music_state.busy || g_scene_music_state.pending != -1) {
         UpdateSoundVoices(); sceGsSyncV(0);

@@ -23,5 +23,5 @@ void security_robot_destroy_held_item(Moby *self, VecQuad *pos) {
                     0, 0, vec, g_identity_l11_matrix, g_identity_l11_matrix, 0.0027777778450399637f);
     }
     DeleteMoby((char *)state->child);
-    *(char **)&state->child = 0;
+    state->child = 0;
 }

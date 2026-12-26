@@ -80,7 +80,6 @@ void DrawAnimatedEffectQuads(Moby *object)
     Vec4 rotation[3];
     Vec4 angle;
     u8 *effect=GetPointer(object,0x68);
-    Hero *resident;
     float alpha,spread,shrink,time;
     int k;
     copy_matrix_rotation(frame,object->rot_rows);
@@ -97,8 +96,7 @@ void DrawAnimatedEffectQuads(Moby *object)
     else if(alpha<0.0f) alpha=0.0f;
     if(EffectTime(effect)<1.15f) {
         FastVecSub(g_hero.motion.platform_delta,object->position,g_hero.motion.pos);
-        resident=&g_hero;
-        resident->motion.platform_delta[2]=0;
+        g_hero.motion.platform_delta[2]=0;
         vec_clamp_length(g_hero.motion.platform_delta,0.016666668f);
         time=EffectTime(effect);
         shrink=1.15f-time;
@@ -111,11 +109,11 @@ void DrawAnimatedEffectQuads(Moby *object)
         spread=shrink+0.1f;
         if(time<0.65f) {
             float scale=time*1.538461566f;
-            resident->scale_sequence_step=1;
-            resident->body_scale[1]=scale;
-            resident->body_scale[0]=scale;
-            resident->body_scale[2]=2.0f-scale;
-        } else resident->scale_sequence_step=0;
+            g_hero.scale_sequence_step=1;
+            g_hero.body_scale[1]=scale;
+            g_hero.body_scale[0]=scale;
+            g_hero.body_scale[2]=2.0f-scale;
+        } else g_hero.scale_sequence_step=0;
     }
     {
     unsigned int color;

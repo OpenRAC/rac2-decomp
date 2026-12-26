@@ -13,7 +13,7 @@ float hero_score_target_by_heading(Moby *object, float heading, float range, int
     float position[4] __attribute__((aligned(16)));
     float distance, horizontal, vertical, sum, score;
     *blocked = 0;
-    qcopy_nc(position, (g_hero.motion.pos));
+    qcopy_nc(position, g_hero.motion.pos);
     if (g_hero.state.current == HERO_STATE_WRENCH_SLAM)
         position[2] = g_hero.ground_z;
     distance = fast_vec_dist(position, object->position);

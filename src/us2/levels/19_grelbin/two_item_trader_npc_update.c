@@ -14,6 +14,7 @@
  * the text ids moved from 0x27DC-0x27E2 to 0x132E-0x1334. */
 #include "enums/cheat.h"
 #include "structs/moby.h"
+#include "globals/game_flag_table.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TwoItemTraderNpcUpdateVars {
@@ -42,7 +43,7 @@ extern u8 *g_moby_l19_array __attribute__((sda));
 extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
-extern u8 g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 extern u32 g_glow_class_flags, g_pad_held_flags;
 extern int g_item_l19_price_table[];
 extern u8 g_request_l19_queue[];
@@ -71,7 +72,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         if (g_glow_class_flags & 0x4000000) {
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;
-            if (g_game_flag_table[0x89]) {
+            if (g_game_flag_table.third) {
                 text_sum_subtitle_lengths();
                 if (g_player_bolts[9] < 1)
                     moby_set_state(moby, 7, -1);
@@ -179,12 +180,12 @@ void two_item_trader_npc_update_us2(Moby *moby)
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
-            g_game_flag_table[0x89] = 1;
+            g_game_flag_table.third = 1;
             msg_box_show_short_text_id(0x1294, -1);
             remaining = 2;
-            if (g_game_flag_table[0x84])
+            if (g_game_flag_table.first_084)
                 remaining--;
-            if (g_game_flag_table[0x86])
+            if (g_game_flag_table.second_086)
                 remaining--;
             if (remaining > 0)
                 subtitle_request_voice_line(0xA0F, 0x66);

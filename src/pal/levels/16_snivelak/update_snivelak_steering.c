@@ -23,7 +23,6 @@ typedef struct {
     } work;
     SteeringLimits limits;
 } SteeringWorkspace;
-extern Hero g_hero;
 #define g_player_state g_hero.stick_x
 #define g_pad_stick_y g_hero.stick_y
 extern float g_steering_filtered_turn __attribute__((sda));

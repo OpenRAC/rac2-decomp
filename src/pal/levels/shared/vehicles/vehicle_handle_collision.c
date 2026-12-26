@@ -33,23 +33,22 @@ int vehicle_handle_collision_pal(Moby *object, void *previous)
     VehicleHandleVars *state=object->pvars;
     int hit,index,result;
     float whole,part,drop;
-    Hero *hero = &g_hero;
 
     vec_scale_to_length(&temporary,object->rot_rows,g_vehicle_bounce_scale_b);
     FastVecAdd(&point,&temporary,object->position);
     vec_scale_to_length(&temporary,object->rot_rows[2],g_vehicle_bounce_scale_a);
     FastVecAdd(&point,&point,&temporary);
-    hit=coll_test_point(&point,0,g_vehicle_collision_probe_z,hero->moby);
+    hit=coll_test_point(&point,0,g_vehicle_collision_probe_z,g_hero.moby);
     if (!hit) {
         moby_transform_joint_to_world(object,1,&temporary);
-        hit=CollLine(&point,&temporary,0x10,hero->moby,0);
+        hit=CollLine(&point,&temporary,0x10,g_hero.moby,0);
         if (!hit) {
             moby_transform_joint_to_world(object,4,&temporary);
-            hit=CollLine(&point,&temporary,0x10,hero->moby,0);
+            hit=CollLine(&point,&temporary,0x10,g_hero.moby,0);
             if (!hit) {
                 qcopy(&point,previous);
                 qcopy(&temporary,state);
-                hit=CollLine(previous,state,0x10,hero->moby,0);
+                hit=CollLine(previous,state,0x10,g_hero.moby,0);
             }
         }
         if (hit) {

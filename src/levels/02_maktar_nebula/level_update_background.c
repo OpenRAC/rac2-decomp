@@ -119,18 +119,18 @@ void armed_enemy_find_partner(Moby *self) {
 
     if (self->state < 4) {
         state->unk_2F6 = 0;
-        *(int *)&state->partner = 0;
+        state->partner = 0;
         return;
     }
     if (state->unk_2F6 == 1) {
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
-        *(int *)&state->partner = (s32)state->aim.moby;
+        state->partner = state->aim.moby;
     } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != 0) {
         state->unk_2F6 = 1;
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
-        *(int *)&state->partner = (s32)state->aim.moby;
+        state->partner = state->aim.moby;
     } else if (state->unk_2F6 == 2 && state->partner != 0) {
         ArmedEnemyVars *partnerState;
 
@@ -148,7 +148,7 @@ void armed_enemy_find_partner(Moby *self) {
                 }
             }
         }
-        *(int *)&state->partner = 0;
+        state->partner = 0;
         state->unk_2F6 = 0;
     } else {
         nearestDist = 1000.0f;

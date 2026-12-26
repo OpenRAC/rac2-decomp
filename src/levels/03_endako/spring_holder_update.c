@@ -77,7 +77,7 @@ void spring_holder_update(Moby *moby)
                     *(s32 *)(((char *)vars->contact) + 0x98) =
                         *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
                     vars->timer = 30;
-                    *(s32 *)&vars->contact = 0;
+                    vars->contact = 0;
                     vars->velocity = 0;
                 } else if (!vars->timer && vars->length >= -1.5f) {
                     moby_set_state(moby, 3, -1);

@@ -69,7 +69,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
                         *(f32 *)record = *(f32 *)record - strength;
                         record[0x17] = vars->info.hit_kind;
                         *(s32 *)(record + 0x18) = (s32)vars->info.attacker;
-                        *(u16 *)(record + 0x1C) = *(u16 *)&vars->info.attack_time;
+                        *(u16 *)(record + 0x1C) = vars->info.attack_time;
                     }
                     entity->hit_slot = MOBY_NO_HIT;
                 }

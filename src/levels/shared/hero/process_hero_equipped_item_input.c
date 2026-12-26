@@ -138,7 +138,7 @@ int ProcessHeroEquippedItemInput(void)
     Rec2C *range;
     float threshold, movement;
     if (g_hero.on_slip_ground) break;
-    if (((HeroActionState *)&g_hero)->state < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
+    if ((u32)g_hero.state.control_mode < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
         if (PadPressedWithin(mask, 10, &scratch.input_age)) {
             object = g_hero.items[0].moby;
             if (object && moby_is_class_71((unsigned char *)object) && !object->state) {
@@ -220,7 +220,7 @@ clear_action:
     case 22:
     case 65:
     if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) break;
-    if (!(((HeroActionState *)&g_hero)->state < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH ||
+    if (!((u32)g_hero.state.control_mode < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH ||
           (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing))) break;
     if (g_hero.selected_item[0] && g_hero.selected_item[0] != 22 && g_hero.selected_item[0] != 65)
         break;
@@ -275,7 +275,7 @@ clear_action:
             break;
         }
     }
-    if (!(((HeroActionState *)&g_hero)->state < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_JUMP ||
+    if (!((u32)g_hero.state.control_mode < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH || g_hero.state.control_mode == HERO_MODE_JUMP ||
           g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEVITATOR || g_hero.state.control_mode == HERO_MODE_GLIDE ||
           (g_hero.state.current == HERO_STATE_GRIND_JUMP && g_hero.state_timer >= 6) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON))
         break;
@@ -331,7 +331,7 @@ clear_action:
     }
     case 53: {
     int action, frame_window;
-    if (!(((HeroActionState *)&g_hero)->state < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)))
+    if (!((u32)g_hero.state.control_mode < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)))
         break;
     if (g_hero.state.current != HERO_STATE_LOOK) {
         frame_window = g_hero.items[0].ready_frames;
@@ -352,7 +352,7 @@ clear_action:
         (*(u64 *)&g_hero.ledge_ahead_timer & 0xffffffff00000000ULL) == 0) {
         fast_dec_word_timer(&g_button_hold_timer);
         if (g_button_hold_timer &&
-            (((HeroActionState *)&g_hero)->state < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH ||
+            ((u32)g_hero.state.control_mode < 2 || g_hero.state.control_mode == HERO_MODE_CROUCH ||
              ((g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP) && g_hero.grounded_frames)) &&
             (((u64)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x800000008ULL) == 0x800000008ULL)
             hero_l00_set_move_state(HERO_STATE_CHARGE_BOOTS, 1);

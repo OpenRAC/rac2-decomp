@@ -193,7 +193,7 @@ void drone_update(Moby *moby)
                 FastVecSub(from_center, work_point, center);
                 from_center[2] = 0.0f;
                 vec_scale_to_length(from_center, from_center, 15.0f - pvars->unk_1C8);
-                work_point[0] = *(f32 *)(center + 0) + from_center[0];
+                work_point[0] = *(f32 *)center + from_center[0];
                 work_point[1] = *(f32 *)(center + 4) + from_center[1];
             } else {
                 work_point[2] = pvars->unk_1C8 + *(f32 *)(center + 8);

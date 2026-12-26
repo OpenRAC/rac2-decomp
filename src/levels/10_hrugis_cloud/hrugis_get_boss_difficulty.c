@@ -9,6 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
+#include "globals/mission_state.h"
 
 /* A moby class header, as far as SpawnAttachedObject writes it. */
 typedef struct {
@@ -64,7 +65,7 @@ extern u8 *g_unused_pointer_table[];
 extern u8 *g_moby_pool_base;
 extern u8 g_group_state_buffer[];
 extern u8 g_effect_l10_record_table[];
-extern u8 g_mission_state[];
+extern MissionState g_mission_state;
 extern s32 g_unused_sda_word_a __attribute__((sda));
 extern s32 g_unused_sda_word_b __attribute__((sda));
 
@@ -411,7 +412,7 @@ void hrugis_init_flying_piece(u8 *moby) {
     ((Moby *)moby)->flags |= 0x100;
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 10;
     moby_init_spawned_sub_object(moby, 1);
-    spot = g_spot_record_table + *(s32 *)g_mission_state * 128;
+    spot = g_spot_record_table + g_mission_state.idx * 128;
     *(s32 *)(vars + 0x26C) = -1;
     *(f32 *)(vars + 0x180) = 10.0f;
     *(s32 *)(vars + 0x268) = 0;

@@ -139,11 +139,12 @@ gated:
 #include "common.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "globals/scene_playback_state.h"
 
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
 typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
 
-extern CamList g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
 extern CameraSystem g_active_camera;
 extern u8 g_cheats;
@@ -163,7 +164,7 @@ u8 cutscene_apply_camera_key(void)
     f32 blend;
     u8 kind;
 
-    key = &g_scene_playback_state.recs[g_scene_playback_state.index];
+    key = &((CamList *)&g_scene_playback_state)->recs[g_scene_playback_state.tick];
     key_values = key->w0;
     kind = key->kind;
     scale = key_values[3];
@@ -274,7 +275,7 @@ extern int ref_L00_002F5EF8_01;
 void mpeg_resume_after_movie(void)
 {
     if (g_loader_state_word == 2)
-        *(volatile int *)&g_loader_state_word = 0;
+        g_loader_state_word = 0;
     FadeToBlack(4);
     snd_start_music_stream_no_loop(g_movie_music_stream, 1, 0x400);
     music_Unpause();
@@ -288,7 +289,7 @@ void mpeg_resume_after_movie(void)
         {
             g_movie_end_callback(g_cutscene_end_callback_arg);
             *(void (*volatile *)(int))&g_movie_end_callback = 0;
-            *(volatile int *)&ref_L00_002F5EF8_01 = 0;
+            ref_L00_002F5EF8_01 = 0;
         }
     }
     ;
@@ -567,17 +568,16 @@ extern unsigned short g_hero_texture_bits;
    for armor or equipment. */
 void shop_close_sub_menu(void)
 {
-    VendorState *shop = &g_vendor_menu_state;
     ShopCloseTable table;
     gfx_select_packet_buffer_setup();
-    PlayMobySound(5, 17, shop->moby);
-    if (shop->is_portable) {
-        qcopy(g_shop_saved_state, &shop->camera_rot.q);
+    PlayMobySound(5, 17, g_vendor_menu_state.moby);
+    if (g_vendor_menu_state.is_portable) {
+        qcopy(g_shop_saved_state, &g_vendor_menu_state.camera_rot.q);
         { VecQuad *dst = (VecQuad *)(g_shop_saved_state + 0x220);
           ShopPreviewData *src = &g_shop_preview_data;
           dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
     }
-    ((Moby *)shop->moby)->flags |= 0x100;
+    ((Moby *)g_vendor_menu_state.moby)->flags |= 0x100;
     g_vendor_menu_state.step = 2;
     g_shop_zoom_a = 1.0f;
     g_shop_zoom_b = 1.1f;
@@ -696,13 +696,10 @@ void UpdateShopMenuInput(void)
                     if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;
                 }
 activate:
-                {
-                    VendorState *active = &g_vendor_menu_state;
-                    if (active->models_ready) active->change_step = 1;
-                    active->buy_step = 1;
-                    PlayMobySound(0, 17, active->moby);
-                    goto finish;
-                }
+                if (g_vendor_menu_state.models_ready) g_vendor_menu_state.change_step = 1;
+                g_vendor_menu_state.buy_step = 1;
+                PlayMobySound(0, 17, g_vendor_menu_state.moby);
+                goto finish;
 rejected:
                 PlayMobySound(2, 17, g_vendor_menu_state.moby);
         }

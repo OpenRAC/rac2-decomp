@@ -30,10 +30,10 @@ void banner_pick_table_vectors_pal(Moby *moby) {
     i = vars->unk_160;
     matrix_mul_vec3(&scratch, g_emitter_offset_vectors + i * 16, src);
     FastVecAdd(&scratch, dst, &scratch);
-    *(VecQuad *)vars->points = *(VecQuad *)&scratch;
+    *(VecQuad *)vars->points = scratch;
     i = vars->unk_164;
     matrix_mul_vec3(&scratch, g_emitter_offset_vectors + i * 16, src);
     FastVecAdd(&scratch, dst, &scratch);
-    *(VecQuad *)vars->unk_0B0 = *(VecQuad *)&scratch;
+    *(VecQuad *)vars->unk_0B0 = scratch;
     spinning_part_update_angles(moby);
 }

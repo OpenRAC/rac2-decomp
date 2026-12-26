@@ -45,7 +45,6 @@ void chainblade_release_held_actors_pal(Moby *self) {
     }
     held = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {
-        Hero *hero = &g_hero;
 
         if (i == 1) {
             held = state->actor_14;
@@ -59,8 +58,8 @@ void chainblade_release_held_actors_pal(Moby *self) {
         *(int *)(held + 0xF0) = 0;
         *(int *)(held + 0xF4) = 0;
         *(float *)(held + 0xF8) =
-            fast_arc_tan(hero->motion.pos[0] - *(float *)(held + 0x10),
-                          hero->motion.pos[1] - *(float *)(held + 0x14));
+            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(held + 0x10),
+                          g_hero.motion.pos[1] - *(float *)(held + 0x14));
         *(int *)(held + 0xFC) = 0;
         switch (*(short *)(held + 0xAA)) {
         case 0x9CA:
@@ -78,7 +77,7 @@ void chainblade_release_held_actors_pal(Moby *self) {
             break;
         }
     }
-    *(int *)&state->actor_10 = 0;
-    *(int *)&state->actor_14 = 0;
-    *(int *)&state->actor_18 = 0;
+    state->actor_10 = 0;
+    state->actor_14 = 0;
+    state->actor_18 = 0;
 }

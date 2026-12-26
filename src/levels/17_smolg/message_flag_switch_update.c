@@ -5,8 +5,9 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/game_flag_table.h"
 
-extern u8 g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 
 /* Two level globals that retail reaches both ways: absolutely, as the assembler
    expands an access to an object of unknown size (the incomplete sda arrays), and
@@ -43,7 +44,7 @@ void message_flag_switch_update(Moby *self) {
     case 1:
         if (flag_set_first_pending(self) != 0) {
             script_queue_keyed_request(state->request_key_10, state->request);
-            g_game_flag_table[0x85] = 1;
+            ((u8 *)&g_game_flag_table)[0x85] = 1;
             g_message_switch_float_param[0] = 75.0f;
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_04) == 0) {

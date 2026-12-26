@@ -14,7 +14,7 @@ void path_puzzle_choose_next_node(Moby *moby) {
  float x,y,angle,score;
  for(j=0;j<8;j++) { if(list[j]==255)break; count++; }
  switch(count) {
- case 0: vars->selected=*(u16 *)&vars->start_index; break;
+ case 0: vars->selected=vars->start_index; break;
  case 1: vars->selected=vars->choices;break;
  default: {
  matrix_mul_vec3(v,g_puzzle_node_directions[vars->selected],moby->rot_rows);

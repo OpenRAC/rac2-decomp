@@ -62,9 +62,8 @@ void mothership_update_charged_blast_pal(Moby *boss) {
     fast_dec_word_timer(&g_charged_l23_blast_timer_2);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
         math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
-        Hero *hero = &g_hero;
 
-        if (hero->grounded_frames >= 11 && g_charged_l23_blast_timer == 0) {
+        if (g_hero.grounded_frames >= 11 && g_charged_l23_blast_timer == 0) {
             g_charged_blast_fired_flag = 1;
             g_charged_l23_blast_timer = (g_charged_blast_timer_start * 5 + 2) / 6;
             if (g_charged_blast_armed_flag != 0) {
@@ -80,31 +79,23 @@ void mothership_update_charged_blast_pal(Moby *boss) {
             else
                 g_charged_l23_blast_timer = ((g_charged_blast_timer_max + 2) * 5 + 2) / 6;
         } else {
-            Hero *hero = &g_hero;
 
-            if (hero->air_frames >= 11)
+            if (g_hero.air_frames >= 11)
                 g_charged_blast_armed_flag = 1;
         }
     }
     if (g_charged_blast_armed_flag != 0 && g_charged_l23_blast_timer > (g_charged_blast_timer_max * 5 + 2) / 6) {
-        Hero *hero = &g_hero;
 
-        if (hero->grounded_frames >= 11)
+        if (g_hero.grounded_frames >= 11)
             g_charged_l23_blast_timer = (g_charged_blast_timer_max * 5 + 2) / 6;
     }
-    {
-        Hero *hero = &g_hero;
 
-        if (hero->grounded_frames != 0 && (int)hero->ground_moby == 0)
-            g_charged_blast_armed_flag = 0;
-    }
-    {
-        Hero *hero = &g_hero;
+    if (g_hero.grounded_frames != 0 && (int)g_hero.ground_moby == 0)
+        g_charged_blast_armed_flag = 0;
 
-        if (hero->grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 &&
-            g_charged_l23_blast_timer <= (g_charged_blast_timer_max * 5 + 2) / 6)
-            g_charged_l23_blast_timer = ((g_charged_blast_timer_max + 5) * 5 + 2) / 6;
-    }
+    if (g_hero.grounded_frames >= 11 && g_charged_blast_fired_flag == 0 && g_charged_l23_blast_timer > 0 &&
+        g_charged_l23_blast_timer <= (g_charged_blast_timer_max * 5 + 2) / 6)
+        g_charged_l23_blast_timer = ((g_charged_blast_timer_max + 5) * 5 + 2) / 6;
     if (g_charged_l23_blast_timer == (g_charged_blast_timer_max * 5 + 2) / 6) {
         PlayMobySound(10, 0, (char *)boss);
         PlayMobySound(0x11, 0, (char *)boss);
@@ -112,10 +103,9 @@ void mothership_update_charged_blast_pal(Moby *boss) {
     if (g_charged_l23_blast_timer < 0) {
         g_charged_l23_blast_timer++;
         if (g_charged_l23_blast_timer_2 == 0) {
-            Hero *hero = &g_hero;
 
-            if (hero->grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
-                FastVecSub(push_vec, (&hero->motion), (float *)boss->position);
+            if (g_hero.grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
+                FastVecSub(push_vec, (&g_hero.motion), (float *)boss->position);
                 vec_scale_to_length(push_vec, push_vec, 3.0f);
                 origin = *(VecQuad *)boss->position;
                 push_vec[3] = HIT_PUSH_MARK;
@@ -132,10 +122,9 @@ void mothership_update_charged_blast_pal(Moby *boss) {
             PlayMobySound(7, 0, (char *)boss);
             PlayMobySound(12, 0, (char *)boss);
             if (state->range < 15.0f && state->level > state->limit) {
-                Hero *hero = &g_hero;
 
-                if (hero->invulnerable_frames == 0) {
-                    FastVecSub(push_vec, (&hero->motion), (float *)boss->position);
+                if (g_hero.invulnerable_frames == 0) {
+                    FastVecSub(push_vec, (&g_hero.motion), (float *)boss->position);
                     vec_scale_to_length(push_vec, push_vec, g_blast_impulse_length);
                     origin = *(VecQuad *)boss->position;
                     push_vec[3] = HIT_PUSH_MARK;
@@ -153,15 +142,14 @@ void part_l23_spawn_hit_sparks_pal(Moby *target) {
         VecQuad q;
         float f[4];
     } spark_pos;
-    Hero *hero = &g_hero;
 
-    if (hero->moby == target) {
+    if (g_hero.moby == target) {
         spark_pos.q = 0;
         spark_pos.f[0] = 1.3f;
         spark_pos.f[2] = 4.5f;
         spark_pos.f[3] = 1.0f;
         matrix_mul_vec3((char *)&spark_pos, (char *)&spark_pos, target->rot_rows);
-        FastVecAdd((char *)&spark_pos, (char *)&spark_pos, hero->motion.pos);
+        FastVecAdd((char *)&spark_pos, (char *)&spark_pos, g_hero.motion.pos);
         SpawnExplosion((char *)&spark_pos, 0, 10, 10, 10, 25, 30, 0, 3.0f, 20.0f, 0, 1, 0, 0);
     } else {
         SpawnExplosion(target->position, 0, 25, 20, 20, 15, 25, 1, 1.5f, 20.0f, 0, 0, 0, 0);

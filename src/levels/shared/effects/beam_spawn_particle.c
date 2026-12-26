@@ -30,7 +30,6 @@ void beam_spawn_particle(VecQuad *position, int index)
     char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, index);
     BeamParticle *entry;
     int i, j;
-    Hero *context = &g_hero;
     for (i = 0, entry = (BeamParticle *)base; i < 80; ++i, ++entry) {
         if (entry->active == 0) {
             float high;
@@ -41,7 +40,7 @@ void beam_spawn_particle(VecQuad *position, int index)
             entry->scale = math_random_float_range(g_beam_particle_scale_min, g_beam_particle_scale_max);
             entry->duration = math_random_int_range(g_beam_particle_duration_min, g_beam_particle_duration_max);
             entry->reciprocal = 1.0f / IntToFloat(entry->duration);
-            if (context->state.current == HERO_STATE_LOOK_WITH_WEAPON)
+            if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
                 high = g_beam_particle_drift_high_b;
             else
                 high = g_beam_particle_drift_high_a;

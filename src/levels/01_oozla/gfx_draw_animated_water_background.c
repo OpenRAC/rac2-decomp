@@ -94,7 +94,7 @@ void gfx_draw_animated_water_background(void)
             u8 *src1 = g_water_texture_data + idx1 * 16;
             u8 *src2 = g_water_texture_data + idx2 * 16;
             u8 *src3 = g_water_texture_data + idx3 * 16;
-            *(u64 *)(g_water_bg_packet_ptr + 0) = 0x800000000000400UL;
+            *(u64 *)g_water_bg_packet_ptr = 0x800000000000400UL;
             *(u64 *)(g_water_bg_packet_ptr + 8) = 0;
             oozla_run_asm_routine(g_water_bg_packet_ptr + 0x10, src0, src1, src2, src3, 4096, fraction);
         }
@@ -121,7 +121,7 @@ void gfx_draw_animated_water_background(void)
             u8 *src1 = g_water_texture_data + idx1 * 16;
             u8 *src2 = g_water_texture_data + idx2 * 16;
             u8 *src3 = g_water_texture_data + idx3 * 16;
-            *(u64 *)(g_water_bg_packet_ptr + 0) = 0x800000000000400UL;
+            *(u64 *)g_water_bg_packet_ptr = 0x800000000000400UL;
             *(u64 *)(g_water_bg_packet_ptr + 8) = 0;
             oozla_run_asm_routine(g_water_bg_palette_ptr, src0, src1, src2, src3, 4096, fraction);
         }

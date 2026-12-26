@@ -27,19 +27,17 @@
 
 /* Tries to claim the single attack turn: if nobody has it, records this enemy and starts a delay taken from its table. Returns 1 on success. */
 s32 enemy_claim_attack_turn(Moby *moby, u32 slot) {
-    MusicStreamState *turn_state;
     s8 *vars;
     s32 delay;
 
-    turn_state = &g_music_state;
-    if ((turn_state->secondary.handle == 0) && (turn_state->queued_secondary_track == -1)) {
+    if ((g_music_state.secondary.handle == 0) && (g_music_state.queued_secondary_track == -1)) {
         vars = moby->pvars;
         if (slot >= 10) {
             return 0;
         }
         delay = *(s32 *)(vars + (slot << 2) + 0x230);
-        *(Moby * *)&turn_state->queued_volume = moby;
-        turn_state->queued_secondary_track = delay + 0x7D0;
+        *(Moby * *)&g_music_state.queued_volume = moby;
+        g_music_state.queued_secondary_track = delay + 0x7D0;
         return 1;
     }
     return 0;

@@ -11,6 +11,7 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "globals/camera_position_data.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CleanUpVars {
@@ -50,20 +51,19 @@ extern void STUB_printf(void *);
    out: cross-jump merges their stores after allocation, which leaves them before the shared tail. */
 void RequestVoiceLine_pal(Moby *moby, s32 idx)
 {
-    MusicStreamState *voice = &g_music_state;
     SnivelakVars *state;
 
     state = moby->pvars;
-    if (voice->secondary.handle == 0) {
-        if (voice->queued_secondary_track == -1 && idx != state->last_voice_line) {
+    if (g_music_state.secondary.handle == 0) {
+        if (g_music_state.queued_secondary_track == -1 && idx != state->last_voice_line) {
             if (idx < 20) {
                 s32 entry = *(s32 *)((u8 *)state + (idx << 2) + 0x280);
-                voice->queued_volume = 0;
-                voice->queued_secondary_track = (entry & 0x3FFF) + 0x7D0;
+                g_music_state.queued_volume = 0;
+                g_music_state.queued_secondary_track = (entry & 0x3FFF) + 0x7D0;
             } else {
                 s32 entry = *(s32 *)((u8 *)state + ((idx - 20) << 2) + 0x2D0);
-                voice->queued_volume = 0;
-                voice->queued_secondary_track = (entry & 0x3FFF) + 0x7D0;
+                g_music_state.queued_volume = 0;
+                g_music_state.queued_secondary_track = (entry & 0x3FFF) + 0x7D0;
             }
             STUB_printf(g_snivelak_anim_params);
             *(u8 *)((u8 *)state + idx + 0x310) = 1;
@@ -164,7 +164,7 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     DeleteMoby(moby);
 }
 
-extern float g_camera_l16_position[];
+extern CameraPositionData g_camera_l16_position;
 extern u16 *g_group_l16_id_lists[];
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, float, float, float);
@@ -213,7 +213,7 @@ void debris_l16_piece_update_pal(Moby *moby)
         if (old > 75 && coll_test_point(moby->position, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_camera_l16_position, moby->position);
+            FastVecSub(toward, g_camera_l16_position.position, moby->position);
             angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
             part_spawn_blast_effect_moby_pal(moby, moby->position, toward, 0.0f);

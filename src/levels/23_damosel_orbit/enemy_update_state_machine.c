@@ -84,7 +84,7 @@ void enemy_update_state_machine(Moby *object)
         state->height=gravity_get_center_distance(object->position);
         FastVecSub(difference,(g_hero.motion.pos),object->position);
         if (moby_measure_step_angle((char *)object,(VecQuad *)difference,0)<=0.7853982f) facing=1;
-        distance=fast_vec_dist((g_hero.motion.pos),object->position);
+        distance=fast_vec_dist(g_hero.motion.pos,object->position);
         range=g_enemy_range;
         state->distance=distance;
         state->sees_hero=0;
@@ -112,13 +112,13 @@ void enemy_update_state_machine(Moby *object)
             snd_play_from_class_bank(5,0,(char *)object,0x7E5);
             SpawnExplosion(((char *)state->target_moby)+0x10, 2.5f, 1, 35, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
             state->was_hit=1;
-            if ((void *)state->info.attacker==(char *)g_hero.moby) {
+            if ((void *)state->info.attacker==g_hero.moby) {
                 qcopy(difference, object->position);
                 mothership_project_point_onto_surface((char *)difference,0.0f);
                 index=boss_pick_random_ready_attack();
                 if (index!=-1) stored_object_forward((int)(g_hero.motion.pos),index);
             }
-            qcopy(object->position, (g_hero.motion.pos));
+            qcopy(object->position, g_hero.motion.pos);
             mothership_project_point_onto_surface(object->position,(-g_mothership_surface_radius)*2.0f);
         }
         if ((flags & 1UL) == 1UL) moby_reset_idle_clear_links((char *)object);

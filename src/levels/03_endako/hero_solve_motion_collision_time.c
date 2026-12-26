@@ -76,16 +76,15 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
     float end[4], direction[4], curve[4], start[4];
     float root0a, root0b, root1a, root1b, root2a, root2b;
     float speed, position;
-    Hero *state = &g_hero;
-    switch (state->gravity_mode) {
+    switch (g_hero.gravity_mode) {
     case HERO_GRAVITY_WORLD_DOWN: {
         float half;
         if (height < 0.0f) {
-            char *pos = &state->motion;
-            FastVecScale(end, state->motion.velocity, time);
+            char *pos = &g_hero.motion;
+            FastVecScale(end, g_hero.motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(VecQuad *)direction = *(VecQuad *)&state->motion;
+            *(VecQuad *)direction = *(VecQuad *)&g_hero.motion;
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0xD22, 0, 0)) {
@@ -94,11 +93,10 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
             }
         }
         if (height > 0.0f) {
-            Hero *root = &g_hero;
             half = acceleration * -0.5f;
             if (math_solve_quadratic(&root0a, &root0b, half,
-                    root->motion.velocity[2] - half,
-                    root->motion.pos[2] - height) > 0
+                    g_hero.motion.velocity[2] - half,
+                    g_hero.motion.pos[2] - height) > 0
                     && root0a > 0.0f)
                 return root0a;
         }
@@ -107,10 +105,10 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
         float half;
         char *velocity;
         char *pos;
-        qcopy(direction, state->ground_normal);
-        velocity = state->motion.velocity;
+        qcopy(direction, g_hero.ground_normal);
+        velocity = g_hero.motion.velocity;
         vec_scale_to_length(direction, direction, acceleration);
-        pos = &state->motion;
+        pos = &g_hero.motion;
         FastVecScale(direction, direction, -1.0f);
         FastVecScale(end, velocity, time);
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
@@ -130,8 +128,8 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
         break;
     } case HERO_GRAVITY_TOWARD_REFERENCE_POINT: {
         float half;
-        char *velocity = state->motion.velocity;
-        char *pos = &state->motion;
+        char *velocity = g_hero.motion.velocity;
+        char *pos = &g_hero.motion;
         curve[2] = 100.0f;
         curve[1] = 100.0f;
         curve[0] = 100.0f;
@@ -162,7 +160,6 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
 /* Runs every frame in the Endako level. It marks and updates certain objects in the level list and moves the end-of-level scene along step by step. */
 void level_update_objects(void)
 {
-    EndakoState *state;
     Moby *object;
     s32 i;
     VecQuad a, b;
@@ -182,21 +179,20 @@ void level_update_objects(void)
     }
     if (g_current_map_index != 3)
         return;
-    state = &g_endako_state;
-    if (state->mode < 3) {
-        Moby *main_object = state->objects[1];
+    if (g_endako_state.mode < 3) {
+        Moby *main_object = g_endako_state.objects[1];
         main_object->scale = main_object->pclass->scale * g_object_scale;
     }
-    if (state->mode == 6)
-        EmitScaledObjectParticles(state->objects[1]);
-    if (state->mode == 8)
-        EmitScaledObjectParticles(state->objects[3]);
-    if (state->mode == 7 && state->timer == 0x424) {
+    if (g_endako_state.mode == 6)
+        EmitScaledObjectParticles(g_endako_state.objects[1]);
+    if (g_endako_state.mode == 8)
+        EmitScaledObjectParticles(g_endako_state.objects[3]);
+    if (g_endako_state.mode == 7 && g_endako_state.timer == 0x424) {
         u8 *target;
         s32 row, col, k;
 
-        g_object_timer = state->timer;
-        target = state->objects[2];
+        g_object_timer = g_endako_state.timer;
+        target = g_endako_state.objects[2];
         for (row = 0; row < 4; row++)
             for (col = 0; col < 3; col++)
                 moby_transform_joint_to_world(target, row * 3 + col, &g_joint_world_matrices[row][col]);
@@ -326,33 +322,30 @@ void flying_object_update_splash(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_hero_ground_collision record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_hero_ground_collision;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_hero_ground_collision.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
-                    reread = &g_hero_ground_collision;
-                    model = reread->moby;
+                    model = g_hero_ground_collision.moby;
                     if (((int)model->update) != g_flying_model_id || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        qcopy(obj->position, &g_hero_ground_collision.point);
+                        reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_hero_ground_collision.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    qcopy(obj->position, &g_hero_ground_collision.point);
+                    reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
                 }
             }
         }
@@ -376,7 +369,6 @@ void flying_object_update_bounce(Moby *obj) {
     FlyingObjectVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -402,34 +394,30 @@ void flying_object_update_bounce(Moby *obj) {
     frame.packet.strength = 1;
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        collision = &g_hero_ground_collision;
-        hit = collision->moby;
+        hit = g_hero_ground_collision.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
-                reread = &g_hero_ground_collision;
-                model = reread->moby;
+                model = g_hero_ground_collision.moby;
                 if (((int)model->update) != g_flying_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_hero_ground_collision.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_hero_ground_collision;
-            if (collision->surface > 0) {
+            if (g_hero_ground_collision.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                qcopy(position, &g_hero_ground_collision.point);
+                reflect_vector(&frame.velocity, ctx, &g_hero_ground_collision.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_hero_ground_collision.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {

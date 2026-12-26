@@ -111,16 +111,15 @@ done:
         menu->cursor = menu->cursor + 1;
     g_save_slot_cursor = menu->cursor;
     if (buttons & 0x40) {
-        MemoryCardState *save = &g_memcard_state;
-        if (save->card[0].type == CARD_TYPE_PS2 && save->card[0].slots[g_save_slot_cursor].level >= 0) {
+        if (g_memcard_state.card[0].type == CARD_TYPE_PS2 && g_memcard_state.card[0].slots[g_save_slot_cursor].level >= 0) {
             snd_play_from_global_bank(4, 0, 0);
-            save->chosen_card = 0;
-            save->card[0].save_index = menu->cursor;
+            g_memcard_state.chosen_card = 0;
+            g_memcard_state.card[0].save_index = menu->cursor;
             save_build_packet(g_save_packet_scratch);
             menu_init_block_fields();
-            if (save->job < 0) {
-                save->job_card = 0;
-                save->job = CARD_JOB_LOAD;
+            if (g_memcard_state.job < 0) {
+                g_memcard_state.job_card = 0;
+                g_memcard_state.job = CARD_JOB_LOAD;
             }
             g_menu_system.card_op_pending = 1;
             pending_request_take_us2();

@@ -35,7 +35,7 @@ void floor_l20_switch_update_us2(Moby *object)
     } else if (object->state == 1) {
         float distance;
         moby_transform_joint_to_world((char *)object, 0, (char *)point);
-        distance = vec_distance_xy((g_hero.motion.pos), point);
+        distance = vec_distance_xy(g_hero.motion.pos, point);
         state->activated = 0;
         if (g_hero.ground_moby == object && g_hero.grounded_frames &&
             distance < object->scale * 0.5f / object->pclass->scale) {

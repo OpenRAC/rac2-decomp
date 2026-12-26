@@ -78,23 +78,21 @@ void mission_timer_update_us2(Moby *obj)
     float d[4] __attribute__((aligned(16)));
     int delay;
     int active = 1;
-    HudStateData *ctx;
     switch (obj->state) {
     case 0:
-        ctx = &g_hud_l25_state;
         
-        ctx->scale=8.0f;
-        ctx->death_callback=moby_tick_death_timer;
+        g_hud_l25_state.scale=8.0f;
+        g_hud_l25_state.death_callback=moby_tick_death_timer;
         g_mission_moby=obj;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
         obj->draw_dist=0x1ff; obj->update_dist=0xff; obj->state=1;
         state->timer_2C=150; state->time_left=300;
         state->warning_time=180; state->timer_34=720; state->is_warning=0;
-        ctx->health=(float *)state->health_source;
-        ctx->enabled=1;
+        g_hud_l25_state.health=(float *)state->health_source;
+        g_hud_l25_state.enabled=1;
         g_mission_timer_reset_value=540;
-        ctx->owner=obj;
+        g_hud_l25_state.owner=obj;
         if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         

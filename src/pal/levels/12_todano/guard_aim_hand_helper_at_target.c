@@ -26,15 +26,15 @@ void guard_aim_hand_helper_at_target_pal(Moby *self)
     f32 hand_pos[4] __attribute__((aligned(16)));
     f32 aim_vec[4] __attribute__((aligned(16)));
     if (!(vec_distance_xy(self->position, vars->aim.moby->position) < g_guard_near_distance)) near=0;
-    if (*(void **)&vars->torso == 0) return;
+    if (vars->torso == 0) return;
     if (!FastDecTimer(&vars->shot_timer)) return;
     side = (self->state_time / (((s32)g_guard_attack_sequence_value * 5 + 2) / 6)) & 1;
     shift = side ? 5 : 4;
-    if ((*(u16 *)(((u8 *)*(void **)&vars->torso)+0x7C) >> shift) & 1) {
+    if ((*(u16 *)(((u8 *)vars->torso)+0x7C) >> shift) & 1) {
         if (!guard_is_line_of_sight_blocked(self,1,0,vars->shoots_up!=0)) return;
         hand = ((SlotVars *)vars)->slots[side];
         if (hand && *(s16 *)(hand+0xAA)==0xD66 /* moby class 3430 */ && hand[0x20]!=0xFE && hand[0x20]!=0xFD) {
-            *(u16 *)&vars->shot_timer=((s32)g_guard_attack_sequence_value * 5 + 2) / 6;
+            vars->shot_timer=((s32)g_guard_attack_sequence_value * 5 + 2) / 6;
             moby_transform_joint_to_world(((SlotVars *)vars)->slots[side],0,hand_pos);
             FastVecSub(aim_vec,vars->aim.position,hand_pos);
             vec_scale_to_length(aim_vec,aim_vec,g_guard_hand_aim_speed * 0.020000001f);
@@ -45,5 +45,5 @@ void guard_aim_hand_helper_at_target_pal(Moby *self)
             vec_scale_to_length(aim_vec,aim_vec,g_guard_hand_aim_speed * 0.020000001f);
             moby_spawn_aimed_effect(self,aim_vec,(f32)vars->info.damage,hand_pos);
         }
-    } else *(u16 *)&vars->shot_timer=((s32)g_guard_attack_sequence_value * 5 + 2) / 6;
+    } else vars->shot_timer=((s32)g_guard_attack_sequence_value * 5 + 2) / 6;
 }

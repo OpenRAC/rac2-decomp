@@ -55,7 +55,6 @@ void trigger_list_check_hero(Moby *moby)
 {
     RecordedMobyClasses *table = moby->pvars;
     int *second_half;
-    Hero *hero;
     Hero *hero_state;
     int i;
     int j;
@@ -67,7 +66,6 @@ void trigger_list_check_hero(Moby *moby)
         moby->update_dist = 0xFF;
         break;
     case 1:
-        hero = &g_hero;
         second_half = table->entries + 32;
         for (i = 0; i < 32; i++) {
             cuboid = table->entries[i];
@@ -76,7 +74,7 @@ void trigger_list_check_hero(Moby *moby)
             if (IsPointInCuboid(g_hero.motion.pos, cuboid) == 0)
                 continue;
             if (table->count != 0) {
-                hero->glide_boost = 0.25f;
+                g_hero.glide_boost = 0.25f;
                 continue;
             }
             hero_state = (unsigned char *)(g_hero.motion.pos) - 0x80;
@@ -112,8 +110,6 @@ extern void ref_L13_003C5908_00(int, int);
 void levitator_l13_pad_update(Moby *moby)
 {
     LevitatorPadVars *pvars = moby->pvars;
-    Hero *hero;
-    Hero *hero_state;
     int cam_lock, cuboid, glow;
     float turn, pulse;
 
@@ -130,20 +126,18 @@ void levitator_l13_pad_update(Moby *moby)
                 pvars->cam_lock = -1;
             }
         }
-        hero = &g_hero;
-        if (hero->ground_moby == moby && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x27F7, 1);
-                hero->levitator_timer = 0xA;
+                g_hero.levitator_timer = 0xA;
                 turn = pvars->turn;
                 if (turn != 0.0f)
-                    hero->levitator_next_power = turn;
+                    g_hero.levitator_next_power = turn;
             }
         } else {
-            hero_state = &g_hero;
-            if (hero_state->state.current == HERO_STATE_LEVITATOR) {
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 cuboid = pvars->level;
-                if (cuboid >= 0 && IsPointInCuboid(&hero_state->motion, cuboid) != 0)
+                if (cuboid >= 0 && IsPointInCuboid(&g_hero.motion, cuboid) != 0)
                     ref_L13_003C5908_00(6, 1);
             }
         }

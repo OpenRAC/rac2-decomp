@@ -3,6 +3,7 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "globals/feltzin_challenge_state.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyInitSpawnedEffectVars {
@@ -17,7 +18,7 @@ typedef struct MobyInitSpawnedEffectVars {
 } MobyInitSpawnedEffectVars;
 
 extern char *g_feltzin_enemy_table __attribute__((sda));
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 
 /* Spawns the object's effect: marks the object, takes one record of the shared
@@ -32,7 +33,7 @@ void moby_init_spawned_effect_pal(Moby *object)
     object->flags = object->flags | MOBY_OWN_MATRIX;
     *(int *)(moby_get_motion_data(object) + 0x148) = 1;
     moby_init_spawned_sub_object_pal(object, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
     sub->unk_1C8 = 0x64;
     sub->unk_1C0 = -1;
     sub->unk_1C4 = -1;

@@ -84,13 +84,13 @@ void UpdateWeaponAmmoPickup_us2(Moby *object)
         if (data->f5C || changed) {
             if (fast_dec_word_timer(&data->f7C)) {
                 if (math_fabs(object->position[2] - g_hero.motion.pos[2]) > g_hero.reach_height ||
-                    vec_distance_xy(object->position, (g_hero.motion.pos)) > g_hero.reach_distance)
+                    vec_distance_xy(object->position, g_hero.motion.pos) > g_hero.reach_distance)
                     allow = 0;
             }
         } else {
             allow = 0;
             if (math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_hero.reach_height &&
-                vec_distance_xy(object->position, (g_hero.motion.pos)) < g_hero.reach_distance)
+                vec_distance_xy(object->position, g_hero.motion.pos) < g_hero.reach_distance)
                 data->f7C = 3;
         }
         if (g_item_ammo_counts[data->weapon] >= g_weapon_table[g_item_slot_to_record[data->weapon]].max_ammo)

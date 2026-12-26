@@ -53,7 +53,7 @@ void ranged_l02_enemy_update_us2(Moby *self) {
         if (flag_set_second_pending((u8 *)self)) moby_set_controller_speed_limits((u8 *)self, 0.002222222276031971f, 0.10000001f, 0.0034906589426100254f, 0.41887909173965454f);
         if (((RangedEnemyVars *)state)->aim.found == 1) moby_set_state((u8 *)self, 10, 2);
         else if (!((RangedEnemyVars *)state)->call_delay) {
-            if (vec_distance_xy(self->position, (Vec4 *)g_hero.motion.pos) > 26) moby_set_state((u8 *)self, 1, 0);
+            if (vec_distance_xy(self->position, g_hero.motion.pos) > 26) moby_set_state((u8 *)self, 1, 0);
             else ((RangedEnemyVars *)state)->call_delay = 120;
         }
         break;
@@ -172,14 +172,14 @@ void ranged_l02_enemy_update_us2(Moby *self) {
         if (FastDiffRots(self->rot[2], angle) > 0.52359885f) { { moby_set_state((u8 *)self, 9, -1); break; } break; }
         if (!((RangedEnemyVars *)state)->timer_378 && self->state_time > 15) {
             moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
-            contact = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 16, self, 0);
+            contact = CollLine(&work.aim.muzzle, g_hero.motion.near_ground_point, 16, self, 0);
             if (contact && g_collision_l02_result.moby && *(short *)(g_collision_l02_result.moby + 0xAA) == 0xC1B) { { moby_set_state((u8 *)self, 13, -1); break; } break; }
             if (contact && (col = &g_collision_l02_result)->moby != g_hero.moby && !((RangedEnemyVars *)state)->timer_386) {
                 if (!col->moby || (!moby_is_in_special_class_range(col->moby) && (!*(char **)(col->moby + 0x24) || *(short *)(*(char **)(col->moby + 0x24) + 0x46) != 22))) break;
             }
             { moby_set_state((u8 *)self, 11, -1); break; }
         } else {
-            if (vec_distance_xy(self->position, (Vec4 *)g_hero.motion.pos) < 3 && math_fabs(self->position[2] - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state((u8 *)self, 14, -1); break; } break; }
+            if (vec_distance_xy(self->position, g_hero.motion.pos) < 3 && math_fabs(self->position[2] - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state((u8 *)self, 14, -1); break; } break; }
             if ((self->anim_flags & 2) && !math_random_int_below(2)) { moby_set_state((u8 *)self, 13, -1); break; }
         }
         break;
@@ -214,7 +214,7 @@ void ranged_l02_enemy_update_us2(Moby *self) {
         }
         if (!(self->anim_flags & 2)) break;
         moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
-        collision = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 0, self, 0);
+        collision = CollLine(&work.aim.muzzle, g_hero.motion.near_ground_point, 0, self, 0);
         if (FastDecTimer((short *)&((RangedEnemyVars *)state)->timer_380) || (collision && g_collision_l02_result.moby != g_hero.moby)) {
             ((RangedEnemyVars *)state)->timer_378 += 15; { if (!math_random_int_below(3)) moby_set_state((u8 *)self, 12, -1); else moby_set_state((u8 *)self, 13, -1); break; }
         } else {
@@ -261,7 +261,7 @@ void ranged_l02_enemy_update_us2(Moby *self) {
         break;
     case 17:
         if (flag_set_first_pending((u8 *)self) && self->next_seq) anim_start_blended(self, 0, 0, 20);
-        if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 18, -1); break; }
+        if (IsPointInCuboid(g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 18, -1); break; }
         break;
     case 18:
         path = g_route_polygons[((RangedEnemyVars *)state)->path_2];
@@ -286,7 +286,7 @@ void ranged_l02_enemy_update_us2(Moby *self) {
         break;
     case 19:
         if (flag_set_first_pending((u8 *)self) && self->next_seq) anim_start_blended(self, 0, 0, 20);
-        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid((Vec4 *)g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 20, -1); break; }
+        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid(g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 20, -1); break; }
         break;
     case 20:
         if (flag_set_first_pending((u8 *)self)) {

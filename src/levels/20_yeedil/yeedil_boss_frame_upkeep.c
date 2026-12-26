@@ -52,14 +52,14 @@ void yeedil_boss_frame_upkeep(Moby *moby) {
     linked_moby = (char *)(s32)vars->linked_moby;
     if (linked_moby != 0) {
         if (linked_moby->oclass != 0x1316) {
-            *(s32 *)&vars->linked_moby = 0;
+            vars->linked_moby = 0;
         } else {
             if (linked_moby->state != 0xFE) {
                 if (linked_moby->state != 0xFD) {
                     goto copy;
                 }
             }
-            *(s32 *)&vars->linked_moby = 0;
+            vars->linked_moby = 0;
         }
     }
 copy:

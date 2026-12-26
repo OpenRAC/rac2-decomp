@@ -20,6 +20,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/particle.h"
+#include "structs/camera.h"
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -68,7 +69,7 @@ extern float g_vehicle_collision_y;
 extern float g_vehicle_saved_y;
 extern s32 g_pad_held_flags[];
 typedef struct { float f[0x100]; } StateCDF98;
-extern StateCDF98 g_camera_l08_state;
+extern CameraSystem g_camera_l08_state;
 extern char g_hero_position_vec[];
 extern char g_str_effect_name[] MACRO_ADDR;
 extern char g_str_vehicle_debug_printf[];
@@ -141,7 +142,7 @@ void glider_flight_update_us2(Moby *obj)
             return;
         {
             if (DI(0x6C) < 0) {
-                if (fast_vec_dist(d, (g_hero.motion.pos)) < g_vehicle_hero_near_distance && g_hero.state.current != HERO_STATE_RIDE) {
+                if (fast_vec_dist(d, g_hero.motion.pos) < g_vehicle_hero_near_distance && g_hero.state.current != HERO_STATE_RIDE) {
                     if (obj->next_seq != 0)
                         anim_start_blended(obj, 0, 0, 0xA);
                     moby_set_state(obj, 2, -1);
@@ -246,7 +247,7 @@ void glider_flight_update_us2(Moby *obj)
         break;
     }
     case 4:
-        if (g_vehicle_hero_far_distance < vec_distance_xy(obj->position, (g_hero.motion.pos))) {
+        if (g_vehicle_hero_far_distance < vec_distance_xy(obj->position, g_hero.motion.pos)) {
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 0xA);
             moby_set_state(obj, 1, -1);
@@ -392,8 +393,8 @@ void glider_flight_update_us2(Moby *obj)
         }
         if (g_vehicle_active_flag != 0)
             FastVecAdd(d, d, d->bounce_velocity);
-        g_camera_l08_state.f[0x3C8 / 4] = g_camera_l08_state.f[0x3C8 / 4]
-            + (((DF(0x28) * g_vehicle_df28_blend_scale) - g_camera_l08_state.f[0x3C8 / 4]) * 0.5f);
+        g_camera_l08_state.to_view[0][0x3C8 / 4] = g_camera_l08_state.to_view[0][0x3C8 / 4]
+            + (((DF(0x28) * g_vehicle_df28_blend_scale) - g_camera_l08_state.to_view[0][0x3C8 / 4]) * 0.5f);
         if (g_vehicle_slope_threshold < DF(8) - DF(0x58)) {
             float ang, lim;
             if (obj->next_seq != 2)
@@ -479,7 +480,7 @@ void glider_flight_update_us2(Moby *obj)
             || g_vehicle_threshold_frames < (s32)OH(0x96)) {
             SpawnExplosionEffects(obj, g_str_effect_name, 0, 0.0f, 0.0f, 0xA, 3, 0x10, 4.0f, 2.0f, 9.0f, 1.0f,
                           -1, 15.0f, 1, 1, -1, 0, 0x810001);
-            *(s32 *)&g_hero.ship_moby = 0;
+            g_hero.ship_moby = 0;
             hero_record_play_counters();
         }
         break;
@@ -577,7 +578,7 @@ void glider_flight_update_us2(Moby *obj)
                         anim_start_blended(obj, 3, 0, 3);
                     set_hero_animation(0x88, 0, 15.0f);
                     qcopy(d->goal, g_collision_box_table[slot[i]].unk_000 + 0x30);
-                    DF(0x90) = fast_vec_dist((g_hero.motion.pos), d->goal);
+                    DF(0x90) = fast_vec_dist(g_hero.motion.pos, d->goal);
                     {
                         float m = FastVecLength(d->bounce_velocity) > 0.06666667f ? FastVecLength(d->bounce_velocity) : 0.06666667f;
                         DF(0x94) = m;

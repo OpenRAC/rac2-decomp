@@ -50,9 +50,9 @@ int random_stuff_page_enter(void)
             *(volatile int *)&g_extras_entry2_enabled = 1;
         }
         if (g_extras_entry1_earned != 0)
-            *(volatile int *)&g_extras_entry1_enabled = 1;
+            g_extras_entry1_enabled = 1;
         if (g_extras_entry4_earned != 0)
-            *(volatile int *)&g_extras_entry4_enabled = 1;
+            g_extras_entry4_enabled = 1;
         if (g_extras_entry0_earned != 0)
             g_extras_entry0_enabled = 1;
     }
@@ -147,12 +147,10 @@ extern short g_sequence_active_flag[];
 
 extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
-extern int g_eight_entry_jump_table[];
 
 /* Handles input for an eight entry menu: moves the choice, plays sounds, and starts the screen for the chosen entry if it is available. */
 int short_cuts_page_update(void)
 {
-    static void *cases[8] = {&&entry_0, &&entry_1, &&entry_2, &&entry_3, &&entry_4, &&entry_5, &&entry_6, &&entry_7};
     int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
@@ -177,18 +175,17 @@ int short_cuts_page_update(void)
         if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
-                if ((unsigned)g_eight_entry_cursor < 8)
-                    goto *g_eight_entry_jump_table[g_eight_entry_cursor];
-                goto cont;
-entry_0:            g_arena_state_flag = 2; data_set_small_value_and_refresh(2, 1); goto cont;
-entry_1:            g_arena_state_flag = 3; data_set_small_value_and_refresh(4, 1); goto cont;
-entry_2:            g_arena_state_flag = 3; data_set_small_value_and_refresh(11, 1); goto cont;
-entry_3:            g_arena_state_flag = 2; data_set_small_value_and_refresh(11, 1); goto cont;
-entry_4:            g_arena_state_flag = 1; data_set_small_value_and_refresh(26, 1); goto cont;
-entry_5:            g_arena_state_flag = 1; data_set_small_value_and_refresh(22, 1); goto cont;
-entry_6:            g_arena_state_flag = 1; data_set_small_value_and_refresh(23, 1); goto cont;
-entry_7:            data_set_small_value_and_refresh(21, 1); goto cont;
-            } else {
+                switch (g_eight_entry_cursor) {
+case 0:            g_arena_state_flag = 2; data_set_small_value_and_refresh(2, 1); break;
+case 1:            g_arena_state_flag = 3; data_set_small_value_and_refresh(4, 1); break;
+case 2:            g_arena_state_flag = 3; data_set_small_value_and_refresh(11, 1); break;
+case 3:            g_arena_state_flag = 2; data_set_small_value_and_refresh(11, 1); break;
+case 4:            g_arena_state_flag = 1; data_set_small_value_and_refresh(26, 1); break;
+case 5:            g_arena_state_flag = 1; data_set_small_value_and_refresh(22, 1); break;
+case 6:            g_arena_state_flag = 1; data_set_small_value_and_refresh(23, 1); break;
+case 7:            data_set_small_value_and_refresh(21, 1); break;
+    }
+} else {
                 snd_play_from_global_bank(5, 0, 0);
             }
         }

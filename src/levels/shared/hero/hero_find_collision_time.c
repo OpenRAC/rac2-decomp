@@ -17,16 +17,15 @@ float hero_find_collision_time(float time, float acceleration, float height)
     float end[4], direction[4], curve[4], start[4];
     float root0a, root0b, root1a, root1b, root2a, root2b;
     float speed, position;
-    Hero *state = &g_hero;
-    switch (state->gravity_mode) {
+    switch (g_hero.gravity_mode) {
     case HERO_GRAVITY_WORLD_DOWN: {
         float half;
         if (height < 0.0f) {
-            char *pos = &state->motion;
-            FastVecScale(end, state->motion.velocity, time);
+            char *pos = &g_hero.motion;
+            FastVecScale(end, g_hero.motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(VecQuad *)direction = *(VecQuad *)&state->motion;
+            *(VecQuad *)direction = *(VecQuad *)&g_hero.motion;
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x22, 0, 0)) {
@@ -35,11 +34,10 @@ float hero_find_collision_time(float time, float acceleration, float height)
             }
         }
         if (height > 0.0f) {
-            Hero *root = &g_hero;
             half = acceleration * -0.5f;
             if (math_solve_quadratic(&root0a, &root0b, half,
-                    root->motion.velocity[2] - half,
-                    root->motion.pos[2] - height) > 0
+                    g_hero.motion.velocity[2] - half,
+                    g_hero.motion.pos[2] - height) > 0
                     && root0a > 0.0f)
                 return root0a;
         }
@@ -48,10 +46,10 @@ float hero_find_collision_time(float time, float acceleration, float height)
         float half;
         char *velocity;
         char *pos;
-        qcopy(direction, state->ground_normal);
-        velocity = state->motion.velocity;
+        qcopy(direction, g_hero.ground_normal);
+        velocity = g_hero.motion.velocity;
         vec_scale_to_length(direction, direction, acceleration);
-        pos = &state->motion;
+        pos = &g_hero.motion;
         FastVecScale(direction, direction, -1.0f);
         FastVecScale(end, velocity, time);
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
@@ -71,8 +69,8 @@ float hero_find_collision_time(float time, float acceleration, float height)
         break;
     } case HERO_GRAVITY_TOWARD_REFERENCE_POINT: {
         float half;
-        char *velocity = state->motion.velocity;
-        char *pos = &state->motion;
+        char *velocity = g_hero.motion.velocity;
+        char *pos = &g_hero.motion;
         curve[2] = 100.0f;
         curve[1] = 100.0f;
         curve[0] = 100.0f;

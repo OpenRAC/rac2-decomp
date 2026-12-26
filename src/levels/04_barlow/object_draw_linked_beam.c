@@ -151,13 +151,12 @@ void SelectRandomOtherLiveSlot(Moby *moby)
     int slotIndex;
     int count = 0;
     int *slotPtr = vars->slots;
-    int none = -1;
 
     memset(values, 0, 12);
     slotIndex = 0;
     for (;;) {
         if (slotIndex != vars->current) {
-            if (*(int *)slotPtr != none) {
+            if (*(int *)slotPtr != -1) {
                 count++;
                 if (count < 4)
                     values[count - 1] = slotIndex;

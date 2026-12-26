@@ -15,33 +15,30 @@ extern int g_hero_ledge_move_flag;
 /* Decides which ledge-grab or climb move the hero starts when close to a ledge, if any. */
 int hero_try_start_ledge_move(void)
 {
-    Hero *pre = &g_hero;
-    Hero *base;
     Moby *object;
     Vec4 start, end;
-    if (pre->state.control_mode == HERO_MODE_SWIM) {
-        if (pre->water_surface_z + 0.4f < pre->motion.pos[2]) {
+    if (g_hero.state.control_mode == HERO_MODE_SWIM) {
+        if (g_hero.water_surface_z + 0.4f < g_hero.motion.pos[2]) {
             g_hero_ledge_move_flag = 0;
             hero_l00_set_move_state(HERO_STATE_FALL, 1);
             return 1;
         }
-    } else if (pre->state.current != HERO_STATE_DROWN && pre->state.current != HERO_STATE_SWIM_HURT) {
-        pre->underwater_air = 10000;
+    } else if (g_hero.state.current != HERO_STATE_DROWN && g_hero.state.current != HERO_STATE_SWIM_HURT) {
+        g_hero.underwater_air = 10000;
     }
-    base = &g_hero;
-    if (base->dive_lockout != 0)
+    if (g_hero.dive_lockout != 0)
         return 0;
-    object = base->moby;
+    object = g_hero.moby;
     if (*(int *)((u8 *)object->pclass + 0x134) == 0)
         return 0;
-    if (base->state.control_mode != HERO_MODE_WATER_SURFACE)
+    if (g_hero.state.control_mode != HERO_MODE_WATER_SURFACE)
         return 0;
-    qcopy(&start, base->motion.pos);
-    start.f[2] = base->water_surface_z + 0.01f;
+    qcopy(&start, g_hero.motion.pos);
+    start.f[2] = g_hero.water_surface_z + 0.01f;
     qcopy(&end, &start);
     end.f[2] += 0.3f;
     if (CollLine(&start, &end, 2, object, 0) != 0) {
-        if (base->pack_disabled == 0 && (g_pad_pressed_flags & 10) != 0)
+        if (g_hero.pack_disabled == 0 && (g_pad_pressed_flags & 10) != 0)
             hero_l00_set_move_state(HERO_STATE_HYDRO_PACK_DASH, 1);
         else
             hero_l00_set_move_state(HERO_STATE_SWIM, 1);

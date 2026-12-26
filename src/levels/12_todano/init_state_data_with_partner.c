@@ -25,7 +25,7 @@ void InitStateDataWithPartner(Moby *creature) {
     Moby *torso;
     TrooperTorsoVars *torso_vars; InitBytes init_bytes=g_guard_init_bytes; float attach_pos[4]; int child_index,byte_index; u8 *parameters; float acceleration; int animation=9; float slow=0.004166666883975267f;
     creature->scale*=g_guard_child_scale;
-    *(u8 *)&vars->reaction.state=14;
+    vars->reaction.state=14;
     vars->reaction.behavior=animation;
     vars->reaction.small_anim=18;
     vars->reaction.big_anim=17;
@@ -36,8 +36,8 @@ void InitStateDataWithPartner(Moby *creature) {
     vars->reaction.gravity=slow;
     vars->reaction.fall_gravity=0.008333333767950535f;
     vars->reaction.drag=slow;
-    *(f32 *)&vars->reaction.bounce=0.4f;
-    *(u8 *)&vars->reaction.small_top_time=5;
+    vars->reaction.bounce=0.4f;
+    vars->reaction.small_top_time=5;
     vars->reaction.small_land_time=animation;
     vars->reaction.big_top_time=4;
     vars->reaction.big_land_time=7;
@@ -48,7 +48,7 @@ void InitStateDataWithPartner(Moby *creature) {
     vars->info.weight=3;
     vars->torso=0;
     vars->arms[0]=0;
-    *(void **)&vars->arms[1]=0;
+    vars->arms[1]=0;
     vars->reaction.radius=0.7f;
     vars->reaction.height=0.7f;
     vars->info.aim_height=1.7f;
@@ -59,15 +59,15 @@ void InitStateDataWithPartner(Moby *creature) {
     vars->info.look_range=FloatToInt(25.0f);vars->info.look_height=FloatToInt(16.0f);
     { float value_a,value_b,value_c,value_d;
     acceleration=g_guard_acceleration*0.00027777778450399637f;
-    *(u8 *)&vars->move.walk_anim=12;vars->move.run_anim=11;
+    vars->move.walk_anim=12;vars->move.run_anim=11;
     value_b=g_guard_anim_rate_b*0.01666666753590107f;value_c=g_guard_anim_rate_c*0.000004848137454391923f;
     value_d=g_guard_anim_rate_d*0.0002908882452175021f;value_a=g_guard_anim_rate_a*0.00027777778450399637f;
-    vars->move.radius=0.7f;vars->move.clearance=0.5f;*(f32 *)&vars->move.max_step_up=0.5f;*(f32 *)&vars->move.max_step_down=0.5f;
-    *(f32 *)&vars->move.max_slope=0.7853982448577881f;*(f32 *)&vars->move.walk_angle=0.349065899848938f;
+    vars->move.radius=0.7f;vars->move.clearance=0.5f;vars->move.max_step_up=0.5f;vars->move.max_step_down=0.5f;
+    vars->move.max_slope=0.7853982448577881f;vars->move.walk_angle=0.349065899848938f;
     vars->move.gravity=acceleration;
     moby_set_controller_speed_limits(creature,value_a,value_b,value_c,value_d); }
-    *(s32 *)&vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
-    *(u16 *)&vars->move.weave_max_frames=0;*(u16 *)&vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
+    vars->move.flags|=0x80;vars->move.weave_angle=0;vars->move.max_anim_speed=3.0f;
+    vars->move.weave_max_frames=0;vars->move.weave_min_frames=0;vars->move.anim_base_speed=0;
     if(vars->after_entry_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->after_entry_path]);
     if(vars->start_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->start_path]);
     if(vars->fight_path!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->fight_path]);
@@ -98,9 +98,9 @@ void InitStateDataWithPartner(Moby *creature) {
         part_spawn_damage_debris(vars->torso,torso_vars->parts.thresholds,&torso_vars->info.health);{ u8 *partner=vars->torso;*(u16 *)(partner+0x7C)&=0xFCFF; }
     }
     if(vars->wake_flags && !(vars->wake_flags&2))vars->wake_flags=1;
-    enemy_select_path(creature,vars->start_path,-1);shared_counter_release(creature);**(s32 **)&vars->shooters=0;
+    enemy_select_path(creature,vars->start_path,-1);shared_counter_release(creature);*vars->shooters=0;
     if(vars->entry_path!=-1) {
-        *(s32 *)&vars->path=vars->entry_path;*(s32 *)&vars->move.flags|=4;moby_set_state(creature, 1, TROOPER_SLEEPS);
+        vars->path=vars->entry_path;vars->move.flags|=4;moby_set_state(creature, 1, TROOPER_SLEEPS);
         guard_switch_animation(creature,13,0,math_random_int_range(10,20));
         vars->area=vars->sleep_area;
     } else {

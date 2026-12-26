@@ -15,8 +15,8 @@ void part_update_color_changing_pal(char *p)
     int color, alpha, fading, spin;
     float size0, size1, speed0, speed1, scale, t, inverse, a, b;
     v[3] = 0;
-    v[0] = *(float *)(d + 0); v[1] = *(float *)(d + 4); v[2] = *(float *)(d + 8);
-    w[0] = *(float *)(e + 0); w[1] = *(float *)(e + 4); w[2] = *(float *)(e + 8); w[3] = 0;
+    v[0] = *(float *)d; v[1] = *(float *)(d + 4); v[2] = *(float *)(d + 8);
+    w[0] = *(float *)e; w[1] = *(float *)(e + 4); w[2] = *(float *)(e + 8); w[3] = 0;
     color = *(unsigned char *)(d + 0xC) & 15;
     alpha = (*(unsigned char *)(d + 0xC) >> 4) | 0x70;
     color |= (color << 16) | (color << 8);

@@ -16,6 +16,7 @@
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 #include "globals/loader_memory.h"
+#include "globals/dialogue_talk_state.h"
 
 extern char g_loader_movie[];
 extern int g_loader_state_word __attribute__((sda));
@@ -46,7 +47,7 @@ typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
 extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
 extern MenuSystem g_menu_system;
-extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
+extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
 extern LoaderMemory g_loader_memory;
 extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_screen_fade;
 extern int g_current_map_index, g_current_game_mode, g_screen_flash_alpha, g_cutscene_active_flag, g_cutscene_letterbox_progress;
@@ -146,12 +147,11 @@ void cutscene_start(int cutscene_id)
     }
     {
         int ticks = 0;
-        ScenePlaybackState *state = &g_scene_playback_state;
 
-        state->wait = -3;
+        g_scene_playback_state.wait = -3;
         snd_resume_music_stream();
         load_chunk_part_from_disc(1);
-        for (; state->wait < ticks; ticks--)
+        for (; g_scene_playback_state.wait < ticks; ticks--)
             sceGsSyncV(0);
     }
 }
@@ -162,8 +162,6 @@ void cutscene_start(int cutscene_id)
 void cutscene_end(void)
 {
     char *moby;
-    Hero *hero;
-    ScenePlaybackState *cutscene;
     float hero_ground_z, cutscene_ground_z;
     int i;
 
@@ -191,21 +189,19 @@ void cutscene_end(void)
         if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
             ((Moby *)moby)->flags &= 0xFF7F;
     }
-    hero = &g_hero;
-    if ((int)hero->moby) {
+    if ((int)g_hero.moby) {
         stub_empty_9(1);
-        hero_ground_z = coll_probe_ground_height_below((&hero->motion), 0, 0.5f);
+        hero_ground_z = coll_probe_ground_height_below((&g_hero.motion), 0, 0.5f);
         if (2.0f < hero_ground_z) {
-            if (math_fabs(hero->motion.pos[2] - hero_ground_z) < 4.5f)
-                hero->motion.pos[2] = hero_ground_z;
+            if (math_fabs(g_hero.motion.pos[2] - hero_ground_z) < 4.5f)
+                g_hero.motion.pos[2] = hero_ground_z;
         }
         g_hero.hide_hero = 0;
         stub_empty_4();
-        cutscene = &g_scene_playback_state;
-        if (cutscene->restore) {
-            cutscene_ground_z = coll_probe_ground_height_below(cutscene->pos, 0, 0.5f);
-            if (2.0f < cutscene_ground_z && math_fabs(cutscene->pos[2] - cutscene_ground_z) < 2.0f)
-                cutscene->pos[2] = cutscene_ground_z;
+        if (g_scene_playback_state.restore) {
+            cutscene_ground_z = coll_probe_ground_height_below(g_scene_playback_state.pos, 0, 0.5f);
+            if (2.0f < cutscene_ground_z && math_fabs(g_scene_playback_state.pos[2] - cutscene_ground_z) < 2.0f)
+                g_scene_playback_state.pos[2] = cutscene_ground_z;
             stub_empty_14(g_scene_playback_state.pos, g_scene_playback_state.rot, 0, 1);
         }
     }
@@ -217,9 +213,9 @@ void cutscene_end(void)
     }
     if (g_dialogue_talk_state.moby) {
         char *moby = g_dialogue_talk_state.moby;
-        void *data = g_dialogue_talk_state.data;
+        void *data = g_dialogue_talk_state.dialog;
         g_dialogue_talk_state.moby = 0;
-        g_dialogue_talk_state.data = 0;
+        g_dialogue_talk_state.dialog = 0;
         cutscene_run_dialogue_node(moby, data, 1);
     }
     music_set_active_track_value(30);

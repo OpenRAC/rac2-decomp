@@ -24,7 +24,7 @@ void oscillating_height_update(Moby *moby)
         return;
     if (moby->state == 0) {
         anim_start_immediate(moby, 0, 0);
-        *(int *)&moby->anim_speed = 0;
+        moby->anim_speed = 0;
         vars->phase = vars->start_phase;
         moby->state = 1;
         vars->base_z = moby->position[2];

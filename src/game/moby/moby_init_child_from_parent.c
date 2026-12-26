@@ -13,7 +13,7 @@ void moby_init_child_from_parent(Moby *child, Moby *parent)
         child->parent = parent;
         qcopy(child->position, parent->position);
         qcopy(child->rot, parent->rot);
-        *(long long *)&child->light = (long long)parent->light;
+        child->light = (long long)parent->light;
         refresh_moby_spatial_bounds(child);
     }
     child->flags &= ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS);

@@ -10,6 +10,7 @@
 #include "pvars/guard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "structs/collision.h"
 
 extern void anim_start_blended_pal(char *,int,int,int);
 extern int moby_apply_damage_to_object_pal(char *,char *,int);
@@ -21,7 +22,7 @@ extern u8 *g_object_table_base __attribute__((section(".sdata")));
 /* A 0x80-byte record of the level table at g_moby_slot_table; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad point; u8 pad40[0x40]; } L13Cam;
 extern u8 *g_moby_slot_table __attribute__((section(".sdata")));
-extern char g_collision_l13_result[];
+extern CollisionHit g_collision_l13_result;
 extern s32 *g_guard_path_table[];
 extern char g_str_guard_msg_a[];
 extern char g_str_guard_msg_b[];
@@ -681,7 +682,7 @@ void guard_l13_update_pal(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit = *(u8 **)(g_collision_l13_result + 0x18);
+                hit = *(u8 * *)&g_collision_l13_result.moby;
                 if (hit != 0 && (hit == g_hero.moby || *(s16 *)(hit + 0xAA) == 0xC87
                                  || hit == vars->aim.moby)) {
                     if (moby->next_seq != 5) {
@@ -748,7 +749,7 @@ void guard_l13_update_pal(Moby *moby)
                 moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
             }
         } else {
-            hit = *(u8 **)(g_collision_l13_result + 0x18);
+            hit = *(u8 * *)&g_collision_l13_result.moby;
             if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
                              || *(s16 *)(hit + 0xAA) == 0xC87 || *(s16 *)(hit + 0xAA) == 0xC86
                              || *(s16 *)(hit + 0xAA) == 0x1F4 || *(s16 *)(hit + 0xAA) == 0x10CE
@@ -838,7 +839,7 @@ void guard_l13_update_pal(Moby *moby)
                     moby_set_state(moby, GUARD_SHOOTS_KNEELING, GUARD_FIGHTS);
                 }
             } else {
-                hit = *(u8 **)(g_collision_l13_result + 0x18);
+                hit = *(u8 * *)&g_collision_l13_result.moby;
                 if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
                                  || *(s16 *)(hit + 0xAA) == 0xC87 || *(s16 *)(hit + 0xAA) == 0xC86
                                  || *(s16 *)(hit + 0xAA) == 0x1F4 || *(s16 *)(hit + 0xAA) == 0x10CE

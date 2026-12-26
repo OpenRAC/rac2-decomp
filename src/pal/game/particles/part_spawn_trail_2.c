@@ -39,7 +39,7 @@ char *part_spawn_trail_2_pal(void *head_pos, void *direction, int life, float wi
         FastVecSub(&particle->v20, head_pos, &trail_vec);
         particle->hA = life;
         particle->v10.f[3] = 0.05f;
-        particle->b8 = (char)(*(unsigned char *)&particle->hA - 0xC);
+        particle->b8 = (char)(particle->hA - 0xC);
         particle->v20.f[3] = 2.0f;
     }
     return (char *)particle;

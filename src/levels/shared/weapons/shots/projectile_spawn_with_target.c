@@ -22,7 +22,6 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, Moby *target, i
 
     if (projectile != 0) {
         Projectile4482Vars *vars = projectile->pvars;
-        float one;
         float travel_frames;
         float frame_time;
         int count;
@@ -34,7 +33,6 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, Moby *target, i
         vars->is_large = flag;
         frame_time = (flag ? g_projectile_frame_time_alt : g_projectile_frame_time_normal) * (1.0f / 60.0f);
         travel_frames = (flag ? g_projectile_travel_time_alt : g_projectile_travel_time_normal) / frame_time;
-        one = 1.0f;
         count = FloatToInt(travel_frames);
         vars->spawn_delay = g_projectile_spawn_var;
         vars->frames_left = count;
@@ -42,13 +40,13 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, Moby *target, i
         vars->has_trail = extra_param;
         vars->target = target;
         vars->unk_14 = 0;
-        vars->step = one / travel_frames;
+        vars->step = 1.0f / travel_frames;
         projectile->flags = projectile->flags | MOBY_OWN_MATRIX;
         qcopy(projectile->position, pos);
         vec_scale_to_length(vars, vec, frame_time);
-        vec_scale_to_length(projectile->rot_rows, vars, one);
+        vec_scale_to_length(projectile->rot_rows, vars, 1.0f);
         FastVecCross(projectile->rot_rows[1], projectile->rot_rows, target->rot_rows[2]);
-        vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], one);
+        vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], 1.0f);
         FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], projectile->rot_rows);
     }
     return projectile;

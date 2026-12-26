@@ -12,11 +12,10 @@ typedef struct { char pad[0x48]; char *animations[1]; } AnimationTable_b0847;
 /* Plays the companion's carried-pose animation and keeps it attached to the hero's hand while the hero holds it, blending between animation frames. */
 void companion_update_carry_anim(void) {
     char matrix[64] __attribute__((aligned(16)));
-    Hero *hero = &g_hero;
-    Moby *companion = hero->own_moby;
+    Moby *companion = g_hero.own_moby;
     companion->shadow_range = 0;
-    if ((hero->moby->flags ^ 1) & 1) {
-        moby_transform_joint_point(hero->moby, 5, matrix);
+    if ((g_hero.moby->flags ^ 1) & 1) {
+        moby_transform_joint_point(g_hero.moby, 5, matrix);
         qcopy(companion->position, matrix + 0x30);
         copy_matrix3x4(companion->rot_rows, matrix);
         mat_get_euler_angles(matrix, companion->rot);

@@ -125,7 +125,7 @@ void dobbo_path_enemy_update(Moby *obj)
                 vars->sound = PlayMobySound(g_dobbo_path_sound, 4, obj);
         }
         moby_turn_toward_target_and_step(obj, vars->aim.position, 0.0f);
-        if (g_hero.damage_source_moby == obj || vec_distance_xy(obj->position, (g_hero.motion.pos)) < 1.2f) {
+        if (g_hero.damage_source_moby == obj || vec_distance_xy(obj->position, g_hero.motion.pos) < 1.2f) {
             if ((u8)(s8)obj->next_seq != 4)
                 anim_start_blended(obj, 4, 0, 5);
             moby_set_state(obj, 8, -1);

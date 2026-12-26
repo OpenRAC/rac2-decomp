@@ -12,12 +12,13 @@
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
+#include "globals/camera_position_data.h"
 typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
 /* Measured interpolation/sound prefix; the complete allocation extent is unknown. */
 typedef struct {
     Vec4 point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
 } MissileState;
-extern float g_camera_l16_position[4] NOT_SDA;
+extern CameraPositionData g_camera_l16_position NOT_SDA;
 extern int g_snivelak_state;
 extern u8 *g_aim_target_moby NOT_SDA;
 extern float g_snivelak_shot_angles[3] __attribute__((sda));
@@ -112,7 +113,7 @@ void snivelak_missile_update(Moby *moby)
         }
         state->sound = -1;
         PlayMobySound(1, 0, moby);
-        FastVecSub(oldPosition, g_camera_l16_position, moby->position);
+        FastVecSub(oldPosition, g_camera_l16_position.position, moby->position);
         vec_scale_to_length(oldPosition, oldPosition, 1.0f);
         part_spawn_blast_effect_moby(moby, moby->position, oldPosition, 0.0f);
         coll_sweep_from_object(moby, moby->position, 2.0f, 0x10001, 5.0f, 1.0f, 0, 1, 0);

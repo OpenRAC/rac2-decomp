@@ -26,7 +26,6 @@ extern void hero_sync_linked_object_clock(void);
    records the animation frame delta. */
 void AdvanceHeroAnimation(void)
 {
-    Hero *base;
     Moby *obj;
     AnimEntry *entry;
     VoicePoolRow *sound;
@@ -41,8 +40,7 @@ void AdvanceHeroAnimation(void)
     float time;
     float prior;
 
-    base = &g_hero;
-    obj = base->moby;
+    obj = g_hero.moby;
     hero_clear_anim_flags();
     g_hero.anim_flags &= ~3;
     oldFrame = obj->frame;
@@ -80,14 +78,14 @@ void AdvanceHeroAnimation(void)
                 g_hero.anim_frame_rate = 1.0f / 0.0f; /* Retail uses a pooled positive infinity. */
                 /* Convert the cleared request, retaining the shared floating zero. */
                 obj->anim_time = g_hero.queued_frame_request;
-                obj->next_frame = *(u8 *)&g_hero.queued_anim_frame;
+                obj->next_frame = g_hero.queued_anim_frame;
                 *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
                 hero_clear_queued_anim();
                 anim_sync_second_to_main();
             } else if (g_hero.anim_loop_frame != -1 && g_hero.queued_anim_frame < obj->next_frame) {
                 g_hero.anim_frame_rate = 0.33333334f;
                 obj->anim_time = 0.0f;
-                obj->next_frame = *(u8 *)&g_hero.anim_loop_frame;
+                obj->next_frame = g_hero.anim_loop_frame;
                 *(s32 *)&obj->next_frame_data = anim_copy_entry_data((char *)obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
                 anim_sync_second_to_main();
             } else {

@@ -11,7 +11,7 @@
 #include "game/hero.h"
 #include "game/collision.h"
 extern unsigned char g_beam_weapon_index;
-extern char g_collision_result[];
+extern CollisionHit g_collision_result;
 /* Partial view of the measured result fields, not an assertion of whole-object size. */
 extern void ApplyAreaHitOrEmitParticles(char *,char *);
 /* Checks whether the bolt hit anything during its last step. If so it applies the hit effect
@@ -36,7 +36,7 @@ int vaporizer_bolt_test_hit(Moby *object,char *source)
     if (state->mode == 1) qcopy(&position,state->last_position);
     else qcopy(&position,object->position);
     if (CollLine(source,&position,0,g_hero.moby,&request) != 0) {
-        char *hitPosition = g_collision_result + 0x20;
+        char *hitPosition = g_collision_result.point.i;
         CollisionHit *result;
         ApplyAreaHitOrEmitParticles(object,hitPosition);
         result = (CollisionHit *)(hitPosition - 0x20);

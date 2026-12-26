@@ -15,7 +15,7 @@ void mpeg_skip_bit_stream_bytes(void *stream, int byte_count) {
     BitStream *bs = stream;
     bs->acc = 0;
     bs->bits = 0;
-    *(long *)&bs->total += byte_count * 8;
+    bs->total += byte_count * 8;
     bs->cur = bs->start0 + ((long)bs->total >> 3);
     if (bs->cur >= bs->end) bs->cur -= bs->len;
     r1_func_0012AAC8(bs, 0);

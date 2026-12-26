@@ -53,13 +53,13 @@ void mutant_firefly_update_pal(Moby *moby)
     data = moby->pvars;
     if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         if (data->glow_slot != -1) {
-            *(s32 *)&data->glow_level = 0;
+            data->glow_level = 0;
             gfx_free_point_light(data->glow_slot);
             data->glow_slot = -1;
         }
         if ((s32)data->spark_effect != 0) {
             part_kill((s32)data->spark_effect);
-            *(s32 *)&data->spark_effect = 0;
+            data->spark_effect = 0;
         }
         moby->in_view = 0;
         moby->flags |= MOBY_HIDDEN;
@@ -418,7 +418,7 @@ void mutant_firefly_update_pal(Moby *moby)
     case 11:
         moby_trigger_linked_groups(moby);
         if (data->glow_slot != -1) {
-            *(s32 *)&data->glow_level = 0;
+            data->glow_level = 0;
             gfx_free_point_light(data->glow_slot);
             data->glow_slot = -1;
         }

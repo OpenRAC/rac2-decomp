@@ -12,32 +12,32 @@ void tab_screen_draw_icons_pal(UiTabScreen *self)
     int i;
 
     for (i = 0; i < self->icon_count; i++) {
-        widget_set_position(&(*(int *)&self->icon.base.position), ((float *)self->position)[0] + g_tab_screen_icon_offset_x,
+        widget_set_position(&self->icon.base.position, ((float *)self->position)[0] + g_tab_screen_icon_offset_x,
                 ((float *)self->position)[1] + g_tab_screen_icon_offset_y + g_tab_screen_icon_spacing * (float)i, 0.0f, 0.0f);
         if (self->tab == 2) {
             int icon_id = ((int *)self->tab_icons)[i];
 
             if (icon_id == 5)
-                icon_set(&(*(int *)&self->icon.base.position), 60062, 5);
+                icon_set(&self->icon.base.position, 60062, 5);
             else
-                icon_set(&(*(int *)&self->icon.base.position), icon_id, 0);
+                icon_set(&self->icon.base.position, icon_id, 0);
         } else if (self->tab == 0) {
             int icon_id = ((int *)self->tab_icons)[i];
 
             if (icon_id == 6)
-                icon_set(&(*(int *)&self->icon.base.position), 60055, 0);
+                icon_set(&self->icon.base.position, 60055, 0);
             else
-                icon_set(&(*(int *)&self->icon.base.position), self->tab_icon, icon_id);
+                icon_set(&self->icon.base.position, self->tab_icon, icon_id);
         } else {
-            icon_set(&(*(int *)&self->icon.base.position), self->tab_icon, ((int *)self->tab_icons)[i]);
+            icon_set(&self->icon.base.position, self->tab_icon, ((int *)self->tab_icons)[i]);
         }
         {
-            int *color = widget_get_colors(&(*(int *)&self->icon.base.position));
+            int *color = widget_get_colors(&self->icon.base.position);
             int diff = self->selected[self->tab] ^ i;
             int alt = 0x70FFFEED;
 
             *color = diff ? 0x60F0F0B0 : alt;
         }
-        icon_draw(&(*(int *)&self->icon.base.position));
+        icon_draw(&self->icon.base.position);
     }
 }

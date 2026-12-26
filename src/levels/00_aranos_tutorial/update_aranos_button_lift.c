@@ -160,7 +160,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
             }
         }
         if (math_fabs(obj->position.f[2] - g_hero.motion.pos[2]) > 6.0f && !ctx->atBottom
-            && vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) < 25.0f) {
+            && vec_distance_xy(&obj->position, g_hero.motion.pos) < 25.0f) {
             START_SOUND();
             START_MOVING(3);
         } else if (math_fabs(obj->position.f[2] - g_hero.motion.pos[2]) > 6.0f && ctx->atBottom == 1) {
@@ -177,7 +177,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
             break;
         }
         if (!hero_is_current_selected_id(ctx->child)
-            && (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) > 2.0f || obj->position.f[2] > g_hero.motion.pos[2])) {
+            && (vec_distance_xy(&obj->position, g_hero.motion.pos) > 2.0f || obj->position.f[2] > g_hero.motion.pos[2])) {
             ctx->atBottom = 0;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);
@@ -194,7 +194,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
     case 3:
         if (obj->position.f[2] > ctx->bottomHeight) {
             if (obj->position.f[2] - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < obj->position.f[2]) {
-                if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->fA4))
+                if (IsPointInCuboid(g_hero.motion.pos, ctx->fA4))
                     break;
                 math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.02f, 0.3f, 0.10000001f);
                 ++ctx->travelFrames;
@@ -206,7 +206,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
             break;
         }
         if (!hero_is_current_selected_id(ctx->child)
-            && (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) > 2.0f || obj->position.f[2] > g_hero.motion.pos[2])) {
+            && (vec_distance_xy(&obj->position, g_hero.motion.pos) > 2.0f || obj->position.f[2] > g_hero.motion.pos[2])) {
             ctx->atBottom = 1;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);

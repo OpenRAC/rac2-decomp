@@ -4,6 +4,7 @@
 #include "game/render.h"
 
 #include "structs/vector.h"
+#include "structs/menu.h"
 
 /* RestoreMenuDisplayState_us2, the USA v2.00 copy of RestoreMenuDisplayState: the same C, with a
    0x30-byte copy, two more calls and a skip on field_1F4. */
@@ -28,7 +29,6 @@ typedef struct {
     int field_1F4;
 } GameState;
 
-extern char g_menu_system[];
 extern char g_camera_eye_state[];
 extern float g_fov_tangent[];
 
@@ -37,11 +37,11 @@ extern int flag_is_word_set(void);
 /* Leaves the pause screen: restores the saved camera and display values and lets the game run normally again (USA v2.00). */
 void RestoreMenuDisplayState_us2(void)
 {
-    GameState *pause_state = (GameState *)(void *)g_menu_system;
+    GameState *pause_state = (GameState *)(void *)&g_menu_system;
     VecQuad *dst;
     int mode;
 
-    *(int *)(void *)g_menu_system = 0;
+    *(int *)(void *)&g_menu_system = 0;
     gfx_select_packet_buffer_setup();
     dst = (VecQuad *)g_camera_eye_state;
     qcopy(dst, &pause_state->field_050);
@@ -60,16 +60,16 @@ void RestoreMenuDisplayState_us2(void)
     if (mode == 3 || mode == 4 || mode == 6 || mode == 5) {
         FadeToBlack(0x10);
     }
-    if (((GameState *)(void *)g_menu_system)->field_1F4 == 0) {
+    if (g_menu_system.unk_1F4[0] == 0) {
         snd_ContinueAllSoundsInGroup(0x5D);
-        if (((GameState *)(void *)g_menu_system)->field_01C != 2 || flag_is_word_set() == 0)
+        if (g_menu_system.close_request != 2 || flag_is_word_set() == 0)
             music_Unpause();
         snd_Pump();
     }
     UpdateSoundVoices();
-    if (((GameState *)(void *)g_menu_system)->field_0DB) {
+    if (g_menu_system.map_is_read) {
         snd_pump_music_and_disc_read(1);
-        ((GameState *)(void *)g_menu_system)->field_0DB = 0;
+        g_menu_system.map_is_read = 0;
     }
     pad_clear_port_state();
 }

@@ -174,7 +174,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
         active = 1;
         if (vec_distance_xy(self->position,(g_hero.motion.pos)) < 8.0f &&
             FastDiffRots(self->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-self->position[0],g_hero.motion.body_center[1]-self->position[1])) < 1.5707964897155762f) {
-                if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer114 = 120;
+                if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer114 = 120;
                 else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
             vars->timer114 = 0;

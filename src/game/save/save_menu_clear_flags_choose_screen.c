@@ -112,11 +112,10 @@ extern void flag_set_word(void);
 void save_menu_choose_screen_after_card_idle(void)
 {
     int nextmode;
-    MemoryCardState *state = &g_memcard_state;
-    if (state->state == CARD_IDLE && state->job < 0) {
-        int mode = state->error;
-        if (mode != 0 || state->card[0].result != 0) {
-            state->save_requests = 0;
+    if (g_memcard_state.state == CARD_IDLE && g_memcard_state.job < 0) {
+        int mode = g_memcard_state.error;
+        if (mode != 0 || g_memcard_state.card[0].result != 0) {
+            g_memcard_state.save_requests = 0;
             if (mode != 0) {
                 g_save_menu_screen[0] = 21;
                 g_save_menu_flags[0] = 0x40;
@@ -129,12 +128,12 @@ void save_menu_choose_screen_after_card_idle(void)
                 }
                 if (mode == 6) flag_set_word();
             } else {
-                *(volatile int *)g_save_menu_flags = (*(int *)g_save_menu_flags & ~0x40) | 1;
+                *(int *)g_save_menu_flags = (*(int *)g_save_menu_flags & ~0x40) | 1;
             }
             nextmode = 2;
         } else {
             nextmode = 1;
-            state->save_requests = nextmode;
+            g_memcard_state.save_requests = nextmode;
         }
         g_save_menu_screen[0] = nextmode;
     }
@@ -234,7 +233,7 @@ void save_build_packet(char *packet)
     char *out = packet;
     int i = 0;
 
-    *(int *)(out + 0) = memcard_GetDataSize(g_save_record_layout_main);
+    *(int *)out = memcard_GetDataSize(g_save_record_layout_main);
     *(int *)(out + 4) = memcard_GetDataSize((int *)g_save_record_layout_slot);
     out += 8;
     out += save_pack_records(out, 0, g_save_record_layout_main);

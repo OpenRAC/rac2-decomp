@@ -33,7 +33,7 @@ void swinging_glow_update_us2(Moby *moby) {
             moby->flags |= MOBY_GLOWS;
             vars->glow_frames = 0;
         } else {
-            *(int *)&vars->pivot_moby = 0;
+            vars->pivot_moby = 0;
         }
         if (vars->swings_back) {
             *(f32 *)&vars->glow_percent = moby->rot[1];

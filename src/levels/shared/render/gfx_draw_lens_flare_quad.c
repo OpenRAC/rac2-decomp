@@ -21,7 +21,7 @@ void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, floa
 
     basis[3].q = (VecQuad)position->q;
     basis[0].q = (VecQuad)direction->q;
-    FastVecCross(&basis[1], basis, (g_hero.gravity_dir));
+    FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], 1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     FastVecScale(&offset, basis, distance);

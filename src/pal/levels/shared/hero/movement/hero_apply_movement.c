@@ -41,7 +41,7 @@ void hero_apply_movement_pal(void)
     FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.move_impulse);
     vec_clear_128((VecQuad *)g_hero.move_impulse);
     g_hero.wall_hit=0;
-    *(int *)&g_hero.coll_hit_moby=0;
+    g_hero.coll_hit_moby=0;
     if (FastVecLength(g_hero.motion.platform_delta)<=0.0001f) {
         hero_resolve_collision_with_rewind();
         hero_probe_ground();

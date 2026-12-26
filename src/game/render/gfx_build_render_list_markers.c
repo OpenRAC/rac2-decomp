@@ -21,7 +21,7 @@ void gfx_build_render_list_markers(void)
     oldHead = g_render_list_head;
     oldTail = g_render_list_tail;
     g_render_list_tail = oldTail + 16;
-    *(int *)(oldHead + 0) = 0x20000000;
+    *(int *)oldHead = 0x20000000;
     *(char **)(g_render_list_head + 4) = g_render_list_tail;
     *(int *)(g_render_list_head + 8) = 0;
     *(int *)(g_render_list_head + 0xC) = 0;
@@ -35,12 +35,12 @@ void gfx_build_render_list_markers(void)
         g_render_list_max_chain_size = chainSize;
     }
 
-    *(int *)(g_render_list_tail + 0) = 0x20000000;
+    *(int *)g_render_list_tail = 0x20000000;
     *(char **)(g_render_list_tail + 4) = g_render_list_head + 16;
     *(int *)(g_render_list_tail + 8) = 0;
     *(int *)(g_render_list_tail + 0xC) = 0;
     g_render_list_tail = g_render_list_tail + 16;
-    *(int *)(oldTail + 0) = 0x20000000;
+    *(int *)oldTail = 0x20000000;
     *(char **)(oldTail + 4) = g_render_list_tail;
     *(int *)(oldTail + 8) = 0;
     *(int *)(oldTail + 0xC) = 0;

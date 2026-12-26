@@ -117,10 +117,9 @@ void gorn_cutscene_update_pal(Moby *self)
         dist = 25.0f;
         FastVecAdd(ahead, pos, step);
         if (CollLine(pos, ahead, 0, obj, 0) != 0) {
-            CollisionHit *hit = &g_hit_l15_result;
 
-            if ((u8 *)hit->moby != 0 && *(short *)((u8 *)hit->moby + 0xAA) == 0x1211)
-                dist = fast_vec_dist(hit->point.f, pos);
+            if ((u8 *)g_hit_l15_result.moby != 0 && *(short *)((u8 *)g_hit_l15_result.moby + 0xAA) == 0x1211)
+                dist = fast_vec_dist(g_hit_l15_result.point.f, pos);
         }
         if (dist < 16.0f)
             dist = -32.0f;

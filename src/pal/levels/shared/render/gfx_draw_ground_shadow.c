@@ -8,9 +8,10 @@
 #include "game/collision.h"
 
 #include "structs/world_quad.h"
+#include "globals/hero_moby_default.h"
 extern int g_current_game_mode;
 extern int g_current_game_mode_gp SDATA(D_001A8BB0);
-extern short g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern char g_ground_shadow_header[32] SDATA(D_001ABF90);
 extern char g_ground_shadow_matrix[64] SDATA(D_001ABFB0);
 typedef struct {
@@ -33,8 +34,8 @@ void gfx_draw_ground_shadow_pal(Moby *object)
     scale_vector(projected, object, 0.0009765625f);
     if (bsphere_check_alpha(projected, &alpha, 32.0f) < 0)
         return;
-    if (g_current_game_mode_gp == GAME_MODE_SPACE && g_hero_moby_default[16] == 1 && g_hero_moby_default[17] >= 126) {
-        alpha -= (g_hero_moby_default[17] - 125) * 4;
+    if (g_current_game_mode_gp == GAME_MODE_SPACE && g_hero_moby_default.mode == 1 && g_hero_moby_default.frame >= 126) {
+        alpha -= (g_hero_moby_default.frame - 125) * 4;
         if (alpha <= 0)
             return;
     }

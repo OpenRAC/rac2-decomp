@@ -8,21 +8,20 @@ extern float g_hero_ground_height;
 /* Checks whether there is a ledge or step just in front of the hero that it can step onto. */
 int hero_check_step_ahead(void)
 {
-    Hero *base = &g_hero;
     float first[4], second[4];
     float t;
-    if ((unsigned char)(char)base->gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) return 0;
-    if (base->motion.flat_speed < base->capsule_radius * 0.05f) return 0;
-    t = FastDiffRots(fast_arc_tan(base->motion.displacement[0], base->motion.displacement[1]), base->motion.rot[2]);
+    if ((unsigned char)(char)g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) return 0;
+    if (g_hero.motion.flat_speed < g_hero.capsule_radius * 0.05f) return 0;
+    t = FastDiffRots(fast_arc_tan(g_hero.motion.displacement[0], g_hero.motion.displacement[1]), g_hero.motion.rot[2]);
     if (0.5235988497734069824f < t) return 0;
-    *(VecQuad *)first = *(VecQuad *)&base->motion;
-    first[0] += FastCos(base->motion.rot[2]) * base->capsule_radius * 0.75f;
-    first[1] += FastSin(base->motion.rot[2]) * base->capsule_radius * 0.75f;
+    *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
+    first[0] += FastCos(g_hero.motion.rot[2]) * g_hero.capsule_radius * 0.75f;
+    first[1] += FastSin(g_hero.motion.rot[2]) * g_hero.capsule_radius * 0.75f;
     *(VecQuad *)second = *(VecQuad *)first;
     first[2] += 0.47f;
     second[2] -= 1.0f;
-    if (!CollLine(first, second, 2, base->moby, 0)) return 0;
-    t = g_hero_ground_height - base->motion.pos[2];
+    if (!CollLine(first, second, 2, g_hero.moby, 0)) return 0;
+    t = g_hero_ground_height - g_hero.motion.pos[2];
     if (t < 0.37f) {
         if (-1.0f < t) return 1;
         else return 0;

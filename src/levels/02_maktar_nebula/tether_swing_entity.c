@@ -35,17 +35,15 @@ int tether_swing_entity(Moby *actor) {
     float flatOffset[4];
     char *point;
     unsigned char *entityPos;
-    Hero *hero;
 
     if (entity->oclass == 0x9C8 /* moby class 2504 */)
         tilt = g_tether_swing_tilts[1];
     else
         tilt = g_tether_swing_tilts[0];
     heading = actor->rot[2];
-    hero = &g_hero;
     if (FastDiffRots(actor->rot[2],
-                      fast_arc_tan(hero->motion.pos[0] - actor->position[0],
-                                    hero->motion.pos[1] - actor->position[1])) < 1.5707964f)
+                      fast_arc_tan(g_hero.motion.pos[0] - actor->position[0],
+                                    g_hero.motion.pos[1] - actor->position[1])) < 1.5707964f)
         heading = FastAddRotations(heading, 3.1415927f);
     point = ((char *)state->velocity);
     vec_build_spherical_offset(wantedVel, state->radius, heading, tilt * 0.01745329424738884f);

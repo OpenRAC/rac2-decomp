@@ -96,45 +96,40 @@ void seq_update_disc_player(void)
         }
         break;
     case 2: {
-        DiscPlayerSeqState *s = &g_disc_player_seq_state;
-        if (s->frame >= 20)
-            s->frame %= 20;
-        load_start_disc_read(s->buffers[s->buffer_index],
-                      g_disc_table.slides[s->frame].sector + g_disc_table.bonus_base,
-                      g_disc_table.slides[s->frame].size);
-        s->state = 3;
+        if (g_disc_player_seq_state.frame >= 20)
+            g_disc_player_seq_state.frame %= 20;
+        load_start_disc_read(g_disc_player_seq_state.buffers[g_disc_player_seq_state.buffer_index],
+                      g_disc_table.slides[g_disc_player_seq_state.frame].sector + g_disc_table.bonus_base,
+                      g_disc_table.slides[g_disc_player_seq_state.frame].size);
+        g_disc_player_seq_state.state = 3;
         break;
     }
     case 3: {
-        DiscPlayerSeqState *s;
         if (g_sequence_active_flag)
             break;
-        s = &g_disc_player_seq_state;
-        s->ready = 1;
-        s->buffer_index ^= 1;
+        g_disc_player_seq_state.ready = 1;
+        g_disc_player_seq_state.buffer_index ^= 1;
         if (data_advance_to_next_item_group()) {
-            s->state = 4;
-            switch (g_disc_player_seq_table.rows[s->row].kind) {
+            g_disc_player_seq_state.state = 4;
+            switch (g_disc_player_seq_table.rows[g_disc_player_seq_state.row].kind) {
             case 0:
-                s->timer = g_disc_player_seq_table.rows[s->row].delay;
+                g_disc_player_seq_state.timer = g_disc_player_seq_table.rows[g_disc_player_seq_state.row].delay;
                 break;
             case 1:
             case 2:
-                s->timer = s->base + s->step * (g_disc_player_seq_table.rows[s->row].count - 1);
+                g_disc_player_seq_state.timer = g_disc_player_seq_state.base + g_disc_player_seq_state.step * (g_disc_player_seq_table.rows[g_disc_player_seq_state.row].count - 1);
                 break;
             }
         } else {
-            s->state = 5;
+            g_disc_player_seq_state.state = 5;
         }
         break;
     }
     case 4: {
-        DiscPlayerSeqState *s;
         ApproachValue(&g_screen_fade, 0.0f, 0.06666667f);
         if (data_query_shared_block()) {
-            s = &g_disc_player_seq_state;
-            s->state = 2;
-            s->frame = g_disc_player_seq_table.rows[s->row].frame;
+            g_disc_player_seq_state.state = 2;
+            g_disc_player_seq_state.frame = g_disc_player_seq_table.rows[g_disc_player_seq_state.row].frame;
         }
         break;
     }

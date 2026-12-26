@@ -27,48 +27,45 @@ typedef struct S {
  * and they build it a second time for the store, so both spellings are kept here. */
 void hero_update_landing_slide(void)
 {
-    Hero *hero = &g_hero;
     f32 overshoot;
     f32 dist, range, ang;
 
-    if (hero->wall_hit != 0) {
-        if (0.0f < hero->ground_distance) {
-            if (hero->motion.full_speed < 0.050000004f) {
-                dist = FastVecLength(hero->motion.velocity);
+    if (g_hero.wall_hit != 0) {
+        if (0.0f < g_hero.ground_distance) {
+            if (g_hero.motion.full_speed < 0.050000004f) {
+                dist = FastVecLength(g_hero.motion.velocity);
                 if (dist < 0.050000004f) {
-                    if (hero->stick_magnitude < 0.2f) {
-                        int state = hero->state.control_mode;
+                    if (g_hero.stick_magnitude < 0.2f) {
+                        int state = g_hero.state.control_mode;
 
                         if (state == 0 || state == 2 || state == 4 || state == 10
                             || state == 1) {
-                            Hero *heroAlias = &g_hero;
 
-                            heroAlias->wall_push_timer = 5;
+                            g_hero.wall_push_timer = 5;
                         }
                     }
                 }
             }
         }
     }
-    hero = &g_hero;
-    if (hero->wall_push_timer != 0) {
-        dist = vec_distance_xy(hero->motion.pos, hero->wall_contact_point);
-        range = hero->capsule_radius * 0.9f;
+    if (g_hero.wall_push_timer != 0) {
+        dist = vec_distance_xy(g_hero.motion.pos, g_hero.wall_contact_point);
+        range = g_hero.capsule_radius * 0.9f;
         if (dist < range) {
-            f32 dx = hero->motion.pos[0] - hero->wall_contact_point[0];
-            f32 dy = hero->motion.pos[1] - hero->wall_contact_point[1];
+            f32 dx = g_hero.motion.pos[0] - g_hero.wall_contact_point[0];
+            f32 dy = g_hero.motion.pos[1] - g_hero.wall_contact_point[1];
 
             ang = fast_arc_tan(dx, dy);
-            if (dist < hero->capsule_radius * 0.05f)
-                ang = hero->motion.rot[2];
+            if (dist < g_hero.capsule_radius * 0.05f)
+                ang = g_hero.motion.rot[2];
             overshoot = dist - range;
-            math_spring_float_to_goal(&overshoot, (f32 *)(&hero->wall_push_speed), 0.0f, 0.03f, 0.3f, 0.046666667f);
-            hero->motion.platform_delta[0] = FastCos(ang) * hero->wall_push_speed;
-            hero->motion.platform_delta[1] = FastSin(ang) * hero->wall_push_speed;
-            hero->motion.platform_delta[2] = 0.0f;
+            math_spring_float_to_goal(&overshoot, (f32 *)(&g_hero.wall_push_speed), 0.0f, 0.03f, 0.3f, 0.046666667f);
+            g_hero.motion.platform_delta[0] = FastCos(ang) * g_hero.wall_push_speed;
+            g_hero.motion.platform_delta[1] = FastSin(ang) * g_hero.wall_push_speed;
+            g_hero.motion.platform_delta[2] = 0.0f;
         }
     } else {
-        *(int *)((char *)(u8 *)hero + 0x274) = 0;
+        g_hero.wall_push_speed = 0;
     }
 }
 
@@ -77,14 +74,13 @@ void hero_update_landing_slide(void)
 /* reads a 16-bit state word out of a fixed global block and, when it is non-zero, maps a second byte of that block onto a return code 0/1/2/3; otherwise it runs a reset call, builds a float either from a query on a sub-object of the block or from two floats stored in the block, and classifies it against a stored angle */
 int hero_classify_input_direction(void)
 {
-    Hero *hero = &g_hero;
     float value;
     int result;
     int state;
 
     result = 2;
-    if (hero->locked_on != 0) {
-        state = hero->strafe_anim_state;
+    if (g_hero.locked_on != 0) {
+        state = g_hero.strafe_anim_state;
         if (state == 0)
             result = 0;
         else if (state == 3)
@@ -95,10 +91,10 @@ int hero_classify_input_direction(void)
             result = 1;
     } else {
         hero_resolve_stick_direction(0, 1.0f);
-        if (hero->gravity_mode != HERO_GRAVITY_WORLD_DOWN)
-            value = hero_get_direction_angle_delta(hero->motion.move_dir, 0);
+        if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN)
+            value = hero_get_direction_angle_delta(g_hero.motion.move_dir, 0);
         else
-            value = fast_subtract_rotations(hero->motion.move_yaw, hero->motion.rot[2]);
+            value = fast_subtract_rotations(g_hero.motion.move_yaw, g_hero.motion.rot[2]);
         if (FastDiffRots(value, 3.1415929794311523437500e+00f) < 7.8539824485778808593750e-01f)
             result = 3;
         else if (FastDiffRots(value, -1.5707964897155761718750e+00f) < 7.8539824485778808593750e-01f)
@@ -223,7 +219,6 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
 {
     int lookupIndex;
     int offset;
-    Hero *hero;
 
     if (PadPressedWithin(0x40, slot, &lookupIndex) == 0)
         return 0;
@@ -234,9 +229,8 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
             return 1;
         }
     }
-    hero = &g_hero;
-    if (hero->locked_on != 0) {
-        if (0.9f < hero->stick_magnitude) {
+    if (g_hero.locked_on != 0) {
+        if (0.9f < g_hero.stick_magnitude) {
             if (hero_classify_input_direction() != 2) {
                 hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
                 return 1;
@@ -254,20 +248,19 @@ int hero_try_start_move_from_buffer(int slot, int allowFallback)
 /* On a byte-addressable root base: if the word at +6228 is set, calls a helper with it and clears it, then clears bits 0 and 6 of the 16-bit field at +52 of each object pointed to by the base words at +4880 and +4884. */
 void hero_clear_target_flags(void)
 {
-    Hero *hero = &g_hero;
     int heldHandle;
     S *firstTarget;
     S *secondTarget;
 
-    heldHandle = (int)hero->fidget_moby;
+    heldHandle = (int)g_hero.fidget_moby;
     if (heldHandle != 0) {
         DeleteMoby(heldHandle);
-        *(int *)&hero->fidget_moby = 0;
+        g_hero.fidget_moby = 0;
     }
-    firstTarget = hero->items[3].moby;
+    firstTarget = g_hero.items[3].moby;
     if (firstTarget != 0)
         firstTarget->flags &= ~0x41;
-    secondTarget = hero->items[3].moby2;
+    secondTarget = g_hero.items[3].moby2;
     if (secondTarget != 0)
         secondTarget->flags &= ~0x41;
 }

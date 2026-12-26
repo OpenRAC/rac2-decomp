@@ -74,7 +74,7 @@ void TransferStateToNearestEligibleObject(Moby *object) {
     }
     if (best != 0) {
         best_data = best->pvars;
-        frame = *(unsigned short *)&g_trooper_spawn_delay_max;
+        frame = g_trooper_spawn_delay_max;
         best_data->entry_path = source_data->entry_path;
         best_data->start_path = source_data->start_path;
         best_data->fight_path = source_data->fight_path;

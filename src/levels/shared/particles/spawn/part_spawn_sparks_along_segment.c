@@ -49,7 +49,7 @@ void part_spawn_sparks_along_segment(void *unused, void *position, void *directi
             particle->timer = 120;
             puff->state = PUFF_FADES_OUT_FROM_MAX;
             puff->max_alpha = 127;
-            puff->max_timer = *(u8 *)&particle->timer;
+            puff->max_timer = particle->timer;
         }
     }
 }

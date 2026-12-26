@@ -17,7 +17,7 @@ static __inline__ void copy_xyz(float *out, float *in)
     out[0] = in[0];
     out[1] = in[1];
     out[2] = in[2];
-    *(int *)&out[3] = 0;
+    out[3] = 0;
 }
 
 /* After its delay a particle flies on, goes quickly halfway to its end size and half its alpha, and then slowly the

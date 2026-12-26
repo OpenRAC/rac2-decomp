@@ -96,7 +96,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         g_hero.weapon_cooldown = 0x21;
     }
     if ((s32)g_hero.lock_target != 0)
-        *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
+        g_hero.aim_target = g_hero.lock_target;
     vars->unknown20 = 0;
     if (g_hero.item_near_wall != 0) {
         FastVecScale(&direction, &moby->rot_rows[1], -1.0f);
@@ -139,7 +139,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
     if (g_game_l00_mode == GAME_MODE_PLAY && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
         (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x13 && ready != 0) {
         if ((s32)g_hero.lock_target != 0)
-            *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
+            g_hero.aim_target = g_hero.lock_target;
         if (get_ammo(-1)) {
             Vec start, step, muzzle, offset;
             int hits;

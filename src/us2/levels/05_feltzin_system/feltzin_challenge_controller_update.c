@@ -72,7 +72,6 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
 {
     FeltzinChallengeVars *vars = moby->pvars;
     int on;
-    Hero *hero_data;
     Moby *held_moby;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
@@ -119,7 +118,6 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
         g_feltzin_challenge_param_c[0] = g_game_flag_table[0x64];
         if (!g_feltzin_challenge_data) g_feltzin_no_challenge_flag = 1;
         else g_feltzin_no_challenge_flag = 0;
-        hero_data = &g_hero;
         g_feltzin_record_flag_a[0] = g_ship_settings_byte_a[0];
         g_feltzin_record_flag_b[0] = g_ship_settings_byte_b[0];
         g_feltzin_record_flag_c[0] = g_ship_settings_byte_c[0];
@@ -133,9 +131,9 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
         g_feltzin_challenge_state.settings[1] = vars->unk_08;
         g_feltzin_challenge_state.settings[2] = vars->unk_0C;
         g_feltzin_challenge_state.settings[3] = vars->unk_10;
-        held_moby = hero_data->moby;
+        held_moby = g_hero.moby;
         if (held_moby)
-            *(short *)&held_moby->flags |= 0x41;
+            held_moby->flags |= 0x41;
         /* fall through */
     case 1:
         on = 1;

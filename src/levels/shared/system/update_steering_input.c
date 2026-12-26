@@ -3,6 +3,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "structs/pad.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
@@ -48,7 +49,6 @@ typedef struct {
     float comboInverse;
 } RollState;
 
-extern ShipPad g_pad_state;
 extern int g_current_map_index;
 extern unsigned char g_cheat_mirrored_levels;
 extern float g_ship_stick_deadzone __attribute__((sda));
@@ -77,15 +77,15 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
     RollState *roll;
 
     cam_load_parameter_set(obj);
-    horizontal = -g_pad_state.stickX;
-    vertical = g_pad_state.stickY;
+    horizontal = -g_pad_state.analog[2];
+    vertical = g_pad_state.analog[3];
     if (math_fabs(vertical) < g_ship_stick_deadzone) {
         if (vertical == 0.0f) {
-            if (g_pad_state.input.words.held & 0x1000) {
+            if (g_pad_state.held & 0x1000) {
                 vertical = -g_ship_vertical_input_ramp;
                 g_ship_vertical_input_ramp += g_ship_input_ramp_step;
                 if (g_ship_vertical_input_ramp > 1.0f) g_ship_vertical_input_ramp = 1.0f;
-            } else if (g_pad_state.input.words.held & 0x4000) {
+            } else if (g_pad_state.held & 0x4000) {
                 vertical = g_ship_vertical_input_ramp;
                 g_ship_vertical_input_ramp += g_ship_input_ramp_step;
                 if (g_ship_vertical_input_ramp > 1.0f) g_ship_vertical_input_ramp = 1.0f;
@@ -104,11 +104,11 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
             vertical = (vertical + g_ship_stick_deadzone) / (1.0f - g_ship_stick_deadzone);
     }
     if (horizontal == 0.0f) {
-        if (g_pad_state.input.words.held & 0x8000) {
+        if (g_pad_state.held & 0x8000) {
             horizontal = g_ship_horizontal_input_ramp;
             g_ship_horizontal_input_ramp += g_ship_input_ramp_step;
             if (g_ship_horizontal_input_ramp > 1.0f) g_ship_horizontal_input_ramp = 1.0f;
-        } else if (g_pad_state.input.words.held & 0x2000) {
+        } else if (g_pad_state.held & 0x2000) {
             horizontal = -g_ship_horizontal_input_ramp;
             g_ship_horizontal_input_ramp += g_ship_input_ramp_step;
             if (g_ship_horizontal_input_ramp > 1.0f) g_ship_horizontal_input_ramp = 1.0f;
@@ -132,7 +132,7 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
     }
     *(VecQuad *)axis = 0;
     axis[3] = axis[2] = 1.0f;
-    if (state->mode < 2 && ((g_pad_state.input.words.pressed & 3) || path_is_touching_linked_point(obj))) {
+    if (state->mode < 2 && ((g_pad_state.pressed & 3) || path_is_touching_linked_point(obj))) {
         if (math_fabs(FastVecDot(axis, obj)) < 0.7f)
             state->mode = 2;
     }
@@ -156,14 +156,14 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
     if (roll->rollTimer && FastDecTimer(&roll->rollTimer))
         roll->rollDirection = 0;
     if (roll->rollDelay == 0) {
-        if (g_pad_state.input.buttons & 0xC) {
+        if (((ShipPad *)&g_pad_state)->input.buttons & 0xC) {
             roll->rollTimer = g_ship_roll_timer_value;
             {
                 float inverse = 1.0f / IntToFloat(roll->rollTimer);
                 roll->rollDelay = roll->rollTimer + g_ship_roll_delay_offset;
                 roll->rollInverse = inverse;
             }
-            if (g_pad_state.input.words.held & 4) roll->rollDirection = -1;
+            if (g_pad_state.held & 4) roll->rollDirection = -1;
             else roll->rollDirection = 1;
             if (g_cheat_mirrored_levels) roll->rollDirection = roll->rollDirection == -1 ? 1 : -1;
         }
@@ -171,7 +171,7 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
         FastDecTimer(&roll->rollDelay);
     }
     if (FastDecTimer(&roll->comboDelay) && g_ship_combo_enabled && g_current_map_index != 20) {
-        if ((g_pad_state.input.words.held & 3) == 3 || (g_pad_state.input.words.held & 0xC) == 0xC) {
+        if ((g_pad_state.held & 3) == 3 || (g_pad_state.held & 0xC) == 0xC) {
             unsigned short duration = g_ship_roll_duration;
             roll->comboDelay = g_ship_combo_delay;
             g_ship_state = 7;

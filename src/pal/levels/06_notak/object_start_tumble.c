@@ -33,7 +33,7 @@ void object_start_tumble_pal(Moby *moby)
     if (g_machine_hit_flag != 0) {
         vec_scale_to_length(vars, vars, 0.14000002f);
         vars->unk_08 = vars->unk_08 + 0.22000001f;
-        *(unsigned int *)&moby->update = (unsigned int)moby_fade_out_update_pal;
+        moby->update = moby_fade_out_update_pal;
         moby->scale = moby->scale * 0.75f;
         set_moby_color(moby, 0x10, 0x10, 0x10);
     }

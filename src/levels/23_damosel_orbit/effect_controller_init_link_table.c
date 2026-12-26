@@ -41,7 +41,7 @@ void effect_controller_init_link_table(Moby *moby) {
         g_effect_link_cursor[0] = 0;
         moby->draw_dist = 0x50;
         moby->update_dist = 0xFF;
-        *(s32 *)&pvars->unk_00 = 0;
+        pvars->unk_00 = 0;
         pvars->unk_08 = 0;
         pvars->unk_04 = 0;
         start_position.q = 0;

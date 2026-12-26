@@ -228,7 +228,7 @@ void part_update_color_changing(Particle *particle)
     direction[0] = data->velocity[0];
     direction[1] = data->velocity[1];
     direction[2] = data->velocity[2];
-    drift[0] = *(float *)(drift_address + 0);
+    drift[0] = *(float *)drift_address;
     drift[1] = *(float *)(drift_address + 4);
     drift[2] = *(float *)(drift_address + 8);
     drift[3] = 0;
@@ -453,19 +453,17 @@ int menu_get_saved_value(void)
 /* Clears two fields of the pause menu state. */
 void menu_clear_block_fields(void)
 {
-    MenuSystem *menu = &g_menu_block_fields;
 
-    menu->unk_0F0 = 0;
-    menu->saved_value = 0;
+    g_menu_block_fields.unk_0F0 = 0;
+    g_menu_block_fields.saved_value = 0;
 }
 
 /* Sets two fields of the pause menu state. */
 void menu_init_block_fields(void)
 {
-    MenuSystem *menu = &g_menu_block_fields_a;
 
-    menu->unk_0F0 = g_menu_block_fields_b;
-    menu->saved_value = 1;
+    g_menu_block_fields_a.unk_0F0 = g_menu_block_fields_b;
+    g_menu_block_fields_a.saved_value = 1;
 }
 
 /* KEPT in the next two: the address as an integer, because retail adds the start of the list to the index. */
@@ -624,14 +622,13 @@ void menu_restore_saved_screen_image(int from_end)
     int remaining;
     int address;
     char *source;
-    MenuSystem *menu = &g_menu_system;
 
-    menu->restored_from = (from_end != 0) ? 2 : 1;
+    g_menu_system.restored_from = (from_end != 0) ? 2 : 1;
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     g_frame_counter_3++;
     remaining = g_screen_height * SCREEN_LINE_SIZE;
-    source = menu->background;
+    source = g_menu_system.background;
     address = g_vram_frame_base;
     if (from_end != 0) {
         address = VRAM_IMAGE_END - remaining;
@@ -721,26 +718,23 @@ void menu_enter_pause_mode_two(void)
 /* The second step of the opening only goes on to the third. */
 void menu_enter_pause_mode_three(void)
 {
-    MenuSystem *menu = &g_pause_menu_batch;
 
-    menu->state = MENU_CHANGES_PAGE;
-    menu->page_frames = 0;
+    g_pause_menu_batch.state = MENU_CHANGES_PAGE;
+    g_pause_menu_batch.page_frames = 0;
 }
 
 /* The last step of the opening: the page asked for becomes the current one, and the menu is open. */
 void menu_enter_pause_mode_four(void)
 {
-    MenuSystem *menu;
 
     gfx_set_clear_color_packet(0, 0, 0, 0x38);
-    menu = &g_menu_system;
-    if (menu->page_frames == 0) {
-        menu->page_frames = 1;
+    if (g_menu_system.page_frames == 0) {
+        g_menu_system.page_frames = 1;
     }
-    menu->state = MENU_IS_OPEN;
-    menu->current = menu->next;
-    menu->next = 0;
-    menu->page_frames = 0;
+    g_menu_system.state = MENU_IS_OPEN;
+    g_menu_system.current = g_menu_system.next;
+    g_menu_system.next = 0;
+    g_menu_system.page_frames = 0;
 }
 
 extern s16 g_sequence_active_flag;

@@ -6,6 +6,7 @@
 #include "game/audio.h"
 #include "globals/loader_archives.h"
 #include "structs/disc_table.h"
+#include "globals/hero_moby_default.h"
 
 extern void VU1_syncChain(int);
 extern int gfx_wait_paths_idle(int, int);
@@ -315,7 +316,7 @@ typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
 extern UploadTable upload_table __asm__("D_0014B540");
 typedef struct { char p0[0x30]; int index; char p1[4]; long word; } UploadState;
-extern UploadState g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_table[];
 extern int g_packet_buffer_index[] __attribute__((sda));
 extern int g_vram_clut_second[] __attribute__((sda));
@@ -330,12 +331,10 @@ void LoadDiscTableTexture(int index)
     GsLoadImage packet;
     char *base;
     char *clut;
-    UploadState *state;
     UploadTable *table;
     int width, log;
 
-    state = &g_hero_moby_default;
-    state->index = index;
+    g_hero_moby_default.audio = index;
     VU1_syncChain(CHAIN_END);
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read(1);
@@ -365,7 +364,7 @@ void LoadDiscTableTexture(int index)
         clut_base = (((long)g_vram_clut_second[0] >> 8) << 37) | 0x400000000L;
         word = tex | clut_base;
         word |= 0x8000000000000000UL;
-        state->word = word;
+        ((UploadState *)&g_hero_moby_default)->word = word;
     }
 }
 
@@ -479,7 +478,7 @@ void tex_relocate_render_groups(RenderHeader *base, char *textures, unsigned cha
 
 /* Copies four header bytes and turns two stored offsets into real addresses. */
 void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
-    *(u8 *)(dest + 4) = *(u8 *)(src + 0);
+    *(u8 *)(dest + 4) = *(u8 *)src;
     *(u8 *)(dest + 5) = *(u8 *)(src + 1);
     *(u8 *)(dest + 6) = *(u8 *)(src + 2);
     *(u8 *)(dest + 7) = *(u8 *)(src + 3);
@@ -492,14 +491,13 @@ void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
    address, so alignment is applied after subtracting the read size. */
 int LoadLevelChunkFromDisc(void)
 {
-    DiscTable *toc = &g_disc_table;
-    int sectors = toc->level_common.size;
+    int sectors = g_disc_table.level_common.size;
     int bytes = ((sectors << 11) + 0x1057) & 0xFFFFF000;
     int addr = ((int)g_load_memory_ceiling - bytes) & -16;
 
     g_level_data_ptr = (int *)addr;
     *(unsigned int *)addr = 0x60;
-    load_read_disc_sectors_blocking((int)g_level_data_ptr + *g_level_data_ptr, toc->level_common.sector + toc->misc_base, toc->level_common.size);
+    load_read_disc_sectors_blocking((int)g_level_data_ptr + *g_level_data_ptr, g_disc_table.level_common.sector + g_disc_table.misc_base, g_disc_table.level_common.size);
     return 1;
 }
 
@@ -533,15 +531,14 @@ int ServiceLevelArchiveLoad(void)
     }
     switch (g_loader_archives.stage) {
     case 0: {
-        DiscTable *toc = &g_disc_table;
         unsigned int bytes;
 
-        bytes = ((toc->level_gameplay.size << 11) + 4095) & 0xFFFFF000;
+        bytes = ((g_disc_table.level_gameplay.size << 11) + 4095) & 0xFFFFF000;
         g_loader_archives.archive1 = g_archive_end_address - bytes;
-        bytes = ((toc->level_core.size << 11) + 4095) & 0xFFFFF000;
+        bytes = ((g_disc_table.level_core.size << 11) + 4095) & 0xFFFFF000;
         g_loader_archives.archive0 = g_loader_archives.archive1 - bytes;
         g_load_header_flag[0] = 0;
-        load_read_disc_sectors_blocking(g_loader_archives.archive0, toc->level_core.sector + toc->level_base, toc->level_core.size);
+        load_read_disc_sectors_blocking(g_loader_archives.archive0, g_disc_table.level_core.sector + g_disc_table.level_base, g_disc_table.level_core.size);
         g_loader_archives.stage++;
         break;
     }
@@ -652,11 +649,10 @@ extern int ref_00294070_02 __attribute__((sda));
    update run, then store the sum of the two counters there. */
 void load_select_segment_update_world(int index)
 {
-    SegTable *table = &g_scene_playback_part_table;
 
-    table->cur = table->entry[index];
+    g_scene_playback_part_table.cur = g_scene_playback_part_table.entry[index];
     load_relocate_world_object_parts();
-    table->cur = ref_00294070_01 + ref_00294070_02;
+    g_scene_playback_part_table.cur = ref_00294070_01 + ref_00294070_02;
 }
 
 /* Clears the class cache table and marks all its slots as empty. */
@@ -763,18 +759,14 @@ void load_cached_moby_class(int id, int index, int *data)
         fast_decompress(src, &g_decode_header);
         FlushCache(0);
     }
-    {
-        ClassCache *cache = &g_load_slots;
-        DecodeHeader *decoded = &g_decode_header;
 
-        saved = g_class_cache_count;
-        work.map[0] = cache->map;
-        g_class_cache_count = cache->slot;
-        load_register_class_cache_object(decoded, (char *)cache - (cache->map << 4), work.map, id);
-        g_class_cache_sizes[cache->slot] = 0xFFF00000;
-        loaded = g_class_cache_objects[g_class_slot_lookup[id]];
-        g_class_cache_count = saved;
-    }
+    saved = g_class_cache_count;
+    work.map[0] = g_load_slots.map;
+    g_class_cache_count = g_load_slots.slot;
+    load_register_class_cache_object(&g_decode_header, (char *)&g_load_slots - (g_load_slots.map << 4), work.map, id);
+    g_class_cache_sizes[g_load_slots.slot] = 0xFFF00000;
+    loaded = g_class_cache_objects[g_class_slot_lookup[id]];
+    g_class_cache_count = saved;
     for (i = 0; i < loaded->sound_count; i++)
         ((ClassEntry *)loaded->sounds)[i].f1C = 4;
     {

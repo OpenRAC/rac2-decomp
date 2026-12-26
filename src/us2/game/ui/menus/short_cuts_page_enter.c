@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "globals/player_stats.h"
 
 extern UiState *g_ui[] __attribute__((sda));
-extern int g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_special_items_flag;
@@ -20,7 +21,7 @@ extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 /* short_cuts_page_enter_us2, the v2.00 copy of short_cuts_page_enter: the same C, where the last test also needs g_current_map_index > 0. */
 int short_cuts_page_enter_us2(void)
 {
-    if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
+    if (g_ui[0] != 0 && ((unsigned char *)&g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
         if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))

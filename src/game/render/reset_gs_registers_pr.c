@@ -2,6 +2,7 @@
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
+#include "globals/screen_width.h"
 
 extern void FontSetWindow(void *window, int y_min, int y_max, int x_min, int x_max, int x_anchor, int y_start,
     int line_height, int flags);
@@ -302,7 +303,7 @@ typedef struct { char pad[0x34]; int time; char gap[0x14]; unsigned char *subs; 
 extern SubtitleState g_scene_playback_state;
 extern volatile unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_toggle_option_b[] __attribute__((sda));
-extern int g_screen_width[] __attribute__((sda));
+extern ScreenWidth g_screen_width __attribute__((sda));
 extern unsigned char g_str_pulsing_window_text[];
 extern unsigned int strlen(unsigned char *);
 extern void gfx_draw_rounded_box(int, int, int, int, int, int);
@@ -323,7 +324,7 @@ void DrawSubtitles(void)
             int y = 0x40;
             int alpha = 0xB0000000;
             unsigned char *str;
-            if (g_scene_playback_state.subs[p->text[idx] + 1] != '*') y = g_screen_width[1] - 0xC8;
+            if (g_scene_playback_state.subs[p->text[idx] + 1] != '*') y = g_screen_width.height - 0xC8;
             else if (g_display_mode_flag) y = 0x18;
             if (p->end - g_scene_playback_state.time < 0x12)
                 alpha = (int)(p->end - (long)(g_scene_playback_state.time - 1)) << 27;
@@ -338,7 +339,7 @@ void DrawSubtitles(void)
             unsigned short win[16];
             short w, h;
             int hw, hh;
-            int extent = g_screen_width[1];
+            int extent = g_screen_width.height;
             FontSetWindow(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
                           g_display_mode_flag ? extent - 0x36 : extent - 0x64, 0x12, 7);
             text_draw_window_medium(win, 0x80B0B0B0UL, &g_scene_playback_state.subs[p->text[idx]], -1);
@@ -347,8 +348,8 @@ void DrawSubtitles(void)
             h = win[7];
             hh = (h >> 1) + 5;
             hw = (w >> 1) + 10;
-            if ((short)win[5] + hh > g_screen_width[1] - 0x14)
-                win[5] = g_screen_width[1] - ((h >> 1) + 0x19);
+            if ((short)win[5] + hh > g_screen_width.height - 0x14)
+                win[5] = g_screen_width.height - ((h >> 1) + 0x19);
             gfx_draw_rounded_box((short)win[5] - hh, (short)win[5] + hh, 0x100 - hw, 0x100 + hw, 0x60, 0x40404);
             win[9] &= ~4;
             if (strlen(&g_scene_playback_state.subs[p->text[idx]]) < 0x96)
@@ -368,10 +369,10 @@ void DrawSubtitles(void)
 void EmitTexturedRectangle(float x, float y, float w, float h, int u, int v, int uw, int vh,
                    const unsigned int *rgba, unsigned long tex)
 {
-    int left = FloatToInt(x * 16.0f) + g_screen_width[4] - 8;
-    int right = FloatToInt((x + w) * 16.0f) + g_screen_width[4] - 8;
-    int top = FloatToInt(y * 16.0f) + g_screen_width[5] - 8;
-    int bottom = FloatToInt((y + h) * 16.0f) + g_screen_width[5] - 8;
+    int left = FloatToInt(x * 16.0f) + g_screen_width.left - 8;
+    int right = FloatToInt((x + w) * 16.0f) + g_screen_width.left - 8;
+    int top = FloatToInt(y * 16.0f) + g_screen_width.top - 8;
+    int bottom = FloatToInt((y + h) * 16.0f) + g_screen_width.top - 8;
     int v_bottom;
     int u_right;
     int u0_fixed, u1_fixed;

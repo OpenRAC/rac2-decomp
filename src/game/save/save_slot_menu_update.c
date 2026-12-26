@@ -122,10 +122,9 @@ done:
         menu->cursor = menu->cursor + 1;
     g_save_slot_cursor = menu->cursor;
     if (buttons & 0x40) {
-        MemoryCardState *save = &g_memcard_state;
-        if (save->card[0].type == CARD_TYPE_PS2) {
+        if (g_memcard_state.card[0].type == CARD_TYPE_PS2) {
             snd_play_from_global_bank(4, 0, 0);
-            if (save->card[0].slots[menu->cursor].level != -1) {
+            if (g_memcard_state.card[0].slots[menu->cursor].level != -1) {
                 g_menu_system.question = 0;
                 g_menu_system.next = &g_page_save_question;
                 g_save_menu_cursor[0] = menu->cursor;

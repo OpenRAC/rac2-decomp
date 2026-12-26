@@ -112,7 +112,7 @@ void ferry_update_pal(Moby *moby)
             qcopy(moby->position, outbound+0x10);
             moby->rot[2] = fast_arc_tan(*(float *)((u8 *)outbound + 0x20) - moby->position[0], *(float *)((u8 *)outbound + 0x24) - moby->position[1]);
             context->unk_2D4 = moby->position[2];
-            *(int *)&context->child = 0;
+            context->child = 0;
             animation = moby->next_seq;
             if (animation != (rand() & 1)) {
                 index = rand() & 1;
@@ -157,11 +157,11 @@ void ferry_update_pal(Moby *moby)
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 5, 3);
             moby_set_state(moby, 3, -1);
         } else {
-            rate = vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos);
+            rate = vec_distance_xy(moby->position, g_hero.motion.pos);
             if (rate < 10.0f) {
                 if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, math_random_int_range(10, 20));
                 moby_transform_joint_to_world(moby, 0, (char *)&direction);
-                FastVecSub(&direction, (Vec4 *)g_hero.motion.body_center, &direction);
+                FastVecSub(&direction, g_hero.motion.body_center, &direction);
                 yaw = fast_arc_tan(direction.f[0], direction.f[1]);
                 yaw = fast_subtract_rotations(yaw, moby->rot[2]);
                 rate = -fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
@@ -213,13 +213,13 @@ void ferry_update_pal(Moby *moby)
         ApproachValue(&context->unk_2D0, context->unk_2CC, 0.40000004f);
         {
             float rate = context->rate_2B4;
-            math_step_value_toward_target(&context->lookahead, (float *)((char *)context+0x2BC), (float)(*(int *)((u8 *)outbound + 0)-1), rate*0.0072000003f, rate*0.0024f, context->unk_2D0*(rate*0.020000001f));
+            math_step_value_toward_target(&context->lookahead, (float *)((char *)context+0x2BC), (float)(*(int *)((u8 *)outbound)-1), rate*0.0072000003f, rate*0.0024f, context->unk_2D0*(rate*0.020000001f));
         }
         path_sample_position(outbound, 0, moby->position, &direction, 0, context->lookahead);
         moby->rot[2] = math_move_angle_toward_target(moby->rot[2], direction.f[2], 0.5f);
         lookahead = context->lookahead+6.0f;
         qzero_nc(&target);
-        if (lookahead < (float)(*(int *)((u8 *)outbound + 0)-1)) {
+        if (lookahead < (float)(*(int *)((u8 *)outbound)-1)) {
             float yaw;
             qcopy(&target, moby->position);
             qcopy(&velocity, moby->rot);
@@ -244,7 +244,7 @@ void ferry_update_pal(Moby *moby)
             child = part_spawn_ripple(&velocity, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
-        if ((float)(*(int *)((u8 *)outbound + 0)-1) <= context->lookahead) {
+        if ((float)(*(int *)((u8 *)outbound)-1) <= context->lookahead) {
             actuator_end_looping_waves(context->unk_2F0);
             context->unk_2F0 = -1;
             if (g_hero.ground_moby == (char *)moby && g_hero.grounded_frames) actuator_play_waves(&g_ferry_rumble_waves_c);
@@ -273,7 +273,7 @@ void ferry_update_pal(Moby *moby)
                 if (!context->child) break;
             }
             child = context->child;
-            FastVecSub(child+0x20, &target, (Vec4 *)g_hero.motion.pos);
+            FastVecSub(child+0x20, &target, g_hero.motion.pos);
             ((PoolRecord64 *)child)->f31 = 1;
             ((PoolRecord64 *)child)->f52 = 3;
         }
@@ -329,10 +329,10 @@ void ferry_update_pal(Moby *moby)
     case 6: {
         float rate;
         rate = context->rate_2B8*0.0032000002f;
-        math_step_value_toward_target(&context->lookahead, (float *)((char *)context+0x2BC), (float)(*(int *)((u8 *)inbound + 0)-1), rate, rate, context->rate_2B8*0.20000002f);
+        math_step_value_toward_target(&context->lookahead, (float *)((char *)context+0x2BC), (float)(*(int *)((u8 *)inbound)-1), rate, rate, context->rate_2B8*0.20000002f);
         path_sample_position(inbound, 0, moby->position, moby->rot, 0, context->lookahead);
         moby->position[2] -= 1.5f;
-        if ((float)(*(int *)((u8 *)inbound + 0)-1) <= context->lookahead) {
+        if ((float)(*(int *)((u8 *)inbound)-1) <= context->lookahead) {
             moby->state_time = 0;
             if (moby->next_seq != 7) anim_start_blended_pal(moby, 7, 0, 10);
             moby->state = 7; context->lookahead = 0.0f;

@@ -82,8 +82,8 @@ int save_pack_records(char *saveBuf, int slotIndex, int *records)
         rec = (char *)records;
         do {
             size += 8;
-            srcOffset = *(int *)(rec + 0) + slotIndex * *(int *)(rec + 4);
-            *(int *)(dst + 0) = *(int *)(rec + 8);
+            srcOffset = *(int *)rec + slotIndex * *(int *)(rec + 4);
+            *(int *)dst = *(int *)(rec + 8);
             *(int *)(dst + 4) = *(int *)(rec + 4);
             dst += 8;
             if (*(int *)(rec + 8) == 6000)
@@ -100,10 +100,10 @@ int save_pack_records(char *saveBuf, int slotIndex, int *records)
     }
     size += 8;
     *(int *)(dst + 4) = 0;
-    *(int *)(dst + 0) = -1;
+    *(int *)dst = -1;
     srcOffset = F2d5993bb_FUN_0029AEB0(saveBuf + 8, size);
     *(int *)(saveBuf + 4) = srcOffset;
-    *(int *)(saveBuf + 0) = size;
+    *(int *)saveBuf = size;
     return size + 8;
 }
 

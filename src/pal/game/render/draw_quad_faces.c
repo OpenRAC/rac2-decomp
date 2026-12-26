@@ -78,8 +78,8 @@ void DrawQuadFaces_pal(Moby *object)
     packet.tag[3] |= (long long)g_quad_packet_tag_bits_high << 32;
     packet.tag[0] = 0;
 
-    moby_get_facing_direction((Vec4 *)g_hero.motion.body_center, &up);
-    FastVecSub(&difference, &g_camera_eye_state, (Vec4 *)g_hero.motion.body_center);
+    moby_get_facing_direction(g_hero.motion.body_center, &up);
+    FastVecSub(&difference, &g_camera_eye_state, g_hero.motion.body_center);
     vec_scale_to_length(&packet.matrix[0], &difference, 1.0f);
     FastVecCross(&packet.matrix[1], &packet.matrix[0], &up);
     vec_scale_to_length(&packet.matrix[1], &packet.matrix[1], 1.0f);

@@ -384,28 +384,27 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
 
     case HERO_STATE_FREEZE_IN_WATER:
         {
-        Hero *player = &g_hero;
-        if (player->freeze_moby == 0) {
+        if (g_hero.freeze_moby == 0) {
             Moby *new_moby = CreateMoby(0x52A);
-            player->freeze_moby = new_moby;
-            if (player->freeze_moby != 0) {
-                qcopy(new_moby->position, &player->motion);
-                qcopy(new_moby->rot, player->motion.rot);
+            g_hero.freeze_moby = new_moby;
+            if (g_hero.freeze_moby != 0) {
+                qcopy(new_moby->position, &g_hero.motion);
+                qcopy(new_moby->rot, g_hero.motion.rot);
                 new_moby->draw_dist = 0x40;
-                ((Moby *)player->freeze_moby)->in_view = 1;
-                ((Moby *)player->freeze_moby)->update_dist = 0;
-                ((Moby *)player->freeze_moby)->alpha = 0;
-                ((Moby *)player->freeze_moby)->flags |= 0x800;
-                refresh_moby_spatial_bounds(player->freeze_moby);
-                PlayMobySound(0, 0, player->freeze_moby);
+                ((Moby *)g_hero.freeze_moby)->in_view = 1;
+                ((Moby *)g_hero.freeze_moby)->update_dist = 0;
+                ((Moby *)g_hero.freeze_moby)->alpha = 0;
+                ((Moby *)g_hero.freeze_moby)->flags |= 0x800;
+                refresh_moby_spatial_bounds(g_hero.freeze_moby);
+                PlayMobySound(0, 0, g_hero.freeze_moby);
             }
         }
-        if (player->freeze_moby) {
+        if (g_hero.freeze_moby) {
             Moby *source, *effect;
-            ((Moby *)player->freeze_moby)->alpha += FloatToInt(5.0f);
-            if (((Moby *)player->freeze_moby)->alpha > 0x80) ((Moby *)player->freeze_moby)->alpha = 0x80;
-            effect = player->freeze_moby;
-            source = player->moby;
+            ((Moby *)g_hero.freeze_moby)->alpha += FloatToInt(5.0f);
+            if (((Moby *)g_hero.freeze_moby)->alpha > 0x80) ((Moby *)g_hero.freeze_moby)->alpha = 0x80;
+            effect = g_hero.freeze_moby;
+            source = g_hero.moby;
             qcopy(effect->position, source->position);
             qcopy(effect->rot, source->rot);
             refresh_moby_spatial_bounds(effect);
@@ -494,9 +493,8 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         } else g_hero.swim_hard_press_frames=0;
     } else {g_hero.jump_button_frames=0;g_hero.swim_hard_press_frames=0;}
     if ((u32)g_pad_state.pressed&PAD_CROSS) {
-        hero = &g_hero;
-        if ((s32)(g_frame_l23_counter-FLD(hero, u32, 0xA54))<70) ++FLD(hero, s32, 0xA50);
-        FLD(hero, u32, 0xA54)=g_frame_l23_counter;
+        if ((s32)(g_frame_l23_counter-FLD(&g_hero, u32, 0xA54))<70) ++FLD(&g_hero, s32, 0xA50);
+        FLD(&g_hero, u32, 0xA54)=g_frame_l23_counter;
     }
     if (H(s16,0xA4E)>70) g_hero.swim_cross_tap_count=0;
     if ((u32)g_pad_state.held&PAD_SQUARE) g_hero.swim_cross_tap_count=0;
@@ -2085,8 +2083,7 @@ case HERO_STATE_APPROACH_TARGET_POSE:
     g_hero.motion.move_yaw = fast_arc_tan(workspace.state_62.difference.x, workspace.state_62.difference.y);
     distance = vec_length_xy(&workspace.state_62.difference);
     if (0.200000003f < distance) {
-        hero = &g_hero;
-        FLD(hero, float, 0x24b8) = 1.0f;
+        FLD(&g_hero, float, 0x24b8) = 1.0f;
         g_hero.motion.move_yaw = fast_arc_tan(workspace.state_62.difference.x, workspace.state_62.difference.y);
         g_hero.target_speed = distance; /* store in ordinary branch delay slot */
         if (distance < g_hero_distance_speed_params[0][2]) g_hero.target_speed = g_hero_distance_speed_params[0][1] * 0.0166666675f;

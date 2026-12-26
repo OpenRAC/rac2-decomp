@@ -10,13 +10,14 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/camera.h"
+#include "globals/player_stats.h"
 
 extern CheckpointState g_level_l01_checkpoint;
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
 extern unsigned char g_moby_group_flags[];
-extern u8 g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern int CarryLevelIndex SDATA(D_001A79F0);
 extern int g_teleporter_timer MACRO_ADDR;
 extern int CarryMode SDATA(D_L01_001A8FF4) __attribute__((sda));
@@ -61,7 +62,7 @@ flags_checked:
   if (moby->state==5) moby_set_state(moby,1,-1);
  }
  if (vars->x3C) {
-  if (!g_player_stats[0xA]) {
+  if (!g_player_stats.enabled) {
    moby->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
    moby->collision=0;
    return;

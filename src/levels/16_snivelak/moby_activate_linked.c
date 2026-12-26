@@ -79,7 +79,7 @@ extern s32 g_snivelak_target __attribute__((sda));
 
 /* clears the level state word and reseeds the two engine subsystems */
 void turret_reset_camera_state(void) {
-    *(s32 *)&g_hero.ship_moby = 0;
+    g_hero.ship_moby = 0;
     g_snivelak_target = 0;
     hero_start_move_state_walk_or_run(0);
     cam_set_mode_state(3);
@@ -134,7 +134,7 @@ void gfx_init_quad_packet_table(char *table) {
     *(float *)(table + 0x28) = first;
     *(float *)(table + 4) = third;
     *(float *)(table + 0x24) = fourth;
-    *(int *)(table + 0) = 0;
+    *(int *)table = 0;
     *(int *)(table + 0x10) = 0;
     *(int *)(table + 0x20) = 0;
     *(int *)(table + 0x30) = 0;
@@ -197,7 +197,6 @@ extern s32 g_player_stats;
 void trigger_box_update(Moby *moby) {
     char buf[0x30];
     char extent[0x10];
-    Hero *hero;
     char *lockedTarget;
 
     if (moby->state == 0) {
@@ -207,18 +206,17 @@ void trigger_box_update(Moby *moby) {
     }
     if (moby->state != 1)
         return;
-    hero = &g_hero;
-    lockedTarget = hero->ground_moby;
+    lockedTarget = g_hero.ground_moby;
     if (lockedTarget == 0 || lockedTarget != moby)
         return;
-    if (hero->grounded_frames == 0)
+    if (g_hero.grounded_frames == 0)
         return;
-    *(s32 *)(extent + 0) = 0;
+    *(s32 *)extent = 0;
     *(f32 *)(extent + 4) = 1.0f;
     *(s32 *)(extent + 8) = 0;
     *(f32 *)(extent + 0xC) = 1.0f;
     vec_scale_to_length(extent, extent, 10.0f);
     make_hit_descriptor(buf, moby, 1, extent, (f32)(g_player_stats * 200));
     *(u16 *)(buf + 0x1A) = (u16)moby->oclass;
-    QueueMobyImpact(hero->moby, buf);
+    QueueMobyImpact(g_hero.moby, buf);
 }

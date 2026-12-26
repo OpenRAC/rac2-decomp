@@ -18,7 +18,6 @@ void cam_swingshot_init_pal(unsigned char *object)
 {
     TargetCameraState *data=*(unsigned char **)(object+0x70);
     unsigned char *part=&data->follow;
-    Hero *hero=&g_hero;
     TargetCameraState *updated;
     unsigned char *tracking;
     unsigned char *translation;
@@ -28,7 +27,7 @@ void cam_swingshot_init_pal(unsigned char *object)
     *(float *)(part+0x58)=0.0017453294713050127f;
     *(float *)(part+0x5C)=-0.00436332356184721f;
     *(int *)(part+0x40)=0;
-    *(void **)(part+0x44)=(void *)hero->moby;
+    *(void **)(part+0x44)=(void *)g_hero.moby;
     {
         unsigned char *settings=*(unsigned char **)(object+0x70)+0xA0;
         *(float *)settings=4.639999866485596f;
@@ -64,20 +63,20 @@ void cam_swingshot_init_pal(unsigned char *object)
     qcopy(object+0x20,matrix+0x20);
     qcopy(object+0x40,object);
     *(short *)(object+0x7E)=0;
-    if((unsigned int)(hero->state.current-0x2B)<2) {
-        *(float *)(part+0x30)=FastCos(hero->swing_yaw);
-        *(float *)(part+0x34)=FastSin(hero->swing_yaw);
+    if((unsigned int)(g_hero.state.current-0x2B)<2) {
+        *(float *)(part+0x30)=FastCos(g_hero.swing_yaw);
+        *(float *)(part+0x34)=FastSin(g_hero.swing_yaw);
         *(int *)(part+0x38)=0;
-        updated->yaw=hero->swing_yaw;
-        *(void **)(tracking+8)=(void *)hero->swing_target_moby;
+        updated->yaw=g_hero.swing_yaw;
+        *(void **)(tracking+8)=(void *)g_hero.swing_target_moby;
     } else {
         unsigned char *direction=data->follow.dir;
-        FastVecSub(direction,hero->grapple_target->position,translation);
+        FastVecSub(direction,g_hero.grapple_target->position,translation);
         *(int *)(part+0x38)=0;
         *(int *)(part+0x3C)=0;
         vec_scale_to_length(direction,direction,1.0f);
         updated->yaw=fast_arc_tan(*(float *)(part+0x30),*(float *)(part+0x34));
-        *(void **)(tracking+8)=(void *)hero->grapple_target;
+        *(void **)(tracking+8)=(void *)g_hero.grapple_target;
     }
     g_camera_l00_state.blend.next_kind=2;
     g_camera_l00_state.blend.phase=1;

@@ -40,7 +40,6 @@ void spinning_collectible_update(Moby *actor)
 {
     SpinningCollectibleVars *state = actor->pvars;
     int i;
-    Hero *hero;
     switch (actor->state) {
     case 0:
         if (state->flag_index == -1 || g_level_progress_flags[state->flag_index + (g_current_map_index_gp << 2)] != 0) {
@@ -100,8 +99,7 @@ void spinning_collectible_update(Moby *actor)
                     part_spawn_sparkle_drift(actor);
             }
         }
-        hero = &g_hero;
-        if (hero->anim_flags & 2)
+        if (g_hero.anim_flags & 2)
             set_hero_animation(0, 0, 30.0f);
         if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
             g_collectible_spin_timer = 180;
@@ -109,7 +107,7 @@ void spinning_collectible_update(Moby *actor)
             g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             g_collectible_state_word = 0;
-            hero_reset_position_and_direction(&hero->motion, hero->motion.rot, 0, 0);
+            hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0, 0);
             cam_set_mode_state(0);
             MemcardSave(0, -1);
             DeleteMoby(actor);

@@ -30,7 +30,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern AttackChoices g_attack_choices;
-extern Hero g_hero;
 typedef struct {
  unsigned char pad0[0x260]; int trigger_list;
  unsigned char pad264[0x10]; short elevated;
@@ -76,13 +75,13 @@ void racer_update_item_use_pal(Moby *moby)
   while(target) {
    if(*(short *)(target + 0xaa)==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
     item_box_vars=*(unsigned char **)(target + 0x68);FastVecSub(delta,target+16,moby->position);
-    if(!*(int *)(item_box_vars + 0) && vector_length_sq(delta)<1) {
+    if(!*(int *)item_box_vars && vector_length_sq(delta)<1) {
      choice=vars->state;state=choice;
      if(*(int *)(item_box_vars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(item_box_vars + 4)==-1);
      if(choice==4) {vars->alternate=1;vars->alternate_timer=choices.unk_000[4];}
      else {int duration; vars->state=choice;duration=choices.unk_000[choice];vars->timer=0;vars->duration=duration;}
      if(moby->state!=3)snd_play_from_class_bank(0,0,moby,0xab8);
-     part_l04_spawn_burst_pal(target+16,vars->offset,8,0);*(int *)(item_box_vars + 0)=250;
+     part_l04_spawn_burst_pal(target+16,vars->offset,8,0);*(int *)item_box_vars=250;
     }
    }
    GetNextMobyInGroup(&target,target,0,0);

@@ -174,13 +174,13 @@ void racer_update_item_use(Moby *racer)
   while(target) {
    if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
     boxVars=target->pvars;FastVecSub(delta,target->position,racer->position);
-    if(!*(int *)(boxVars + 0) && vector_length_sq(delta)<1) {
+    if(!*(int *)boxVars && vector_length_sq(delta)<1) {
      choice=racerState->state;state=choice;
      if(*(int *)(boxVars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(boxVars + 4)==-1);
      if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.unk_000[4];}
      else {int duration; racerState->state=choice;duration=choices.unk_000[choice];racerState->timer=0;racerState->duration=duration;}
      if(racer->state!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
-     part_l04_spawn_burst(target->position,racerState->offset,8,0);*(int *)(boxVars + 0)=300;
+     part_l04_spawn_burst(target->position,racerState->offset,8,0);*(int *)boxVars=300;
     }
    }
    GetNextMobyInGroup(&target,target,0,0);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
+#include "globals/feltzin_challenge_state.h"
 
 extern void *moby_get_motion_data(struct Moby *);
 extern void moby_init_spawned_sub_object(struct Moby *object, int flag);
@@ -21,7 +22,7 @@ extern int g_level_object_extras[];
 
 extern char *g_moby_l05_list_head __attribute__((nosda));
 
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 
 extern int g_spawn_list_table[];
 
@@ -42,8 +43,8 @@ void entry_init_all_registered(void)
 
     for (i = 0; i < g_level_object_count; i++)
         entry_spawn_list_objects(g_level_object_list[i]);
-    g_feltzin_challenge_state[4] = 0;
-    g_feltzin_challenge_state[3] = 0;
+    g_feltzin_challenge_state.objectives = 0;
+    ((int *)&g_feltzin_challenge_state)[3] = 0;
     effect_remove_family_mobys();
 }
 

@@ -1697,9 +1697,8 @@ char *LoadLevelData_pal(int reload)
     g_render_state_word = 0xE0;
     if (g_hero_moby_default.hero) {
         Moby00618 *m = g_hero_moby_default.hero;
-        Hero *hero = &g_hero;
 
-        *(long long *)((char *)m + 0x38) = *(long long *)&hero->moby->light;
+        *(long long *)((char *)m + 0x38) = g_hero.moby->light;
     }
     cam_set_transition_frames(7.0f);
     switch (g_current_map_index) {

@@ -11,14 +11,14 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
     float scratch[4];
     Moby *debris = CreateMoby(kind);
     DebrisPiece2Vars *debris_vars;
-    float angle, speed, unit;
+    float angle, speed;
     if (debris) {
         float ratio = parent->scale / parent->pclass->scale;
         debris->scale = debris->pclass->scale * ratio;
         debris->in_view = 1;
         debris->flags |= MOBY_OWN_MATRIX;
         debris_vars = debris->pvars;
-        *(unsigned long long *)&debris->light = *(unsigned long long *)&parent->light;
+        debris->light = parent->light;
         debris->state = 1;
         qcopy(debris->position, position);
         euler_rotation_basis(debris->rot_rows, rotation);
@@ -37,12 +37,11 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
         }
         if (FastVecLength(velocity) == 0.0f) {
             angle = math_random_angle();
-            unit = 0.016666668f;
-            speed = math_random_float_range(2.0f, 4.0f) * unit;
+            speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
             scratch[0] = FastCos(angle) * speed;
             scratch[1] = FastSin(angle) * speed;
             scratch[2] = 0.0f;
-            scratch[2] = math_random_float_range(5.0f, 8.0f) * unit;
+            scratch[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
             qcopy(debris_vars, scratch);
         } else qcopy(debris_vars, velocity);
         if (FastVecLength(spin) == 0.0f) {

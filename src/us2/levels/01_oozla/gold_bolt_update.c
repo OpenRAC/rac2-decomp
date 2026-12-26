@@ -42,7 +42,6 @@ extern void hero_reset_for_area_start(s32);
  * Adapted from RAC1's gold_bolt_update (GPL-3.0). */
 void GoldBoltUpdate_us2(Moby *moby) {
     GoldBolt4688Vars *vars = moby->pvars;
-    Hero *h;
     Vec4A at, look, at2, look2;
     s32 i;
 
@@ -156,8 +155,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
                 }
             }
         }
-        h = &g_hero;
-        if (h->anim_flags & 2) {
+        if (g_hero.anim_flags & 2) {
             set_hero_animation(0, 0, 30.0f);
         }
         if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
@@ -167,7 +165,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
         value_set_entry_by_index_us2(0x129A, -1);
         help_unlock_entry(50);
         g_camera_lock_flag_gp = 0;
-        hero_reset_position_and_direction((Vec4A *)&h->motion, (Vec4A *)h->motion.rot, 0, 0);
+        hero_reset_position_and_direction((Vec4A *)&g_hero.motion, (Vec4A *)g_hero.motion.rot, 0, 0);
         cam_set_mode_state(0);
         MemcardSave(0, -1);
         DeleteMoby(moby);

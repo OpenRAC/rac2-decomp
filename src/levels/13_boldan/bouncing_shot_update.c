@@ -35,7 +35,6 @@ void bouncing_l13_shot_update(Moby *obj) {
     BouncingShotVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -61,34 +60,30 @@ void bouncing_l13_shot_update(Moby *obj) {
     frame.packet.strength = 1;
     (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        collision = &g_collision_l13_result;
-        hit = collision->moby;
+        hit = g_collision_l13_result.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
-                reread = &g_collision_l13_result;
-                model = reread->moby;
+                model = g_collision_l13_result.moby;
                 if (((int)model->update) != g_shot_l13_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_collision_l13_result.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_l13_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l13_result.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_collision_l13_result;
-            if (collision->surface > 0) {
+            if (g_collision_l13_result.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                qcopy(position, &g_collision_l13_result.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_l13_result.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_l13_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&ctx->timer)) {

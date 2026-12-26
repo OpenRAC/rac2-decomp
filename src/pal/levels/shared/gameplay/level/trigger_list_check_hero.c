@@ -18,7 +18,6 @@ void trigger_list_check_hero_pal(Moby *obj)
 {
     RecordedMobyClasses *table = obj->pvars;
     int *second_half;
-    Hero *hero_state;
     Hero *hero_base;
     int i;
     int j;
@@ -30,7 +29,6 @@ void trigger_list_check_hero_pal(Moby *obj)
         obj->update_dist = 0xFF;
         break;
     case 1:
-        hero_state = &g_hero;
         second_half = table->entries + 32;
         for (i = 0; i < 32; i++) {
             entry = table->entries[i];
@@ -39,7 +37,7 @@ void trigger_list_check_hero_pal(Moby *obj)
             if (IsPointInCuboid(g_hero.motion.pos, entry) == 0)
                 continue;
             if (table->count != 0) {
-                hero_state->glide_boost = 0.25f;
+                g_hero.glide_boost = 0.25f;
                 continue;
             }
             hero_base = (unsigned char *)(g_hero.motion.pos) - 0x80;

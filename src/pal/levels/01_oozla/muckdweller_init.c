@@ -76,7 +76,7 @@ void muckdweller_init_pal(Moby *obj) {
     p->scale = obj->scale;
     p->aim_height = p->info.aim_height;
     p->unk_0C0 = g_muckdweller_init_data;
-    *(s32 *)&obj->rot[1] = 0;
+    obj->rot[1] = 0;
     *(s32 *)obj->rot = 0;
     qzero_nc(p->move.ground_normal);
     p->move.ground_normal[2] = 1.0f;

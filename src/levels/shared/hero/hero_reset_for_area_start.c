@@ -18,41 +18,39 @@ extern int g_area_start_mode;
 
 /* Resets the hero when a new area starts: clears the old target, copies the spawn position from the spawn object and sets up the two attached objects. */
 void hero_reset_for_area_start(void) {
-    Hero *hero;
     Moby *hero_moby;
     int attached_item;
 
     attachment_reset_all();
-    hero = &g_hero;
-    hero->vehicle_mode = HERO_AS_RATCHET;
+    g_hero.vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
     level_run_slot_callback(3);
     {
-        Moby *oldActor = hero->vehicle_moby;
+        Moby *oldActor = g_hero.vehicle_moby;
         if (oldActor != 0)
             oldActor->flags &= 0xFFF9;
     }
-    *(int *)&hero->vehicle_moby = 0;
+    g_hero.vehicle_moby = 0;
     hero_clear_tracked_slots();
     {
-        Moby *actor = hero->own_moby;
-        hero->moby = actor;
-        qcopy(actor->position, hero->motion.pos);
+        Moby *actor = g_hero.own_moby;
+        g_hero.moby = actor;
+        qcopy(actor->position, g_hero.motion.pos);
         actor->ray_collision = 0;
     }
-    hero->anim_frame_rate = 1.0f;
+    g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    hero_moby = hero->moby;
+    hero_moby = g_hero.moby;
     if (hero_moby->seq != 0xFF) {
         attached_item = anim_copy_entry_data(hero_moby, hero_moby->seq,
                               hero_moby->frame, g_hero_buffer_a);
-        *(int *)&hero->moby->cur_frame_data = attached_item;
+        g_hero.moby->cur_frame_data = attached_item;
     }
-    hero_moby = hero->moby;
+    hero_moby = g_hero.moby;
     attached_item = anim_copy_entry_data(hero_moby, hero_moby->next_seq,
                           hero_moby->next_frame, g_hero_buffer_b);
-    *(int *)&hero->moby->next_frame_data = attached_item;
-    if (hero->state.current != HERO_STATE_CUTSCENE ||
+    g_hero.moby->next_frame_data = attached_item;
+    if (g_hero.state.current != HERO_STATE_CUTSCENE ||
         (g_area_start_mode != 2 && g_area_start_mode != 6))
         SetHeroMoveState(0, 1);
 }

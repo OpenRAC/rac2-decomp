@@ -54,7 +54,6 @@ void todano_scene_update_events_pal(void)
     Vec4 *velocity;
     int i, emitter_index, spark_index;
     char *moby;
-    TrailSliceState *state;
     char **emitter_list;
 
     anim_start_startup_animations();
@@ -75,11 +74,10 @@ void todano_scene_update_events_pal(void)
     }
     gfx_add_draw_callback_first(todano_refresh_scene_tuning, 0);
 
-    state = &g_trail_slice_state;
-    if (state->mode != 5) {
+    if (g_trail_slice_state.mode != 5) {
         return;
     }
-    emitter_list = state->emitters;
+    emitter_list = g_trail_slice_state.emitters;
     velocity = &vel_vec;
     for (emitter_index = 0; emitter_index < 2; emitter_index++) {
         char *emitter_moby = *emitter_list;

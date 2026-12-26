@@ -11,10 +11,9 @@ extern char g_str_menu_text_short[5];
 
 /* Draws the buy and back labels and the item picture and two text lines on the right of the panel. */
 void DrawSelectedItemPurchasePanel(void) {
-    VendorState *model = &g_level_vendor_state;
-    int index = model->selected;
-    if (model->buy_step != 0) {
-        if (model->rows.ship_parts[index].price <= g_bolt_count) {
+    int index = g_level_vendor_state.selected;
+    if (g_level_vendor_state.buy_step != 0) {
+        if (g_level_vendor_state.rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_centered_medium(438, (int)(g_menu_slide_scale * 190.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(0x113B), -1);
             text_draw_centered_medium(438, (int)(g_menu_slide_scale * 214.0f + 0.5f), 0x80F0F0F0ULL,

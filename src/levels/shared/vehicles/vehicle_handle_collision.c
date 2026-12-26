@@ -32,23 +32,22 @@ int vehicle_handle_collision(Moby *object, void *prev_pos)
     VehicleHandleVars *vars=object->pvars;
     int hit,checkpoint_index,result;
     float full_dist,part_dist,fall_speed;
-    Hero *hero = &g_hero;
 
     vec_scale_to_length(&temp_vec,object->rot_rows,g_vehicle_bounce_scale_b);
     FastVecAdd(&hit_point,&temp_vec,object->position);
     vec_scale_to_length(&temp_vec,object->rot_rows[2],g_vehicle_bounce_scale_a);
     FastVecAdd(&hit_point,&hit_point,&temp_vec);
-    hit=coll_test_point(&hit_point,0,g_vehicle_collision_probe_z,hero->moby);
+    hit=coll_test_point(&hit_point,0,g_vehicle_collision_probe_z,g_hero.moby);
     if (!hit) {
         moby_transform_joint_to_world(object,1,&temp_vec);
-        hit=CollLine(&hit_point,&temp_vec,0x10,hero->moby,0);
+        hit=CollLine(&hit_point,&temp_vec,0x10,g_hero.moby,0);
         if (!hit) {
             moby_transform_joint_to_world(object,4,&temp_vec);
-            hit=CollLine(&hit_point,&temp_vec,0x10,hero->moby,0);
+            hit=CollLine(&hit_point,&temp_vec,0x10,g_hero.moby,0);
             if (!hit) {
                 qcopy(&hit_point,prev_pos);
                 qcopy(&temp_vec,vars);
-                hit=CollLine(prev_pos,vars,0x10,hero->moby,0);
+                hit=CollLine(prev_pos,vars,0x10,g_hero.moby,0);
             }
         }
         if (hit) {

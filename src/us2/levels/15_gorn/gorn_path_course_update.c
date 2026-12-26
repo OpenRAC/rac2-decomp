@@ -13,6 +13,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "globals/gorn_challenge_vars.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornPathCourseUpdateVars {
@@ -26,7 +27,7 @@ typedef struct GornPathCourseUpdateVars {
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
-extern PathPhase g_gorn_challenge_vars NOT_SDA;
+extern GornChallengeVars g_gorn_challenge_vars NOT_SDA;
 extern PathRoute *g_path_l15_table[] NOT_SDA;
 extern int g_gorn_course_timer MACRO_ADDR;
 extern char *g_moby_base MACRO_ADDR;
@@ -69,12 +70,12 @@ void gorn_path_course_update_us2(Moby *moby)
         g_gorn_old_camera_value = g_gorn_old_hero_value = -1;
         g_cutscene_l15_started_flag = 1;
         g_gorn_course_progress_flag = 0; g_gorn_course_marker_index = 0; g_gorn_course_miss_count = 0;
-        g_gorn_course_timer = 0; g_gorn_challenge_vars.reset = 0;
+        g_gorn_course_timer = 0; g_gorn_challenge_vars.timer = 0;
         music_Unpause();
         if (g_gorn_path_effect) DeleteMoby(g_gorn_path_effect);
         entry_init_all_registered(); g_gorn_path_effect = 0;
         hero_set_state_value_b(1);
-        g_gorn_challenge_vars.route = vars->unk_30;
+        ((PathPhase *)&g_gorn_challenge_vars)->route = vars->unk_30;
         hero_set_state_value_a(0);
         list = level_get_object_list(); count = level_get_saved_value();
         for (i = 0; i < count; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
@@ -90,18 +91,18 @@ void gorn_path_course_update_us2(Moby *moby)
             if (!old_first) g_gorn_path_first_node = marker; else g_gorn_path_next_node = marker;
             if (g_gorn_course_marker_index == path->pointCount - 1) {
                 FastVecSub(marker->rot_rows, &path->point[g_gorn_course_marker_index - 1], &path->point[g_gorn_course_marker_index]);
-                *(int *)&marker->rot_rows[0][3] = 0;
+                marker->rot_rows[0][3] = 0;
                 vec_scale_to_length(marker->rot_rows, marker->rot_rows, -1);
             } else {
                 FastVecSub(marker->rot_rows, &path->point[g_gorn_course_marker_index + 1], &path->point[g_gorn_course_marker_index]);
-                *(int *)&marker->rot_rows[0][3] = 0;
+                marker->rot_rows[0][3] = 0;
                 vec_scale_to_length(marker->rot_rows, marker->rot_rows, 1);
             }
             FastVecCross(marker->rot_rows[1], marker->rot_rows, &up);
             vec_scale_to_length(marker->rot_rows[1], marker->rot_rows[1], 1);
             FastVecCross(marker->rot_rows[2], marker->rot_rows[1], marker->rot_rows);
             qcopy(marker->position, &path->point[g_gorn_course_marker_index]);
-            *(int *)&marker->position[3] = 0;
+            marker->position[3] = 0;
             }
             g_gorn_course_marker_index++;
         }
@@ -140,18 +141,18 @@ void gorn_path_course_update_us2(Moby *moby)
             g_gorn_path_next_node = marker;
             if (g_gorn_course_marker_index == path->pointCount - 1) {
                 FastVecSub(marker->rot_rows, &path->point[g_gorn_course_marker_index - 1], &path->point[g_gorn_course_marker_index]);
-                *(int *)&marker->rot_rows[0][3] = 0;
+                marker->rot_rows[0][3] = 0;
                 vec_scale_to_length(marker->rot_rows, marker->rot_rows, -1);
             } else {
                 FastVecSub(marker->rot_rows, &path->point[g_gorn_course_marker_index + 1], &path->point[g_gorn_course_marker_index]);
-                *(int *)&marker->rot_rows[0][3] = 0;
+                marker->rot_rows[0][3] = 0;
                 vec_scale_to_length(marker->rot_rows, marker->rot_rows, 1);
             }
             FastVecCross(marker->rot_rows[1], marker->rot_rows, &up);
             vec_scale_to_length(marker->rot_rows[1], marker->rot_rows[1], 1);
             FastVecCross(marker->rot_rows[2], marker->rot_rows[1], marker->rot_rows);
             qcopy(marker->position, &path->point[g_gorn_course_marker_index]);
-            *(int *)&marker->position[3] = 0;
+            marker->position[3] = 0;
             }
             g_gorn_course_marker_index++;
         }

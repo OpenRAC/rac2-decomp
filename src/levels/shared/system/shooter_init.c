@@ -101,14 +101,14 @@ int shooter_init(Moby *object)
     moby_apply_pending_speed_limits(object);
     moby_release_shared_resource(object);
     switch(object->oclass) {
-    case 0xec0 /* moby class 3776 */: state->part_kind=0; *(int *)&state->blocks.parts=0; break;
+    case 0xec0 /* moby class 3776 */: state->part_kind=0; state->blocks.parts=0; break;
     case 0xed4 /* moby class 3796 */:
     case MOBY_CLASS_RECEIVER_BOT: state->part_kind=2; break;
     }
     moby_start_or_forward_anim(object,rand()&1,0,1.0f);
     if(state->waits_asleep!=0) {
         moby_set_state(object,0,1);
-        *(int *)&object->anim_speed=0;
+        object->anim_speed=0;
     } else if(state->is_linked!=0) {
         object->in_view=0;
         object->flags|=1;

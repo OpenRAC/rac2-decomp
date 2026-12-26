@@ -103,7 +103,7 @@ void gfx_link_display_lists_track_size(void)
     gfx_append_vu1_preset_a();
     if (size > 0x400000)
         STUB_printf(g_str_display_list_size);
-    if (*(volatile int *)&g_dma_list_max_size < size)
+    if (g_dma_list_max_size < size)
         g_dma_list_max_size = size;
     *(unsigned int *)(*(char *volatile *)&g_dma_packet_cursor) = 0x20000000;
     next = *(char *volatile *)&g_dma_list_tail + 16;

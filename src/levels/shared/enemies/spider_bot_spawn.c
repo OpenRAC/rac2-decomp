@@ -14,7 +14,6 @@ char *spider_bot_spawn(VecQuad *position, VecQuad *velocity)
 {
     Moby *object = CreateMoby(MOBY_CLASS_SPIDER_BOT);
     char *state;
-    Hero *base;
 
     if (object != 0) {
         state = object->pvars;
@@ -25,10 +24,9 @@ char *spider_bot_spawn(VecQuad *position, VecQuad *velocity)
         object->state = 0;
         object->flags |= MOBY_OWN_MATRIX;
         object->scale *= 0.25f;
-        base = &g_hero;
-        object->rot[0] = base->motion.rot[0];
-        object->rot[1] = base->motion.rot[1];
-        object->rot[2] = base->motion.rot[2];
+        object->rot[0] = g_hero.motion.rot[0];
+        object->rot[1] = g_hero.motion.rot[1];
+        object->rot[2] = g_hero.motion.rot[2];
         euler_rotation_basis(object->rot_rows, object->rot);
         *(int *)(state + 0x1c) = 0x7f000000;
         g_spider_bot_moby = object;

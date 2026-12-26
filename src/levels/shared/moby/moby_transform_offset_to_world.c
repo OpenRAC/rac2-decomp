@@ -139,15 +139,15 @@ void fireboot_weapon_update(Moby *moby)
         break;
     case 2:
         if (g_pad_pressed_flags & g_hero.items[0].button_mask) {
-            entry = RecordHeroTrailNode((g_hero.motion.pos));
+            entry = RecordHeroTrailNode(g_hero.motion.pos);
             if (entry) {
                 slot = g_trail_slot_head - 1;
                 random = g_fireboot_debris_count_base + (rand() & 7);
-                result = part_spawn_debris_two_mode((g_hero.motion.pos), slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (rand() & 3)), moby, 1, 1);
+                result = part_spawn_debris_two_mode(g_hero.motion.pos, slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (rand() & 3)), moby, 1, 1);
                 *(int *)(entry + 0x10) = result;
             } else {
                 random2 = g_fireboot_debris_count_base + (rand() & 7);
-                part_spawn_debris_two_mode((g_hero.motion.pos), 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (rand() & 3)), moby, 1, 1);
+                part_spawn_debris_two_mode(g_hero.motion.pos, 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (rand() & 3)), moby, 1, 1);
             }
         }
         break;

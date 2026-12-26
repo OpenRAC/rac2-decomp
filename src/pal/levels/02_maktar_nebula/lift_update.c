@@ -134,13 +134,13 @@ void lift_l02_update_pal(Moby *object)
             return;
         }
         if (g_hero.ground_moby == object && g_hero.grounded_frames) {
-            FastVecSub(&delta, (g_hero.motion.pos), object->position);
+            FastVecSub(&delta, g_hero.motion.pos, object->position);
             point.q = 0;
             point.f[0] = -1.2f;
             point.f[2] = -0.69f;
             matrix_mul_vec3(&point, &point, object->rot_rows);
             FastVecAdd(&point, &point, object->position);
-            FastVecSub(&aim, &point, (g_hero.motion.pos));
+            FastVecSub(&aim, &point, g_hero.motion.pos);
             distance = vec_length_xy(&aim);
             vec_transform_by_object_or_given((char *)object, (char *)&delta, (char *)&delta, 0);
             if (delta.f[2] < -0.6f) {
@@ -152,9 +152,9 @@ void lift_l02_update_pal(Moby *object)
             float current;
             side = (state->unk_BC + 1) & 1;
             record = &g_matrix_l02_record_table[state->stops[side]];
-            distance = vec_distance_xy((g_hero.motion.pos), &record->position);
+            distance = vec_distance_xy(g_hero.motion.pos, &record->position);
             record = &g_matrix_l02_record_table[state->stops[state->unk_BC]];
-            current = vec_distance_xy((g_hero.motion.pos), &record->position);
+            current = vec_distance_xy(g_hero.motion.pos, &record->position);
             if (distance < current) {
                 s32 index;
                 state->unk_BC = side;
@@ -206,7 +206,7 @@ void lift_l02_update_pal(Moby *object)
         qcopy_nc(&point, g_camera_l02_position);
         point.f[2] += 0.020000001f;
         qcopy_nc(&aim, (g_camera_l02_position + 0x10));
-        distance = vec_distance_xy(&point, (g_hero.motion.pos));
+        distance = vec_distance_xy(&point, g_hero.motion.pos);
         target = fast_arc_tan(distance, g_hero.motion.pos[2] - point.f[2]);
         StepAngleTowardTarget(aim.f + 1, 0, -target, 0.015707966f);
         target = fast_arc_tan(g_hero.motion.pos[0] - point.f[0], g_hero.motion.pos[1] - point.f[1]);

@@ -203,7 +203,7 @@ void megaturret_update(Moby *self)
         snd_play_from_class_bank(3, 0, self, MOBY_CLASS_MEGATURRET);
         part_spawn_explosion_with_sparks(self, (Vec4f *)self->position, -1, 0.5f, 13.0f);
         self->state = 9;
-        *(short *)&self->flags |= 0x41;
+        self->flags |= 0x41;
         break;
     case 9: {
         int invalid = -1;

@@ -41,7 +41,7 @@ s32 jobian_lieutenant_update(Moby *object) {
         data->unk_5B0 = 0;
         data->blocks.move = &data->move.radius;
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f);
-        *(s32 *)&data->ride_height = 0;
+        data->ride_height = 0;
         data->bump_count = 0;
         data->route_point = 0;
         data->info.look_range = FloatToInt(20.0f);
@@ -70,7 +70,7 @@ s32 jobian_lieutenant_update(Moby *object) {
         data->reaction.drag = 0.00416666688f;
         data->reaction.radius = 0.75f;
         data->reaction.height = 0.75f;
-        *(s32 *)&data->reaction.bounce = 0;
+        data->reaction.bounce = 0;
         data->reaction.small_top_time = 5;
         data->reaction.small_land_time = 10;
         data->reaction.big_top_time = 8;

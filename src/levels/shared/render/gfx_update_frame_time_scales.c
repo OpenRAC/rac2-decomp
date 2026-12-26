@@ -14,7 +14,6 @@ extern void SetTfragDists(int);
 void gfx_update_frame_time_scales(int force)
 {
     float value = 0.62f / g_frame_time_divisor;
-    float four;
     float base;
     float fourValue;
     float sixValue;
@@ -22,13 +21,12 @@ void gfx_update_frame_time_scales(int force)
 
     if (value < 1.0f)
         value = 1.0f;
-    four = 4.0f;
-    if (four < value)
-        value = four;
+    if (4.0f < value)
+        value = 4.0f;
     if (force)
         value = 1.0f;
     base = g_frame_time_base;
-    fourValue = value * four;
+    fourValue = value * 4.0f;
     twice = base + base;
     sixValue = value * 6.0f;
     g_frame_time_scales[1] = base * fourValue;

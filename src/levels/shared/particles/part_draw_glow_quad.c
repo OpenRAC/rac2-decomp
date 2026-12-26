@@ -7,7 +7,7 @@
 
 #define GLOW_TEXTURE 44
 
-extern CameraSystem g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 
 /* Draws a flickering glow at a position, facing the camera, 0.25 units nearer to it and turned at random. It is three
    quads over each other, each half as big as the one before: a faint one, one in the colour, and a white one. */
@@ -41,8 +41,8 @@ void part_draw_glow_quad(float *position, int rgb)
 
     /* The first quad has half the brightness of the colour. */
     color = (u32)math_random_int_range(48, 64) << 24;
-    delta_x = g_camera_l00_state[0].pos[0] - position[0];
-    delta_y = g_camera_l00_state[0].pos[1] - position[1];
+    delta_x = g_camera_l00_state.pos[0] - position[0];
+    delta_y = g_camera_l00_state.pos[1] - position[1];
     quad.uv[0][0] = 0;
     quad.uv[0][1] = 0;
     color |= (u32)(rgb >> 17) << 16;
@@ -61,11 +61,11 @@ void part_draw_glow_quad(float *position, int rgb)
 
     rotation[3] = 0;
     rotation[2] = fast_arc_tan(delta_x, delta_y);
-    rotation[1] = -fast_arc_tan(vec_distance_xy(position, g_camera_l00_state[0].pos),
-                                     g_camera_l00_state[0].pos[2] - position[2]);
+    rotation[1] = -fast_arc_tan(vec_distance_xy(position, g_camera_l00_state.pos),
+                                     g_camera_l00_state.pos[2] - position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix, rotation);
-    FastVecSub(to_camera, g_camera_l00_state[0].pos, position);
+    FastVecSub(to_camera, g_camera_l00_state.pos, position);
     vec_scale_to_length(to_camera, to_camera, 0.25f);
     matrix[3][0] = position[0] + to_camera[0];
     matrix[3][1] = position[1] + to_camera[1];

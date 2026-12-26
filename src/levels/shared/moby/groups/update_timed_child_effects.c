@@ -16,24 +16,22 @@ void UpdateTimedChildEffects(Moby *obj)
     char *sub = obj->pvars;
     char **list;
     int count;
-    float one;
     switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        one = 1.0f;
-        if (*(float *)(sub + 8) < one) {
-            ApproachValue((float *)(sub + 8), one, g_glow_effect_params * (1.0f / 60.0f));
+        if (*(float *)(sub + 8) < 1.0f) {
+            ApproachValue((float *)(sub + 8), 1.0f, g_glow_effect_params * (1.0f / 60.0f));
         } else {
             list = (char **)(sub + 0x10);
-            if (*(float *)(sub + 0xC) < one) {
+            if (*(float *)(sub + 0xC) < 1.0f) {
                 if (*(int *)(sub + 4) == 0) {
                     *(int *)(sub + 4) = 1;
                     SpawnEffectParticleRing(obj);
                 }
                 moby_position_effect_children(obj);
-                ApproachValue((float *)(sub + 12), one, g_glow_approach_rate[0] * (1.0f / 60.0f));
+                ApproachValue((float *)(sub + 12), 1.0f, g_glow_approach_rate[0] * (1.0f / 60.0f));
             } else {
                 count = 3;
                 sub += 0x30;

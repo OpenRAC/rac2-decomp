@@ -64,7 +64,7 @@ void crystal_shell_update_damage_pal(Moby *o) {
         gfx_start_color_fade_pal(o,effect);
         moby_transform_joint_to_world(o,0,at);
         anim_start_immediate(o,3,FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)(health)+0)))<16 ? FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)(health)+0))) : 15);
-        (*(int *)&o->anim_speed)=0;
+        o->anim_speed=0;
         z=(o->anim_speed);
         SpawnExplosionEffects_pal(o,g_str_effect_name,at,z,z,4,2,5,2,1,9,1,-1,z,0,0,-1,0,0x810001);
         part_spawn_effect_burst(o,-1,0,0x96D,1,3,0,g_str_effect_name);

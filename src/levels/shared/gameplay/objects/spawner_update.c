@@ -53,12 +53,12 @@ void spawner_l08_update(Moby *moby)
         if(!math_random_int_below(7)) {
             path_arg=0;path_flag=0;target_pos=0;target_id=0;
             if(vars->anchor!=-1) {path_arg=&vars->anchor;path_flag=1;}
-            if(vars->path!=-1) {u8 *target=g_path_list_table[vars->path];target_id=*(int *)((u8 *)target + 0);target_pos=target+0x10;}
+            if(vars->path!=-1) {u8 *target=g_path_list_table[vars->path];target_id=*(int *)((u8 *)target);target_pos=target+0x10;}
             FindHeroOrMobyTarget(moby,vars->target_position,path_arg,path_flag,target_pos,target_id,vars->radius);
         } else {
             Moby *target=(void *)vars->target;
             if(target && target->state!=0xfe && target->state!=0xfd) qcopy(vars->target_position,target->position);
-            else {*(int *)&vars->target=0;vars->target_kind=2;}
+            else {vars->target=0;vars->target_kind=2;}
         }
         if(vars->target_kind==2) break;
         index=list_count_entries(moby,vars);

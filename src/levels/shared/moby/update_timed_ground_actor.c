@@ -74,7 +74,6 @@ void UpdateTimedGroundActor(Moby *obj)
     TimedGroundActorVars *vars = obj->pvars;
     int i, hit, action;
     float (*particles)[2];
-    Hero *hero;
 
     if ((obj->state) >= 2)
     moby_forward_position_call(obj, g_global_object_vector, 1);
@@ -105,7 +104,7 @@ void UpdateTimedGroundActor(Moby *obj)
     switch ((obj->state)) {
     case 0:
         (obj->state) = 1;
-        *(s32 *)&vars->radius_58 = 0;
+        vars->radius_58 = 0;
         obj->scale = 0.00025f;
         obj->collision = 0;
         particles = g_ring_effect_angles;
@@ -119,8 +118,7 @@ void UpdateTimedGroundActor(Moby *obj)
             level_store_value_pair(0, spider_bot_draw_timer);
         /* fall through */
     case 1:
-        hero = &g_hero;
-        action = hero->state.current;
+        action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_L00_003FFBA0_00();
@@ -139,11 +137,10 @@ void UpdateTimedGroundActor(Moby *obj)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(obj->position, vars, 0.0030555557f);
         if (CollLine(&scratch.previous, obj->position, 0, obj, 0)) {
-            CollisionHit *collision = &g_collision_result;
-            Moby *other = (char *)collision->moby;
-            if (other && (other == hero->moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
+            Moby *other = (char *)g_collision_result.moby;
+            if (other && (other == g_hero.moby || other->oclass == MOBY_CLASS_SPIDERBOT_GLOVE))
                 break;
-            qcopy(obj->position, (Vec4f *)&collision->point);
+            qcopy(obj->position, (Vec4f *)&g_collision_result.point);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(obj->position, obj->rot, obj);
@@ -232,7 +229,7 @@ void UpdateTimedGroundActor(Moby *obj)
                 vars->timer = 0;
             } else
                 vars->timer = g_global_object_initial_state;
-            *(s32 *)&vars->radius_64 = 0;
+            vars->radius_64 = 0;
         }
         break;
     case 6:

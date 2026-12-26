@@ -172,7 +172,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         }
         if(math_random_int_below(7)) break;
         if(*(int *)((u8 *)state + 0x448) || SelectNearestListedMoby(object,state+0x210,(float)object->draw_dist,(float)*(s16 *)((u8 *)state + 0x40E),*(int *)((u8 *)state + 0x41C),*(int *)((u8 *)state + 0x424),*(int *)((u8 *)state + 0x420),-1)!=2) {
-            if(*(int *)((u8 *)state + 0x428)!=-1) {u8 *e=g_path_list_table[*(int *)((u8 *)state + 0x428)];math_closest_point_on_polygon_edge(state+0x210,state+0x210,e+0x10,*(int *)((u8 *)e + 0));}
+            if(*(int *)((u8 *)state + 0x428)!=-1) {u8 *e=g_path_list_table[*(int *)((u8 *)state + 0x428)];math_closest_point_on_polygon_edge(state+0x210,state+0x210,e+0x10,*(int *)((u8 *)e));}
             if(*(u8 *)((u8 *)state + 0x40C)==3) {
                 *(int *)((u8 *)state + 0x48C)=500;*(int *)((u8 *)state + 0x15C)=*(int *)((u8 *)state + 0x428);*(u8 *)((u8 *)state + 0x40C)=1;
                 qcopy_nc(state+0x3F0,state+0x230);
@@ -261,7 +261,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
                         *(int *)((u8 *)state + 0x440)=0;*(int *)((u8 *)state + 0x44C)=((s32)(math_random_int_range(90,180)) * 5 + 2) / 6;
                         crawler_choose_goal(object);moby_set_state(object,7,0);
                     }
-                    goto update_timers;
+                    break;
                 }
             }
             if(*(int *)((u8 *)state + 0x48C)>0) {qcopy_nc(state+0x210,g_hero.motion.pos);qcopy_nc(state+0x230,g_hero.motion.pos);*(float *)((u8 *)state + 0x238)+=0.4f;}
@@ -335,7 +335,6 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         return;
     }
     }
-    update_timers:
     crawler_tick_timers_pal(object);
     if(object->position[0]<30 || object->position[0]>993 || object->position[1]<30 || object->position[1]>993 || object->position[2]<30 || object->position[2]>993)DeleteMoby(object);
 }

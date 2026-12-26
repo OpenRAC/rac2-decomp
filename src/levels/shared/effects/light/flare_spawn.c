@@ -8,10 +8,11 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
+#include "structs/camera.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void SpawnBurstEffects(char *, char *);
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -100,7 +101,7 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00_state + 0x140;
+        camera = g_camera_l00_state.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(object->position, (char *)up, 1);
@@ -134,9 +135,9 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state.matrix[0]));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else
@@ -231,7 +232,7 @@ void tracked_target_offsets_update(char *moby)
             target = *(char **)(slot + 0x18);
             FastVecScale(offset, offset, *(float *)(target + 0xC) * 0.0008300250046886504f);
             target = *(char **)(slot + 0x18);
-            offset[0] += *(float *)(target + 0) * 0.0009764999849721789f;
+            offset[0] += *(float *)target * 0.0009764999849721789f;
             offset[1] += *(float *)(target + 4) * 0.0009764999849721789f;
             offset[2] += *(float *)(target + 8) * 0.0009764999849721789f;
         }

@@ -62,7 +62,7 @@ void orbiting_shard_update(unsigned char *moby)
                 shard->targetZ = shard->baseZ + math_random_float_range(3.0f, 8.0f);
         }
         if (fast_dec_word_timer(&shard->timer)
-            && FastDiffRots(((Moby *)moby)->rot[2], fast_arc_tan(((Hero *)&g_hero)->motion.pos[0] - ((float *)(moby + 0x10))[0], ((Hero *)&g_hero)->motion.pos[1] - ((float *)(moby + 0x10))[1])) < 0.62831855f) {
+            && FastDiffRots(((Moby *)moby)->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((float *)(moby + 0x10))[0], g_hero.motion.pos[1] - ((float *)(moby + 0x10))[1])) < 0.62831855f) {
             FastVecSub(shard->velocity, moby + 0x10, old);
             shard->velocity[2] = 0.0f;
             moby_set_state(moby, 1, -1);
@@ -78,7 +78,7 @@ void orbiting_shard_update(unsigned char *moby)
 
             { float z_rate = g_shard_z_rate * 0.016666668f; math_step_value_toward_target((float *)(moby + 0x18), &shard->zSpeed, shard->baseZ + 1.0f, g_shard_z_speed * 0.00027777778f, g_shard_z_speed * 0.00027777778f, z_rate); }
             rate = g_shard_length_rate * 0.016666668f;
-            FastVecSub(target, ((Hero *)&g_hero)->motion.near_ground_point, moby + 0x10);
+            FastVecSub(target, g_hero.motion.near_ground_point, moby + 0x10);
             target[2] = 0.0f;
             vec_scale_to_length(target, target, rate);
             FastVecSub(delta, target, shard->velocity);
@@ -86,7 +86,7 @@ void orbiting_shard_update(unsigned char *moby)
             FastVecAdd(shard->velocity, shard->velocity, delta);
             vec_scale_to_length(shard->velocity, shard->velocity, rate);
             FastVecAdd(moby + 0x10, moby + 0x10, shard->velocity);
-            if (FastDiffRots(((Moby *)moby)->rot[2], fast_arc_tan(((Hero *)&g_hero)->motion.pos[0] - ((float *)(moby + 0x10))[0], ((Hero *)&g_hero)->motion.pos[1] - ((float *)(moby + 0x10))[1])) > 1.5707964f)
+            if (FastDiffRots(((Moby *)moby)->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((float *)(moby + 0x10))[0], g_hero.motion.pos[1] - ((float *)(moby + 0x10))[1])) > 1.5707964f)
                 moby_set_state(moby, 2, -1);
         }
         break;

@@ -47,7 +47,7 @@ void muckdweller_update_targeting(Moby *object)
             GetFirstMobyInGroup(&cursor, object->group, 0, 0);
             while (cursor) {
                 if (cursor->oclass == object->oclass) {
-                    distance = vec_distance_xy(cursor->position, (Vec4 *)g_hero.motion.pos);
+                    distance = vec_distance_xy(cursor->position, g_hero.motion.pos);
                     if (distance < nearest && cursor->behavior == 3 && cursor->state != 4) {
                         *(s32 *)state->target_uid = cursor->uid;
                         nearest = distance;

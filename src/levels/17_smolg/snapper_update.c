@@ -95,7 +95,7 @@ void snapper_update(Moby *self) {
         if (leader_index == -1 || (leader = g_moby_l17_pool[0] + (leader_index << 8)) == self || leader == 0 || leader[0x20] == 0xFE || leader[0x20] == 0xFD) {
             platform_index_now = pvars->platform_index;
             if (platform_index_now != -1) {
-                if (pvars->is_ridden == 1 && ride_platform_can_start(g_moby_l17_pool[0] + (platform_index_now << 8))) {
+                if (pvars->sees_target == 1 && ride_platform_can_start(g_moby_l17_pool[0] + (platform_index_now << 8))) {
                     ride_platform_start(g_moby_l17_pool[0] + (pvars->platform_index << 8));
                     if (((Moby *)g_moby_l17_pool[0])[pvars->platform_index].oclass == 0x929 /* moby class 2345 */) {
                         if (self->state != 6) moby_set_state(self, 6, -1);
@@ -114,7 +114,7 @@ void snapper_update(Moby *self) {
         break;
     case 0:
     case0:
-        if (pvars->is_ridden == 1) {
+        if (pvars->sees_target == 1) {
             if (pvars->is_awake == 0 || g_group_l17_member_table[self->group] == 0 || ClaimNearestObjectSlot(self) != 0) {
                 moby_set_state(self, 0xF, 2);
             } else {
@@ -122,21 +122,21 @@ void snapper_update(Moby *self) {
                 if (self->next_seq != 1) anim_start_blended(self, 1, 0, g_snapper_anim_blend_frames);
             }
             moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00027777778f, g_snapper_speed_a * 0.016666668f, 0.10471977f, 0.10471977f);
-            pvars->ride_delay = 0xC8;
+            pvars->alert_time = 0xC8;
             pvars->move.flags = pvars->move.flags | 0x10;
         }
         break;
     case 2:
-        if (pvars->is_ridden == 1) pvars->ride_delay = 0xC8;
-        if (FastDecTimer((short *)&pvars->ride_delay) != 0) {
+        if (pvars->sees_target == 1) pvars->alert_time = 0xC8;
+        if (FastDecTimer((short *)&pvars->alert_time) != 0) {
             moby_set_state(self, 5, 4);
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != 3) anim_start_blended(self, 3, 0, 0x14);
-            pvars->ride_delay = 0xDC;
+            pvars->alert_time = 0xDC;
         }
         break;
     case 4:
-        if (pvars->is_ridden == 1) goto alert;
+        if (pvars->sees_target == 1) goto alert;
         goto b62;
     case 6:
         if (ClaimNearestObjectSlot(self) != 0) {
@@ -144,12 +144,12 @@ void snapper_update(Moby *self) {
 alert:
                 moby_set_state(self, 0xB, 2);
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00027777778f, g_snapper_speed_a * 0.016666668f, 0.10471977f, 0.10471977f);
-                pvars->ride_delay = 0xC8;
+                pvars->alert_time = 0xC8;
                 pvars->move.flags = pvars->move.flags | 0x10;
             }
         } else {
             anim_frame = moby_get_anim_value(self);
-            if (pvars->is_ridden == 1) pvars->ride_delay = 0xC8;
+            if (pvars->sees_target == 1) pvars->alert_time = 0xC8;
             if ((self->anim_flags & 2) && self->seq == 3 && self->next_seq != 0xE) anim_start_blended(self, 0xE, 0, g_snapper_anim_blend_frames);
             if (anim_frame >= 20.0f && self->seq == 0xE && self->next_seq != 3) anim_start_blended(self, 3, 0, g_snapper_anim_blend_frames);
             if (self->anim_flags & 2) {
@@ -164,7 +164,7 @@ b60:
                 }
             }
 b62:
-            if (FastDecTimer((short *)&pvars->ride_delay) != 0) {
+            if (FastDecTimer((short *)&pvars->alert_time) != 0) {
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                 if (self->next_seq != 2) anim_start_blended(self, 2, 0, 0x14);
                 moby_set_state(self, 3, 0);

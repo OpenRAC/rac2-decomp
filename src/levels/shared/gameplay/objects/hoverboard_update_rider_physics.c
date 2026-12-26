@@ -190,7 +190,7 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
     if (object->command == 5) {
         if (object->state != 3) turn_limit = turn_limit * g_hero.stick_magnitude;
         if (turn_limit < 0.000029088826f) turn_limit = 0.000029088826f;
-        math_approach_with_velocity(&object->rot[2], (g_hero.motion.move_yaw), &st->yaw_change, damping, 0.3f, turn_limit, 0);
+        math_approach_with_velocity(&object->rot[2], g_hero.motion.move_yaw, &st->yaw_change, damping, 0.3f, turn_limit, 0);
     }
     if (g_race_bike_mode != 0) {
         if (st->push_frames != 0 && st->push_is_added != 0) {

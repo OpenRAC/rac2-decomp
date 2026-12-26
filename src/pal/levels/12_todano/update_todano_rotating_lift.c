@@ -60,12 +60,12 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
             }
         } else if (vars->destination) {
             if (math_fabs(g_hero.motion.pos[2] - vars->origin[2]) < 4.0f &&
-                vec_distance_xy((g_hero.motion.pos), self->position) < 32.0f) {
+                vec_distance_xy(g_hero.motion.pos, self->position) < 32.0f) {
                 vars->destination = 0;
                 moby_set_state(self, 1, -1);
             }
         } else if (math_fabs(g_hero.motion.pos[2] - node_height) < 4.0f &&
-                   vec_distance_xy((g_hero.motion.pos), self->position) < 32.0f) {
+                   vec_distance_xy(g_hero.motion.pos, self->position) < 32.0f) {
             vars->destination = 1;
             moby_set_state(self, 1, -1);
         }
@@ -96,7 +96,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
         max_speed = 0.0056000003f;
         if (vars->destination) {
             if (g_hero.motion.pos[2] < self->position[2] - 1.0f &&
-                IsPointInCuboid((g_hero.motion.pos), vars->node)) {
+                IsPointInCuboid(g_hero.motion.pos, vars->node)) {
                 target += 3.0f;
                 max_speed = 0.0112000005f;
             } else {

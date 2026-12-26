@@ -75,8 +75,8 @@ struct Actor {
     u8 pad100[0];
 };
 extern u8 g_camera_l02_position[];
-extern u8 g_camera_l02_state[];
-#define EFFECT ((CameraSystem *)g_camera_l02_state)
+extern CameraSystem g_camera_l02_state;
+#define EFFECT ((CameraSystem *)&g_camera_l02_state)
 extern int g_one_shot_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern Actor *g_moby_l02_pool;

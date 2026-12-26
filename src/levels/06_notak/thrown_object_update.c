@@ -96,33 +96,30 @@ void thrown_l06_object_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_l06_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_collision_l06_result;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_collision_l06_result.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
-                    reread = &g_collision_l06_result;
-                    model = reread->moby;
+                    model = g_collision_l06_result.moby;
                     if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        qcopy(obj->position, &g_collision_l06_result.point);
+                        reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_collision_l06_result.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    qcopy(obj->position, &g_collision_l06_result.point);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
                 }
             }
         }

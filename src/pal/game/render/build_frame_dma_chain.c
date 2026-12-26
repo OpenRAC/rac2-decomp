@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/gs_packet.h"
+#include "globals/scene_playback_state.h"
 
 extern unsigned int g_dma_packet_cursor __attribute__((sda));
 extern char *g_fs_aa_buffer_table __attribute__((section(".sdata")));
@@ -7,7 +8,7 @@ extern char g_loader_movie[];
 extern void text_draw_pulsing_pal(void);
 extern void DrawSubtitles(void);
 extern char g_dma_screen_packet[];
-extern int g_scene_playback_state[];
+extern ScenePlaybackState g_scene_playback_state;
 extern void iFlushCache(int);
 
 /* Starts a DMA chain at packet: two ref tags sent through VIF DIRECT (9 quadwords from
@@ -27,7 +28,7 @@ void BuildFrameDmaChain_pal(unsigned int *packet)
     *(unsigned int *)(g_dma_packet_cursor + 0x18) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 0x1C) = VIF_DIRECT(37);
     g_dma_packet_cursor += 0x20;
-    g_scene_playback_state[13]++;
+    g_scene_playback_state.frame++;
     if (*(int *)g_loader_movie)
         text_draw_pulsing_pal();
     else

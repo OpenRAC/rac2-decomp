@@ -120,7 +120,7 @@ void particle_l04_emitter_update(Moby *moby)
                     particle->timer = math_random_int_range(emitter->spark_life_min, emitter->spark_life_max);
                     puff->state = PUFF_FADES_IN_TO_MAX;
                     puff->max_alpha = color >> 24;
-                    puff->max_timer = *(u8 *)&particle->timer;
+                    puff->max_timer = particle->timer;
                     if (math_random_int_below(2)) {
                         particle->blend = PARTICLE_BLENDS;
                     }

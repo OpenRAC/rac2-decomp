@@ -124,7 +124,7 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         if ((near_bits & 0x20202020) == 0x20202020) goto next_entity;
 
         twice=blend+blend;
-        ripple_heights_to_scratchpad((void *)0x70000000, (u8 *)water_grid + ((*(s32 *)&g_water_grid_index) * 0x5c0 + 0x50));
+        ripple_heights_to_scratchpad((void *)0x70000000, (u8 *)water_grid + ((g_water_grid_index) * 0x5c0 + 0x50));
         water_submit_patch_at_pos(water_grid);
         water_fill_grid_points(water_grid);
         water_scroll_texture_coords(water_grid);
@@ -192,11 +192,11 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
             u32 texture_id = water_grid->texture0;
             u32 second_texture_id = water_grid->texture1;
             g_water_dma_packet_ptr.words = (u32 *)(data + 10);
-            (*(u32 *)&g_water_texture_id) = texture_id;
-            (*(u32 *)&g_water_second_texture_id) = second_texture_id;
+            g_water_texture_id = texture_id;
+            g_water_second_texture_id = second_texture_id;
         }
-        (*(u32 *)&g_water_l04_second_alpha) = water_grid->alpha2;
-        (*(u32 *)&g_water_alpha_index) = alpha_index;
+        g_water_l04_second_alpha = water_grid->alpha2;
+        g_water_alpha_index = alpha_index;
         for (index = 0; index < 16; index++, mask = (s32)mask >> 1) {
             if (mask & 1) water_cull_and_submit_tile(water_grid, index, mode);
         }

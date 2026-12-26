@@ -93,7 +93,7 @@ void trooper_destroy_parts(Moby *moby) {
     moby->collision = 0;
     if ((int)(void *)state->child_254 != 0) {
         DeleteMoby((int)(void *)state->child_254);
-        *(int *)&state->child_254 = 0;
+        state->child_254 = 0;
     }
     slot_ptr = (char **)&state->child_258;
     for (i = 1; i >= 0; i--) {
@@ -191,17 +191,15 @@ void trooper_choose_stand_point(Moby *moby) {
     YeedilTrooperVars *state = moby->pvars;
     f32 dist;
     f32 angle;
-    Hero *hero;
 
     dist = math_random_float_range(8.0f, 12.0f);
-    hero = &g_hero;
-    if ((void *)state->aim.moby == hero->moby) {
+    if ((void *)state->aim.moby == g_hero.moby) {
         angle = math_random_float_range(-45.0f, 45.0f);
         angle = FastAddRotations(angle * 0.017453294f, g_camera_l20_yaw);
         state->side_x = FastCos(angle) * dist;
         state->side_y = FastSin(angle) * dist;
         state->unk_268 = 0;
-        FastVecAdd(&state->side_x, &state->side_x, hero->motion.pos);
+        FastVecAdd(&state->side_x, &state->side_x, g_hero.motion.pos);
     } else {
         FastVecSub(&state->side_x, moby->position, state->aim.moby->position);
         if (dist < FastVecLength(&state->side_x)) {

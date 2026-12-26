@@ -11,7 +11,7 @@ void label_init_pal(UiLabel *self)
     widget_init(self);
     self->font = (char *)g_font_glyphs_small;
     self->style = 1;
-    *(int *)&self->text = 0;
+    self->text = 0;
     *self->base.scale = 1.0f;
     (self->base.scale)[1] = 1.0f;
     self->alignment = 1;

@@ -43,7 +43,7 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
  if (!moby->state) {
   moby->glow_color=g_moby_default_word;
   moby->position[2]=coll_probe_ground_height_below(moby->position,0,0.5f)-0.1f;
-  moby->in_view=1; moby->flags|=0x100; *(int *)&moby->anim_speed=0;
+  moby->in_view=1; moby->flags|=0x100; moby->anim_speed=0;
   qcopy(scratch_a,moby->position); qcopy(scratch_b,moby->position); scratch_a[2]+=1; scratch_b[2]-=10;
   CollLine(scratch_a,scratch_b,2,moby,0);
   mat_align_to_dir(moby->rot_rows,g_hit_matrix_buf,0); moby_set_state(moby,1,0);

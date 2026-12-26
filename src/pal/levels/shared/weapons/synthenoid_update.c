@@ -145,7 +145,7 @@ void synthenoid_update_pal(Object *object)
         state->count = 0;
         state->value30 = 0;
         state->value2c = ((s32)(g_synthenoid_state_value) * 5 + 2) / 6;
-        qcopy(&state->last_position, (Vec4 *)g_hero.motion.pos);
+        qcopy(&state->last_position, g_hero.motion.pos);
         entry = (Slot *)(g_sound_state + state->slot * 112);
         if (entry->owner != object || !entry->active) {
             state->slot = -1;
@@ -174,10 +174,10 @@ void synthenoid_update_pal(Object *object)
                 state->slot = PlayMobySound(1, 4, object);
         }
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
-            vec_dist_squared(&state->last_position, (Vec4 *)g_hero.motion.pos) > 400.0f) {
+            vec_dist_squared(&state->last_position, g_hero.motion.pos) > 400.0f) {
             if (g_current_map_index == 7 && g_hero.ground_moby &&
                 (((Object *)g_hero.ground_moby))->class_id == 0x11D9) {
-                FastVecSub(&vector, (Vec4 *)g_hero.motion.pos, &state->last_position);
+                FastVecSub(&vector, g_hero.motion.pos, &state->last_position);
                 FastVecAdd(&object->position, &object->position, &vector);
             } else {
                 if (state->slot != -1) {
@@ -196,7 +196,7 @@ void synthenoid_update_pal(Object *object)
                 return;
             }
         }
-        qcopy(&state->last_position, (Vec4 *)g_hero.motion.pos);
+        qcopy(&state->last_position, g_hero.motion.pos);
         if (state->timer >= 18 && (object->status & 2)) {
             if (object->anim_id != 1)
                 anim_start_blended_pal(object, 1, 0, ((s32)(math_random_int_range(7, 12)) * 5 + 2) / 6);
@@ -274,9 +274,9 @@ void synthenoid_update_pal(Object *object)
     if (object->mode) {
         if (!g_active_tether_object) {
             if (g_hero.state.current == HERO_STATE_GRIND) {
-                FastVecAdd(&object->position, &object->position, (Vec4 *)g_hero.motion.resolved_velocity);
+                FastVecAdd(&object->position, &object->position, g_hero.motion.resolved_velocity);
             } else {
-                FastVecAdd(&vector, &object->position, (Vec4 *)g_hero.motion.platform_carry);
+                FastVecAdd(&vector, &object->position, g_hero.motion.platform_carry);
                 math_blend_vector_sine_ease(&object->position, &object->position, &vector, 0.4f);
                 lerp_vector(&object->position, &object->position, &vector, 0.625f);
             }

@@ -32,8 +32,6 @@ extern void ref_L04_002D9780_02(void *, void *, f32, f32, f32, f32);
 /* Sets the hero's turn and tilt speeds for its current state, then eases the camera values toward them. */
 void hero_update_turn_tilt_speeds(void) {
     Hero *hero;
-    Hero *hero_a;
-    Hero *hero_b;
 
     s32 state_b;
     s32 state_a;
@@ -49,9 +47,8 @@ void hero_update_turn_tilt_speeds(void) {
     }
     state_b = (hero->state.control_mode);
     if (state_b == 4) {
-        hero_a = &g_hero;
-        if ((hero_a->takeoff_frame) < (hero_a->state_timer) && (hero_a->past_jump_apex) == 0) {
-            (hero_a->capsule_bottom_target) = (hero_a->jump_capsule_bottom);
+        if ((g_hero.takeoff_frame) < (g_hero.state_timer) && (g_hero.past_jump_apex) == 0) {
+            (g_hero.capsule_bottom_target) = (g_hero.jump_capsule_bottom);
         }
     } else {
         state_a = (hero->state.current);
@@ -74,8 +71,7 @@ void hero_update_turn_tilt_speeds(void) {
             }
         }
     }
-    hero_b = &g_hero;
-    if ((hero_b->wall_hit) == 0 || (hero_b->state.prev_control_mode) == 0x12 || (hero_b->state.prev2_control_mode) == 0x12 || ((hero_b->vehicle_mode) == 0 && (hero_b->capsule_bottom) < 0.53f) || (hero_b->state.control_mode) == 0x11 || (hero_b->in_water) != 0 || ((probe_value = ref_L04_002D9780_00(hero_b->wall_contact_point, &hero_b->motion, hero, state_b)), ((hero_b->capsule_radius) * 0.5f) < probe_value)) {
+    if ((g_hero.wall_hit) == 0 || (g_hero.state.prev_control_mode) == 0x12 || (g_hero.state.prev2_control_mode) == 0x12 || ((g_hero.vehicle_mode) == 0 && (g_hero.capsule_bottom) < 0.53f) || (g_hero.state.control_mode) == 0x11 || (g_hero.in_water) != 0 || ((probe_value = ref_L04_002D9780_00(g_hero.wall_contact_point, &g_hero.motion, hero, state_b)), ((g_hero.capsule_radius) * 0.5f) < probe_value)) {
         cam_block = &g_hero.capsule_top;
         hero_base = cam_block - 0x250;
         ref_L04_002D9780_01(cam_block, (*(f32 *)((char *)(hero_base) + (0x258))), 0.02f);

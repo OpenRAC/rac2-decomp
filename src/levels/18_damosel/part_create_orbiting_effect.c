@@ -49,17 +49,17 @@ char *part_create_orbiting_effect(char *center, float radius, float angle, float
         record->draw_range = FloatToInt(1.0f) + 0x40;
         record->color = owner;
         record->size = scale_a * 210000.0f;
-        *(u32 *)((char *)orbit + 0) = center;
+        *(u32 *)((char *)orbit) = center;
         orbit->segment_dist = radius;
         orbit->path_length = angle;
         orbit->look_path_length = angle_step;
         orbit->stage = frame_step;
         orbit->dist = scale_b * 210000.0f;
-        record->position[0] = *(float *)(*(char **)((char *)orbit + 0)) +
+        record->position[0] = *(float *)(*(char **)((char *)orbit)) +
                                 orbit->segment_dist * FastCos(angle);
-        record->position[2] = *(float *)(*(char **)((char *)orbit + 0) + 8) +
+        record->position[2] = *(float *)(*(char **)((char *)orbit) + 8) +
                                 orbit->segment_dist * FastSin(orbit->path_length);
-        record->position[1] = *(float *)(*(char **)((char *)orbit + 0) + 4);
+        record->position[1] = *(float *)(*(char **)((char *)orbit) + 4);
     }
     return record;
 }

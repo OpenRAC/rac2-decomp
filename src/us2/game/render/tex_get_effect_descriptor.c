@@ -63,7 +63,7 @@ TextureBits tex_get_effect_descriptor_us2(int id)
             g_vram_cursor = base + 0x20000;
             frame = (base >> 13) | 0x02040000;
             result = (base >> 8) | 0x20210000UL | (0xC000UL << 19);
-            *(int *)(g_dma_tag_write_cursor + 0) = DMA_CNT(3);
+            *(int *)g_dma_tag_write_cursor = DMA_CNT(3);
             *(int *)(g_dma_tag_write_cursor + 4) = 0;
             *(int *)(g_dma_tag_write_cursor + 8) = 0;
             *(int *)(g_dma_tag_write_cursor + 0xC) = VIF_DIRECT(3);
@@ -96,7 +96,7 @@ TextureBits tex_get_effect_descriptor_us2(int id)
             g_vram_cursor = base + 0x2000;
             frame = (base >> 13) | 0x02010000;
             result = (base >> 8) | 0x18204000UL | (0xB000UL << 19);
-            *(int *)(g_dma_tag_write_cursor + 0) = DMA_CNT(3);
+            *(int *)g_dma_tag_write_cursor = DMA_CNT(3);
             *(int *)(g_dma_tag_write_cursor + 4) = 0;
             *(int *)(g_dma_tag_write_cursor + 8) = 0;
             *(int *)(g_dma_tag_write_cursor + 0xC) = VIF_DIRECT(3);
@@ -153,7 +153,7 @@ TextureBits tex_get_effect_descriptor_us2(int id)
             count = g_effect_texture_upload_count;
             if (count < 64) {
                 char *upload = g_effect_texture_upload_queue + (count << 4);
-                *(unsigned int *)(upload + 0) = (unsigned int)(g_effect_texture_data_base + (entry->second_offset << 4));
+                *(unsigned int *)upload = (unsigned int)(g_effect_texture_data_base + (entry->second_offset << 4));
                 *(short *)(upload + 6) = palette;
                 *(short *)(upload + 4) = 0;
                 *(unsigned int *)(g_effect_texture_upload_queue + (count << 4) + 8) = base = (int)(g_effect_texture_data_base + (entry->first_offset << 4));

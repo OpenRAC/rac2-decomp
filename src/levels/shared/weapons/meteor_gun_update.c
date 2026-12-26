@@ -39,7 +39,7 @@ void meteor_gun_update(Moby *self)
         (self->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
     if ((int)g_hero.lock_target)
-        *(int *)&g_hero.aim_target = (int)g_hero.lock_target;
+        g_hero.aim_target = g_hero.lock_target;
 
     switch (self->state) {
     case 0:
@@ -47,7 +47,7 @@ void meteor_gun_update(Moby *self)
         vars->unk_0C = 0;
         vars->charge = 0;
         vars->shot_slot = AcquireEntitySlot(self, 0, tmp);
-        *(int *)&vars->buffer = level_get_slot_body(self->oclass, vars->shot_slot);
+        vars->buffer = level_get_slot_body(self->oclass, vars->shot_slot);
         /* Fall through. */
     case 1:
         if (fast_dec_float_timer(vars) && ready && g_hero.items[0].ready_frames >= 23 &&

@@ -54,6 +54,7 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "globals/loader_archives.h"
 
 typedef struct { int code, count, data, size; } LoaderBank;
 typedef struct { int offsets[0x64 / 4]; } LoaderArchive;
@@ -71,7 +72,7 @@ extern char *g_loader_name_table_b[] SDATA(D_PAL_001A7D20);
 extern int g_pad_pressed_flags[];
 extern char *g_texture_data_base __attribute__((sda));
 extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
-extern LoaderArchive *g_loader_archives[] __attribute__((sda));
+extern LoaderArchives g_loader_archives __attribute__((sda));
 extern unsigned long long g_timer_base_count __attribute__((sda));
 extern int g_menu_panel_active[] __attribute__((sda));
 extern int g_loader_constant_flag[] __attribute__((sda)), g_global_sound_bank_table[] __attribute__((sda));
@@ -132,11 +133,7 @@ void RunBootTitleLoop_pal(void)
 
     g_menu_panel_active[0] = 1;
     InitOnce_pal();
-    {
-        LoaderMemory *memory = &g_loader_memory;
-        DiscTable *disc = &g_disc_table;
-        load_start_disc_read((int)memory->archive + 0x400000, disc->boot.sector + disc->misc_base, disc->boot.size);
-    }
+    load_start_disc_read((int)g_loader_memory.archive + 0x400000, g_disc_table.boot.sector + g_disc_table.misc_base, g_disc_table.boot.size);
     while (((MemoryCardState *)&g_memcard_state)->state == CARD_IDLE && ((MemoryCardState *)&g_memcard_state)->job < 0) {
         mc_update_state_pal();
         map_update_state_machine();
@@ -180,23 +177,20 @@ void RunBootTitleLoop_pal(void)
         for (i = 24; i >= 0; i--)
             sceGsSyncV(0);
     }
+    snd_pump_music_and_disc_read_pal(1);
+    FlushCache(0);
+    fast_decompress_pal((int)g_loader_memory.archive + 0x400000, (int)g_loader_memory.archive);
+    FlushCache(0);
+    gfx_reset_buffer_slot_table();
+    archive = g_loader_memory.archive;
+    ShowSplashImage_pal(archive->offsets[0x50 / 4] + (int)archive);
+    g_loader_archives.archive0 = g_loader_memory.archive;
+    hud_load_banks();
+    snd_start_bank_load(archive->offsets[8 / 4] + (int)archive, 0);
     {
-        LoaderMemory *memory = &g_loader_memory;
-        snd_pump_music_and_disc_read_pal(1);
-        FlushCache(0);
-        fast_decompress_pal((int)memory->archive + 0x400000, (int)memory->archive);
-        FlushCache(0);
-        gfx_reset_buffer_slot_table();
-        archive = memory->archive;
-        ShowSplashImage_pal(archive->offsets[0x50 / 4] + (int)archive);
-        g_loader_archives[2] = memory->archive;
-        hud_load_banks();
-        snd_start_bank_load(archive->offsets[8 / 4] + (int)archive, 0);
-        {
-            LoaderBank *bank = (LoaderBank *)(archive->offsets[0] + (int)archive);
-            g_texture_data_base = (char *)bank + bank->code + bank->size;
-            gfx_load_texture_upload_params((int *)((char *)bank + bank->data), bank->count);
-        }
+        LoaderBank *bank = (LoaderBank *)(archive->offsets[0] + (int)archive);
+        g_texture_data_base = (char *)bank + bank->code + bank->size;
+        gfx_load_texture_upload_params((int *)((char *)bank + bank->data), bank->count);
     }
     {
         int i, j;

@@ -16,7 +16,7 @@ void progressive_scan_screen_init_us2 (UiToggleScreen *self, UiPool *arg)
   if (arg != 0)
     {
       state = ui_use_cell (16, pool_alloc_cell (arg, arg));
-      *(s32 *)&self->position = state;
+      self->position = state;
       ((s32 *) state)[1] = 0;
       ((s32 *) state)[2] = 0;
       ((s32 *) state)[3] = 0;
@@ -44,7 +44,7 @@ extern void prompt_bar_set_spacing_us2(u8 *, f32);
 void camera_screen_init_us2(UiToggleScreen *self, UiPool *arg) {
     UiPromptBar *sub;
     void *first, *second, *third;
-    self->pool = arg;
+    *(s32 *)&self->pool = arg;
     if (arg != 0) {
         void *t = pool_alloc_cell(arg);
         void *p = ui_use_cell(16, t);
@@ -78,7 +78,7 @@ extern int menu_handle_page_input_a(u8 *, s32);
 void helpdesk_screen_init_us2(UiToggleScreen *self, UiPool *arg) {
     UiPromptBar *sub;
     void *first, *second, *third;
-    self->pool = arg;
+    *(s32 *)&self->pool = arg;
     if (arg != 0) {
         void *t = pool_alloc_cell(arg);
         void *p = ui_use_cell(16, t);

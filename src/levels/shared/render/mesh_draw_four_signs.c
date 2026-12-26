@@ -49,7 +49,7 @@ void MeshDrawFourSigns(unsigned char *object, float opacity)
     font_queue_vu_state();
     FastVecSub(transform,&g_camera_l00_position,origin);
     vec_scale_to_length(transform,transform,1.0f);
-    FastVecCross(&transform[1],transform,((Vec4 *)g_hero.gravity_dir));
+    FastVecCross(&transform[1],transform,(g_hero.gravity_dir));
     vec_scale_to_length(&transform[1],&transform[1],-1.0f);
     FastVecCross(&transform[2],&transform[1],transform);
     qcopy(&transform[3], origin);

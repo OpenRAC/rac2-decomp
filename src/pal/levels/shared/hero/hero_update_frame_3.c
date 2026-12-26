@@ -30,21 +30,18 @@ extern s32 receiver_bot_start_sequence(void *a0);
 /* Runs once per frame for the hero: handles the frame input, the held-object timer, sounds, attachments and the collision cleanup (PAL: 50 Hz timings). */
 void hero_l18_update_frame_pal(void)
 {
-    Hero *base;
-    Hero *hero;
     char *blk;
 
     AdvanceHeroAnimation_pal();
     hero_update_frame_input_pal();
     ref_L18_002C41F0_00();
 
-    base = &g_hero;
-    if (base->vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == 4) {
         if (g_hero_frozen_flag == 0) {
-            if (base->move_lock_timer == 0) {
-                if (base->state.current != HERO_STATE_STAND_STILL) {
-                    if (FastDecTimer(*(int *)((int)base->moby + 0x68) + 0x3BC) != 0) {
-                        base->health.hp = 0;
+            if (g_hero.move_lock_timer == 0) {
+                if (g_hero.state.current != HERO_STATE_STAND_STILL) {
+                    if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {
+                        g_hero.health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }
                     if (g_current_map_index == 0x14) {
@@ -66,23 +63,21 @@ void hero_l18_update_frame_pal(void)
 
     ref_L18_002C41F0_02();
 
-    base = &g_hero;
     RebuildRegionObjectMembership();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds_pal();
     attachment_update_all();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
-    coll_clear_map_bits_around_pos(&base->motion);
-    if (base->vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && base->move_lock_timer == 0 &&
-        base->state.current != HERO_STATE_STAND_STILL) {
-        receiver_bot_start_sequence((int)base->moby);
+    coll_clear_map_bits_around_pos(&g_hero.motion);
+    if (g_hero.vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
+        g_hero.state.current != HERO_STATE_STAND_STILL) {
+        receiver_bot_start_sequence((int)g_hero.moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    hero = &g_hero;
-    light_moby_from_zones((int)hero->moby);
+    light_moby_from_zones((int)g_hero.moby);
 }

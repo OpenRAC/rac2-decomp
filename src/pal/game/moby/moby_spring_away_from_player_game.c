@@ -23,8 +23,7 @@ extern int moby_move_and_collide(char *, float *, float, float, float, int);
 void moby_spring_away_from_player_game_pal(Moby *obj)
 {
     MobySpringAwayFromPlayerGameVars *vars = obj->pvars;
-    Hero *hero = &g_hero;
-    short flag = hero->still_frames;
+    short flag = g_hero.still_frames;
     float facing[4] __attribute__((aligned(16)));
     float to_object[4] __attribute__((aligned(16)));
     float side_offset[4] __attribute__((aligned(16)));
@@ -44,7 +43,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
         return;
     moby_get_facing_direction(obj->position, facing);
     ground_gap = 0.0f;
-    FastVecSub(to_object, obj->position, hero->motion.pos);
+    FastVecSub(to_object, obj->position, g_hero.motion.pos);
     projection = FastVecDot(to_object, facing);
     FastVecScale(along_up, facing, projection);
     FastVecSub(side_offset, to_object, along_up);

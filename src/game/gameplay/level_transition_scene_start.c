@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "globals/scene_playback_state.h"
 #include "globals/loader_memory.h"
+#include "globals/hero_moby_default.h"
 
 /* Measured partial layouts for the transition's objects and shared contexts. */
 
@@ -23,7 +24,7 @@ typedef struct {
     int field6C;
 } TransitionContext;
 
-extern TransitionContext g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 extern LoaderMemory g_loader_memory;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
@@ -48,10 +49,10 @@ void level_transition_scene_start(int mode)
     int music;
     int channel;
 
-    g_hero_moby_default.field6C = 0;
+    ((TransitionContext *)&g_hero_moby_default)->field6C = 0;
     g_hero_moby_default.mode = mode;
-    g_hero_moby_default.field8 = 0;
-    g_hero_moby_default.slot = -1;
+    g_hero_moby_default.unk_008 = 0;
+    g_hero_moby_default.frame = -1;
     FastMemSet(&g_scene_playback_state, 0, 0x1D0);
     FastMemSet(&g_cutscene_scratch_a, 0, 0x40);
     FastMemSet(g_cutscene_scratch_state, 0, 0x40);

@@ -120,8 +120,8 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
         if(input.active) {
             hero_l00_set_move_state(HERO_STATE_RIDE,0);
             set_hero_animation(g_vehicle_idle_anim,0,15.0f);
-            qcopy_nc((Vec4 *)g_hero.motion.rot,&moby->rotation);
-            qcopy_nc((Vec4 *)g_hero.motion.pos,&moby->position);
+            qcopy_nc(g_hero.motion.rot,&moby->rotation);
+            qcopy_nc(g_hero.motion.pos,&moby->position);
             g_hero.ship_moby=moby;
             moby->state=3;
             g_hero.moby->ray_collision=-1;
@@ -224,7 +224,7 @@ physics:
             moby_transform_joint_to_world(moby,3,&frame.scratch.contact.delta);
             coll_process_hit(&frame.scratch.contact.delta, g_vehicle_contact_damage, 0, moby, frame.matrix);
         }
-        if(!input.active && *(char **)((u8 *)(&g_hero.ship_moby) + 0)==moby && (g_pad_held_flags&16))moby->state=4;
+        if(!input.active && *(char **)((u8 *)(&g_hero.ship_moby))==moby && (g_pad_held_flags&16))moby->state=4;
         break;
     case 4:
         moby->flags=(int)moby->mclass->collision;
@@ -254,8 +254,8 @@ physics:
     moby->rotation.f[0]=FastAddRotations(moby->rotation.f[0],hover->lean);
     moby->rotation.f[1]=FastAddRotations(moby->rotation.f[1],hover->pitch);
     if(moby->state==3) {
-        moby_transform_joint_to_world(moby,1,(Vec4 *)g_hero.motion.pos);
-        qcopy_nc((Vec4 *)g_hero.motion.rot,&moby->rotation);
+        moby_transform_joint_to_world(moby,1,g_hero.motion.pos);
+        qcopy_nc(g_hero.motion.rot,&moby->rotation);
         gfx_add_draw_callback_first(hud_draw_vehicle_gauges,moby);
     }
     moby->flags=(int)moby->mclass->collision;

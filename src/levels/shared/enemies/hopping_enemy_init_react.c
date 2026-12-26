@@ -35,7 +35,7 @@ void hopping_enemy_init_react(Moby *obj) {
         if (vars->area==-1) { DeleteMoby(obj); return; }
         { char *v=g_hopping_enemy_vertex_table[0]+vars->area*0x30;
         if (*(short *)((u8 *)v + 0x30)) {
-            vars->area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x3C) + 0);
+            vars->area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x3C));
             vars->move.area_path=vars->area_path;
         } else vars->area_path=-1; }
         vars->size=math_random_float_range(1.0f,1.3329999446868896f);
@@ -46,7 +46,7 @@ void hopping_enemy_init_react(Moby *obj) {
         vars->reaction.radius=0.2f; vars->reaction.height=0.2f; vars->reaction.bounce=0.4f;
         if(vars->area!=-1) {
             char *v=g_hopping_enemy_vertex_table[0]+(vars->area*0x30+0x20);
-            if(v && *(short *)((u8 *)v + 0x10)>0) vars->reaction.area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x1C) + 0);
+            if(v && *(short *)((u8 *)v + 0x10)>0) vars->reaction.area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x1C));
         }
         vars->info.weight=3;
         vars->info.aim_height=0.3330000042915344f;

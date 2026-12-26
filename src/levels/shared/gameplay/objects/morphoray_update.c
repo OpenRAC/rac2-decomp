@@ -68,9 +68,8 @@ void MorphorayUpdate(Moby *object)
     near=1;
     if (!object->next_seq && moby_get_anim_value(object)<6.0f) near=0;
     {
-    Hero *player = &g_hero;
     int permitted=1;
-    if (player->state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&player->weapon_cooldown)) permitted=0; }
+    if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) permitted=0; }
     else g_hero.weapon_cooldown=40;
     FastDecTimer(&state->unk_1C);
     if ((unsigned int)g_hero.state.control_mode<2 && (g_pad_pressed_flags&g_hero.items[0].button_mask) && permitted) {

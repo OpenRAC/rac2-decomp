@@ -39,7 +39,6 @@ void collectible_update_todano_pal(Moby *moby) {
     CollectibleTodanoVars *vars = moby->pvars;
     u16 index;
     s32 bits;
-    CheckpointState *record;
 
     if (moby->state) return;
     moby->rot[0] = g_collectible_tilt_x * 0.0174532942f;
@@ -47,8 +46,7 @@ void collectible_update_todano_pal(Moby *moby) {
     moby->rot[2] = g_todano_spin_degrees * 0.0174532942f;
     moby_bob(moby, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.0003490659f, 0.0f);
     index = (u16)moby->uid;
-    record = &g_level_l12_checkpoint;
-    if (record->mobys.gone[(s16)index]) goto kill;
+    if (g_level_l12_checkpoint.mobys.gone[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
     if (index & 1) {
         if ((bits >> 4) & 7) goto kill;

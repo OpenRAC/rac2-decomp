@@ -20,12 +20,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "globals/part_tex_by_type.h"
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
 extern LightTemplate g_particle_packet_template;
 extern char g_camera_l00_position[];
 extern CameraSystem g_camera_l00_state;
-extern BurstParticles g_part_tex_l00_by_type;
+extern PartTexByType g_part_tex_l00_by_type;
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 
@@ -57,7 +58,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     pc = object;
     {
         int i;
-        int lo = 50, hi = 100, none = 0;
+        int lo = 50, hi = 100;
         Vec4 *n1 = normal, *n2 = normal, *n3 = normal, *v1 = velocity;
         char *o1 = object;
         float s1 = scale;
@@ -75,7 +76,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             FastVecAdd(&shard, &shard, v1);
             lifetime = math_random_int_range(lo, hi);
             weapon = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
-            part_spawn_spinning_debris(o1 + 0x10, &shard, lifetime, none,
+            part_spawn_spinning_debris(o1 + 0x10, &shard, lifetime, 0,
             weapon->level != 0);
         }
     }
@@ -169,7 +170,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
                 drift.f[2] = h5;
                 life = math_random_float_range(31500.001953125f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),
-                one, *g_part_tex_l00_by_type.texture, ntex, zero);
+                one, *((BurstParticles *)&g_part_tex_l00_by_type)->texture, ntex, zero);
             }
         }
     }

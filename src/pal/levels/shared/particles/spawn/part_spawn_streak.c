@@ -79,7 +79,7 @@ void *part_spawn_streak_pal(void *position, void *direction, u32 duration, f32 w
         FastVecSub((f32 *)((u8 *)particle + 0x20), (f32 *)position, trail);
         particle->unk_0A = (u16)duration;
         *(f32 *)((u8 *)particle + 0x1C) = 0.005f;
-        particle->unk_08 = (u8)(*(u8 *)&particle->unk_0A - 4);
+        particle->unk_08 = (u8)(particle->unk_0A - 4);
         particle->unk_2C = 1.0f;
     }
     return (u32)particle;

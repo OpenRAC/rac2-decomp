@@ -262,16 +262,13 @@ void music_remaining_time_callback(int value, long address)
     *(int *)(request + 0x18) = result;
     if (*(short *)(request + 0x10) == 0)
         return;
-    {
-        FileLoadVoiceState *voice = &g_fileLoadVoiceState;
-        if (voice->state != 1)
-            return;
-        if (result == 0)
-            return;
-        voice->state = 2;
-        voice->value = *(int *)(request + 0x18);
-        voice->quarter = *(int *)(request + 0x18) / 4;
-    }
+    if (g_fileLoadVoiceState.state != 1)
+        return;
+    if (result == 0)
+        return;
+    g_fileLoadVoiceState.state = 2;
+    g_fileLoadVoiceState.value = *(int *)(request + 0x18);
+    g_fileLoadVoiceState.quarter = *(int *)(request + 0x18) / 4;
 }
 
 /* Clears the active flag and value of the first controller port state. */

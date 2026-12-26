@@ -14,7 +14,6 @@ void spark_l20_burst_update_pal(unsigned char *object)
 {
     float position[4], velocity[4];
     float speed, heading, tilt;
-    YeedilStatePrefix *state;
 
     switch (object[0x20]) {
     case 0:
@@ -24,14 +23,13 @@ void spark_l20_burst_update_pal(unsigned char *object)
     case 1:
         if (g_hero_vehicle_mode[0] != 2)
             break;
-        state = &g_yeedil_state_prefix;
-        if (state->mode != 7)
+        if (g_yeedil_state_prefix.mode != 7)
             break;
-        if (state->state == 131)
-            SpawnExplosion_pal(state->second + 0x10, 1, 40, 20, 30, 40, 50, 1,
+        if (g_yeedil_state_prefix.state == 131)
+            SpawnExplosion_pal(g_yeedil_state_prefix.second + 0x10, 1, 40, 20, 30, 40, 50, 1,
                           1, 1, 0, 0, 1.5f, 20.0f);
-        if ((unsigned int)(state->state - 143) < 124) {
-            moby_transform_joint_to_world(state->first, 0, position);
+        if ((unsigned int)(g_yeedil_state_prefix.state - 143) < 124) {
+            moby_transform_joint_to_world(g_yeedil_state_prefix.first, 0, position);
             position[2] += 0.03f;
             speed = math_random_float_range(0.034f, 0.060000002f);
             heading = math_random_angle();

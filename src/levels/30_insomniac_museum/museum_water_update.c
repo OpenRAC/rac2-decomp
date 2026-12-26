@@ -138,7 +138,6 @@ void museum_random_look_update(Moby *object) {
 
 /* Updates a museum info stand (moby class 2263). When the player stands at it, it shows a message and lets the player press a button to use it. */
 void museum_info_stand_update(Moby *object) {
-    Hero *hero;
     MuseumInfoVars *state = object->pvars;
     int id;
 
@@ -179,26 +178,24 @@ void museum_info_stand_update(Moby *object) {
         } else {
             id = 0x27ED;
         }
-        hero = &g_hero;
-        if (hero->ground_moby == object && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == object && g_hero.grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 Moby *entry = g_museum_entries + (state->entry << 8);
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction(entry->position, entry->rot, 0x6F, 1);
-                hero->hide_hero = 1;
+                g_hero.hide_hero = 1;
             }
         }
         break;
     case 4:
         break;
     case 5: {
-        Hero *hero_block = &g_hero;
 
-        if (hero_block->state.current == HERO_STATE_STAND_STILL) {
-            hero_block->hide_hero = 0;
-            hero_reset_position_and_direction(&hero_block->motion, hero_block->motion.rot, 0, 0);
+        if (g_hero.state.current == HERO_STATE_STAND_STILL) {
+            g_hero.hide_hero = 0;
+            hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0, 0);
         }
         object->state = 3;
         break;

@@ -359,7 +359,7 @@ void hero_l00_tether_beam_update_pal(Moby *self)
                     FastVecSub(temp_vec_b, temp_vec_b, scratch_vec);
                 }
             } else {
-                *(int *)&temp_vec_b[2] = 0;
+                temp_vec_b[2] = 0;
             }
             cm2 = FastVecLength(temp_vec_b);
             if (cm2 == 0.0f)
@@ -412,7 +412,7 @@ void hero_l00_tether_beam_update_pal(Moby *self)
             FastVecScale(tv, g_hero.moby->rot_rows[2], apj);
             FastVecSub(scratch_vec, scratch_vec, tv);
         } else {
-            *(int *)&scratch_vec[2] = 0;
+            scratch_vec[2] = 0;
         }
         vec_scale_to_length(scratch_vec, scratch_vec, 1.0f);
         scratch_vec[3] = HIT_PUSH_MARK;
@@ -439,7 +439,7 @@ void hero_l00_tether_beam_update_pal(Moby *self)
             FastVecScale(hb.q, g_hero.moby->rot_rows[2], bpj);
             FastVecSub(scratch_vec, scratch_vec, hb.q);
         } else {
-            *(int *)&scratch_vec[2] = 0;
+            scratch_vec[2] = 0;
         }
         vec_scale_to_length(scratch_vec, scratch_vec, 1.0f);
         scratch_vec[3] = HIT_PUSH_MARK;

@@ -46,11 +46,10 @@ void effect_l17_spawner_update(s32 moby)
     f32 scale;
 
     if (moby_addr->state == 0) {
-        u8 one = 1;
 
         moby_addr->update_dist = 0xFF;
-        moby_addr->state_time = one;
-        moby_addr->state = one;
+        moby_addr->state_time = 1;
+        moby_addr->state = 1;
     }
     {
         s32 remaining = (s32)moby_addr->state_time - 1;

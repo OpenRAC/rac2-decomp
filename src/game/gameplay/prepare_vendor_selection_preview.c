@@ -13,6 +13,8 @@
 #include "globals/preview_classes.h"
 #include "structs/vendor.h"
 #include "globals/cutscene_scratch_state.h"
+#include "structs/weapon_row.h"
+#include "globals/hero_moby_default.h"
 
 typedef struct PreviewMoby PreviewMoby;
 typedef struct {
@@ -57,9 +59,8 @@ extern float g_preview_float_params[] MACRO_ADDR;
 extern char g_shop_preview_position[] SDATA(D_001AD1D0);
 extern unsigned char g_display_mode_flag;
 extern CameraSystem g_active_camera;
-extern int g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 extern u8 g_item_slot_to_record[];
-extern WeaponEntryData g_weapon_table[];
 extern void shop_clear_preview(void);
 extern void load_start_disc_entry_by_id(int, int);
 
@@ -75,7 +76,6 @@ void PrepareVendorSelectionPreview(void)
     WeaponEntryData info;
 
     PreviewMoby *moby;
-    VendorState *state;
     int mode;
     float facing;
     if (g_vendor_menu_state.file_wanted) shop_clear_preview();
@@ -225,13 +225,11 @@ void PrepareVendorSelectionPreview(void)
             int n = 0;
             g_vendor_menu_state.chosen_models[1] = g_vendor_menu_state.chosen_models[0] = -1;
             for (i = 0; i < g_vendor_menu_state.model_count; i++) {
-                VendorState *loopState = &g_vendor_menu_state;
-                PreviewMoby *moby = &loopState->models[i];
-                float one = 1.0f;
+                PreviewMoby *moby = &g_vendor_menu_state.models[i];
                 unsigned mask = 0x80000000;
                 moby_init_instance(moby, (unsigned short)((unsigned)parts[i] >> 16) & 0x7FFF);
                 gfx_pack_render_command_fields(moby, 0x202020, 14, 14, 0);
-                if ((unsigned)parts[i] & mask) loopState->chosen_models[n++] = i;
+                if ((unsigned)parts[i] & mask) g_vendor_menu_state.chosen_models[n++] = i;
                 moby->drawMask = 0x100;
                 moby->render = 1;
                 moby->color = 0x80808080;
@@ -240,18 +238,17 @@ void PrepareVendorSelectionPreview(void)
                 moby->unk23 = 255;
                 moby->state = 0;
                 moby->unk98 = 0;
-                moby->scale = one;
-                loopState->model_pos[0] = -19.0f; loopState->model_pos[1] = -2.0f; loopState->model_pos[2] = 3.0f;
-                loopState->model_scale = one;
+                moby->scale = 1.0f;
+                g_vendor_menu_state.model_pos[0] = -19.0f; g_vendor_menu_state.model_pos[1] = -2.0f; g_vendor_menu_state.model_pos[2] = 3.0f;
+                g_vendor_menu_state.model_scale = 1.0f;
                 moby->rotX = 0; moby->rotY = 0; moby->rotZ = -1.5707964f;
                 refresh_moby_spatial_bounds(moby);
             }
         }
-        state = &g_vendor_menu_state;
-        state->models_ready = 1; state->unk_09C = 0; state->file_wanted = 0; state->change_step = 0;
-        shop_set_message_text(((char *)GetLocalizedString(state->rows.ship_parts[state->selected].text)));
-        armor = ((unsigned)state->ship_look >> 16) & 0x1F;
-        if (g_hero_moby_default[12] != armor) LoadDiscTableTexture(armor);
+        g_vendor_menu_state.models_ready = 1; g_vendor_menu_state.unk_09C = 0; g_vendor_menu_state.file_wanted = 0; g_vendor_menu_state.change_step = 0;
+        shop_set_message_text(((char *)GetLocalizedString(g_vendor_menu_state.rows.ship_parts[g_vendor_menu_state.selected].text)));
+        armor = ((unsigned)g_vendor_menu_state.ship_look >> 16) & 0x1F;
+        if (g_hero_moby_default.audio != armor) LoadDiscTableTexture(armor);
     } else if (mode == 0) {
         g_vendor_menu_state.unk_750 = 0;
         if (g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].is_ammo == 1) {
@@ -276,12 +273,11 @@ void PrepareVendorSelectionPreview(void)
                 help_copy_record_at_depth(&info, g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, special ? 1 : 2);
                 shop_set_message_text(((char *)GetLocalizedString(info.text)));
             } else {
-                shop_set_message_text(((char *)GetLocalizedString((g_item_slot_to_record[g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item] + g_weapon_table)->text)));
+                shop_set_message_text(((char *)GetLocalizedString((g_item_slot_to_record[g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item] + ((WeaponEntryData *)&g_weapon_table))->text)));
             }
             snd_pump_music_and_disc_read(1);
-            state = &g_vendor_menu_state;
-            load_start_disc_entry_by_id(state->rows.items[state->selected].oclass, state->file);
-            state->file_wanted = 1; state->file_row = state->selected; state->models_ready = 0;
+            load_start_disc_entry_by_id(g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].oclass, g_vendor_menu_state.file);
+            g_vendor_menu_state.file_wanted = 1; g_vendor_menu_state.file_row = g_vendor_menu_state.selected; g_vendor_menu_state.models_ready = 0;
         }
     } else if (mode == 1) {
         if (g_vendor_menu_state.row_count) {

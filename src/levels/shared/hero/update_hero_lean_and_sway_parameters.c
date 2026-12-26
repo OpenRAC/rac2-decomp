@@ -16,23 +16,22 @@ extern float g_hero_l00_float_param[];
 void UpdateHeroLeanAndSwayParameters(void)
 {
     Moby *live;
-    Hero *st = &g_hero;
     float x;
     float y;
     float share;
     float len;
     float scale;
 
-    if (st->items[3].moby2 == 0)
+    if (g_hero.items[3].moby2 == 0)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0)
         g_hero_l00_float_param[0] = g_big_head_clank_scale;
-    live = st->items[3].moby2;
+    live = g_hero.items[3].moby2;
     scale = 1024.0f / live->scale;
-    if (st->state.current != HERO_STATE_RUN)
+    if (g_hero.state.current != HERO_STATE_RUN)
         return;
 
-    x = st->motion.yaw_error;
+    x = g_hero.motion.yaw_error;
     y = 0.02f;
     g_hero_joint_eases[HERO_JOINT_PACK].accel = y;
     g_hero_joint_eases[HERO_JOINT_PACK].max_speed = 0.35f;

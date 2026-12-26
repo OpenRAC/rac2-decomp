@@ -59,8 +59,8 @@ void charged_beam_weapon_update(Moby *moby)
         g_charged_beam_init_flag = 0;
         if (moby->next_seq || (moby->anim_flags & MOBY_ANIM_ENDED))
             anim_start_blended(moby, 1, 0, 0);
-        *(int *)&state->charge = 0;
-        *(int *)&state->glow_phase = 0;
+        state->charge = 0;
+        state->glow_phase = 0;
         AttachManipulator((u8 *)moby, 0, (u8 *)state + 0x20);
         handle = AcquireEntitySlot(moby, 0, query);
         state->handle = handle;
@@ -89,7 +89,7 @@ void charged_beam_weapon_update(Moby *moby)
     case 1: {
     g_charged_beam_state.time = -1.0f;
     if (g_charged_beam_init_flag == 0) {
-        *(int *)&state->charge = 0;
+        state->charge = 0;
         g_charged_beam_init_flag = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)

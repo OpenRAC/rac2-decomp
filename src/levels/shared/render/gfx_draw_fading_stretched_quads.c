@@ -38,11 +38,11 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     packet.colors[1] = 0x08404040;
     packet.colors[0] = 0x08404040;
     *(int *)packet.uv[0] = 0;
-    *(int *)&packet.uv[0][1] = 0;
+    packet.uv[0][1] = 0;
     *(int *)packet.uv[1] = 0;
     packet.uv[1][1] = 1.0f;
     packet.uv[2][0] = 1.0f;
-    *(int *)&packet.uv[2][1] = 0;
+    packet.uv[2][1] = 0;
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     gfx_init_quad_packet_state(&packet, vars->font_id, 1, 0x80);

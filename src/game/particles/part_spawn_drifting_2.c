@@ -14,13 +14,11 @@ Particle *part_spawn_drifting_2(void *position, void *velocity, int life)
 {
     SlowingFade *fade;
     Particle *particle = part_alloc(PARTICLE_SLOWING_FADE_2);
-    float two;
 
     if (particle != 0) {
         fade = (SlowingFade *)particle->data;
         /* KEPT: one variable for the draw range and the gravity, for the same register. */
-        two = 2.0f;
-        particle->draw_range = FloatToInt(two) + 0x40;
+        particle->draw_range = FloatToInt(2.0f) + 0x40;
         particle->blend = PARTICLE_BLENDS;
         particle->shape = 0;
         particle->texture = g_part_tex_drifting_table[0][0];
@@ -36,7 +34,7 @@ Particle *part_spawn_drifting_2(void *position, void *velocity, int life)
         {
             int spin_speed = math_random_int_range(0, 3);
             float gravity_min = g_drift_gravity_min;
-            float gravity_max = gravity_min + two;
+            float gravity_max = gravity_min + 2.0f;
 
             fade->spin_speed = spin_speed;
             fade->fade_frames = life / 2;

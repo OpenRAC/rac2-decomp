@@ -60,7 +60,7 @@ void particle_burst_around_object_pal(char *object, int mode)
     /* Only external calls read this local vector after its clear. */
     qzero_nc(offset);
     if (g_hero.grounded_frames)
-        FastVecScale(offset, (g_hero.motion.displacement), 1.7f);
+        FastVecScale(offset, g_hero.motion.displacement, 1.7f);
     scale = g_burst_scale;
     speed = g_burst_speed;
     spread = g_burst_spread;

@@ -128,7 +128,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
     bolts += extra;
     dropflags = flags & 0x100 ? 5 : 1;
     if (g_hero.quick_drops || (flags & 0x200)) dropflags |= 2;
-    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist((g_hero.motion.pos), moby->position) < 4.0f) dropflags |= 2;
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist(g_hero.motion.pos, moby->position) < 4.0f) dropflags |= 2;
     if (flags & 0x400) dropflags |= 0x10;
     dropflags |= 8;
     if (g_hero_health_percent <= 99) dropflags |= 2;

@@ -170,7 +170,7 @@ void swamp_monster_init_linked_body_part(Moby *moby)
     if (vars->glow_effect != 0) {
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 0, 0);
-        *(u32 *)&moby->anim_speed = 0;
+        moby->anim_speed = 0;
         moby_set_state(moby, 0, 4);
         return;
     }
@@ -246,7 +246,7 @@ void swamp_monster_apply_damage(Moby *moby)
                         *(f32 *)hit_record = *(f32 *)hit_record - damage;
                         hit_record[0x17] = state->info.hit_kind;
                         *(s32 *)(hit_record + 0x18) = (s32)state->info.attacker;
-                        *(u16 *)(hit_record + 0x1C) = *(u16 *)&state->info.attack_time;
+                        *(u16 *)(hit_record + 0x1C) = state->info.attack_time;
                     }
                     group_member->hit_slot = 0xFF;
                 }

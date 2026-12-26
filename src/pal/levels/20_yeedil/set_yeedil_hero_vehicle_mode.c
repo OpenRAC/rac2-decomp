@@ -22,27 +22,24 @@ extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 /* Puts the hero into a new mode (on foot or riding) and attaches it to the given object. (PAL version) */
 void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *attach_object_arg)
 {
-    Hero *hero = &g_hero;
     s32 new_mode = new_mode_arg;
     char *attach_object = attach_object_arg;
     s32 animation = animation_arg;
-    Hero *block;
 
     cancel_hero_item_animation_pal();
-    hero->force_wrench = 1;
+    g_hero.force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
-    *(s32 *)&hero->moby = (s32)hero->own_moby;
-    moby_trail_end(&hero->trail);
-    moby_trail_end(&hero->wrench_trail);
-    *(s32 *)((s32)hero->moby + 0x9C) = -1;
-    if (new_mode != 4 || hero->vehicle_mode != new_mode)
+    g_hero.moby = g_hero.own_moby;
+    moby_trail_end(&g_hero.trail);
+    moby_trail_end(&g_hero.wrench_trail);
+    *(s32 *)((s32)g_hero.moby + 0x9C) = -1;
+    if (new_mode != 4 || g_hero.vehicle_mode != new_mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
-    block = &g_hero;
-    block->vehicle_mode = new_mode;
-    *(s32 *)&block->vehicle_moby = (s32)attach_object;
-    *(s32 *)&block->moby = (s32)attach_object;
+    g_hero.vehicle_mode = new_mode;
+    g_hero.vehicle_moby = (s32)attach_object;
+    g_hero.moby = (s32)attach_object;
     if ((new_mode & 0xFF) == 1) {
         if (g_pad_pressed_flags[0] & 0x10) {
             hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init_pal, (void *)UpdateRadialMenuSelection_pal,
@@ -51,27 +48,26 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
         }
     }
     UpdateYeedilHeroCollisionCapsule_pal();
-    hero = &g_hero;
-    hero->capsule_top = hero->capsule_top_target;
-    hero->capsule_bottom = hero->capsule_bottom_target;
-    *(u16 *)((s32)hero->moby + 0x34) |= 6;
-    hero->anim_speed = 1.0f;
-    hero->anim_frame_rate = 1.0f;
+    g_hero.capsule_top = g_hero.capsule_top_target;
+    g_hero.capsule_bottom = g_hero.capsule_bottom_target;
+    *(u16 *)((s32)g_hero.moby + 0x34) |= 6;
+    g_hero.anim_speed = 1.0f;
+    g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    light_moby_from_zones((s32)hero->moby);
-    hero->condition_anim = animation;
+    light_moby_from_zones((s32)g_hero.moby);
+    g_hero.condition_anim = animation;
     switch (new_mode) {
     case 1:
-        hero->health.saved_hp = *(u16 *)&hero->health.hp;
-        hero->health.hp = hero->health.vehicle_mode_hp;
-        if (hero->health.hp >= 5)
-            hero->health.hp = 4;
+        g_hero.health.saved_hp = g_hero.health.hp;
+        g_hero.health.hp = g_hero.health.vehicle_mode_hp;
+        if (g_hero.health.hp >= 5)
+            g_hero.health.hp = 4;
         break;
     case 4:
-        qcopy(hero->motion.pos, attach_object + 0x10);
-        qcopy(hero->motion.rot, attach_object + 0xF0);
-        hero->health.saved_hp = *(u16 *)&hero->health.hp;
-        hero->health.hp = 3;
+        qcopy(g_hero.motion.pos, attach_object + 0x10);
+        qcopy(g_hero.motion.rot, attach_object + 0xF0);
+        g_hero.health.saved_hp = g_hero.health.hp;
+        g_hero.health.hp = 3;
     }
     hero_l20_set_move_state_pal(animation, 2);
     if (new_mode == 4)

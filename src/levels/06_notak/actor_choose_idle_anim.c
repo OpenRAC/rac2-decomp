@@ -58,7 +58,6 @@ extern void part_spawn_debris_mask(Moby *, int, void *, int, float, float, float
 extern void moby_fade_out_update();
 extern int g_machine_hit_counter __attribute__((sda));
 extern int g_machine_hit_flag __attribute__((sda));
-extern void *D_L06_002E1F00[];
 extern char g_effect_vector[];
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 extern void object_start_tumble(Moby *);
@@ -129,7 +128,7 @@ void object_start_tumble(Moby *moby)
     if (g_machine_hit_flag != 0) {
         vec_scale_to_length(vars, vars, 0.11666667461395264f);
         vars->unk_08 = vars->unk_08 + 0.18333333730697632f;
-        *(unsigned int *)&moby->update = (unsigned int)moby_fade_out_update;
+        moby->update = moby_fade_out_update;
         moby->scale = moby->scale * 0.75f;
         set_moby_color(moby, 0x10, 0x10, 0x10);
     }
@@ -164,27 +163,27 @@ void breakable_l06_object_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x800;
-        moby_set_state((char *)moby, 1, -1);
-        break;
+            moby->flags |= 0x800;
+            moby_set_state((char *)moby, 1, -1);
+            break;
     case 1:
-        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (vars->unk_00 == 0) {
-                moby_set_state((char *)moby, 2, -1);
+            if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
+                if (vars->unk_00 == 0) {
+                    moby_set_state((char *)moby, 2, -1);
+                }
             }
-        }
-        moby->hit_slot = 0xFF;
-        break;
+            moby->hit_slot = 0xFF;
+            break;
     case 2: {
-        char offset[16];
+            char offset[16];
 
-        FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
-        part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        PlayMobySound(0, 0, (char *)moby);
-        part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
-        DeleteMoby((char *)moby);
-        break;
-    }
+            FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
+            part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            PlayMobySound(0, 0, (char *)moby);
+            part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
+            DeleteMoby((char *)moby);
+            break;
+        }
     }
 }
 
@@ -195,27 +194,27 @@ void breakable_object_alt_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x800;
-        moby_set_state((char *)moby, 1, -1);
-        break;
+            moby->flags |= 0x800;
+            moby_set_state((char *)moby, 1, -1);
+            break;
     case 1:
-        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (vars->unk_00 == 0) {
-                moby_set_state((char *)moby, 2, -1);
+            if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
+                if (vars->unk_00 == 0) {
+                    moby_set_state((char *)moby, 2, -1);
+                }
             }
-        }
-        moby->hit_slot = 0xFF;
-        break;
+            moby->hit_slot = 0xFF;
+            break;
     case 2: {
-        char offset[16];
+            char offset[16];
 
-        FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
-        part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        PlayMobySound(0, 0, (char *)moby);
-        part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
-        DeleteMoby((char *)moby);
-        break;
-    }
+            FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
+            part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
+            PlayMobySound(0, 0, (char *)moby);
+            part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
+            DeleteMoby((char *)moby);
+            break;
+        }
     }
 }
 
@@ -376,9 +375,7 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
         vars->shots_fired = vars->shots_fired + 1;
     }
     /* The counter at +0x5A8 wraps at 0x14, and the actor then reports the change. */
-    if (vars->shots_fired < 0x14) {
-        goto done;
-    }
+    if (vars->shots_fired < 0x14) goto done;
     vars->shots_fired = 0;
     changed = 1;
 done:
@@ -483,63 +480,61 @@ void actor_tick_timers_spawn_dust(Moby *moby)
     }
 }
 
-/* The object runs through five states. The dispatch reads the level's own jump table (five
-   words in the level's data at 0x2E1F00); `cases` only keeps the labels alive. */
+/* The object runs through five states. */
 /* Opens and closes a mechanism in five steps, playing an animation for each step. */
 void five_state_mechanism_update(char *moby)
 {
-    static void *cases[5] = {&&state_init, &&state_wait_trigger, &&state_first_anim, &&state_wait_timer, &&state_last_anim};
     Moby *obj = moby;
     FiveMechanismVars *vars;
     unsigned int step;
 
     step = obj->state;
     vars = obj->pvars;
-    if (step < 5)
-        goto *D_L06_002E1F00[step];
-    goto done;
-state_init:
-    obj->state = 1;
-    vars->unk_00 = 0x5DC;
-    goto done;
-state_wait_trigger:
-    if (obj->command == 0)
-        goto done;
-    obj->state = 2;
-    if (obj->next_seq != 1)
-        anim_start_blended(obj, 1, 0, 0);
-    obj->collision = 0;
-    goto done;
-state_first_anim:
-    if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
-        goto done;
-    obj->state = 3;
-    if (obj->next_seq == 2)
-        goto done;
-    anim_start_blended(obj, 2, 0, 0);
-    goto done;
-state_wait_timer:
-    if (fast_dec_word_timer(vars) == 0)
-        goto done;
-    obj->state = 4;
-    if (obj->next_seq == 3)
-        goto done;
-    anim_start_blended(obj, 3, 0, 0);
-    goto done;
-state_last_anim:
-    if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
-        goto done;
-    obj->state = 1;
-    if (obj->next_seq == 0)
-        goto restore;
-    anim_start_blended(obj, 0, 0, 0);
-restore:
-    obj->collision = obj->pclass->collision;
-    vars->unk_00 = 0x5DC;
-    moby_set_byte_on_group(obj->group, 0);
-    goto done;
-done:
-    return;
+    switch (step) {
+    case 0:
+            obj->state = 1;
+            vars->unk_00 = 0x5DC;
+            return;
+    case 1:
+            if (obj->command == 0)
+                return;
+            obj->state = 2;
+            if (obj->next_seq != 1)
+                anim_start_blended(obj, 1, 0, 0);
+            obj->collision = 0;
+            return;
+    case 2:
+            if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
+                return;
+            obj->state = 3;
+            if (obj->next_seq == 2)
+                return;
+            anim_start_blended(obj, 2, 0, 0);
+            return;
+    case 3:
+            if (fast_dec_word_timer(vars) == 0)
+                return;
+            obj->state = 4;
+            if (obj->next_seq == 3)
+                return;
+            anim_start_blended(obj, 3, 0, 0);
+            return;
+    case 4:
+            if ((obj->anim_flags & MOBY_ANIM_ENDED) == 0)
+                return;
+            obj->state = 1;
+            if (obj->next_seq == 0)
+                goto restore;
+            anim_start_blended(obj, 0, 0, 0);
+        restore:
+            obj->collision = obj->pclass->collision;
+            vars->unk_00 = 0x5DC;
+            moby_set_byte_on_group(obj->group, 0);
+            return;
+            return;
+    default:
+                return;
+    }
 }
 
 /* Starts or stops the actor's glow effect. */

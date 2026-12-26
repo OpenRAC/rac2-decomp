@@ -16,6 +16,7 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "game/render.h"
+#include "structs/camera.h"
 
 extern int sprintf(char *, const char *, ...);
 extern int level_l00_call_module_handler_with_arg_9_us2(char *, int);
@@ -81,7 +82,7 @@ extern char * g_moby_l02_list_head[] __attribute__((sda));
 extern int g_challenge_progress_copy[] __attribute__((sda));
 extern char * g_matrix_l02_record_table[] __attribute__((sda));
 extern char * g_boss_owner_slots[] __attribute__((sda));
-extern char g_camera_l02_state[] __attribute__((section(".data")));
+extern CameraSystem g_camera_l02_state __attribute__((section(".data")));
 extern int g_arena_l02_active_flag __attribute__((section(".data")));
 extern char g_boss_damage_totals[] __attribute__((section(".data")));
 typedef struct MaktarState {
@@ -311,11 +312,11 @@ void UpdateArenaController_us2(char *actor) {
             st->wave++;
             for(i=5;i>=0;i--) st->counts[i]=0;
             st->lost=0;
-            { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
+            { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
             cls1=st->cls;
             cls3=(u16)st->cls;
             st->owner=0;
-            if(st->wave>=*(short *)((g_arena_challenge_table_2[cls1]) + 0)) {
+            if(st->wave>=*(short *)((g_arena_challenge_table_2[cls1]))) {
                 if(cls3-7U<2 || cls1==13) g_hero.beam_hit=g_saved_hero_flag;
                 tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 if(!st->cls && !g_game_flag_table[arena_get_challenge_save_index(0)]) moby_set_state(actor,11,-1);
@@ -370,7 +371,7 @@ void UpdateArenaController_us2(char *actor) {
             }
         } else if(st->cls==12) {
             if(g_hero.health.hp<g_current_map_index[4]) {
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
                 st->owner=0;
                 level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3100),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
@@ -378,7 +379,7 @@ void UpdateArenaController_us2(char *actor) {
             }
             if(st->frames>=7201) {
                 part_queue_moby_for_glow(st->owner,0,chainblade_reset_to_idle);
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(g->owner==st->owner) g->owner=0; }
                 st->owner=0;
                 moby_set_state(actor,5,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
@@ -397,26 +398,26 @@ void UpdateArenaController_us2(char *actor) {
                 for(i=st->counts[3];i<*(short *)(row + 6);i++) spawned|=arena_claim_enemy(actor,0xc3e);
                 for(i=st->counts[1];i<*(short *)(row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
                 for(i=st->counts[2];i<*(short *)(row + 4);i++) spawned|=arena_claim_enemy(actor,0xc3b);
-                for(i=st->counts[0];i<*(short *)(row + 0);i++) spawned|=arena_claim_enemy(actor,0x9ca);
+                for(i=st->counts[0];i<*(short *)row;i++) spawned|=arena_claim_enemy(actor,0x9ca);
             }
             if(!st->counts[4] && *(unsigned char *)(row + 0x10) && !st->counts[5] && *(unsigned char *)(row + 0x11)) {
                 char *a, *b;
                 a=arena_claim_boss(actor,0x9f8,0); b=arena_claim_boss(actor,0xa44,1);
                 chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); st->owner=a;
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
                 if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
                 if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=b; FastMemSet(buf+224,0,224); }
                 arena_start_announcer_message(actor,15); script_queue_keyed_request(st->track,st->track_volume);
             } else if(!st->counts[4] && *(unsigned char *)(row + 0x10)) {
                 char *a;
                 a=arena_claim_boss(actor,0x9f8,0); st->owner=a;
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
                 { char *snd=st->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
                 arena_start_announcer_message(actor,14); script_queue_keyed_request(st->track,st->track_volume);
             } else if(!st->counts[5] && *(unsigned char *)(row + 0x11)) {
                 char *a;
                 a=arena_claim_boss(actor,0xa44,0); st->owner=a;
-                { MaktarFlags *g=(MaktarFlags *)g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
+                { MaktarFlags *g=(MaktarFlags *)&g_camera_l02_state; if(!g->owner) { g->owner=a; g->timer=0; } }
                 { char *snd=st->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
                 arena_start_announcer_message(actor,20); script_queue_keyed_request(st->track,st->track_volume);
             }

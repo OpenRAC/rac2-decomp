@@ -34,7 +34,7 @@ char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int va
         state->timer = timer;
         state->bounces = 0;
         *(int *)object->rot = 0;
-        *(int *)&object->rot[1] = 0;
+        object->rot[1] = 0;
         angle = fast_arc_tan(*(float *)velocity, *(float *)(velocity+4));
         object->scale *= g_bouncing_explosive_speed_scale;
         object->rot[2] = angle;

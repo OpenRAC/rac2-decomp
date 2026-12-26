@@ -80,7 +80,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
                 }
                 vars->color = 0x890000;
             } else {
-                *(s32 *)&vars->target_18 = 0;
+                vars->target_18 = 0;
                 vars->color = 0x890000;
                 vars->chase_flag = 0;
                 vars->track_flag = 0;
@@ -111,7 +111,7 @@ u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32
             aim_dot = FastVecDot(&loc[2], &loc[3]);
             if ((src == g_hero.moby && *(&vars->target_18->in_view) == 0) ||
                 aim_dot < g_shot_min_aim_dot || 50.0f < distance || too_far_off != 0 || mothership_is_held() != 0) {
-                *(s32 *)&vars->target_18 = 0;
+                vars->target_18 = 0;
             }
             if (src == g_hero.moby) {
                 if ((s32)vars->target_18 != 0) {

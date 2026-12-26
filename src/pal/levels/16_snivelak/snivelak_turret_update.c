@@ -85,7 +85,7 @@ void snivelak_turret_update_pal(Moby *moby) {
         }
         if (math_fabs(moby->position[2] - vars->home[2] + g_turret_angle_offset) > 0.01f)
             math_step_value_toward_target(&moby->position[2], &vars->height_speed, vars->home[2] - g_turret_angle_offset, 0.00080000004f, 0.00080000004f, 0.040000003f);
-        if (vec_distance_xy(moby->position, (char *)g_hero.motion.pos) > g_turret_hero_range) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) > g_turret_hero_range) {
             angle = FastAddRotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]), 3.1415927410125732f);
             math_approach_target_with_direction_mode(&moby->rot[2], (float *)(&vars->turn_velocity), angle, 0.0025132746f, 0.0025132746f, 0.12566373f, 0);
         }
@@ -93,7 +93,7 @@ void snivelak_turret_update_pal(Moby *moby) {
     case 2:
         if (flag_set_first_pending(moby)) {
             PlayMobySound(3, 0, moby);
-            *(s32 *)&vars->turn_offset = 0;
+            vars->turn_offset = 0;
         }
         angle = fast_arc_tan(*(float *)((u8 *)((char *)((vars->second_index << 8) + (int)g_moby_instance_table)) + 0x10) - moby->position[0], *(float *)((u8 *)((char *)((vars->second_index << 8) + (int)g_moby_instance_table)) + 0x14) - moby->position[1]);
         math_step_value_toward_target(&moby->position[2], &vars->height_speed, vars->home[2], 0.0024f, 0.0024f, 0.120000005f);

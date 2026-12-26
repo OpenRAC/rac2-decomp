@@ -44,14 +44,12 @@ extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, flo
    from the frame's height, then from its width. Colour = alpha << 24 | color. */
 void text_box_draw_frame_pal(char *obj, unsigned int alpha, unsigned int color, float top, float bottom, float left, float right)
 {
-    ViewParams *view;
     float saved, scale, uv, inset_right, inset_left, border;
 
     if (g_ui[0]) {
-        view = &g_view_params;
         scale = 1.0f;
-        saved = view->fov;
-        view->fov = 0.62f;
+        saved = g_view_params.fov;
+        g_view_params.fov = 0.62f;
         UpdateViewContext();
         uv = ((bottom - top) - 26.0f) * 0.008928571827709675f;
         uv = uv * 0.3110000193119049f + 0.03750000149011612f;
@@ -70,7 +68,7 @@ void text_box_draw_frame_pal(char *obj, unsigned int alpha, unsigned int color, 
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2230), inset_right, top, alpha, 1.0f, 1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2230), inset_left, bottom, alpha, -1.0f, -1.0f, uv);
         gfx_draw_scaled_object_two_axes(*(int *)(obj + 0x2230), inset_right, bottom, alpha, 1.0f, -1.0f, uv);
-        view->fov = saved;
+        g_view_params.fov = saved;
         UpdateViewContext();
     }
 }

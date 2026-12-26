@@ -7,7 +7,7 @@
 #include "structs/moby.h"
 
 extern char g_default_vector[] MACRO_ADDR;
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 extern PartTexByType g_part_tex_l00_by_type;
 extern float g_particle_effect_size_scale __attribute__((sda));
 extern float g_particle_effect_speed_scale __attribute__((sda));
@@ -59,8 +59,8 @@ void SpawnBurstParticles(char *object, char *unused)
         char *particle;
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
-                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
+        angle = fast_arc_tan(((CameraSystem *)&g_camera_l00_state)->pos[0] - self->position[0],
+                               ((CameraSystem *)&g_camera_l00_state)->pos[1] - self->position[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
         position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -81,8 +81,8 @@ void SpawnBurstParticles(char *object, char *unused)
     for (i = 0; i < state->largeCount; i++) {
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
-                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
+        angle = fast_arc_tan(((CameraSystem *)&g_camera_l00_state)->pos[0] - self->position[0],
+                               ((CameraSystem *)&g_camera_l00_state)->pos[1] - self->position[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
         position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -101,8 +101,8 @@ void SpawnBurstParticles(char *object, char *unused)
     for (i = 0; i < state->smallCount; i++) {
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
-                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
+        angle = fast_arc_tan(((CameraSystem *)&g_camera_l00_state)->pos[0] - self->position[0],
+                               ((CameraSystem *)&g_camera_l00_state)->pos[1] - self->position[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
         position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -124,8 +124,8 @@ void SpawnBurstParticles(char *object, char *unused)
         position.q = velocity.q;
         part_spawn_shockwave_ring(object, self->position, &position, 16, 0, 0, 255, 40, state->scale * 3.5f);
     }
-    heading = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
-                           ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
+    heading = fast_arc_tan(((CameraSystem *)&g_camera_l00_state)->pos[0] - self->position[0],
+                           ((CameraSystem *)&g_camera_l00_state)->pos[1] - self->position[1]);
     sign = 1;
     for (i = 0; i < state->smokeCount; i++) {
         char *particle;

@@ -39,7 +39,7 @@ void text_panel_update_fade(UiTextBox *object)
     }
 
     if (alpha == 0) {
-        *(int *)*(int *)&panel->fade = 0;
+        *(int *)panel->fade = 0;
         return;
     }
 

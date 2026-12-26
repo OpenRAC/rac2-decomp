@@ -121,7 +121,7 @@ void flyer_update_states_pal(Moby *self)
         break;
     case 4:
         path=g_path_table[*(int *)(data + 0x294)];
-        if (*(int *)(data + 0x298)>=*(int *)(path + 0)) {
+        if (*(int *)(data + 0x298)>=*(int *)path) {
             *(int *)(data + 0x294)=-1;
             *(float *)(data + 0x28C)=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
@@ -131,7 +131,7 @@ void flyer_update_states_pal(Moby *self)
             vec_scale_to_length(delta,delta,*(float *)(data + 0x1C0));
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) (*(int *)(data + 0x298))++;
-            if (*(int *)(data + 0x298)>=*(int *)(path + 0)-6 && *(float *)(data + 0x1C0)>=0.120000005f)
+            if (*(int *)(data + 0x298)>=*(int *)path-6 && *(float *)(data + 0x1C0)>=0.120000005f)
                 *(float *)(data + 0x1C0)-=0.0032000002f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;

@@ -137,7 +137,7 @@ void circle_menu_init_entries_pal(UiCircleMenu *menu, int *label_ids, char *entr
         label_ids += 1;
     }
     menu->count = 0;
-    *(int *)&menu->entries = (int)entries;
+    menu->entries = entries;
     count = 0;
     if (*(int *)(entries + 4) != -1) {
         /* The named -1 makes the compiler keep the loop's comparison constant

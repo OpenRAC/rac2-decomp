@@ -627,7 +627,7 @@ block_149:
         }
         break;
     case 7:                                         /* switch 1 */
-        *(s32 *)&moby->anim_speed = 0;
+        moby->anim_speed = 0;
         moby->flags = (u16) (moby->flags | 0x41);
         ptr_val_a0_3 = ((u8 *)ptr_val_s4->camera);
         if (ptr_val_a0_3 != NULL) {

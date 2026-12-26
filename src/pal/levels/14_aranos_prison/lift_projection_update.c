@@ -69,13 +69,12 @@ void lift_l14_projection_update_pal(Moby *self) {
              * compiler share the floating-point branch, as retail does. */
             if (state->unk_7C) {
                 if (g_hero.motion.pos[2] - state->original_height > -0.25f) {
-                    if (vec_distance_xy((g_hero.motion.pos), self->position) < 24.0f)
+                    if (vec_distance_xy(g_hero.motion.pos, self->position) < 24.0f)
                         active = 1;
                 }
             } else {
-                Hero *player = &g_hero;
-                if (math_fabs(player->motion.pos[2] - g_platform_projection_table[state->cuboid_index].position[2]) < 1.0f) {
-                    if (vec_distance_xy((&player->motion), self->position) < 24.0f)
+                if (math_fabs(g_hero.motion.pos[2] - g_platform_projection_table[state->cuboid_index].position[2]) < 1.0f) {
+                    if (vec_distance_xy((&g_hero.motion), self->position) < 24.0f)
                         active = 1;
                 }
             }
@@ -94,7 +93,7 @@ void lift_l14_projection_update_pal(Moby *self) {
         speed = 0.0016000001f;
         blocked = 0;
         if (state->unk_7C && g_hero.motion.pos[2] < self->position[2] - 1.0f &&
-            IsPointInCuboid((g_hero.motion.pos), state->cuboid_index)) {
+            IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             blocked = 1;
             target += 1.5f;
             speed = 0.0032000002f;

@@ -3,10 +3,12 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/disc_table.h"
+#include "globals/loader_memory.h"
+#include "globals/hero_moby_default.h"
 
 /* func_PAL_002914E0, the PAL copy of func_00290C60 (RAC1's InitOnce): the same C, where D_001A7B90 is
    set to 1 and a switch on sceScfGetLanguage's result picks the game language first, as in RAC1. */
-extern char g_loader_memory[];
+extern LoaderMemory g_loader_memory;
 extern char g_ram_end[];
 extern char g_free_memory_start[];
 extern int iop_send_block(int source, int destination, int length);
@@ -60,7 +62,7 @@ extern int g_is_pal_video __attribute__((sda));
 extern int g_iop_block_table[] __attribute__((sda));
 extern int g_vram_iop_offset __attribute__((sda));
 extern int g_vram_image_address __attribute__((sda));
-extern int g_hero_moby_default[];
+extern HeroMobyDefault g_hero_moby_default;
 
 extern DiscTable g_disc_table;
 
@@ -133,7 +135,7 @@ void InitOnce_pal(void)
     iop_init_remote_buffer_server();
     sce_cd_disk_ready(0);
     pad_init_ports();
-    state = (int *)g_loader_memory;
+    state = (int *)&g_loader_memory;
     g_iop_block_table[0] = -1;
     g_iop_block_table[12] = -1;
     g_vram_iop_offset = 0;
@@ -144,8 +146,8 @@ void InitOnce_pal(void)
     g_iop_block_table[31] = 0x1D0000;
     g_iop_block_table[32] = 0x1E0000;
     g_iop_block_table[1] = state[0x78 / 4];
-    g_hero_moby_default[12] = -1;
-    g_hero_moby_default[6] = -1;
+    g_hero_moby_default.audio = -1;
+    g_hero_moby_default.format = -1;
     sce_cd_disk_ready(0);
     mc_show_message_on_problem();
     gfx_init_view_context();

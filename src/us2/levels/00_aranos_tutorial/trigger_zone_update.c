@@ -61,7 +61,7 @@ void trigger_l00_zone_update_us2(Moby *m)
             break;
         if (g_game_l00_mode != GAME_MODE_PLAY)
             break;
-        if (p->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), p->cuboid) == 0)
+        if (p->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, p->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

@@ -337,7 +337,7 @@ void wrench_update_us2(Moby *moby)
             arrived = 0;
             FastVecAdd(pos, pos, vectors[1]);
             moby_trigger_nearby_response_us2(moby);
-            FastVecSub(vectors[1], (g_hero.items), pos);
+            FastVecSub(vectors[1], g_hero.items, pos);
             vars->push_braking = vars->push_braking + 0.00025f;
             vars->push_speed = vars->push_speed + vars->push_braking;
             distance_to_hero = FastVecLength(vectors[1]);
@@ -412,7 +412,7 @@ void wrench_update_us2(Moby *moby)
         }
         vectors[1][3] = HIT_PUSH_MARK;
         ((HitInfo *)vectors[1])->strength = 1;
-        ((HitInfo *)vectors[1])->source_class = *(u16 *)&g_hero.wrench_throw_flip + 1;
+        ((HitInfo *)vectors[1])->source_class = g_hero.wrench_throw_flip + 1;
         ((HitInfo *)vectors[1])->kind = 0;
         moby_transform_joint_to_world(moby, 1, vectors[5]);
         if ((coll_process_hit(0.4f, vectors[5], 0, g_hero.moby, (HitInfo *)vectors[1]) != 0

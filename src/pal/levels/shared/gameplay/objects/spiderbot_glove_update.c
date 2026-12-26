@@ -34,17 +34,14 @@ void spiderbot_glove_update_pal(Moby *moby) {
     int result, state, ready;
     float height;
 
-    {
-        Hero *hero = &g_hero;
 
-        if (hero->items[0].state == HERO_ITEM_RELEASED)
-            g_active_pickup_object = 0;
-        moby_transform_joint_to_world(moby, 0, pos);
-        moby_vars->is_shown = 0;
-        sweep = sweep_storage;
-        height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
-        CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.16000001f, 0.0044f);
-    }
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED)
+        g_active_pickup_object = 0;
+    moby_transform_joint_to_world(moby, 0, pos);
+    moby_vars->is_shown = 0;
+    sweep = sweep_storage;
+    height = (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
+    CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.16000001f, 0.0044f);
     moby_vars->has_hit = coll_trace_projectile_to_impact_pal(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.0044f);
     result = weapon_get_group(aux);
     if (g_game_l00_mode || g_requested_l00_game_mode != -2)
@@ -53,35 +50,29 @@ void spiderbot_glove_update_pal(Moby *moby) {
         moby_vars->is_shown = 1;
     if (result || !moby_vars->has_hit || !moby_vars->is_valid)
         goto blocked;
-    {
-        Hero *hero = &g_hero;
 
-        state = hero->state.current;
-        if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6 ||
-            state == 116 || state == 129)
-            goto blocked;
-        if (hero->ground_moby && (hero->ground_moby->oclass == MOBY_CLASS_TAXI ||
-                                      hero->ground_moby->oclass == 0xB21))
-            goto blocked;
-        if (hit && (*(short *)(hit + 0xAA) == 0xB21 || *(short *)(hit + 0xAA) == 0xB5B))
-            goto blocked;
-    }
+    state = g_hero.state.current;
+    if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6 ||
+        state == 116 || state == 129)
+        goto blocked;
+    if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
+                                  g_hero.ground_moby->oclass == 0xB21))
+        goto blocked;
+    if (hit && (*(short *)(hit + 0xAA) == 0xB21 || *(short *)(hit + 0xAA) == 0xB5B))
+        goto blocked;
     moby_get_facing_direction(moby_vars, normal);
     if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))
         goto timer;
 blocked:
     moby_vars->is_shown = 1;
 timer:
-    {
-        Hero *hero = &g_hero;
 
-        ready = 1;
-        if (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-            if (!fast_dec_word_timer(&hero->weapon_cooldown))
-                ready = 0;
-        } else
-            hero->weapon_cooldown = 33;
-    }
+    ready = 1;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown))
+            ready = 0;
+    } else
+        g_hero.weapon_cooldown = 33;
     switch (moby->state) {
     case 0:
         g_active_pickup_object = (ActivePickupObject *)moby;
@@ -90,14 +81,13 @@ timer:
         moby_vars->has_hit = 0;
         /* falls through */
     case 1: {
-        Hero *hero = &g_hero;
 
-        if ((g_pad_held_flags & hero->items[0].button_mask) && !hero->item_use_locked &&
+        if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked &&
             !moby_vars->is_shown && ready) {
             if (weapon_spend_ammo(-1, 1)) {
-                hero->move_lock_timer = 120;
+                g_hero.move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
-                hero->item_select_unlock_timer = 0;
+                g_hero.item_select_unlock_timer = 0;
                 start_equipped_item_animation_pal();
                 moby->state = 2;
                 moby_vars->timer = 10;

@@ -198,7 +198,7 @@ void drone_update_pal(Moby *self)
                 FastVecSub(offset, goal, center);
                 offset[2] = 0.0f;
                 vec_scale_to_length(offset, offset, 15.0f - vars->unk_1C8);
-                goal[0] = *(f32 *)(center + 0) + offset[0];
+                goal[0] = *(f32 *)center + offset[0];
                 goal[1] = *(f32 *)(center + 4) + offset[1];
             } else {
                 goal[2] = vars->unk_1C8 + *(f32 *)(center + 8);

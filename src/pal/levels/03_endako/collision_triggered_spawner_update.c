@@ -80,7 +80,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
         if (collision)
             vec_set_length_xy(target, collision->push, g_target_approach_speed * 0.020000001f);
         else
-            vec_set_length_xy(target, (g_hero.rot_matrix), g_target_approach_speed * 0.020000001f);
+            vec_set_length_xy(target, g_hero.rot_matrix, g_target_approach_speed * 0.020000001f);
         target[2] = g_target_height_speed * 0.020000001f;
         FastVecCross(position, velocity, target);
         value = FastSin(g_target_l03_angle_degrees * 0.0003490659f);

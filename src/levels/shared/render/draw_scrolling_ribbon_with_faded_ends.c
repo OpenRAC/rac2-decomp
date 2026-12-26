@@ -22,8 +22,7 @@ void DrawScrollingRibbonWithFadedEnds(Vec4 *points, u32 alpha, u32 outerAlpha, f
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
-    /* Separate zero constants for the setup and for each loop. */
-    const float zero = 0.0f;
+    /* Separate 0.0f constants for the setup and for each loop. */
 
     core.tex0 = GetEffectTextureDescriptor(g_core_effect_texture_id);
     coreColor = g_ribbon_core_color_alt | (alpha << 24);
@@ -45,21 +44,21 @@ void DrawScrollingRibbonWithFadedEnds(Vec4 *points, u32 alpha, u32 outerAlpha, f
     halo.colors[1] = haloColor;
     halo.colors[0] = haloColor;
 
-    halo.uv[0][0] = zero;
-    halo.uv[0][1] = zero;
-    halo.uv[1][0] = zero;
+    halo.uv[0][0] = 0.0f;
+    halo.uv[0][1] = 0.0f;
+    halo.uv[1][0] = 0.0f;
     halo.uv[1][1] = 1;
     halo.uv[2][0] = 1;
-    halo.uv[2][1] = zero;
+    halo.uv[2][1] = 0.0f;
     halo.uv[3][0] = 1;
     halo.uv[3][1] = 1;
 
     core.uv[0][0] = g_ribbon_core_scroll_u_alt;
-    core.uv[0][1] = zero;
+    core.uv[0][1] = 0.0f;
     core.uv[1][0] = g_ribbon_core_scroll_u_alt;
     core.uv[1][1] = 1;
     core.uv[2][0] = g_ribbon_core_scroll_u_alt + 1.0f;
-    core.uv[2][1] = zero;
+    core.uv[2][1] = 0.0f;
     core.uv[3][0] = g_ribbon_core_scroll_u_alt + 1.0f;
     core.uv[3][1] = 1;
 
@@ -67,7 +66,7 @@ void DrawScrollingRibbonWithFadedEnds(Vec4 *points, u32 alpha, u32 outerAlpha, f
     FastVecSub(&tangent, points + 1, points);
     FastVecCross(&normal, &tangent, &eye);
     initialLength = FastVecLength(&normal);
-    if (initialLength != zero)
+    if (initialLength != 0.0f)
         initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, coreWidth * initialLength);
     FastVecAdd(core.corners, points, &normal);

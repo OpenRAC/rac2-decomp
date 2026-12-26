@@ -7,6 +7,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "globals/player_bolts.h"
 
 /* receiver_bot_update_targeting_pal, the PAL copy of receiver_bot_update_targeting: the same C, where the frame counts take the 50 Hz scale. */
 
@@ -22,7 +23,7 @@ typedef union {
 extern HistoryView g_statistics_table;
 /* This flag is save-block byte +0x4F (absolute 0x001A7A47). Keeping its
  * enclosing block preserves the two-instruction load and empty branch slot. */
-extern u8 g_player_bolts[] __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -62,7 +63,7 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
     if (!(vars->spawn_kind & 0x80) || moby->oclass != MOBY_CLASS_RECEIVER_BOT) {
         vars->head_turn.scale = 0.0f;
         joint_turn_update(moby, &vars->head_turn,4,1.0f,1.0f);
-    } else if (g_player_bolts[0x4F]) {
+    } else if (((u8 *)&g_player_bolts)[0x4F]) {
         vars->head_turn.scale = 0.5f / g_enemy_smooth_time;
         joint_turn_update(moby,&vars->head_turn,4,1.0f,1.0f);
     }

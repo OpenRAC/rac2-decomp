@@ -26,7 +26,7 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
         moby->command = 0;
         moby->behavior = 0;
         moby->state = 0;
-        *(u32 *)&state->owner = (u32)owner;
+        state->owner = owner;
         *(VecQuad *)position = *(VecQuad *)start_pos;
         *(VecQuad *)state->velocity = *(VecQuad *)start_vel;
         state->spin = turn_speed * 0.0003490659f;

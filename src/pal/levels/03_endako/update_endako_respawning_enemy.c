@@ -209,7 +209,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
                     coll_sweep_from_object(moby,&vec_b,0x10001,0,1,0,state->move.radius,2.0f,1.0f);
                     moby_fuse_linked_objects(moby,&vec_a,g_linked_effect_records[0]+state->home_cuboid*128+0x70,0,0);
                 } else {state->timer_2D8=((s32)math_random_int_range(10,20)*5+2)/6;}
-            } else if(vec_distance_xy((g_hero.motion.pos),state->home)>5.0f) {
+            } else if(vec_distance_xy(g_hero.motion.pos,state->home)>5.0f) {
                 moby_set_flag_bit(moby,0);sweeper_bot_reset_delays_pal(moby); state->reaction.flags=0;state->info.health=(float)state->info.max_health;
                 moby_set_state(moby,9,-1);
                 moby->flags=(moby->flags&0xffbe)|0x1000;moby->collision=moby->pclass->collision;

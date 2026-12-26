@@ -297,7 +297,7 @@ void hover_enemy_update_pal(Moby *obj)
         if (math_is_value_within_step_pal(obj, 17.0f) != 0) {
             moby_transform_joint_to_world(obj, 4, muzzle_pos);
             tgt10 = pv->aim.moby;
-            if (tgt10 == (char *)g_hero.moby) {
+            if (tgt10 == g_hero.moby) {
                 qcopy(target_pos, g_hero.motion.near_ground_point);
                 pos = target_pos;
             } else {
@@ -383,7 +383,7 @@ void hover_enemy_update_pal(Moby *obj)
         if (math_is_value_within_step_pal(obj, 16.0f) != 0) {
             moby_transform_joint_to_world(obj, 4, muzzle_pos);
             tgt16 = pv->aim.moby;
-            if (tgt16 == (char *)g_hero.moby) {
+            if (tgt16 == g_hero.moby) {
                 qcopy(target_pos, g_hero.motion.near_ground_point);
                 pos = target_pos;
             } else {

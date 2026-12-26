@@ -34,7 +34,6 @@ typedef struct {
 extern GornChallengeVars g_gorn_challenge_vars;
 extern ShipItem g_ship_items_l15[];
 extern GameFlagTable g_game_flag_table;
-extern Hero g_hero;
 extern Moby *g_moby_base;
 extern s32 g_gorn_timer_start_value;
 extern s32 g_gorn_timer_limit_value;

@@ -32,9 +32,8 @@ void cutscene_end_scripted_pal(void)
 {
     int i;
     Moby *obj;
-    SceneMusicState *context = &g_scene_music_state;
-    unsigned short state = context->state;
-    if ((unsigned int)(state - 6) >= 2) context->state = 5;
+    unsigned short state = g_scene_music_state.state;
+    if ((unsigned int)(state - 6) >= 2) g_scene_music_state.state = 5;
     FadeToBlack(12);
     while (g_scene_music_state.busy || g_scene_music_state.pending != -1) {
         UpdateSoundVoices_pal(); sceGsSyncV(0);
@@ -55,8 +54,8 @@ void cutscene_end_scripted_pal(void)
             DeleteMoby(obj);
         }
     }
-    { Hero *owner = &g_hero;
-    if (owner->items[2].moby) { DeleteMoby(owner->items[2].moby); owner->items[2].moby = 0; } }
+    { 
+    if (g_hero.items[2].moby) { DeleteMoby(g_hero.items[2].moby); g_hero.items[2].moby = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags &= ~1;
     obj = g_menu_system.scene_moby;
     if (obj) { obj->flags &= ~1; g_menu_system.scene_moby = 0; }

@@ -2,12 +2,13 @@
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "globals/map_overlay_state.h"
 
 /* The map screen's pan/zoom update. Its unit is -G8 -g: the two screen-size words
    are $gp reads and the divisions carry the statement-boundary padding. */
 
 extern int map_refresh_ready_flag(void);
-extern int g_map_overlay_state[];
+extern MapOverlayState g_map_overlay_state;
 extern int g_map_pan_origin_x __attribute__((sda));
 extern int g_map_pan_origin_y __attribute__((sda));
 
@@ -31,7 +32,7 @@ int map_update_overlay_pan_zoom(void)
         snd_play_from_global_bank(0x13, 0, 0);
         return 1;
     }
-    mapState = (char *)g_map_overlay_state;
+    mapState = (char *)&g_map_overlay_state;
     if (*(int *)(mapState + 0x24) == 0)
         return 0;
     if (*(int *)(mapState + 0x234) < 0)

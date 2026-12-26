@@ -16,8 +16,6 @@ extern int hero_l11_set_move_state_us2(int, int);
 void levitator_l11_pad_update_us2(Moby *moby)
 {
     LevitatorPadVars *vars = moby->pvars;
-    Hero *hero;
-    Hero *other_hero;
     int camera_entry, cuboid_index, glow_alpha;
     float turn_rate, pulse;
 
@@ -34,20 +32,18 @@ void levitator_l11_pad_update_us2(Moby *moby)
                 vars->cam_lock = -1;
             }
         }
-        hero = &g_hero;
-        if (hero->ground_moby == moby && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
-                hero->levitator_timer = 0xA;
+                g_hero.levitator_timer = 0xA;
                 turn_rate = vars->turn;
                 if (turn_rate != 0.0f)
-                    hero->levitator_next_power = turn_rate;
+                    g_hero.levitator_next_power = turn_rate;
             }
         } else {
-            other_hero = &g_hero;
-            if (other_hero->state.current == HERO_STATE_LEVITATOR) {
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 cuboid_index = vars->level;
-                if (cuboid_index >= 0 && IsPointInCuboid(&other_hero->motion, cuboid_index) != 0)
+                if (cuboid_index >= 0 && IsPointInCuboid(&g_hero.motion, cuboid_index) != 0)
                     hero_l11_set_move_state_us2(HERO_STATE_FALL, 1);
             }
         }

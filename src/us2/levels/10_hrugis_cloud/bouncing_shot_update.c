@@ -96,33 +96,30 @@ void bouncing_l04_shot_update_us2(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_bouncing_shot_coll_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            ProjectileCollision *collision = &g_bouncing_shot_coll_result;
             Moby *model;
             Moby *hit;
-            hit = collision->hit;
+            hit = g_bouncing_shot_coll_result.hit;
             if (hit) {
-                ProjectileCollision *reread;
                 if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer <= 0x121) {
-                    reread = &g_bouncing_shot_coll_result;
-                    model = reread->hit;
+                    model = g_bouncing_shot_coll_result.hit;
                     if (((int)model->update) != g_bouncing_shot_model_ptr || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&frame.velocity, ctx, &reread->normal);
+                        qcopy(obj->position, &g_bouncing_shot_coll_result.point);
+                        reflect_vector(&frame.velocity, ctx, &g_bouncing_shot_coll_result.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_bouncing_shot_coll_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->count >= 1) {
+                if (g_bouncing_shot_coll_result.count >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&frame.velocity, ctx, &collision->normal);
+                    qcopy(obj->position, &g_bouncing_shot_coll_result.point);
+                    reflect_vector(&frame.velocity, ctx, &g_bouncing_shot_coll_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_bouncing_shot_coll_result.normal, 1.0f);
                 }
             }
         }

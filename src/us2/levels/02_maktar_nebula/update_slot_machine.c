@@ -13,10 +13,11 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "globals/game_flag_table.h"
 
 extern float g_slot_effect_rate_range[] __attribute__((sda));
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
-extern u8 g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 extern int g_slot_machine_prize_weights[] __attribute__((sda));
 extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
 extern char g_zero_l02_vector[] __attribute__((sda));
@@ -74,13 +75,13 @@ void UpdateSlotMachine_us2(Moby *actor) {
     if (flag_set_first_pending(actor)) {
         if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 1);
         module_call_table_handler(0xF0);
-        if ((((GameFlags *)g_game_flag_table)->b[0x8F]) < 0x7F) (((GameFlags *)g_game_flag_table)->b[0x8F])++;
-        if ((((GameFlags *)g_game_flag_table)->b[0x8F]) > 0x24 && g_slot_machine_prize_weights[5] < 30) {
+        if ((((GameFlags *)&g_game_flag_table)->b[0x8F]) < 0x7F) (((GameFlags *)&g_game_flag_table)->b[0x8F])++;
+        if ((((GameFlags *)&g_game_flag_table)->b[0x8F]) > 0x24 && g_slot_machine_prize_weights[5] < 30) {
             g_slot_machine_prize_weights[5] += 40;
             g_slot_machine_prize_weights[1] -= 40;
             STUB_printf(g_str_slot_debug_a);
         }
-        STUB_printf(g_str_slot_debug_b, (((GameFlags *)g_game_flag_table)->b[0x8F]));
+        STUB_printf(g_str_slot_debug_b, (((GameFlags *)&g_game_flag_table)->b[0x8F]));
     }
     if (actor->next_seq == 1) {
         if (actor->anim_flags & MOBY_ANIM_ENDED) {

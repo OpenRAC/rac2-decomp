@@ -52,7 +52,6 @@ void moby_build_followed_points(void) {
     Moby *obj;
     int idx;
     f32 scale;
-    L07Mat *g;
     Vec2 *p;
     Vec2 *q;
     int i;
@@ -74,9 +73,8 @@ void moby_build_followed_points(void) {
     }
     if (idx != -1 && obj != 0) {
         if (g_followed_points_state.unk_18C[idx] != 0) {
-            g = &g_followed_points_matrix;
-            g_followed_points_state.unk_050 = g;
-            p = g->m;
+            g_followed_points_state.unk_050 = &g_followed_points_matrix;
+            p = g_followed_points_matrix.m;
             q = (Vec2 *)&g_followed_point_vec;
 
             vec_fast_to_int_helper((u8 *)obj->cur_frame_data + 0x10, buf);

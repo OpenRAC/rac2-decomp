@@ -277,7 +277,7 @@ void snd_stop_voice(s32 voiceIndex) {
         VoicePoolRow *voice = VOICE_ROW(voiceIndex);
         s32 state=voice->voice.state;
         if(state==7) {
-            *(s32 *)&voice->voice.moby=0;
+            voice->voice.moby=0;
             voice->voice.owner_context=0;
             voice->voice.state=VOICE_FREE;
             return;
@@ -388,7 +388,7 @@ int snd_play_from_global_bank(int index, int value, void *object)
     result = AllocateSoundVoice((char *)table + index * 32, value, (char *)object, 0, 0x400);
     if (result >= 0) {
         row = VOICE_ROW(result);
-        *(int *)&row->voice.moby = object;
+        row->voice.moby = object;
         row->voice.sound = index;
     }
     return result;

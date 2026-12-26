@@ -41,7 +41,7 @@ char *SpawnCB2Moby(Moby *owner, VecQuad *position)
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x7F;
         moby->in_view = 1;
-        *(long long *)&moby->light = owner->light;
+        moby->light = owner->light;
         src = g_hero.moby->rot_rows;
         dst = moby->rot_rows; /* the moby's 3x4 rotation matrix takes the hero's */
         for (j = 0; j < 3; j++) {

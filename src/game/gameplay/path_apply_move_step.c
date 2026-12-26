@@ -709,10 +709,8 @@ void UpdateOcclusion(void)
 /* Sets up the screen size, edges and view limits from the display size. */
 void gfx_init_view_context(void)
 {
-    ScreenAdjustOffsets *dimensions = &g_screen_adjust_offsets;
-    ViewParams *view = &g_view_params;
-    short width = dimensions->width;
-    short height = dimensions->height;
+    short width = g_screen_adjust_offsets.width;
+    short height = g_screen_adjust_offsets.height;
     int half_width = width >> 1;
     int half_height = height >> 1;
     float half_height_f;
@@ -726,18 +724,18 @@ void gfx_init_view_context(void)
     g_screen_width.right = (half_width + 2048) << 4;
     g_screen_width.bottom = (half_height + 2048) << 4;
 
-    view->near_clip = 32.0f;
-    view->far_clip = 1048576.0f;
-    view->fov = 0.62f;
-    view->half_width = IntToFloat(width) * 0.5f;
-    half_height_f = IntToFloat(dimensions->height) * 0.5f;
-    view->half_height = half_height_f;
-    view->center_x4 = view->half_width * 4.0f;
-    view->center_y4 = half_height_f * 4.0f;
-    view->fog_near = 0.0f;
-    view->fog_far = 524288.0f;
-    view->fog_near_value = 255.0f;
-    view->fog_far_value = 0.0f;
+    g_view_params.near_clip = 32.0f;
+    g_view_params.far_clip = 1048576.0f;
+    g_view_params.fov = 0.62f;
+    g_view_params.half_width = IntToFloat(width) * 0.5f;
+    half_height_f = IntToFloat(g_screen_adjust_offsets.height) * 0.5f;
+    g_view_params.half_height = half_height_f;
+    g_view_params.center_x4 = g_view_params.half_width * 4.0f;
+    g_view_params.center_y4 = half_height_f * 4.0f;
+    g_view_params.fog_near = 0.0f;
+    g_view_params.fog_far = 524288.0f;
+    g_view_params.fog_near_value = 255.0f;
+    g_view_params.fog_far_value = 0.0f;
 }
 
 /* gfx_configure_projection: gfx_init_view_context for a given size and scale, with the four
@@ -745,7 +743,6 @@ void gfx_init_view_context(void)
 /* Sets up the screen size and view limits from the given values, then applies them. */
 void gfx_configure_projection(int width, int height, float scale, float fog_near, float fog_far, float fog_near_value, float fog_far_value)
 {
-    ViewParams *view = &g_view_params;
     int half_width = width >> 1;
     int half_height = height >> 1;
     float half_height_f;
@@ -757,18 +754,18 @@ void gfx_configure_projection(int width, int height, float scale, float fog_near
     g_screen_width.top = (2048 - half_height) << 4;
     g_screen_width.right = (half_width + 2048) << 4;
     g_screen_width.bottom = (half_height + 2048) << 4;
-    view->fov = scale;
-    view->near_clip = 32.0f;
-    view->far_clip = 1048576.0f;
-    view->half_width = IntToFloat(width) * 0.5f;
+    g_view_params.fov = scale;
+    g_view_params.near_clip = 32.0f;
+    g_view_params.far_clip = 1048576.0f;
+    g_view_params.half_width = IntToFloat(width) * 0.5f;
     half_height_f = IntToFloat(height) * 0.5f;
-    view->half_height = half_height_f;
-    view->center_x4 = view->half_width * 4.0f;
-    view->center_y4 = half_height_f * 4.0f;
-    view->fog_near = fog_near;
-    view->fog_far = fog_far;
-    view->fog_near_value = fog_near_value;
-    view->fog_far_value = fog_far_value;
+    g_view_params.half_height = half_height_f;
+    g_view_params.center_x4 = g_view_params.half_width * 4.0f;
+    g_view_params.center_y4 = half_height_f * 4.0f;
+    g_view_params.fog_near = fog_near;
+    g_view_params.fog_far = fog_far;
+    g_view_params.fog_near_value = fog_near_value;
+    g_view_params.fog_far_value = fog_far_value;
     UpdateViewContext();
 }
 

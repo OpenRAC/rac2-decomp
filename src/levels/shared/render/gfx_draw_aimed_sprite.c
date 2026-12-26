@@ -41,7 +41,7 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
     drawPacket.tex0 = textureReg;
 
     aim[3] = 0.0f;
-    aim[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
+    aim[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)position,
                             g_camera_l00_state.pos[1] - *(float *)(position + 4));
     aim[1] = -fast_arc_tan(vec_distance_xy(position, &g_camera_l00_state.pos[0]),
                              g_camera_l00_state.pos[2] - *(float *)(position + 8));
@@ -51,7 +51,7 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
     FastVecSub(towardAim, &g_camera_l00_state.pos[0], position);
     vec_scale_to_length(towardAim, towardAim, offsetScale);
 
-    orientation[12] = *(float *)(position + 0) + towardAim[0];
+    orientation[12] = *(float *)position + towardAim[0];
     orientation[13] = *(float *)(position + 4) + towardAim[1];
     orientation[14] = *(float *)(position + 8) + towardAim[2];
     orientation[15] = 1.0f;

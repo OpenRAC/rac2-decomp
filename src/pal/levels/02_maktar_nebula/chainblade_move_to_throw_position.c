@@ -43,7 +43,7 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
                          *(float *)(((char *)state->target) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
     }
     if (fast_vec_dist(self->position, &position) < 0.0001f) {
-        *(s32 *)&state->move.velocity[2] = 0;
+        state->move.velocity[2] = 0;
         return 2;
     }
     return 1;

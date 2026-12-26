@@ -11,7 +11,6 @@ void SpawnOpposedParticles(void *pos, void *primary_a, void *primary_b, void *se
 {
     VecQuad pos_copy;
     float scale;
-    float zero = 0.0f;
     int sign;
 
     pos_copy = *(VecQuad *)pos;
@@ -19,7 +18,7 @@ void SpawnOpposedParticles(void *pos, void *primary_a, void *primary_b, void *se
     sign = math_random_int_below(2);
     if (sign == 0)
         sign--;
-    part_spawn_ground_effect(&pos_copy, (u32)primary_a, scale * 0.3f, scale, (u32)primary_b, 0, sign, g_zero_l02_vector, zero, 0);
+    part_spawn_ground_effect(&pos_copy, (u32)primary_a, scale * 0.3f, scale, (u32)primary_b, 0, sign, g_zero_l02_vector, 0.0f, 0);
     if (secondary_a != 0 && secondary_b != 0)
-        part_spawn_ground_effect(&pos_copy, (u32)secondary_a, scale * 0.04f, scale * 0.4f, (u32)secondary_b, 1, -sign, g_zero_l02_vector, zero, 0);
+        part_spawn_ground_effect(&pos_copy, (u32)secondary_a, scale * 0.04f, scale * 0.4f, (u32)secondary_b, 1, -sign, g_zero_l02_vector, 0.0f, 0);
 }

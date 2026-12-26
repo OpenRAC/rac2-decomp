@@ -296,8 +296,8 @@ void mining_vehicle_update_us2(Moby *moby)
                 script_queue_keyed_request(vars->f194, vars->f19c);
                 ref_US2_L08_004201E0_01(49, 0);
                 set_hero_animation(g_mining_vehicle_hero_animation, 0, 15.0f);
-                qcopy((g_hero.motion.rot), moby->rot);
-                qcopy((g_hero.motion.pos), moby->position);
+                qcopy(g_hero.motion.rot, moby->rot);
+                qcopy(g_hero.motion.pos, moby->position);
                 g_hero.ship_moby = moby;
                 moby->state = 3;
                 if (vars->fx1b4 != -1 && EFFECT_LIVE(vars->fx1b4))
@@ -692,10 +692,10 @@ void mining_vehicle_update_us2(Moby *moby)
         if (forward[2] < 0.0f)
             forward[2] = 0.0f;
         forward[2] += 1.5f;
-        FastVecAdd((g_hero.motion.pos), forward, moby->position);
-        qcopy((g_hero.ground_point), (g_hero.motion.pos));
+        FastVecAdd(g_hero.motion.pos, forward, moby->position);
+        qcopy(g_hero.ground_point, g_hero.motion.pos);
         g_hero.ground_point[2] = moby->position[2];
-        qcopy((g_hero.motion.rot), moby->rot);
+        qcopy(g_hero.motion.rot, moby->rot);
     }
     moby->collision = moby->pclass->collision;
     if (moby->in_view && fast_vec_dist(moby->position, g_hero_position_vec) < 64.0f) {

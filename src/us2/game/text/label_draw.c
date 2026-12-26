@@ -53,6 +53,6 @@ void label_draw_us2(UiLabel *widget)
     y = *(float *)((char *)widget->base.position + 4) + offset;
     color = *(int *)widget->base.colors;
     scale = widget->base.scale;
-    texture = tex_get_effect_descriptor_us2(*(int *)&widget->style);
+    texture = tex_get_effect_descriptor_us2(widget->style);
     text_draw_scaled_us2(x, y, color, widget->text, width, *scale, texture, widget->font);
 }

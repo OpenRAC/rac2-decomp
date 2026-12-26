@@ -291,7 +291,7 @@ void UpdateHoverbikeRace(Moby *self)
             pvars->move.flags |= 1;
             pvars->finish_count = 0;
             pvars->move.max_step_up = 2.0f;
-            *(int *)&pvars->move.arrive_distance = 0;
+            pvars->move.arrive_distance = 0;
             pvars->move.accel = 0.008333334f;
             pvars->move.clearance = 0.1f;
             pvars->move.radius = 0.25f;

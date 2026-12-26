@@ -45,7 +45,7 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from_point, Vec
     if (count > 0) do {
         n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         drift = -(math_random_float_range(0.1f, 0.2f) * 0.020000001f);
-        FastVecScale(&vel, ((Vec4 *)g_hero.gravity_dir), drift);
+        FastVecScale(&vel, g_hero.gravity_dir, drift);
         life = math_random_int_range(30, 45);
         speed = -math_random_float_range(500.0f, 1000.0f);
         pickSegmentAlpha(&alpha);

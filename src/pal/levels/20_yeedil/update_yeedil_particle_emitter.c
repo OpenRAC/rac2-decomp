@@ -21,7 +21,6 @@ void UpdateYeedilParticleEmitter_pal(Moby *moby)
     float angle;
     float radius;
     float size;
-    float zero_arg;
     u32 timer;
     unsigned long long age;
     int count_scaled;
@@ -43,8 +42,7 @@ void UpdateYeedilParticleEmitter_pal(Moby *moby)
     if (vec_distance_xy((void *)moby->position,
                       (void *)((u32)moby->parent + 0x10)) > 0.1f) {
 pathA:
-        zero_arg = 0.0f;
-        ApproachValue((float *)vars, zero_arg, 0.020000001f);
+        ApproachValue((float *)vars, 0.0f, 0.020000001f);
         if (vars->start_z == 0.0f) {
             DeleteMoby(moby);
             return;

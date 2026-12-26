@@ -225,7 +225,7 @@ void update_commanded_moby_pal(Moby *object)
             g_subtitle_history[97].level_mask = (g_subtitle_history[97].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
-    if (mob->state != 1 && vec_distance_xy(mob->position, (g_hero.motion.pos)) < 16.0f) {
+    if (mob->state != 1 && vec_distance_xy(mob->position, g_hero.motion.pos) < 16.0f) {
         g_target_counters.near_player++;
         switch (mob->oclass) {
         case MOBY_CLASS_BRIDGEBOT: g_target_counters.near_940++; break;
@@ -243,7 +243,7 @@ void update_commanded_moby_pal(Moby *object)
     switch (g_hero.antenna_flash_request) {
     case 1:
         if (mob->behavior == 1) return;
-        distance = vec_distance_xy(mob->position, (g_hero.motion.pos));
+        distance = vec_distance_xy(mob->position, g_hero.motion.pos);
         if (distance > g_bot_chase_distance) {
             moby_set_state(object, 3, 1);
             if (mob->next_seq == 2) return;

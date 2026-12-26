@@ -271,7 +271,7 @@ void flyer_update_states(Moby *self)
         break;
     case 4:
         path=g_path_table[vars->launch_path];
-        if (vars->path_point>=*(int *)(path + 0)) {
+        if (vars->path_point>=*(int *)path) {
             vars->launch_path=-1;
             vars->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
@@ -281,7 +281,7 @@ void flyer_update_states(Moby *self)
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) (vars->path_point)++;
-            if (vars->path_point>=*(int *)(path + 0)-6 && vars->move.speed>=0.10000001f)
+            if (vars->path_point>=*(int *)path-6 && vars->move.speed>=0.10000001f)
                 vars->move.speed-=0.0022222223f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
@@ -914,7 +914,7 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = fast_arc_tan(D_FLT_001B5200[0x140 / 4] - *(float *)(position + 0),
+    first_angle = fast_arc_tan(D_FLT_001B5200[0x140 / 4] - *(float *)position,
                                 D_FLT_001B5200[0x144 / 4] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = first_angle;
 
@@ -924,7 +924,7 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
     *(float *)(work + 0xD4) = -second_angle;
 
     euler_to_matrix(work + 0x90, work + 0xD0);
-    *(float *)(work + 0xC0) = *(float *)(position + 0);
+    *(float *)(work + 0xC0) = *(float *)position;
     *(float *)(work + 0xC4) = *(float *)(position + 4);
     *(float *)(work + 0xC8) = *(float *)(position + 8);
     *(float *)(work + 0xCC) = 1.0f;

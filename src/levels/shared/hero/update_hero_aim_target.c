@@ -28,7 +28,7 @@ void UpdateHeroAimTarget(float range, float angle, float elevation)
             hero_resolve_stick_direction(0, 1.0f);
             heading = g_hero.motion.move_yaw;
             qcopy(&position, g_hero.motion.move_dir);
-            *(s32 *)&g_hero.melee_target = 0;
+            g_hero.melee_target = 0;
             g_hero.heading_locked = 1;
         }
     }

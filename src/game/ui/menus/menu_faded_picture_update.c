@@ -2,6 +2,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
+#include "globals/map_overlay_state.h"
 
 /* The menu screen with the input, as a grid, a list or a save slot screen. */
 typedef struct {
@@ -99,7 +100,7 @@ typedef struct {
 } StreamImage;
 
 extern MenuSystem g_menu_system;
-extern LevelMap g_map_overlay_state;
+extern MapOverlayState g_map_overlay_state;
 extern MemoryCardState g_memcard_state;
 extern int g_stream_sector_base, g_stream_sector_base_alt;
 extern s16 g_sequence_active_flag;
@@ -139,7 +140,7 @@ int menu_faded_picture_update(MenuStream *stream)
         if (index == -1)
             return 0;
     } else if (flags & 2) {
-        index = g_map_overlay_state.page;
+        index = g_map_overlay_state.level;
     } else if (flags & 4) {
         index = g_menu_system.current->focus->data.grid.cell;
     } else if (flags & 0x100) {
@@ -196,8 +197,8 @@ int menu_faded_picture_update(MenuStream *stream)
             pixels = image->pixels;
             logWidth = log2dim(image->width);
             logHeight = log2dim(image->height);
-            g_map_overlay_state.tex0 = register_8bit_texture(logWidth, logHeight, clut, pixels,
-                                            g_map_overlay_state.clutVram, g_map_overlay_state.imageVram);
+            *(u64 *)&g_map_overlay_state.texture[0] = register_8bit_texture(logWidth, logHeight, clut, pixels,
+                                            g_map_overlay_state.clut_vram, g_map_overlay_state.bufs[0]);
             flush_pending_texture_uploads();
             stream->frames = 0;
             stream->state = 2;

@@ -22,7 +22,6 @@ extern int g_boss_part_index __attribute__((sda));
 
 extern int g_enemy_relocate_count __attribute__((sda));
 
-extern void *D_L23_002AB170[];
 
 extern void mothership_project_point_onto_surface(char *, float);
 
@@ -33,12 +32,9 @@ extern void enemy_reset_calm(char *);
 
 
 /* Eight ways to place the offset vector v[6] (which of the two vectors at 0xC0 and 0xD0 of the
-   target, or the average of two of them), picked by math_random_int_below(8). The dispatch reads the
-   level's own jump table (eight code addresses in the level's data at 0x2AB170); `cases` only
-   keeps the labels alive. */
+   target, or the average of two of them), picked by math_random_int_below(8). */
 /* Moves the enemy to a random spot near the hero and restarts its attack. The spawn counters go up by one. */
 void enemy_relocate_near_hero(Moby *moby) {
-    static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     DamoselEnemy2Vars *pvars = moby->pvars;
     VecQuad vec[7];
     unsigned int choice;
@@ -47,57 +43,55 @@ void enemy_relocate_near_hero(Moby *moby) {
     mothership_project_point_onto_surface((char *)&vec[1], 0.0f);
     FastVecScale((char *)vec, *(char **)(g_hero_position + 0x2210) + 0xE0, -80.0f);
     choice = math_random_int_below(8);
-    if (choice < 8)
-        goto *D_L23_002AB170[choice];
-    goto tail;
-c0:
-    FastVecScale((char *)&vec[6], g_hero_moby + 0xC0, 50.0f);
-    goto tail;
-c1:
-    FastVecScale((char *)&vec[6], g_hero_moby + 0xC0, -50.0f);
-    goto tail;
-c2:
-    FastVecScale((char *)&vec[6], g_hero_moby + 0xD0, 50.0f);
-    goto tail;
-c3:
-    FastVecScale((char *)&vec[6], g_hero_moby + 0xD0, -50.0f);
-    goto tail;
-c4: {
-    char *hero = ((u8 *)&g_hero);
+    switch (choice) {
+    case 0:
+            FastVecScale((char *)&vec[6], g_hero_moby + 0xC0, 50.0f);
+            break;
+    case 1:
+            FastVecScale((char *)&vec[6], g_hero_moby + 0xC0, -50.0f);
+            break;
+    case 2:
+            FastVecScale((char *)&vec[6], g_hero_moby + 0xD0, 50.0f);
+            break;
+    case 3:
+            FastVecScale((char *)&vec[6], g_hero_moby + 0xD0, -50.0f);
+            break;
+    case 4: {
+            char *hero = ((u8 *)&g_hero);
 
-    FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
-    FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
-    FastVecAdd((char *)&vec[6], (char *)&vec[4], (char *)&vec[2]);
-    FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
-    goto tail;
-}
-c5: {
-    char *hero = ((u8 *)&g_hero);
+            FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
+            FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
+            FastVecAdd((char *)&vec[6], (char *)&vec[4], (char *)&vec[2]);
+            FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
+            break;
+        }
+    case 5: {
+            char *hero = ((u8 *)&g_hero);
 
-    FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
-    FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
-    FastVecAdd((char *)&vec[6], (char *)&vec[2], (char *)&vec[5]);
-    FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
-    goto tail;
-}
-c6: {
-    char *hero = ((u8 *)&g_hero);
+            FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
+            FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
+            FastVecAdd((char *)&vec[6], (char *)&vec[2], (char *)&vec[5]);
+            FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
+            break;
+        }
+    case 6: {
+            char *hero = ((u8 *)&g_hero);
 
-    FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
-    FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
-    FastVecAdd((char *)&vec[6], (char *)&vec[5], (char *)&vec[3]);
-    FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
-    goto tail;
-}
-c7: {
-    char *hero = ((u8 *)&g_hero);
+            FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
+            FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
+            FastVecAdd((char *)&vec[6], (char *)&vec[5], (char *)&vec[3]);
+            FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
+            break;
+        }
+    case 7: {
+            char *hero = ((u8 *)&g_hero);
 
-    FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
-    FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
-    FastVecAdd((char *)&vec[6], (char *)&vec[3], (char *)&vec[4]);
-    FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
-}
-tail:
+            FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
+            FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
+            FastVecAdd((char *)&vec[6], (char *)&vec[3], (char *)&vec[4]);
+            FastVecScale((char *)&vec[6], (char *)&vec[6], 0.5f);
+        }
+    }
     FastVecAdd((char *)vec, (char *)vec, (char *)&vec[6]);
     FastVecAdd((char *)vec, (char *)vec, (char *)&vec[1]);
     boss_find_nearest_path_point(moby->position, (char *)vec, 1);

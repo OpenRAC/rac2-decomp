@@ -49,7 +49,7 @@ void bolt_purchase_moby_update_pal(Moby *obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid((g_hero.motion.pos), *(s32 *)(data + 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(data + 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -151,14 +151,14 @@ destroy:
     active = 0;
     if (!obj->next_seq) {
         active = 1;
-        if (vec_distance_xy((int)obj->position, (g_hero.motion.pos)) < 8.f
+        if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) *(s32 *)(data + 0x114) = 100;
             else fast_dec_word_timer(data + 0x114);
         } else if (*(s32 *)(data + 0x114)) {
             *(s32 *)(data + 0x114) = 0;
-            qcopy((void *)(data + 0x100), (Vec4 *)g_hero.motion.body_center);
+            qcopy((void *)(data + 0x100), g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(data + 0x118)) {
             *(s32 *)(data + 0x118) = FloatToInt((math_random_float_range(180.f, 300.f) * 5.f + 2.f) * 0.16666667f);
@@ -168,7 +168,7 @@ destroy:
             FastVecAdd(data + 0x100, data + 0x100, (int)obj->position);
         }
         if (*(s32 *)(data + 0x114)) {
-            qcopy(&target, (Vec4 *)g_hero.motion.body_center);
+            qcopy(&target, g_hero.motion.body_center);
             speed = .04f;
             rate = .3f;
         } else {

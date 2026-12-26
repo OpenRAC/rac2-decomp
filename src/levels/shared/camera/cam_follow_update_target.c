@@ -44,14 +44,14 @@ int cam_follow_update_target(Camera *self, Moby *target)
             angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos[0] - g_hero.motion.pos[0],
                                                 g_camera_l00_state.pos[1] - g_hero.motion.pos[1]),
                                   g_camera_l00_state.rot[2]);
-            d = vec_distance_xy((Vec4 *)g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos) <
+            d = vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos) <
                         vec_distance_xy(g_hero.items[0].moby->position, (CameraSystem *)&g_camera_l00_state.pos)
-                    ? vec_distance_xy((Vec4 *)g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos)
+                    ? vec_distance_xy(g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos)
                     : vec_distance_xy(g_hero.items[0].moby->position, (CameraSystem *)&g_camera_l00_state.pos);
             if (d < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(cam + 0x1C) -= 0.7f - d;
-                    *(int *)&info->camera_shake = 0;
+                    info->camera_shake = 0;
                 } else {
                     *(float *)(cam + 0x1C) += 0.7f - d;
                 }

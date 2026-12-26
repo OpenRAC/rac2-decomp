@@ -38,7 +38,7 @@ void item_list_init(UiItemList *object, UiPool *argument)
     object->scroll_offset = 0;
     object->selected = 0;
     object->icon_size = 16.0f;
-    *(int *)&object->unk_08 = 0;
+    object->unk_08 = 0;
     object->first_visible = 0;
     object->last_visible = 0;
     object->frames = 0;

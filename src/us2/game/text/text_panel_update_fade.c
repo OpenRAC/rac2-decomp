@@ -31,7 +31,6 @@ void text_panel_update_fade_us2(UiTextBox *object)
     int i;
     float height_f;
     float height_scale;
-    float zero;
 
     if (fade_frames > 0) {
         alpha += 8;
@@ -43,7 +42,7 @@ void text_panel_update_fade_us2(UiTextBox *object)
     }
 
     if (alpha == 0) {
-        *(int *)*(int *)&panel->fade = 0;
+        *(int *)panel->fade = 0;
         return;
     }
 
@@ -92,18 +91,17 @@ void text_panel_update_fade_us2(UiTextBox *object)
     if (panel->kind == 3)
         return;
 
-    zero = 0.0f;
     half_width = (panel->max_width >> 1) + panel->text_x;
     half_height = ((panel->line_count << 4) >> 1) + panel->text_y;
     panel->half_width = half_width;
     panel->half_height = half_height;
     sprite_set_frame(&panel->edge, ((float)half_width - 40.0f) * 0.004950495f * 0.5675f + 0.005f);
-    if (zero < g_text_panel_edge_scale_override)
+    if (0.0f < g_text_panel_edge_scale_override)
         sprite_set_frame(&panel->edge, g_text_panel_edge_scale_override);
     height_f = (float)panel->half_height;
     height_scale = (height_f - 14.0f) * 0.0065789474f;
     sprite_set_frame(&panel->corner, height_scale * 0.85f + 0.03f);
-    if (zero <= g_text_panel_corner_scale_override)
+    if (0.0f <= g_text_panel_corner_scale_override)
         sprite_set_frame(&panel->corner, g_text_panel_corner_scale_override);
     panel->height = height_scale * 306.0f + 23.5f;
 }

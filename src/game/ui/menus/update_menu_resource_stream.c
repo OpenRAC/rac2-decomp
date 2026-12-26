@@ -8,12 +8,7 @@
 #include "globals/stream_list_entry.h"
 #include "globals/language_offsets.h"
 #include "structs/memcard.h"
-
-/* A grid cell: the resource its preview shows. */
-typedef struct {
-    u8 pad00[8];
-    short resource;
-} GridCell;
+#include "structs/menu_item.h"
 
 /* The menu screen with the input, as a grid, a list or a save slot screen. */
 typedef struct {
@@ -25,7 +20,7 @@ typedef struct {
             int cell;
             int rows;
             u8 pad44[4];
-            GridCell *cells;
+            MenuGridCell *cells;
         } grid;
         struct {
             int flags;
@@ -149,21 +144,19 @@ int UpdateMenuResourceStream(MenuStream *stream)
     } else if (flags & 4) {
         index = g_active_menu_object->focus->data.grid.cell;
     } else if (flags & 0x100) {
-        MenuSystem *menus = &g_menu_system;
-        MemoryCardState *card = &g_memcard_state;
 
-        index = menus->current->focus->data.save.slot;
+        index = g_menu_system.current->focus->data.save.slot;
         if (index < 0)
             index = 0;
         if (index >= 5)
             index = 4;
-        if (card->state < 3 && card->job < 0 && menus->age >= 11) {
+        if (g_memcard_state.state < 3 && g_memcard_state.job < 0 && g_menu_system.age >= 11) {
             if (stream->state == -1)
                 stream->state = 0;
-            index = card->card[0].slots[index].level;
+            index = g_memcard_state.card[0].slots[index].level;
             if (index == -1)
                 stream->state = index;
-            if (card->card[0].type != 2)
+            if (g_memcard_state.card[0].type != 2)
                 stream->state = -1;
         } else {
             stream->state = -1;
@@ -171,7 +164,7 @@ int UpdateMenuResourceStream(MenuStream *stream)
     } else if (flags & 8) {
         MenuScreen *grid = g_active_menu_object->focus;
 
-        index = grid->data.grid.cells[grid->data.grid.cell].resource;
+        index = grid->data.grid.cells[grid->data.grid.cell].stream_entry;
         if (grid->data.grid.rows == 0)
             stream->state = -1;
     } else if (flags & 0x400) {

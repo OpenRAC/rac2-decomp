@@ -14,26 +14,25 @@ extern void set_hero_animation_pal(void *, int, f32);
 /* Tries to start the hero's grab onto the nearby object, and returns 1 when it started. */
 int hero_try_start_grab_pal(void)
 {
-    Hero *h = &g_hero;
     int idx;
     void *moby;
 
-    if (h->item_anim_active != 0 && h->item_anim_held != 0 && h->item_near_wall == 0) {
+    if (g_hero.item_anim_active != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
     idx = hero_slot_item_id(0);
-    if (idx != h->item_anim_item_id) {
+    if (idx != g_hero.item_anim_item_id) {
         cancel_hero_item_animation_pal();
         return 0;
     }
     moby = (g_weapon_l00_table + g_item_slot_to_record[idx])->fire_anim;
     if (hero_l00_set_move_state_pal(HERO_STATE_IDLE, 0) == 0)
         return 0;
-    vec_clamp_length((h->motion.momentum), 0.030000001f);
-    if (0.030000001f < h->ground_speed)
-        h->ground_speed = 0.030000001f;
+    vec_clamp_length(g_hero.motion.momentum, 0.030000001f);
+    if (0.030000001f < g_hero.ground_speed)
+        g_hero.ground_speed = 0.030000001f;
     set_hero_animation_pal(moby, 0, 9.0f);
-    if ((s32)h->held_item_anim_blend[0] != 0)
-        h->item_anim_fade = 1;
-    *(void * *)&h->item_hold_anim = moby;
+    if ((s32)g_hero.held_item_anim_blend[0] != 0)
+        g_hero.item_anim_fade = 1;
+    g_hero.item_hold_anim = moby;
     return 1;
     }
     return 0;
@@ -51,7 +50,7 @@ void hero_update_button_hold_timers_pal(void)
 
     FastDecTimer(&g_hero.quick_swap_tap_timer);
     FastDecTimer(&g_hero.quick_swap_tap_window);
-    b = ((char *)&g_hero + 0x24F8) - 0x24F8;
+    b = &g_hero;
     if (0x37 == *(int *)(b + 0x2294))
         return;
     if (*(u8 *)(b + 0x22BC) != 0)
@@ -79,13 +78,12 @@ extern void anim_start_blended_pal(void *, int, int, int);
 /* loads two object pointers from fixed data, bails out when either is null or when the first object's byte 67 differs from 1, fills two stack ints through a helper, then applies a four-argument operation to each object with those ints */
 void hero_set_linked_objects_anim_pal(void)
 {
-    Hero *p = &g_hero;
     void *s0;
     void *s1;
     int buf[2];
 
-    s0 = p->items[3].moby;
-    s1 = p->items[3].moby2;
+    s0 = g_hero.items[3].moby;
+    s1 = g_hero.items[3].moby2;
 
     if (s0 == 0)
         return;

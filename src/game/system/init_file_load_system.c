@@ -11,23 +11,21 @@ extern char g_str_sound_message[];
 /* Sets the music and file-load state to its starting values and registers the load callbacks. */
 void InitFileLoadSystem(void)
 {
-    MusicStreamState *s;
     int mode;
     STUB_printf(g_str_sound_message);
-    s = &g_music_state;
     mode = -1;
-    s->requested_track = mode;
-    *(u8 *)&s->unk_40 = 0x20;
-    *(u8 *)((u8 *)s + 0x41) = 0;
-    *(u8 *)((u8 *)s + 0x42) = 0;
-    *(u8 *)((u8 *)s + 0x43) = 0;
-    s->primary.handle = 0;
-    s->primary.state = STREAM_NONE;
-    s->secondary.handle = 0;
-    s->secondary.state = STREAM_NONE;
-    s->transition.handle = 0;
-    s->transition.state = STREAM_NONE;
-    s->queued_secondary_track = mode;
+    g_music_state.requested_track = mode;
+    *(u8 *)&g_music_state.unk_40 = 0x20;
+    *(u8 *)((u8 *)&g_music_state + 0x41) = 0;
+    *(u8 *)((u8 *)&g_music_state + 0x42) = 0;
+    *(u8 *)((u8 *)&g_music_state + 0x43) = 0;
+    g_music_state.primary.handle = 0;
+    g_music_state.primary.state = STREAM_NONE;
+    g_music_state.secondary.handle = 0;
+    g_music_state.secondary.state = STREAM_NONE;
+    g_music_state.transition.handle = 0;
+    g_music_state.transition.state = STREAM_NONE;
+    g_music_state.queued_secondary_track = mode;
     snd_run_setup_sequence();
     load_register_disc_read_callback();
 }

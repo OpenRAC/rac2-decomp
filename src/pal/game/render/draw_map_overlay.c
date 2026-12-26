@@ -546,39 +546,36 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
         }
     }
 
-    {
-        MapOverlayState *m = &g_map_overlay_state;
 
-        if (g_current_map_index == m->selected_map) {
-            s32 image_index;
-            f32 s;
-            f32 angle;
-            s32 flip;
-            f32 pos[2];
+    if (g_current_map_index == g_map_overlay_state.selected_map) {
+        s32 image_index;
+        f32 s;
+        f32 angle;
+        s32 flip;
+        f32 pos[2];
 
-            image_index = GetIconFrame(0xE99A, 5);
-            s = ((m->zoom[m->selected_map] * 4.0f + 10.0f) * 0.75f) / 13.0f;
-            angle = g_hero.motion.rot[2];
-            flip = g_hero.state.control_mode == HERO_MODE_GRIND;
-            if (flip) {
-                angle = FastAddRotations(angle, 1.5707964f);
-            }
-            if (g_current_map_index == 20 && g_map_mode == 2)
-                angle = 3.1415927f;
-            else if (moby_get_current_variant_index() >= 0 && g_current_map_index == 7)
-                angle = g_map_variant_angles[moby_get_current_variant_index()];
-            if (!GetSpecialMapCoordinates(g_hero.motion.pos[0], g_hero.motion.pos[1],
-                               &pos[0], &pos[1], g_current_map_index))
-                map_convert_world_to_map_position(g_hero.motion.pos[0], g_hero.motion.pos[1],
-                              &pos[0], &pos[1], g_current_map_index);
-            pos[0] = (f32)rx0 + pos[0] * (f32)(rx1 - rx0);
-            pos[1] = (f32)ry0 + pos[1] * (f32)(ry1 - ry0);
-            {
-                f32 sz = s * 256.0f;
+        image_index = GetIconFrame(0xE99A, 5);
+        s = ((g_map_overlay_state.zoom[g_map_overlay_state.selected_map] * 4.0f + 10.0f) * 0.75f) / 13.0f;
+        angle = g_hero.motion.rot[2];
+        flip = g_hero.state.control_mode == HERO_MODE_GRIND;
+        if (flip) {
+            angle = FastAddRotations(angle, 1.5707964f);
+        }
+        if (g_current_map_index == 20 && g_map_mode == 2)
+            angle = 3.1415927f;
+        else if (moby_get_current_variant_index() >= 0 && g_current_map_index == 7)
+            angle = g_map_variant_angles[moby_get_current_variant_index()];
+        if (!GetSpecialMapCoordinates(g_hero.motion.pos[0], g_hero.motion.pos[1],
+                           &pos[0], &pos[1], g_current_map_index))
+            map_convert_world_to_map_position(g_hero.motion.pos[0], g_hero.motion.pos[1],
+                          &pos[0], &pos[1], g_current_map_index);
+        pos[0] = (f32)rx0 + pos[0] * (f32)(rx1 - rx0);
+        pos[1] = (f32)ry0 + pos[1] * (f32)(ry1 - ry0);
+        {
+            f32 sz = s * 256.0f;
 
-                DrawRotatedSprite(pos[0], pos[1], sz, sz, angle, 0x40, 0x40,
-                                    GetFrameTexture(image_index));
-            }
+            DrawRotatedSprite(pos[0], pos[1], sz, sz, angle, 0x40, 0x40,
+                                GetFrameTexture(image_index));
         }
     }
     VU1_setScissor(0, g_screen_width.width - 1, 0, g_screen_width.height - 1);

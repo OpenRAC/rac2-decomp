@@ -169,7 +169,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
         active = 1;
         if (vec_distance_xy(moby->position,(g_hero.motion.pos)) < 8.0f &&
             FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1])) < 1.5707964897155762f) {
-                if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer114 = 100;
+                if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer114 = 100;
                 else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
             vars->timer114 = 0;

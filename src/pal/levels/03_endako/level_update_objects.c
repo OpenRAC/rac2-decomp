@@ -33,7 +33,6 @@ extern void emit_scaled_object_particles_pal(void *);
 /* Per-frame pass over the Endako objects: flags some, spins the 0xFA0 ones, and runs the map 3 sequence for objects 1 to 3. (PAL: 50 Hz timings) */
 void level_update_objects_pal(void)
 {
-    EndakoState *state;
     Moby *object;
     s32 i;
     VecQuad copy_a, copy_b;
@@ -54,21 +53,20 @@ void level_update_objects_pal(void)
     }
     if (g_current_map_index != 3)
         return;
-    state = &g_endako_state;
-    if (state->mode < 3) {
-        u8 *object2 = state->objects[1];
+    if (g_endako_state.mode < 3) {
+        u8 *object2 = g_endako_state.objects[1];
         *(f32 *)(object2 + 0x2C) = *(f32 *)(*(u8 **)(object2 + 0x24) + 0x24) * g_object_scale;
     }
-    if (state->mode == 6)
-        emit_scaled_object_particles_pal(state->objects[1]);
-    if (state->mode == 8)
-        emit_scaled_object_particles_pal(state->objects[3]);
-    if (state->mode == 7 && state->timer == 0x373) {
+    if (g_endako_state.mode == 6)
+        emit_scaled_object_particles_pal(g_endako_state.objects[1]);
+    if (g_endako_state.mode == 8)
+        emit_scaled_object_particles_pal(g_endako_state.objects[3]);
+    if (g_endako_state.mode == 7 && g_endako_state.timer == 0x373) {
         u8 *target;
         s32 row, col, k_row;
 
-        g_object_timer = state->timer;
-        target = state->objects[2];
+        g_object_timer = g_endako_state.timer;
+        target = g_endako_state.objects[2];
         for (row = 0; row < 4; row++)
             for (col = 0; col < 3; col++)
                 moby_transform_joint_to_world(target, row * 3 + col, &g_joint_world_matrices[row][col]);

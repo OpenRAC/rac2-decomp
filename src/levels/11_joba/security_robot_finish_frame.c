@@ -291,7 +291,7 @@ void security_robot_init(Moby *object, int mode, int active) {
     }
     security_robot_spawn_held_item(object);
     state->mode = mode;
-    *(s32 *)&state->parts.last_health = 0;
+    state->parts.last_health = 0;
     part_spawn_damage_debris(object, state->parts.thresholds, &state->info.health);
     if (state->reaction.fade.timer != 0) {
         state->reaction.fade.timer = 0;
@@ -324,18 +324,17 @@ void security_robot_deactivate(char *object_arg)
     if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
     state->alert_kind = 0;
-    *(s32 *)&state->partner = 0;
+    state->partner = 0;
     if (state->child != 0) {
         item_pos = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item(object, &item_pos);
     }
     if (state->part_2B0.attached != 0) {
-        f32 unit = 1.0f;
 
         state->part_2B0.scale_on = 0;
-        state->part_2B0.scale.f[2] = unit;
-        state->part_2B0.scale.f[1] = unit;
-        state->part_2B0.scale.f[0] = unit;
+        state->part_2B0.scale.f[2] = 1.0f;
+        state->part_2B0.scale.f[1] = 1.0f;
+        state->part_2B0.scale.f[0] = 1.0f;
         moby_detach_manipulator(object, &state->part_2B0);
         FastMemSet(&state->part_2B0, 0, 0x40);
     }
@@ -354,11 +353,11 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
     VecQuad burst_dir;
     float tiny;
 
-    *(s32 *)&state->info.health = 0;
+    state->info.health = 0;
     if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
     state->alert_kind = 0;
-    *(s32 *)&state->partner = 0;
+    state->partner = 0;
     if (state->child != 0) {
         burst_dir = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item(object, &burst_dir);
@@ -540,7 +539,7 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
         projectile->draw_dist = 0xFF;
         projectile->in_view = 1;
         projectile->state = 0;
-        *(long long *)&projectile->light = (long long)owner->light;
+        projectile->light = (long long)owner->light;
         qcopy(projectile->position, position);
         vars = projectile->pvars;
         qcopy(vars, velocity);
@@ -625,7 +624,7 @@ void flamethrower_robot_init(Moby *object, int mode, int active) {
     }
     state->mode = mode;
     state->reaction.phase = 0;
-    *(s32 *)&state->parts.last_health = 0;
+    state->parts.last_health = 0;
     part_spawn_damage_debris(object, state->parts.thresholds, &state->info.health);
     if (state->reaction.fade.timer != 0) {
         state->reaction.fade.timer = 0;
@@ -641,7 +640,7 @@ void flamethrower_robot_deactivate(Moby *object) {
     float direction[4];
 
     state->was_hit = 0;
-    *(int *)&state->target = 0;
+    state->target = 0;
     if (object->in_view != 0) {
         SpawnExplosion(object->position, 0.5f, 0, 5, 5, 25, 20, 10, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, object, 0xDF7);

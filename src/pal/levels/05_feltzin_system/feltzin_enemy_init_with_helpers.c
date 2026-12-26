@@ -4,10 +4,11 @@
 
 #include "pvars/feltzin_enemy_b.h"
 #include "structs/moby.h"
+#include "globals/feltzin_challenge_state.h"
 
 extern char *feltzin_helper_create(char *a0, int a1);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and creates its two helper objects when needed. */
@@ -23,7 +24,7 @@ void feltzin_enemy_init_with_helpers_pal(Moby *obj)
     effect_rec = moby_get_motion_data(obj);
     *(int *)(effect_rec + 0x148) = 5;
     moby_init_spawned_sub_object_pal(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
     state->sound = -1;
     state->info.health = 5.0f;
     state->delay = 0;

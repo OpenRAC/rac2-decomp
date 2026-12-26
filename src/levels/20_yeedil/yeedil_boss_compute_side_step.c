@@ -29,7 +29,7 @@ void yeedil_boss_compute_side_step(Moby *object, float *output)
     output[0] = FastCos(heading) * g_yeedil_side_step_scale;
     y = FastSin(heading) * g_yeedil_side_step_scale;
     reference = g_linked_moby_table;
-    *(int *)&output[2] = 0;
+    output[2] = 0;
     output[1] = y;
     FastVecAdd(output, output, reference[(u32)state->path_index].point);
 }

@@ -244,9 +244,7 @@ void cam_set_value_from_trigger_boxes(Moby *moby) {
     if (IsPointInCuboid(base, vars->high_cuboid) != 0) g_hero_l13_height_limit = 95.0f;
 }
 
-/* The object's five states, state 0 to 4. The dispatch reads the level's own jump table
-   (the five-word table in the level's data at 0x2ADD00); `cases` only keeps the labels alive. */
-extern void *D_L13_002ADD00[];
+/* The object's five states, state 0 to 4. */
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u16 *g_door_list_table[];
@@ -255,7 +253,6 @@ extern void STUB_printf(void *);
 
 /* Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. */
 void linked_l13_door_update(Moby *moby) {
-    static void *cases[5] = {&&state_setup, &&state_wait_for_hero, &&done, &&state_switch_on, &&state_switch_off};
     BoldanLinkedDoorVars *vars = moby->pvars;
     u16 *listEntry;
     Moby *target;
@@ -265,90 +262,90 @@ void linked_l13_door_update(Moby *moby) {
     u32 stateIndex;
 
     stateIndex = moby->state;
-    if (stateIndex < 5)
-        goto *D_L13_002ADD00[stateIndex];
-    goto done;
-state_setup:
-    vars->sound_index = -1;
-    if (g_door_list_table[vars->door_list] == 0) {
-        STUB_printf(g_str_linked_door_msg_a);
-        DeleteMoby(moby);
-        return;
-    }
-    if (vars->linked_moby == -1) {
-        STUB_printf(g_str_linked_door_msg_b);
-        DeleteMoby(moby);
-        return;
-    }
-    vars->second_is_open = 0;
-    vars->first_is_open = 0;
-    vars->timer_24 = vars->first_delay;
-    vars->timer_28 = vars->second_delay;
-    moby_set_state(moby, 1, -1);
-    goto done;
-state_wait_for_hero:
-    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index) != 0)
-        moby_set_state(moby, 3, -1);
-    soundIndex = vars->sound_index;
-    if (soundIndex != -1) {
-        soundSlot = VOICE_ROW(soundIndex);
-        if ((u8 *)((VoicePoolRow *)soundSlot)->voice.moby == moby && ((VoicePoolRow *)soundSlot)->voice.state != VOICE_FREE)
-            snd_stop_voice(soundIndex);
-    }
-    vars->sound_index = -1;
-    goto done;
-state_switch_on:
-    flag_set_first_pending(moby);
-    soundId = vars->sound_index;
-    if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
-        vars->sound_index = snd_start_in_slot(0x13, 4, moby);
-    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open == 0) {
-        for (listEntry = g_door_list_table[vars->door_list];
-             (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
-             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
-             listEntry++) {
-            target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
-            if (target == 0)
-                break;
-            if (target->oclass == 0xEE7)
-                *(s32 *)(target->pvars + 0x628) = 1;
+    switch (stateIndex) {
+    case 0:
+        vars->sound_index = -1;
+        if (g_door_list_table[vars->door_list] == 0) {
+            STUB_printf(g_str_linked_door_msg_a);
+            DeleteMoby(moby);
+            return;
         }
-        vars->first_is_open = 1;
-    }
-    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open == 0) {
-        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 1;
-        vars->second_is_open = 1;
-    }
-    if (vars->second_is_open != 0 && vars->first_is_open != 0) {
-        vars->timer_28 = vars->second_time;
-        vars->timer_24 = vars->first_time;
-        moby_set_state(moby, 4, -1);
-    }
-    goto done;
-state_switch_off:
-    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open != 0) {
-        for (listEntry = g_door_list_table[vars->door_list];
-             (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
-             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
-             listEntry++) {
-            target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
-            if (target == 0)
-                break;
-            if (target->oclass == 0xEE7)
-                *(s32 *)(target->pvars + 0x628) = 0;
+        if (vars->linked_moby == -1) {
+            STUB_printf(g_str_linked_door_msg_b);
+            DeleteMoby(moby);
+            return;
         }
-        vars->first_is_open = 0;
-    }
-    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open != 0) {
-        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 0;
         vars->second_is_open = 0;
-    }
-    if (vars->second_is_open == 0 && vars->first_is_open == 0) {
+        vars->first_is_open = 0;
         vars->timer_24 = vars->first_delay;
         vars->timer_28 = vars->second_delay;
         moby_set_state(moby, 1, -1);
+        break;
+    case 1:
+        if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index) != 0)
+            moby_set_state(moby, 3, -1);
+        soundIndex = vars->sound_index;
+        if (soundIndex != -1) {
+            soundSlot = VOICE_ROW(soundIndex);
+            if ((u8 *)((VoicePoolRow *)soundSlot)->voice.moby == moby && ((VoicePoolRow *)soundSlot)->voice.state != VOICE_FREE)
+                snd_stop_voice(soundIndex);
+        }
+        vars->sound_index = -1;
+        break;
+    case 3:
+        flag_set_first_pending(moby);
+        soundId = vars->sound_index;
+        if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
+            vars->sound_index = snd_start_in_slot(0x13, 4, moby);
+        if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open == 0) {
+            for (listEntry = g_door_list_table[vars->door_list];
+                 (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
+                 ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
+                 listEntry++) {
+                target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
+                if (target == 0)
+                    break;
+                if (target->oclass == 0xEE7)
+                    *(s32 *)(target->pvars + 0x628) = 1;
+            }
+            vars->first_is_open = 1;
+        }
+        if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open == 0) {
+            *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 1;
+            vars->second_is_open = 1;
+        }
+        if (vars->second_is_open != 0 && vars->first_is_open != 0) {
+            vars->timer_28 = vars->second_time;
+            vars->timer_24 = vars->first_time;
+            moby_set_state(moby, 4, -1);
+        }
+        break;
+    case 4:
+        if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->first_is_open != 0) {
+            for (listEntry = g_door_list_table[vars->door_list];
+                 (vars->door_list & 0xFF) != 0xFF && vars->door_list <= g_level_l13_progress_stage && listEntry != 0 &&
+                 ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->door_list]);
+                 listEntry++) {
+                target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
+                if (target == 0)
+                    break;
+                if (target->oclass == 0xEE7)
+                    *(s32 *)(target->pvars + 0x628) = 0;
+            }
+            vars->first_is_open = 0;
+        }
+        if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->second_is_open != 0) {
+            *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->linked_moby << 8) + 0x68) + 0x3C) = 0;
+            vars->second_is_open = 0;
+        }
+        if (vars->second_is_open == 0 && vars->first_is_open == 0) {
+            vars->timer_24 = vars->first_delay;
+            vars->timer_28 = vars->second_delay;
+            moby_set_state(moby, 1, -1);
+        }
+    case 2:
+            break;
     }
-done:
     return;
 }
 

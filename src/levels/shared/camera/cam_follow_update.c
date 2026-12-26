@@ -9,6 +9,7 @@
 #include "structs/moby_blocks.h"
 #include "game/camera.h"
 #include "globals/camera_move_state.h"
+#include "structs/camera.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -78,7 +79,7 @@ typedef struct FollowCameraGlobal {
     char pad3b4[0x404-0x3b4];
     int state;
 } FollowCameraGlobal;
-extern FollowCameraGlobal g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern CameraMoveState g_camera_move_state;
 extern int g_hero_locked_flag;
 extern char *g_area_hit_targets[];
@@ -155,7 +156,7 @@ void cam_follow_update(CameraMoby *camera_moby)
             follow_camera_set_look_height(0,g_cam_follow_aim_distance,0.005f);
             follow_camera_set_distance(1,g_cam_follow_distance_target,0.003f);
             follow_camera_set_height(g_cam_follow_height_target,0.003f);
-            if (g_camera_l00_state.state<2) {
+            if (g_camera_l00_state.water_frames<2) {
                 CameraVars *base=camera_moby->vars;
                 FollowParameters *follow=&base->follow;
                 float *pos=camera_moby->position,*dir=g_hero.motion.pos,*aim=offsets->vector50;
@@ -199,7 +200,7 @@ void cam_follow_update(CameraMoby *camera_moby)
         }
     }
     {
-    CameraHooks *hooks=&g_camera_l00_state.hooks;
+    CameraHooks *hooks=(CameraHooks *)&g_camera_l00_state.target_look;
     FollowCameraGlobal *camera;
     Moby *target;
     if (hooks->update) hooks->update();
@@ -211,27 +212,27 @@ void cam_follow_update(CameraMoby *camera_moby)
         else if (target_state==253) camera->target=0;
         else {
             if (math_fabs(g_pad_state.analog[0])>=0.3f || math_fabs(g_pad_state.analog[1])>=0.3f) camera->targetTicks=640;
-            if (g_camera_l00_state.targetTicks>400) {
-                fast_dec_word_timer(&g_camera_l00_state.targetTicks);
-                if (g_camera_l00_state.targetTicks<401) g_camera_l00_state.targetTicks=0;
+            if (g_camera_l00_state.follow.look_frames>400) {
+                fast_dec_word_timer(&g_camera_l00_state.follow.look_frames);
+                if (g_camera_l00_state.follow.look_frames<401) g_camera_l00_state.follow.look_frames=0;
             } else {
-                g_camera_l00_state.targetTicks++;
-                if (g_camera_l00_state.targetTicks>400) g_camera_l00_state.targetTicks=400;
-                a=IntToFloat(g_camera_l00_state.targetTicks);a/=IntToFloat(400);
-                follow_camera_turn_to_point_at(g_camera_l00_state.target+0x10,a*1.5707964897155762f,0.0f);
+                g_camera_l00_state.follow.look_frames++;
+                if (g_camera_l00_state.follow.look_frames>400) g_camera_l00_state.follow.look_frames=400;
+                a=IntToFloat(g_camera_l00_state.follow.look_frames);a/=IntToFloat(400);
+                follow_camera_turn_to_point_at((char *)g_camera_l00_state.follow.look_moby+0x10,a*1.5707964897155762f,0.0f);
                 follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
             }
         }
     }
     }
     if (g_hero.lock_target && (signed char)g_hero.lock_target->state>=0) {
-        g_camera_l00_state.targetTicks++;
-        if (g_camera_l00_state.targetTicks>400) g_camera_l00_state.targetTicks=400;
-        a=IntToFloat(g_camera_l00_state.targetTicks);a/=IntToFloat(400);
+        g_camera_l00_state.follow.look_frames++;
+        if (g_camera_l00_state.follow.look_frames>400) g_camera_l00_state.follow.look_frames=400;
+        a=IntToFloat(g_camera_l00_state.follow.look_frames);a/=IntToFloat(400);
         follow_camera_turn_to_point_at(g_hero.lock_target->position,a*1.5707964897155762f,0.0f);
         follow_camera_start_slide();follow_camera_set_lateral_spring(0.03f,0.2f);
     }
-    if (!g_camera_l00_state.target && !g_hero.lock_target) g_camera_l00_state.targetTicks=0;
+    if (!g_camera_l00_state.follow.look_moby && !g_hero.lock_target) g_camera_l00_state.follow.look_frames=0;
     if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
         follow_camera_start_slide();follow_camera_set_lateral_spring(1,1);
         ref_L00_004224D0_00(0.06f,0.2f);follow_camera_no_pull_back();

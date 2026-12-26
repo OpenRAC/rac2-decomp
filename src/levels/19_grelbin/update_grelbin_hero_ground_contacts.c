@@ -47,7 +47,7 @@ void UpdateGrelbinHeroGroundContacts(void) {
     vec_clear_128(g_hero.ground_point);
     g_hero.on_no_walk_moby = 0;
     g_hero.ground_distance = 32.0f;
-    *(int *)&g_hero.ground_moby = 0;
+    g_hero.ground_moby = 0;
     if (g_hero.in_water_frames != 0) {
         (g_hero.in_water_frames)++;
     }
@@ -104,7 +104,7 @@ void UpdateGrelbinHeroGroundContacts(void) {
         g_hero.ground_z = g_ground_hit_info.point.f[2];
         if (g_hero_height_zone_active) g_hero.ground_z = gravity_get_center_distance(&g_ground_hit_info.point);
         g_hero.ground_distance = fast_vec_dist(g_hero.motion.pos, g_hero.ground_point);
-        *(int *)&g_hero.ground_moby = g_ground_hit_info.moby;
+        g_hero.ground_moby = g_ground_hit_info.moby;
         sceVu0Normalize(g_hero.ground_normal, (u8 *)&g_ground_hit_info.normal.f[0]);
         g_hero.ground_slope = cam_get_view_space_angle((u8 *)&g_ground_hit_info.normal.f[0]);
         g_hero.downhill_yaw = fast_arc_tan(g_ground_hit_info.normal.f[0], g_ground_hit_info.normal.f[1]);
@@ -116,7 +116,7 @@ void UpdateGrelbinHeroGroundContacts(void) {
             g_hero.frames_off_ground = 0;
             if (g_hero.ground_slope <= 0.87266469f || g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
                 g_hero.air_frames = 0;
-                *(int *)&g_hero.last_landed_moby = g_ground_hit_info.moby;
+                g_hero.last_landed_moby = g_ground_hit_info.moby;
             }
         }
     }
@@ -181,23 +181,23 @@ tail:
         hero_build_relative_offset(&side_probe_start, 0.2f, angle, 0.45f, 1);
         hero_build_relative_offset(&side_probe_end, 0.2f, angle, -0.45f, 1);
         if (CollLine(&side_probe_start, &side_probe_end, 0x22, (int)g_hero.moby, 0)) {
-            if (g_hero_height_zone_active) (g_hero.foot_height)[i] = gravity_get_center_distance(&g_ground_hit_info.point) - gravity_get_center_distance(g_hero.ground_point);
-            else (g_hero.foot_height)[i] = g_ground_hit_info.point.f[2] - g_hero.ground_z;
-            if (0.4f < math_fabs((g_hero.foot_height)[i])) {
-                (g_hero.foot_height)[i] = 0.0f;
+            if (g_hero_height_zone_active) g_hero.foot_height[i] = gravity_get_center_distance(&g_ground_hit_info.point) - gravity_get_center_distance(g_hero.ground_point);
+            else g_hero.foot_height[i] = g_ground_hit_info.point.f[2] - g_hero.ground_z;
+            if (0.4f < math_fabs(g_hero.foot_height[i])) {
+                g_hero.foot_height[i] = 0.0f;
             }
             sceVu0Normalize(&side_normal, (u8 *)&g_ground_hit_info.normal.f[0]);
             hero_compute_angles_to_local_dir(&side_normal, &side_angles);
             if (-0.785398244f < side_angles.f[1] && side_angles.f[1] < 0.785398244f) {
-                (g_hero.foot_pitch)[i] = side_angles.f[1];
+                g_hero.foot_pitch[i] = side_angles.f[1];
             }
             if (-0.785398244f < side_angles.f[0] && side_angles.f[0] < 0.785398244f) {
-                (g_hero.foot_roll)[i] = side_angles.f[0];
+                g_hero.foot_roll[i] = side_angles.f[0];
             }
         } else {
             ((int *)g_hero.foot_height)[i] = 0;
-            (g_hero.foot_pitch)[i] = g_hero.ground_pitch;
-            (g_hero.foot_roll)[i] = g_hero.ground_roll;
+            g_hero.foot_pitch[i] = g_hero.ground_pitch;
+            g_hero.foot_roll[i] = g_hero.ground_roll;
         }
     }
 }

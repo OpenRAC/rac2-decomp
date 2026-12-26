@@ -23,13 +23,11 @@ void part_emit_effects_at_nearby_mobys(void *source, int count)
     Moby **target;
     int kind;
     int targets_left;
-    Hero *hero;
 
     if (count != 0) {
-        hero = &g_hero;
-        if (hero->wrench_hit_latch == 0) {
+        if (g_hero.wrench_hit_latch == 0) {
             PlayMobySound(1, 0, source);
-            hero->wrench_hit_latch = 1;
+            g_hero.wrench_hit_latch = 1;
         }
         if (count > 0) {
             targets_left = count;

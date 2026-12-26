@@ -61,7 +61,7 @@ void message_l18_trigger_update_us2(Moby *moby)
             break;
         if (g_game_l18_mode != GAME_MODE_PLAY)
             break;
-        if (trigger_vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), trigger_vars->cuboid) == 0)
+        if (trigger_vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, trigger_vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

@@ -41,7 +41,7 @@ void UpdateSplinePathCamera(Camera *camera)
             float *src = config->offset;
             Moby *entity = g_moby_l01_table + target_index * 256;
             up[0] = src[0]; up[1] = src[1]; up[2] = src[2];
-            *(int *)&up[3] = 0;
+            up[3] = 0;
             matrix_mul_vec3(up, up, g_water_view_matrix);
             FastVecAdd(direction, entity->position, up);
             FastVecSub(old, direction, camera->pos);
@@ -84,7 +84,7 @@ void UpdateSplinePathCamera(Camera *camera)
         float *src = config->offset;
         Moby *entity = g_moby_l01_table + target_index * 256;
         direction[0] = src[0]; direction[1] = src[1]; direction[2] = src[2];
-        *(int *)&direction[3] = 0;
+        direction[3] = 0;
         matrix_mul_vec3(direction, direction, g_water_view_matrix);
         FastVecAdd(target, entity->position, direction);
         FastVecSub(up, target, camera->pos);

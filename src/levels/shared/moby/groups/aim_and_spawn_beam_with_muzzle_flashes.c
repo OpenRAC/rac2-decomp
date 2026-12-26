@@ -36,7 +36,7 @@ void AimAndSpawnBeamWithMuzzleFlashes(Moby *moby)
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     } else {
         moby_transform_joint_to_world(moby, 0, (char *)origin);
-        vec_scale_to_length(velocity, (g_hero.facing), speed);
+        vec_scale_to_length(velocity, g_hero.facing, speed);
     }
     state->muzzle_light = gfx_add_point_light(origin, 10.0f, 0.0f, 0xFF0000FF);
     state->flash_timer = 30;

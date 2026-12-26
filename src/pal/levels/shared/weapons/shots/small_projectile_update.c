@@ -11,7 +11,6 @@
 #include "game/render.h"
 #include "structs/hero.h"
 
-extern Hero g_hero NOT_SDA;
 
 extern int coll_sweep_from_object(int, float, void *, int, float, float, int, int, int);
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);

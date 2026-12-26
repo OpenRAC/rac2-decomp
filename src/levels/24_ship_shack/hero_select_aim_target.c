@@ -90,15 +90,13 @@ char *hero_l24_select_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
-                CollisionHit *col;
                 if(++tries>6) break;
-                col=&g_bounce_collision;
-                hit=col->moby;
+                hit=g_bounce_collision.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[n++]=hit; hit->collision=0;
                         if(n>127) break;
-                        qcopy(&frame.ray,&col->point);
+                        qcopy(&frame.ray,&g_bounce_collision.point);
                         continue;
                     }
                     if(hit==candidate) break;

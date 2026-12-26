@@ -68,26 +68,25 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
 {
     MaktarNebulaArenaVars *state;
     char *label;
-    int phase, i, one, k3, entry;
+    int phase, i, one, entry;
     unsigned int color, button_color;
-    float x3, next_x, x, fy, pulse, half, sc, z;
+    float x3, next_x, x, fy, pulse, sc, z;
     WeaponRow *entry_record;
 
     if (g_arena_menu_base == 0) return;
     gfx_append_draw_list_packet_c();
     entry = 0x8710;
     state = object->pvars;
-    half = 0.5f;
     label = (char *)image_table_find(g_arena_menu_base + entry, 0x49);
     x = (float)g_help_prompt_x;
     one = 1;
-    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, half, one);
+    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, 0.5f, one);
     sc = 1.0f;
     z = 0.0f;
     gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_b, x, fy, g_help_prompt_scale, sc, z);
     label = (char *)image_table_find(g_arena_menu_base + entry, 0x48);
     x = (float)g_help_prompt_x;
-    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, half, 1);
+    fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, 0.5f, 1);
     gfx_draw_scaled_object_two_axes(label, g_help_l02_prompt_color_a, x, fy, g_help_prompt_scale, sc, z);
     phase = g_frame_l02_counter % 50;
     if (phase >= 25) pulse = sc - (float)(phase - 25) * 0.04f;
@@ -96,10 +95,9 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     if (enabled) {
         if (state->selected_challenge != 0) {
             label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4b);
-            k3 = 1;
             x3 = (float)g_help_prompt_button_x;
             if (g_pad_state.held & PAD_LEFT) button_color = g_help_prompt_pressed_color; else button_color = color;
-            fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, k3);
+            fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, 1);
             gfx_draw_scaled_object_two_axes(label, button_color, x3, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
         for (i = state->selected_challenge + 1; i < 14; i++) {

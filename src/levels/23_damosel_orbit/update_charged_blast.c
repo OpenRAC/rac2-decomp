@@ -127,7 +127,7 @@ void UpdateChargedBlast(Moby *moby) {
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
         multiply_matrix3x3(moby->rot_rows,frame.matrix,moby->rot_rows);
         if(pvars->in_flight) {
-            if(fast_vec_dist((Vec4 *)g_hero.motion.pos,moby->position)<g_shot_hit_distance) { *(int *)&pvars->owner=0;pvars->can_hit_owner=0; }
+            if(fast_vec_dist(g_hero.motion.pos,moby->position)<g_shot_hit_distance) { pvars->owner=0;pvars->can_hit_owner=0; }
         } else {FastVecScale(&frame.motion,pvars->direction,1.0f);vec_scale_to_length(&frame.scratch,&frame.motion,1.0f);qcopy(moby->rot_rows,&frame.scratch);}
         if((int)pvars->owner && pvars->in_flight && pvars->can_hit_owner && pvars->frames>=6) {
             FastVecSub(&frame.scratch,moby->position,pvars->owner+0x10);

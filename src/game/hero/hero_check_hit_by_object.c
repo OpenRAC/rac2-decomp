@@ -93,7 +93,6 @@ void hero_check_hit_by_object(Moby *self)
     Moby *player = g_hit_result[0];
     ThrownBurstVars *vars = self->pvars;
     unsigned char *player_vars;
-    MusicStreamState *game_state;
     if (player == 0)
         return;
     if (player->pclass->type != 18)
@@ -104,8 +103,7 @@ void hero_check_hit_by_object(Moby *self)
             if (player_vars[0x14] != 0) {
                 player->command += 2;
                 if (player->command >= 25) {
-                    game_state = &g_music_state;
-                    if (game_state->secondary.state == STREAM_READY && game_state->secondary.track < 6000)
+                    if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000)
                         snd_resume_music_stream();
                 }
                 if (player->group != MOBY_NO_GROUP)
@@ -232,14 +230,14 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
     packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
 
     rotation[3] = 0.0f;
-    rotation[2] = F8411efa9_FUN_00283248(*(float *)(direction + 0), *(float *)(direction + 4));
+    rotation[2] = F8411efa9_FUN_00283248(*(float *)direction, *(float *)(direction + 4));
     rotation[1] = -F8411efa9_FUN_00283248(F8411efa9_FUN_00282E20(direction), *(float *)(direction + 8));
     rotation[0] = roll;
 
     F8411efa9_FUN_00283410(matrix, rotation);
     F8411efa9_FUN_00282F20(offset, direction, 0.025f);
 
-    matrix[12] = *(float *)(pos + 0) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
@@ -328,7 +326,7 @@ void part_draw_object_particle(char *self)
     packet.colors[0] = color;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(self + 0),
+    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)self,
                             g_active_camera.pos[1] - *(float *)(self + 4));
     rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.pos[0]),
                              g_active_camera.pos[2] - *(float *)(self + 8));
@@ -336,7 +334,7 @@ void part_draw_object_particle(char *self)
 
     euler_to_matrix(matrix, rotation);
 
-    matrix[12] = *(float *)(self + 0);
+    matrix[12] = *(float *)self;
     matrix[13] = *(float *)(self + 4);
     matrix[14] = *(float *)(self + 8);
     matrix[15] = 1.0f;
@@ -388,7 +386,6 @@ void hero_check_under_falling_object(Moby *self)
     char *player_vars2;
     float aux_vec[4];
     float ground_vec[4];
-    MusicStreamState *game_state;
     int lock_mode;
 
     if (hero_slot == 0) {
@@ -419,8 +416,7 @@ void hero_check_under_falling_object(Moby *self)
                     if (stub_empty_30() == 0) {
                         player->command += 1;
                         if (player->command >= 25) {
-                            game_state = &g_music_state;
-                            if (game_state->secondary.state == STREAM_READY && game_state->secondary.track < 6000)
+                            if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (player->group != MOBY_NO_GROUP)
@@ -525,7 +521,7 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(pos + 0),
+    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)pos,
                             g_active_camera.pos[1] - *(float *)(pos + 4));
     rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
                              g_active_camera.pos[2] - *(float *)(pos + 8));
@@ -535,7 +531,7 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
-    matrix[12] = *(float *)(pos + 0) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
@@ -567,7 +563,7 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     packet.tex0 = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(pos + 0),
+    rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)pos,
                             g_active_camera.pos[1] - *(float *)(pos + 4));
     rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
                              g_active_camera.pos[2] - *(float *)(pos + 8));
@@ -577,7 +573,7 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     FastVecSub(offset, &g_active_camera.pos[0], pos);
     vec_scale_to_length(offset, offset, camera_shift);
 
-    matrix[12] = *(float *)(pos + 0) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;

@@ -8,31 +8,24 @@
 #include "game/render.h"
 
 extern u8 g_hero_state_byte_view[];
-extern void *D_L00_002A00A0[31];
 
 /* Dispatches on the argument through the level's table: the five listed cases write
  * 0x46 at +0x1FC and 3 at +0x24F4 of the resident block, the other twenty-six and every
  * argument out of the range only return. */
 void hero_start_timed_state_for_mode_pal(int mode)
 {
-    /* Keeps the two arms alive: the addresses land in the discarded .data. */
-    static void *cases[31] = {
-        &&arm, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret,
-        &&ret, &&ret, &&ret, &&ret, &&arm, &&arm, &&ret, &&ret,
-        &&ret, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret,
-        &&ret, &&ret, &&ret, &&ret, &&ret, &&arm, &&arm
-    };
 
-    if ((unsigned int)(mode - 14) < 31) {
-        goto *D_L00_002A00A0[mode - 14];
-    } else {
-        goto ret;
+    switch (mode) {
+    case 14:
+    case 26:
+    case 27:
+    case 43:
+    case 44:
+        g_hero.condition_item = 3;
+        g_hero.condition_anim_timer = 0x3A;
+    default:
+        return;
     }
-arm:
-    g_hero.condition_item = 3;
-    g_hero.condition_anim_timer = 0x3A;
-ret:
-    return;
 }
 
 extern void anim_start_blended_pal(void *, int, int, int);

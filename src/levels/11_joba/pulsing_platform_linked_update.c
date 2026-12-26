@@ -24,7 +24,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         state->ride.flags |= 4;
         entity->state = 1;
         state->wave_phase = 3.1415927410125732f;
-        *(s32 *)&state->phase = 0;
+        state->phase = 0;
         g_pulsing_platform_linked_counter = 0;
         qcopy(state->home, entity->position);
         /* fall through */
@@ -40,7 +40,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
             }
             entity->state = 2;
             state->wave_phase = 3.1415927410125732f;
-            *(s32 *)&state->phase = 0;
+            state->phase = 0;
         }
         break;
     }
@@ -89,7 +89,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
             state->sound = -1;
             entity->state = 1;
             state->wave_phase = 3.1415927410125732f;
-            *(s32 *)&state->phase = 0;
+            state->phase = 0;
             qcopy(entity->position, state->home);
         } else {
             vec_scale_to_length(offset, entity->rot_rows[1], -(FastCos(state->wave_phase) + 1.0f) * 4.0f);

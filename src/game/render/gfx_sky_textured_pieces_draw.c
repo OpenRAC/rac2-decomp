@@ -50,7 +50,7 @@ void gfx_sky_textured_pieces_draw(Sky *sky)
     if (count == 0)
         return;
     vec_transform_vectors_vu0_alt((char *)sky + 0x10, count, visible);
-    *(int *)(g_dma_packet_cursor + 0) = DMA_REF(7);
+    *(int *)g_dma_packet_cursor = DMA_REF(7);
     *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_sky_textured_packet;
     *(int *)(g_dma_packet_cursor + 8) = 0;
     *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(7);
@@ -90,7 +90,7 @@ void gfx_sky_gouraud_pieces_draw(Sky *sky)
     if (count == 0)
         return;
     vec_transform_vectors_vu0_alt((char *)sky + 0x10, count, visible);
-    *(int *)(g_dma_packet_cursor + 0) = DMA_REF(7);
+    *(int *)g_dma_packet_cursor = DMA_REF(7);
     *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_sky_gouraud_packet;
     *(int *)(g_dma_packet_cursor + 8) = 0;
     *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(7);

@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
+#include "globals/player_bolts.h"
 typedef union {
     u16 uh[0x150];
     u32 ui[0xA8];
@@ -17,7 +18,7 @@ typedef union {
     float f[8];
 } PositionView;
 extern HistoryView g_statistics_table;
-extern u8 g_player_bolts[] __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -53,7 +54,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
     if (!(s->spawn_kind & 0x80) || o->oclass != 0xEE1) {
         s->head_turn.scale = 0.0f;
         joint_turn_update(o, &s->head_turn,4,1.0f,1.0f);
-    } else if (g_player_bolts[0x4F]) {
+    } else if (((u8 *)&g_player_bolts)[0x4F]) {
         s->head_turn.scale = 0.5f / g_enemy_smooth_time;
         joint_turn_update(o,&s->head_turn,4,1.0f,1.0f);
     }
@@ -91,7 +92,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
                 g_statistics_table.ui[0x298/4] = g_frame_counter[0];
             g_statistics_table.ui[0x29C/4] = (g_statistics_table.ui[0x29C/4] | (1 << g_current_map_index[0])) | 0x80000000;
             moby_set_flag_bit(o,0);
-            s->take_over_timer = *(u16 *)&g_receiver_targeting_frames;
+            s->take_over_timer = g_receiver_targeting_frames;
             moby_start_or_forward_anim(o,16,0,10.0f);
             g_hero_frozen_flag = 1;
             TryClaimNotice(6,0,20);

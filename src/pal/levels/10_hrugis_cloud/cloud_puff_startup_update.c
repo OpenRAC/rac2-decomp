@@ -19,7 +19,7 @@ void cloud_puff_startup_update_pal(u8 *object) {
 
     switch (state) {
     case 0:
-        *(int *)&moby->position[3] = 0;
+        moby->position[3] = 0;
         moby->state = 1;
         zero = moby->position[3];
         moby->draw_dist = 0x1FF;

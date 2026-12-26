@@ -31,14 +31,12 @@ void shop_mark_item_owned(s32 item_id) {
     s32 i;
     s32 count;
     s32 owned_value;
-    VendorState *shop;
     VendorState *shop_base;
     s32 *is_free;
 
-    shop = &g_vendor_menu_state;
-    if (shop->row_count > 0) {
+    if (g_vendor_menu_state.row_count > 0) {
         i = 0;
-        shop_base = shop;
+        shop_base = &g_vendor_menu_state;
         owned_value = 1;
         is_free = &shop_base->rows.items[0].is_free;
         do {

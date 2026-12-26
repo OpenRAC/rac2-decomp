@@ -58,7 +58,6 @@ void falling_l06_object_update(Moby *obj) {
     char *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -84,34 +83,30 @@ void falling_l06_object_update(Moby *obj) {
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        collision = &g_collision_l06_result;
-        hit = collision->moby;
+        hit = g_collision_l06_result.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
-                reread = &g_collision_l06_result;
-                model = reread->moby;
+                model = g_collision_l06_result.moby;
                 if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_collision_l06_result.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &reread->normal);
+                    reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_collision_l06_result;
-            if (collision->surface > 0) {
+            if (g_collision_l06_result.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, ctx, &collision->normal);
+                qcopy(position, &g_collision_l06_result.point);
+                reflect_vector(&frame.velocity, ctx, &g_collision_l06_result.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_l06_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
@@ -344,7 +339,7 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
                 state->sound = PlayMobySound(0, 4, moby);
             moby_set_state(moby, 3, -1);
         } else if (((PlatformPlayer *)&g_hero)->position[2] > 57.0f && state->level == 1 &&
-                   IsPointInCuboid(((PlatformPlayer *)&g_hero)->position, state->zone)) {
+                   IsPointInCuboid(g_hero.motion.pos, state->zone)) {
             if (!snd_is_voice_playing_for_owner(moby, state->sound))
                 state->sound = PlayMobySound(1, 4, moby);
             moby_set_state(moby, 2, -1);
@@ -378,7 +373,7 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
     case 3:
         if (moby->position[2] >= 50.75f) {
             if (moby->position[2] < 53.0f &&
-                IsPointInCuboid(((PlatformPlayer *)&g_hero)->position, state->zone) &&
+                IsPointInCuboid(g_hero.motion.pos, state->zone) &&
                 ((PlatformPlayer *)&g_hero)->position[2] < moby->position[2])
                 break;
             movement[0] = FastCos(moby->rot[2] - 1.57079649f) * 0.05f;

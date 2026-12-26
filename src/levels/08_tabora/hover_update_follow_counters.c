@@ -15,18 +15,18 @@ void hover_update_follow_counters(char *moby_in)
     if (moby->state_time < 0x7FFD)
         moby->state_time = moby->state_time + 1;
     if (moby->in_view == 0)
-        vars->chase_frames = *(u16 *)&vars->chase_frames + 1;
+        vars->chase_frames = vars->chase_frames + 1;
     else
         vars->chase_frames = 0;
     FastDecTimer((short *)&vars->idle_delay);
     if (moby->state >= 3) {
         if (vars->burrow_frames < 0x78)
-            vars->burrow_frames = *(u16 *)&vars->burrow_frames + 1;
+            vars->burrow_frames = vars->burrow_frames + 1;
     }
     if (moby->state >= 2) {
         moby->height_min = vars->height - moby->position[2];
         moby->height_max = 2.0f;
-        moby->shadow_range = *(u8 *)&moby->draw_dist;
+        moby->shadow_range = moby->draw_dist;
         moby->shadow_light = 0;
     }
 }

@@ -24,7 +24,6 @@ typedef struct {
 void lightning_beam_machine_update_pal(Moby *self)
 {
     LightningBeamVars *state;
-    s32 one;
     L13_Quad v;
 
     state = self->pvars;
@@ -36,15 +35,14 @@ void lightning_beam_machine_update_pal(Moby *self)
     }
     if (state->is_silent == 0)
         return;
-    one = 1;
     switch (self->state) {
     case 0:
         lightning_beam_build_pal(self);
         state->timer = (*(s32 *)&state->off_frames * 5 + 2) / 6;
         self->state = 2;
         state->radius = 2.5f;
-        state->unk_008 = one;
-        state->unk_00A = one;
+        state->unk_008 = 1;
+        state->unk_00A = 1;
         break;
     case 1:
         if (g_lightning_beam_countdown != 0 && state->fade_frames == 0) {

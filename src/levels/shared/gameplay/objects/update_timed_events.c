@@ -29,7 +29,7 @@ void UpdateTimedEvents(void)
     }
     if(!g_ring_blocked && fast_dec_word_timer(&g_ring_timer)) {
         int spawn_interval=g_orb_delay_time;
-        unsigned short lifetime=*(unsigned short *)&g_ring_growth_frames;
+        unsigned short lifetime=g_ring_growth_frames;
         unsigned short start_alpha=g_ring_start_alpha;
         int new_timer=g_ring_timer;
         {

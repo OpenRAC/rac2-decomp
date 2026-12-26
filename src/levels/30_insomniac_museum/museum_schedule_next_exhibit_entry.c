@@ -32,8 +32,6 @@ extern s32 g_museum_exhibit_slot_kinds[];
 /* Picks the next time value for the chosen entry and stores it in the game state; returns 1 if it did, 0 if not. */
 s32 museum_schedule_next_exhibit_entry(Moby *moby) {
     MuseumExhibitSelectorVars *vars;
-    MusicStreamState *game_state;
-    MusicStreamState *state;
     s32 kind;
     s32 slot;
     s32 pending;
@@ -41,12 +39,11 @@ s32 museum_schedule_next_exhibit_entry(Moby *moby) {
     s32 first_offset;
     s32 second_offset;
 
-    game_state = &g_music_state;
     vars = moby->pvars;
     slot = vars->slot;
     kind = g_museum_exhibit_slot_kinds[slot];
-    if (game_state->secondary.handle == 0) {
-        pending = (s32)game_state->queued_secondary_track;
+    if (g_music_state.secondary.handle == 0) {
+        pending = (s32)g_music_state.queued_secondary_track;
         if ((pending == -1) && (slot != pending)) {
             if (kind != 6) {
                 if ((((s32) g_museum_played_exhibit_kinds >> kind) ^ 1) & 1) {
@@ -63,9 +60,8 @@ s32 museum_schedule_next_exhibit_entry(Moby *moby) {
             } else {
                 value = vars->selected_exhibit;
             }
-            state = &g_music_state;
-            state->queued_secondary_track = (value & 0x3FFF) + 0xBB8;
-            state->queued_volume = 0;
+            g_music_state.queued_secondary_track = (value & 0x3FFF) + 0xBB8;
+            g_music_state.queued_volume = 0;
             return 1;
         }
     }

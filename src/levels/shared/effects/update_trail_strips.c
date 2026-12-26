@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/hero.h"
 
 /* Advances a trail object's phase and draws its four-vertex strips. The template, state and packet
  * layouts are measured from this function; the four selected rows stay in separate locals because
@@ -35,7 +36,6 @@ typedef struct {
 } TrailPacket;
 typedef struct { char pad[0x2290]; u8 *moby; } TrailHero;
 
-extern TrailHero g_hero;
 extern TrailTemplate g_trail_template_table[];
 extern int g_last_frame_stamp;
 extern float g_shape_uv_scale __attribute__((sda));
@@ -54,7 +54,7 @@ void UpdateTrailStrips(Moby *object)
     if (state == 0 || state->phase == 0.0f)
         return;
     if (state->phase == 1.0f) {
-        if (g_hero.moby[0x42] != g_hero.moby[0x43] || g_hero.moby[0x42] == 255) {
+        if (((TrailHero *)&g_hero)->moby[0x42] != ((TrailHero *)&g_hero)->moby[0x43] || ((TrailHero *)&g_hero)->moby[0x42] == 255) {
             state->phase = 0.0f;
             return;
         }
@@ -64,11 +64,11 @@ void UpdateTrailStrips(Moby *object)
     primitive = 1;
     baseColor = 0x00808080;
     alpha = 1.0f;
-    kind = g_hero.moby[0x42];
+    kind = ((TrailHero *)&g_hero)->moby[0x42];
     if ((unsigned)(kind - 23) >= 3 && kind != 43)
         kind = state->kind;
     else
-        kind = g_hero.moby[0x42];
+        kind = ((TrailHero *)&g_hero)->moby[0x42];
     if (kind == 23) {
         state->kind = 23;
         shapeIndex = 0;
@@ -108,7 +108,7 @@ void UpdateTrailStrips(Moby *object)
     state->phase = advanced;
     g_last_frame_stamp = frame;
     if ((float)(shape->count * 2) <= advanced) {
-        int current = g_hero.moby[0x42];
+        int current = ((TrailHero *)&g_hero)->moby[0x42];
         if ((unsigned)(current - 23) >= 3 && current != 43)
             state->phase = 0.0f;
         return;
@@ -117,7 +117,7 @@ void UpdateTrailStrips(Moby *object)
     packet.tag = 0xFF9000000260ULL;
     packet.count = 5;
     packet.primitive = ((u64)primitive << 2) | 0x8000000040ULL;
-    qcopy(&state->position, g_hero.moby + 0x10);
+    qcopy(&state->position, (u8 *)g_hero.moby + 0x10);
     for (segment = 0; segment < shape->count; segment++) {
         for (vertex = 0; vertex < 4; vertex++) {
             int index = shape->indices[segment][vertex * 2];

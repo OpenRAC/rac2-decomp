@@ -45,9 +45,9 @@ void swaying_floater_update(Moby *obj)
     switch (state_id) {
     case 0:
         qcopy(vars, obj->position);
-        *(int *)&obj->anim_speed = 0;
+        obj->anim_speed = 0;
         obj->seq = 0;
-        *(int *)&obj->anim_time = 0;
+        obj->anim_time = 0;
         obj->next_seq = 1;
         vars->angle = math_random_angle();
         vars->angle_2 = math_random_angle();
@@ -82,7 +82,7 @@ void swaying_floater_update(Moby *obj)
             }
         }
         if (vec_distance_squared_xy(obj->position, g_hero.motion.pos) < 200.0f) {
-            Hero *hero = ((char *)&g_hero + 0x80) - 0x80;
+            Hero *hero = &g_hero;
             angle = FastAddRotations(fast_arc_tan(hero->motion.pos[0] - obj->position[0],
                                             hero->motion.pos[1] - obj->position[1]),
                               1.5707964f);

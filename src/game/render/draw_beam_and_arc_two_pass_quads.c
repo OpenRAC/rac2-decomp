@@ -29,8 +29,8 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
     BeamRibbonVector normal, halo_offset, eye_ray, tangent, first_point, last_point, first_ray, last_ray, to_eye, extension;
     int i, core_color, halo_color;
     float length, initial_length, halo_length, first_length, last_length;
-    core_packet.q0 = GetEffectTextureDescriptor(*(int *)&g_beam_core_texture);
-    core_color = *(int *)&g_beam_core_color | (alpha_a << 24);
+    core_packet.q0 = GetEffectTextureDescriptor(g_beam_core_texture);
+    core_color = g_beam_core_color | (alpha_a << 24);
     core_packet.q2 = 0x8000000048L;
     core_packet.q1 = 0xFF9000000260L;
     core_packet.z4 = 0;
@@ -38,8 +38,8 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
     core_packet.c[2] = core_color;
     core_packet.c[1] = core_color;
     core_packet.c[0] = core_color;
-    halo_packet.q0 = GetEffectTextureDescriptor(*(int *)&g_beam_halo_texture);
-    halo_color = *(int *)&g_beam_halo_color | (alpha_b << 24);
+    halo_packet.q0 = GetEffectTextureDescriptor(g_beam_halo_texture);
+    halo_color = g_beam_halo_color | (alpha_b << 24);
     halo_packet.q2 = core_packet.q2;
     halo_packet.q1 = core_packet.q1;
     halo_packet.z4 = core_packet.z4;
@@ -74,11 +74,11 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
         FastVecAdd(core_quad[2], &((BeamRibbonPoint *)points)[i], normal);
         FastVecSub(core_quad[3], &((BeamRibbonPoint *)points)[i], normal);
         if (i == 1) {
-            core_packet.c[1] = *(int *)&g_beam_core_color;
-            core_packet.c[0] = *(int *)&g_beam_core_color;
+            core_packet.c[1] = g_beam_core_color;
+            core_packet.c[0] = g_beam_core_color;
         } else if (i == count - 2) {
-            core_packet.c[3] = *(int *)&g_beam_core_color;
-            core_packet.c[2] = *(int *)&g_beam_core_color;
+            core_packet.c[3] = g_beam_core_color;
+            core_packet.c[2] = g_beam_core_color;
         } else if (i == 2) {
             core_packet.c[1] = core_color;
             core_packet.c[0] = core_color;
@@ -115,11 +115,11 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
         FastVecAdd(q2[2], last_point, halo_offset);
         FastVecSub(q2[3], last_point, halo_offset);
         if (i == 0) {
-            halo_packet.c[1] = *(int *)&g_beam_halo_color;
-            halo_packet.c[0] = *(int *)&g_beam_halo_color;
+            halo_packet.c[1] = g_beam_halo_color;
+            halo_packet.c[0] = g_beam_halo_color;
         } else if (i == count - 2) {
-            halo_packet.c[3] = *(int *)&g_beam_halo_color;
-            halo_packet.c[2] = *(int *)&g_beam_halo_color;
+            halo_packet.c[3] = g_beam_halo_color;
+            halo_packet.c[2] = g_beam_halo_color;
         } else if (i == 1) {
             halo_packet.c[1] = halo_color;
             halo_packet.c[0] = halo_color;

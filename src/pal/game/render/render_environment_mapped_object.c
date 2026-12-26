@@ -5,6 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/camera.h"
 /* render_environment_mapped_object_pal, the PAL copy of render_environment_mapped_object: the same C. */
 
 /* func_PAL_002EDA88 draws the 38 environment-mapped quads of a 43-vertex mesh, as RAC1's
@@ -13,7 +14,7 @@ extern float g_env_object_normals[][4], g_env_object_points[][4], g_env_map_poin
 extern float g_env_map_uvs[][2], g_env_map_uvs_backup[][2];
 extern short g_env_object_quads[][8];
 extern int g_current_game_mode;
-extern float g_active_camera[];
+extern CameraSystem g_active_camera;
 extern int g_env_map_state __attribute__((sda));
 extern int g_env_map_active __attribute__((sda));
 extern int g_env_map_fade_timer __attribute__((sda));
@@ -47,8 +48,8 @@ void render_environment_mapped_object_pal(void *object)
  moby_transform_joint_point(object, 0, matrix);
  transform = matrix;
  if (g_current_game_mode == GAME_MODE_PLAY || g_current_game_mode == GAME_MODE_CUTSCENE) {
-  if (math_fabs(g_active_camera[0x50] - *(float *)(env_object + 0x10)) < 16.0f &&
-      math_fabs(g_active_camera[0x51] - *(float *)(env_object + 0x14)) < 16.0f) active = 1;
+  if (math_fabs(g_active_camera.pos[0] - *(float *)(env_object + 0x10)) < 16.0f &&
+      math_fabs(g_active_camera.pos[1] - *(float *)(env_object + 0x14)) < 16.0f) active = 1;
  } else active = 1;
  if (g_current_game_mode == GAME_MODE_SPACE && g_transition_mode == 2) active = 0;
  if (active || g_env_map_state == 1) {
@@ -62,7 +63,7 @@ void render_environment_mapped_object_pal(void *object)
   for (i = 0; i < 43; i++) {
    float divisor, x;
    transform_vector(g_env_map_points[i], object_points[i], xform);
-   FastVecSub(ray, g_env_map_points[i], &g_active_camera[0x50]);
+   FastVecSub(ray, g_env_map_points[i], g_active_camera.pos);
    vec_scale_to_length(ray, ray, 1.0f);
    transform_vector(normal, object_normals[i], xform);
    vec_scale_to_length(normal, normal, 0.1f);

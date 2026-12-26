@@ -31,7 +31,6 @@ char *SpawnExplosion(Vec4A *position, int shake_camera, int puff_count, int puff
     Moby *moby;
     EffectState *pvars;
     float angle;
-    CameraSystem *camera;
     moby=CreateMoby(0x13A0 /* moby class 5024 */);
     if (moby) {
         moby->update_dist=255;
@@ -70,10 +69,9 @@ char *SpawnExplosion(Vec4A *position, int shake_camera, int puff_count, int puff
             pvars->visible=10;
             pvars->fade=0.1f;
             if (fast_vec_dist(position,(Vec4A *)g_active_camera.pos)<48.0f && shake_camera) {
-                camera=&g_active_camera;
-                camera->shake[0].frames_max=0;
-                camera->shake[0].frames=40;
-                camera->shake[0].amplitude=0.075f;
+                g_active_camera.shake[0].frames_max=0;
+                g_active_camera.shake[0].frames=40;
+                g_active_camera.shake[0].amplitude=0.075f;
             }
             if (pvars->orient) {
                 FastVecSub(&direction,moby->position,(Vec4A *)g_active_camera.pos);

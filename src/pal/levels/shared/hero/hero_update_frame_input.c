@@ -50,7 +50,7 @@ void hero_update_frame_input_pal(void)
     base->gravity_mode = hero_get_movement_mode_pal();
     base->stick_x = g_pad_state.analog[2];
     base->stick_y = g_pad_state.analog[3];
-    *(s32 *)&base->moby_ahead = 0;
+    base->moby_ahead = 0;
     base->raw_stick_magnitude = hero_get_stick_magnitude();
     if (vec_length_xy(&base->stick_x) < 0.25f) {
         /* horizontal and vertical start as the left and down bits. */

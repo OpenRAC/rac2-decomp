@@ -72,7 +72,7 @@ void enemy_hoverbike_update(Moby *bike)
         phases = (f32 *)(vars->phases);
         racer_compute_route_lengths(bike);
         bike->state = 1;
-        *(s32 *)&vars->info.aim_height = 0;
+        vars->info.aim_height = 0;
         axis_row0 = g_hoverbike_axes.unk_000[0];
         axis_row1 = g_hoverbike_axes.unk_000[1];
         axis_row2 = g_hoverbike_axes.unk_000[2];

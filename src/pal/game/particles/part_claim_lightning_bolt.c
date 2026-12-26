@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "structs/lightning_bolt.h"
 
 typedef struct RecordView {
     unsigned char prefix_00[0x50];
@@ -30,13 +31,12 @@ typedef struct RecordView {
     int w_A8;
     unsigned char tail_AC[4];
 } RecordView;
-extern RecordView g_lightning_bolts[];
 
 /* Claims the first free record of the twelve 0xB0-byte records at g_lightning_bolts, keeps the owner's
    pointer in it, copies two quadwords in and fills the drawn values. */
 void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
 {
-    RecordView *base = g_lightning_bolts;
+    RecordView *base = ((RecordView *)&g_lightning_bolts);
     RecordView *slot;
     int i;
 

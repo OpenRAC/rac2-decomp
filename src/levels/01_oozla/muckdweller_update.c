@@ -176,7 +176,7 @@ void muckdweller_update(Moby *obj)
                     (state->aim.moby->oclass == 0xB1A && distance < 1)) {
                     state->timer_404 = 180;
                     state->distance = 0.3f;
-                    *(s32 *)&state->particle = 0;
+                    state->particle = 0;
                     if (obj->next_seq != 8)
                         anim_start_blended(obj, 8, 0, math_random_int_range(4, 7));
                     moby_set_state(obj, 0, 4);
@@ -185,7 +185,7 @@ void muckdweller_update(Moby *obj)
                     if (!math_random_int_below(3)) {
                         state->timer_404 = 180;
                         state->distance = 0.3f;
-                        *(s32 *)&state->particle = 0;
+                        state->particle = 0;
                         if (obj->next_seq != 8)
                             anim_start_blended(obj, 8, 0, math_random_int_range(4, 7));
                         moby_set_state(obj, 0, 4);

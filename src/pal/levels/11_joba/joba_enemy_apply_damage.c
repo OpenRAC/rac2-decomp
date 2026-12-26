@@ -58,7 +58,7 @@ void joba_enemy_apply_damage_pal(u8 *moby_arg) {
     moby->hit_slot = MOBY_NO_HIT;
     part_spawn_damage_debris(moby, vars->parts.thresholds, &vars->info.health);
     if (moby->state >= 2 && vars->info.morph == 2) {
-        *(s32 *)&vars->info.health = 0;
+        vars->info.health = 0;
         joba_enemy_reset(moby);
     }
     vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 0, 0, 200.0f, 200.0f);

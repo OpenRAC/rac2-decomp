@@ -61,7 +61,7 @@ void trigger_l17_update_us2(Moby *moby)
             break;
         if (g_spark_effect_state != 0)
             break;
-        if (trigger_vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), trigger_vars->cuboid) == 0)
+        if (trigger_vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, trigger_vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

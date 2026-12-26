@@ -92,14 +92,14 @@ void UpdateHeroAimAndTransitions(void)
             }
             value = math_fabs(g_hero.view_pitch_rate);
             if (math_fabs(rate) < value || g_hero.view_pitch_rate * rate < 0.0f)
-                ApproachValue((float *)(&g_hero.view_pitch_rate), rate, g_aim_rate_scale_b * 4.848137450608192e-06f);
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_aim_rate_scale_b * 4.848137450608192e-06f);
             else
-                ApproachValue((float *)(&g_hero.view_pitch_rate), rate, g_look_rate_scale_b * (yawScale * 4.848137450608192e-06f));
+                ApproachValue(&g_hero.view_pitch_rate, rate, g_look_rate_scale_b * (yawScale * 4.848137450608192e-06f));
             value = math_fabs(g_hero.view_yaw_rate);
             if (math_fabs(limit) < value || g_hero.view_yaw_rate * limit < 0.0f)
-                ApproachValue((float *)(&g_hero.view_yaw_rate), limit, g_aim_rate_scale_a * 4.848137450608192e-06f);
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_aim_rate_scale_a * 4.848137450608192e-06f);
             else
-                ApproachValue((float *)(&g_hero.view_yaw_rate), limit, g_look_rate_scale_a * (pitchScale * 4.848137450608192e-06f));
+                ApproachValue(&g_hero.view_yaw_rate, limit, g_look_rate_scale_a * (pitchScale * 4.848137450608192e-06f));
         }
         yaw = FastAddRotations(yaw, g_hero.view_yaw_rate);
         pitch = FastAddRotations(pitch, g_hero.view_pitch_rate);
@@ -132,8 +132,8 @@ void UpdateHeroAimAndTransitions(void)
             }
             g_hero.item_mode = 1;
             g_hero.item_mode_blend = 0;
-            *(int *)((char *)&g_hero + 0x14FC) = 0;
-            *(int *)((char *)&g_hero + 0x150C) = 0;
+            g_hero.item_mode_blend_vel = 0;
+            g_hero.held_offset_goal = 0;
         }
     } else if (g_hero.state.current != HERO_STATE_LOOK && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) {
         Moby *oldObject;
@@ -143,7 +143,7 @@ void UpdateHeroAimAndTransitions(void)
         if (oldObject && oldObject->oclass != 0x47 /* moby class 71 */) {
             FastVecSub(g_hero.view_offset, oldObject->position, g_hero.motion.pos);
             matrix_mul_vec3(g_hero.view_offset, g_hero.view_offset, g_hero.inv_rot_matrix);
-            *(int *)((char *)&g_hero + 0x14FC) = 0;
+            g_hero.item_mode_blend_vel = 0;
             g_hero.item_mode_blend = 1.0f;
         }
         g_hero.item_mode = 0;

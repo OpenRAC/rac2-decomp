@@ -427,7 +427,7 @@ void keyframes_init(UiKeyframes *fade)
     float start;
 
     *(int *)&fade->time = 0;
-    *(float *)&fade->running = 0.0f;
+    fade->running = 0.0f;
     start = fade->time;
     *(float *)&fade->target = 0.0f;
     *(float *)&fade->setter = 0.0f;
@@ -523,9 +523,9 @@ void morph_init(UiMorph *effect)
     effect->time = 0.0f;
     effect->speed = 6.6665999591350555419922e-02f;
     effect->running = 0;
-    *(int *)&effect->color = 0;
+    effect->color = 0;
     *(int *)effect->cells = 0;
-    *(int *)&effect->cells[1] = 0;
+    effect->cells[1] = 0;
     zero = effect->time;
     func_00349A70_1(effect, 0, 0, zero, zero, zero, zero);
     func_00349A70_1(effect, 0, 1, zero, zero, zero, zero);

@@ -131,7 +131,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     if (mode == 1)
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     else
-        vec_scale_to_length(velocity, (g_hero.facing), speed);
+        vec_scale_to_length(velocity, g_hero.facing, speed);
 
     class_record2 = (char *)&g_weapon_l00_table[(unsigned char)(char)g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].is_weapon;
     second_value = *(float *)(class_record2 + 0x70);

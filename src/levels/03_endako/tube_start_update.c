@@ -84,7 +84,7 @@ void tube_start_update(Moby *actor)
             actor->state_time = timer;
             if (oldTimer < 0xB5) break;
             FastVecSub(pos,(g_hero.motion.pos),actor->position);
-            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero((g_hero.motion.velocity));
+            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero(g_hero.motion.velocity);
             if (actor->state_time>=0x169) {
                 moby_set_state(actor,1,-1);
                 hero_start_loader_state(0);
@@ -116,7 +116,7 @@ void tube_start_update(Moby *actor)
         g_hero.body_scale[2]=2.0f-FastCos(state->hero_blend);
         g_hero.item_select_blocked=1;
         if (state->hero_blend<=0.0f) {
-            actor->update_dist=*(unsigned char *)&actor->draw_dist;
+            actor->update_dist=actor->draw_dist;
             g_hero.item_select_blocked=0;
             moby_set_state(actor,1,-1);
         }
@@ -127,9 +127,9 @@ void tube_start_update(Moby *actor)
             actor->flags|=MOBY_OWN_MATRIX;
             basis_row=actor->rot_rows; scale_factor=&state->first_amount;
             for (countdown=2;countdown>=0;countdown--) {
-                *(float *)(scale_factor + 0)=0.02f;
+                *(float *)scale_factor=0.02f;
                 state->blend=0;
-                vec_scale_to_length(basis_row,basis_row,*(float *)(scale_factor + 0)); basis_row+=0x10; scale_factor+=4;
+                vec_scale_to_length(basis_row,basis_row,*(float *)scale_factor); basis_row+=0x10; scale_factor+=4;
             }
             actor->flags=(actor->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             actor->collision=actor->pclass->collision;
@@ -143,10 +143,10 @@ void tube_start_update(Moby *actor)
         one=1.0f;
         i=0; basis_row=actor->rot_rows; velocityPtr=state->velocity; scalePtr=scale_factor;
         for (;i<3;i++,basis_row+=16,velocityPtr+=4,scalePtr+=4,scale_factor+=4) {
-            if (*(float *)(scale_factor + 0)<one && (!i || *(float *)(scale_factor + (-4))>g_tube_start_scale_threshold)) {
+            if (*(float *)scale_factor<one && (!i || *(float *)(scale_factor + (-4))>g_tube_start_scale_threshold)) {
                 math_step_value_toward_target(scalePtr,velocityPtr,1.0f,step,step,rate);
-                if (*(float *)(scale_factor + 0)>one) *(float *)(scale_factor + 0)=one;
-                vec_scale_to_length(basis_row,basis_row,*(float *)(scale_factor + 0));
+                if (*(float *)scale_factor>one) *(float *)scale_factor=one;
+                vec_scale_to_length(basis_row,basis_row,*(float *)scale_factor);
             }
         }
         if (state->first_amount>=1.0f && state->second_amount>=1.0f && state->third_amount>=1.0f) moby_set_state(actor,1,-1);

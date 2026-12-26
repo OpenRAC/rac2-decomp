@@ -99,10 +99,8 @@ void lightning_l00_beam_update(Moby *moby)
     if ((void *)vars->owner == 0) {
         qcopy(scratch, vars);
         while (CollLine(scratch, end_point, 0x14, g_hero.moby, 0)) {
-            CollisionHit *collision;
             char *hit;
             if (++tries >= 7) break;
-            collision = &g_collision_result;
             if (g_collision_result.moby != 0 && (((Moby *)g_collision_result.moby)->oclass == MOBY_CLASS_SHEEP || ((Moby *)g_collision_result.moby)->oclass == MOBY_CLASS_DARK_SHEEP)) {
                 disabled[disabled_count++] = g_collision_result.moby;
                 ((Moby *)g_collision_result.moby)->collision = 0;
@@ -239,38 +237,36 @@ void lightning_l00_beam_update(Moby *moby)
             }
         }
     }
-    {
     for (spark_index = 0; spark_index < 3; spark_index++) {
-        if (g_lightning_spark_active[spark_index] != 0) {
-            if (fast_dec_word_timer(&g_lightning_spark_timers[spark_index]) != 0) {
-                g_lightning_spark_active[spark_index] = 0;
+    if (g_lightning_spark_active[spark_index] != 0) {
+        if (fast_dec_word_timer(&g_lightning_spark_timers[spark_index]) != 0) {
+            g_lightning_spark_active[spark_index] = 0;
+        } else {
+            float step, travel_fraction, segment_remainder, inv_length;
+            float off_axis[4];
+            if (g_lightning_spark_timers[spark_index] < g_lightning_spark_fade_time) g_lightning_spark_alphas[spark_index] -= g_lightning_spark_fade_rate;
+            step = g_lightning_step_speed * 0.016666668f;
+            g_lightning_spark_ages[spark_index] += step;
+            travel_fraction = g_lightning_spark_ages[spark_index] / g_aim_target_range;
+            if (travel_fraction > 1.0f) travel_fraction = 1.0f;
+            g_lightning_spark_sizes[spark_index] = g_lightning_spark_size_start + (g_lightning_spark_size_end - g_lightning_spark_size_start) * travel_fraction;
+            if (g_lightning_spark_ages[spark_index] >= g_aim_target_range) {
+                FastVecScale(sideways, &g_lightning_spark_directions[spark_index], step);
+                FastVecAdd(&g_lightning_spark_positions[spark_index], &g_lightning_spark_positions[spark_index], sideways);
             } else {
-                float step, travel_fraction, segment_remainder, inv_length;
-                float off_axis[4];
-                if (g_lightning_spark_timers[spark_index] < g_lightning_spark_fade_time) g_lightning_spark_alphas[spark_index] -= g_lightning_spark_fade_rate;
-                step = g_lightning_step_speed * 0.016666668f;
-                g_lightning_spark_ages[spark_index] += step;
-                travel_fraction = g_lightning_spark_ages[spark_index] / g_aim_target_range;
-                if (travel_fraction > 1.0f) travel_fraction = 1.0f;
-                g_lightning_spark_sizes[spark_index] = g_lightning_spark_size_start + (g_lightning_spark_size_end - g_lightning_spark_size_start) * travel_fraction;
-                if (g_lightning_spark_ages[spark_index] >= g_aim_target_range) {
-                    FastVecScale(sideways, &g_lightning_spark_directions[spark_index], step);
-                    FastVecAdd(&g_lightning_spark_positions[spark_index], &g_lightning_spark_positions[spark_index], sideways);
-                } else {
-                    segment_index = FloatToInt(g_lightning_spark_ages[spark_index] / g_lightning_l00_segment_length_2);
-                    segment_remainder = g_lightning_spark_ages[spark_index] - IntToFloat(segment_index) * g_lightning_l00_segment_length_2;
-                    qcopy(&g_lightning_spark_positions[spark_index], &g_lightning_beam_points[segment_index]);
-                    if (segment_index == 11) FastVecSub(sideways, &g_lightning_beam_points[segment_index], &g_lightning_beam_points[segment_index + -1]);
-                    else FastVecSub(sideways, &g_lightning_beam_points[segment_index + 1], &g_lightning_beam_points[segment_index]);
-                    inv_length = FastVecLength(sideways);
-                    if (inv_length != 0.0f) {
-                        inv_length = 1.0f / inv_length;
-                        FastVecScale(off_axis, sideways, segment_remainder * inv_length);
-                        FastVecAdd(&g_lightning_spark_positions[spark_index], &g_lightning_spark_positions[spark_index], off_axis);
-                        vec_scale_to_length(off_axis, sideways, inv_length);
-                        lerp_vector(&g_lightning_spark_directions[spark_index], &g_lightning_spark_directions[spark_index], off_axis, 0.1f);
-                        vec_scale_to_length(&g_lightning_spark_directions[spark_index], &g_lightning_spark_directions[spark_index], 1.0f);
-                    }
+                segment_index = FloatToInt(g_lightning_spark_ages[spark_index] / g_lightning_l00_segment_length_2);
+                segment_remainder = g_lightning_spark_ages[spark_index] - IntToFloat(segment_index) * g_lightning_l00_segment_length_2;
+                qcopy(&g_lightning_spark_positions[spark_index], &g_lightning_beam_points[segment_index]);
+                if (segment_index == 11) FastVecSub(sideways, &g_lightning_beam_points[segment_index], &g_lightning_beam_points[segment_index + -1]);
+                else FastVecSub(sideways, &g_lightning_beam_points[segment_index + 1], &g_lightning_beam_points[segment_index]);
+                inv_length = FastVecLength(sideways);
+                if (inv_length != 0.0f) {
+                    inv_length = 1.0f / inv_length;
+                    FastVecScale(off_axis, sideways, segment_remainder * inv_length);
+                    FastVecAdd(&g_lightning_spark_positions[spark_index], &g_lightning_spark_positions[spark_index], off_axis);
+                    vec_scale_to_length(off_axis, sideways, inv_length);
+                    lerp_vector(&g_lightning_spark_directions[spark_index], &g_lightning_spark_directions[spark_index], off_axis, 0.1f);
+                    vec_scale_to_length(&g_lightning_spark_directions[spark_index], &g_lightning_spark_directions[spark_index], 1.0f);
                 }
             }
         }

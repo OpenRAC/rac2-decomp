@@ -109,16 +109,15 @@ extern float g_object_offset_y_d;
 /* Places four of the grid menu's widgets relative to the menu position. */
 void item_screen_place_widgets_pal(UiItemScreen *self)
 {
-    float zero = 0.0f;
 
     widget_set_position(self->counters, g_object_offset_x_a + ((Vec2f *)self->position)->x,
-            g_object_offset_y_a + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_a + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->counters[1], g_object_offset_x_b + ((Vec2f *)self->position)->x,
-            g_object_offset_y_b + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_b + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->counters[2], g_object_offset_x_c + ((Vec2f *)self->position)->x,
-            g_object_offset_y_c + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_c + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->status, g_object_offset_x_d + ((Vec2f *)self->position)->x,
-            g_object_offset_y_d + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_d + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
 }
 
 extern char g_str_menu_item_a[];

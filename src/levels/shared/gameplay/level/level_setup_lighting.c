@@ -42,7 +42,6 @@ extern void *g_water_lighting_setup_args[3] MACRO_ADDR;
    its three arguments in the level's pointer table. */
 /* Sets up the level lighting: one sun direction and its colours. */
 void level_setup_lighting(void *first, void *second, void *third) {
-    L04Table *table = &g_water_light_heading_source;
     f32 angle;
     f32 scale;
 
@@ -54,7 +53,7 @@ void level_setup_lighting(void *first, void *second, void *third) {
     g_water_lighting_values.f10 = 1.0f;
     g_water_lighting_values.f14 = 0.9f;
     g_water_lighting_values.f1C = 0.1f;
-    angle = fast_arc_tan(table->field10, table->field14);
+    angle = fast_arc_tan(g_water_light_heading_source.field10, g_water_light_heading_source.field14);
     scale = 0.57735f;
     g_water_lighting_values.dir[0] = FastCos(angle) * scale;
     g_water_lighting_values.dir[1] = FastSin(angle) * scale;

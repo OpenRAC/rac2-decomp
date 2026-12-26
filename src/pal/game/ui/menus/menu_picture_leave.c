@@ -35,12 +35,11 @@ int controls_help_pictures_update_pal(Handles *object)
             if (g_sequence_active_flag != 0)
                 break;
             {
-                DiscTable *reads = &g_disc_table;
-                int offset = reads->menu_base;
+                int offset = g_disc_table.menu_base;
 
                 if (load_start_disc_read(object->first,
-                                  reads->menu_pictures_1[g_menu_selection_input_state].sector + offset,
-                                  reads->menu_pictures_1[g_menu_selection_input_state].size) != 0)
+                                  g_disc_table.menu_pictures_1[g_menu_selection_input_state].sector + offset,
+                                  g_disc_table.menu_pictures_1[g_menu_selection_input_state].size) != 0)
                     object->state++;
                 else
                     object->state = -1;
@@ -57,12 +56,11 @@ int controls_help_pictures_update_pal(Handles *object)
             if (g_sequence_active_flag != 0)
                 break;
             {
-                DiscTable *reads = &g_disc_table;
-                int offset = reads->menu_base;
+                int offset = g_disc_table.menu_base;
 
                 if (load_start_disc_read(object->second,
-                                  reads->menu_pictures_2[g_menu_selection_input_state].sector + offset,
-                                  reads->menu_pictures_2[g_menu_selection_input_state].size) != 0)
+                                  g_disc_table.menu_pictures_2[g_menu_selection_input_state].sector + offset,
+                                  g_disc_table.menu_pictures_2[g_menu_selection_input_state].size) != 0)
                     object->state++;
                 else
                     object->state = -1;

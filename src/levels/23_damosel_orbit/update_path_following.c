@@ -113,8 +113,8 @@ void UpdatePathFollowing(Moby *object)
                     state->path_direction=1;
                     coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x20+state->initial_index*16),object->position);
                 } else { VecQuad savedNode=*(VecQuad *)node; state->path_direction=-1; *(VecQuad *)state->saved_node=savedNode; }
-            } else if (index==*(int *)((u8 *)path + 0)-1) {
-                second=fast_vec_dist(path+(*(int *)((u8 *)path + 0)*16-4*4),reference);
+            } else if (index==*(int *)((u8 *)path)-1) {
+                second=fast_vec_dist(path+(*(int *)((u8 *)path)*16-4*4),reference);
                 if (second<first) {
                     state->path_direction=-1;
                     coll_project_point_on_segment(state->saved_node,node,(float *)(path+state->initial_index*16),object->position);
@@ -141,7 +141,7 @@ void UpdatePathFollowing(Moby *object)
                 if (next<0) path_choose_next_piece((char *)object,g_path_end_masks[g_path_piece_table[state->path_end]].first,1,1);
                 else {
                     pathIndex=g_path_piece_table[state->path_end];
-                    if (next>=*(int *)((u8 *)(g_path_lists[pathIndex]) + 0)) {
+                    if (next>=*(int *)((u8 *)(g_path_lists[pathIndex]))) {
                         path_choose_next_piece((char *)object,g_path_end_masks[pathIndex].last,1,1);
                     } else {
                         state->initial_index=next;

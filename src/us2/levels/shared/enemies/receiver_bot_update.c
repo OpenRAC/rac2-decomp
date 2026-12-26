@@ -18,11 +18,12 @@ extern CheckpointState g_level_l18_checkpoint;
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
+#include "structs/usage_stat.h"
 typedef struct { int q __attribute__((mode(TI))); } QuadBlock;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_hero_frame_flag[];
 typedef union { u8 b[0x1000]; s16 h[0x800]; u16 uh[0x800]; s32 i[0x400]; u32 ui[0x400]; f32 f[0x400]; u8 *p[0x400]; } View;
-extern u8 g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
 extern u8 g_explosion_effect_desc[] MACRO_ADDR;
@@ -202,7 +203,7 @@ void receiver_bot_update_us2(Moby *moby) {
         if (((u8 *)((v->carrier_slot << 8) + g_moby_l18_table))[0xBC] == 3) {
             u8 *t = ((View *)moby)->p[0x24 / 4];
 
-            ((View *)moby)->b[0x30] = *(u8 *)&v->update_dist;
+            ((View *)moby)->b[0x30] = v->update_dist;
             ((View *)moby)->i[0x98 / 4] = *(s32 *)(t + 0x10);
             ((View *)moby)->uh[0x34 / 2] |= 0x1000;
             ((View *)moby)->f[0x2C / 4] = *(float *)(t + 0x24);
@@ -219,7 +220,7 @@ void receiver_bot_update_us2(Moby *moby) {
 
         ((View *)moby)->b[0x23] = 0x80;
         if (*(float *)(t + 0x24) <= ((View *)moby)->f[0x2C / 4]) {
-            ((View *)moby)->b[0x30] = *(u8 *)&v->update_dist;
+            ((View *)moby)->b[0x30] = v->update_dist;
             ((View *)moby)->i[0x98 / 4] = *(s32 *)(t + 0x10);
             ((View *)moby)->uh[0x34 / 2] |= 0x1000;
             ((View *)moby)->f[0x2C / 4] = *(float *)(t + 0x24);
@@ -264,7 +265,7 @@ void receiver_bot_update_us2(Moby *moby) {
         g_hero.move_lock_timer = 10;
         if (FastDecTimer(&v->take_over_timer) != 0) {
             level_store_value_pair_us2(0, hud_draw_timer_bar);
-            v->time_left = *(u16 *)&v->time_limit;
+            v->time_left = v->time_limit;
             f = ((View *)moby)->f[0xF8 / 4];
             if (g_hero.vehicle_mode == 4) {
                 if (g_current_map_index == 0x14)

@@ -144,7 +144,7 @@ void target_pad_update_us2(Moby *obj)
             obj->glow_color = (0x80 << 24) | shade;
         break;
     }
-    if (vars->cuboid >= 0 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid)
+    if (vars->cuboid >= 0 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
         hero_l13_set_move_state_us2(HERO_STATE_FALL, 1);
 }

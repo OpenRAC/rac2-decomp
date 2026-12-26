@@ -87,7 +87,7 @@ void enemy_update_state_machine_pal(Moby *moby)
         vars->height=gravity_get_center_distance(moby->position);
         FastVecSub(difference,(g_hero.motion.pos),moby->position);
         if (moby_measure_step_angle((char *)moby,(VecQuad *)difference,0)<=0.7853982f) facing=1;
-        distance=fast_vec_dist((g_hero.motion.pos),moby->position);
+        distance=fast_vec_dist(g_hero.motion.pos,moby->position);
         range=g_enemy_range;
         vars->distance=distance;
         vars->sees_hero=0;
@@ -115,13 +115,13 @@ void enemy_update_state_machine_pal(Moby *moby)
             snd_play_from_class_bank(5,0,(char *)moby,0x7E5);
             SpawnExplosion_pal(((char *)vars->target_moby)+0x10,1,35,20,20,20,45,1,2.5f,20.0f,1,0,0,0);
             vars->was_hit=1;
-            if ((void *)vars->info.attacker==(char *)g_hero.moby) {
+            if ((void *)vars->info.attacker==g_hero.moby) {
                 qcopy(difference, moby->position);
                 mothership_project_point_onto_surface((char *)difference,0.0f);
                 index=boss_pick_random_ready_attack();
                 if (index!=-1) stored_object_forward((int)(g_hero.motion.pos),index);
             }
-            qcopy(moby->position, (g_hero.motion.pos));
+            qcopy(moby->position, g_hero.motion.pos);
             mothership_project_point_onto_surface(moby->position,(-g_mothership_surface_radius)*2.0f);
         }
         if ((flags & 1UL) == 1UL) moby_reset_idle_clear_links((char *)moby);

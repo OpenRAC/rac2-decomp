@@ -52,13 +52,11 @@ void spark_lane_update_pal(Moby *obj)
         }
         break;
     case 1: {
-        Hero *player;
         UsageStat *history;
 
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
             g_hero_action_float_param[0] = vars->lane_speed;
-        player = &g_hero;
-        if (player->state.current == HERO_STATE_BOUNCE_JUMP && player->state_timer == state)
+        if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && g_hero.state_timer == state)
             PlayMobySound(0, 0, (char *)obj);
         history = g_subtitle_history;
         {
@@ -66,10 +64,9 @@ void spark_lane_update_pal(Moby *obj)
              * increments the unmasked value */
             unsigned int count = history[31].count;
             if ((unsigned short)count <= 65534) {
-                Hero *player2 = &g_hero;
-                if (player2->state.current == HERO_STATE_BOUNCE_JUMP)
+                if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP)
                     history[31].count = 65535;
-                else if (player2->ground_moby == obj) {
+                else if (g_hero.ground_moby == obj) {
                     /* each arm reads the clock itself: reorg merges the two
                      * reads into the branch's delay slot */
                     if ((unsigned short)count != 0) {

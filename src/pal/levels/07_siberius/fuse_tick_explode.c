@@ -16,11 +16,10 @@ void fuse_tick_explode_pal(Moby *moby)
 {
     FuseVars *vars = moby->pvars;
     float position[4] __attribute__((aligned(16)));
-    float zero = 0.0f;
     float step = moby_update_aim_target_strength_pal(moby, moby_get_hit(moby, 0x10000, 0));
     u16 flags;
-    ApproachValue(&vars->info.health, zero, step);
-    if (vars->info.health <= zero) {
+    ApproachValue(&vars->info.health, 0.0f, step);
+    if (vars->info.health <= 0.0f) {
         SetDeathBits_pal(moby, 0, 3);
         PlayMobySound(1, 0, (char *)moby);
         moby_set_state(moby, 1, -1);

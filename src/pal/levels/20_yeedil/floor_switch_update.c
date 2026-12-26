@@ -7,7 +7,6 @@
 extern void hero_exit_vehicle_mode_pal(int);
 extern Moby *g_group_l20_member_table;
 extern Moby *yeedilObjectsGp SDATA(D_L20_001B2F9C);
-extern Hero g_hero;
 typedef struct {
     int objects[4];
     int modes[4];

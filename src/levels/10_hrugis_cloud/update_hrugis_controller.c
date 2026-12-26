@@ -36,7 +36,6 @@ typedef struct {
 extern MissionState g_mission_state;
 extern ShipItem g_ship_items_l10[];
 extern GameFlagTable g_game_flag_table;
-extern Hero g_hero;
 extern Moby *g_moby_base_table;            /* the moby table */
 extern s32 g_mission_timer_a;
 extern s32 g_mission_timer_b;

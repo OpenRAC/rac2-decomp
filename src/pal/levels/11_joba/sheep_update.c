@@ -24,7 +24,6 @@ typedef struct SheepUpdateL11Vars {
     /* 0x70 */ s32 timer;
 } SheepUpdateL11Vars;
 
-extern Hero g_hero;
 extern CollisionHit g_collision_result;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;

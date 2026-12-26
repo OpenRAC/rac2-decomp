@@ -24,7 +24,6 @@ extern Rec_42550 *g_linked_moby_table;
 int UpdateBouncingMoby_pal(Moby *moby) {
     Moby *self = moby;
     YeedilBossVars *vars = moby->pvars;
-    Hero *hero;
     char *hero_pos;
     float value;
     int link_index;
@@ -36,23 +35,22 @@ int UpdateBouncingMoby_pal(Moby *moby) {
         StepAngleTowardTarget(&vars->grab_turn, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00017453295f);
     }
     value = vars->move.velocity[2];
-    hero = &g_hero;
     self->position[2] += value;
 
     vars->move.velocity[2] -= vars->move.gravity;
 
-    if (hero->state.current == HERO_STATE_SURFACE_HURT) {
+    if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
         float value;
-        hero_pos = &hero->motion;
+        hero_pos = &g_hero.motion;
         value = vec_distance_xy(hero_pos, self->position);
         if (value <= 4.0f) {
-            value = hero->motion.pos[2];
+            value = g_hero.motion.pos[2];
             value += 5.0f;
-            hero->motion.pos[2] = value;
+            g_hero.motion.pos[2] = value;
             value = coll_probe_ground_height_below(hero_pos, 0, 0.5f);
-            hero->motion.pos[2] = value;
-            hero->move_lock_timer = 5;
-            hero->collision_off_frames = 5;
+            g_hero.motion.pos[2] = value;
+            g_hero.move_lock_timer = 5;
+            g_hero.collision_off_frames = 5;
         }
         link_index = vars->path_index;
         linked = (Rec_42550 *)((link_index << 7) + (unsigned int)g_linked_moby_table);
@@ -61,8 +59,8 @@ int UpdateBouncingMoby_pal(Moby *moby) {
 
     } else {
         moby_start_effect_from_entry(self, fast_arc_tan(
-            hero->motion.pos[0] - self->position[0],
-            hero->motion.pos[1] - self->position[1]));
+            g_hero.motion.pos[0] - self->position[0],
+            g_hero.motion.pos[1] - self->position[1]));
     }
 
     if (self->position[2] <= vars->move.ground_height) {

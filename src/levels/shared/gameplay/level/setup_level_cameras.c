@@ -58,14 +58,11 @@ extern int cam_find_entry_index(int);
    first, which is the operand order retail's addu has without RAC1's -fno-force-mem. */
 /* Resets all level cameras when a level starts. */
 void SetupLevelCameras(void) {
-    CameraState9E *cam_state = &g_camera_l00_state;
-    CameraState9E *cam_state2;
     CameraFollow9E *follow;
     Vec4f *up;
-    Hero *hero;
     int i,slot_index;
-    cam_state->frames=0;
-    cam_state->underwater=0;
+    g_camera_l00_state.frames=0;
+    g_camera_l00_state.underwater=0;
     g_menu_scale_value=0.85f;
     g_camera_def_cursor=0;
     for(slot_index=0;slot_index<48;slot_index++) {
@@ -74,20 +71,18 @@ void SetupLevelCameras(void) {
     }
     cam_clear_override_slots();
     cam_l00_init_blend_values();
-    cam_state2=&g_camera_l00_state;
-    cam_state2->previous=0;
-    cam_state2->blend.phase=0;
-    qzero_nc(&cam_state2->clear);
+    g_camera_l00_state.previous=0;
+    g_camera_l00_state.blend.phase=0;
+    qzero_nc(&g_camera_l00_state.clear);
     follow=&g_camera_l00_state.follow;
-    hero=&g_hero;
     up=&follow->up;
-    vec_scale_to_length(up,hero->moby->rot_rows[2],1.0f);
+    vec_scale_to_length(up,g_hero.moby->rot_rows[2],1.0f);
     qcopy(&follow->target,up);
     qcopy(&follow->previous,up);
     vec_clear_128(&follow->velocity);
-    qcopy(&follow->hero,(Vec4f *)hero->motion.pos);
+    qcopy(&follow->hero,(Vec4f *)g_hero.motion.pos);
     {
-        float yaw=hero->motion.rot[2];
+        float yaw=g_hero.motion.rot[2];
         follow->c4=0;
         follow->e4=0;
         follow->c0=0;

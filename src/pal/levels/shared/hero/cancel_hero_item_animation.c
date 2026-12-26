@@ -78,66 +78,60 @@ void update_hero_held_items_and_orientation_pal(void)
             }
         }
         current = ((HeldAnimationSlot **)slotOwner->held_item_anim_blend) + i;
-        {
-            Hero *poseOwner = &g_hero;
-            AdvanceAndDecodeAnimationFrames(poseOwner->moby, *current);
-            if (poseOwner->item_anim_fade != 0) {
-                if (poseOwner->item_anim_fade == 2)
-                    ApproachValue(&(*current)->weight, 0.0f, 0.3f);
-                else
-                    ApproachValue(&(*current)->weight, 0.0f, 0.08400001f);
-                owner = &g_hero;
-                if ((*slot)->weight != 0.0f)
-                    continue;
-                release_moby_animation_slot(owner->moby, slot);
+        AdvanceAndDecodeAnimationFrames(g_hero.moby, *current);
+        if (g_hero.item_anim_fade != 0) {
+            if (g_hero.item_anim_fade == 2)
+                ApproachValue(&(*current)->weight, 0.0f, 0.3f);
+            else
+                ApproachValue(&(*current)->weight, 0.0f, 0.08400001f);
+            owner = &g_hero;
+            if ((*slot)->weight != 0.0f)
+                continue;
+            release_moby_animation_slot(owner->moby, slot);
+            return;
+        } else {
+            ApproachValue(&(*current)->weight, 1.0f, 0.24000001f);
+            if (((*current)->state & 2) == 0)
+                continue;
+            if (g_hero.item_anim_held == 0) {
+                g_hero.item_anim_fade = 1;
+                (*current)->loopCount = 0;
+                g_hero.item_anim_active = 0;
                 return;
-            } else {
-                ApproachValue(&(*current)->weight, 1.0f, 0.24000001f);
-                if (((*current)->state & 2) == 0)
-                    continue;
-                if (poseOwner->item_anim_held == 0) {
-                    poseOwner->item_anim_fade = 1;
-                    (*current)->loopCount = 0;
-                    poseOwner->item_anim_active = 0;
-                    return;
-                }
             }
         }
     }
-    {
-        Hero *poseOwner = &g_hero;
-        if (poseOwner->state.control_mode == HERO_MODE_GRIND) {
-            float *target = poseOwner->grind_look_moby;
-            if (target != 0) {
-                *(VecQuad *)poseOwner->held_pose_rot = *(VecQuad *)poseOwner->motion.rot;
-                poseOwner->held_pose_rot[2] = fast_arc_tan(target[4] - poseOwner->motion.pos[0],
-                                                     target[5] - poseOwner->motion.pos[1]);
-                poseOwner->held_pose_rot[1] = -poseOwner->rail_pitch;
-            } else {
-                *(VecQuad *)poseOwner->held_pose_rot = *(VecQuad *)poseOwner->motion.rot;
-                poseOwner->held_pose_rot[2] = FastAddRotations(poseOwner->rail_dir_yaw, poseOwner->rail_lean);
-                poseOwner->held_pose_rot[1] = -poseOwner->rail_pitch;
-            }
-            {
-                char *basis = (char *)((Vec4 *)g_hero.basis);
-                euler_rotation_basis(basis, basis + 0x40);
-                vec_clear_128(basis + 0x30);
-                *(float *)(basis + 0x30) = 1.0f;
-                matrix_mul_vec3(basis + 0x30, basis + 0x30, basis);
-            }
+    if (g_hero.state.control_mode == HERO_MODE_GRIND) {
+        float *target = g_hero.grind_look_moby;
+        if (target != 0) {
+            *(VecQuad *)g_hero.held_pose_rot = *(VecQuad *)g_hero.motion.rot;
+            g_hero.held_pose_rot[2] = fast_arc_tan(target[4] - g_hero.motion.pos[0],
+                                                 target[5] - g_hero.motion.pos[1]);
+            g_hero.held_pose_rot[1] = -g_hero.rail_pitch;
         } else {
-            unsigned char *moby = poseOwner->moby;
-            Vec4 *basis = ((Vec4 *)poseOwner->basis);
-            float *offset = (poseOwner->facing);
-            basis[0].q = *(VecQuad *)(moby + 0xC0);
-            basis[1].q = *(VecQuad *)(moby + 0xD0);
-            basis[2].q = *(VecQuad *)(moby + 0xE0);
-            vec_clear_128(offset);
-            poseOwner->facing[0] = 1.0f;
-            matrix_mul_vec3(offset, offset, basis);
-            *(VecQuad *)poseOwner->held_pose_rot = *(VecQuad *)poseOwner->motion.rot;
-            if (poseOwner->gravity_mode == HERO_GRAVITY_WORLD_DOWN)
-                poseOwner->held_pose_rot[2] = FastAddRotations(poseOwner->held_pose_rot[2], 0.0f);
+            *(VecQuad *)g_hero.held_pose_rot = *(VecQuad *)g_hero.motion.rot;
+            g_hero.held_pose_rot[2] = FastAddRotations(g_hero.rail_dir_yaw, g_hero.rail_lean);
+            g_hero.held_pose_rot[1] = -g_hero.rail_pitch;
         }
+        {
+            char *basis = (char *)(g_hero.basis);
+            euler_rotation_basis(basis, basis + 0x40);
+            vec_clear_128(basis + 0x30);
+            *(float *)(basis + 0x30) = 1.0f;
+            matrix_mul_vec3(basis + 0x30, basis + 0x30, basis);
+        }
+    } else {
+        unsigned char *moby = g_hero.moby;
+        Vec4 *basis = (g_hero.basis);
+        float *offset = (g_hero.facing);
+        basis[0].q = *(VecQuad *)(moby + 0xC0);
+        basis[1].q = *(VecQuad *)(moby + 0xD0);
+        basis[2].q = *(VecQuad *)(moby + 0xE0);
+        vec_clear_128(offset);
+        g_hero.facing[0] = 1.0f;
+        matrix_mul_vec3(offset, offset, basis);
+        *(VecQuad *)g_hero.held_pose_rot = *(VecQuad *)g_hero.motion.rot;
+        if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN)
+            g_hero.held_pose_rot[2] = FastAddRotations(g_hero.held_pose_rot[2], 0.0f);
     }
 }

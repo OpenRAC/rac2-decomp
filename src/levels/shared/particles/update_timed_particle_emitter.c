@@ -151,7 +151,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
                 spark->draw_range = FloatToInt(4.0f) + 64;
                 puff->state = PUFF_FADES_OUT_FROM_MAX;
                 puff->max_alpha = math_random_int_range(80, 127);
-                puff->max_timer = *(u8 *)&spark->timer;
+                puff->max_timer = spark->timer;
             }
         }
     }

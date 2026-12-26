@@ -32,7 +32,7 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
     long buttons;
     switch (obj->state) {
     case 0:
-        *(int *)&obj->position[3] = 0;
+        obj->position[3] = 0;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
@@ -69,7 +69,7 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
     }
     if (obj->position[3] >= 45.0f) {
         int color;
-        *(int *)&obj->position[3] = 0;
+        obj->position[3] = 0;
         color = (st->unk_28 << 16) | (st->unk_24 << 8) | st->unk_20;
         st->child_00 = museum_explosion_spawn(obj->position, st->unk_04, st->shake, st->unk_0C, st->unk_10, st->unk_14, st->unk_18, st->unk_1C, st->sound, st->unk_34, st->unk_38, color);
     }

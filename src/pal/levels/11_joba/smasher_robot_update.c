@@ -193,7 +193,7 @@ void smasher_robot_update_pal(Moby *object)
     case 11:
         if (flag_set_first_pending(object)) {
             FastVecSub(state->move.velocity,arena_get_center_point((int)object->parent),position);
-            *(s32 *)&state->move.velocity[2]=0;
+            state->move.velocity[2]=0;
             scale=math_random_float_range(3.0f,5.0f);
             vec_scale_to_length(state->move.velocity,state->move.velocity,scale*0.020000001f);
             if (object->next_seq!=17) anim_start_blended_pal(object,17,0,25);

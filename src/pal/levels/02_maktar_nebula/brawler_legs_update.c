@@ -59,7 +59,7 @@ typedef struct {
     short x292;
 } SentryState;
 extern u8 g_camera_l02_position[];
-extern u8 g_camera_l02_state[];
+extern CameraSystem g_camera_l02_state;
 extern int g_one_shot_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern Moby *g_moby_l02_pool;
@@ -178,9 +178,9 @@ void brawler_legs_update_pal(Moby *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->anim_flags & 2) {
-                ((CameraSystem *)g_camera_l02_state)->shake[0].amplitude = 0.35f;
-                ((CameraSystem *)g_camera_l02_state)->shake[0].frames = 21;
-                ((CameraSystem *)g_camera_l02_state)->shake[0].frames_max = 0;
+                ((CameraSystem *)&g_camera_l02_state)->shake[0].amplitude = 0.35f;
+                ((CameraSystem *)&g_camera_l02_state)->shake[0].frames = 21;
+                ((CameraSystem *)&g_camera_l02_state)->shake[0].frames_max = 0;
                 vec_clear_128(&state->xF0);
                 if (self->next_seq) {
                     anim_start_blended_pal(self, 0, 0, 0);

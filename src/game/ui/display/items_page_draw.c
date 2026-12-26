@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+#include "globals/player_stats.h"
 
 
 extern void SetupGifPaging(long);
@@ -162,7 +163,7 @@ int skill_points_page_enter(void) {
 }
 
 
-extern int g_player_stats[] __attribute__((sda));
+extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern unsigned char g_special_items_flag;
 extern unsigned char g_game_flag_table[];
@@ -179,7 +180,7 @@ extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 /* Remembers which special items the player has just collected by setting their flags. */
 int short_cuts_page_enter(void)
 {
-    if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
+    if (g_ui[0] != 0 && ((unsigned char *)&g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
         if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))
@@ -239,7 +240,7 @@ int first_person_page_update(void)
             break;
         case 0:
             g_menu_toggle_option = 1;
-            vec_scale_to_length(((float *)(g_hero.view_dir)), ((char *)&g_hero + 0x14E0) - 0x14E0, 1.0f);
+            vec_scale_to_length(((float *)(g_hero.view_dir)), &g_hero, 1.0f);
             break;
         }
     }

@@ -92,7 +92,7 @@ void leader_update(Moby *moby) {
         int all_gone;
         u8 *mobys;
         anim_start_blended(moby, 1, 0, 0);
-        *(int *)&moby->anim_speed = 0;
+        moby->anim_speed = 0;
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
@@ -147,7 +147,7 @@ void leader_update(Moby *moby) {
                     }
                 }
                 vars->stage++;
-                *(int *)&moby->anim_speed = 0;
+                moby->anim_speed = 0;
             }
         } else if (moby->command == 1) {
             leader_steer(moby, 1, 1);
@@ -158,7 +158,7 @@ void leader_update(Moby *moby) {
         } else if (moby->command == 2) {
             leader_steer(moby, 1, 1);
             if (anim_frame > 59.0f) {
-                *(int *)&moby->anim_speed = 0;
+                moby->anim_speed = 0;
                 moby_set_state(moby, moby->prev_state, -1);
             }
         }

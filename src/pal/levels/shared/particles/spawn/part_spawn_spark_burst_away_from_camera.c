@@ -51,7 +51,7 @@ void part_spawn_spark_burst_away_from_camera_pal(char *object)
             *(short *)(effect + 0xA) = 0x32;
             effect[3] = 0x44;
             *(int *)(sub + 4) = 3;
-            sub[0xA] = *(unsigned char *)&g_spark_second_alpha;
+            sub[0xA] = g_spark_second_alpha;
             sub[0xB] = *(unsigned char *)(effect + 0xA);
         }
     }

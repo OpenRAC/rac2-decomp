@@ -61,7 +61,7 @@ void reward_switch_update_us2(Moby *moby)
             break;
         if (g_level_progress_state != 0)
             break;
-        if (vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid) == 0)
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

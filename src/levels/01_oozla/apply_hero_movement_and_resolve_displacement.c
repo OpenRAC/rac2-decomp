@@ -16,7 +16,6 @@ void ApplyHeroMovementAndResolveDisplacement(void)
     Vec4f work __attribute__((aligned(16)));
     Vec4f vertical __attribute__((aligned(16)));
     float amount;
-    float zero;
 
     qcopy(&start, (Vec4f *)g_hero.motion.pos);
     UpdateHeroAttachment(g_hero.ledge_moby, (Vec4f *)g_hero.motion.platform_delta, (Vec4f *)g_hero.motion.rot);
@@ -61,12 +60,11 @@ void ApplyHeroMovementAndResolveDisplacement(void)
     FastVecSub((Vec4f *)g_hero.motion.resolved_velocity, (Vec4f *)g_hero.motion.pos, &start);
     qcopy((Vec4f *)g_hero.motion.resolved_velocity_xy, (Vec4f *)g_hero.motion.resolved_velocity);
     qcopy((Vec4f *)g_hero.motion.resolved_velocity_z, (Vec4f *)g_hero.motion.resolved_velocity);
-    zero = 0.0f;
     vec_scale_to_length((Vec4f *)g_hero.motion.resolved_velocity, (Vec4f *)g_hero.motion.resolved_velocity, 1.0f);
     {
         float projection = FastVecDot((Vec4f *)g_hero.motion.resolved_velocity, (Vec4f *)g_hero.motion.velocity);
-        if (projection < zero)
-            projection = zero;
+        if (projection < 0.0f)
+            projection = 0.0f;
         vec_scale_to_length((Vec4f *)g_hero.motion.resolved_velocity, (Vec4f *)g_hero.motion.velocity, projection);
     }
     qcopy(&work, (Vec4f *)g_hero.motion.velocity);
@@ -75,18 +73,18 @@ void ApplyHeroMovementAndResolveDisplacement(void)
     vec_scale_to_length((Vec4f *)g_hero.motion.resolved_velocity_xy, (Vec4f *)g_hero.motion.resolved_velocity_xy, 1.0f);
     {
         float projection = FastVecDot((Vec4f *)g_hero.motion.resolved_velocity_xy, &work);
-        if (projection < zero)
-            projection = zero;
+        if (projection < 0.0f)
+            projection = 0.0f;
         vec_scale_to_length((Vec4f *)g_hero.motion.resolved_velocity_xy, &work, projection);
     }
     qcopy(&vertical, (Vec4f *)g_hero.motion.velocity);
-    cam_set_view_space_vector_length(&vertical, &vertical, zero);
-    cam_set_view_space_vector_length((Vec4f *)g_hero.motion.resolved_velocity_z, (Vec4f *)g_hero.motion.resolved_velocity_z, zero);
+    cam_set_view_space_vector_length(&vertical, &vertical, 0.0f);
+    cam_set_view_space_vector_length((Vec4f *)g_hero.motion.resolved_velocity_z, (Vec4f *)g_hero.motion.resolved_velocity_z, 0.0f);
     vec_scale_to_length((Vec4f *)g_hero.motion.resolved_velocity_z, (Vec4f *)g_hero.motion.resolved_velocity_z, 1.0f);
     {
         float projection = FastVecDot((Vec4f *)g_hero.motion.resolved_velocity_z, &vertical);
-        if (projection < zero)
-            projection = zero;
+        if (projection < 0.0f)
+            projection = 0.0f;
         vec_scale_to_length((Vec4f *)g_hero.motion.resolved_velocity_z, &vertical, projection);
     }
     g_hero.motion.full_speed = FastVecLength((Vec4f *)g_hero.motion.resolved_velocity);
@@ -95,8 +93,8 @@ void ApplyHeroMovementAndResolveDisplacement(void)
     *(VecQuad *)&work = *(VecQuad *)(Vec4f *)g_hero.motion.resolved_velocity;
     g_hero.motion.forward_speed = hero_get_speed_along_forward(&work);
     g_hero.motion.vertical_speed = cam_get_view_space_height((Vec4f *)g_hero.motion.resolved_velocity);
-    if (g_hero.motion.forward_speed < zero)
-        g_hero.motion.forward_speed = zero;
+    if (g_hero.motion.forward_speed < 0.0f)
+        g_hero.motion.forward_speed = 0.0f;
 
     /* Then follow the platform, keeping the w of its delta. */
     qcopy(&work, (Vec4f *)g_hero.motion.pos);
@@ -115,11 +113,11 @@ void ApplyHeroMovementAndResolveDisplacement(void)
     FastVecSub((Vec4f *)g_hero.motion.platform_carry, (Vec4f *)g_hero.motion.pos, &work);
     g_hero.motion.platform_speed = FastVecLength((Vec4f *)g_hero.motion.platform_carry);
     g_hero.motion.platform_carry[3] = g_hero.motion.platform_delta[3];
-    g_hero.motion.platform_delta[3] = zero;
+    g_hero.motion.platform_delta[3] = 0.0f;
 
     /* Total displacement, its slope and a cap on its length. */
     FastVecSub((Vec4f *)g_hero.motion.displacement, (Vec4f *)g_hero.motion.pos, &start);
-    g_hero.motion.move_slope = zero;
+    g_hero.motion.move_slope = 0.0f;
     if (0.004f < g_hero.motion.flat_speed) {
         g_hero.motion.move_slope = g_hero.motion.displacement[2] / g_hero.motion.flat_speed;
         if (0.5f < g_hero.motion.move_slope)

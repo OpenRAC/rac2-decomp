@@ -18,7 +18,7 @@ void icon_draw(UiIcon *widget)
     if (visibility == 0.0f)
         return;
     if (g_hud_quad_enabled != 0)
-        *(int *)*(int *)&widget->base.colors = (*(int *)(int)widget->base.colors & 0xff000000) | (g_hud_quad_color & 0x00ffffff);
+        *(int *)widget->base.colors = (*(int *)(int)widget->base.colors & 0xff000000) | (g_hud_quad_color & 0x00ffffff);
     colors[0] = *(int *)(int)widget->base.colors;
     colors[1] = *(int *)(int)widget->base.colors;
     colors[2] = *(int *)(int)widget->base.colors;

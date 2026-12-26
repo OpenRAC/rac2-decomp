@@ -51,7 +51,7 @@ void extermibot_update_states_pal(Moby *self)
             vars->idle_frames = math_random_int_below(30);
         } else {
             if (self->command == 0 && self->state_time > ((s32)(vars->idle_frames) * 5 + 2) / 6) {
-                *(s32 *)&vars->move.ground_moby = 0;
+                vars->move.ground_moby = 0;
                 extermibot_set_anim_on_parts(self, 2, 0, 2);
                 self->command = 1;
                 vec_scale_to_length(point, self->rot_rows, 2.0f);

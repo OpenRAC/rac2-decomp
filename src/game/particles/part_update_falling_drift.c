@@ -165,7 +165,7 @@ int menu_update_page_input(void)
 
 #define EQUIP_NOTHING 0x77
 
-extern CollisionHit g_collision_hit[];
+extern CollisionHit g_collision_hit;
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
 extern HudGroupSizeEntry *g_hud_group_size_table;
 extern int g_vram_frame_base __attribute__((sda));
@@ -215,7 +215,7 @@ void menu_close_and_save_choices(void)
     g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;
     g_menu_system.timer = 2;
-    g_collision_hit->flags &= 0x7FFFFFFF;
+    ((CollisionHit *)&g_collision_hit)->flags &= 0x7FFFFFFF;
     VU1_sendChain();
     VU1_syncChain(CHAIN_END);
 }

@@ -26,11 +26,11 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
     VecQuad vector;
     float rig_scale;
 
-    *(s32 *)&state->info.health = 0;
+    state->info.health = 0;
     if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
     state->alert_kind = 0;
-    *(s32 *)&state->partner = 0;
+    state->partner = 0;
     if (state->child != 0) {
         vector = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item_pal(object, &vector);

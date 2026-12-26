@@ -99,7 +99,7 @@ void hint_trigger_update(Moby *moby) {
         base=&g_subtitle_history;
         if(base->countF0<65535) {
             if(g_item_owned_flags[ITEM_TRACTOR_BEAM]) base->countF0=65535;
-            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)((u8 *)hints + 0))) {
+            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)((u8 *)hints))) {
                 if(base->countF0) {
                     if(timer_sda-base->timeF4>1080 || !base->timeF4)subtitle_request_voice_line(0x9bd,0x14);
                     else if(base->timeF4<timer_sda)base->timeF4=timer_sda;
@@ -109,7 +109,7 @@ void hint_trigger_update(Moby *moby) {
                 }
             }
         }
-        if(g_tether_lock_active && !*(int *)((u8 *)g_hero_state_ptr + 0) && *(int *)((u8 *)g_hero_state_ptr + 0x24)==-1) {
+        if(g_tether_lock_active && !*(int *)((u8 *)g_hero_state_ptr) && *(int *)((u8 *)g_hero_state_ptr + 0x24)==-1) {
             base=&g_subtitle_history;
             if(base->flags158>=0)subtitle_request_voice_line(0x9c5,0x1c);
             if(base->time154+base->count152>=g_frame_counter[0]-2) {

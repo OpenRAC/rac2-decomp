@@ -26,11 +26,10 @@ extern unsigned char *fast_shot_create_child_pal(char *, char *, char *, int, fl
 void hero_launch_hit_effect_pal(Moby *moby, float radius, int unused1, int side) {
     DamoselEnemy2Vars *vars = moby->pvars;
     Vecs v;
-    Hero *base = &g_hero;
     float one;
 
-    FastVecScale((char *)&v.a, base->moby->rot_rows[2], 3.0f);
-    FastVecAdd((char *)&v.a, (char *)&v.a, base->motion.pos);
+    FastVecScale((char *)&v.a, g_hero.moby->rot_rows[2], 3.0f);
+    FastVecAdd((char *)&v.a, (char *)&v.a, g_hero.motion.pos);
     one = 1.0f;
     v.c = 0;
     ((float *)&v.c)[1] = one;

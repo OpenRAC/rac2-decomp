@@ -253,16 +253,14 @@ void swingshot_nodes_update_attached(Moby *moby)
         coll_apply_push_to_object(part, moby, (u8 *)vars + 0x120 + i * 0x10, (u8 *)vars + 0x160 + i * 0x10, part->position, part->rot);
         refresh_moby_spatial_bounds(part);
         if (part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
-            Hero *hero = &g_hero;
-            if (hero->state.control_mode == HERO_MODE_GRAPPLE && hero->grapple_target == part && hero->platform_moby != moby) {
-                if (fast_vec_dist(hero->motion.pos, part->position) < 8.0f)
-                    hero->platform_moby = moby;
+            if (g_hero.state.control_mode == HERO_MODE_GRAPPLE && g_hero.grapple_target == part && g_hero.platform_moby != moby) {
+                if (fast_vec_dist(g_hero.motion.pos, part->position) < 8.0f)
+                    g_hero.platform_moby = moby;
                 continue;
             }
         }
         if ((g_frame_l07_counter & 7) == frame_slot && part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
-            Hero *hero_b = &g_hero;
-            if (hero_b->state.control_mode != HERO_MODE_GRAPPLE) {
+            if (g_hero.state.control_mode != HERO_MODE_GRAPPLE) {
                 if (g_snowfall_target_moby == moby)
                     part->flags &= ~MOBY_IS_TARGET;
                 else

@@ -12,7 +12,6 @@ extern int g_arena_state_flag __attribute__((sda));
 extern short g_sequence_active_flag[];
 extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
 extern MenuGrid g_eight_entry_menu_fields;
-extern int g_eight_entry_jump_table[];
 extern int g_current_level MACRO_ADDR;
 extern int g_current_level_set MACRO_ADDR;
 
@@ -20,7 +19,6 @@ extern int g_current_level_set MACRO_ADDR;
  * sets g_arena_state_flag and keeps g_current_level in g_current_level_set unless it is already 21. */
 int short_cuts_page_update_pal(void)
 {
-    static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
@@ -45,25 +43,24 @@ int short_cuts_page_update_pal(void)
         if (g_pad_state.pressed_unmasked & PAD_CROSS) {
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
-                if ((unsigned)g_eight_entry_cursor < 8)
-                    goto *g_eight_entry_jump_table[g_eight_entry_cursor];
-                goto cont;
-c0:            g_arena_state_flag = 2; data_set_small_value_and_refresh(2, 1); goto cont;
-c1:            g_arena_state_flag = 3; data_set_small_value_and_refresh(4, 1); goto cont;
-c2:            g_arena_state_flag = 3; data_set_small_value_and_refresh(11, 1); goto cont;
-c3:            g_arena_state_flag = 2; data_set_small_value_and_refresh(11, 1); goto cont;
-c4:            g_arena_state_flag = 1; data_set_small_value_and_refresh(26, 1); goto cont;
-c5:            g_arena_state_flag = 1; data_set_small_value_and_refresh(22, 1); goto cont;
-c6:            g_arena_state_flag = 1; data_set_small_value_and_refresh(23, 1); goto cont;
-c7:            g_arena_state_flag = 1;
-               {
-                   int level = g_current_level;
-                   if (level != 21)
-                       g_current_level_set = level;
-               }
-               data_set_small_value_and_refresh(21, 1);
-               goto cont;
-            } else {
+                switch (g_eight_entry_cursor) {
+                case 0:            g_arena_state_flag = 2; data_set_small_value_and_refresh(2, 1); break;
+                case 1:            g_arena_state_flag = 3; data_set_small_value_and_refresh(4, 1); break;
+                case 2:            g_arena_state_flag = 3; data_set_small_value_and_refresh(11, 1); break;
+                case 3:            g_arena_state_flag = 2; data_set_small_value_and_refresh(11, 1); break;
+                case 4:            g_arena_state_flag = 1; data_set_small_value_and_refresh(26, 1); break;
+                case 5:            g_arena_state_flag = 1; data_set_small_value_and_refresh(22, 1); break;
+                case 6:            g_arena_state_flag = 1; data_set_small_value_and_refresh(23, 1); break;
+                case 7:            g_arena_state_flag = 1;
+                    {
+                        int level = g_current_level;
+                        if (level != 21)
+                            g_current_level_set = level;
+                    }
+                    data_set_small_value_and_refresh(21, 1);
+                    break;
+    }
+} else {
                 snd_play_from_global_bank(5, 0, 0);
             }
         }

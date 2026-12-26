@@ -68,7 +68,7 @@ extern char g_view_params[];
 void ResetGsRegisters(void)
 {
     unsigned long fog_color;
-    *(int *)(g_clear_color_packet_cursor + 0) = DMA_REF(19);
+    *(int *)g_clear_color_packet_cursor = DMA_REF(19);
     *(char **)(g_clear_color_packet_cursor + 4) = g_gfx_clear_color_packet;
     *(int *)(g_clear_color_packet_cursor + 8) = 0;
     *(int *)(g_clear_color_packet_cursor + 0xC) = VIF_DIRECT(19);

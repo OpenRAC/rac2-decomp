@@ -24,8 +24,8 @@ void link_watcher_update(Moby *moby) {
         if ((unsigned char)moby->state) {
             { int j; char *scan;
             for(j=0;j<5;j++){ scan=links+j*8;
-                if(*(int *)((u8 *)scan + 0)!=-1) {
-                    Moby *other=g_moby_l06_table[0]+*(int *)((u8 *)scan + 0)*256;
+                if(*(int *)((u8 *)scan)!=-1) {
+                    Moby *other=g_moby_l06_table[0]+*(int *)((u8 *)scan)*256;
                     if(other && other->oclass==*(short *)(scan+4) && (unsigned char)(char)other->state!=MOBY_FREE && (unsigned char)(char)other->state!=MOBY_DELETED) {
                         unsigned short bits=(unsigned short)other->uid;
                         int n=g_moby_nibble_table[((short)bits>>1)+g_current_map_index[0]*1024];
@@ -49,12 +49,12 @@ void link_watcher_update(Moby *moby) {
             else if(vars->flags&0x80) qcopy(target->rot,moby->rot);
         } else STUB_printf(g_str_l06_link_debug_a);
         for(i=0,link=links;i<5;i++,link+=8) {
-            if(*(int *)((u8 *)link + 0)!=-1){
+            if(*(int *)((u8 *)link)!=-1){
                 char *base = g_moby_l06_table[0];
-                Moby *other=(*(int *)((u8 *)link + 0)*256+(s32)base);
+                Moby *other=(*(int *)((u8 *)link)*256+(s32)base);
                 unsigned short uid=(unsigned short)other->oclass;
                 *(unsigned short *)(link+4)=uid;
-                STUB_printf(g_str_l06_link_debug_b,((char *)moby-base)>>8,i,*(int *)((u8 *)link + 0),(short)uid);
+                STUB_printf(g_str_l06_link_debug_b,((char *)moby-base)>>8,i,*(int *)((u8 *)link),(short)uid);
             } else STUB_printf(g_str_l06_link_debug_c,((char *)moby-g_moby_l06_table[0])>>8,i);
         }
         {

@@ -52,7 +52,7 @@ void glowing_orb_update(Moby *object)
             object->state=2;
             {
                 unsigned short duration = g_orb_duration_frames;
-                unsigned short transition = *(unsigned short *)&g_orb_transition_frames;
+                unsigned short transition = g_orb_transition_frames;
                 ctx->timer8 = duration;
                 ctx->timerA = transition;
             }

@@ -51,7 +51,7 @@ int platform_is_player_inside_footprint(Moby *moby)
     float local_point[4];
     float matrix[12];
 
-    FastVecSub(local_point, (g_hero.motion.pos), moby->position);
+    FastVecSub(local_point, g_hero.motion.pos, moby->position);
     invert_rotation_matrix(matrix, moby->rot_rows);
     matrix_mul_vec3(local_point, local_point, matrix);
     if (!(math_fabs(local_point[0]) <= g_platform_footprint_half_size))
@@ -87,6 +87,6 @@ void flashing_update(Moby *moby)
     moby->glow_color = color;
     vars = (s32)moby->pvars;
     vars->unk_8C |= 1;
-    *(u16 *)&vars->info.unk_1E |= 8;
+    vars->info.unk_1E |= 8;
     moby->update_dist = 0;
 }

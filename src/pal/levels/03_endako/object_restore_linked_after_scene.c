@@ -41,7 +41,6 @@ void clank_scene_finish_pal(Moby *moby)
     s32 info_ptr = (s32)record->pclass;
     VecQuad rotation;
     f32 *yaw;
-    Hero *hero_base;
 
     flags = (flags & 0xFFBE) | 0x1000;
     record->flags = flags;
@@ -51,8 +50,7 @@ void clank_scene_finish_pal(Moby *moby)
     *yaw = FastAddRotations(*yaw, -1.0471977f);
     hero_reset_position_and_direction_pal(record->position, (char *)&rotation, 0, 1);
     SetHeroMode_pal(1, 0x3F, record);
-    hero_base = &g_hero;
-    hero_base->motion.rot[2] = FastAddRotations(hero_base->motion.rot[2], 1.0471977f);
+    g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], 1.0471977f);
     cam_reset_entry(vars->camera);
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;

@@ -69,15 +69,14 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
     }
     menu->stage = 2;
     if (g_menu_system.card_op_pending != 0) {
-        MemoryCardState *save = &g_memcard_state;
-        if (save->state >= CARD_FORMAT)
+        if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
-        if (save->job >= 0)
+        if (g_memcard_state.job >= 0)
             return 0;
         if (g_menu_system.card_idle_frames < 11)
             return 0;
         g_menu_system.card_op_pending = 0;
-        if (save->error != 0 || save->card[0].result != 0 || g_map_state_flag != 0) {
+        if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || g_map_state_flag != 0) {
             if (g_menu_panel_flag != 0) {
                 g_save_menu_flags |= 0x80;
                 game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 5, (int)(s32)g_menu_system.current, 0);
@@ -89,7 +88,7 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
             return 0;
         }
-        save->save_requests = 1;
+        g_memcard_state.save_requests = 1;
         g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].bolts = g_player_bolts;
         g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].level = g_current_map_index;
         g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].time = g_frame_counter_2;
@@ -99,7 +98,7 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
         }
         g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
         load_data_and_setup_callback();
-        save->save_requests = 1;
+        g_memcard_state.save_requests = 1;
         g_menu_panel_active = 0;
         return 0;
     }

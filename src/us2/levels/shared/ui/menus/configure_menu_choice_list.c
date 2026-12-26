@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/ui_us2.h"
 
 /* ConfigureMenuChoiceList_l00_us2, the level copy of ConfigureMenuChoiceList_us2: the same C, with the level's own
@@ -11,7 +12,6 @@ extern int ref_US2_L00_00345740_04[1] __attribute__((sda)), ref_US2_L00_00345740
 extern int ref_US2_L00_00345740_06[1] __attribute__((sda)), ref_US2_L00_00345740_08[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_09[1] __attribute__((sda)), ref_US2_L00_00345740_10[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_11[];
-extern unsigned char g_hero[];
 extern int level_is_mode_twenty_five(void), level_is_mode_in_set(void), level_run_mode_update_zero(void), level_is_special_global_value(void), level_is_special_mode_active(void), level_get_global_word(void), stub_l00_return_one(void);
 extern int ref_US2_L00_00345740_07(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), choice_list_set_images(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
@@ -76,7 +76,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
         choice_list_set_images((((UiChoiceList *)&g_ui[0]->choice_list)), ref_US2_L00_00345740_01);
         { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list));
         p->row_places = ref_US2_L00_00345740_11;
-        if (g_hero[0x22B4] == 1) {
+        if (g_hero.vehicle_mode == 1) {
             menu_set_indexed_word_488_us2(p, 0, 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 1, 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 2, 0);
@@ -96,7 +96,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
             menu_set_word_4b8_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 6, 0);
         }
-        if (g_hero[0x22B4] == 1) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
+        if (g_hero.vehicle_mode == 1) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
         else { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 0; }
     }
     menu_choice_list_update_widgets_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);

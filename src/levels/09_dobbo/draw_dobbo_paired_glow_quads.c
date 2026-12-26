@@ -25,7 +25,7 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     position.f[3] = 1.0f;
     FastVecSub(basis, g_camera_l09_position, &position);
     vec_scale_to_length(basis, basis, 1.0f);
-    FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
+    FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     packet.tex0 = GetEffectTextureDescriptor(11);
@@ -69,7 +69,7 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     qcopy(&position, &g_sound_slot_target_positions[slot]);
     FastVecSub(basis, g_camera_l09_position, &position);
     vec_scale_to_length(basis, basis, 1.0f);
-    FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
+    FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     scale = math_random_float_range(0.3f, 0.325f);

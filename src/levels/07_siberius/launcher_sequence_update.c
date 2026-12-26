@@ -25,7 +25,6 @@ extern int g_launcher_launch_offset __attribute__((sda));
 extern unsigned short *g_moby_l07_group_lists[];
 extern char *g_moby_l07_array[] __attribute__((sda));
 extern int g_entity_group_count[] __attribute__((sda));
-extern void *D_L07_002A3380[];
 
 typedef struct {
     char pad00[0x20];
@@ -55,109 +54,106 @@ typedef struct {
    spawned; after its health (starting at 40) runs out it bursts into debris and explodes. */
 void launcher_sequence_update(char *moby_arg)
 {
-    static void *cases[6] = {&&c0, &&c1, &&c4, &&c2, &&c3, &&c5};
     Moby *moby = moby_arg;
     L07State *pvars;
     unsigned int state;
 
     state = moby->state;
     pvars = moby->pvars;
-    if (state < 6)
-        goto *D_L07_002A3380[state];
-    goto tail;
-c0:
-    if (pvars->h24 == 0) {
-        pvars->h24 = 0x28;
-        pvars->health = 40.0f;
-    }
-    pvars->f104 = math_random_angle();
-    pvars->f108 = math_random_angle();
-    *(VecQuad *)pvars->home_position = *(VecQuad *)moby->position;
-    moby_set_state(moby, 1, -1);
-    moby->collision = 0;
-    moby->flags = (moby->flags | 0x41) & 0xEFFF;
-    goto tail;
-c1:
-    if (pvars->trigger_cuboid != -1) {
-        if (IsPointInCuboid(g_hero_position, pvars->trigger_cuboid))
-            path_reset_follower_to_point(moby);
-    }
-    goto tail;
-c4: {
-    int i;
-
-    if (flag_set_first_pending(moby))
-        pvars->next_group_timer = 0x3C;
-    SteerTowardTarget(moby);
-    i = pvars->group_index;
-    if (i >= 6 || pvars->group_ids[i + 1] == -1) {
-        moby_set_state(moby, 5, -1);
-    } else {
-        if (moby_count_group_not_in_state(pvars->group_ids[i], -1) == 0) {
-            if (fast_dec_word_timer(&pvars->next_group_timer)) {
-                pvars->group_index = pvars->group_index + 1;
-                moby_set_state(moby, 3, -1);
+    switch (state) {
+    case 0:
+            if (pvars->h24 == 0) {
+                pvars->h24 = 0x28;
+                pvars->health = 40.0f;
             }
-        }
-    }
-    goto tail;
-}
-c2:
-    SteerTowardTarget(moby);
-    if (flag_is_third_pending_set(moby))
-        moby_set_state(moby, 3, -1);
-    goto tail;
-c3: {
-    float distance;
-    unsigned short *id_ptr;
-    Moby *member;
-    char launch_pos[16];
+            pvars->f104 = math_random_angle();
+            pvars->f108 = math_random_angle();
+            *(VecQuad *)pvars->home_position = *(VecQuad *)moby->position;
+            moby_set_state(moby, 1, -1);
+            moby->collision = 0;
+            moby->flags = (moby->flags | 0x41) & 0xEFFF;
+            break;
+    case 1:
+            if (pvars->trigger_cuboid != -1) {
+                if (IsPointInCuboid(g_hero_position, pvars->trigger_cuboid))
+                    path_reset_follower_to_point(moby);
+            }
+            break;
+    case 4: {
+            int i;
 
-    distance = SteerTowardTarget(moby);
-    if (distance < 3.0f) {
-        if (pvars->group_ids[pvars->group_index] != -1) {
-            matrix_mul_vec3(launch_pos, &g_launcher_launch_offset, moby->rot_rows);
-            FastVecAdd(launch_pos, launch_pos, moby->position);
-            for (id_ptr = g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]];
-                 (pvars->group_ids[pvars->group_index] & 0xFF) != 0xFF &&
-                 pvars->group_ids[pvars->group_index] <= g_entity_group_count[0] && id_ptr != 0 &&
-                 ((short)id_ptr[-1] >= 0 || id_ptr == g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]]);
-                 id_ptr++) {
-                member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
-                if (member == 0)
-                    break;
-                if (member->state != 0xFE) {
-                    if (member->state != 0xFD) {
-                        switch (member->oclass) {
-                        case 0xD29 /* moby class 3369 */:
-                            PlayMobySound(0, 0, moby);
-                            entity_launch_member_a(member, launch_pos, member->position, moby, pvars->f110);
-                            break;
-                        case 0xD2A /* moby class 3370 */:
-                            PlayMobySound(0, 0, moby);
-                            entity_launch_member_b(member, launch_pos, member->position, moby, pvars->f110);
-                            break;
-                        }
+            if (flag_set_first_pending(moby))
+                pvars->next_group_timer = 0x3C;
+            SteerTowardTarget(moby);
+            i = pvars->group_index;
+            if (i >= 6 || pvars->group_ids[i + 1] == -1) {
+                moby_set_state(moby, 5, -1);
+            } else {
+                if (moby_count_group_not_in_state(pvars->group_ids[i], -1) == 0) {
+                    if (fast_dec_word_timer(&pvars->next_group_timer)) {
+                        pvars->group_index = pvars->group_index + 1;
+                        moby_set_state(moby, 3, -1);
                     }
                 }
             }
+            break;
         }
-        moby_set_state(moby, 4, -1);
-    }
-    goto tail;
-}
-c5: {
-    SteerTowardTarget(moby);
-    ApproachValue(&pvars->exit_speed, 0.16666667f, 0.00083333335f);
-    pvars->exit_progress += pvars->exit_speed;
-    if (30.0f < pvars->exit_progress) {
-        if (moby->in_view == 0) {
-            DeleteMoby((int)moby);
-            return;
+    case 2:
+            SteerTowardTarget(moby);
+            if (flag_is_third_pending_set(moby))
+                moby_set_state(moby, 3, -1);
+            break;
+    case 3: {
+            float distance;
+            unsigned short *id_ptr;
+            Moby *member;
+            char launch_pos[16];
+
+            distance = SteerTowardTarget(moby);
+            if (distance < 3.0f) {
+                if (pvars->group_ids[pvars->group_index] != -1) {
+                    matrix_mul_vec3(launch_pos, &g_launcher_launch_offset, moby->rot_rows);
+                    FastVecAdd(launch_pos, launch_pos, moby->position);
+                    for (id_ptr = g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]];
+                         (pvars->group_ids[pvars->group_index] & 0xFF) != 0xFF &&
+                         pvars->group_ids[pvars->group_index] <= g_entity_group_count[0] && id_ptr != 0 &&
+                         ((short)id_ptr[-1] >= 0 || id_ptr == g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]]);
+                         id_ptr++) {
+                        member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
+                        if (member == 0)
+                            break;
+                        if (member->state != 0xFE) {
+                            if (member->state != 0xFD) {
+                                switch (member->oclass) {
+                                case 0xD29 /* moby class 3369 */:
+                                    PlayMobySound(0, 0, moby);
+                                    entity_launch_member_a(member, launch_pos, member->position, moby, pvars->f110);
+                                    break;
+                                case 0xD2A /* moby class 3370 */:
+                                    PlayMobySound(0, 0, moby);
+                                    entity_launch_member_b(member, launch_pos, member->position, moby, pvars->f110);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                moby_set_state(moby, 4, -1);
+            }
+            break;
+        }
+    case 5: {
+            SteerTowardTarget(moby);
+            ApproachValue(&pvars->exit_speed, 0.16666667f, 0.00083333335f);
+            pvars->exit_progress += pvars->exit_speed;
+            if (30.0f < pvars->exit_progress) {
+                if (moby->in_view == 0) {
+                    DeleteMoby((int)moby);
+                    return;
+                }
+            }
         }
     }
-}
-tail:
     if (moby->state < 2)
         return;
     if (pvars->f110 != 0)

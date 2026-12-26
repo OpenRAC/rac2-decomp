@@ -54,7 +54,7 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
     }
     DeleteMoby((void *)state->child);
-    *(void **)&state->child = 0;
+    state->child = 0;
 }
 
 extern void anim_start_blended_pal(char *, int, int, int);

@@ -92,15 +92,13 @@ char *aim_find_target_pal(Moby *moby,Vec4 *origin,float *yaw,float *pitch) {
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
-                CollisionHit *col;
                 if(++tries>6) break;
-                col=&g_collision_l08_result;
-                hit=col->moby;
+                hit=g_collision_l08_result.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
                         frame.disabled[disabled_count++]=hit; hit->collision=0;
                         if(disabled_count>127) break;
-                        qcopy(&frame.ray,&col->point);
+                        qcopy(&frame.ray,&g_collision_l08_result.point);
                         continue;
                     }
                     if(hit==candidate) break;

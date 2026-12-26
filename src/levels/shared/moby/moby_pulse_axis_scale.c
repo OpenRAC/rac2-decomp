@@ -294,7 +294,7 @@ void gfx_init_quad_packet_block(char *entry)
     *(float *)(entry + 4) = -1.0f;
     *(float *)(entry + 0x24) = 1.0f;
     *(float *)(entry + 0x34) = 1.0f;
-    *(int *)(entry + 0) = 0;
+    *(int *)entry = 0;
     *(int *)(entry + 0x10) = 0;
     *(int *)(entry + 0x20) = 0;
     *(int *)(entry + 0x30) = 0;
@@ -351,7 +351,7 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     packet.tex0 = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)pos,
                             g_camera_l00_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
                              g_camera_l00_state.pos[2] - *(float *)(pos + 8));
@@ -361,7 +361,7 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     FastVecSub(offset, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(offset, offset, pull);
 
-    matrix[12] = *(float *)(pos + 0) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
@@ -398,7 +398,7 @@ void gfx_init_quad_packet_block_copy(char *entry)
     *(float *)(entry + 4) = -1.0f;
     *(float *)(entry + 0x24) = 1.0f;
     *(float *)(entry + 0x34) = 1.0f;
-    *(int *)(entry + 0) = 0;
+    *(int *)entry = 0;
     *(int *)(entry + 0x10) = 0;
     *(int *)(entry + 0x20) = 0;
     *(int *)(entry + 0x30) = 0;
@@ -450,7 +450,7 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)pos,
                             g_camera_l00_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
                              g_camera_l00_state.pos[2] - *(float *)(pos + 8));
@@ -460,7 +460,7 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
     FastVecSub(offset, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(offset, offset, pull);
 
-    matrix[12] = *(float *)(pos + 0) + offset[0];
+    matrix[12] = *(float *)pos + offset[0];
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
@@ -751,11 +751,10 @@ void moby_build_axes(Moby *moby, char *reference)
 {
     char *base = moby->rot_rows;
     char *other = moby->rot_rows[1];
-    float one = 1.0f;
 
-    vec_scale_to_length(base, (char *)((int)moby->pvars), one);
+    vec_scale_to_length(base, (char *)((int)moby->pvars), 1.0f);
     FastVecCross(other, base, reference);
-    vec_scale_to_length(other, other, one);
+    vec_scale_to_length(other, other, 1.0f);
     FastVecCross(moby->rot_rows[2], other, base);
 }
 

@@ -2,6 +2,7 @@
    count limit 0x3C becomes 0x32 and the best time is scaled for 50 Hz, in the test
    and in the store. */
 #include "common.h"
+#include "structs/usage_stat.h"
 
 typedef struct {
     char pad[0x60];
@@ -28,7 +29,7 @@ extern s32 g_ship_steer_option MACRO_ADDR;
 extern s32 g_invert_aim_option MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned int g_frame_counter MACRO_ADDR;
-extern Counter g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern s32 g_ship_steer_hold_frames __attribute__((sda));
 extern s32 g_ship_steer_hold_counted __attribute__((sda));
 extern float ref_L00_00424F98_02 __attribute__((sda));
@@ -39,7 +40,6 @@ extern float g_ship_throttle_divisor SDATA(ref_L00_00424F98_03);
 void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
 {
     Input *input = (Input *)(*(char **)(obj + 0x70) + 0x1C0);
-    Counter *stats;
     unsigned int count;
     float stick_y;
 
@@ -57,17 +57,16 @@ void ship_read_steer_and_throttle_pal(char *obj, float *x, float *y)
             *x = input->steer;
     } else {
         input->steer_out = ref_L00_00424F98_02;
-        stats = &g_progress_statistics;
-        count = stats->count;
+        count = g_progress_statistics[8].count;
         if ((unsigned short)count < 3U) {
             g_ship_steer_hold_frames++;
             if (g_ship_steer_hold_counted == 0 && g_ship_steer_hold_frames > 0x32) {
                 if ((unsigned short)count < 0xFFFF)
-                    stats->count = count + 1;
-                if (((s32)(g_frame_counter) * 5 + 2) / 6 > stats->best)
-                    stats->best = ((s32)(g_frame_counter) * 5 + 2) / 6;
+                    g_progress_statistics[8].count = count + 1;
+                if (((s32)(g_frame_counter) * 5 + 2) / 6 > g_progress_statistics[8].last_time)
+                    g_progress_statistics[8].last_time = ((s32)(g_frame_counter) * 5 + 2) / 6;
                 g_ship_steer_hold_counted = 1;
-                stats->flags = (stats->flags | (1u << g_current_map_index)) | 0x80000000u;
+                g_progress_statistics[8].level_mask = (g_progress_statistics[8].level_mask | (1u << g_current_map_index)) | 0x80000000u;
             }
         }
     }

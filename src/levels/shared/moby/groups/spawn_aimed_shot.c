@@ -46,7 +46,6 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
     VecQuad normal, position;
     Moby *object;
     TargetInfo *collision;
-    Hero *hero;
     ShotState *state;
     float speed;
     int count, ownerIndex, ownerKind;
@@ -61,8 +60,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
         object->state = 0;
         state = object->pvars;
         speed = (&g_weapon_l00_table[((unsigned char *)g_projectile_weapon_info)[0x16]])->shot_speed * 0.016666668f;
-        hero = &g_hero;
-        if (hero->item_near_wall == 1) {
+        if (g_hero.item_near_wall == 1) {
             vec_scale_to_length(state->velocity, owner->rot_rows[1], -speed);
             *(VecQuad *)object->position = *origin;
         } else {
@@ -78,10 +76,10 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
                 }
                 FastVecSub(state->velocity, &position, origin);
                 vec_scale_to_length(state->velocity, state->velocity, speed);
-            } else if (hero->item_mode) {
+            } else if (g_hero.item_mode) {
                 math_compute_aim_direction(state->velocity, origin, speed, 30.0f, 0.3490658998f);
             } else {
-                vec_scale_to_length(state->velocity, hero->facing, speed);
+                vec_scale_to_length(state->velocity, g_hero.facing, speed);
             }
             *(VecQuad *)object->position = *origin;
         }

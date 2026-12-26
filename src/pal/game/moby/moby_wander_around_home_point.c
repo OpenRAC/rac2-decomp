@@ -49,7 +49,7 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
     } else {
         float t;
 
-        f = vec_distance_xy((char *)pos, (g_hero.motion.pos));
+        f = vec_distance_xy((char *)pos, g_hero.motion.pos);
         limit = st->hero_radius;
         if (f < limit) {
             t = f / limit;

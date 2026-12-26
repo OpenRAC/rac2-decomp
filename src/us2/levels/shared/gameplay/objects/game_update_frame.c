@@ -26,8 +26,6 @@ extern void weapon_update_equipped_effect(void);
 /* Per-frame game update for the hero and level (v2.00: pad input is masked while the hero timer runs). */
 void game_update_frame_us2(void) {
     char *pad;
-    Hero *player;
-    Hero *hero;
     int held;
     int pressed;
     int timer;
@@ -35,10 +33,9 @@ void game_update_frame_us2(void) {
     int masked_pressed;
 
     pad = (char *)&g_pad_state;
-    player = &g_hero;
     held = *(int *)(pad + 0x1A0);
     pressed = *(int *)(pad + 0x1A4);
-    timer = player->move_lock_timer;
+    timer = g_hero.move_lock_timer;
     /* Tested through the value being built, so jump1 keeps both arms and cse1 stops at their join. */
     masked = timer;
     if (masked != 0)
@@ -50,10 +47,9 @@ void game_update_frame_us2(void) {
     if (timer == 0)
         masked_pressed = *(int *)(pad + 0x1A4);
     *(int *)(pad + 0x1A4) = masked_pressed;
-    hero = &g_hero;
-    hero->glow_draw_queued = 0;
-    hero->draw_queue_count = 0;
-    if (hero->vehicle_mode != HERO_AS_RATCHET) {
+    g_hero.glow_draw_queued = 0;
+    g_hero.draw_queue_count = 0;
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         hero_update_subsystems();
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
@@ -62,10 +58,10 @@ void game_update_frame_us2(void) {
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_read_input_command_flags();
-    ProbeLedgeGrab(&hero->motion, hero->motion.rot, hero->ledge_pull_pos);
+    ProbeLedgeGrab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     hero_l01_update_state_transitions_us2();
     if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
-        if (hero->hide_hero != 0)
+        if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
@@ -77,7 +73,7 @@ void game_update_frame_us2(void) {
         return;
     }
     RebuildRegionObjectMembership();
-    if (hero->vehicle_mode != HERO_AS_RATCHET) {
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
         return;

@@ -56,7 +56,7 @@ Moby *part_create_explosion(int parent, VecQuad *position, VecQuad *velocity, in
         qcopy(moby->rot, &scratch.rotation);
         vars->alpha = alpha;
         vars->duration = duration;
-        vars->timer = *(u16 *)&vars->duration; /* KEPT: reads it back from memory, as 16 bits */
+        vars->timer = vars->duration; /* KEPT: reads it back from memory, as 16 bits */
         refresh_moby_spatial_bounds(moby);
     }
     return moby;

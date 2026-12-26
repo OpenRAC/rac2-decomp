@@ -52,14 +52,12 @@ extern int g_small_data_value MACRO_ADDR;
    out the first page (80 or 96 rows a page). */
 void scene_init_list_us2(int level)
 {
-    HeroMobyDefault *menu = &g_hero_moby_default;
-    short none = -1;
     int base;
 
     g_screen_fade = 1.0f;
     g_screen_flash_alpha = 0;
-    menu->mode = 0;
-    menu->frame = none;
+    g_hero_moby_default.mode = 0;
+    g_hero_moby_default.frame = -1;
     gfx_select_packet_buffer_setup();
     base = g_packet_buffer_size - 0x60000;
     g_scene_playback_state.start = g_loader_memory.start + base;
@@ -75,7 +73,7 @@ void scene_init_list_us2(int level)
     } else {
         MemcardSave(0, level);
         g_small_data_value = level;
-        menu->mode = 1;
-        menu->frame = none;
+        g_hero_moby_default.mode = 1;
+        g_hero_moby_default.frame = -1;
     }
 }

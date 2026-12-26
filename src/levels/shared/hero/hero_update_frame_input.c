@@ -146,7 +146,7 @@ void hero_update_frame_input(void)
     base->gravity_mode = hero_get_movement_mode();
     base->stick_x = g_pad_state.analog[2];
     base->stick_y = g_pad_state.analog[3];
-    *(s32 *)&base->moby_ahead = 0;
+    base->moby_ahead = 0;
     base->raw_stick_magnitude = hero_get_stick_magnitude();
     if (vec_length_xy(&base->stick_x) < 0.25f) {
         /* horizontal and vertical start as the left and down bits. */
@@ -896,7 +896,7 @@ int SelectGroupMembersAndTarget(Moby *owner, int slot) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
             if (entity->in_view != 0 &&
-                vec_distance_squared_xy((g_hero.motion.pos), entity->position) > 16.0f &&
+                vec_distance_squared_xy(g_hero.motion.pos, entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;

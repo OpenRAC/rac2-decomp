@@ -70,26 +70,24 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 void joba_menu_draw_help_prompts(Moby *moby, int enabled)
 {
     JobaMenuDraw2Vars *state;
-    int label, phase, i, one, k3, entry;
+    int label, phase, i, one, entry;
     unsigned int color, label_color;
-    float confirm_x, next_x, label_x, labelY, pulse, half, scale, zero;
+    float confirm_x, next_x, label_x, labelY, pulse, scale;
     if (g_help_prompt_table == 0) return;
     gfx_append_draw_list_packet_c();
     entry = 0x8710;
     state = moby->pvars;
-    half = 0.5f;
 
     label = image_table_find(g_help_prompt_table + entry, 0x49);
     label_x = (float)g_help_prompt_label_x;
     one = 1;
-    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_label_y_param, half, one);
+    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_label_y_param, 0.5f, one);
     scale = 1.0f;
-    zero = 0.0f;
-    gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_b, label_x, labelY, g_help_prompt_label_scale, scale, zero);
+    gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_b, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
     label = image_table_find(g_help_prompt_table + entry, 0x48);
     label_x = (float)g_help_prompt_label_x;
-    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_label_y_param, half, 1);
-    gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_a, label_x, labelY, g_help_prompt_label_scale, scale, zero);
+    labelY = (float)label_y((void *)label, (float)g_help_prompt_label_y, g_hud_label_y_param, 0.5f, 1);
+    gfx_draw_scaled_object_two_axes((char *)label, g_help_l11_prompt_color_a, label_x, labelY, g_help_prompt_label_scale, scale, 0.0f);
     phase = g_arena_progress_level % 50;
     if (phase >= 25) pulse = scale - (float)(phase - 25) * 0.04f;
     else pulse = (float)phase * 0.04f;
@@ -97,10 +95,9 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
     if (enabled) {
         if (state->unk_1E8 != 0) {
             label = image_table_find(g_help_prompt_table + 0x8710, 0x4b);
-            k3 = 1;
             confirm_x = (float)g_help_prompt_confirm_x;
             label_color = (g_pad_state.held & PAD_LEFT) ? g_help_prompt_pressed_color_a : color;
-            labelY = (float)label_y((void *)label, (float)g_help_prompt_confirm_y, g_hud_label_y_param, 0.5f, k3);
+            labelY = (float)label_y((void *)label, (float)g_help_prompt_confirm_y, g_hud_label_y_param, 0.5f, 1);
             gfx_draw_scaled_object_two_axes((char *)label, label_color, confirm_x, labelY, g_help_prompt_label_scale, 1.0f, 0.0f);
         }
         for (i = state->unk_1E8 + 1; i < 13; i++) {

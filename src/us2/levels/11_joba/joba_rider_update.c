@@ -72,7 +72,7 @@ int joba_rider_update_us2(Moby *object)
         if (g_level_event_state == 0) ++g_active_rider_count;
         state->blocks.move = &state->move.radius;
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f);
-        *(s32 *)&state->ride_height = 0;
+        state->ride_height = 0;
         state->start_path_count = 0;
         state->route_point = 0;
         state->info.look_range = FloatToInt(20.0f);

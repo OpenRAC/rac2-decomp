@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
+#include "structs/menu.h"
 
 /* map_reset_cache_and_reload_us2, the v2.00 copy of map_reset_cache_and_reload: the same C with one added store,
    g_map_overlay_state[0x2B8 / 4] = e. */
@@ -10,7 +11,6 @@ extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
 extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
-extern int g_menu_system[];
 extern void map_layout_markers(int, int);
 extern int gfx_send_buffer_slot_records(int, int, int, int);
 
@@ -26,7 +26,7 @@ void map_reset_cache_and_reload_us2(void)
 
     map_empty_stub();
     map_layout_markers(g_map_overlay_state[0x230 / 4], 1);
-    arena = g_menu_system;
+    arena = &g_menu_system.state;
     a = arena[0x10C / 4];
     b = arena[0x110 / 4];
     g_map_overlay_state[0x248 / 4] = a;
@@ -46,10 +46,9 @@ void map_reset_cache_and_reload_us2(void)
     g_map_overlay_state[0x2B0 / 4] = -1;
     if (g_map_overlay_state[0x238 / 4] == -1) goto empty;
     if (g_map_overlay_state[0x23C / 4] == 0 && g_map_overlay_flag != 0) {
-        DiscTable *toc = &g_disc_table;
-        int size = toc->full_maps[g_map_overlay_state[0x230 / 4]].size;
+        int size = g_disc_table.full_maps[g_map_overlay_state[0x230 / 4]].size;
         e = size << 7;
-        load_read_disc_with_pause((void *)c, toc->full_maps[g_map_overlay_state[0x230 / 4]].sector + toc->menu_base, size);
+        load_read_disc_with_pause((void *)c, g_disc_table.full_maps[g_map_overlay_state[0x230 / 4]].sector + g_disc_table.menu_base, size);
         snd_pump_music_and_disc_read(1);
         g_map_overlay_state[0x23C / 4] = 1;
         g_map_overlay_state[0x240 / 4] = e;

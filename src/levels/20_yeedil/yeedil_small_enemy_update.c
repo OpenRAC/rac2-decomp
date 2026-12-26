@@ -249,10 +249,9 @@ void yeedil_small_enemy_init_damage(char *moby) {
     weapon_select_aim_target(moby, st->aim_target, 64.0f, 0.0f, 0, 0);
 
     if (st->aim.found == 0) {
-        Hero *g = &g_hero;
 
-        st->aim.moby = g->moby;
-        qcopy(st->aim.position, g->moby->position);
+        st->aim.moby = g_hero.moby;
+        qcopy(st->aim.position, g_hero.moby->position);
         st->aim.found = 1;
     }
 }

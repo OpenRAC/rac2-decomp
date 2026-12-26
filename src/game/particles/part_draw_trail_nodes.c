@@ -35,7 +35,6 @@ extern void gfx_draw_facing_sprite_copy(void *position, s32 color, s32 alpha, s3
    colour. */
 void part_draw_trail_nodes(Moby *owner) {
     f32 position[4];
-    Hero *hero = &g_hero;
     s32 i;
 
     for (i = 0; i < TRAIL_NODE_COUNT; i++) {
@@ -44,7 +43,7 @@ void part_draw_trail_nodes(Moby *owner) {
         if (node->owner == owner) {
             f32 second_size;
 
-            FastVecAdd(position, node->position, hero->moby->position);
+            FastVecAdd(position, node->position, g_hero.moby->position);
             gfx_draw_facing_sprite_copy(position, 0x7F7F7F, node->alpha, 49, 2, node->size, node->angle, 0.001f);
             /* KEPT: the volatile read keeps this load ahead of the other arguments. */
             second_size = *(volatile f32 *)&node->second_size;

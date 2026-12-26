@@ -47,14 +47,14 @@ void lightning_strands_update_pal(Moby *object)
             point[0] += math_random_float_range(-0.5f, 0.5f);
             point[1] += math_random_float_range(-0.5f, 0.5f);
             point[2] += math_random_float_range(-0.5f, 0.5f);
-            FastVecSub(delta, point, (g_hero.glow_pos[3]));
+            FastVecSub(delta, point, g_hero.glow_pos[3]);
             vec_scale_to_length(delta, delta, g_lightning_strand_step_length);
             FastVecAdd(delta, point, delta);
             for (i = 0; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9)
                     t = 1.0f;
-                math_l00_interpolate_cubic_vector(out, (g_hero.glow_pos[3]), point, state + 0x40, delta, t);
+                math_l00_interpolate_cubic_vector(out, g_hero.glow_pos[3], point, state + 0x40, delta, t);
                 qcopy(g_lightning_strand_points[strand][i], out);
             }
         } else {
@@ -64,7 +64,7 @@ void lightning_strands_update_pal(Moby *object)
                 diffs[j][1] += math_random_signed_float_range(0.0f, 0.05f);
                 diffs[j][2] += math_random_signed_float_range(0.0f, 0.05f);
             }
-            qcopy(g_lightning_strand_points[strand][0], (g_hero.glow_pos[3]));
+            qcopy(g_lightning_strand_points[strand][0], g_hero.glow_pos[3]);
             for (k = 1; k < 10; k++)
                 FastVecAdd(g_lightning_strand_points[strand][k], (&((Vector *)g_lightning_strand_points)[strand * 10 + k])[-1], diffs[k]);
         }

@@ -36,7 +36,7 @@ int group_enemy_init_update_pal(Moby *self)
         if(math_random_int_below(2)==1) self->flags|=0x8000;
         data->approach_angle*=0.017453294f;
         data->blocks.move=((char *)&data->move.radius);
-        *(int *)&data->blade_angle=0; data->fall_frames=0; data->fall_sound=-1;
+        data->blade_angle=0; data->fall_frames=0; data->fall_sound=-1;
         qcopy(data->start_position,self->position);
         data->blade_speed=8.0f; data->reaction.state=15; data->reaction.behavior=5; data->reaction.bounce=0.4f;
         data->blades_stop=0; data->called_help=0;
@@ -52,7 +52,7 @@ int group_enemy_init_update_pal(Moby *self)
         data->wander.height=1.0f; data->wander.home_radius=3.0f; data->wander.hero_radius=10.0f;
         data->stroll_timer=math_random_int_range(100,583);
         data->info.morph=1; data->info.weight=3;
-        *(int *)&data->fall_velocity=0; data->falling=0; data->blade_damage=data->info.damage;
+        data->fall_velocity=0; data->falling=0; data->blade_damage=data->info.damage;
         moby_transform_joint_to_world(self,3,data->drop_position);
         data->drop_position[2]+=20.0f;
         moby_transform_joint_to_world(self,3,data->body_position);

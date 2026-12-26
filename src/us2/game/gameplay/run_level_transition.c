@@ -9,6 +9,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "globals/fog_color.h"
+#include "globals/loader_archives.h"
 /* RunLevelTransition_us2, the USA v2.00 copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_us2; rename UpdatePlaybackScene becomes UpdatePlaybackScene_us2; rename transition_draw_background becomes transition_draw_background_us2; rename snd_set_reverb_ex becomes snd_set_reverb_ex; rename snd_ResolveBankXREFS becomes snd_ResolveBankXREFS; rename snd_StreamSafeCdCallback becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_setup_entry_buffer[], g_effect_record_table_2[], D_001B8840_raw[] __asm__("D_001B8840");
@@ -26,7 +27,7 @@ extern int g_pad_button_mask __attribute__((nosda));
 extern int g_progress_flags_a __attribute__((nosda));
 extern int g_progress_flags_b __attribute__((nosda));
 extern int g_progress_flags_c __attribute__((nosda));
-extern int g_loader_archives[] __attribute__((sda));
+extern LoaderArchives g_loader_archives __attribute__((sda));
 extern int g_save_menu_flags[] __attribute__((sda));
 extern int g_global_sound_bank_table[] __attribute__((sda));
 extern int g_transition_effect_list[] __attribute__((sda));
@@ -118,8 +119,8 @@ void RunLevelTransition_us2(void)
     current=g_current_map_index[0];
     if((unsigned)current<19 && (current || (g_progress_flags_c&2)) && current<28)g_map_unlocked_flags[current]=2;
     g_current_map_index[0]=g_small_data_value[0];
-    g_loader_archives[0]=0;
-    g_loader_archives[1]=1;
+    g_loader_archives.stage=0;
+    g_loader_archives.busy=1;
     ((TransitionArchive *)g_collision_hit)->flags|=0x80000000;
     ready=0;
     InitializeLevelRuntime();

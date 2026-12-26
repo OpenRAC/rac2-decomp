@@ -20,7 +20,7 @@ char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, 
         projectile->in_view = 1;
         projectile->command = type;
         projectile->state = 0;
-        *(unsigned long long *)&projectile->light = owner->light;
+        projectile->light = owner->light;
         qcopy(projectile->position, position);
         vars = projectile->pvars;
         qcopy(vars, velocity);

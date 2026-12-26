@@ -24,20 +24,9 @@
 #include "game/ui.h"
 #include "globals/billboard_matrix.h"
 #include "structs/hero.h"
+#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct AranosActorPlayVars {
-    /* 0x00 */ u8 pad_00[0x740];
-    /* 0x740 */ f32 unk_740;
-    /* 0x744 */ f32 unk_744;
-    /* 0x748 */ u8 pad_748[0x20];
-    /* 0x768 */ f32 unk_768;
-    /* 0x76C */ u8 pad_76C[0xA];
-    /* 0x776 */ s16 unk_776;
-    /* 0x778 */ u8 pad_778[0x2];
-    /* 0x77A */ s16 unk_77A;
-} AranosActorPlayVars;
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorRestartVars {
     /* 0x00 */ u8 pad_00[0x776];
@@ -326,40 +315,6 @@ void space_l14_tourist_update(Moby *self)
     }
 }
 
-/* The level's own jump table (the label of the data blob at 0x002AA360). */
-extern void *jtbl_002AA360[];
-
-/* Dispatches on the owner's animation step and plays the matching bone animation. */
-void actor_play_bone_anim(Moby *object)
-{
-    static void * volatile tab[] = { &&cA, &&cC };
-    AranosActorPlayVars *state;
-    unsigned int sel;
-
-    sel = object->seq - 1;
-    state = object->pvars;
-    if (sel < 19) {
-        goto *jtbl_002AA360[sel];
-    }
-    goto end;
-cA:
-    if (state->unk_776 != 0) {
-        moby_step_at_own_position_factor(object, state->unk_744);
-    } else {
-        moby_step_at_own_position(object);
-    }
-    goto out;
-cC:
-    if (state->unk_77A != 0) {
-        moby_step_controller(object, (char *)state + 0x700, state->unk_768);
-    } else {
-        moby_turn_toward_target_and_step(object, (char *)state + 0x700, state->unk_740);
-    }
-out:
-end:
-    return;
-}
-
 extern char g_tether_l14_origin_vec[];
 
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
@@ -423,7 +378,6 @@ extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern char g_hero_position[];
-extern Hero g_hero;
 extern int g_current_map_index __attribute__((sda));
 extern int g_player_stats __attribute__((sda));
 extern int g_hero_mode_state __attribute__((sda));
@@ -610,7 +564,7 @@ void lift_scene_update(Moby *moby) {
     }
 }
 
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 
 /* Queues the level jingle for the owner with the volume its state block asks for. */
 void snd_queue_level_jingle(Moby *self)
@@ -621,7 +575,7 @@ void snd_queue_level_jingle(Moby *self)
     vars = self->pvars;
     fade_color = ((int)((1.0f - vars->unk_68) * 128.0f)) << 24;
     VU1_addGSregister(GS_REG_ALPHA, 9);
-    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, fade_color);
 }
 
 extern unsigned char *g_group_entity_lists[];
@@ -649,7 +603,7 @@ void group_marker_alert_guards(Moby *self)
     for (;;) {
         member = (char *)(moby_pool + ((*id_cursor & 0x7FFF) << 8));
         if ((signed char)(s8)member->state >= 0) {
-            if (*(signed short *)&member->oclass == 0x112B /* moby class 4395 */) {
+            if (member->oclass == 0x112B /* moby class 4395 */) {
                 *(unsigned short *)((unsigned int)member->pvars + 0x316) = 1;
             }
         }

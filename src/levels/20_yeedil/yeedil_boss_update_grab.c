@@ -40,7 +40,7 @@ int yeedil_boss_update_grab(Moby *obj) {
     hero = g_hero.moby;
     hero->collision = hero->pclass->collision;
     vec_transform_by_object_or_given(obj, basis, basis, 0);
-    *(s32 *)&state->move.velocity[1] = 0;
+    state->move.velocity[1] = 0;
     matrix_mul_vec3(basis, basis, obj->rot_rows);
     rate = (state->move.speed + state->move.speed) / state->move.max_speed;
     if (rate < 0.5f) {

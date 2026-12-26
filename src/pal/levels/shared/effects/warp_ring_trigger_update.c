@@ -15,8 +15,6 @@ extern int hero_l13_set_move_state_pal(int, int);
 void warp_ring_trigger_update_pal(Moby *moby)
 {
     char *vars = moby->pvars;
-    Hero *hero;
-    Hero *other;
     int cam_id, cuboid, alpha;
     float turn, pulse;
 
@@ -33,20 +31,18 @@ void warp_ring_trigger_update_pal(Moby *moby)
                 *(int *)vars = -1;
             }
         }
-        hero = &g_hero;
-        if (hero->ground_moby == moby && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
-                hero->levitator_timer = 0x8;
+                g_hero.levitator_timer = 0x8;
                 turn = *(float *)(vars + 0xC);
                 if (turn != 0.0f)
-                    hero->levitator_next_power = turn;
+                    g_hero.levitator_next_power = turn;
             }
         } else {
-            other = &g_hero;
-            if (other->state.current == HERO_STATE_LEVITATOR) {
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 cuboid = *(int *)(vars + 8);
-                if (cuboid >= 0 && IsPointInCuboid(&other->motion, cuboid) != 0)
+                if (cuboid >= 0 && IsPointInCuboid(&g_hero.motion, cuboid) != 0)
                     hero_l13_set_move_state_pal(HERO_STATE_FALL, 1);
             }
         }

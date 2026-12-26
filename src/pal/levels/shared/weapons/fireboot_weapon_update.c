@@ -5,12 +5,13 @@
    50 Hz scale. */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "globals/effect_path_node_entry.h"
 
 extern unsigned char g_trail_slot_head __attribute__((sda));
 
 extern unsigned char g_trail_slot_tail __attribute__((sda));
 
-extern char g_effect_path_node_table[];
+extern EffectPathNodeEntry g_effect_path_node_table[];
 
 extern int g_fireboot_debris_count_base __attribute__((sda));
 extern int g_fireboot_debris_kind_base __attribute__((sda));
@@ -52,15 +53,15 @@ void fireboot_weapon_update_pal(Moby *m)
         break;
     case 2:
         if (g_pad_pressed_flags & g_hero.items[0].button_mask) {
-            entry = RecordHeroTrailNode((g_hero.motion.pos));
+            entry = RecordHeroTrailNode(g_hero.motion.pos);
             if (entry) {
                 slot = g_trail_slot_head - 1;
                 random = ((s32)(g_fireboot_debris_count_base + (rand() & 7)) * 5 + 2) / 6;
-                result = part_spawn_debris_two_mode((g_hero.motion.pos), slot, 0, random, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (rand() & 3)) * 5 + 2) / 6), m, 1, 1);
+                result = part_spawn_debris_two_mode(g_hero.motion.pos, slot, 0, random, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (rand() & 3)) * 5 + 2) / 6), m, 1, 1);
                 *(int *)(entry + 0x10) = result;
             } else {
                 random2 = ((s32)(g_fireboot_debris_count_base + (rand() & 7)) * 5 + 2) / 6;
-                part_spawn_debris_two_mode((g_hero.motion.pos), 0, 1, random2, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (rand() & 3)) * 5 + 2) / 6), m, 1, 1);
+                part_spawn_debris_two_mode(g_hero.motion.pos, 0, 1, random2, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (rand() & 3)) * 5 + 2) / 6), m, 1, 1);
             }
         }
         break;

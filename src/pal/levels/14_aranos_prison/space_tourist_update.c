@@ -24,37 +24,51 @@ void space_l14_tourist_update_pal(Moby *moby)
 }
 
 
-extern void *jtbl_002AA360[];
 
 /* Dispatches on the owner's animation step and plays the matching bone animation. */
 void actor_play_bone_anim_pal(Moby *moby)
 {
-    static void * volatile tab[] = { &&cA, &&cC };
     char *vars;
     unsigned int anim_step;
 
     anim_step = moby->seq - 1;
     vars = moby->pvars;
-    if (anim_step < 19) {
-        goto *jtbl_002AA360[anim_step];
+    switch (anim_step) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+            if (*(short *)(vars + 0x776) != 0) {
+                moby_step_at_own_position_factor(moby, *(float *)(vars + 0x744));
+            } else {
+                moby_step_at_own_position(moby);
+            }
+            goto out;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 13:
+    case 14:
+            if (*(short *)(vars + 0x77A) != 0) {
+                moby_step_controller(moby, vars + 0x700, *(float *)(vars + 0x768));
+            } else {
+                moby_turn_toward_target_and_step(moby, vars + 0x700, *(float *)(vars + 0x740));
+            }
+        out:
+            return;
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    default:
+                return;
     }
-    goto end;
-cA:
-    if (*(short *)(vars + 0x776) != 0) {
-        moby_step_at_own_position_factor(moby, *(float *)(vars + 0x744));
-    } else {
-        moby_step_at_own_position(moby);
-    }
-    goto out;
-cC:
-    if (*(short *)(vars + 0x77A) != 0) {
-        moby_step_controller(moby, vars + 0x700, *(float *)(vars + 0x768));
-    } else {
-        moby_turn_toward_target_and_step(moby, vars + 0x700, *(float *)(vars + 0x740));
-    }
-out:
-end:
-    return;
 }
 
 

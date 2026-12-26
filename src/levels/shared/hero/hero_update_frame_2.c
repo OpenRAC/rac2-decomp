@@ -48,25 +48,23 @@ extern void UpdateHeroBlinkAndItemTint(void);
 
 /* Run the frame's ordered resident-player updates while its control mode is active. */
 void hero_l00_update_frame_2(void) {
-    Hero *player = &g_hero;
-    Hero *hero;
-    player->glow_draw_queued = 0;
-    player->draw_queue_count = 0;
-    if (player->vehicle_mode) { hero_l00_update_frame(); return; }
+    g_hero.glow_draw_queued = 0;
+    g_hero.draw_queue_count = 0;
+    if (g_hero.vehicle_mode) { hero_l00_update_frame(); return; }
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_process_action_command();
-    hero_find_ledge_grab(&player->motion, player->motion.rot, player->ledge_pull_pos);
+    hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_decide_state();
     if (g_game_l00_mode == GAME_MODE_CUTSCENE || g_game_l00_mode == GAME_MODE_SPACE) {
-        if (player->hide_hero) hero_set_objects_flag_bit();
+        if (g_hero.hide_hero) hero_set_objects_flag_bit();
         else hero_clear_objects_flag_bit();
         return;
     }
     RebuildRegionObjectMembership();
-    if (player->vehicle_mode) return;
+    if (g_hero.vehicle_mode) return;
     UpdateDelayedSounds();
     UpdateHeroEasingTargetsAndPointEffects();
     cam_update_blend_angles();
@@ -83,7 +81,7 @@ void hero_l00_update_frame_2(void) {
     hero_update_lock_on_weapon_fire();
     hero_play_voice_line_for_progress();
     hero_update_items_frame();
-    if (player->hide_hero || hero_is_action_allowed()) hero_set_objects_flag_bit();
+    if (g_hero.hide_hero || hero_is_action_allowed()) hero_set_objects_flag_bit();
     else hero_clear_objects_flag_bit();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
@@ -91,10 +89,9 @@ void hero_l00_update_frame_2(void) {
     hero_update_collection_progress();
     hero_check_targeting_triggers();
     UpdateHeroAimAndTransitions();
-    hero = &g_hero;
-    if ((hero->state.control_mode != 0x16 && hero->state.control_mode != 0x1F && hero->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode())
+    if ((g_hero.state.control_mode != 0x16 && g_hero.state.control_mode != 0x1F && g_hero.state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode())
         coll_clear_map_bits_around_pos(g_hero.motion.pos);
-    { Hero *base = &g_hero; light_moby_from_zones(base->moby); }
+    { light_moby_from_zones(g_hero.moby); }
     UpdateHeroBlinkAndItemTint();
     UpdateHeroMobyProbedHeightBounds();
 }

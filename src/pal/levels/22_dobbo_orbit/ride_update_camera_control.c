@@ -71,7 +71,7 @@ void ride_update_camera_control_pal(MobyView *moby)
             entry_pos[1] = entry->unk_004;
             entry_pos[2] = entry->unk_008;
             entry_pos[3] = 0.0f;
-            vars->f24 = fast_vec_dist(entry_pos, (g_hero.motion.gravity_point));
+            vars->f24 = fast_vec_dist(entry_pos, g_hero.motion.gravity_point);
             vars->f20 = 1;
         }
         return;
@@ -94,7 +94,7 @@ void ride_update_camera_control_pal(MobyView *moby)
         if (vars->f28[i] < 0) {
             break;
         }
-        if (IsPointInCuboid((g_hero.motion.pos), vars->f28[i]) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->f28[i]) != 0) {
             follow_camera_set_up_spring(0.04f, 0.2f);
             follow_camera_set_distance(0, vars->f40, 0.003f);
             follow_camera_set_height(vars->f44, 0.003f);
@@ -149,7 +149,7 @@ void ride_update_camera_control_pal(MobyView *moby)
             } else {
                 follow_camera_set_up_spring(0.015f, 0.2f);
             }
-            dist = fast_vec_dist((g_hero.motion.pos), (g_hero.motion.gravity_point)) - vars->f24;
+            dist = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - vars->f24;
             if (g_control_zone_blend_dist < dist) {
                 dist = g_control_zone_blend_dist;
             } else if (dist < 0.0f) {
@@ -193,7 +193,7 @@ void ride_update_camera_control_pal(MobyView *moby)
             f32 cam_distance;
             f32 cam_height;
 
-            dist = fast_vec_dist((g_hero.motion.pos), (g_hero.motion.gravity_point)) - vars->f24;
+            dist = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - vars->f24;
             if (g_control_zone_blend_dist < dist) {
                 dist = g_control_zone_blend_dist;
             } else if (dist < 0.0f) {

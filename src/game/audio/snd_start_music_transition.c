@@ -2,7 +2,7 @@
 #include "structs/music.h"
 #include "structs/disc_table.h"
 
-extern int g_disc_table[];
+extern DiscTable g_disc_table;
 
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
@@ -18,26 +18,25 @@ extern void request_store_result_move_to_done(int, long);
 /* Starts a music track on the third stream channel if it is free and returns 1 when it started. */
 int snd_start_music_transition(int track, int index, int mode, int volume)
 {
-    MusicStreamState *s = &g_music_state;
     DiscTable *d;
     long first;
     int offset;
 
-    if (s->transition.handle == 0) {
-        d = (DiscTable *)g_disc_table;
+    if (g_music_state.transition.handle == 0) {
+        d = &g_disc_table;
         offset = d->level_sounds[index].sector;
         if (offset) {
-            s->transition.flags = mode;
-            s->transition.handle = STREAM_PENDING;
-            s->transition.track = track;
-            s->transition.poll_interval = 10;
-            s->transition.remaining_time = 48000;
-            s->transition.state = STREAM_STARTING;
-            s->transition.crossfade_enabled = 1;
-            s->transition.volume = volume;
+            g_music_state.transition.flags = mode;
+            g_music_state.transition.handle = STREAM_PENDING;
+            g_music_state.transition.track = track;
+            g_music_state.transition.poll_interval = 10;
+            g_music_state.transition.remaining_time = 48000;
+            g_music_state.transition.state = STREAM_STARTING;
+            g_music_state.transition.crossfade_enabled = 1;
+            g_music_state.transition.volume = volume;
             first = offset + d->level_sound_base;
             snd_PlayVAGStreamByLocEx_CB(first, 0, 0, 0, (short)volume, 0, 1, 0, 0, 32,
-                          request_store_result_move_to_done, (unsigned int)&s->transition);
+                          request_store_result_move_to_done, (unsigned int)&g_music_state.transition);
         } else {
             return 0;
         }

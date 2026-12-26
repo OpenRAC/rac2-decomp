@@ -44,10 +44,8 @@ extern s16 g_current_music_id[];
 /* Starts playing a movie: remembers where it is on the disc and fades out to begin it. */
 void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s32 flag)
 {
-    SoundVoices *flags;
 
-    flags = &g_sound_state;
-    flags->reverb_commands = flags->reverb_commands | REVERB_OFF;
+    g_sound_state.reverb_commands = g_sound_state.reverb_commands | REVERB_OFF;
     snd_set_reverb_ex(2, 0, 0, 0, 0);
     FlushCache(0);
     snd_clear_all_voices();

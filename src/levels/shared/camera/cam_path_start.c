@@ -46,14 +46,14 @@ void cam_path_start(Camera *camera) {
         CameraPath *path = g_guard_path_table[*(int *)(settings + 0x20)];
         segment = 0;
         fraction = 0.0f;
-        if (find_nearest_path_point(path, (g_hero.motion.pos), projected, &segment, &fraction, 0, 20.0f, 1.0f, 0.0f)) {
+        if (find_nearest_path_point(path, g_hero.motion.pos, projected, &segment, &fraction, 0, 20.0f, 1.0f, 0.0f)) {
             int count = path->count;
             int next = segment + 1;
             if (next >= count) next = count - 1;
             FastVecSub(tangent, &path->point[next], &path->point[segment]);
             if (FastVecLength(tangent) != 0.0f && next != segment) {
                 vec_scale_to_length(tangent, tangent, 1.0f);
-                FastVecSub(difference, camera->pos, (g_hero.motion.pos));
+                FastVecSub(difference, camera->pos, g_hero.motion.pos);
                 if (FastVecDot(difference, tangent) > 0.0f)
                     *(short *)(settings + 0x36) = 1;
             }

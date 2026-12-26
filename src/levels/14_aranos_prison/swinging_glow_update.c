@@ -28,7 +28,7 @@ void swinging_glow_update(Moby *self) {
             self->flags |= MOBY_GLOWS;
             vars->glow_frames = 0;
         } else {
-            *(int *)&vars->pivot_moby = 0;
+            vars->pivot_moby = 0;
         }
         moby_set_state(self, 1, -1);
         break;

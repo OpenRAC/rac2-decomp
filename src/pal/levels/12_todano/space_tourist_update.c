@@ -56,7 +56,7 @@ void space_l12_tourist_update_pal(Moby *moby) {
                 g_tourist_wait_counter++;
                 part_spawn_explosion_with_sparks_pal(moby,moby->position,-1,1.0f,0.0f);
                 SetDeathBits_pal(moby,0,3);
-                (*(s16 *)&vars->reaction.flags)=0;
+                vars->reaction.flags=0;
                 (vars->info.health)=(vars->info.max_health);
                 { ((s32)moby->collision)=0; (moby->flags)=((moby->flags)|0x41)&0xEFFF; };
             } else if (hit&2) moby_set_state(moby,4,1);
@@ -148,7 +148,7 @@ void space_l12_tourist_update_pal(Moby *moby) {
                     f32 random_yaw=math_random_angle();
                     (vars->look_x)=FastCos(random_yaw);
                     (vars->look_y)=FastSin(random_yaw);
-                    (*(s32 *)&vars->look_z)=0;
+                    vars->look_z=0;
                     (vars->look_z)+=math_random_float_range((vars->look_z),0.5f);
                     FastVecAdd(&vars->look_x,&vars->look_x,moby->position);
                 }

@@ -11,8 +11,6 @@ extern float g_guard_aim_distance __attribute__((sda));
 void guard_update_aim_point(Moby *moby) {
     TrooperVars *vars = moby->pvars;
     Moby *target;
-    Hero *hero;
-    Hero *hero_again;
     f32 aim_point[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
 
@@ -24,15 +22,13 @@ void guard_update_aim_point(Moby *moby) {
         FastVecAdd(vars->aim.position, aim_point, offset);
         return;
     }
-    hero = &g_hero;
-    if ((int)(void *)vars->aim.moby == (int)hero->moby) {
-        if (g_guard_aim_distance < vec_distance_xy(moby->position, hero->motion.pos)) {
-            qcopy(vars->aim.position, hero->motion.near_ground_point);
+    if ((int)(void *)vars->aim.moby == (int)g_hero.moby) {
+        if (g_guard_aim_distance < vec_distance_xy(moby->position, g_hero.motion.pos)) {
+            qcopy(vars->aim.position, g_hero.motion.near_ground_point);
         } else {
-            qcopy(vars->aim.position, hero->motion.body_center);
+            qcopy(vars->aim.position, g_hero.motion.body_center);
         }
-        hero_again = &g_hero;
-        if (hero_again->state.control_mode == HERO_MODE_CROUCH) {
+        if (g_hero.state.control_mode == HERO_MODE_CROUCH) {
             vars->aim.position[2] += 0.2f;
         } else {
             vars->aim.position[2] += 0.4f;

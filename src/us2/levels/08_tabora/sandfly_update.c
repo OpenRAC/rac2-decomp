@@ -363,7 +363,7 @@ normalize:
     }
     case 9: {
         int result;
-        ++(*(u16 *)&p->stuck_frames);
+        ++p->stuck_frames;
         if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
         result = moby_dispatch_action_by_kind(actor, &p->reaction.fade.timer);
         if (result & 1) {

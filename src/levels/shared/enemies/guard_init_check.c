@@ -10,6 +10,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "structs/collision.h"
 
 extern float FastArcSin(float);
 extern int fast_bsphere_check(void *, float);
@@ -54,7 +55,7 @@ extern void moby_rotate_toward_dir(char *a0, char *a1, char *a2);
 extern int ref_L13_0040A480_00(void *);
 
 
-extern char g_collision_l13_result[];
+extern CollisionHit g_collision_l13_result;
 
 extern void guard_alert_nearby(u8 *);
 /* Sets up a guard enemy the first time it runs, then checks its senses and whether it fell too low. */
@@ -205,7 +206,7 @@ void moby_probe_ground(Moby *object, MoveController *state)
     FastVecAdd((char *)top, (char *)top, object->position);
     FastVecAdd((char *)bottom, (char *)bottom, object->position);
     if (CollLine(top, bottom, 0, object, 0) != 0) {
-        hit = g_collision_l13_result + 0x20;
+        hit = g_collision_l13_result.point.i;
         height = gravity_get_center_distance(hit);
         record = hit - 0x20;
         state->ground_height = height;
@@ -214,7 +215,7 @@ void moby_probe_ground(Moby *object, MoveController *state)
         vec_scale_to_length(state->ground_normal, hit + 0x20, 1.0f);
     } else {
         state->ground_height = 0.0f;
-        *(int *)&state->ground_moby = 0;
+        state->ground_moby = 0;
         state->ground_shape = 0;
         vec_clear_128(state->ground_normal);
     }
@@ -288,7 +289,7 @@ void creature_push_from_walls(Moby *obj, MoveController *data, char *target, cha
     float height, speed;
     FastVecAdd(obj->position, obj->position, data->velocity);
     qcopy(&old, obj->position);
-    *(int *)&data->wall_moby = 0;
+    data->wall_moby = 0;
     qzero(data->wall_point);
     any = 0; hit = 0;
     for (i = 0; i < 8; i++) {

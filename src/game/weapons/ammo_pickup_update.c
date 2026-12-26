@@ -71,7 +71,7 @@ void ammo_pickup_update(Moby *object)
         if (FastVecLength(vars->velocity) != 0.0f) break;
         eligible=1;
         if (math_fabs(object->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
-        else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>g_hero.reach_distance) eligible=0;
+        else if (vec_distance_xy(object->position,g_hero.motion.pos)>g_hero.reach_distance) eligible=0;
         item=vars->sound_item;
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -116,11 +116,11 @@ void ammo_pickup_update(Moby *object)
         object->position[2]+=vars->fall_speed;
         speed=FastVecLength(vars->velocity);
         ApproachValue(&speed,1.0666667f,0.006666667f);
-        FastVecSub(vars->velocity,((Hero *)&g_hero)->motion.body_center,object->position);
+        FastVecSub(vars->velocity,g_hero.motion.body_center,object->position);
         if (object->scale==0.0f || FastVecLength(vars->velocity)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars->velocity,vars->velocity,speed);
         FastVecAdd(object->position,object->position,vars->velocity);
-        factor=fast_vec_dist(object->position,((Hero *)&g_hero)->motion.body_center)/(speed*30.0f+0.01f);
+        factor=fast_vec_dist(object->position,g_hero.motion.body_center)/(speed*30.0f+0.01f);
         if (factor>1.0f) factor=1.0f;
         else if (factor<0.3f) factor=0.3f;
         ApproachValue(&object->scale,object->pclass->scale*factor,object->pclass->scale*0.1f);

@@ -25,7 +25,6 @@ void moby_build_followed_points_pal(void) {
     Moby *followed_obj;
     int slot_index;
     f32 scale;
-    L07Mat *points_matrix;
     Vec2 *point;
     Vec2 *base_point;
     int i;
@@ -47,9 +46,8 @@ void moby_build_followed_points_pal(void) {
     }
     if (slot_index != -1 && followed_obj != 0) {
         if (g_followed_points_state.unk_18C[slot_index] != 0) {
-            points_matrix = &g_followed_points_matrix;
-            g_followed_points_state.unk_050 = points_matrix;
-            point = points_matrix->m;
+            g_followed_points_state.unk_050 = &g_followed_points_matrix;
+            point = g_followed_points_matrix.m;
             base_point = (Vec2 *)&g_followed_point_vec;
 
             vec_fast_to_int_helper((u8 *)followed_obj->cur_frame_data + 0x10, quat);

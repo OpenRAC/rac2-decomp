@@ -25,10 +25,6 @@
  */
 #include "structs/hero.h"
 
-/* The resident table already holds the retail label addresses. The unused
- * label list keeps each C branch available; it is not read by the program. */
-extern void *g_menu_action_jump_table[];
-
 extern s32 g_menu_action_target_0 __attribute__((sda));
 extern s32 g_menu_action_target_1 __attribute__((sda));
 extern s32 g_menu_action_target_2 __attribute__((sda));
@@ -47,45 +43,38 @@ s32 menu_run_action_by_index(u32 action) {
 
     result = 0;
     if (action < 7) {
-        {
-    static void *volatile rc2_labels[] = {&&rc2_case_0, &&rc2_case_1, &&rc2_case_2, &&rc2_case_3, &&rc2_case_4, &&rc2_case_5, &&rc2_case_6};
-    u32 rc2_selector = (u32)(action);
-    if (rc2_selector > 6U) goto rc2_switch_end;
-goto *g_menu_action_jump_table[rc2_selector];
-
-        rc2_case_0:
+        switch (action) {
+        case 0:
             result = &local;
             table = &g_hero;
             (*(s32 *)((char *)table + (0x22C8))) = (*(s32 *)((char *)table + (0x1248)));
             target = &g_menu_action_target_0;
-            goto rc2_switch_end;
-        rc2_case_1:
+            break;
+        case 1:
             result = &local;
             target = &g_menu_action_target_1;
-            goto rc2_switch_end;
-        rc2_case_2:
+            break;
+        case 2:
             result = &local;
             target = &g_menu_action_target_2;
-            goto rc2_switch_end;
-        rc2_case_3:
+            break;
+        case 3:
             result = &local;
             target = &g_menu_action_target_3;
-            goto rc2_switch_end;
-        rc2_case_4:
+            break;
+        case 4:
             result = &local;
             target = &g_menu_action_target_4;
-            goto rc2_switch_end;
-        rc2_case_5:
+            break;
+        case 5:
             result = &local;
             target = &g_menu_action_target_5;
-            goto rc2_switch_end;
-        rc2_case_6:
+            break;
+        case 6:
             result = &local;
             target = &g_menu_action_target_6;
-            goto rc2_switch_end;
-        
-rc2_switch_end: ;
-}
+            break;
+        }
         result = (void *) menu_process_entry_request(target, result);
     }
     return (s32) result;

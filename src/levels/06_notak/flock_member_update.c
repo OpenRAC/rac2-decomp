@@ -11,8 +11,8 @@
 #include "game/particles.h"
 
 typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
-extern unsigned char g_collision_l06_result[];
-#define COLLISION (*(CollisionHit *)g_collision_l06_result)
+extern CollisionHit g_collision_l06_result;
+#define COLLISION (*(CollisionHit *)&g_collision_l06_result)
 extern char *SpawnSpawnerChild(char *, Vector *);
 extern void flock_release_member(char *, char *);
 

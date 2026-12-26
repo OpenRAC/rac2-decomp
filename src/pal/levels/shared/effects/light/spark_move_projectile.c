@@ -49,7 +49,7 @@ char *spark_move_projectile_pal(Moby *self)
     float amount;
     self->rot[0] = FastAddRotations(self->rot[0], 0.062831864f);
     self->rot[1] = fast_subtract_rotations(self->rot[1], 0.015707966f);
-    *(int *)&self->rot[3] = 0;
+    self->rot[3] = 0;
     euler_rotation_basis(self->rot_rows, self->rot);
     qcopy(saved, self->position);
     FastVecAdd(self->position, ctx, self->position);

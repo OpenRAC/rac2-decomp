@@ -36,9 +36,9 @@ void sheepinator_reset_beam(Moby *owner)
     for (i = 10; i >= 0; i--) {
         FastVecAdd(&g_sheepinator_beam_points[11 - i], &g_sheepinator_beam_offsets[11 - i], &local);
     }
-    *(int *)&g_sheepinator_beam_scroll_x = 0;
-    *(int *)&g_sheepinator_beam_scroll_y = 0;
-    *(int *)&g_sheepinator_beam_scroll_z = 0;
+    g_sheepinator_beam_scroll_x = 0;
+    g_sheepinator_beam_scroll_y = 0;
+    g_sheepinator_beam_scroll_z = 0;
     g_sheepinator_spin_angle[0] = 0;
     g_sheepinator_spark_cooldown[0] = 0;
     for (j = 0; j < 3; j++) {

@@ -28,7 +28,7 @@ void part_l00_spawn_spark_spray_pal(void *position, int count, float brightness)
         axis[1] = 0.0f;
         axis[3] = axis[2] = 1.0f;
     } else {
-        FastVecSub(projected, position, (g_hero.motion.gravity_point));
+        FastVecSub(projected, position, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, projected, 1.0f);
         FastVecScale(projected, axis, FastVecDot(axis, lateral));
         FastVecSub(lateral, lateral, projected);

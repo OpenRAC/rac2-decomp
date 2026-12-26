@@ -114,8 +114,8 @@ void path_following_update_pal(Moby *moby)
                     vars->path_direction=1;
                     coll_project_point_on_segment(vars->saved_node,node,(float *)(path+0x20+vars->initial_index*16),moby->position);
                 } else { VecQuad saved_node=*(VecQuad *)node; vars->path_direction=-1; *(VecQuad *)vars->saved_node=saved_node; }
-            } else if (index==*(int *)((u8 *)path + 0)-1) {
-                second=fast_vec_dist(path+(*(int *)((u8 *)path + 0)*16-4*4),reference);
+            } else if (index==*(int *)((u8 *)path)-1) {
+                second=fast_vec_dist(path+(*(int *)((u8 *)path)*16-4*4),reference);
                 if (second<first) {
                     vars->path_direction=-1;
                     coll_project_point_on_segment(vars->saved_node,node,(float *)(path+vars->initial_index*16),moby->position);
@@ -142,7 +142,7 @@ void path_following_update_pal(Moby *moby)
                 if (next<0) path_choose_next_piece((char *)moby,g_path_end_masks[g_path_piece_table[vars->path_end]].first,1,1);
                 else {
                     path_index=g_path_piece_table[vars->path_end];
-                    if (next>=*(int *)((u8 *)(g_path_lists[path_index]) + 0)) {
+                    if (next>=*(int *)((u8 *)(g_path_lists[path_index]))) {
                         path_choose_next_piece((char *)moby,g_path_end_masks[path_index].last,1,1);
                     } else {
                         vars->initial_index=next;

@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/ship_item.h"
+#include "globals/feltzin_challenge_state.h"
 
 /* feltzin_challenge_shutdown_us2, the v2.00 copy of feltzin_challenge_shutdown: the same C, where the store of 1 to
    +0x2C comes after the store of 0 to +0x14, and a test of func_442860 before the two cached
    records are freed clears +0x2C and sets the byte at +0x20 of g_feltzin_controller_moby. */
 
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 
 extern unsigned char g_ship_settings_byte_a;
 
@@ -79,7 +80,7 @@ void feltzin_challenge_shutdown_us2(void)
 
     func_37B210();
     func_379F18(1);
-    p = (char *)g_feltzin_challenge_state;
+    p = (char *)&g_feltzin_challenge_state;
     g_feltzin_menu_mode = -2;
     *(int *)(p + 0x10) = 0;
     *(int *)(p + 0xC) = 0;

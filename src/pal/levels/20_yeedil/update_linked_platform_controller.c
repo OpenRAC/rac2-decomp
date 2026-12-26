@@ -50,19 +50,19 @@ void UpdateLinkedPlatformController_pal(Moby *object) {
         char *record;
         if (state->was_started == 0 &&
             (g_moby_group_flags[state->start_flag + g_current_map_index * 16] & 0x80) != 0 &&
-            IsPointInCuboid((g_hero.motion.pos), state->cuboid_index_28) != 0) {
+            IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_28) != 0) {
             state->was_started = 1;
             MemcardSave(0, -1);
         }
         if (g_level_mode == 2) {
             if (state->is_started == 0) {
-                if (IsPointInCuboid((g_hero.motion.pos), state->cuboid_index_60)) {
+                if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_60)) {
                     state->is_started = 1;
                     script_queue_keyed_request(state->request_key, -1);
                 }
             }
         }
-        if (IsPointInCuboid((g_hero.motion.pos), state->cuboid_index_2C) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_2C) != 0) {
             if (g_moby_group_flags[state->done_flag + g_current_map_index * 16] & 0x80) return;
             moby_mark_table_entry_flagged(state->done_flag);
             if (state->second_watched_moby >= 0)

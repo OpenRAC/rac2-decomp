@@ -66,7 +66,7 @@ void walker_boss_update_damage(Moby *moby) {
         *(char **)((((BrawlerLegsVars *)moby->pvars)->body << 8) + g_moby_l02_pool[0] + 0xB8) = moby;
         vars->glow_color = 0x40FF00EA;
         vars->glow_color_3 = 0x40FF00EA;
-        *(int *)&vars->hit_source = 0;
+        vars->hit_source = 0;
         vars->is_hurt = 0;
         vars->glow_color_2 = 0x40FF00EA;
         vars->phase = 0;

@@ -9,6 +9,8 @@
 #include "game/moby.h"
 #include "game/ui.h"
 #include "globals/hero_item_ease_entry.h"
+#include "structs/hero.h"
+extern Hero g_hero;
 
 extern void cam_scale_view_space_height(void *dst, void *src, float k);
 extern void cam_set_view_space_height(void *dst, void *src, float k);
@@ -97,11 +99,11 @@ typedef struct {
     int state;              /* 0x24 */
     int id;                 /* 0x28 */
     char pad2C[0x50 - 0x2C];
-} HeroItemSlot;
+} OwnHeroItemSlot;
 
 typedef struct {
     char pad0[0x1220];
-    HeroItemSlot slots[5];      /* 0x1220 */
+    OwnHeroItemSlot slots[5];      /* 0x1220 */
     char pad13B0[0x2290 - 0x13B0];
     Moby *heroMoby;     /* 0x2290 */
     char pad2294[39];
@@ -438,12 +440,10 @@ typedef struct {
     short b;
 } HeroStateView;
 
-extern HeroStateView g_hero;
 
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
  * the return.  It lives in the level's data, so it is named by its address. */
-extern void *D_L00_002A00A0[31];
 
 /* Dispatches on the argument through the level's table: the five listed cases write
  * 0x46 at +0x1FC and 3 at +0x24F4 of the resident block, the other twenty-six and every
@@ -451,24 +451,18 @@ extern void *D_L00_002A00A0[31];
 /* For a few special hero modes, sets a short timer and a state value. Other modes do nothing. */
 void hero_start_timed_state_for_mode(int mode)
 {
-    /* Keeps the two arms alive: the addresses land in the discarded .data. */
-    static void *cases[31] = {
-        &&arm, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret,
-        &&ret, &&ret, &&ret, &&ret, &&arm, &&arm, &&ret, &&ret,
-        &&ret, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret, &&ret,
-        &&ret, &&ret, &&ret, &&ret, &&ret, &&arm, &&arm
-    };
 
-    if ((unsigned int)(mode - 14) < 31) {
-        goto *D_L00_002A00A0[mode - 14];
-    } else {
-        goto ret;
+    switch (mode) {
+    case 14:
+    case 26:
+    case 27:
+    case 43:
+    case 44:
+        g_hero.condition_item = 3;
+        g_hero.condition_anim_timer = 0x46;
+    default:
+        return;
     }
-arm:
-    g_hero.b = 3;
-    g_hero.a = 0x46;
-ret:
-    return;
 }
 
 extern void ApplyHeroEquipmentRequest(int);
@@ -684,10 +678,10 @@ int hero_is_turned_past_angle(float minAngle) {
     float angle;
 
     if ((g_pad_pressed_flags[0] & 3) != 0) {
-        if (g_hero.flag != 0)
+        if (g_hero.gravity_mode != 0)
             angle = math_fabs(hero_get_direction_angle_delta(g_cam_follow_matrix, 0));
         else
-            angle = FastDiffRots(g_hero.f98, g_camera_target_rotation);
+            angle = FastDiffRots(g_hero.motion.rot[2], g_camera_target_rotation);
         if (angle < minAngle)
             return 0;
         return 1;
@@ -699,15 +693,15 @@ extern char g_player_state[];
 
 /* Works out how hard the player is pushing the stick, from 0 to 1. */
 float hero_get_stick_magnitude(void) {
-    float absX = math_fabs(g_hero.f1FB0);
-    float absY = math_fabs(g_hero.f1FB4);
+    float absX = math_fabs(g_hero.stick_x);
+    float absY = math_fabs(g_hero.stick_y);
     float largest;
     float magnitude;
 
     if (absY < absX)
-        largest = math_fabs(g_hero.f1FB0);
+        largest = math_fabs(g_hero.stick_x);
     else
-        largest = math_fabs(g_hero.f1FB4);
+        largest = math_fabs(g_hero.stick_y);
     magnitude = (largest + FastVecLength(g_player_state)) * 0.5f;
     if (1.0f < magnitude)
         magnitude = 1.0f;
@@ -732,7 +726,7 @@ int math_is_below_plane_within_depth(f32 value)
 void hero_clear_speeds(void)
 {
     g_hero.target_speed = 0.0f;
-    g_hero.current_speed = 0.0f;
+    g_hero.ground_speed = 0.0f;
 }
 
 /* builds one 64-byte block from a 3-float vector of the incoming scalars and another from a static table record one element in, combines them, then scales the result again from that record */
@@ -768,18 +762,18 @@ void hero_steer_heading_special(int index, float first, float second, float thir
 
 /* Smoothly turns the hero toward the wanted direction, using the normal or the special method. */
 void hero_steer_heading(int index, float first, float second, float third) {
-    if (g_hero.flag != 0)
+    if (g_hero.gravity_mode != 0)
         hero_steer_heading_special(index, first, second, third);
     else
-        g_hero.f1A8 = math_approach_with_velocity(&g_hero.f98, g_hero.f1A0, (char *)&g_hero.f1A4, first, second, third, index);
+        g_hero.motion.yaw_error = math_approach_with_velocity(&g_hero.motion.rot[2], g_hero.motion.move_yaw, (char *)&g_hero.motion.yaw_rate, first, second, third, index);
 }
 
 /* Moves the hero current speed toward the wanted speed, faster when speeding up than when slowing down. */
 void hero_approach_speed(float riseRate, float fallRate) {
-    if (g_hero.current_speed < g_hero.target_speed)
-        ApproachValue(&g_hero.current_speed, g_hero.target_speed, riseRate);
+    if (g_hero.ground_speed < g_hero.target_speed)
+        ApproachValue(&g_hero.ground_speed, g_hero.target_speed, riseRate);
     else
-        ApproachValue(&g_hero.current_speed, g_hero.target_speed, fallRate);
+        ApproachValue(&g_hero.ground_speed, g_hero.target_speed, fallRate);
 }
 
 extern char g_drive_velocity_view[];
@@ -794,7 +788,7 @@ void hero_build_move_impulse(float scale, float deadZone) {
     char *impulse = (char *)&g_hero + 0xA60;
     float length;
 
-    vec_build_spherical_offset(impulse, g_hero.fA70, g_hero.fA78, g_hero.fA74);
+    vec_build_spherical_offset(impulse, g_hero.impulse_speed, g_hero.impulse_yaw, g_hero.impulse_pitch);
     FastVecScale(impulse, impulse, scale);
     length = FastVecLength(impulse);
     if (length <= deadZone)

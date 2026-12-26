@@ -391,42 +391,39 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
     break;
 }
 
-    /* Spawns a moby of class 0x52A once, fades it in and keeps it on the hero. */
+    /* Spawns a moby of class 0x52A once, fades it in and keeps it on the &g_hero. */
     case HERO_STATE_FREEZE_IN_WATER:
-    {
-        Hero *hero = &g_hero;
-        if (hero->freeze_moby == 0) {
-            Moby *m = CreateMoby(0x52A);
-            hero->freeze_moby = m;
-            if (hero->freeze_moby != 0) {
-                qcopy(m->position, &hero->motion);
-                qcopy(m->rot, hero->motion.rot);
-                m->draw_dist = 0x40;
-                ((Moby *)hero->freeze_moby)->in_view = 1;
-                ((Moby *)hero->freeze_moby)->update_dist = 0;
-                ((Moby *)hero->freeze_moby)->alpha = 0;
-                ((Moby *)hero->freeze_moby)->flags |= 0x800;
-                refresh_moby_spatial_bounds(hero->freeze_moby);
-                PlayMobySound(0, 0, hero->freeze_moby);
-            }
+    if (g_hero.freeze_moby == 0) {
+        Moby *m = CreateMoby(0x52A);
+        g_hero.freeze_moby = m;
+        if (g_hero.freeze_moby != 0) {
+            qcopy(m->position, &g_hero.motion);
+            qcopy(m->rot, g_hero.motion.rot);
+            m->draw_dist = 0x40;
+            ((Moby *)g_hero.freeze_moby)->in_view = 1;
+            ((Moby *)g_hero.freeze_moby)->update_dist = 0;
+            ((Moby *)g_hero.freeze_moby)->alpha = 0;
+            ((Moby *)g_hero.freeze_moby)->flags |= 0x800;
+            refresh_moby_spatial_bounds(g_hero.freeze_moby);
+            PlayMobySound(0, 0, g_hero.freeze_moby);
         }
-        if (hero->freeze_moby) {
-            Moby *source, *effect;
-            ((Moby *)hero->freeze_moby)->alpha += FloatToInt(5.0f);
-            if (((Moby *)hero->freeze_moby)->alpha > 0x80) ((Moby *)hero->freeze_moby)->alpha = 0x80;
-            effect = hero->freeze_moby;
-            source = hero->moby;
-            qcopy(effect->position, source->position);
-            qcopy(effect->rot, source->rot);
-            refresh_moby_spatial_bounds(effect);
-        }
-        g_hero.motion.velocity[2] = 0.0f;
-        clamp_vec_length_xy(g_hero.motion.velocity, g_hero.motion.velocity, vec_length_xy(g_hero.motion.velocity) * 0.92f);
-        hero_update_height_offset();
-        break;
     }
+    if (g_hero.freeze_moby) {
+        Moby *source, *effect;
+        ((Moby *)g_hero.freeze_moby)->alpha += FloatToInt(5.0f);
+        if (((Moby *)g_hero.freeze_moby)->alpha > 0x80) ((Moby *)g_hero.freeze_moby)->alpha = 0x80;
+        effect = g_hero.freeze_moby;
+        source = g_hero.moby;
+        qcopy(effect->position, source->position);
+        qcopy(effect->rot, source->rot);
+        refresh_moby_spatial_bounds(effect);
+    }
+    g_hero.motion.velocity[2] = 0.0f;
+    clamp_vec_length_xy(g_hero.motion.velocity, g_hero.motion.velocity, vec_length_xy(g_hero.motion.velocity) * 0.92f);
+    hero_update_height_offset();
+    break;
 
-/* Probably swimming: Cross and Square pressure pitch the hero up and down, and bubbles and water
+/* Probably swimming: Cross and Square pressure pitch the &g_hero up and down, and bubbles and water
    ripples are emitted. */
 case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH:
 {
@@ -507,9 +504,8 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
     } else {g_hero.jump_button_frames=0;g_hero.swim_hard_press_frames=0;}
 
     if ((u32)g_pad_state.pressed&PAD_CROSS) {
-        hero_ptr = &g_hero;
-        if ((s32)(g_frame_l22_counter-FLD(hero_ptr, u32, 0xA54))<70) ++FLD(hero_ptr, s32, 0xA50);
-        FLD(hero_ptr, u32, 0xA54)=g_frame_l22_counter;
+        if ((s32)(g_frame_l22_counter-FLD(&g_hero, u32, 0xA54))<70) ++FLD(&g_hero, s32, 0xA50);
+        FLD(&g_hero, u32, 0xA54)=g_frame_l22_counter;
     }
     if (H(s16,0xA4E)>70) g_hero.swim_cross_tap_count=0;
     if ((u32)g_pad_state.held&PAD_SQUARE) g_hero.swim_cross_tap_count=0;
@@ -2102,8 +2098,7 @@ case HERO_STATE_APPROACH_TARGET_POSE:
     g_hero.motion.move_yaw = fast_arc_tan(workspace.state_62.difference.x, workspace.state_62.difference.y);
     distance = vec_length_xy(&workspace.state_62.difference);
     if (0.200000003f < distance) {
-        hero_ptr = &g_hero;
-        FLD(hero_ptr, float, 0x24b8) = 1.0f;
+        FLD(&g_hero, float, 0x24b8) = 1.0f;
         g_hero.motion.move_yaw = fast_arc_tan(workspace.state_62.difference.x, workspace.state_62.difference.y);
         g_hero.target_speed = distance; /* store in ordinary branch delay slot */
         if (distance < g_hero_distance_params[0][2]) g_hero.target_speed = g_hero_distance_params[0][1] * 0.0166666675f;

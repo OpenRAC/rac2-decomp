@@ -7,7 +7,6 @@
 extern unsigned short *g_group_l20_id_lists[];
 extern int g_group_count;
 extern Moby *g_group_l20_member_table;
-extern Hero g_hero;
 extern int trooper_init_spawned_pal(void *, const void *, void *);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and

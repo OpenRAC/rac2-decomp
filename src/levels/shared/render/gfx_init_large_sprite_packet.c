@@ -253,7 +253,7 @@ void part_l00_update_burst_effect(Moby *obj)
 {
     Part2Vars *vars = obj->pvars;
     VecQuad pos;
-    float zero, scale;
+    float scale;
     int n;
 
     switch (obj->state) {
@@ -267,14 +267,13 @@ void part_l00_update_burst_effect(Moby *obj)
     case 2:
         if (--vars->alpha <= 0)
             vars->alpha = 0;
-        zero = 0.0f;
         pos = *(VecQuad *)obj->position;
-        gfx_draw_tapered_ribbon(zero, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
+        gfx_draw_tapered_ribbon(0.0f, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
         if (vars->unk_7C == 0) {
             gfx_draw_directional_sprite(obj->position, 0x103080, vars->alpha,
-                              obj->scale * 45.0f, zero, (char *)0xB, 2, (char *)vars + 0x50);
+                              obj->scale * 45.0f, 0.0f, (char *)0xB, 2, (char *)vars + 0x50);
             gfx_draw_directional_sprite(obj->position, 0x3F3F3F, vars->alpha,
-                              obj->scale * 33.75f, zero, (char *)0xB, 2, (char *)vars + 0x50);
+                              obj->scale * 33.75f, 0.0f, (char *)0xB, 2, (char *)vars + 0x50);
         }
         break;
     }
@@ -342,7 +341,7 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     packet.tex0 = texture;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)pos,
                               g_camera_l00_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
                                g_camera_l00_state.pos[2] - *(float *)(pos + 8));
@@ -352,7 +351,7 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     FastVecSub(off, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(off, off, offset_scale);
 
-    m[12] = *(float *)(pos + 0) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
@@ -384,14 +383,14 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     packet.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4));
+    quat[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
     quat[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
     vec_scale_to_length(off, direction, 0.025f);
 
-    m[12] = *(float *)(pos + 0) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
@@ -554,7 +553,7 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
     *(long long *)(packet + 120) = texture;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)pos,
                               g_camera_l00_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
                                g_camera_l00_state.pos[2] - *(float *)(pos + 8));
@@ -564,7 +563,7 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
     FastVecSub(off, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(off, off, offset_scale);
 
-    m[12] = *(float *)(pos + 0) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
@@ -636,14 +635,14 @@ void gfx_draw_directional_sprite_b(char *pos, int color_rgb, int alpha, char *te
     *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4));
+    quat[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
     quat[1] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
     vec_scale_to_length(off, direction, 0.025f);
 
-    m[12] = *(float *)(pos + 0) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
@@ -675,7 +674,7 @@ void gfx_draw_camera_facing_sprite_c(char *pos, int color_rgb, int alpha, char *
     *(long long *)(packet + 120) = texture;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)pos,
                               g_camera_l00_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.pos[0]),
                                g_camera_l00_state.pos[2] - *(float *)(pos + 8));
@@ -685,7 +684,7 @@ void gfx_draw_camera_facing_sprite_c(char *pos, int color_rgb, int alpha, char *
     FastVecSub(off, &g_camera_l00_state.pos[0], pos);
     vec_scale_to_length(off, off, offset_scale);
 
-    m[12] = *(float *)(pos + 0) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
@@ -727,9 +726,9 @@ void DrawFadingTwoPassRibbon(float *points, int tex1, int tex2, int count,
     core.color[2] = color1;
     core.color[1] = color1;
     core.color[0] = color1;
-    *(int *)&core.uv[1] = 0;
+    core.uv[1] = 0;
     core.uv[3] = 1;
-    *(int *)&core.uv[5] = 0;
+    core.uv[5] = 0;
     core.uv[7] = 1;
     core.uv[2] = scroll;
     core.uv[0] = scroll;

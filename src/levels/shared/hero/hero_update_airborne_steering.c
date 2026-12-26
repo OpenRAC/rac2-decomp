@@ -12,13 +12,14 @@
 #include "game/collision.h"
 #include "game/particles.h"
 #include "globals/water_splash_table.h"
+#include "structs/camera.h"
 
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern char g_camera_l04_position[];
 
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 typedef struct {
     unsigned char pad0[0x20];
     Vec4 field20;
@@ -101,7 +102,7 @@ typedef struct {
     unsigned char pad15C[0x370 - 0x15C];
     Vec4 direction;
 } HopSavedState;
-#define HOP_SAVED (*(HopSavedState *)g_camera_l00_state)
+#define HOP_SAVED (*(HopSavedState *)(unsigned char *)&g_camera_l00_state)
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 

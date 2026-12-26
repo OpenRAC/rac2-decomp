@@ -74,11 +74,11 @@ void tether_update_pal(Moby *moby) {
             turn_limit = g_tether_turn_limit * 0.0003490659f;
             math_approach_target_with_direction_mode(&moby->rot[2], &state->turn_speed, 0, angle, turn_step, turn_step * 3.0f, turn_limit);
             tether_pull_entity_pal(moby);
-            separation = vec_distance_xy(moby->position, (g_hero.motion.pos));
+            separation = vec_distance_xy(moby->position, g_hero.motion.pos);
             if (g_hero.lock_moby != target || separation > g_tether_break_separation) {
                 float distance, scaled_distance;
                 g_hero.lock_moby = 0;
-                distance = fast_vec_dist(moby->position, (g_hero.motion.pos)) - g_tether_distance_offset;
+                distance = fast_vec_dist(moby->position, g_hero.motion.pos) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaled_distance = distance * 0.020000001f;

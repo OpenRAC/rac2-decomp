@@ -250,25 +250,22 @@ s32 hud_draw_race_ruler(void)
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
         if (vars->unk_76C == 0) {
-            MusicStreamState *context = &g_music_state;
             vars->unk_76C = n20;
-            if ((context->secondary.handle != 0 || context->queued_secondary_track != -1) && (u16)((u16)context->secondary.state - 6) >= 2)
-                context->secondary.state = STREAM_STOP;
+            if ((g_music_state.secondary.handle != 0 || g_music_state.queued_secondary_track != -1) && (u16)((u16)g_music_state.secondary.state - 6) >= 2)
+                g_music_state.secondary.state = STREAM_STOP;
         }
         if (vars->unk_76C != 0) {
-            MusicStreamState *context = &g_music_state;
-            if (!(int)context->secondary.handle && context->queued_secondary_track == -1) {
-                context->queued_secondary_track = *(s32 *)(&vars->pad_75C[4]) + 0xBB8;
-                *(u8 * *)&context->queued_volume = player;
+            if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {
+                g_music_state.queued_secondary_track = *(s32 *)(&vars->pad_75C[4]) + 0xBB8;
+                *(u8 * *)&g_music_state.queued_volume = player;
             }
             snd_resume_music_stream();
         }
     }
     if (math_fabs(vars->steer) < 1.5707964f && vars->unk_76C != 0) {
-        MusicStreamState *context = &g_music_state;
         vars->unk_76C = 0;
-        if ((u16)((u16)context->secondary.state - 6) >= 2)
-            context->secondary.state = STREAM_STOP;
+        if ((u16)((u16)g_music_state.secondary.state - 6) >= 2)
+            g_music_state.secondary.state = STREAM_STOP;
     }
     if ((u32)(player->command - 1) < 4 || g_race_time_ticks < 0x3C)
         hud_draw_race_banner(player);
@@ -312,12 +309,11 @@ s32 hud_draw_race_ruler(void)
         } else {
             g_race_ruler_last_value = 0;
         }
-        {
         one4 = 1;
         if (vars->start_delay != 0)
-            fa = (float)*(s32 *)(&vars->start_delay) / (float)*(s32 *)(&vars->unk_650);
+        fa = (float)*(s32 *)(&vars->start_delay) / (float)*(s32 *)(&vars->unk_650);
         else
-            fa = (float)*(s32 *)(&vars->unk_338) * 0.004166667f;
+        fa = (float)*(s32 *)(&vars->unk_338) * 0.004166667f;
         if (fa > 1.0f) fa = 1.0f;
         if (fa < 0.0f) fa = 0.0f;
         vF0.i[0] = 0x603F00B2;
@@ -325,8 +321,7 @@ s32 hud_draw_race_ruler(void)
         vF0.i[2] = 0x603F00B2;
         vF0.i[3] = 0x603F00B2;
         gfx_draw_screen_rectangle(0x1A, label_y((void *)&vF0, (float)(0x62 - (int)(fa * 74.0f)), g_race_hud_layout_scale, 0.5f, one4), 0x26, HC(98.0f), 0xFFFFF0,
-                      &vF0);
-        }
+                  &vF0);
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x3F); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60442D00, (float)label_y(spr, 10.0f, g_race_hud_layout_scale, 0.5f, one4), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x40); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)label_y(spr, 10.0f, g_race_hud_layout_scale, 0.5f, one4), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x41); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
@@ -361,8 +356,8 @@ s32 hud_draw_race_ruler(void)
         AppendScreenRectPacket(0x157, HC(36.0f), 0x1AB, HC(37.0f), 0x25F0C070, 0);
         AppendScreenRectPacket(0x151, HC(28.0f), 0x1AB, HC(29.0f), 0x25F0C070, 0);
         AppendScreenRectPacket(0x160, HC(45.0f), 0x1AB, HC(46.0f), 0x25F0C070, 0);
-        one3 = 1; /* FAKEMATCH: before i = 0 so one3 is born before the &vF0 copy dies */
         i = 0;
+        one3 = 1;
         FastVecScale(&vD0, player->rot_rows, vars->speed + vars->boost_speed);
         hp = ((u8 *)player->position);
         transform_vector(&vE0, &vD0, m);

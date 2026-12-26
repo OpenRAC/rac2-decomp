@@ -355,11 +355,11 @@ void hud_init_lighting_colors(void *owner)
     lighting[224] = 0.4f;
     lighting[225] = 0.8f;
     lighting[226] = 1.2f;
-    *(int *)&lighting[227] = 0;
+    lighting[227] = 0;
     lighting[228] = 0.577f;
     lighting[229] = 0.577f;
     lighting[230] = -0.577f;
-    *(int *)&lighting[231] = 0;
+    lighting[231] = 0;
     F45821cfb_FUN_00282C88((char *)&lighting[232]);
     F45821cfb_FUN_00282C88((char *)&lighting[236]);
 }

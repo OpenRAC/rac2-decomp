@@ -100,7 +100,6 @@ extern char *g_projectile_effect_buffer_b;
 extern char *g_projectile_effect_buffer_c;
 extern char *ref_L00_003DBF50_07(char *);
 extern void ref_L00_003DBF50_08(void);
-extern Hero g_hero NOT_SDA;
 extern float ref_L00_003DBF50_10(char *);
 extern void ref_L00_003DBF50_11(char *, char *, char *, float);
 extern void ref_L00_003DBF50_12(char *, char *);

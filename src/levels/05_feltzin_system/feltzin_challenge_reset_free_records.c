@@ -12,6 +12,7 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "game/particles.h"
+#include "globals/feltzin_challenge_state.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinTargetDamageVars {
@@ -23,7 +24,7 @@ typedef struct FeltzinTargetDamageVars {
 /* Built with -G8: the three small-data globals are reached through $gp in retail,
    the rest of the file's symbols are addressed absolutely. */
 
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 
 extern unsigned char g_ship_settings_byte_a;
 
@@ -82,23 +83,22 @@ extern char *space_explosion_emit_burst(void *a0, int a1, int a2, int a3, int a4
 void feltzin_challenge_reset_free_records(void)
 {
     char *p;
-    int one = 1;
 
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    p = (char *)g_feltzin_challenge_state;
+    p = (char *)&g_feltzin_challenge_state;
     *(int *)(p + 0x28) = 100;
     *(float *)(p + 0x30) = 8.0f;
     *(int *)(p + 0x10) = 0;
     *(int *)(p + 0xC) = 0;
     g_feltzin_challenge_active = 0;
     *(int *)(p + 0x14) = 0;
-    *(int *)(p + 0x2C) = one;
+    *(int *)(p + 0x2C) = 1;
     g_feltzin_menu_started = 0;
     hero_set_state_value_b(0);
     if (cam_is_mode_active() != 0) {
         *(int *)(p + 0x2C) = 0;
-        ((Moby *)g_feltzin_controller_moby)->state = one;
+        ((Moby *)g_feltzin_controller_moby)->state = 1;
     }
     table_reset_working_values();
     level_clear_object_records();
@@ -193,7 +193,7 @@ int feltzin_target_damage(Moby *obj, int flag)
 /* Resets the shared spawn table and copies the mode record into the live one. */
 void feltzin_challenge_reset(void)
 {
-    char *p = (char *)g_feltzin_challenge_state;
+    char *p = (char *)&g_feltzin_challenge_state;
 
     g_feltzin_challenge_active = 0;
     g_feltzin_menu_mode = -2;
@@ -225,7 +225,7 @@ void feltzin_challenge_shutdown(void)
 
     entry_init_all_registered();
     hero_set_state_value_a(1);
-    p = (char *)g_feltzin_challenge_state;
+    p = (char *)&g_feltzin_challenge_state;
     g_feltzin_menu_mode = -2;
     *(int *)(p + 0x10) = 0;
     *(int *)(p + 0xC) = 0;

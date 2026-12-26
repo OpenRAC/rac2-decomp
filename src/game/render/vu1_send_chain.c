@@ -30,7 +30,7 @@ void VU1_sendChain(void)
         ready = 1;
     }
     if (!ready || g_packet_buffer_index_gp == 0) {
-        *(int *)(g_dma_packet_cursor + 0) = 0x70000000;
+        *(int *)g_dma_packet_cursor = 0x70000000;
         *(int *)(g_dma_packet_cursor + 4) = 0;
         *(int *)(g_dma_packet_cursor + 8) = 0;
         *(int *)(g_dma_packet_cursor + 0xC) = 0;

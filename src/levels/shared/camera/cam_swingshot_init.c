@@ -16,7 +16,6 @@ void cam_swingshot_init(Camera *object)
 {
     TargetCameraState *vars=object->state_buf;
     TargetCameraFollow *part=&vars->follow;
-    Hero *hero=&g_hero;
     TargetCameraState *updated;
     unsigned char *tracking;
     unsigned char *translation;
@@ -26,7 +25,7 @@ void cam_swingshot_init(Camera *object)
     *(float *)(((char *)part)+0x58)=0.0017453294713050127f;
     *(float *)(((char *)part)+0x5C)=-0.00436332356184721f;
     part->use_hero_moby_yaw=0;
-    part->hero_moby=(void *)hero->moby;
+    part->hero_moby=(void *)g_hero.moby;
     {
         unsigned char *settings=object->state_buf+0xA0;
         *(float *)settings=4.639999866485596f;
@@ -62,20 +61,20 @@ void cam_swingshot_init(Camera *object)
     qcopy(object->basis[2],matrix+0x20);
     qcopy(object->type_data,object);
     object->transition_state=0;
-    if((unsigned int)(hero->state.current-0x2B)<2) {
-        part->dir[0]=FastCos(hero->swing_yaw);
-        part->dir[1]=FastSin(hero->swing_yaw);
+    if((unsigned int)(g_hero.state.current-0x2B)<2) {
+        part->dir[0]=FastCos(g_hero.swing_yaw);
+        part->dir[1]=FastSin(g_hero.swing_yaw);
         *(int *)(((char *)part)+0x38)=0;
-        updated->yaw=hero->swing_yaw;
-        *(void **)(tracking+8)=(void *)hero->swing_target_moby;
+        updated->yaw=g_hero.swing_yaw;
+        *(void **)(tracking+8)=(void *)g_hero.swing_target_moby;
     } else {
         unsigned char *direction=vars->follow.dir;
-        FastVecSub(direction,hero->grapple_target->position,translation);
+        FastVecSub(direction,g_hero.grapple_target->position,translation);
         *(int *)(((char *)part)+0x38)=0;
         *(int *)(((char *)part)+0x3C)=0;
         vec_scale_to_length(direction,direction,1.0f);
         updated->yaw=fast_arc_tan(part->dir[0],part->dir[1]);
-        *(void **)(tracking+8)=(void *)hero->grapple_target;
+        *(void **)(tracking+8)=(void *)g_hero.grapple_target;
     }
     g_camera_l00_state.blend.next_kind=2;
     g_camera_l00_state.blend.phase=1;

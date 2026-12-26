@@ -28,7 +28,7 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         entity->draw_dist = 0xFF;
         entity->in_view = 1;
         entity->state = 0;
-        *(long long *)&entity->light = q->light;
+        entity->light = q->light;
         *(VecQuad *)entity->position = *(VecQuad *)p;
         p = entity->pvars;
         *(VecQuad *)p = *(VecQuad *)direction;
@@ -38,7 +38,7 @@ char *SpawnEA7Moby(char *owner, char *direction, char *position, int unused, flo
         ((Moby *)entity)->flags |= 0x208;
 
         entity->rot[2] =
-            FastAddRotations(fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4)), 1.5707964906692505f);
+            FastAddRotations(fast_arc_tan(*(float *)direction, *(float *)(direction + 4)), 1.5707964906692505f);
         entity->rot[0] = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
         angle = math_random_angle();
 

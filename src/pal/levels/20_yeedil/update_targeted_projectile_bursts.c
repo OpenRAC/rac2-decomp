@@ -10,7 +10,6 @@
 #include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 extern int g_hero_vehicle_mode;
-extern Hero g_hero;
 extern struct {
     u8 reserved[0x158];
     float yaw;

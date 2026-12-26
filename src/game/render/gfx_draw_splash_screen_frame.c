@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/text.h"
 #include "structs/disc_table.h"
+#include "globals/fog_color.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetSeekerVars {
@@ -466,7 +467,7 @@ void tex_load_pif_from_disc_table(void)
     char *data = g_setup_entry_buffer;
     load_read_disc_with_pause(data, g_disc_table.font.sector + g_disc_table.misc_base, g_disc_table.font.size);
     LoadPifAsPSMT8H(data, local, g_pif_vram_address, 0x3FFC00);
-    *(volatile unsigned long long *)&g_disc_table_pif_word = local[0];
+    g_disc_table_pif_word = local[0];
 }
 
 /* Empty replacement for printf. */
@@ -488,7 +489,7 @@ typedef struct {
     float f3F0;
 } Aim;
 
-extern Aim g_active_camera;
+extern CameraSystem g_active_camera;
 extern float g_fov_tangent[];
 extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
 extern float math_cosine_blend(float, float, float);
@@ -502,27 +503,27 @@ void cam_update_fov_transition(void) {
     if (g_active_camera.active == 1) {
         switch (g_active_camera.mode) {
         case 0:
-            g_active_camera.f3D8 = g_active_camera.f3D4;
+            g_active_camera.unk_3D8 = g_active_camera.unk_3D4;
             g_active_camera.active = 0;
             break;
         case 3:
-            g_active_camera.f3D8 = math_step_spring_damper_stored((char *)&g_active_camera.f3D0, g_active_camera.f3D8, g_active_camera.f3D4, g_active_camera.f3DC, g_active_camera.f3E0, g_active_camera.f3E4);
-            if (math_fabs(g_active_camera.f3D0) < 0.0001f)
+            g_active_camera.unk_3D8 = math_step_spring_damper_stored((char *)&g_active_camera.unk_3D0, g_active_camera.unk_3D8, g_active_camera.unk_3D4, g_active_camera.unk_3DC, g_active_camera.unk_3E0, *(float *)&g_active_camera.unk_3E4);
+            if (math_fabs(*(float *)&g_active_camera.unk_3D0) < 0.0001f)
                 g_active_camera.active = 0;
             break;
         case 1:
-            if (FastDecTimer(&g_active_camera.s3EA))
+            if (FastDecTimer(&g_active_camera.unk_3EA))
                 g_active_camera.active = 0;
-            fraction = IntToFloat(g_active_camera.s3EA) * g_active_camera.f3EC;
-            g_active_camera.f3D8 = g_active_camera.f3D4 + (g_active_camera.f3F0 - g_active_camera.f3D4) * fraction;
+            fraction = IntToFloat(g_active_camera.unk_3EA) * g_active_camera.unk_3EC;
+            g_active_camera.unk_3D8 = g_active_camera.unk_3D4 + (g_active_camera.unk_3F0 - g_active_camera.unk_3D4) * fraction;
             break;
         case 2:
-            if (FastDecTimer(&g_active_camera.s3EA))
+            if (FastDecTimer(&g_active_camera.unk_3EA))
                 g_active_camera.active = 0;
-            g_active_camera.f3D8 = math_cosine_blend(g_active_camera.f3D4, g_active_camera.f3F0, IntToFloat(g_active_camera.s3EA) * g_active_camera.f3EC);
+            g_active_camera.unk_3D8 = math_cosine_blend(g_active_camera.unk_3D4, g_active_camera.unk_3F0, IntToFloat(g_active_camera.unk_3EA) * g_active_camera.unk_3EC);
             break;
         }
-        half_fov = g_active_camera.f3D8 * 0.5f;
+        half_fov = g_active_camera.unk_3D8 * 0.5f;
         g_fov_tangent[0] = FastSin(half_fov) / FastCos(half_fov);
         UpdateViewContext();
     }
@@ -750,14 +751,13 @@ extern int fast_dec_word_timer(void *);
    stops. */
 void cam_update_black_fade(void)
 {
-    CameraSystem *state = &g_camera_l00_state;
 
-    if (state->follow.black_fade_rate != 0.0f) {
+    if (g_camera_l00_state.follow.black_fade_rate != 0.0f) {
         ApproachValue(&g_level_black_fade,
-                     state->follow.black_fade_goal, state->follow.black_fade_rate);
-        if (g_level_black_fade == state->follow.black_fade_goal) {
-            if (fast_dec_word_timer(&state->follow.black_fade_hold) == 1)
-                state->follow.black_fade_goal = 0.0f;
+                     g_camera_l00_state.follow.black_fade_goal, g_camera_l00_state.follow.black_fade_rate);
+        if (g_level_black_fade == g_camera_l00_state.follow.black_fade_goal) {
+            if (fast_dec_word_timer(&g_camera_l00_state.follow.black_fade_hold) == 1)
+                g_camera_l00_state.follow.black_fade_goal = 0.0f;
         }
         if (g_camera_l00_state.follow.black_fade_goal <= 0.0f && g_level_black_fade <= 0.0f)
             g_camera_l00_state.follow.black_fade_rate = 0.0f;
@@ -887,7 +887,7 @@ extern CameraEnvironmentRegion g_camera_env_regions[];
 #ifndef MACRO_ADDR
 #define MACRO_ADDR __attribute__((section(".sdata")))
 #endif
-extern FogPresetView g_fog_color MACRO_ADDR;
+extern FogColor g_fog_color MACRO_ADDR;
 extern int find_sphere_around_point(void *, float *, int *);
 
 /* Arithmetic follows RAC1's update_camera_environment_from_regions,
@@ -924,13 +924,13 @@ void gfx_blend_fog_from_cam_region(void *position)
     negative_blue = (negative_color >> 16) & 0xFF;
     red = (int)(positive_red + negative_red) >> 8;
     green = (int)(positive_green + negative_green) >> 8;
-    g_fog_color.b = (int)(positive_blue * positive_weight + negative_blue * negative_weight) >> 8;
-    g_fog_color.r = red;
-    g_fog_color.g = green;
-    g_fog_color.f[0] = (region->positive_depth_start * blend + region->negative_depth_start * inverse_blend) * 1024.0f;
-    g_fog_color.f[1] = (region->positive_depth_end * blend + region->negative_depth_end * inverse_blend) * 1024.0f;
-    g_fog_color.f[2] = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
-    g_fog_color.f[3] = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
+    g_fog_color.unk_002 = (int)(positive_blue * positive_weight + negative_blue * negative_weight) >> 8;
+    g_fog_color.unk_000 = red;
+    g_fog_color.unk_001 = green;
+    g_fog_color.unk_004 = (region->positive_depth_start * blend + region->negative_depth_start * inverse_blend) * 1024.0f;
+    g_fog_color.unk_008 = (region->positive_depth_end * blend + region->negative_depth_end * inverse_blend) * 1024.0f;
+    g_fog_color.unk_00C = 255.0f - (region->positive_value_start * blend + region->negative_value_start * inverse_blend) * 255.0f;
+    g_fog_color.unk_010 = 255.0f - (region->positive_value_end * blend + region->negative_value_end * inverse_blend) * 255.0f;
 }
 
 /* Updates a moby that moves toward a target and starts a sound or effect when it hits something. */

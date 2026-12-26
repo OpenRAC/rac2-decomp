@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
+#include "globals/hero_state_block_data.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SwingshotL03NodeUpdateVars {
@@ -17,7 +18,7 @@ typedef struct SwingshotL03NodeUpdateVars {
 /* swingshot_l03_node_update_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
  * 0.0017453294f and 0.20943955f become 0.0025132746f and 0.25132746f, and the particle time
  * g_swingshot_particle_scale is read through the 50 Hz scale (x * 5 + 2) / 6 at both of its uses. */
-extern unsigned char g_hero_l03[] __attribute__((nosda));
+extern HeroStateBlockData g_hero_l03 __attribute__((nosda));
 extern unsigned char *g_moby_record_base __attribute__((sda));
 extern int g_frame_l03_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
@@ -62,8 +63,8 @@ void swingshot_l03_node_update_pal(Moby *object) {
     case 1:
         if (object->oclass == 0x323 /* moby class 803 */) {
             angle_pointer = &object->rot[2];
-            angle = fast_arc_tan(((Hero *)g_hero_l03)->motion.pos[0] - object->position[0],
-                                  ((Hero *)g_hero_l03)->motion.pos[1] - object->position[1]);
+            angle = fast_arc_tan(g_hero_l03.position[0] - object->position[0],
+                                  g_hero_l03.position[1] - object->position[1]);
             math_approach_target_with_direction_mode(angle_pointer, angle, 0.0025132746f, 0.0025132746f, 0.25132746f, (unsigned char *)state + 0x38, 0);
             frame = g_frame_l03_counter[0];
             if ((frame & 1) && object->in_view) {
@@ -78,7 +79,7 @@ void swingshot_l03_node_update_pal(Moby *object) {
                 part_spawn_hero_relative(&position, &velocity, g_swingshot_particle_type, color, random, 0, g_swingshot_particle_size);
             }
         }
-        if (((Hero *)g_hero_l03)->state.current != HERO_STATE_GRAPPLE_SWING)
+        if (((Hero *)&g_hero_l03)->state.current != HERO_STATE_GRAPPLE_SWING)
             cam_update_aim_target_candidate(object);
         break;
     case 2:

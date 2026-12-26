@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/moby.h"
 #include "game/text.h"
+#include "globals/player_bolts.h"
 
 /* hud_bolt_counter_panel_draw_us2, the USA v2.00 copy of DrawBoltCounterPanel (src/game/ui/display/hud_item_bolt_draw.c): the same C,
    where panel100 grows by 0x10 (every later member moves up 0x10), the gap after the text
@@ -16,7 +17,7 @@ extern unsigned long tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
-extern int g_player_bolts[] __attribute__((sda)); /* the player's bolts */
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern unsigned char g_bolt_multiplier[] __attribute__((sda)); /* bolt multiplier */
 extern char g_str_apostrophe[], g_str_period[], g_str_multiplier_format[]; /* "'", ".", "x%d" */
@@ -119,7 +120,7 @@ void hud_bolt_counter_panel_draw_us2(void *arg)
     y += -10.0f;
     color = *widget_get_colors(&object->text);
     digits = 1;
-    n = g_player_bolts[0];
+    n = g_player_bolts.bolts;
     while (n >= 10) { n /= 10; digits++; }
     apostrophe = g_language_settings[4] != 3 && g_language_settings[4] != 5 && g_language_settings[4] != 4;
     sprintf(separator, apostrophe ? g_str_apostrophe : g_str_period);

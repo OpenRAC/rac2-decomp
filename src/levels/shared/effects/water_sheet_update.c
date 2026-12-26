@@ -6,9 +6,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/level_floors.h"
 
 extern float g_frame_delta_scale;
-extern int g_level_l09_floors[];
+extern LevelFloors g_level_l09_floors;
 extern VecQuad g_water_sheet_prev_pos SDATA(D_L09_001B3100);
 extern Vec4 g_camera_l09_position[];
 extern u8 *g_dobbo_point_table;
@@ -32,16 +33,14 @@ void water_sheet_update(Moby *object)
     int found;
     int *scan;
 
-    if (g_level_l09_floors[0] != state->needed_limit)
+    if (g_level_l09_floors.func_00117650 != state->needed_limit)
         return;
     if (object->state == 0) {
         object->state = 1;
         object->update_dist = 255;
-        {
-            for (i = 0; i < 2; i++) {
-                g_water_layer_uv_offsets[i].u = 0.0f;
-                g_water_layer_uv_offsets[i].v = 0.0f;
-            }
+        for (i = 0; i < 2; i++) {
+            g_water_layer_uv_offsets[i].u = 0.0f;
+            g_water_layer_uv_offsets[i].v = 0.0f;
         }
         qcopy(&g_water_sheet_prev_pos, (u8 *)g_camera_l09_position);
         g_water_sheet_base_z = state->base_height;
@@ -52,7 +51,7 @@ void water_sheet_update(Moby *object)
         if (*(int *)((u8 *)state + (0x40 + i * 4)) == -1)
             continue;
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)((u8 *)state + (0x40 + i * 4)))) {
-            { Hero *h = &g_hero; h->dive_lockout = 0; }
+            { g_hero.dive_lockout = 0; }
             found = 1;
             break;
         }
@@ -69,7 +68,7 @@ void water_sheet_update(Moby *object)
             break;
         }
     }
-    { Hero *h = &g_hero; h->dive_lockout = 2; }
+    { g_hero.dive_lockout = 2; }
     FastVecSub(delta, (u8 *)g_camera_l09_position, &g_water_sheet_prev_pos);
     qcopy(&g_water_sheet_prev_pos, (u8 *)g_camera_l09_position);
     if (!(state->lowest_camera_z < g_camera_l09_position[0].f[2]))

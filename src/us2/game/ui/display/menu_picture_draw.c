@@ -141,10 +141,10 @@ int menu_picture_draw_us2(MenuPanel *menu)
     if (menu->mode < 2) {
         if (!(menu->flags & 0x100)) return 1;
         if (g_memcard_state.card[0].type == CARD_TYPE_PS2
-            && !(g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && ((Menu *)&g_menu_system)->age > 10)) {
+            && !(g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_menu_system.card_idle_frames > 10)) {
             SetupGifPaging(0);
             message = 0x2c96;
-            if (((Menu *)&g_menu_system)->message_override) message = ((Menu *)&g_menu_system)->message;
+            if (g_menu_system.card_op_pending) message = g_menu_system.card_op_text;
             text = GetLocalizedString(message);
             {
                 TextWindow window = {1, menu->height + 1, 1, menu->width + 1,

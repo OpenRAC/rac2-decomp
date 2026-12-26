@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 #define HOP_PLAYER (*(Hero *)g_hero_l03)
@@ -14,8 +15,8 @@ typedef struct {
     unsigned char pad_15C[0x214];
     HopVector basis;
 } HopSavedState;
-extern unsigned char g_camera_l03_state[];
-#define HOP_SAVED (*(HopSavedState *)g_camera_l03_state)
+extern CameraSystem g_camera_l03_state;
+#define HOP_SAVED (*(HopSavedState *)&g_camera_l03_state)
 /* Object (moby) header: its state pointer and class id. */
 /* Particle record returned by SpawnSpinningSparkParticle; its payload follows at 0x20. */
 typedef struct {

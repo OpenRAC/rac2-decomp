@@ -7,6 +7,9 @@
 #include "globals/view_params.h"
 #include "globals/loader_memory.h"
 #include "globals/map_overlay_state.h"
+#include "structs/menu.h"
+#include "structs/collision.h"
+#include "globals/screen_width.h"
 /* menu_enter_pause_state_us2 (1,316 bytes), the USA v2.00 copy of menu_enter_pause_state (src/game/ui/menus/menu_enter_pause_state.c):
  * the same C, plus the 0x30-byte copy into the pause state (+0x200); the view reset and its three
  * calls became one call to view_reset_fov_and_fog.
@@ -75,8 +78,7 @@ typedef struct {
     void (*upd)(void);
 } Cutscene;
 
-extern int g_collision_hit[];
-extern Menu g_menu_system;
+extern CollisionHit g_collision_hit;
 extern ViewParams g_view_params;
 extern LoaderMemory g_loader_memory;
 extern MapOverlayState g_map_overlay_state;
@@ -90,7 +92,7 @@ extern int g_frame_counter_3[] __attribute__((sda));
 extern int D_001B1598_sda __attribute__((sda));
 extern int g_vram_frame_base[] __attribute__((sda));
 extern int g_vram_fb_offset[] __attribute__((sda));   /* the two frame buffers */
-extern int g_screen_width[] __attribute__((sda));   /* the screen size pair: [0] width, [1] height */
+extern ScreenWidth g_screen_width __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_save_at_end_action[16] __attribute__((sda));
 extern u8 g_pause_camera_scale_vec[16] __attribute__((sda));
@@ -118,55 +120,55 @@ void menu_enter_pause_state_us2(void)
     int *buffer_ptr;
     void (*upd)(void);
 
-    g_collision_hit[4] |= 0x80000000;
-    g_menu_system.unk134 = 0;
-    g_menu_system.unkE0 = 0;
-    switch (g_menu_system.state) {
+    (s32)g_collision_hit.flags |= 0x80000000;
+    g_menu_system.close_locked = 0;
+    *(int *)&g_menu_system.previous = 0;
+    switch (g_menu_system.opened_as) {
     case 0:
     case 7:
     case 9:
         break;
     case 2:
         queued = 1;
-        g_menu_system.page = g_page_map;
+        g_menu_system.current = g_page_map;
         g_menu_system.next = g_page_map;
         break;
     case 3:
-        g_menu_system.page = 0;
+        g_menu_system.current = 0;
         g_menu_system.next = 0;
         break;
     case 4:
-        g_menu_system.page = g_page_planets;
+        g_menu_system.current = g_page_planets;
         g_menu_system.next = g_page_planets;
         queued = 1;
         menu_set_pause_scale_inverse(6.0f);
         break;
     case 11:
-        g_menu_system.next = g_menu_system.page = g_page_save_at_end;
-        g_menu_panel_flag[0] = g_menu_system.unk134 = 1;
-        g_menu_system.state = 5;
+        g_menu_system.next = g_menu_system.current = g_page_save_at_end;
+        g_menu_panel_flag[0] = g_menu_system.close_locked = 1;
+        g_menu_system.opened_as = 5;
         menu_start_action(g_save_at_end_action);
         break;
     case 5:
-        g_menu_system.page = g_page_save_at_end;
+        g_menu_system.current = g_page_save_at_end;
         g_menu_system.next = g_page_save_at_end;
-        g_menu_system.unk134 = 1;
+        g_menu_system.close_locked = 1;
         g_menu_panel_flag[0] = 1;
         break;
     case 6:
-        g_menu_system.page = g_page_title;
+        g_menu_system.current = g_page_title;
         g_menu_system.next = g_page_title;
         break;
     case 1:
-        g_menu_system.page = g_page_start;
+        g_menu_system.current = g_page_start;
         g_menu_system.next = g_page_start;
         break;
     case 10:
-        g_menu_system.page = g_page_empty;
+        g_menu_system.current = g_page_empty;
         g_menu_system.next = g_page_empty;
         break;
     case 8:
-        g_menu_system.page = g_page_level_select;
+        g_menu_system.current = g_page_level_select;
         g_menu_system.next = g_page_level_select;
         g_pause_cinema_controller.a = 0x18;
         g_pause_cinema_controller.b = 0x18;
@@ -178,17 +180,17 @@ void menu_enter_pause_state_us2(void)
         break;
     }
 
-    if (g_menu_system.hasQueued != 0) {
-        g_loader_state_word[0] = g_menu_system.unk140;
-        g_menu_system.page = g_menu_system.queued;
-        g_menu_system.next = g_menu_system.queued;
-        if (g_menu_system.state == 2 || g_menu_system.state == 4) {
-            map_set_current_and_refresh(g_menu_system.unkF4);
+    if ((s32)g_menu_system.return_kind != 0) {
+        g_loader_state_word[0] = g_menu_system.saved_decode_mode;
+        g_menu_system.current = g_menu_system.return_page;
+        g_menu_system.next = g_menu_system.return_page;
+        if (g_menu_system.opened_as == 2 || g_menu_system.opened_as == 4) {
+            map_set_current_and_refresh(g_menu_system.action_value);
             queued = 1;
             menu_update_entry_states();
         }
-        g_menu_system.queued = 0;
-        g_menu_system.hasQueued = 0;
+        g_menu_system.return_page = 0;
+        (s32)g_menu_system.return_kind = 0;
     }
 
     {
@@ -199,10 +201,10 @@ void menu_enter_pause_state_us2(void)
         qzero_nc(camera_ptr);
     }
     qzero_nc(g_pause_camera_state + 0x10);
-    qcopy(g_menu_system.v50, g_camera_eye_state);
-    qcopy(g_menu_system.v60, g_camera_eye_state + 0x10);
-    mem_copy_aligned(g_menu_system.v200, g_camera_eye_state + 0x230, 0x30);
-    g_menu_system.unkF8 = g_view_params.fov;
+    qcopy(g_menu_system.saved_camera_pos.i, g_camera_eye_state);
+    qcopy(g_menu_system.saved_camera_rot.i, g_camera_eye_state + 0x10);
+    mem_copy_aligned(g_menu_system.unk_200, g_camera_eye_state + 0x230, 0x30);
+    g_menu_system.saved_fov = g_view_params.fov;
     view_reset_fov_and_fog();
     VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
@@ -214,13 +216,13 @@ void menu_enter_pause_state_us2(void)
         area_b = g_loader_memory.end + 0x30000;
         area_c = area_a + 0x3C000;
         area_d = area_b + 0xE0000;
-        g_menu_system.unk10C = area_c + 0x11800;
+        g_menu_system.free_memory = area_c + 0x11800;
         g_packet_buffer_size[0] = 0x30000;
-        g_menu_system.unk114 = area_a;
-        g_menu_system.unk20 = area_b;
-        g_menu_system.unk118 = area_c;
-        g_menu_system.unk11C = area_d;
-        g_menu_system.unk110 = area_d;
+        g_menu_system.memory = area_a;
+        g_menu_system.background = area_b;
+        g_menu_system.help_text_buffer = area_c;
+        g_menu_system.picture_buffer = area_d;
+        g_menu_system.free_memory_2 = area_d;
         menu_stream_chunk_table_init(0);
     } else {
         int area_a, area_b, area_c, area_d, area_e, area_f;
@@ -232,13 +234,13 @@ void menu_enter_pause_state_us2(void)
         area_d = area_b + 0xE0000;
         area_e = area_c + 0xC1000;
         area_f = area_d + 0x60800;
-        g_menu_system.unk10C = area_e;
+        g_menu_system.free_memory = area_e;
         g_packet_buffer_size[0] = 0x60000;
-        g_menu_system.unk114 = area_a;
-        g_menu_system.unk20 = area_b;
-        g_menu_system.unk118 = area_c;
-        g_menu_system.unk11C = area_d;
-        g_menu_system.unk110 = area_f;
+        g_menu_system.memory = area_a;
+        g_menu_system.background = area_b;
+        g_menu_system.help_text_buffer = area_c;
+        g_menu_system.picture_buffer = area_d;
+        g_menu_system.free_memory_2 = area_f;
         menu_stream_chunk_table_init(1);
     }
     g_packet_buffer_offset = 0x2000;
@@ -252,13 +254,13 @@ void menu_enter_pause_state_us2(void)
     } else {
         LoadStashedHudBanks(0);
     }
-    if (g_menu_system.unkD0 == 0) {
-        gfx_copy_image_to_gs_blocks(g_menu_system.unk20, g_vram_fb_offset[1], g_screen_width[1] << 11);
+    if (g_menu_system.restored_from == 0) {
+        gfx_copy_image_to_gs_blocks(g_menu_system.background, g_vram_fb_offset[1], g_screen_width.height << 11);
     } else {
         menu_upload_pause_background_to_gs();
     }
     gs_base = g_vram_frame_base[0];
-    g_menu_system.unk28 = gs_base;
+    g_menu_system.saved_texture_start = gs_base;
     if (queued) {
         g_map_overlay_state.image_vram = gs_base;
         gs_after_background = gs_base + 0x40000;
@@ -281,7 +283,7 @@ void menu_enter_pause_state_us2(void)
     }
     select_moby_context(1);
     for (k = 0; k < 4; k++) {
-        g_menu_system.unk40[k] = g_menu_choice_table[k];
-        g_menu_system.unk30[k] = g_menu_choice_table[k];
+        g_menu_system.equipped[k] = g_menu_choice_table[k];
+        g_menu_system.equipped_before[k] = g_menu_choice_table[k];
     }
 }

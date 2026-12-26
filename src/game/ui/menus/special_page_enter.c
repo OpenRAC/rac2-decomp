@@ -80,21 +80,19 @@ int special_page_enter(void)
             }
         }
         if (!g_extras_unlocked_flag) {
-            Menu *menu = &g_special_rows;
-            menu->entries[0].text_id = 0x2DC0;
-            menu->entries[0].data = 0;
-            menu->entries[1].text_id = 0x2DC0;
-            menu->entries[1].data = 0;
-            menu->entries[2].text_id = 0x2DC0;
-            menu->entries[2].data = 0;
+            g_special_rows.entries[0].text_id = 0x2DC0;
+            g_special_rows.entries[0].data = 0;
+            g_special_rows.entries[1].text_id = 0x2DC0;
+            g_special_rows.entries[1].data = 0;
+            g_special_rows.entries[2].text_id = 0x2DC0;
+            g_special_rows.entries[2].data = 0;
         } else {
-            Menu *menu = &g_special_rows;
-            menu->entries[0].text_id = 0x3202;
-            menu->entries[0].data = g_page_short_cuts;
-            menu->entries[1].text_id = 0x320C;
-            menu->entries[1].data = g_page_random_stuff;
-            menu->entries[2].text_id = 0x323F;
-            menu->entries[2].data = g_page_first_person;
+            g_special_rows.entries[0].text_id = 0x3202;
+            g_special_rows.entries[0].data = g_page_short_cuts;
+            g_special_rows.entries[1].text_id = 0x320C;
+            g_special_rows.entries[1].data = g_page_random_stuff;
+            g_special_rows.entries[2].text_id = 0x323F;
+            g_special_rows.entries[2].data = g_page_first_person;
         }
         tab_screen_set_tables(&g_ui->tab_screen, g_help_rows, g_options_rows, (char *)&g_special_rows);
         tab_screen_switch_tab(&g_ui->tab_screen, 2);

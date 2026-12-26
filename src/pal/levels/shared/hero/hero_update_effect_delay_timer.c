@@ -14,26 +14,25 @@ extern s32 ref_L00_002A5310_00;
    the helper twice and stores the sum of the two answers. */
 void hero_update_effect_delay_timer_pal(void)
 {
-    Hero *hero_bytes = &g_hero;
     s32 first_delay;
     s32 second_delay;
     s32 biased_delay;
     s32 tick;
 
-    if (hero_bytes->blink_fired != 0)
+    if (g_hero.blink_fired != 0)
         return;
-    if (hero_bytes->blink_range == 0) {
-        hero_bytes->blink_deadline = ref_L00_002A5310_00 + 25;
+    if (g_hero.blink_range == 0) {
+        g_hero.blink_deadline = ref_L00_002A5310_00 + 25;
         return;
     }
-    if (g_frame_l00_counter > hero_bytes->blink_deadline) {
-        hero_bytes->blink_fired = 1;
-        first_delay = math_random_int_below(hero_bytes->blink_range);
-        second_delay = math_random_int_below(hero_bytes->blink_range);
+    if (g_frame_l00_counter > g_hero.blink_deadline) {
+        g_hero.blink_fired = 1;
+        first_delay = math_random_int_below(g_hero.blink_range);
+        second_delay = math_random_int_below(g_hero.blink_range);
         biased_delay = first_delay + 17;
         tick = ref_L00_002A5310_00;
         tick = tick + biased_delay;
         tick = tick + second_delay;
-        hero_bytes->blink_deadline = tick;
+        g_hero.blink_deadline = tick;
     }
 }

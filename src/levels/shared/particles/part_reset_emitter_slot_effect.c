@@ -20,6 +20,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "globals/feltzin_challenge_state.h"
 
 
 /* ---- Burst of points ---- */
@@ -128,7 +129,7 @@ typedef struct {
 } SpawnArea;
 
 extern SpawnArea *g_feltzin_enemy_table __attribute__((sda));
-extern int g_feltzin_challenge_state[]; /* the first one is the number of the area */
+extern FeltzinChallengeState g_feltzin_challenge_state;
 
 /* Starts a moby at a random place in the area of the current challenge, very small at first. */
 void moby_init_effect_from_table(Moby *moby)
@@ -141,7 +142,7 @@ void moby_init_effect_from_table(Moby *moby)
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
     moby_init_spawned_sub_object(moby, 1);
-    area = g_feltzin_enemy_table + g_feltzin_challenge_state[0];
+    area = g_feltzin_enemy_table + g_feltzin_challenge_state.count;
     vars->timer = 120;
     vars->sound_1C0 = -1;
     vars->sound_1C4 = -1;
@@ -359,13 +360,12 @@ void part_spawn_ring_sparkles(Moby *moby)
         ref_L05_004247C8_08(point, SPARKLE_TEXTURE, (ref_L05_004247C8_07(full_alpha) << 24) | white, 1, 0.25f, 0.1f,
                             ref_L05_004247C8_02());
         {
-            float half = 0.5f;
-            int alpha = ref_L05_004247C8_07(full_alpha * half);
+            int alpha = ref_L05_004247C8_07(full_alpha * 0.5f);
 
             color = ring->color;
             color &= PARTICLE_RGB;
             color |= alpha << 24;
-            ref_L05_004247C8_08(point, SPARKLE_TEXTURE, color, 1, half, 0.1f, ref_L05_004247C8_02());
+            ref_L05_004247C8_08(point, SPARKLE_TEXTURE, color, 1, 0.5f, 0.1f, ref_L05_004247C8_02());
         }
     }
     ring->turn_speed = 0.1338086f;
@@ -412,7 +412,7 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
     if (moby) {
         vars = moby->pvars;
         moby->update_dist = 255;
-        *(u16 *)&moby->draw_dist = 255;
+        moby->draw_dist = 255;
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;

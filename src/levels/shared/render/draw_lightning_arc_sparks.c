@@ -48,7 +48,7 @@ void DrawLightningArcSparks(void)
             packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = c;
             qcopy(&basis[3], &g_sheepinator_spark_positions[i]);
             qcopy(basis, &g_sheepinator_spark_directions[i]);
-            FastVecScale(&basis[2], ((Vec4 *)g_hero.gravity_dir), -1.0f);
+            FastVecScale(&basis[2], g_hero.gravity_dir, -1.0f);
             FastVecCross(&basis[1], basis, &basis[2]);
             vec_scale_to_length(&basis[1], &basis[1], 1.0f);
             FastVecCross(&basis[2], &basis[1], basis);

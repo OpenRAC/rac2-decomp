@@ -42,8 +42,8 @@ void hero_enter_from_pad_pal(Moby *moby) {
     SetCamera5Pose(camera_pos, camera_rot, 1, 0, 0);
     object_copy_vector_to_selected(camera_pos);
     cam_set_state_rotation(camera_rot);
-    qcopy_nc(moby->position, (g_hero.motion.pos));
-    qcopy_nc(moby->rot, (g_hero.motion.rot));
+    qcopy_nc(moby->position, g_hero.motion.pos);
+    qcopy_nc(moby->rot, g_hero.motion.rot);
     if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
     set_hero_animation_pal(0x7B, 0, 0.0f);
     if (g_cheat_mirrored_hero) moby->flags |= 0x8000;

@@ -197,7 +197,7 @@ finish_transition:
                     g_hero.vehicle_mode = saved_mode;
                     g_hero.moby = saved_player;
                 } else
-                    level_capture_checkpoint_state((Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.motion.rot);
+                    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             }
             moby_set_state(actor, 4, -1);
         }
@@ -217,7 +217,7 @@ finish_transition:
             if (!state->carrying_player)
                 state->velocity -= 0.020000001f;
             state->carrying_player = 1;
-            FastVecSub(&temp, (Vec4 *)g_hero.motion.pos, &actor->position);
+            FastVecSub(&temp, g_hero.motion.pos, &actor->position);
             forward_dot = FastVecDot(&temp, &actor->forward);
             right_dot = FastVecDot(&temp, &actor->right);
             gain = g_platform_sound_gain;
@@ -230,8 +230,8 @@ finish_transition:
                 g_platform_vec_a_x * 1.44f, g_platform_vec_a_y * 1.44f, g_platform_vec_a_z * 1.2f);
             math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tilt_velocity.f[1]), 0, target_y,
                 g_platform_vec_a_x * 1.44f, g_platform_vec_a_y * 1.44f, g_platform_vec_a_z * 1.2f);
-            mat_transform_offset_two_matrices((Vec4 *)g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
-            FastVecSub((Vec4 *)g_hero.motion.platform_delta, &camera_out, (Vec4 *)g_hero.motion.pos);
+            mat_transform_offset_two_matrices(g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
+            FastVecSub(g_hero.motion.platform_delta, &camera_out, g_hero.motion.pos);
             g_hero.motion.platform_delta[2] += actor->position.f[2] - point.f[2];
         } else {
             state->carrying_player = 0;

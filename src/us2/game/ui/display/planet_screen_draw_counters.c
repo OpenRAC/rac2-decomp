@@ -21,7 +21,6 @@ extern void widget_set_position(char *, float, float, float, float);
 /* Draws the info panel's counter texts for the current location, when it is one of the first twenty. (USA v2.00) */
 void planet_screen_draw_counters_us2(UiPlanetScreen *self)
 {
-    float zero = 0.0f;
     char *base = g_map_overlay_state;
 
     if ((unsigned int)(*(int *)(base + 0x230) - 1) < 20) {
@@ -31,7 +30,7 @@ void planet_screen_draw_counters_us2(UiPlanetScreen *self)
         sprintf(self->counter_texts, g_str_status_format, save_count_entries_above_threshold_us2(*(int *)(base + 0x230)),
                       level_get_table_value_us2(*(int *)(base + 0x230)));
         widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_info_panel_counter_shift_x,
-                      widget_get_position(self->counters)[1], zero, zero);
+                      widget_get_position(self->counters)[1], 0.0f, 0.0f);
         label_set_alignment(self->counters, 2);
         label_draw_us2(self->counters);
         label_draw_us2(&self->hint);

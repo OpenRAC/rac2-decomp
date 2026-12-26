@@ -72,7 +72,6 @@ void timed_ground_actor_update_pal(Moby *obj)
     char *vars = obj->pvars;
     int i, hit, action;
     float (*particles)[2];
-    Hero *hero;
 
     if (STATE(((char *)obj)) >= 2)
     moby_forward_position_call(obj, g_global_object_vector, 1);
@@ -117,8 +116,7 @@ void timed_ground_actor_update_pal(Moby *obj)
             level_store_value_pair_pal(0, spider_bot_draw_timer);
         /* fall through */
     case 1:
-        hero = &g_hero;
-        action = hero->state.current;
+        action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_L00_003FFBA0_00();
@@ -137,17 +135,16 @@ void timed_ground_actor_update_pal(Moby *obj)
         shop_trigger_current_state_effect(vars, vars);
         vec_add_object_direction_scaled(((Moby *)obj)->position, vars, 0.0044f);
         if (CollLine(&scratch.previous, ((Moby *)obj)->position, 0, obj, 0)) {
-            CollisionHit *collision = &g_collision_result;
-            Moby *other = (char *)collision->moby;
-            if (other && (other == hero->moby || other->oclass == 0x907))
+            Moby *other = (char *)g_collision_result.moby;
+            if (other && (other == g_hero.moby || other->oclass == 0x907))
                 break;
-            qcopy(((Moby *)obj)->position, (Vec4f *)&collision->point);
+            qcopy(((Moby *)obj)->position, (Vec4f *)&g_collision_result.point);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state_pal(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(((Moby *)obj)->position, ((Moby *)obj)->rot, obj);
             STATE(((char *)obj)) = 2;
             anim_start_blended_pal(obj, 1, 0, 10);
-            *(int *)&obj->anim_speed = 0;
+            obj->anim_speed = 0;
         }
         break;
     case 2:

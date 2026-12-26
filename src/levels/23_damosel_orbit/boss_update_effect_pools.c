@@ -51,9 +51,8 @@ void boss_update_effect_pools(char *object) {
         remaining = 49;
         do {
             if (*slot && *(float *)(state + 0x20) > 0.0f) {
-                Hero *hero = &g_hero;
 
-                if (((unsigned char *)hero->moby)[0x43] != 6 && fast_vec_dist(*slot + 0x10, hero->motion.pos) < 12.0f) {
+                if (((unsigned char *)g_hero.moby)[0x43] != 6 && fast_vec_dist(*slot + 0x10, g_hero.motion.pos) < 12.0f) {
                     if (boss_raise_stat_by_step(object, (int)*slot, group, 1)) {
                         if (((unsigned char *)*slot)[0x20] == 0) {
                             moby_set_state((unsigned char *)*slot, 16, 0);

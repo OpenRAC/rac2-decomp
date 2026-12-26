@@ -52,7 +52,7 @@ void extermibot_update_states(Moby *self)
             vars->idle_frames = math_random_int_below(30);
         } else {
             if (self->command == 0 && self->state_time > vars->idle_frames) {
-                *(int *)&vars->move.ground_moby = 0;
+                vars->move.ground_moby = 0;
                 extermibot_set_anim_on_parts(self, 2, 0, 3);
                 self->command = 1;
                 vec_scale_to_length(vec, self->rot_rows, 2.0f);

@@ -64,7 +64,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
         vars->frame = g_game_time;
         if (moby->state != 0) {
             /* A crate the hero touches from below breaks and drops its loot. */
-            FastVecSub(delta, (g_hero.motion.pos), moby->position);
+            FastVecSub(delta, g_hero.motion.pos, moby->position);
             matrix_mul_vec3(delta, delta, moby->rot_rows);
             if (math_fabs(delta[0]) < 0.55f && math_fabs(delta[1]) < 0.55f &&
                 delta[2] < 0.0f && delta[2] > -(g_hero.capsule_top + g_hero.capsule_radius) &&

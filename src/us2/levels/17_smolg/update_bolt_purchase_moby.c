@@ -52,7 +52,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid((g_hero.motion.pos), ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid(g_hero.motion.pos, ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -153,14 +153,14 @@ destroy:
     active = 0;
     if (!obj->next_seq) {
         active = 1;
-        if (vec_distance_xy((int)obj->position, (g_hero.motion.pos)) < 8.f
+        if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) ((BoltPurchaseVars *)data)->look_frames = 120;
             else fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->look_frames);
         } else if (((BoltPurchaseVars *)data)->look_frames) {
             ((BoltPurchaseVars *)data)->look_frames = 0;
-            qcopy((void *)((BoltPurchaseVars *)data)->unk_100, (Vec4 *)g_hero.motion.body_center);
+            qcopy((void *)((BoltPurchaseVars *)data)->unk_100, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->look_delay)) {
             ((BoltPurchaseVars *)data)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
@@ -170,7 +170,7 @@ destroy:
             FastVecAdd((int)((BoltPurchaseVars *)data)->unk_100, (int)((BoltPurchaseVars *)data)->unk_100, (int)obj->position);
         }
         if (((BoltPurchaseVars *)data)->look_frames) {
-            qcopy(&target, (Vec4 *)g_hero.motion.body_center);
+            qcopy(&target, g_hero.motion.body_center);
             speed = .04f;
         } else {
             qcopy(&target, (void *)((BoltPurchaseVars *)data)->unk_100);

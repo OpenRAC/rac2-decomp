@@ -205,7 +205,7 @@ void DrawMaktarChallengeHud(Moby *moby)
     three = 3;
     FontSetWindow(&score_window, x, y, g_hud_panel_d_window_left[0], g_hud_panel_d_window_right[0], g_hud_panel_d_window_height, h, 0, three);
     x = hud_coord((f32)g_hud_panel_c_pos_x, g_hud_label_scale, half);
-    do { y = hud_coord((f32)g_hud_panel_c_pos_y[0], g_hud_label_scale, half); } while (0);
+    y = hud_coord((f32)g_hud_panel_c_pos_y[0], g_hud_label_scale, half);
     h = hud_coord((f32)g_hud_panel_c_height, g_hud_label_scale, half);
     FontSetWindow(&score_label_window, x, y, g_hud_panel_c_window_left[0], g_hud_panel_c_window_right[0], g_hud_panel_c_window_height, h, 0, three);
     x = hud_coord((f32)g_hud_window_b_x, g_hud_label_scale, half);
@@ -216,7 +216,7 @@ void DrawMaktarChallengeHud(Moby *moby)
     FontSetWindow(&timer_window, x, y, g_hud_window_b_left[0], g_hud_window_b_top[0], g_hud_window_b_height, h, 0, three);
     three2 = 3;
     x = hud_coord((f32)g_hud_window_a_x, g_hud_label_scale, half);
-    do { t = (f32)g_hud_window_a_y[0] * g_hud_label_scale + half; y = t; } while (0);
+    t = (f32)g_hud_window_a_y[0] * g_hud_label_scale + half; y = t;
     do { h = hud_coord((f32)g_hud_window_a_box_height, g_hud_label_scale, half); } while (0);
     FontSetWindow(&timer_label_window, x, y, g_hud_window_a_left[0], g_hud_window_a_top[0], g_hud_window_a_height, h, 0, three);
     x = hud_coord((f32)g_hud_panel_b_pos_x, g_hud_label_scale, half);

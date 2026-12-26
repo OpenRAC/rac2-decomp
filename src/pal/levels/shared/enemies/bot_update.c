@@ -154,7 +154,7 @@ void bot_update_pal(Moby *object)
                 if (object->next_seq != 2) anim_start_blended_pal(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 8);
             } else {
                 if (object->in_view && object->seq != 1) {
-                    if (state->dodge_chance < 5) moby_aim_body_toward_point(object, (g_hero.motion.body_center));
+                    if (state->dodge_chance < 5) moby_aim_body_toward_point(object, g_hero.motion.body_center);
                     else bot_update_head_tilt_pal(object);
                 }
             }
@@ -174,7 +174,7 @@ void bot_update_pal(Moby *object)
                 if (object->next_seq) anim_start_blended_pal(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 8);
             }
             if ((g_frame_l03_counter & 15) == (((int)object >> 8) & 15))
-                state->side = moby_count_teammates_by_side(object, (g_hero.motion.pos));
+                state->side = moby_count_teammates_by_side(object, g_hero.motion.pos);
             break;
         case 5:
             if (flag_set_first_pending(object)) {
@@ -311,8 +311,8 @@ void bot_update_pal(Moby *object)
             break;
         case 16:
             if (flag_set_first_pending(object)) state->move.ground_moby = 0;
-            if (vec_distance_xy((g_hero.motion.pos), state->work_place->position) > 12.0f &&
-                !group_is_state_word_matching(object) && !moby_check_against_stored_value(state->work_place, (g_hero.motion.pos)))
+            if (vec_distance_xy(g_hero.motion.pos, state->work_place->position) > 12.0f &&
+                !group_is_state_word_matching(object) && !moby_check_against_stored_value(state->work_place, g_hero.motion.pos))
                 moby_place_held_object_pal(object);
             break;
         case 17:

@@ -154,7 +154,7 @@ void menu_select_next_usable_pal(Moby *moby) {
                     continue;
             }
             state->selected_challenge = i;
-            g_game_flag_table[0x3C] = *(u8 *)&state->selected_challenge;
+            g_game_flag_table[0x3C] = state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(0x10, 0x32, 0) != 0) {

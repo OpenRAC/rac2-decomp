@@ -89,7 +89,7 @@ u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {
-            *(u32 *)&record->parent = (u32)obj;
+            record->parent = obj;
             switch (id) {
             case 0xD4A /* moby class 3402 */:
                 rotor_reset_group(record);
@@ -385,24 +385,24 @@ s32 arena_get_group_index(Moby *obj) {
 s32 arena_consume_waiting_fighter(Moby *object, s32 class_id) {
     JobaClassCounterView *state = object->pvars;
     switch (class_id) {
-        case 0xd98 /* Joba security robot */:
-            if (state->fielde0 > 0) { state->fielde0--; return 1; }
-            break;
-        case 0xdcf /* Joba smasher robot */:
-            if (state->fielde4 > 0) { state->fielde4--; return 1; }
-            break;
-        case 0xdf4 /* moby class 3572 */:
-            if (state->fielde8 > 0) { state->fielde8--; return 1; }
-            break;
-        case 0xdf7 /* moby class 3575 */:
-            if (state->fieldec > 0) { state->fieldec--; return 1; }
-            break;
-        case 0xdf9 /* Joba fighter */:
-            if (state->fieldf0 > 0) { state->fieldf0--; return 1; }
-            break;
-        case 0xd37 /* moby class 3383 */:
-            if (state->fieldf4 > 0) { state->fieldf4--; return 1; }
-            break;
+    case 0xd98 /* Joba security robot */:
+        if (state->fielde0 > 0) { state->fielde0--; return 1; }
+        break;
+    case 0xdcf /* Joba smasher robot */:
+        if (state->fielde4 > 0) { state->fielde4--; return 1; }
+        break;
+    case 0xdf4 /* moby class 3572 */:
+        if (state->fielde8 > 0) { state->fielde8--; return 1; }
+        break;
+    case 0xdf7 /* moby class 3575 */:
+        if (state->fieldec > 0) { state->fieldec--; return 1; }
+        break;
+    case 0xdf9 /* Joba fighter */:
+        if (state->fieldf0 > 0) { state->fieldf0--; return 1; }
+        break;
+    case 0xd37 /* moby class 3383 */:
+        if (state->fieldf4 > 0) { state->fieldf4--; return 1; }
+        break;
     }
     return 0;
 }
@@ -661,7 +661,6 @@ void arena_update_fighters_inside(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
     Moby *member;
-    Hero *player;
 
     FOR_EACH_ID(cursor, 0xC0) {
         member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
@@ -705,8 +704,7 @@ void arena_update_fighters_inside(Moby *object) {
             break;
         }
     }
-    player = &g_hero;
-    if (arena_is_target_outside(object, player->moby, 1))
+    if (arena_is_target_outside(object, g_hero.moby, 1))
         hero_record_play_counters();
 }
 
@@ -757,48 +755,39 @@ void arena_release_spawn_groups(Moby *object) {
 /* maps the class index to its measured identifier */
 extern u32 g_level_l11_word_table[];
 
-/* The level's own jump table: the address of each case body. */
-extern void *jtbl_002BB0E0[13];
-
 /* Returns the text number of a challenge's title. */
 s32 arena_get_challenge_title_text_id(s32 index) {
-    static void * volatile tab[] = {
-        &&challenge_0, &&challenge_1, &&challenge_2, &&challenge_3, &&challenge_4, &&challenge_5, &&challenge_6, &&challenge_7,
-        &&challenge_8, &&challenge_9, &&challenge_10, &&challenge_11, &&challenge_12
-    };
 
-    if ((u32)index >= 13) {
-        goto def;
+    switch (index) {
+    case 0:
+        return 0x2F66;
+    case 1:
+        return 0x2F67;
+    case 2:
+        return 0x2F68;
+    case 3:
+        return 0x2F69;
+    case 4:
+        return 0x2F6A;
+    case 5:
+        return 0x2F6B;
+    case 6:
+        return 0x2F6C;
+    case 7:
+        return 0x2F6D;
+    case 9:
+        return 0x2F70;
+    case 10:
+        return 0x2F71;
+    case 8:
+        return 0x3243;
+    case 11:
+        return 0x3244;
+    case 12:
+        return 0x3245;
+    default:
+        return 0x2F66;
     }
-    goto *jtbl_002BB0E0[index];
-challenge_0:
-    return 0x2F66;
-challenge_1:
-    return 0x2F67;
-challenge_2:
-    return 0x2F68;
-challenge_3:
-    return 0x2F69;
-challenge_4:
-    return 0x2F6A;
-challenge_5:
-    return 0x2F6B;
-challenge_6:
-    return 0x2F6C;
-challenge_7:
-    return 0x2F6D;
-challenge_8:
-    return 0x2F70;
-challenge_9:
-    return 0x2F71;
-challenge_10:
-    return 0x3243;
-challenge_11:
-    return 0x3244;
-challenge_12:
-    return 0x3245;
-def:
-    return 0x2F66;
 }
 
 /* Claims the shared call slot for the state entry the caller's class identifier
@@ -819,21 +808,14 @@ s32 arena_queue_voice_line(Moby *obj, s32 idx) {
         s32 *slot_ptr = (s32 *)((u8 *)state + (idx - 0x14) * 4);
         line_value = slot_ptr[0x98];
     }
-    {
-        MusicStreamState *slot = &g_music_state;
 
-        if (slot->secondary.handle != 0) {
-            goto fail;
-        }
-        if (slot->queued_secondary_track != -1) {
-            goto fail;
-        }
-        slot->queued_secondary_track = (line_value & 0x3FFF) + 0x7D0;
-        slot->queued_volume = 0;
-        {
-            s16 *slot_ptr = (s16 *)((u8 *)state + idx * 2 + 0x2A0);
-            *slot_ptr = 1;
-        }
+    if (g_music_state.secondary.handle != 0) goto fail;
+    if (g_music_state.queued_secondary_track != -1) goto fail;
+    g_music_state.queued_secondary_track = (line_value & 0x3FFF) + 0x7D0;
+    g_music_state.queued_volume = 0;
+    {
+        s16 *slot_ptr = (s16 *)((u8 *)state + idx * 2 + 0x2A0);
+        *slot_ptr = 1;
     }
     return 1;
 fail:

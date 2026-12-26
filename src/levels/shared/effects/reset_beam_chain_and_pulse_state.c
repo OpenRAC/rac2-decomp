@@ -41,9 +41,9 @@ void ResetBeamChainAndPulseState(Moby *owner)
     for (i = 10; i >= 0; i--) {
         FastVecAdd(&g_lightning_beam_points[11 - i], &g_lightning_beam_offsets[11 - i], &shift);
     }
-    *(int *)&g_ribbon_scroll_u = 0;
-    *(int *)&g_ribbon_scroll_v = 0;
-    *(int *)&g_ribbon_scroll_w = 0;
+    g_ribbon_scroll_u = 0;
+    g_ribbon_scroll_v = 0;
+    g_ribbon_scroll_w = 0;
     g_lightning_spin_angle[0] = 0;
     g_lightning_spark_cooldown[0] = 0;
     for (slot = 0; slot < 3; slot++) {

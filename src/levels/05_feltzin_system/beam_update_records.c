@@ -13,11 +13,12 @@
 #include "structs/camera.h"
 #include "globals/beam_entry.h"
 #include "structs/collision.h"
+#include "globals/feltzin_challenge_state.h"
 
 extern BeamEntry g_beam_records[];
 extern CameraSystem g_camera_l05_state;
 extern CollisionHit g_collision_l05_result;
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern char g_beam_burst_colors[8];
 /* The particle spawner (position, kind, velocity, color, count; four floats): the floats are
    declared first, each register bank keeps its order (a0-t0, f12-f15). */
@@ -36,7 +37,7 @@ void beam_update_records(char *obj)
         if (record->owner != obj) continue;
         position = (char *)&record->position;
         state = moby_get_motion_data(obj);
-        if (g_feltzin_challenge_state[11] == 1 || state->is_active == 0) {
+        if (g_feltzin_challenge_state.pending == 1 || state->is_active == 0) {
             record->owner = 0;
             continue;
         }

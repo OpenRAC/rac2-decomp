@@ -117,7 +117,7 @@ void bouncing_child_launcher_update_pal(Moby *obj) {
                 FastVecAdd(position, position, obj->position);
                 protopet_launch_shot(child, position, velocity);
                 low = g_turret_fire_timer_min;
-                *(s32 *)&child->parent = (s32)obj;
+                child->parent = obj;
                 vars->fire_timer = ((s32)math_random_int_range(low, g_turret_fire_timer_max) * 5 + 2) / 6;
             }
         } else if (vars->fire_timer == -1) {

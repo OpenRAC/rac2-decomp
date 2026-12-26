@@ -23,11 +23,10 @@ void effect_l17_spawner_update_pal(s32 moby_ref)
     f32 scale;
 
     if (obj->state == 0) {
-        u8 one = 1;
 
         obj->update_dist = 0xFF;
-        obj->state_time = one;
-        obj->state = one;
+        obj->state_time = 1;
+        obj->state = 1;
     }
     {
         s32 v = (s32)obj->state_time - 1;

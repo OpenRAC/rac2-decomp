@@ -9,6 +9,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "globals/feltzin_challenge_state.h"
 
 
 extern void *state_get_stored_pointer_value(char *object);
@@ -85,7 +86,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
 
 
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and resets its timers. */
@@ -99,7 +100,7 @@ void feltzin_enemy_init_position_pal(char *obj)
     ((Moby *)obj)->flags = ((Moby *)obj)->flags | 0x100;
     *(int *)(moby_get_motion_data(obj) + 0x148) = 0x14;
     moby_init_spawned_sub_object_pal(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;

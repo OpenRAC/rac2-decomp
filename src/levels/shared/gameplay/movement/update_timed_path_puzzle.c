@@ -125,7 +125,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
     case 4:
         if (path->f56) {
             if (path->last != path->current) {
-                vars->selected = *(u16 *)&vars->goal_index;
+                vars->selected = vars->goal_index;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {

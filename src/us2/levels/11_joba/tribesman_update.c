@@ -242,7 +242,7 @@ void tribesman_l11_update_us2(Moby *object)
             moby_set_state(object, 0x1e, 2);
             node = 0;
             nearest = 0;
-            for (; node < (*(int *)((char *)(g_path_l11_table[(state->escape_path)]) + 0)); ++node) {
+            for (; node < (*(int *)((char *)(g_path_l11_table[(state->escape_path)]))); ++node) {
                 float d = vec_distance_xy((((char *)object->position)), g_path_l11_table[(state->escape_path)] + 0x10 + node * 0x10);
                 if (d < nearest_distance) {
                     nearest_distance = d;
@@ -440,7 +440,7 @@ void tribesman_l11_update_us2(Moby *object)
                 (state->child_29C->update_dist) = (object->update_dist);
                 (state->child_29C->draw_dist) = ((unsigned short)object->draw_dist);
                 (state->child_29C->in_view) = 1;
-                *(long *)(((char *)state->child_29C) + 0x38) = *(long *)&object->light;
+                *(long *)(((char *)state->child_29C) + 0x38) = object->light;
                 refresh_moby_spatial_bounds(((char *)state->child_29C));
                 (state->child_29C->collision) = 0;
                 moby_copy_joint_transform_to_object(object, ((char *)state->child_29C), 3, 0);
@@ -653,9 +653,9 @@ void tribesman_l11_update_us2(Moby *object)
         if (path_follow_nodes((char *)object, g_path_l11_table[(state->enter_path)]) != 0) {
             path = g_path_l11_table[(state->enter_path)];
             distance = vec_distance_xy((((char *)object->position)), path + 0x10);
-            other_angle = vec_distance_xy((((char *)object->position)), path + (*(int *)((char *)(path) + 0)) * 0x10);
-            if (other_angle < distance) path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], 0, (*(int *)((char *)(path) + 0)) - 1);
-            else path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], (*(int *)((char *)(path) + 0)) - 1, 0);
+            other_angle = vec_distance_xy((((char *)object->position)), path + (*(int *)((char *)(path))) * 0x10);
+            if (other_angle < distance) path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], 0, (*(int *)((char *)(path))) - 1);
+            else path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], (*(int *)((char *)(path))) - 1, 0);
             if (math_random_int_below(5) == 1) {
                 ((object->next_seq) != 0x19 ? anim_start_blended(object, 0x19, 0, 15) : (void)0);
                 moby_set_state(object, 0x10, -1);
@@ -684,15 +684,15 @@ void tribesman_l11_update_us2(Moby *object)
         if (((object->anim_flags) & 2) != 0) {
             path = g_path_l11_table[(state->enter_path)];
             distance = vec_distance_xy((((char *)object->position)), path + 0x10);
-            other_angle = vec_distance_xy((((char *)object->position)), path + (*(int *)((char *)(path) + 0)) * 0x10);
-            if (other_angle < distance) path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], 0, (*(int *)((char *)(path) + 0)) - 1);
-            else path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], (*(int *)((char *)(path) + 0)) - 1, 0);
+            other_angle = vec_distance_xy((((char *)object->position)), path + (*(int *)((char *)(path))) * 0x10);
+            if (other_angle < distance) path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], 0, (*(int *)((char *)(path))) - 1);
+            else path_set_follower_nodes(object, g_path_l11_table[(state->enter_path)], (*(int *)((char *)(path))) - 1, 0);
             moby_set_state(object, 14, -1);
             ((object->next_seq) != 0x10 ? anim_start_blended(object, 0x10, 0, 20) : (void)0);
         }
         break;
     case 19:
-        moby_turn_toward_position((struct family_27f9_object *)object, (float *)g_hero.moby, (float *)&state->brake,
+        moby_turn_toward_position((struct family_27f9_object *)object, g_hero.moby, (float *)&state->brake,
                      0.001f, 0.01f, 0.1f);
         if (((object->anim_flags) & 2) != 0) {
             ((object->next_seq) != 0x17 ? anim_start_blended(object, 0x17, 0, 20) : (void)0);
@@ -703,7 +703,7 @@ void tribesman_l11_update_us2(Moby *object)
         break;
     case 20:
         state->damage_taken = 1;
-        moby_turn_toward_position((struct family_27f9_object *)object, (float *)g_hero.moby, (float *)&state->brake,
+        moby_turn_toward_position((struct family_27f9_object *)object, g_hero.moby, (float *)&state->brake,
                      0.001f, 0.01f, 0.1f);
         moby_set_controller_speed_limits(object, 0.000555555569f, 0.01666666754f, 0.001163552981f, 0.1047197729f);
         moby_l01_turn_toward_target((char *)object, state->goal);
@@ -725,9 +725,9 @@ void tribesman_l11_update_us2(Moby *object)
         if (((object->anim_flags) & 2) != 0) {
             path = g_path_l11_table[(state->exit_path)];
             distance = vec_distance_xy((((char *)object->position)), path + 0x10);
-            other_angle = vec_distance_xy((((char *)object->position)), path + (*(int *)((char *)(path) + 0)) * 0x10);
-            if (other_angle < distance) path_set_follower_nodes(object, g_path_l11_table[(state->exit_path)], 0, (*(int *)((char *)(path) + 0)) - 1);
-            else path_set_follower_nodes(object, g_path_l11_table[(state->exit_path)], (*(int *)((char *)(path) + 0)) - 1, 0);
+            other_angle = vec_distance_xy((((char *)object->position)), path + (*(int *)((char *)(path))) * 0x10);
+            if (other_angle < distance) path_set_follower_nodes(object, g_path_l11_table[(state->exit_path)], 0, (*(int *)((char *)(path))) - 1);
+            else path_set_follower_nodes(object, g_path_l11_table[(state->exit_path)], (*(int *)((char *)(path))) - 1, 0);
             moby_set_state(object, 22, -1);
             ((object->next_seq) != 0x10 ? anim_start_blended(object, 0x10, 0, 20) : (void)0);
         }
@@ -756,7 +756,7 @@ void tribesman_l11_update_us2(Moby *object)
             break;
         }
         if ((state->has_route) == 0) {
-            moby_turn_toward_target_and_step((char *)object, (g_hero.motion.pos), (state->angle_298));
+            moby_turn_toward_target_and_step((char *)object, g_hero.motion.pos, (state->angle_298));
         } else if (tribesman_turn_toward_point((char *)object, (char *)(Vector *)g_hero.motion.pos, (object->rot[2]), 7.0f, 0.25f, (state->angle_298)) != 0 &&
                    (object->group) <= g_tribe_group_limit && moby_count_group_not_in_state((object->group), -1) > 1) {
             unsigned short *ids;
@@ -993,7 +993,7 @@ void tribesman_l11_update_us2(Moby *object)
         }
         break;
     case 25:
-        moby_turn_toward_position((struct family_27f9_object *)object, (float *)g_hero.moby, (float *)&state->brake, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position((struct family_27f9_object *)object, g_hero.moby, (float *)&state->brake, 0.001f, 0.01f, 0.1f);
         if (vec_distance_xy((((char *)object->position)), (Vector *)g_hero.motion.pos) > 12.0f) {
             ((object->next_seq) != 15 ? anim_start_blended(object, 15, 0, 10) : (void)0);
             moby_set_state(object, 0x1a, -1);
@@ -1015,7 +1015,7 @@ void tribesman_l11_update_us2(Moby *object)
                 moby_set_state(object, 0x19, -1);
             }
         } else {
-            moby_turn_toward_target_and_step((char *)object, (g_hero.motion.pos), (state->angle_298));
+            moby_turn_toward_target_and_step((char *)object, g_hero.motion.pos, (state->angle_298));
         }
         if (vec_distance_xy((((char *)object->position)), (Vector *)g_hero.motion.pos) < 8.0f) {
             ((object->next_seq) != 0x15 ? anim_start_blended(object, 0x15, 0, 10) : (void)0);
@@ -1042,7 +1042,7 @@ void tribesman_l11_update_us2(Moby *object)
             moby_set_state(object, 0x1c, -1);
         } else {
             moby_set_controller_speed_limits(object, 0.000555555569f, 0.01666666754f, 0.001163552981f, 0.1047197729f);
-            moby_turn_toward_target_and_step((char *)object, (g_hero.motion.pos), (state->angle_298));
+            moby_turn_toward_target_and_step((char *)object, g_hero.motion.pos, (state->angle_298));
         }
         break;
     case 30:

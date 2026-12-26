@@ -51,9 +51,7 @@ extern s32 receiver_bot_start_sequence(s32);
 /* Runs the hero once per frame: checks for damage, updates timers and hands the hero over to the game. */
 void hero_l20_update_frame(void)
 {
-    Hero *base;
     char *blk;
-    Hero *hero;
     unsigned int now;
     unsigned int then;
 
@@ -61,17 +59,16 @@ void hero_l20_update_frame(void)
     hero_update_frame_input();
     hero_process_action_command();
 
-    base = &g_hero;
-    if (base->vehicle_mode == HERO_AS_CLANK) {
-        hero_find_ledge_grab(&base->motion, base->motion.rot, base->ledge_pull_pos);
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
+        hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
         UpdateHeroMotionResponseParameters();
     }
-    if (base->vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == 4) {
         if (g_hero_hazard_flag == 0) {
-            if (base->move_lock_timer == 0) {
-                if (base->state.current != HERO_STATE_STAND_STILL) {
-                    if (FastDecTimer(*(int *)((int)base->moby + 0x68) + 0x3BC) != 0) {
-                        base->health.hp = 0;
+            if (g_hero.move_lock_timer == 0) {
+                if (g_hero.state.current != HERO_STATE_STAND_STILL) {
+                    if (FastDecTimer(*(int *)((int)g_hero.moby + 0x68) + 0x3BC) != 0) {
+                        g_hero.health.hp = 0;
                         hero_l20_set_move_state(HERO_STATE_DEATH_145, 1);
                     }
                     if (g_current_map_index == 0x14) {
@@ -93,31 +90,30 @@ void hero_l20_update_frame(void)
         }
     }
 
-    base = &g_hero;
     hero_l20_decide_state_transition();
     RebuildRegionObjectMembership();
 
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds();
     attachment_update_all();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
-    if (base->vehicle_mode == HERO_AS_CLANK) {
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         g_hero_frame_time = g_hero_float_param;
         UpdateHeroGlowAndExtraManipulators();
         UpdateHeroJointEffect();
         hero_update_held_object();
-        if (base->antenna_flash_request != 0) {
-            PlayMobySound((void *)(base->antenna_flash_request + 0x10), 0,
-                          (void *)((u32)base->moby));
-            base->antenna_flash_timer = 0x39;
-            base->antenna_flash_kind = *(u16 *)&base->antenna_flash_request;
+        if (g_hero.antenna_flash_request != 0) {
+            PlayMobySound((void *)(g_hero.antenna_flash_request + 0x10), 0,
+                          (void *)((u32)g_hero.moby));
+            g_hero.antenna_flash_timer = 0x39;
+            g_hero.antenna_flash_kind = g_hero.antenna_flash_request;
         }
-        base->antenna_flash_request = 0;
+        g_hero.antenna_flash_request = 0;
     }
     {
         char *pos = &g_hero.motion;
@@ -130,6 +126,5 @@ void hero_l20_update_frame(void)
             receiver_bot_start_sequence(*(int *)(g + 0x2290));
     }
     UpdateHeroMobyProbedHeightBounds();
-    hero = &g_hero;
-    light_moby_from_zones((int)hero->moby);
+    light_moby_from_zones((int)g_hero.moby);
 }

@@ -32,7 +32,7 @@ s32 arena_activate_fighter_of_class_pal(Moby *obj, s32 id, s32 flag) {
 
         if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {
-            *(u32 *)&record->parent = (u32)obj;
+            record->parent = obj;
             if (flag != 0) {
                 return arena_place_and_start_fighter_pal(obj, record);
             }

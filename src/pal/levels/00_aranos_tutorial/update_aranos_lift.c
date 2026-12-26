@@ -126,7 +126,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
         brightness = (value << 8) | 0x80000000;
         color = (value << 16) | brightness;
         ctx->child->color = color | value;
-        if (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) < 6.0f && obj->animation == 2)
+        if (vec_distance_xy(&obj->position, g_hero.motion.pos) < 6.0f && obj->animation == 2)
             anim_start_blended_pal(obj, 1, 0, 5);
         if (hero_is_current_selected_id((int)ctx->child)) {
             if (!ctx->active) {
@@ -159,7 +159,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
                           0.02f, 0.3f, 0.120000005f);
             ++ctx->frames;
         } else {
-            if (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
+            if (vec_distance_xy(&obj->position, g_hero.motion.pos) > 1.2f) {
                 ctx->active = 0;
                 STOP_SOUND();
                 moby_set_state(obj, 1, -1);
@@ -181,7 +181,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
 
         if (ctx->lowerHeight < height) {
             if (height - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < height) {
-                if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->blockFlag)) break;
+                if (IsPointInCuboid(g_hero.motion.pos, ctx->blockFlag)) break;
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
                               0.02f, 0.3f, 0.120000005f);
                 ++ctx->frames;
@@ -192,7 +192,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
             }
             break;
         }
-        if (vec_distance_xy(&obj->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
+        if (vec_distance_xy(&obj->position, g_hero.motion.pos) > 1.2f) {
             ctx->active = 1;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);

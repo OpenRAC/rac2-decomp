@@ -161,7 +161,7 @@ update_charge:
                 speed = -speed;
                 vec_scale_to_length(velocity, moby->rot_rows[1], speed);
             } else
-                vec_scale_to_length(velocity, (g_hero.facing), speed);
+                vec_scale_to_length(velocity, g_hero.facing, speed);
             if (g_hero.aim_target)
                 vec_compute_object_to_target(g_hero.aim_target, (char *)origin, (char *)velocity, 0.40000004f);
             g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)*(int *)(state + 4), (char *)origin, (char *)velocity);

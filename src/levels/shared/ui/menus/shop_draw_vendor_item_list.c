@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/gameplay.h"
 #include "structs/vendor.h"
+#include "globals/screen_width.h"
 
 /* shop_draw_vendor_item_list: vendor list rows with a colour search. Own unit, default
  * -O2 -G0 -ffunction-sections. The search's do/while(0) group starts with the
@@ -13,7 +14,7 @@
  */
 extern float g_menu_slide_scale[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
-extern int g_screen_width[] __attribute__((sda));
+extern ScreenWidth g_screen_width __attribute__((sda));
 extern int g_screen_height[] __attribute__((sda));
 extern VendorState g_level_vendor_state;
 typedef struct { int key; unsigned int color; } MenuColor;
@@ -43,8 +44,8 @@ void shop_draw_vendor_item_list(void)
     else if(g_level_vendor_state.row_scroll>0) g_level_vendor_state.row_scroll-=4;
     color=0xf0f0b0;
     pulse=(subtract_integer_with_clamp(((g_level_vendor_state.timer<<2)&63)-32)+64)*0x10202;
-    DrawFramebufferRect(229,MY(325.0f),285,MY(381.0f),g_screen_width[0],g_screen_height[0],0x80000000|pulse);
-    DrawFramebufferRect(231,MY(327.0f),283,MY(379.0f),g_screen_width[0],g_screen_height[0],0x80442d00);
+    DrawFramebufferRect(229,MY(325.0f),285,MY(381.0f),g_screen_width.width,g_screen_height[0],0x80000000|pulse);
+    DrawFramebufferRect(231,MY(327.0f),283,MY(379.0f),g_screen_width.width,g_screen_height[0],0x80442d00);
     y=g_level_vendor_state.row_scroll-47;
     { int i;
     for(i=-5;i<7;i++,y+=56) {

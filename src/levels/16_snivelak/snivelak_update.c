@@ -20,6 +20,7 @@
 #include "game/render.h"
 #include "game/hero.h"
 #include "globals/request_queue_data.h"
+#include "globals/camera_position_data.h"
 
 /* Measured partial view of the boss's private record, through offset 0x36f. */
 typedef struct {
@@ -88,7 +89,7 @@ extern float g_snivelak_aim_time __attribute__((sda));
 extern float g_snivelak_aim_decay_rate __attribute__((sda));
 extern unsigned int g_frame_l16_counter;
 extern float g_snivelak_room_fade;
-extern float g_camera_l16_position[4];
+extern CameraPositionData g_camera_l16_position;
 
 /* Current C interfaces and retail-observed register banks for assembly callees. */
 extern void UpdateSnivelakBossDamage(u8 *);
@@ -473,7 +474,7 @@ void snivelak_update(Moby *moby)
                 *(VecQuad *)work.vectors.position = q;
             }
             FastVecAdd(work.vectors.position, work.vectors.position, moby->position);
-            FastVecSub(work.vectors.offset, g_camera_l16_position, work.vectors.position);
+            FastVecSub(work.vectors.offset, g_camera_l16_position.position, work.vectors.position);
             vec_scale_to_length(work.vectors.offset, work.vectors.offset, 1.0f);
             part_spawn_blast_effect_moby(moby, work.vectors.position, work.vectors.offset, 0.0f);
             snd_play_from_class_bank(6, 0, (char *)moby, 0xf78);

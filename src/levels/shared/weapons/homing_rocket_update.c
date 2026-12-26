@@ -16,7 +16,7 @@ typedef union { HomingRocketColorsA colors; Vec4 vectors[2]; } HomingUpdateColor
 extern HomingUpdateTemplate g_homing_update_template;
 extern unsigned char *g_homing_rocket_particle_color;
 extern float g_camera_alignment_value MACRO_ADDR;
-extern unsigned char g_camera_l04_state[];
+extern CameraSystem g_camera_l04_state;
 extern unsigned char g_special_moby_list[];
 extern char g_camera_l04_position[];
 extern HomingRocketColorsA g_homing_rocket_colors_a, g_homing_rocket_colors_b;
@@ -225,11 +225,11 @@ void homing_rocket_update(Moby *rocket) {
     direction.f[0]=0;
     rocket->command=0;
     {
-        CameraSystem *shake=(CameraSystem *)g_camera_l04_state;
+        CameraSystem *shake=(CameraSystem *)&g_camera_l04_state;
         if(camDist<20) shake->shake[0].amplitude=0.4f-camDist*0.0175f;
         else shake->shake[0].amplitude=0.050000012f;
     }
-    camera=(CameraSystem *)g_camera_l04_state;
+    camera=(CameraSystem *)&g_camera_l04_state;
     camera->shake[0].frames=25; camera->shake[0].frames_max=0;
     moby_spawn_template_effect(&settings,rocket->position,0,0);
     FastVecSub(&random,rocket->position,camera->pos);

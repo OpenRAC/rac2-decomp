@@ -31,20 +31,18 @@ extern s32 ref_US2_L08_00420068_00(s32, s32);
 void vehicle_end_ride_us2(Moby *moby)
 {
     MiningVehicleVars *vars;
-    Hero *hero;
     L08Scratch scratch;
 
     vars = moby->pvars;
     script_queue_keyed_request(vars->request_key, vars->request);
     level_set_game_state_pair_us2(0, 0, 1);
-    hero = &g_hero;
-    hero->hide_hero = 0;
+    g_hero.hide_hero = 0;
     ref_US2_L08_00420068_00(0, 1);
-    hero->move_lock_timer = 10;
-    *(s32 *)&hero->ship_moby = 0;
+    g_hero.move_lock_timer = 10;
+    g_hero.ship_moby = 0;
     pad_clear_port_state();
-    hero->motion.platform_delta[2] = 0.16666667f;
-    hero->ship_class = -1;
+    g_hero.motion.platform_delta[2] = 0.16666667f;
+    g_hero.ship_class = -1;
     if (vars->unk_074 != 0)
         DeleteMoby((void *)vars->unk_074);
     vars->unk_074 = 0;
@@ -56,9 +54,9 @@ void vehicle_end_ride_us2(Moby *moby)
     scratch.s.scale = 0.7f;
     FastVecAdd((char *)&scratch, (char *)moby->position, (char *)&scratch);
     moby->collision = 0;
-    if (CollLine(hero->motion.pos, (char *)&scratch, 2, (void *)(u32)hero->moby, 0) != 0) {
+    if (CollLine(g_hero.motion.pos, (char *)&scratch, 2, (void *)(u32)g_hero.moby, 0) != 0) {
         qcopy(&scratch, &g_collision_l08_hit_point);
-        if (coll_test_point((char *)&scratch, 2, (void *)(u32)hero->moby, 0.4f) != 0) {
+        if (coll_test_point((char *)&scratch, 2, (void *)(u32)g_hero.moby, 0.4f) != 0) {
             qcopy(&scratch, &g_collision_l08_hit_point);
         }
     }

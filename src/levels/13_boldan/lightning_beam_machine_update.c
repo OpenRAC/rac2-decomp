@@ -20,7 +20,6 @@ typedef struct {
 void lightning_beam_machine_update(Moby *moby)
 {
     LightningBeamVars *vars;
-    s32 one;
     L13_Quad check_pos;
 
     vars = moby->pvars;
@@ -32,15 +31,14 @@ void lightning_beam_machine_update(Moby *moby)
     }
     if (vars->is_silent == 0)
         return;
-    one = 1;
     switch (moby->state) {
     case 0:
         lightning_beam_build(moby);
         vars->timer = vars->off_frames;
         moby->state = 2;
         vars->radius = 2.5f;
-        vars->unk_008 = one;
-        vars->unk_00A = one;
+        vars->unk_008 = 1;
+        vars->unk_00A = 1;
         break;
     case 1:
         if (g_lightning_beam_countdown != 0 && vars->fade_frames == 0) {

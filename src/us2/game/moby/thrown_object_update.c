@@ -54,7 +54,6 @@ void thrown_object_update_us2(Moby *moby)
 {
     char old_pos[16], ahead[16], behind[16];
     char *vars = moby->pvars;
-    Hero *hero;
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)(char)moby->state >= 2) {
@@ -103,9 +102,8 @@ void thrown_object_update_us2(Moby *moby)
     }
         /* fall through */
     case 1: {
-        hero = &g_hero;
-        if (hero->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || hero->state.current == HERO_STATE_STAND_STILL || hero->state.current == HERO_STATE_AT_TARGET_POSE || hero->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
-            hero->state.current == HERO_STATE_LEDGE_HANG_ENTRY || hero->state.current == HERO_STATE_LEDGE_HANG || hero->state.current == HERO_STATE_BOUNCE_JUMP || hero->state.current == HERO_STATE_GRIND) {
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_AT_TARGET_POSE || g_hero.state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+            g_hero.state.current == HERO_STATE_LEDGE_HANG_ENTRY || g_hero.state.current == HERO_STATE_LEDGE_HANG || g_hero.state.current == HERO_STATE_BOUNCE_JUMP || g_hero.state.current == HERO_STATE_GRIND) {
             ref_L00_003DD6A8_11();
             moby->state = 7;
             ref_L00_003DD6A8_12();
@@ -124,7 +122,7 @@ void thrown_object_update_us2(Moby *moby)
         if (ref_L00_003DD6A8_04(old_pos, moby->position, 2, moby, 0)) {
             char *hit_info = g_collision_result;
             Moby *hit = *(char **)(hit_info + 0x18);
-            if (hit && (hit == hero->moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            if (hit && (hit == g_hero.moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(moby->position, hit_info + 0x20);
             ref_L00_003DD6A8_17(vars);
             ref_L00_003DD6A8_07(6, 0, 1);
@@ -132,7 +130,7 @@ void thrown_object_update_us2(Moby *moby)
             ref_L00_003DD6A8_19(moby->position, moby->rot, moby);
             moby->state = 2;
             ref_L00_003DD6A8_20(moby, 1, 0, 10);
-            *(int *)&moby->anim_speed = 0;
+            moby->anim_speed = 0;
             return;
         }
         break;

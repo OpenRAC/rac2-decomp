@@ -20,7 +20,6 @@ void trigger_hint_update(Moby *moby)
 {
     TriggerHintVars *vars = moby->pvars;
     s16 phase;
-    Hero *hero;
     u8 *timers;
     u8 *counters;
 
@@ -38,10 +37,9 @@ void trigger_hint_update(Moby *moby)
             vars->phase = 1;
         break;
     case 1:
-        hero = &g_hero;
-        if (hero->state.current == HERO_STATE_GRIND_HURT) {
+        if (g_hero.state.current == HERO_STATE_GRIND_HURT) {
             vars->phase = 0;
-        } else if (IsPointInCuboid(&hero->motion, vars->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
+        } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_08) != 0 && g_item_enabled_flags[ITEM_HYDRO_PACK] == 0) {
             g_item_enabled_flags[ITEM_HYDRO_PACK] = 1;
             snd_play_from_global_bank(1, 0, 0);
             msg_box_show_short_text_id(0x1233, -1);

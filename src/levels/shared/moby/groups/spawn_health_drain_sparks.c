@@ -37,7 +37,7 @@ void SpawnHealthDrainSparks(char *object)
             gravity_get_up_direction(slot->object + 0x10, (char *)reference, 1);
             FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);
             owner = slot->object;
-            reference[0] += *(float *)(owner + 0) * 0.0009765f;
+            reference[0] += *(float *)owner * 0.0009765f;
             reference[1] += *(float *)(owner + 4) * 0.0009765f;
             reference[2] += *(float *)(owner + 8) * 0.0009765f;
             for (j = 0; j < 2; j++) {
@@ -49,7 +49,7 @@ void SpawnHealthDrainSparks(char *object)
                 elevation = math_random_angle();
                 vec_build_spherical_offset(position, magnitude, angle, elevation);
                 owner = slot->object;
-                position[0] += *(float *)(owner + 0) * 0.0009765f;
+                position[0] += *(float *)owner * 0.0009765f;
                 position[1] += *(float *)(owner + 4) * 0.0009765f;
                 position[2] += *(float *)(owner + 8) * 0.0009765f;
                 kind = math_random_int_range(1, 5);

@@ -65,7 +65,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                             *(f32 *)record -= damage;
                             record->hit_kind = state->info.hit_kind;
                             record->attacker = (s32)state->info.attacker;
-                            record->attack_time = *(u16 *)&state->info.attack_time;
+                            record->attack_time = state->info.attack_time;
                         }
                         entity->hit_slot = MOBY_NO_HIT;
                     }

@@ -11,19 +11,18 @@ extern int g_hero_special_flag __attribute__((sda));
 /* Reads the hero's button action this frame and switches the hero to the matching state (jump, glide, swing and so on). */
 void hero_handle_action_input(void)
 {
-    Hero *player = &g_hero;
-    short action = player->ground_type;
-    unsigned char saved = player->ground_sound_class;
+    short action = g_hero.ground_type;
+    unsigned char saved = g_hero.ground_sound_class;
     int active;
-    FastMemZero16((short *)&player->ground_type, 16);
-    player->ground_sound_class = saved;
-    player->ground_type = action;
-    player->wading = 0;
-    player->magnet_mode = 0;
-    if (player->tilt_disabled) return;
+    FastMemZero16((short *)&g_hero.ground_type, 16);
+    g_hero.ground_sound_class = saved;
+    g_hero.ground_type = action;
+    g_hero.wading = 0;
+    g_hero.magnet_mode = 0;
+    if (g_hero.tilt_disabled) return;
     active = 0;
-    if (player->grounded_frames ||
-        (player->state.current == HERO_STATE_CHARGE_BOOTS && player->ground_distance < 0.4f))
+    if (g_hero.grounded_frames ||
+        (g_hero.state.current == HERO_STATE_CHARGE_BOOTS && g_hero.ground_distance < 0.4f))
         active = 1;
     if (action == -1) return;
     if (action == GROUND_MAGNET && g_hero.grab_lockout == 0 &&

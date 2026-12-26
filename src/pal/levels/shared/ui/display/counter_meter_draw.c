@@ -59,7 +59,7 @@ s32 counter_meter_draw_pal(void)
     Style style;
     char text[16];
     Meter *state = *(Meter **)(g_counter_meter_current + 0x68);
-    f32 t, fade, bottom, size, z, half, half2;
+    f32 t, fade, bottom, size, z, half2;
     s32 r, texture, x, y, x2, y2, width, height, one, one2, entry;
     char *label;
 
@@ -80,10 +80,9 @@ s32 counter_meter_draw_pal(void)
         hero_end_saved_float_hold();
     }
     do {
-        half = 0.5f;
         t = (fade - state->fade) * size;
-        fade = t * half;
-        r = (s32)(g_counter_meter_margin_scale * g_hud_l08_scale + half);
+        fade = t * 0.5f;
+        r = (s32)(g_counter_meter_margin_scale * g_hud_l08_scale + 0.5f);
     } while (0);
     one = 1;
     style = g_counter_meter_style;
@@ -91,7 +90,7 @@ s32 counter_meter_draw_pal(void)
     texture = GetIconFrame(0xEAA2, mode_get_selector());
     x = FloatToInt(g_counter_meter_x_offset + fade);
     t = g_hud_l08_scale;
-    y = FloatToInt(bottom + (f32)screen_y(fade - (f32)g_counter_meter_fade_offset, t, half, one));
+    y = FloatToInt(bottom + (f32)screen_y(fade - (f32)g_counter_meter_fade_offset, t, 0.5f, one));
     half2 = 0.5f;
     one2 = 1;
     width = FloatToInt(size * state->fade);

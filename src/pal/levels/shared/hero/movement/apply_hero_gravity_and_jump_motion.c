@@ -92,11 +92,8 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                                 snd_stop_voice(index);
                             }
                         }
-                        {
-                            Hero *h = &g_hero;
 
-                            h->sound_slots[4] = -1;
-                        }
+                        g_hero.sound_slots[4] = -1;
                     }
                     hero_build_relative_point(u, 0.0f, 0.0f, 1.0f, 1);
                     hero_build_relative_point(w, 0.0f, 0.0f, 2.7f, 1);

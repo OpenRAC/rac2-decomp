@@ -34,22 +34,22 @@ void surface_grid_update_us2(Moby *object)
         ceiling=center+state->height_scale+1.0f;
         if (g_active_camera.pos[2]<=ceiling && center-state->height_scale-1.0f<=g_active_camera.pos[2])
             g_active_camera.water_offset=ceiling-g_active_camera.pos[2];
-        { Hero *player = &g_hero;
-        if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
-            (player->state.current!=HERO_STATE_DYING || *(int *)(((char *)player->moby->pclass)+0x1f0)) &&
-            player->state.current!=HERO_STATE_CLANK_BURN_DEATH) {
-            if (player->state.current==HERO_STATE_RIDE) {
-                SpawnExplosionEffects(player->ship_moby, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
+        { 
+        if (g_hero.state.current!=HERO_STATE_BURN_JUMP && g_hero.state.current!=HERO_STATE_BURN_DEATH &&
+            (g_hero.state.current!=HERO_STATE_DYING || *(int *)(((char *)g_hero.moby->pclass)+0x1f0)) &&
+            g_hero.state.current!=HERO_STATE_CLANK_BURN_DEATH) {
+            if (g_hero.state.current==HERO_STATE_RIDE) {
+                SpawnExplosionEffects(g_hero.ship_moby, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
                     4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x00810001);
                 ref_00302DA0_00(0x88,0,0.0f);
-                player->ship_moby=0;
+                g_hero.ship_moby=0;
                 ref_00302DA0_01(0,1);
                 ref_00302DA0_02();
-                player->ground_z=player->motion.pos[2];
+                g_hero.ground_z=g_hero.motion.pos[2];
             }
-            if (player->vehicle_mode)
+            if (g_hero.vehicle_mode)
                 ref_00302DA0_01(0x7a,1);
-            else if (*(int *)(((char *)player->moby->pclass)+0x1f0))
+            else if (*(int *)(((char *)g_hero.moby->pclass)+0x1f0))
                 ref_00302DA0_01(0x79,1);
             else ref_00302DA0_01(0x39,1);
         }

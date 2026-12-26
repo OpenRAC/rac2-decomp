@@ -19,6 +19,8 @@
 #include "structs/impact.h"
 #include "structs/camera.h"
 #include "globals/big_effect_template.h"
+#include "structs/voice.h"
+#include "globals/part_tex_by_type.h"
 
 /* One frame at 50 Hz (and at 60 Hz, which the turn rate keeps), and degrees to radians,
    as the retail constants fold. */
@@ -103,16 +105,14 @@ typedef struct {
     char unknown1C[0x54];
 } SlotAE900 __attribute__((aligned(16)));
 typedef struct { char header[0x70]; SlotAE900 slots[52]; } SoundVoiceTable;
-#define SLOT_AE900(i) (g_sound_state.slots[(i)])
+#define SLOT_AE900(i) (((SoundVoiceTable *)&g_sound_state)->slots[(i)])
 
 /* Four per-kind rates, 4-byte aligned: copied with unaligned doubleword moves. */
 typedef struct { float v[4]; } RatesAE900;
 
 /* Camera shake record: +0x160 amount, +0x168 frames, +0x16C counter. */
 
-extern Hero g_hero;
 extern WeaponRow g_weapon_table_2[];
-extern SoundVoiceTable g_sound_state;
 extern CollAE900 g_collision_result;
 extern BigEffectTemplate g_small_effect_template;
 extern BigEffectTemplate g_big_effect_template;
@@ -127,7 +127,7 @@ extern CameraSystem g_camera_l00_state;
 extern char g_area_hit_targets[];
 extern MobyAE900 *g_target_l00_list[];
 extern char g_moby_index_list_head[];
-extern char g_part_tex_l00_by_type[];
+extern PartTexByType g_part_tex_l00_by_type;
 
 extern void UpdateMobyLinks_pal(void);
 extern int PredictMineImpact_pal(VarsAE900 *, MobyAE900 *, int);
@@ -657,7 +657,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                     c2 = gfx_swap_packed_color_channels(c2, (&g_weapon_table_2[g_item_slot_to_record[ITEM_34]])->level != 0);
                     sz = math_random_float_range(0.15f * 210000.0f, 0.25f * 210000.0f);
                     life = math_random_int_range(75, 125);
-                    defs = (char **)g_part_tex_l00_by_type;
+                    defs = (char **)&g_part_tex_l00_by_type;
                     tex = *(unsigned char *)defs[11];
                     part_spawn_spark_pal(&t130, &t140, c1, c2, sz, life, 1, tex, -1, 0);
                 }

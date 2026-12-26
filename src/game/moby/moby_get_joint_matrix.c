@@ -53,9 +53,7 @@ fail:
             return 0;
         } while (0);
     }
-    do {
-        scale = obj->scale;
-    } while (0);
+    scale = obj->scale;
     unit_scale = 0.0009765625f;
     do {
         record_offset *= 16;
@@ -65,9 +63,7 @@ fail:
     rec += 0x10;
     matrix_mul_vec3(m, m, obj->rot_rows);
     FastVecAdd(m, m, obj->position);
-    do {
-        n = *(short *)(rec + 6);
-    } while (0);
+    n = *(short *)(rec + 6);
     if (out != 0 && n > 0) {
         dst = out;
         for (i = n; i != 0;) {

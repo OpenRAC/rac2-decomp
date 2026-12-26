@@ -278,14 +278,14 @@ void drone_launcher_update_state(Moby *moby)
         vars->move.flags |= 4;
         vars->move.radius = 0.75f;
         vars->move.max_step_up = 0.75f;
-        *(s32 *)&vars->move.clearance = 0;
+        vars->move.clearance = 0;
         vars->move.max_step_down = 0.5f;
         vars->move.max_slope = 1.134464144706726f;
         vars->move.walk_angle = 0.523598849773407f;
         vars->move.gravity = 0.0027777778450399637f;
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
-        *(s32 *)&vars->info.aim_height = 0;
+        vars->info.aim_height = 0;
         vars->unk_1EC = 0;
         drone_reset_to_idle(moby);
     }
@@ -414,7 +414,7 @@ void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, floa
     vars->move.gravity = gravity;
     vars->bounces = 0;
     *(int *)moby->rot = 0;
-    *(int *)&moby->rot[1] = 0;
+    moby->rot[1] = 0;
     moby->rot[2] = fast_arc_tan(velocity[0], velocity[1]);
     vars->damage = damage;
     refresh_moby_spatial_bounds(moby);

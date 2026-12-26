@@ -97,7 +97,7 @@ void flying_l23_shot_update(Moby *moby) {
                     s32 radius;
 
                     FastVecScale(vecA, player->rot_rows[2], 3.5f);
-                    FastVecAdd(vecA, vecA, (g_hero.motion.pos));
+                    FastVecAdd(vecA, vecA, g_hero.motion.pos);
                     SpawnExplosion(vecA, 1.5f, 1, 5, 5, 5, 0x19, 0x4B, 0, 0, 1, 0, 0, 20.0f);
                     radius = (s32)vars->spin_speed[1];
                     posCopy = *(VecQuad *)moby->position;

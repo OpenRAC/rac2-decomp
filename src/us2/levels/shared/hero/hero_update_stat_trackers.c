@@ -9,7 +9,8 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/usage_stat.h"
-extern int g_player_bolts[] __attribute__((sda));
+#include "globals/player_bolts.h"
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_collection_progress_flag MACRO_ADDR;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
@@ -107,7 +108,7 @@ void hero_update_stat_trackers_us2(void)
             if(count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }
         if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
-        if(g_player_bolts[2]==80 && !g_subtitle_history[137].count) {
+        if(((int *)&g_player_bolts)[2]==80 && !g_subtitle_history[137].count) {
             if(!g_hero_event_flags[7]) {
                 g_hero_event_flags[7]=1;
                 (void)snd_play_from_global_bank(1,0,0);
@@ -117,9 +118,8 @@ void hero_update_stat_trackers_us2(void)
             subtitle_request_voice_line(0xa32,0x89);
         }
         if(!g_subtitle_history[88].count) {
-            Hero *hero = &g_hero;
             unsigned char *items=g_weapon_mods_owned;
-            if(items[hero->items[0].item_id]&32) subtitle_request_voice_line(0xa01,0x58);
+            if(items[g_hero.items[0].item_id]&32) subtitle_request_voice_line(0xa01,0x58);
         }
         if(g_current_map_index==5) g_subtitle_history[91].count=65535;
     }

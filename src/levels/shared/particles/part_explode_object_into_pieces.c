@@ -49,7 +49,7 @@ void part_explode_object_into_pieces(Moby *moby, SpeedRange *speed, float *spin_
     if (!moby) {
         return;
     }
-    *(s16 *)&moby->parts_left = 0;
+    moby->parts_left = 0;
     moby->collision = 0;
     /* KEPT: `!(flags & EXPLODE_NO_BOLTS)` compiles to another branch. */
     if ((flags ^ EXPLODE_NO_BOLTS) & EXPLODE_NO_BOLTS) {

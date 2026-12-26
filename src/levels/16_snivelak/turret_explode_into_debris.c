@@ -95,7 +95,7 @@ void rotation_cycle_update(Moby *self) {
             self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
             vars->frames -= 5;
         } else {
-            self->command = *(u8 *)&vars->unk_24;
+            self->command = vars->unk_24;
             vars->timer_14 = vars->first_rate;
             vars->timer_18 = vars->second_rate;
             firstTime = vars->saved_angle;

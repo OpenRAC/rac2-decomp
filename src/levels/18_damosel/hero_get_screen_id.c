@@ -12,11 +12,10 @@ extern char g_weapon_records[];
 /* Looks up which id to use for the current screen from the hero state. */
 int hero_get_screen_id(Hero *hero)
 {
-    Hero *heroBase = &g_hero;
 
-    if (heroBase->vehicle_mode == 4)
+    if (g_hero.vehicle_mode == 4)
         return 0xD;
-    if (hero != 0 && heroBase->item_anim_held != 0 && heroBase->item_near_wall == 0) {
+    if (hero != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int weaponIndex = hero_slot_item_id(0);
         return ((WeaponRow *)(g_weapon_records + g_item_slot_to_record[weaponIndex] * 224))->fire_anim;
     }

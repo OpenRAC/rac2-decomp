@@ -55,7 +55,7 @@ void platform_rider_update(Moby *actor) {
             return;
         }
         if (math_fabs(*(float *)((char *)((state->index << 7) + (int)g_matrix_l02_record_table) + 0x28) - 2.0f) < 0.01f) {
-            *(int *)&actor->update = (int)elevator_l02_update;
+            actor->update = elevator_l02_update;
             return;
         }
         state->flags |= 0x10;

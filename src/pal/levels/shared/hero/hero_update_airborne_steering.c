@@ -7,13 +7,14 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/camera.h"
 
 /* hero_update_airborne_steering_pal, the PAL copy of hero_update_airborne_steering: the same C, where speeds become x6/5,
    accelerations x36/25 and frame counts x5/6 for 50 Hz. */
 
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 typedef struct {
     unsigned char pad0[0x20];
     Vec4 field20;
@@ -219,8 +220,8 @@ void hero_update_airborne_steering_pal(void) {
 
             qcopy(probe_start, ((float *)&(*(HopPlayer *)((int *)&g_hero)).move_dir.i[0]));
             if ((*(HopPlayer *)((int *)&g_hero)).field1454) {
-                (*(HopPlayer *)((int *)&g_hero)).move_yaw = (*(HopSavedState *)g_camera_l00_state).yaw;
-                qcopy(((float *)&(*(HopPlayer *)((int *)&g_hero)).move_dir.i[0]), ((float *)&(*(HopSavedState *)g_camera_l00_state).direction.i[0]));
+                (*(HopPlayer *)((int *)&g_hero)).move_yaw = (*(HopSavedState *)(unsigned char *)&g_camera_l00_state).yaw;
+                qcopy(((float *)&(*(HopPlayer *)((int *)&g_hero)).move_dir.i[0]), ((float *)&(*(HopSavedState *)(unsigned char *)&g_camera_l00_state).direction.i[0]));
             }
             hero_steer_heading(0, 0.057600003f, 0.28800002f, (*(HopPlayer *)((int *)&g_hero)).field494);
             if ((*(HopPlayer *)((int *)&g_hero)).field1454) {

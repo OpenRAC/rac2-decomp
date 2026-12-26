@@ -18,11 +18,10 @@ extern void group_run_shared_routine(void);
 void grouped_object_update_by_state(Moby *moby)
 {
     GroupedObjectVars *vars;
-    Hero *globals = &g_hero;
-    Moby *player = globals->ship_moby;
+    Moby *player = g_hero.ship_moby;
     if (player && player->oclass == 0x45 &&
         (unsigned char)(char)player->state != 0xFE && (unsigned char)(char)player->state != 0xFD &&
-        globals->state.current == HERO_STATE_RIDE) return;
+        g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (vars) {
         int groupIndex = vars->group_index;

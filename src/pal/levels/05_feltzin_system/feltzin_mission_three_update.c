@@ -4,11 +4,12 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
+#include "globals/feltzin_challenge_state.h"
 
 extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
 extern void feltzin_mission_reward_update_pal(u8 *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));
-extern s32 g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern s32 g_feltzin_mission_index;
 extern u8 *g_feltzin_enemy_table;
 
@@ -19,7 +20,7 @@ void feltzin_mission_three_update_pal(u8 *actor) {
     u8 **objects;
 
     if (g_feltzin_challenge_active == 0) {
-        g_feltzin_challenge_state[11] = 0;
+        g_feltzin_challenge_state.pending = 0;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -31,14 +32,14 @@ void feltzin_mission_three_update_pal(u8 *actor) {
             do {
                 if (*(s16 *)(*objects + 0xAA) == 0xF73) {
                     entry_spawn_list_objects_with_flag_pal(*objects, 1);
-                    moby_scatter_group_on_radius(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state[0] << 7) + 0x30, 64.0f);
-                    moby_set_group_random_push(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state[0] << 7) + 0x30, 64.0f);
+                    moby_scatter_group_on_radius(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state.count << 7) + 0x30, 64.0f);
+                    moby_set_group_random_push(*objects, (u8 *)g_feltzin_enemy_table + (g_feltzin_challenge_state.count << 7) + 0x30, 64.0f);
                 }
                 remaining--;
                 objects++;
             } while (remaining);
         }
     }
-    if (g_feltzin_challenge_state[4] == 0 && g_feltzin_mission_index >= 6)
+    if (g_feltzin_challenge_state.objectives == 0 && g_feltzin_mission_index >= 6)
         feltzin_mission_reward_update_pal(actor, 2);
 }

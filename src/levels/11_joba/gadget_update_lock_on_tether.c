@@ -365,7 +365,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
                     FastVecSub(vb, vb, temp_vector);
                 }
             } else {
-                *(int *)&vb[2] = 0;
+                vb[2] = 0;
             }
             side_length = FastVecLength(vb);
             if (side_length == 0.0f)
@@ -418,7 +418,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
             FastVecScale(tv, g_hero.moby->rot_rows[2], up_dot_a);
             FastVecSub(temp_vector, temp_vector, tv);
         } else {
-            *(int *)&temp_vector[2] = 0;
+            temp_vector[2] = 0;
         }
         vec_scale_to_length(temp_vector, temp_vector, 1.0f);
         temp_vector[3] = HIT_PUSH_MARK;
@@ -445,7 +445,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
             FastVecScale(hb.q, g_hero.moby->rot_rows[2], up_dot_b);
             FastVecSub(temp_vector, temp_vector, hb.q);
         } else {
-            *(int *)&temp_vector[2] = 0;
+            temp_vector[2] = 0;
         }
         vec_scale_to_length(temp_vector, temp_vector, 1.0f);
         temp_vector[3] = HIT_PUSH_MARK;

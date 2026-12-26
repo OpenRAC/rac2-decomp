@@ -119,15 +119,12 @@ void placement_object_update(Moby *obj)
     int surface, blocked, ready;
     PlacementObjectVars *ctx = obj->pvars;
 
-    {
-        Hero *player = &g_hero;
 
-        if (player->items[0].state == HERO_ITEM_RELEASED)
-            g_placement_object_current = 0;
-        moby_transform_joint_to_world(obj, 0, pos);
-        ctx->is_shown = 0;
-        CalculateAimedLaunchVelocity(offset, pos, 0, 1.6f, player->state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f, 0.13333334f, 0.0030555557f, 0);
-    }
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED)
+        g_placement_object_current = 0;
+    moby_transform_joint_to_world(obj, 0, pos);
+    ctx->is_shown = 0;
+    CalculateAimedLaunchVelocity(offset, pos, 0, 1.6f, g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f, 0.13333334f, 0.0030555557f, 0);
     ctx->has_hit = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0030555557f);
     blocked = weapon_get_group(surface);
     if (g_game_l00_mode != GAME_MODE_PLAY || g_requested_l00_game_mode != -2)
@@ -137,14 +134,13 @@ void placement_object_update(Moby *obj)
     if (blocked || ctx->has_hit == 0 || ctx->is_valid == 0) {
         ctx->is_shown = 1;
     } else {
-        Hero *player = &g_hero;
-        int state = player->state.current;
+        int state = g_hero.state.current;
         Moby *attached;
 
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
             || state == 116 || state == 129) {
             ctx->is_shown = 1;
-        } else if (((attached = player->ground_moby) != 0
+        } else if (((attached = g_hero.ground_moby) != 0
                     && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == 0xB21 /* moby class 2849 */))
                    || (hit != 0 && (*(short *)(hit + 0xAA) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 0xAA) == 0xB5B /* moby class 2907 */))) {
             ctx->is_shown = 1;
@@ -154,16 +150,13 @@ void placement_object_update(Moby *obj)
                 ctx->is_shown = 1;
         }
     }
-    {
-        Hero *player = &g_hero;
 
-        ready = 1;
-        if (player->state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-            if (!fast_dec_word_timer(&player->weapon_cooldown))
-                ready = 0;
-        } else {
-            player->weapon_cooldown = 40;
-        }
+    ready = 1;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown))
+            ready = 0;
+    } else {
+        g_hero.weapon_cooldown = 40;
     }
     switch (obj->state) {
     case 0:
@@ -172,12 +165,11 @@ void placement_object_update(Moby *obj)
         ctx->is_valid = 1;
         ctx->has_hit = 0;
     case 1: {
-        Hero *player = &g_hero;
 
-        if ((g_pad_held_flags & player->items[0].button_mask) && ready && !player->item_use_locked
+        if ((g_pad_held_flags & g_hero.items[0].button_mask) && ready && !g_hero.item_use_locked
             && !ctx->is_shown) {
             if (weapon_spend_ammo(-1, 1)) {
-                player->move_lock_timer = 120;
+                g_hero.move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation();
                 obj->state = 2;

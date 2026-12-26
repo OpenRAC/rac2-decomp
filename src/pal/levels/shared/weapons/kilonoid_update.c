@@ -119,10 +119,10 @@ void kilonoid_update_pal(Moby *object)
             }
         }
         displaced = 0;
-        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(state->hero_position, (g_hero.motion.pos))>400.0f) displaced = 1;
+        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(state->hero_position, g_hero.motion.pos)>400.0f) displaced = 1;
         if (displaced) {
             if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9) {
-                ref_L00_003D4A20_04(temp, (g_hero.motion.pos), state->hero_position);
+                ref_L00_003D4A20_04(temp, g_hero.motion.pos, state->hero_position);
                 ref_L00_003D4A20_05(object->position, object->position, temp);
             } else {
                 ReleaseSound((signed char)state->sound_slot, object);
@@ -188,9 +188,9 @@ destroy:
         {
             unsigned char *position = object->position;
             if (!g_active_tether_object) {
-                if (g_hero.state.current == HERO_STATE_GRIND) ref_L00_003D4A20_05(position, position, (g_hero.motion.resolved_velocity));
+                if (g_hero.state.current == HERO_STATE_GRIND) ref_L00_003D4A20_05(position, position, g_hero.motion.resolved_velocity);
                 else {
-                    ref_L00_003D4A20_05(temp, position, (g_hero.motion.platform_carry));
+                    ref_L00_003D4A20_05(temp, position, g_hero.motion.platform_carry);
                     ref_L00_003D4A20_17(position, position, temp, 0.4f);
                     ref_L00_003D4A20_18(position, position, temp, 0.625f);
                 }

@@ -370,14 +370,13 @@ void gfx_world_point_to_pixels(void *worldPos, int *outX, int *outY) {
    nonmatching/levels/func_L00_00324120.c */
 /* Tells if the given id is the current selected one in the player state. */
 s32 hero_is_current_selected_id(s32 id) {
-    Hero *state = &g_hero;
-    if (state->state.control_mode == HERO_MODE_LEDGE || state->state.current == HERO_STATE_LEDGE_JUMP) {
-        if ((s32)state->ledge_moby != id)
+    if (g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
+        if ((s32)g_hero.ledge_moby != id)
             goto Lzero;
         return 1;
     }
-    if (state->air_frames == 0) {
-        if ((s32)state->ground_moby == id) {
+    if (g_hero.air_frames == 0) {
+        if ((s32)g_hero.ground_moby == id) {
             return 1;
         }
     }
@@ -392,17 +391,16 @@ extern u8 *moby_get_or_find_target(void *, void *, f32, f32, f32, f32, f32, int)
    from the hero's position raised 0.75 units along the third axis of the hero's moby (probably
    up). */
 u8 *part_start_effect_in_front_of_hero(void *direction, int allow_special, f32 cone_angle, f32 vertical_angle, f32 range, f32 vertical_min, f32 angle_min) {
-    Hero *hero = &g_hero;
     float origin[4];
-    FastVecScale(origin, hero->moby->rot_rows[2], 0.75f);
-    FastVecAdd(origin, hero->motion.pos, origin);
+    FastVecScale(origin, g_hero.moby->rot_rows[2], 0.75f);
+    FastVecAdd(origin, g_hero.motion.pos, origin);
     return moby_get_or_find_target(origin, direction, cone_angle, vertical_angle, range, vertical_min, angle_min, allow_special);
 }
 
 
 /* Turns a local offset into a world position for an object. */
 void vec_local_offset_to_world(Moby *object, char *out, float x, float y, float z) {
-    *(float *)(out + 0) = x;
+    *(float *)out = x;
     *(float *)(out + 4) = y;
     *(float *)(out + 8) = z;
     matrix_mul_vec3(out, out, object->rot_rows);

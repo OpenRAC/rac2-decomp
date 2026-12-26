@@ -30,8 +30,7 @@ extern unsigned int level_get_native_table_entry(int);
 void shop_draw_price_and_description_pal(void) {
     unsigned int colors[4];
     char text[256];
-    VendorState *model = &g_level_vendor_state;
-    int price = model->rows.armor[model->selected].price;
+    int price = g_level_vendor_state.rows.armor[g_level_vendor_state.selected].price;
     int y;
     unsigned long long color;
     if (price > 0) {
@@ -51,7 +50,7 @@ void shop_draw_price_and_description_pal(void) {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
         text_draw_centered_medium(256, y, 0x80F0F0F0ULL,
-            (unsigned char *)GetLocalizedString(level_get_native_table_entry(model->rows.armor[model->selected].armor)), -1);
+            (unsigned char *)GetLocalizedString(level_get_native_table_entry(g_level_vendor_state.rows.armor[g_level_vendor_state.selected].armor)), -1);
     } else {
         y = (int)(g_menu_slide_scale * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
@@ -64,8 +63,7 @@ void shop_draw_price_and_description_pal(void) {
 void draw_selected_item_info_panel_pal(void) {
     PanelColors colors;
     char text[256];
-    VendorState *model = &g_level_vendor_state;
-    int index = model->selected;
+    int index = g_level_vendor_state.selected;
     float v;
     int y;
     int h;
@@ -83,10 +81,10 @@ void draw_selected_item_info_panel_pal(void) {
                   -192, -(int)(g_menu_slide_scale * 96.0f + 0.5f), colors.word);
     text_draw_right_aligned_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(0x10a0), -1);
-    text_format_number_with_separators_pal(text, ((ShopModel *)model)->items[index].price);
+    text_format_number_with_separators_pal(text, ((ShopModel *)&g_level_vendor_state)->items[index].price);
     text_draw_medium(270, (int)(g_menu_slide_scale * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
     text_draw_centered_medium(g_screen_width >> 1, (int)(g_menu_slide_scale * 277.0f + 0.5f), 0x80F0F0F0ULL,
-                  ((ShopModel *)model)->items[index].name, -1);
+                  ((ShopModel *)&g_level_vendor_state)->items[index].name, -1);
     colors.word[3] = 0x60F0F0B0;
     colors.word[2] = 0x60F0F0B0;
     colors.word[1] = 0x60F0F0B0;
@@ -105,12 +103,11 @@ void draw_selected_item_info_panel_pal(void) {
    through text_draw_centered_small_fitted at scale 0.7 and moved up when g_is_pal_video is set. Retail really tests
    the language byte and carries both arms in full, although they draw the same two strings. */
 void draw_selected_item_purchase_panel_pal(void) {
-    VendorState *model = &g_level_vendor_state;
-    int index = model->selected;
+    int index = g_level_vendor_state.selected;
     int mode;
     int y;
-    if (model->buy_step != 0) {
-        if (model->rows.ship_parts[index].price <= g_bolt_count) {
+    if (g_level_vendor_state.buy_step != 0) {
+        if (g_level_vendor_state.rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_centered_small_fitted(444, (int)(g_menu_slide_scale * 190.0f + 0.5f), 0x80F0F0F0ULL,
                               (unsigned char *)GetLocalizedString(0x113B), -1, 82, 0.7f);
             text_draw_centered_small_fitted(444, (int)(g_menu_slide_scale * 214.0f + 0.5f), 0x80F0F0F0ULL,

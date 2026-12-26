@@ -23,7 +23,7 @@ void turn_record_update_pal(unsigned char *moby_in) {
             unsigned char stamp = 0xFF;
             moby->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(moby, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group,
+        BuildObjectAttachmentTransforms(moby, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), vars->tie_group,
                           -1, 7, 0);
         vars->unk_C5A = 1;
         moby->state = 1;

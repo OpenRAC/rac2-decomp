@@ -87,7 +87,7 @@ void weapon_spawn_muzzle_effect_pal(Moby *moby)
     moby_transform_joint_to_world(moby, 0, buf);
     effect = projectile_spawn_targeted(moby, buf, vars->target, g_default_vector, vars->turn_rate, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
-        *(int *)&effect->parent = moby;
+        effect->parent = moby;
     }
 }
 

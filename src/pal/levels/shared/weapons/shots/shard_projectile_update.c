@@ -27,7 +27,6 @@ void shard_projectile_update_pal(Moby *obj)
 {
     Shard *st;
     Vec4 from, dir, at;
-    Hero *game;
 
     st = obj->pvars;
     dir.q = 0;
@@ -35,9 +34,8 @@ void shard_projectile_update_pal(Moby *obj)
     qcopy(&from, obj->position);
     vec_build_spherical_offset(st, st->fade, obj->rot[2], -obj->rot[1]);
     FastVecAdd(obj->position, obj->position, st);
-    game = &g_hero;
-    if (CollLine(&from, obj->position, 0, game->moby, 0)
-        || coll_test_point(obj->position, 1, game->moby, 0.3f)) {
+    if (CollLine(&from, obj->position, 0, g_hero.moby, 0)
+        || coll_test_point(obj->position, 1, g_hero.moby, 0.3f)) {
         qcopy(&at, g_hero_l00_position);
         reflect_vector(&dir, st, g_hero_l00_position + 0x20);
         vec_scale_to_length(&dir, &dir, 0.040000003f);

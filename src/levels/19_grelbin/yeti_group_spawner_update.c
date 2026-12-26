@@ -56,7 +56,7 @@ void yeti_group_spawner_update(Moby *moby)
         ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         ground_height -= math_random_float_range(0.1f, 0.3f);
         moby->parts_left = 0x1F;
-        *(s32 *)&moby->anim_speed = 0;
+        moby->anim_speed = 0;
         moby->position[2] = ground_height;
         FOR_EACH_ID(p, 0x120) {
             other_moby = g_moby_l19_array[0] + ((*p & 0x7FFF) << 8);

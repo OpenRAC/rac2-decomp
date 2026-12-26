@@ -23,23 +23,23 @@ int follower_init_and_check_hits_pal(Moby *obj)
     int hit, old_alert_state;
     if (obj->state == 0) {
         if ((g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80) && state->unk_33C) return 1;
-        *(s32 *)&state->shot_count = 0;
+        state->shot_count = 0;
         obj->flags |= 0x800;
         state->sound = -1;
         state->reaction.behavior = 3;
         state->reaction.state = 7; state->reaction.small_anim = 5; state->reaction.big_anim = 6; state->reaction.death_anim = 6; state->reaction.tumble_anim = 6;
         state->reaction.speed = 0.120000005f;
-        *(s32 *)&state->reaction.rise_speed = 0;
+        state->reaction.rise_speed = 0;
         state->reaction.gravity = 0.006f;
         state->reaction.fall_gravity = 0.012f;
         state->reaction.drag = 0.006f;
-        state->reaction.radius = 2.5f; *(s32 *)&state->reaction.height = 0;
+        state->reaction.radius = 2.5f; state->reaction.height = 0;
         state->reaction.bounce = .4f;
         state->reaction.small_top_time = 4; state->reaction.small_land_time = 8; state->reaction.big_top_time = 4; state->reaction.big_land_time = 8;
         state->reaction.death_top_time = 4; state->reaction.death_land_time = 8; state->reaction.unk_74 = 0; state->reaction.no_motion = 1;
         state->shot_speed = state->info.damage;
         state->info.weight = 3;
-        *(s32 *)&state->info.aim_height = 0; state->start_behavior = 0; state->desired = 0;
+        state->info.aim_height = 0; state->start_behavior = 0; state->desired = 0;
         qzero(state->movement);
         qcopy(state->goal, g_path_list[state->current_path] + 0x10);
         moby_set_state((char *)obj, 1, 0);

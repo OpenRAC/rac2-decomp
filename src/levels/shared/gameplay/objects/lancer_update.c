@@ -118,7 +118,7 @@ void lancer_update(Moby *moby)
                 || !locked->in_view || g_hero.item_near_wall) {
                 target = 0;
                 state->target_class = -1;
-                *(int *)&state->locked = 0;
+                state->locked = 0;
                 state->recoil = 0;
             } else {
                 g_hero.aim_target = locked;
@@ -151,7 +151,7 @@ void lancer_update(Moby *moby)
                 state->spark_delay = (moby->oclass) == MOBY_CLASS_LANCER ? g_lancer_state_int : g_other_weapon_state_int;
             }
         } else {
-            *(int *)&state->locked = 0;
+            state->locked = 0;
             state->target_class = -1;
             state->recoil = 0;
             target = 0;
@@ -162,7 +162,7 @@ void lancer_update(Moby *moby)
         }
         state->last_target = candidate;
     } else if (g_hero.item_mode) {
-        *(int *)&state->locked = 0;
+        state->locked = 0;
     }
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) {
         hud_add_moby_marker(moby, 1.0f, state->cooldown_left > 0.0f && get_ammo(-1) ? 0x600000FF : 0x600FFF0F, 0, 0x26, 0.0f, -1, 90.0f, 4);

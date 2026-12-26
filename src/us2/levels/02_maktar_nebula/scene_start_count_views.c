@@ -24,16 +24,14 @@ extern int moby_compute_scaled_entry_value_shifted(int);
 void scene_start_count_views_us2(Moby *a0, int a1) {
     char *state = a0->pvars;
     int saved;
-    Hero *hero;
     int v;
 
     if (a1 == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
-        hero = &g_hero;
-        saved = hero->pending_item[0];
+        saved = g_hero.pending_item[0];
         arena_start_announcer_message(a0, 7);
         help_unlock_entry(0x26);
         moby_handle_request_slot_state(0x26);
-        hero->pending_item[0] = saved;
+        g_hero.pending_item[0] = saved;
     } else {
         switch (a1) {
         case 6:

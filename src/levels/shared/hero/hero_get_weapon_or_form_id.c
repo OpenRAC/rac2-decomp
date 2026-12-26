@@ -7,11 +7,10 @@ extern int hero_slot_item_id(int);
 /* Returns an id number for the hero's current weapon or form, or 0 when none applies. */
 int hero_get_weapon_or_form_id(Hero *useWeapon)
 {
-    Hero *hero = &g_hero;
 
-    if (hero->vehicle_mode == HERO_AS_CLANK)
+    if (g_hero.vehicle_mode == HERO_AS_CLANK)
         return 0;
-    if (useWeapon != 0 && hero->item_anim_held != 0 && hero->item_near_wall == 0) {
+    if (useWeapon != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int weaponSlot = hero_slot_item_id(0);
         return (&g_weapon_l00_table[g_item_slot_to_record[weaponSlot]])->fire_anim;
     }

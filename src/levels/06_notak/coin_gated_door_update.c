@@ -46,7 +46,7 @@ void coin_gated_door_update(Moby *moby)
         else moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(IsPointInCuboid(((char *)g_hero.motion.pos),vars->cuboid_index)) {
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             level_apply_index_for_key(moby);
             req_push_queue(g_request_l06_queue,0x4a);
             req_launch_queued(g_request_l06_queue);
@@ -146,7 +146,7 @@ void coin_gated_door_update(Moby *moby)
     active=0;
     if(moby->next_seq==2) {
         active=1;
-        if(vec_distance_xy(moby->position,((char *)g_hero.motion.pos))<8.0f && FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
+        if(vec_distance_xy(moby->position,(g_hero.motion.pos))<8.0f && FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
             if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->look_frames=120;
             else fast_dec_word_timer(&vars->look_frames);
         } else if(vars->look_frames) {vars->look_frames=0;qcopy(vars->look_target,g_hero.motion.body_center);}

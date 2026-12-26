@@ -96,7 +96,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
             vars->light = part_l00_alloc_effect_slot_2(vars->last_position, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
         } else {
             char *light = g_dynamic_light_table + vars->light * 32;
-            *(float *)(light + 0) = blend * 0.8f;
+            *(float *)light = blend * 0.8f;
             *(float *)(light + 4) = blend * 0.9f;
             *(float *)(light + 8) = blend * 1.1f;
         }

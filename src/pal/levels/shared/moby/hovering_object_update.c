@@ -72,7 +72,7 @@ void hovering_object_update_pal(Moby *object)
             FastVecAdd(position,position,effect);
         }
         if(effect->hero_on_top) {
-            Hero *player = &g_hero; if(player->ground_moby==object && player->grounded_frames) effect->hero_on_top=2;
+            if(g_hero.ground_moby==object && g_hero.grounded_frames) effect->hero_on_top=2;
             if(effect->hero_on_top==2) {
                 effect->fall_speed-=0.080000006f;
                 if(effect->area && coll_point_inside_record_volume(object->position,effect->area)) moby_set_state(object,3,-1);
@@ -81,7 +81,6 @@ void hovering_object_update_pal(Moby *object)
         if(effect->is_counted) break;
         hit=moby_get_hit(object,0x4210000,0);
         if(!hit) break;
-        {
         g_hovering_object_count--;
         effect->timer=((s32)(math_random_int_range(30,60)) * 5 + 2) / 6;
         qcopy(effect->origin,hit->push);
@@ -96,7 +95,6 @@ void hovering_object_update_pal(Moby *object)
         if(CollLine(object->position,&destination,2,0,0)) effect->is_blocked=1;
         if(effect->is_blocked) moby_set_state(object,3,-1);
         else moby_set_state(object,2,-1);
-        }
         break;
     }
     case 2:

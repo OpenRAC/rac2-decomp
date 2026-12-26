@@ -133,7 +133,7 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
+    first_angle = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)position,
                                 g_camera_l00_state.pos[1] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = first_angle;
 
@@ -143,7 +143,7 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     *(float *)(work + 0xD4) = -second_angle;
 
     euler_to_matrix(work + 0x90, work + 0xD0);
-    *(float *)(work + 0xC0) = *(float *)(position + 0);
+    *(float *)(work + 0xC0) = *(float *)position;
     *(float *)(work + 0xC4) = *(float *)(position + 4);
     *(float *)(work + 0xC8) = *(float *)(position + 8);
     *(float *)(work + 0xCC) = 1.0f;

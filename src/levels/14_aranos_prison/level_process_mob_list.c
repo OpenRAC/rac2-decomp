@@ -563,7 +563,7 @@ void lift_l14_update(Moby *moby)
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
-            int away = IsPointInCuboid((Vec4 *)g_hero.motion.pos, state->cuboid_index) == 0;
+            int away = IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) == 0;
             if (ridden || away)
                 math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, 0.10000001f);
         }
@@ -654,7 +654,7 @@ void moby_init_with_callback(Moby *moby) {
     if (moby->state == 0) {
         elevator_platform_update();
     }
-    *(int *)&moby->update = (int)elevator_platform_move_to_target;
+    moby->update = elevator_platform_move_to_target;
 }
 
 /* Stores a value into the object state block. */
@@ -843,7 +843,7 @@ void keyed_group_update(Moby *self)
     }
     if (vars->wrap_count != 0) {
         if (FastDecTimer(&vars->timer) != 0) {
-            vars->timer = *(unsigned short *)&vars->wrap_count;
+            vars->timer = vars->wrap_count;
             for (id_entry = g_group_entity_lists[self->group];
                  self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
                  ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);

@@ -45,8 +45,6 @@ extern int receiver_bot_start_sequence(void *a0);
 /* Runs one frame of the player update for this level. */
 void hero_l18_update_frame(void)
 {
-    Hero *base;
-    Hero *hero;
     char *blk;
     unsigned int now;
     unsigned int then;
@@ -55,13 +53,12 @@ void hero_l18_update_frame(void)
     hero_update_frame_input();
     ref_L18_002C41F0_00();
 
-    base = &g_hero;
-    if (base->vehicle_mode == 4) {
+    if (g_hero.vehicle_mode == 4) {
         if (g_hero_frozen_flag == 0) {
-            if (base->move_lock_timer == 0) {
-                if (base->state.current != HERO_STATE_STAND_STILL) {
-                    if (FastDecTimer(((int)base->moby->pvars) + 0x3BC) != 0) {
-                        base->health.hp = 0;
+            if (g_hero.move_lock_timer == 0) {
+                if (g_hero.state.current != HERO_STATE_STAND_STILL) {
+                    if (FastDecTimer(((int)g_hero.moby->pvars) + 0x3BC) != 0) {
+                        g_hero.health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }
                     if (g_current_map_index == 0x14) {
@@ -85,25 +82,23 @@ void hero_l18_update_frame(void)
 
     ref_L18_002C41F0_02();
 
-    base = &g_hero;
     RebuildRegionObjectMembership();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds();
     attachment_update_all();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
-    coll_clear_map_bits_around_pos(&base->motion);
-    if (base->vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && base->move_lock_timer == 0 &&
-        base->state.current != HERO_STATE_STAND_STILL) {
-        receiver_bot_start_sequence((int)base->moby);
+    coll_clear_map_bits_around_pos(&g_hero.motion);
+    if (g_hero.vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
+        g_hero.state.current != HERO_STATE_STAND_STILL) {
+        receiver_bot_start_sequence((int)g_hero.moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    hero = &g_hero;
-    light_moby_from_zones((int)hero->moby);
+    light_moby_from_zones((int)g_hero.moby);
 }
 
 /* The group id lists and the entity bank base are read absolutely, the resident group count

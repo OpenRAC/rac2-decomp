@@ -292,7 +292,7 @@ void UpdateChoicePath(Moby *moby) {
         *(u8 *)(data + path->current + 0x10) = 1;
         {
             s16 depth = path->depth;
-            u16 value = *(u16 *)&path->depth;
+            u16 value = path->depth;
             if (depth == 0 && path->current == data[path->cursor + 0x21])
                 path->cursor++;
             else
@@ -394,7 +394,7 @@ void gadget_reset_state(Moby *moby) {
     g_gadget_approach_value = zero;
     if (*(u8 **)((u8 *)vars + 0x58) != 0) {
         DeleteMoby(vars->unk_58);
-        *(u32 *)&vars->unk_58 = 0;
+        vars->unk_58 = 0;
     }
 }
 

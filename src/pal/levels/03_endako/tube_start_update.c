@@ -89,7 +89,7 @@ void tube_start_update_pal(Moby *actor)
             actor->state_time = timer;
             if (old_timer < 0x97) break;
             FastVecSub(pos,(g_hero.motion.pos),actor->position);
-            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero((g_hero.motion.velocity));
+            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero(g_hero.motion.velocity);
             if (actor->state_time>=0x12D) {
                 moby_set_state(actor,1,-1);
                 hero_start_loader_state(0);
@@ -97,7 +97,7 @@ void tube_start_update_pal(Moby *actor)
         }
         break;
     case 3:
-        if (flag_set_first_pending(actor)) { *(int *)&state->hero_blend=0; actor->update_dist=255; }
+        if (flag_set_first_pending(actor)) { state->hero_blend=0; actor->update_dist=255; }
         (actor->state_time)++;
         g_hero.item_select_blocked=1;
         ApproachValue(&state->hero_blend,1.57079649f,0.12566373f);
@@ -121,7 +121,7 @@ void tube_start_update_pal(Moby *actor)
         g_hero.body_scale[2]=2.0f-FastCos(state->hero_blend);
         g_hero.item_select_blocked=1;
         if (state->hero_blend<=0.0f) {
-            actor->update_dist=*(unsigned char *)&actor->draw_dist;
+            actor->update_dist=actor->draw_dist;
             g_hero.item_select_blocked=0;
             moby_set_state(actor,1,-1);
         }
@@ -132,9 +132,9 @@ void tube_start_update_pal(Moby *actor)
             actor->flags|=0x100;
             p=((char *)actor->rot_rows); q=((char *)&state->first_amount);
             for (countdown=2;countdown>=0;countdown--) {
-                *(float *)(q + 0)=0.02f;
+                *(float *)q=0.02f;
                 state->blend=0;
-                vec_scale_to_length(p,p,*(float *)(q + 0)); p+=0x10; q+=4;
+                vec_scale_to_length(p,p,*(float *)q); p+=0x10; q+=4;
             }
             actor->flags=(actor->flags&0xFFBE)|0x1000;
             actor->collision=actor->pclass->collision;
@@ -148,10 +148,10 @@ void tube_start_update_pal(Moby *actor)
         one=1.0f;
         i=0; p=((char *)actor->rot_rows); velocity_ptr=state->velocity; scale_ptr=q;
         for (;i<3;i++,p+=16,velocity_ptr+=4,scale_ptr+=4,q+=4) {
-            if (*(float *)(q + 0)<one && (!i || *(float *)(q + (-4))>g_tube_start_scale_threshold)) {
+            if (*(float *)q<one && (!i || *(float *)(q + (-4))>g_tube_start_scale_threshold)) {
                 math_step_value_toward_target(scale_ptr,velocity_ptr,1.0f,step,step,rate);
-                if (*(float *)(q + 0)>one) *(float *)(q + 0)=one;
-                vec_scale_to_length(p,p,*(float *)(q + 0));
+                if (*(float *)q>one) *(float *)q=one;
+                vec_scale_to_length(p,p,*(float *)q);
             }
         }
         if (state->first_amount>=1.0f && state->second_amount>=1.0f && state->third_amount>=1.0f) moby_set_state(actor,1,-1);

@@ -247,7 +247,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
     base_win.s[3] = translated_edge(*(unsigned short *)((u8 *)text_label + 0x20), originX - 4);
     base_win.s[4] = center_x;
     base_win.s[5] = center_y - (*(int *)((u8 *)text_label + 0x3C) >> 4);
-    base_win.s[8] = *(int *)&g_label_line_height;
+    base_win.s[8] = g_label_line_height;
     base_win.s[9] = wflags;
     base_win.s[11] = -(*(unsigned short *)((u8 *)text_label + 0x3C) & 0xF);
     win = base_win;
@@ -291,7 +291,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
     }
     if (*(int *)((u8 *)text_label + 0x30) & 0x400) {
         /* FAKEMATCH: y holds gap*3 and then the s[0] copy */
-        y = *(int *)&g_label_line_height << 1; y += *(int *)&g_label_line_height;
+        y = g_label_line_height << 1; y += g_label_line_height;
         x = (unsigned short)win.s[7] + y;
         y = (unsigned short)win.s[0];
         win.s[0] = y;
@@ -306,7 +306,7 @@ int menu_label_draw_pal(LabelSO *text_label) {
         DRAW_SCALED(colour, text);
         if (*(int *)((u8 *)text_label + 0x30) & 0x400) {
             text_label->so += (g_pad_pressed_flags[0] & 0xF) == 0xF ? 10 : 3;
-            text_label->so %= (win.s[7] + *(int *)&g_label_line_height * 3) << 4;
+            text_label->so %= (win.s[7] + g_label_line_height * 3) << 4;
         }
     }
     DoGifPaging();

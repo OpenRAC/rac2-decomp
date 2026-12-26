@@ -18,7 +18,7 @@ void cam_update_turret_follow(Moby *object)
     CameraFollowWorkspace local;
     SnivelakTurretVars *state=object->pvars;
     float height;
-    *(VecQuad *)&local.angles=*(VecQuad *)object->rot;
+    local.angles=*(VecQuad *)object->rot;
     ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],g_turret_cam_yaw_step);
     ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],state->turn_offset);
     euler_rotation_basis(local.matrix,&local.angles);

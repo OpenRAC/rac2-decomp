@@ -68,7 +68,7 @@ void blade_ball_explode_pal(Moby *moby) {
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
     vars->was_hit = 0;
-    *(s32 *)&vars->target = 0;
+    vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);

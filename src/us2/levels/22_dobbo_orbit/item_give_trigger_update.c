@@ -61,7 +61,7 @@ void item_l22_give_trigger_update_us2(Moby *trigger)
             break;
         if (g_game_l22_mode != GAME_MODE_PLAY)
             break;
-        if (vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid) == 0)
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

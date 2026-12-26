@@ -51,7 +51,6 @@ extern UiState *g_ui[] __attribute__((sda));
 void item_screen_init(UiItemScreen *self, UiPool *owner)
 {
     int *allocation;
-    float zero;
 
     self->pool = owner;
     if (owner) {
@@ -62,7 +61,6 @@ void item_screen_init(UiItemScreen *self, UiPool *owner)
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    zero = 0.0f;
     self->enabled = 1;
     (self->position)[0] = 250.0f;
     (self->position)[1] = 207.0f;
@@ -94,7 +92,7 @@ void item_screen_init(UiItemScreen *self, UiPool *owner)
     *widget_get_colors(&self->counters[2]) = 0x80F0F0F0;
     label_set_alignment(&self->hint, 1);
     label_set_alignment(&self->status, 1);
-    widget_set_scale(&self->status, 0.9f, 0.9f, zero, zero);
+    widget_set_scale(&self->status, 0.9f, 0.9f, 0.0f, 0.0f);
     sprite_set_image(&self->back, g_ui[0]->images, 0x9E);
     sprite_set_image(&self->inner, g_ui[0]->images, 0x9F);
     sprite_set_image(&self->frame, g_ui[0]->images, 0xA0);
@@ -106,7 +104,7 @@ void item_screen_init(UiItemScreen *self, UiPool *owner)
     self->group = 3;
     icon_init(&self->icon, g_menu_icon_desc, owner);
     *widget_get_colors(&self->icon) = 0x60F0F0B0;
-    widget_set_scale(&self->icon, 32.0f, 32.0f, zero, zero);
+    widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80F0F0F0;
     *widget_get_colors(&self->name_label) = 0x80F0F0F0;
     label_set_text(&self->title, GetLocalizedString(0x2D54));

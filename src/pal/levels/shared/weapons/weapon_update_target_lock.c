@@ -25,7 +25,7 @@ void weapon_update_target_lock_pal(Moby *object)
     FastDecTimer(&context->release);
     if(object->state==1 && !g_hero.item_mode && !g_hero.item_near_wall && !context->release) {
         FastVecScale(&projection,g_hero.moby->rot_rows[2],0.75f);
-        FastVecAdd(&projection,(Vec4 *)g_hero.motion.pos,&projection);
+        FastVecAdd(&projection,g_hero.motion.pos,&projection);
         vec_build_spherical_offset(facing.f,1.0f,g_hero.held_pose_rot[2],g_hero.held_pose_rot[1]);
         aperture=0.17453295f;
         if(g_current_map_index==1 && (void *)context->target_14 && (unsigned)(*(unsigned short *)((char *)((void *)context->target_14) + 0xAA)-0xA8D)<2)

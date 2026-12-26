@@ -16,7 +16,7 @@
 extern int UpdateSoundVoices(void);
 extern s16 snd_pump_music_and_disc_read(int wait_until_idle);
 
-extern VendorState g_level_vendor_state[];
+extern VendorState g_level_vendor_state;
 extern float g_shop_blend_factor __attribute__((sda));
 extern int g_frame_counter_first, g_frame_counter_second, g_previous_pad_pressed;
 extern DiscTable g_disc_table;
@@ -38,14 +38,14 @@ void UpdatePurchaseMenuAndPreview(void)
     double stick_magnitude;
     float vec[4];
 
-    switch (g_level_vendor_state[0].step) {
+    switch (g_level_vendor_state.step) {
     case 0:
         g_shop_blend_factor += 0.1f;
         module_l00_call_handler_with_arg_2(1);
         if (g_shop_blend_factor >= 1.0f) {
-            g_level_vendor_state[0].step = 1;
+            g_level_vendor_state.step = 1;
             g_shop_blend_factor = 1.0f;
-            g_level_vendor_state[0].timer = 0;
+            g_level_vendor_state.timer = 0;
         }
         break;
     case 2:
@@ -54,10 +54,10 @@ void UpdatePurchaseMenuAndPreview(void)
         if (g_shop_blend_factor < 1.0f)
             break;
         g_shop_blend_factor = 1.0f;
-        if (g_level_vendor_state[0].draw_ready) {
-            g_level_vendor_state[0].draw_ready = 0;
-            if (g_level_vendor_state[0].old_held_item >= 0) {
-                item_id = g_disc_table.held_items[g_level_vendor_state[0].old_held_item].oclass;
+        if (g_level_vendor_state.draw_ready) {
+            g_level_vendor_state.draw_ready = 0;
+            if (g_level_vendor_state.old_held_item >= 0) {
+                item_id = g_disc_table.held_items[g_level_vendor_state.old_held_item].oclass;
                 snd_pump_music_and_disc_read(1);
                 LoadClassIntoFreeCacheSlot(item_id);
                 snd_pump_music_and_disc_read(1);
@@ -66,8 +66,8 @@ void UpdatePurchaseMenuAndPreview(void)
                 g_load_entry_index = -1;
             }
         }
-        g_level_vendor_state[0].timer = 0;
-        if (!g_level_vendor_state[0].is_portable) {
+        g_level_vendor_state.timer = 0;
+        if (!g_level_vendor_state.is_portable) {
             game_reset_frame_counters();
             moby_update_visible_objects();
             snd_run_callbacks();
@@ -76,9 +76,9 @@ void UpdatePurchaseMenuAndPreview(void)
         }
         game_mode_end(0, 0);
         hud_update_record_timers(1);
-        if (!g_level_vendor_state[0].is_portable) {
-            object_copy_vector_to_selected(g_level_vendor_state[0].camera_pos);
-            cam_set_state_rotation(&g_level_vendor_state[0].camera_rot);
+        if (!g_level_vendor_state.is_portable) {
+            object_copy_vector_to_selected(g_level_vendor_state.camera_pos);
+            cam_set_state_rotation(&g_level_vendor_state.camera_rot.i[0]);
         }
         UpdateLightingEnvironment();
         game_update_idle_frame_counters();
@@ -92,50 +92,50 @@ void UpdatePurchaseMenuAndPreview(void)
             g_frame_counter_second++;
         else
             g_frame_counter_second = 0;
-        if (g_level_vendor_state[0].change_step == 0) {
-            g_level_vendor_state[0].unk_094 += 3;
-            if (g_level_vendor_state[0].unk_094 >= 128) {
-                g_level_vendor_state[0].unk_094 = 128;
-                g_level_vendor_state[0].change_step = 2;
+        if (g_level_vendor_state.change_step == 0) {
+            g_level_vendor_state.unk_094 += 3;
+            if (g_level_vendor_state.unk_094 >= 128) {
+                g_level_vendor_state.unk_094 = 128;
+                g_level_vendor_state.change_step = 2;
             }
-        } else if (g_level_vendor_state[0].change_step == 1) {
-            g_level_vendor_state[0].unk_094 -= 16;
-            g_level_vendor_state[0].model_scale *= 0.9f;
-            if (g_level_vendor_state[0].unk_094 <= 0) {
-                g_level_vendor_state[0].unk_094 = 0;
-                g_level_vendor_state[0].change_step = 3;
+        } else if (g_level_vendor_state.change_step == 1) {
+            g_level_vendor_state.unk_094 -= 16;
+            g_level_vendor_state.model_scale *= 0.9f;
+            if (g_level_vendor_state.unk_094 <= 0) {
+                g_level_vendor_state.unk_094 = 0;
+                g_level_vendor_state.change_step = 3;
             }
         }
-        if (g_level_vendor_state[0].models_ready) {
-            for (i = 0; i < g_level_vendor_state[0].model_count; i++) {
+        if (g_level_vendor_state.models_ready) {
+            for (i = 0; i < g_level_vendor_state.model_count; i++) {
                 float stickScale = 0.0033333334f;
-                m = (char *)g_level_vendor_state[0].models + i * 256;
-                matrix_mul_vec3(m->position, g_level_vendor_state[0].model_pos, (char *)g_level_vendor_state[0].moby + 0xC0);
-                FastVecAdd(m->position, m->position, (char *)g_level_vendor_state[0].moby + 16);
-                m->scale = m->pclass->scale * g_level_vendor_state[0].model_scale;
+                m = (char *)g_level_vendor_state.models + i * 256;
+                matrix_mul_vec3(m->position, g_level_vendor_state.model_pos, (char *)g_level_vendor_state.moby + 0xC0);
+                FastVecAdd(m->position, m->position, (char *)g_level_vendor_state.moby + 16);
+                m->scale = m->pclass->scale * g_level_vendor_state.model_scale;
                 if (m->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_15)
-                    m->alpha = g_level_vendor_state[0].unk_094 / 2;
+                    m->alpha = g_level_vendor_state.unk_094 / 2;
                 else
-                    m->alpha = g_level_vendor_state[0].unk_094;
-                if (g_level_vendor_state[0].mode != 2) {
+                    m->alpha = g_level_vendor_state.unk_094;
+                if (g_level_vendor_state.mode != 2) {
                     m->rot[2] = FastAddRotations(m->rot[2], multiply_global_scale(0.01f));
                 } else {
                     x = g_pad_state.analog_unmasked[0] * stickScale;
                     y = g_pad_state.analog_unmasked[1] * stickScale;
-                    if (g_level_vendor_state[0].unk_0A4 <= 0) {
-                        g_level_vendor_state[0].unk_0B4 = FastAddRotations(g_level_vendor_state[0].unk_0B4,
-                            (g_level_vendor_state[0].ship_goal_turn[0] - g_level_vendor_state[0].unk_0B4) * 0.006666667f);
-                        g_level_vendor_state[0].unk_0B8 = FastAddRotations(g_level_vendor_state[0].unk_0B8,
-                            (g_level_vendor_state[0].ship_goal_turn[1] - g_level_vendor_state[0].unk_0B8) * 0.006666667f);
-                        g_level_vendor_state[0].unk_0BC = FastAddRotations(g_level_vendor_state[0].unk_0BC,
-                            (g_level_vendor_state[0].ship_goal_turn[2] - g_level_vendor_state[0].unk_0BC) * 0.006666667f);
+                    if (g_level_vendor_state.unk_0A4 <= 0) {
+                        g_level_vendor_state.unk_0B4 = FastAddRotations(g_level_vendor_state.unk_0B4,
+                            (g_level_vendor_state.ship_goal_turn[0] - g_level_vendor_state.unk_0B4) * 0.006666667f);
+                        g_level_vendor_state.unk_0B8 = FastAddRotations(g_level_vendor_state.unk_0B8,
+                            (g_level_vendor_state.ship_goal_turn[1] - g_level_vendor_state.unk_0B8) * 0.006666667f);
+                        g_level_vendor_state.unk_0BC = FastAddRotations(g_level_vendor_state.unk_0BC,
+                            (g_level_vendor_state.ship_goal_turn[2] - g_level_vendor_state.unk_0BC) * 0.006666667f);
                     } else {
-                        g_level_vendor_state[0].unk_0BC = FastAddRotations(g_level_vendor_state[0].unk_0BC, x);
-                        g_level_vendor_state[0].unk_0B8 = FastAddRotations(g_level_vendor_state[0].unk_0B8, y);
+                        g_level_vendor_state.unk_0BC = FastAddRotations(g_level_vendor_state.unk_0BC, x);
+                        g_level_vendor_state.unk_0B8 = FastAddRotations(g_level_vendor_state.unk_0B8, y);
                     }
-                    m->rot[0] = g_level_vendor_state[0].unk_0B4;
-                    m->rot[1] = g_level_vendor_state[0].unk_0B8;
-                    m->rot[2] = g_level_vendor_state[0].unk_0BC;
+                    m->rot[0] = g_level_vendor_state.unk_0B4;
+                    m->rot[1] = g_level_vendor_state.unk_0B8;
+                    m->rot[2] = g_level_vendor_state.unk_0BC;
                     stick_magnitude = x;
                     if (stick_magnitude < 0.0)
                         stick_magnitude = 0.0 - stick_magnitude;
@@ -146,34 +146,34 @@ void UpdatePurchaseMenuAndPreview(void)
                         stick_magnitude = 0.0 - stick_magnitude;
                     if (stick_magnitude > (double)0.0001f) {
                     moved:
-                        g_level_vendor_state[0].unk_0A4 = 180;
+                        g_level_vendor_state.unk_0A4 = 180;
                     }
                 }
                 refresh_moby_spatial_bounds(m);
-                if (g_level_vendor_state[0].mode != 2) {
+                if (g_level_vendor_state.mode != 2) {
                     FastVecScale(vec, m, 0.0009765625f);
                     m->position[0] += m->position[0] - vec[0];
                     m->position[1] += m->position[1] - vec[1];
                     refresh_moby_spatial_bounds(m);
                 }
             }
-            if (g_level_vendor_state[0].unk_0A4 > 0)
-                g_level_vendor_state[0].unk_0A4--;
+            if (g_level_vendor_state.unk_0A4 > 0)
+                g_level_vendor_state.unk_0A4--;
         }
-        if (g_level_vendor_state[0].file_wanted)
+        if (g_level_vendor_state.file_wanted)
             BindVendorPreviewModel();
-        else if (g_level_vendor_state[0].change_step == 3 && g_level_vendor_state[0].buy_step == 0 &&
-                 g_level_vendor_state[0].row_scroll == 0)
+        else if (g_level_vendor_state.change_step == 3 && g_level_vendor_state.buy_step == 0 &&
+                 g_level_vendor_state.row_scroll == 0)
             PrepareVendorSelectionPreview();
-        g_level_vendor_state[0].timer++;
+        g_level_vendor_state.timer++;
         menu_dispatch_by_mode();
         shop_dispatch_purchase_confirm();
         g_previous_pad_pressed = (int)g_pad_state.pressed_unmasked;
-        if (g_level_vendor_state[0].mode == 0 &&
-            g_level_vendor_state[0].rows.items[g_level_vendor_state[0].selected].is_ammo == 1) {
-            module_l00_call_handler_with_arg_3(g_level_vendor_state[0].rows.items[g_level_vendor_state[0].selected].item);
+        if (g_level_vendor_state.mode == 0 &&
+            ((VendorState *)&g_level_vendor_state)->rows.items[g_level_vendor_state.selected].is_ammo == 1) {
+            module_l00_call_handler_with_arg_3(((VendorState *)&g_level_vendor_state)->rows.items[g_level_vendor_state.selected].item);
             {
-                int selected = g_level_vendor_state[0].rows.items[g_level_vendor_state[0].selected].item;
+                int selected = ((VendorState *)&g_level_vendor_state)->rows.items[g_level_vendor_state.selected].item;
                 unsigned int classIndex = g_item_slot_to_record[selected];
                 module_l00_call_handler_with_arg(g_weapon_l00_table[classIndex].icon, 10);
             }
@@ -181,7 +181,7 @@ void UpdatePurchaseMenuAndPreview(void)
             module_l00_call_handler_with_arg_3(0);
         }
         hud_update_record_timers(1);
-        if (g_level_vendor_state[0].mode != 2)
+        if (g_level_vendor_state.mode != 2)
             module_call_table_handler(180);
         level_run_callbacks();
         break;

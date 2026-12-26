@@ -30,12 +30,11 @@ int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
     switch (mode) {
     case 0:
         if (flag) {
-            Hero *g = &g_hero;
 
-            if (g->vehicle_hud_time < state->hud_time_max) {
-                g->vehicle_hud_time = g->vehicle_hud_time + state->hud_time_step;
-                if (state->hud_time_max < g->vehicle_hud_time)
-                    g->vehicle_hud_time = state->hud_time_max;
+            if (g_hero.vehicle_hud_time < state->hud_time_max) {
+                g_hero.vehicle_hud_time = g_hero.vehicle_hud_time + state->hud_time_step;
+                if (state->hud_time_max < g_hero.vehicle_hud_time)
+                    g_hero.vehicle_hud_time = state->hud_time_max;
                 result = 1;
                 g_pickup_message_kind = 0;
             }

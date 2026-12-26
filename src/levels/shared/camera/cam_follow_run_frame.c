@@ -135,11 +135,10 @@ void cam_build_aim_from_hero(Camera *camera)
 {
     char direction[16];
     char scaled[16];
-    Hero *hero = &g_hero;
     unsigned char mode;
 
-    vec_scale_to_length(direction, (char *)((int)hero->moby + 224), 1.0f);
-    mode = hero->vehicle_mode;
+    vec_scale_to_length(direction, (char *)((int)g_hero.moby + 224), 1.0f);
+    mode = g_hero.vehicle_mode;
     if (mode == HERO_AS_GIANT_CLANK) {
         FastVecScale(scaled, direction, 9.5f);
     } else if (mode == HERO_AS_CLANK) {
@@ -469,14 +468,13 @@ void cam_orbit_init(Camera *camera)
 void cam_pick_state_from_hero_turn(Camera *camera)
 {
     CameraSystem *cam_state = D_L00_001B8C80_1;
-    Hero *hero = &g_hero;
-    Moby *hero_pos = hero->moby;
+    Moby *hero_pos = g_hero.moby;
     float value = FastDiffRots(cam_state->rot[2],
                       fast_arc_tan(hero_pos->position[0] - cam_state->pos[0],
                               hero_pos->position[1] - cam_state->pos[1]));
 
     if (value < 0.5585054f) {
-        value = fast_vec_dist(hero->motion.pos, cam_state->pos);
+        value = fast_vec_dist(g_hero.motion.pos, cam_state->pos);
         if (value < 8.0f) {
             cam_state->blend.next_kind = CAM_BLEND_LERP;
             camera->transition_state = CAMERA_TRANSITION_BLEND;

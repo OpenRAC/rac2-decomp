@@ -9,6 +9,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "globals/fog_color.h"
+#include "globals/loader_archives.h"
 /* RunLevelTransition_pal, the PAL copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_pal; rename snd_pump_music_and_disc_read becomes snd_pump_music_and_disc_read_pal; rename InitializeLevelRuntime becomes InitializeLevelRuntime_pal; rename pad_poll_ports becomes pad_poll_ports_pal; rename UpdatePlaybackScene becomes update_playback_scene_pal; rename transition_draw_background becomes transition_draw_background_pal; rename func_00133710 becomes snd_set_reverb_ex; rename func_00132828 becomes snd_ResolveBankXREFS; rename func_001336D0 becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_setup_entry_buffer[], g_effect_record_table_2[], D_001B8840_raw[] __asm__("D_001B8840");
@@ -27,7 +28,7 @@ extern int g_pad_button_mask __attribute__((nosda));
 extern int g_progress_flags_a __attribute__((nosda));
 extern int g_progress_flags_b __attribute__((nosda));
 extern int g_progress_flags_c __attribute__((nosda));
-extern int g_loader_archives[] __attribute__((sda));
+extern LoaderArchives g_loader_archives __attribute__((sda));
 extern int g_save_menu_flags[] __attribute__((sda));
 extern int g_global_sound_bank_table[] __attribute__((sda));
 extern int g_transition_effect_list[] __attribute__((sda));
@@ -119,8 +120,8 @@ void RunLevelTransition_pal(void)
     previous_map_index=g_current_map_index[0];
     if((unsigned)previous_map_index<19 && (previous_map_index || (g_progress_flags_c&2)) && previous_map_index<28)g_map_unlocked_flags[previous_map_index]=2;
     g_current_map_index[0]=g_small_data_value[0];
-    g_loader_archives[0]=0;
-    g_loader_archives[1]=1;
+    g_loader_archives.stage=0;
+    g_loader_archives.busy=1;
     ((TransitionArchive *)g_collision_hit)->flags|=0x80000000;
     ready=0;
     InitializeLevelRuntime_pal();

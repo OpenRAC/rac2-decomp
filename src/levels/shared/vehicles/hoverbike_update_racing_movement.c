@@ -132,7 +132,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
         bike->child_turn.goal[0] = 0.0f;
         bike->child_turn.goal[1] = 0;
         bike->child_turn.goal[2] = 0;
-        *(s32 *)&bike->target_roll = 0;
+        bike->target_roll = 0;
         if (bike->ground_hit != 0 && bike->in_air == 0) {
             ApproachValue((float *)&bike->speed_138, 0.0500000045f, 0.00305555575f);
             idle = 0;

@@ -46,27 +46,27 @@ void UpdateLinkedObjectTilt_pal(Moby *object) {
         if (g_hero.grounded_frames) {
             if (g_hero.ground_moby == state->beam_end_00) {
                 float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy((g_hero.motion.pos), object->position);
+                float distance = vec_distance_xy(g_hero.motion.pos, object->position);
                 float coefficient = g_tilt_weight_factor;
                 angular *= 6.981318e-06f;
                 delta = coefficient * angular * distance / g_tilt_distance_divisor;
             }
             if (g_hero.ground_moby == state->beam_end_04) {
                 magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((g_hero.motion.pos), object->position) / g_tilt_distance_divisor;
+                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy(g_hero.motion.pos, object->position) / g_tilt_distance_divisor;
             }
         }
         if (g_hero.state.control_mode == HERO_MODE_LEDGE) {
             if (g_hero.ledge_moby == state->beam_end_00) {
                 float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy((g_hero.motion.pos), object->position);
+                float distance = vec_distance_xy(g_hero.motion.pos, object->position);
                 float coefficient = g_tilt_weight_factor;
                 angular *= 6.981318e-06f;
                 delta = coefficient * angular * distance / g_tilt_distance_divisor;
             }
             if (g_hero.ledge_moby == state->beam_end_04) {
                 magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((g_hero.motion.pos), object->position) / g_tilt_distance_divisor;
+                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy(g_hero.motion.pos, object->position) / g_tilt_distance_divisor;
             }
         }
         if (object->rot[1] > g_tilt_over_limit_degrees * 0.01745329424738884f)

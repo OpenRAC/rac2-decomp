@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 
 typedef struct {
     char pad[0x60];
@@ -25,7 +26,7 @@ extern s32 g_ship_steer_option MACRO_ADDR;
 extern s32 g_invert_aim_option MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned int g_frame_counter MACRO_ADDR;
-extern Counter g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern s32 g_ship_steer_hold_frames __attribute__((sda));
 extern s32 g_ship_steer_hold_counted __attribute__((sda));
 extern float ref_L00_00424F98_02 __attribute__((sda));
@@ -36,7 +37,6 @@ extern float g_ship_throttle_divisor SDATA(ref_L00_00424F98_03);
 void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttle_out)
 {
     Input *input = (Input *)(*(char **)(vehicle + 0x70) + 0x1C0);
-    Counter *counter;
     unsigned int run_count;
     float stick_y;
 
@@ -54,17 +54,16 @@ void ship_read_steer_and_throttle(char *vehicle, float *steerOut, float *throttl
             *steerOut = input->steer;
     } else {
         input->steer_out = ref_L00_00424F98_02;
-        counter = &g_progress_statistics;
-        run_count = counter->count;
+        run_count = g_progress_statistics[8].count;
         if ((unsigned short)run_count < 3U) {
             g_ship_steer_hold_frames++;
             if (g_ship_steer_hold_counted == 0 && g_ship_steer_hold_frames > 0x3C) {
                 if ((unsigned short)run_count < 0xFFFF)
-                    counter->count = run_count + 1;
-                if (g_frame_counter > counter->best)
-                    counter->best = g_frame_counter;
+                    g_progress_statistics[8].count = run_count + 1;
+                if (g_frame_counter > g_progress_statistics[8].last_time)
+                    g_progress_statistics[8].last_time = g_frame_counter;
                 g_ship_steer_hold_counted = 1;
-                counter->flags = (counter->flags | (1u << g_current_map_index)) | 0x80000000u;
+                g_progress_statistics[8].level_mask = (g_progress_statistics[8].level_mask | (1u << g_current_map_index)) | 0x80000000u;
             }
         }
     }

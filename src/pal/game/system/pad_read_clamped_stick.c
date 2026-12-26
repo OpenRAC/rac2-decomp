@@ -19,17 +19,12 @@ void pad_read_clamped_stick_pal(Moby *moby)
     float stick_x, stick_y, clamped_y;
 
     if (g_pal_enable_flag != 0) {
-        Hero *hero = &g_hero;
-        vars->stick_x = hero->stick_x;
+        vars->stick_x = g_hero.stick_x;
     } else {
-        Hero *hero = &g_hero;
-        vars->stick_x = -hero->stick_x;
+        vars->stick_x = -g_hero.stick_x;
     }
-    {
-        Hero *hero = &g_hero;
-        stick_x = vars->stick_x;
-        stick_y = -hero->stick_y;
-    }
+    stick_x = vars->stick_x;
+    stick_y = -g_hero.stick_y;
     vars->stick_y = stick_y;
 
     if (stick_x > 1.0f) {

@@ -20,8 +20,9 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "globals/hero_moby_default.h"
 #define scene (&g_scene_playback_state)
-#define state (&g_hero_moby_default)
+#define state ((PlaybackState *)&g_hero_moby_default)
 typedef struct {
     Moby *object;
     char pad04[4];
@@ -40,7 +41,7 @@ typedef struct {
     char pad70[0x20];
     float start_position[4], end_position[4], start_rotation[4], end_rotation[4];
 } PlaybackState;
-extern PlaybackState g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 typedef struct {
     char pad00[0x24];
@@ -221,84 +222,82 @@ int UpdatePlaybackScene_us2(void)
             g_active_camera.matrix[0][0]=-temp[8]; g_active_camera.matrix[1][0]=-temp[0]; g_active_camera.matrix[2][0]=temp[4];
             g_active_camera.matrix[0][1]=-temp[9]; g_active_camera.matrix[1][1]=-temp[1]; g_active_camera.matrix[2][1]=temp[5];
             g_active_camera.matrix[0][2]=-temp[10]; g_active_camera.matrix[1][2]=-temp[2]; g_active_camera.matrix[2][2]=temp[6];
-            {
-                for (i=0;i<scene->count;i++) {
-                    char *p;
-                    Moby *object=scene->objects[i];
-                    int half=scene->tick>>1;
-                    object->frame=half;
-                    object->next_frame=half+1;
-                    update_moby_animation_state(object);
-                    object->anim_time=IntToFloat(scene->tick&1)*0.5f;
-                    if (last && (scene->tick&1)) object->anim_time=1.0f;
-                    p=object->pvars;
-                    FastVecScale(temp,p+object->frame*16,1.0f-object->anim_time);
-                    FastVecScale(temp+4,p+object->next_frame*16,object->anim_time);
-                    FastVecAdd(object->position,temp,temp+4);
-                    transform_vector(object->position,object->position,matrix);
-                    FastVecAdd(object->position,object->position,point);
-                    object->rot[2]=state->object->rot[2];
-                    object->bounds_frame=255;
-                    refresh_moby_spatial_bounds(object);
-                    if (object->oclass==0) {
-                        object->shadow_range=0;
-                        if (state->mode==0) {
-                            if (scene->frame<87) object->shadow_range=24;
-                        } else {
-                            if (scene->frame>=171) object->shadow_range=24;
-                        }
-                    } else if (object->oclass==10) {
-                        object->shadow_range=0;
-                        if (state->mode==0) { if (scene->frame<335) object->shadow_range=24; }
-                        else if (scene->frame>=209) object->shadow_range=24;
+            for (i=0;i<scene->count;i++) {
+                char *p;
+                Moby *object=scene->objects[i];
+                int half=scene->tick>>1;
+                object->frame=half;
+                object->next_frame=half+1;
+                update_moby_animation_state(object);
+                object->anim_time=IntToFloat(scene->tick&1)*0.5f;
+                if (last && (scene->tick&1)) object->anim_time=1.0f;
+                p=object->pvars;
+                FastVecScale(temp,p+object->frame*16,1.0f-object->anim_time);
+                FastVecScale(temp+4,p+object->next_frame*16,object->anim_time);
+                FastVecAdd(object->position,temp,temp+4);
+                transform_vector(object->position,object->position,matrix);
+                FastVecAdd(object->position,object->position,point);
+                object->rot[2]=state->object->rot[2];
+                object->bounds_frame=255;
+                refresh_moby_spatial_bounds(object);
+                if (object->oclass==0) {
+                    object->shadow_range=0;
+                    if (state->mode==0) {
+                        if (scene->frame<87) object->shadow_range=24;
+                    } else {
+                        if (scene->frame>=171) object->shadow_range=24;
                     }
-                    if (object->shadow_range) moby_run_ground_check(object);
-                    if (object->oclass==10) ref_US2_002EA0C0_01(object);
-                    if (object->oclass==0) stub_empty_16(object,0);
-                    if (object->oclass==0xD54) {
-                        Moby *p;
-                        int j, cast;
-                        object->metal_dist=4;
-                        UpdateEquipmentPieces_us2(object);
-                        if (!g_transition_effect_list || *(short *)((u8 *)g_transition_effect_list + 0xAA)==0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
-                        gfx_register_world_draw_callback(gfx_draw_ground_shadow,object);
-                        p=0;
-                        j=*(short *)((u8 *)g_robot_part_ids_c + (((g_equipment_bits[0]>>3)&2)));
-                        for(cast=0;g_equipment_pieces[cast];cast++) {
-                            if(g_equipment_pieces[cast]->metal_dist>=5) g_equipment_pieces[cast]->metal_dist=4;
-                            if(j==g_equipment_pieces[cast]->oclass) {p=g_equipment_pieces[cast];break;}
-                        }
-                        if(p) {
-                            if(state->mode==0) {
-                                int offset,color;
-                                offset=g_hero.pack_disabled ? 144 : -18;
-                                if(scene->frame<504-offset) {
-                                    color=(int)((scene->frame-(360.0f-offset))*1.5f);
-                                    if(color>255) color=255;
-                                    if(color<0) color=0;
-                                    p->glow_color=color | (color<<8) | (color<<16);
-                                    if(scene->frame>420-offset) {
-                                        object->command=(int)((scene->frame-(420.0f-offset))*1.2f);
-                                        object->uid=0;
-                                        gfx_register_world_draw_callback(part_draw_glow_quads,object);
-                                    }
-                                    if(scene->frame>464-offset) {
-                                        g_screen_flash_alpha+=0.027f;
-                                        if(g_screen_flash_alpha>1.0f) g_screen_flash_alpha=1.0f;
-                                    }
-                                } else {
-                                    p->glow_color=0xA0A0A0;
-                                    g_screen_flash_alpha-=0.027f;
-                                    if(g_screen_flash_alpha<0.0f) g_screen_flash_alpha=0.0f;
+                } else if (object->oclass==10) {
+                    object->shadow_range=0;
+                    if (state->mode==0) { if (scene->frame<335) object->shadow_range=24; }
+                    else if (scene->frame>=209) object->shadow_range=24;
+                }
+                if (object->shadow_range) moby_run_ground_check(object);
+                if (object->oclass==10) ref_US2_002EA0C0_01(object);
+                if (object->oclass==0) stub_empty_16(object,0);
+                if (object->oclass==0xD54) {
+                    Moby *p;
+                    int j, cast;
+                    object->metal_dist=4;
+                    UpdateEquipmentPieces_us2(object);
+                    if (!g_transition_effect_list || *(short *)((u8 *)g_transition_effect_list + 0xAA)==0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
+                    gfx_register_world_draw_callback(gfx_draw_ground_shadow,object);
+                    p=0;
+                    j=*(short *)((u8 *)g_robot_part_ids_c + (((g_equipment_bits[0]>>3)&2)));
+                    for(cast=0;g_equipment_pieces[cast];cast++) {
+                        if(g_equipment_pieces[cast]->metal_dist>=5) g_equipment_pieces[cast]->metal_dist=4;
+                        if(j==g_equipment_pieces[cast]->oclass) {p=g_equipment_pieces[cast];break;}
+                    }
+                    if(p) {
+                        if(state->mode==0) {
+                            int offset,color;
+                            offset=g_hero.pack_disabled ? 144 : -18;
+                            if(scene->frame<504-offset) {
+                                color=(int)((scene->frame-(360.0f-offset))*1.5f);
+                                if(color>255) color=255;
+                                if(color<0) color=0;
+                                p->glow_color=color | (color<<8) | (color<<16);
+                                if(scene->frame>420-offset) {
+                                    object->command=(int)((scene->frame-(420.0f-offset))*1.2f);
+                                    object->uid=0;
+                                    gfx_register_world_draw_callback(part_draw_glow_quads,object);
+                                }
+                                if(scene->frame>464-offset) {
+                                    g_screen_flash_alpha+=0.027f;
+                                    if(g_screen_flash_alpha>1.0f) g_screen_flash_alpha=1.0f;
                                 }
                             } else {
-                                if(scene->frame<150) {
-                                    int color=((150-scene->frame)*255)/150;
-                                    p->glow_color=color|(color<<8)|(color<<16);
-                                } else {
-                                    int color=(int)(FastCos(IntToFloat((scene->frame&63)-32)*0.09817477f)*80.0f)+120;
-                                    p->glow_color=color|(color<<8)|(color<<16);
-                                }
+                                p->glow_color=0xA0A0A0;
+                                g_screen_flash_alpha-=0.027f;
+                                if(g_screen_flash_alpha<0.0f) g_screen_flash_alpha=0.0f;
+                            }
+                        } else {
+                            if(scene->frame<150) {
+                                int color=((150-scene->frame)*255)/150;
+                                p->glow_color=color|(color<<8)|(color<<16);
+                            } else {
+                                int color=(int)(FastCos(IntToFloat((scene->frame&63)-32)*0.09817477f)*80.0f)+120;
+                                p->glow_color=color|(color<<8)|(color<<16);
                             }
                         }
                     }
@@ -330,21 +329,19 @@ int UpdatePlaybackScene_us2(void)
             state->object->lod_dist=255;
             state->object->collision=0;
             if (state->curve_index>=0) {
-                Hero *global;
                 state->hero=CreateMoby(0);
-                global=&g_hero;
                 state->hero->draw_dist=0x1FF;
                 state->hero->lod_dist=255;
                 state->hero->collision=0;
                 state->hero->flags|=6;
-                state->hero->light=global->moby->light;
-                if (*(unsigned char *)((u8 *)g_hero_class_slot_flags + 0)!=255 && global->pack_disabled==0) {
+                state->hero->light=g_hero.moby->light;
+                if (*(unsigned char *)((u8 *)g_hero_class_slot_flags)!=255 && g_hero.pack_disabled==0) {
                     state->companion=CreateMoby(10);
                     state->companion->draw_dist=0x1FF;
                     state->companion->lod_dist=255;
                     state->companion->collision=0;
                     state->companion->flags|=6;
-                    state->companion->light=global->moby->light;
+                    state->companion->light=g_hero.moby->light;
                 } else state->companion=0;
             }
             SetCamera5Pose(g_active_camera.pos,g_active_camera.rot,1,0,0);
@@ -357,7 +354,7 @@ int UpdatePlaybackScene_us2(void)
                 maximum=state->camera_blend;
                 {
                     int path_index;
-                    for (path_index=1;path_index<*(int *)((u8 *)curve + 0)-1;path_index++) {
+                    for (path_index=1;path_index<*(int *)((u8 *)curve)-1;path_index++) {
                         char *point=curve+path_index*16;
                         {
                             char *previous=curve+(path_index-1)*16;
@@ -373,23 +370,23 @@ int UpdatePlaybackScene_us2(void)
                 }
                 *(float *)((u8 *)curve + 0x1C)=*(float *)((u8 *)curve + 0x2C);
                 {
-                    char *last=curve+(*(int *)((u8 *)curve + 0)-1)*16;
-                    char *previous=curve+(*(int *)((u8 *)curve + 0)-2)*16;
+                    char *last=curve+(*(int *)((u8 *)curve)-1)*16;
+                    char *previous=curve+(*(int *)((u8 *)curve)-2)*16;
                     angle=fast_arc_tan(*(float *)((u8 *)last + 0x10)-*(float *)((u8 *)previous + 0x10),*(float *)((u8 *)last + 0x14)-*(float *)((u8 *)previous + 0x14));
                 }
                 {
-                    char *last=curve+(*(int *)((u8 *)curve + 0)-1)*16;
+                    char *last=curve+(*(int *)((u8 *)curve)-1)*16;
                     factor=fast_arc_tan(*(float *)((u8 *)curve + 0x10)-*(float *)((u8 *)last + 0x10),*(float *)((u8 *)curve + 0x14)-*(float *)((u8 *)last + 0x14));
                 }
                 angle=fast_subtract_rotations(factor,angle);
                 factor=0.22689283f/maximum;
                 {
-                    char *last=curve+(*(int *)((u8 *)curve + 0)-1)*16;
+                    char *last=curve+(*(int *)((u8 *)curve)-1)*16;
                     *(float *)((u8 *)last + 0x1C)=angle;
                 }
                 {
                     int scale_index;
-                    for(scale_index=0;scale_index<*(int *)((u8 *)curve + 0);scale_index++) *(float *)((u8 *)(curve+scale_index*16) + 0x1C)*=factor;
+                    for(scale_index=0;scale_index<*(int *)((u8 *)curve);scale_index++) *(float *)((u8 *)(curve+scale_index*16) + 0x1C)*=factor;
                 }
                 {
                     int ramp_index;

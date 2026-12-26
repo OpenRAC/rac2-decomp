@@ -36,7 +36,6 @@ typedef struct {
     u8 padDC[0xE0 - 0xDC];
     Vec4 velocity;                
 } LiftVars;
-extern Hero g_hero;
 extern LiftPath *g_path_l17_table[];
 extern int g_pad_held_flags[];
 extern float g_lift_speed __attribute__((sda));

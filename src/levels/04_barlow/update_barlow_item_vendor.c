@@ -141,7 +141,7 @@ void UpdateBarlowItemVendor(Moby *object)
         if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price) {
             module_call_table_handler(180);
             moby_set_state(object,3,-1);
-        } else if (hero_is_reachable_for_count((u8 *)object,10,2.5f) && IsPointInCuboid((g_hero.motion.pos),vars->cuboid_index)) {
+        } else if (hero_is_reachable_for_count((u8 *)object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x279f,(&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)object);
@@ -213,7 +213,7 @@ void UpdateBarlowItemVendor(Moby *object)
             if (distance < 8.0f) {
                 angle = fast_arc_tan(g_hero.motion.body_center[0]-object->position[0],g_hero.motion.body_center[1]-object->position[1]);
                 if (FastDiffRots(object->rot[2],angle) < 1.5707964897155762f) {
-                    if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer_114 = 120;
+                    if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 120;
                     else fast_dec_word_timer((int *)&vars->timer_114);
                 } else goto stopTracking;
             } else {

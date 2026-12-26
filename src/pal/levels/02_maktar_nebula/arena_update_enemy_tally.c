@@ -71,7 +71,6 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                 }
             } while ((s16)*entry_ptr++ >= 0);
             {
-                Hero *hero = &g_hero;
                 s32 i;
                 s32 slot;
                 s32 slot_sum;
@@ -81,8 +80,8 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                 f32 hero_avg;
 
                 actor_pick_idle_message_pal(moby, state->alive_count - count, state->health_sum - sum,
-                                  state->round_health - (f32) hero->health.hp);
-                if (state->round_health - (f32) hero->health.hp > 0.0f)
+                                  state->round_health - (f32) g_hero.health.hp);
+                if (state->round_health - (f32) g_hero.health.hp > 0.0f)
                     snd_start_in_slot(0x17, 0, 0);
                 if (count < state->alive_count)
                     *(s32 *)((char *)state + ((s16) state->unwrapped_index << 4)) +=
@@ -93,15 +92,15 @@ void arena_update_enemy_tally_pal(Moby *moby) {
 
                     *field_ptr += state->health_sum - sum;
                 }
-                if ((f32) hero->health.hp < state->round_health) {
+                if ((f32) g_hero.health.hp < state->round_health) {
                     char *b8 = (char *)state + 8;
                     f32 *field_ptr = (f32 *)(b8 + ((s16) state->unwrapped_index << 4));
 
-                    *field_ptr += state->round_health - (f32) hero->health.hp;
+                    *field_ptr += state->round_health - (f32) g_hero.health.hp;
                 }
                 state->health_sum = sum;
                 state->alive_count = count;
-                state->round_health = (f32) hero->health.hp;
+                state->round_health = (f32) g_hero.health.hp;
                 count_avg = 0.0f;
                 sum_avg = 0.0f;
                 hero_avg = 0.0f;

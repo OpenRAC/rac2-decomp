@@ -17,6 +17,7 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "structs/camera.h"
+#include "structs/voice.h"
 extern int coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void cutscene_start_scene(void);
 extern void trooper_destroy_parts(char *arg0);
@@ -66,7 +67,6 @@ extern f32 g_local_to_world_vec[] SDATA(D_L20_001B20B0);
 extern s32 g_yeedil_boss_flag __attribute__((sda));
 extern s32 g_yeedil_boss_debug_flag __attribute__((sda));
 extern f32 g_yeedil_boss_vectors[] SDATA(D_L20_001B2100);
-extern u8 g_sound_state[];
 extern s32 g_yeedil_boss_state_words[] MACRO_ADDR;
 extern s32 g_hero_timer_trigger_a[] MACRO_ADDR;
 extern s32 g_frame_l20_counter[] __attribute__((sda));
@@ -143,7 +143,7 @@ void yeedil_boss_update(Moby *self) {
                 moby_set_motion_limits(self);
                 self->ray_collision = 1;
             }
-            sound_slot = (char *)g_sound_state + (pvars->sound) * 0x70;
+            sound_slot = (char *)&g_sound_state + (pvars->sound) * 0x70;
             if ((*(s32 *)((char *)(sound_slot) + 0x88)) != (s32)self || (*(u8 *)((char *)(sound_slot) + 0x74)) == 0) {
                 pvars->sound = PlayMobySound(1, 4, self);
             }
@@ -155,7 +155,7 @@ void yeedil_boss_update(Moby *self) {
             if (yeedil_boss_update_grab(self) != 0) {
                 moby_set_state(self, 3, -1);
                 sound_index = (pvars->sound);
-                if (sound_index != -1 && (sound_slot_check = (char *)g_sound_state + sound_index * 0x70, (*(s32 *)((char *)(sound_slot_check) + 0x88)) == (s32)self)) {
+                if (sound_index != -1 && (sound_slot_check = (char *)&g_sound_state + sound_index * 0x70, (*(s32 *)((char *)(sound_slot_check) + 0x88)) == (s32)self)) {
                     if ((*(u8 *)((char *)(sound_slot_check) + 0x74)) != 0) {
                         snd_stop_voice(sound_index);
                     }
@@ -288,7 +288,7 @@ void yeedil_boss_update(Moby *self) {
                 }
                 pvars->blink_delay = math_random_int_range(0xA, 0xF);
             }
-            enemy_compute_aim_turn_angle(self, (float *)(g_hero.motion.pos));
+            enemy_compute_aim_turn_angle(self, g_hero.motion.pos);
             if ((self->seq) == (self->next_seq) && ((self->state_time) % 60U) == 0x1E) {
                 yeedil_boss_launch_damage_shot(self);
                 fast_dec_word_timer(&pvars->blink_delay);
@@ -378,7 +378,7 @@ void yeedil_boss_update(Moby *self) {
             if (flag_set_first_pending(self) != 0 && (self->next_seq) != 1) {
                 anim_start_blended(self, 1, 0, 0x14);
             }
-            enemy_compute_aim_turn_angle(self, (float *)(g_hero.motion.pos));
+            enemy_compute_aim_turn_angle(self, g_hero.motion.pos);
             if (vec_distance_xy(self->position, g_hero.motion.pos) < g_yeedil_boss_hero_distance) {
                 moby_set_state(self, 0xD, -1);
             }
@@ -500,7 +500,7 @@ void yeedil_boss_update(Moby *self) {
                 self->flags = ((self->flags) | 0x41) & 0xEFFF;
             }
             if ((self->anim_flags) & 2) {
-                (*(s32 *)&self->anim_speed) = 0;
+                self->anim_speed = 0;
             }
             break;
         case 18:
@@ -598,7 +598,7 @@ void yeedil_boss_update(Moby *self) {
         if ((self->state) != 2) {
             sound_index_end = (pvars->sound);
             if (sound_index_end != -1) {
-                sound_slot_end = (char *)g_sound_state + sound_index_end * 0x70;
+                sound_slot_end = (char *)&g_sound_state + sound_index_end * 0x70;
                 if ((*(s32 *)((char *)(sound_slot_end) + 0x88)) == (s32)self && (*(u8 *)((char *)(sound_slot_end) + 0x74)) != 0) {
                     snd_stop_voice(sound_index_end);
                 }

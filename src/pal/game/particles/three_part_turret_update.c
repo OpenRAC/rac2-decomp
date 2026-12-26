@@ -240,17 +240,17 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case 12:
-        if (vec_distance_xy(self->position, (g_hero.motion.pos)) < 2.8f
+        if (vec_distance_xy(self->position, g_hero.motion.pos) < 2.8f
             && FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1])) < 0.38397247f) {
             moby_set_state(self, 13, -1);
             if (self->next_seq != 16) anim_start_blended_pal(self, 16, 4, 2);
             vars->hold = 0;
-        } else if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 2.8f) {
-            moby_turn_toward_target_and_step_pal(self, (g_hero.motion.pos), vars->range);
+        } else if (vec_distance_xy(self->position, g_hero.motion.pos) > 2.8f) {
+            moby_turn_toward_target_and_step_pal(self, g_hero.motion.pos, vars->range);
         } else {
             moby_step_controller_pal(self, self->position, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         }
-        if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 5.0f && self->seq == 8) {
+        if (vec_distance_xy(self->position, g_hero.motion.pos) > 5.0f && self->seq == 8) {
             if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 3);
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
         }
@@ -260,7 +260,7 @@ void three_part_turret_update_pal(Moby *self)
             if (g_hero.damage_source_moby == self) {
                 moby_set_state(self, 14, -1);
                 if (self->next_seq != 17) anim_start_blended_pal(self, 17, 0, 6);
-            } else if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 4.0f) {
+            } else if (vec_distance_xy(self->position, g_hero.motion.pos) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);
                 if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 8);
@@ -286,7 +286,7 @@ void three_part_turret_update_pal(Moby *self)
         break;
     case 14:
         if (self->anim_flags & 2) {
-            if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 4.0f) {
+            if (vec_distance_xy(self->position, g_hero.motion.pos) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);
                 if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 8);

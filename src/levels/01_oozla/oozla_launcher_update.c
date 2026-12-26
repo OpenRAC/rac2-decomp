@@ -75,11 +75,11 @@ void oozla_launcher_update(Moby *moby)
             }
             {
                 int triggerIndex = *(int *)(data + 8);
-                state->timer = *(int *)(data + 0);
+                state->timer = *(int *)data;
                 g_moby_l01_table[triggerIndex * 256 + 0xbc] = 1;
             }
         }
-        if (*(int *)(data + 0x28) < *(int *)(data + 0) - 40)
+        if (*(int *)(data + 0x28) < *(int *)data - 40)
             g_moby_l01_table[*(int *)(data + 8) * 256 + 0xbc] = 0;
         if (fast_dec_word_timer((int *)(data + 0x2c))) moby_set_state(moby, 3, -1);
         break;

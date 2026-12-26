@@ -182,7 +182,7 @@ void UpdateRidePlatform_pal(u8 *object)
                      g_platform_turn_rate * 6.981318e-06f, 0.25132746f, 0);
         exit_row = (PlatformPathRow *)data->exit_paths;
         if (exit_row->paths[moby->command] != -1 &&
-            fast_vec_dist(moby->position, (g_hero.motion.pos)) > 15.0f) {
+            fast_vec_dist(moby->position, g_hero.motion.pos) > 15.0f) {
             moby->state = 7;
             data->point = 1;
         } else if (exit_row->paths[moby->command] == -1 && g_hero.ground_moby != (char *)object)

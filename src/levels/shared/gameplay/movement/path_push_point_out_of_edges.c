@@ -19,21 +19,21 @@ int path_push_point_out_of_edges(int pathIndex, const Vec4 *point, Vec4 *out, fl
     const Vec4 *start;
     qcopy(&position, point);
     path = g_launch_path_table[pathIndex];
-    height = FastVecDot(&position, ((Vec4 *)g_hero.gravity_dir));
+    height = FastVecDot(&position, g_hero.gravity_dir);
     for (i = 0; i < path->count - 1; ++i) {
         if (path->points[i].f[3] == 0.0f && path->points[i + 1].f[3] == 0.0f)
             continue;
         start = &path->points[i];
         FastVecSub(&relative, &position, start);
         FastVecSub(&segment, &path->points[i + 1], start);
-        along = FastVecDot(&relative, ((Vec4 *)g_hero.gravity_dir));
-        vec_scale_to_length(&planePart, ((Vec4 *)g_hero.gravity_dir), along);
+        along = FastVecDot(&relative, g_hero.gravity_dir);
+        vec_scale_to_length(&planePart, g_hero.gravity_dir, along);
         FastVecSub(&relative, &relative, &planePart);
-        vec_scale_to_length(&planePart, ((Vec4 *)g_hero.gravity_dir), FastVecDot(&segment, ((Vec4 *)g_hero.gravity_dir)));
+        vec_scale_to_length(&planePart, g_hero.gravity_dir, FastVecDot(&segment, g_hero.gravity_dir));
         FastVecSub(&segment, &segment, &planePart);
         vec_scale_to_length(&unit, &segment, 1.0f);
         FastVecCross(&cross, &relative, &unit);
-        side = math_fabs(FastVecDot(&cross, ((Vec4 *)g_hero.gravity_dir)));
+        side = math_fabs(FastVecDot(&cross, g_hero.gravity_dir));
         if (!(side > radius)) {
             length = FastVecLength(&segment);
             along = FastVecDot(&relative, &unit);
@@ -54,8 +54,8 @@ int path_push_point_out_of_edges(int pathIndex, const Vec4 *point, Vec4 *out, fl
         }
     }
     if (hit) {
-        height -= FastVecDot(&position, ((Vec4 *)g_hero.gravity_dir));
-        vec_scale_to_length(&segment, ((Vec4 *)g_hero.gravity_dir), height);
+        height -= FastVecDot(&position, g_hero.gravity_dir);
+        vec_scale_to_length(&segment, g_hero.gravity_dir, height);
         FastVecAdd(out, &position, &segment);
     }
     return hit;

@@ -70,18 +70,17 @@ void menu_draw_pause_panels(int mode)
 {
     PanelCBC58 **panels = 0;
     int none = 0;
-    MenuSystem *state = &g_menu_system;
     int pass, i, j, x, y, w, h, lw, lh, result;
     int left, top, right, bottom, tw, th;
     float delta;
     clear_large_picture(0);
-    gfx_upload_image_to_gs_packets(state->background, g_vram_display_address, g_screen_height << 11);
+    gfx_upload_image_to_gs_packets(g_menu_system.background, g_vram_display_address, g_screen_height << 11);
     if (!mode) {
     ResetGsRegisters();
     gfx_set_clear_color_packet(0,0,0,0x38);
-    if (g_menu_system.state == 4 && state->page_frames) {
+    if (g_menu_system.state == 4 && g_menu_system.page_frames) {
     if (g_pause_debug_flag_a) {
-        void *page = state->current;
+        void *page = g_menu_system.current;
         if (page == g_page_level_select) {
             SetupGifPaging(0); g_pause_panels_draw_hook(); DoGifPaging(); return;
         }

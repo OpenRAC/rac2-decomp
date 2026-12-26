@@ -39,7 +39,7 @@ void menu_close_and_save_choices_pal(void)
         int old = g_menu_choice_table[j];
         int selected = g_menu_system.equipped[j];
         if (old != selected)
-            ((SavedChoices *)&g_hero)->choices[j] = selected ? selected : 0x77;
+            g_hero.pending_item[j] = selected ? selected : 0x77;
     }
     g_vram_frame_base = g_menu_system.saved_texture_start;
     Hud_SendResidentBank(0, g_hud_group_size_table->bank_bases[0], 0);

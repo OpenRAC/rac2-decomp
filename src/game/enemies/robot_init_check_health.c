@@ -102,7 +102,7 @@ int robot_init_check_health(Moby *object)
             child->update_dist=object->update_dist;
             data->hit_box->draw_dist=(unsigned short)object->draw_dist;
             data->hit_box->in_view=1;
-            *(long long *)&data->hit_box->light=*(long long *)&object->light;
+            data->hit_box->light=object->light;
             data->hit_box->flags|=0x41;
             qcopy_nc(data->hit_box->position,object->position);
             refresh_moby_spatial_bounds(data->hit_box);
@@ -517,13 +517,12 @@ void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
 void pad_clamp_stick_to_vars(Moby *obj)
 {
     float buf[2];
-    Hero *pad_data = &g_hero;
     SpiderBotVars *vars = obj->pvars;
     float a, b, value;
 
-    a = -pad_data->stick_x;
+    a = -g_hero.stick_x;
     vars->stick_x = a;
-    b = -pad_data->stick_y;
+    b = -g_hero.stick_y;
     vars->stick_y = b;
 
     if (a > 1.0f) {

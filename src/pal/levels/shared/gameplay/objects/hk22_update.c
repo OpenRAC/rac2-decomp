@@ -62,7 +62,7 @@ void hk22_update_pal(Moby *object) {
                 vec_scale_to_length(&velocity, object->rot_rows[1], -speed);
                 qcopy(&position, &aim);
             } else {
-                vec_scale_to_length(&velocity, &(*(Vec4 *)g_hero.facing), speed);
+                vec_scale_to_length(&velocity, &(*g_hero.facing), speed);
                 qcopy(&position, &aim);
                 if (g_hero.item_mode)
                     math_compute_aim_direction((char *)&velocity, (char *)&position, speed, 32.0f, 0.6981318f);

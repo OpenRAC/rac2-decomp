@@ -81,7 +81,7 @@ void DrawTimedQuadEffects(Moby *moby)
         FastVecSub(billboard, &g_camera_l00_position, moby->position);
         vec_scale_to_length(billboard, billboard, 1.0f);
         billboard[3].q = (*(VecQuad *)moby->position);
-        FastVecScale(&billboard[2], ((Vec4 *)g_hero.gravity_dir), -1.0f);
+        FastVecScale(&billboard[2], g_hero.gravity_dir, -1.0f);
         FastVecCross(&billboard[1], billboard, &billboard[2]);
         vec_scale_to_length(&billboard[1], &billboard[1], 1.0f);
         FastVecCross(&billboard[2], &billboard[1], billboard);

@@ -28,8 +28,6 @@ extern void UpdateHeroBlinkAndItemTint(void);
 /* Per-frame hero update: advances the animation and input, runs the hero logic and every hero helper in order, and restores the pad state afterwards. */
 void hero_l00_update_frame_2_us2(void) {
     char *pad;
-    Hero *player;
-    Hero *p;
     int held;
     int pressed;
     int timer;
@@ -37,10 +35,9 @@ void hero_l00_update_frame_2_us2(void) {
     int masked_pressed;
 
     pad = (char *)&g_pad_state;
-    player = &g_hero;
     held = *(int *)(pad + 0x1A0);
     pressed = *(int *)(pad + 0x1A4);
-    timer = player->move_lock_timer;
+    timer = g_hero.move_lock_timer;
     /* Tested through the value being built, so jump1 keeps both arms and cse1 stops at their join. */
     masked = timer;
     if (masked != 0)
@@ -52,10 +49,9 @@ void hero_l00_update_frame_2_us2(void) {
     if (timer == 0)
         masked_pressed = *(int *)(pad + 0x1A4);
     *(int *)(pad + 0x1A4) = masked_pressed;
-    p = &g_hero;
-    p->glow_draw_queued = 0;
-    p->draw_queue_count = 0;
-    if (p->vehicle_mode != HERO_AS_RATCHET) {
+    g_hero.glow_draw_queued = 0;
+    g_hero.draw_queue_count = 0;
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         hero_l00_update_frame();
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
@@ -64,12 +60,12 @@ void hero_l00_update_frame_2_us2(void) {
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_process_action_command();
-    hero_find_ledge_grab(&p->motion, p->motion.rot, p->ledge_pull_pos);
+    hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_update_move_decider_us2();
     if (g_game_l00_mode == GAME_MODE_CUTSCENE || g_game_l00_mode == GAME_MODE_SPACE) {
-        if (p->hide_hero != 0)
+        if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
@@ -81,7 +77,7 @@ void hero_l00_update_frame_2_us2(void) {
         return;
     }
     RebuildRegionObjectMembership();
-    if (p->vehicle_mode != HERO_AS_RATCHET) {
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
         return;

@@ -17,7 +17,6 @@ int part_alloc_effect_slot(Moby *owner, VecQuad *position, float ground_weight, 
     EffectSlot *slot = g_effect_slot_table;
     f32 *up;
     VecQuad source_position;
-    Hero *hero;
     VecQuad *owner_position = (VecQuad *)owner->position;
 
     do {
@@ -32,9 +31,8 @@ int part_alloc_effect_slot(Moby *owner, VecQuad *position, float ground_weight, 
             slot->hero_weight = hero_weight;
             slot->attached_weight = attached_weight;
             up = slot->up;
-            hero = &g_hero;
-            if (hero->magnet_mode != 0) {
-                qcopy(up, hero->moby->rot_rows[2]);
+            if (g_hero.magnet_mode != 0) {
+                qcopy(up, g_hero.moby->rot_rows[2]);
             } else {
                 gravity_get_up_direction(&source_position, slot, 1);
             }

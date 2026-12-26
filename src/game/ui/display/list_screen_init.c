@@ -135,7 +135,7 @@ void circle_menu_init_entries(UiCircleMenu *obj, int *iconIds, char *table)
         iconIds += 1;
     }
     obj->count = 0;
-    *(int *)&obj->entries = (int)table;
+    obj->entries = table;
     entryCount = 0;
     if (*(int *)(table + 4) != -1) {
         /* The named -1 makes the compiler keep the loop's comparison constant

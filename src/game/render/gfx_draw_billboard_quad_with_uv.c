@@ -30,7 +30,7 @@ void gfx_draw_billboard_quad_with_uv(Vec4 *position, int alpha, float **uv,
     matrix[3].q = (VecQuad)position->q;
     FastVecSub(matrix, g_camera_eye_state, &matrix[3]);
     vec_scale_to_length(matrix, matrix, 1.0f);
-    FastVecCross(&matrix[1], matrix, (g_hero.gravity_dir));
+    FastVecCross(&matrix[1], matrix, g_hero.gravity_dir);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
     FastVecCross(&matrix[2], &matrix[1], matrix);
     FastVecScale(&offset, matrix, distance);

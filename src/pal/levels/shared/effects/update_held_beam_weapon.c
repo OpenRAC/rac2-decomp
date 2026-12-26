@@ -86,9 +86,9 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
         data->ring_frames = 0;
         data->ring_count = 0;
         data->stream_accel = 0;
-        *(int *)&data->stream_speed = 0;
-        *(int *)&data->scroll = 0;
-        *(int *)&data->scroll_2 = 0;
+        data->stream_speed = 0;
+        data->scroll = 0;
+        data->scroll_2 = 0;
         data->fire_frames = 0;
         data->is_firing = 0;
         object->state = 1;

@@ -39,7 +39,6 @@ void part_update_trail_nodes(Moby *owner)
     TrailNode *node;
     f32 *velocity;
     s32 *timer;
-    Hero *hero;
     HeroLightningBurstVars *node_count;
     s32 i;
     f32 drift[3];
@@ -50,7 +49,6 @@ void part_update_trail_nodes(Moby *owner)
     timer = &nodes->timer;
     velocity = nodes->velocity;
     node = nodes;
-    hero = &g_hero;
     node_count = owner->pvars;
     do {
         i++;
@@ -60,7 +58,7 @@ void part_update_trail_nodes(Moby *owner)
             node->alpha = FloatToInt(IntToFloat(node->max_alpha) * life_left);
             node->angle = FastAddRotations(node->angle, node->turn_speed);
             FastVecAdd(node->position, node->position, velocity);
-            moby_get_facing_direction(hero->moby->position, drift);
+            moby_get_facing_direction(g_hero.moby->position, drift);
             FastVecScale(drift, drift, -0.0009f);
             FastVecAdd(velocity, velocity, drift);
             /* When its time is over the node is free again, but only once it cannot be seen. */

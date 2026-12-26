@@ -20,7 +20,7 @@ void oscillating_height_update_pal(Moby *object)
         return;
     if (object->state == 0) {
         anim_start_immediate(object, 0, 0);
-        *(int *)&object->anim_speed = 0;
+        object->anim_speed = 0;
         state->phase = state->start_phase;
         object->state = 1;
         state->base_z = object->position[2];

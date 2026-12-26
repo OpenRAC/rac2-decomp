@@ -59,7 +59,6 @@ void thrown_object_update(Moby *object)
 {
     char oldpos[16], ahead[16], behind[16];
     ThrownObject2Vars *data = object->pvars;
-    Hero *player;
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)(char)object->state >= 2) {
@@ -108,9 +107,8 @@ void thrown_object_update(Moby *object)
     }
         /* fall through */
     case 1: {
-        player = &g_hero;
-        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
-            player->state.current == HERO_STATE_LEDGE_HANG_ENTRY || player->state.current == HERO_STATE_LEDGE_HANG || player->state.current == HERO_STATE_BOUNCE_JUMP || player->state.current == HERO_STATE_GRIND) {
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_AT_TARGET_POSE || g_hero.state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+            g_hero.state.current == HERO_STATE_LEDGE_HANG_ENTRY || g_hero.state.current == HERO_STATE_LEDGE_HANG || g_hero.state.current == HERO_STATE_BOUNCE_JUMP || g_hero.state.current == HERO_STATE_GRIND) {
             cam_clear_moby_in_view();
             object->state = 7;
             moby_set_linked_flag();
@@ -129,7 +127,7 @@ void thrown_object_update(Moby *object)
         if (CollLine(oldpos, object->position, 2, object, 0)) {
             char *hitinfo = g_collision_hit;
             Moby *hit = *(char **)(hitinfo + 0x18);
-            if (hit && (hit == player->moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            if (hit && (hit == g_hero.moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(object->position, hitinfo + 0x20);
             vec_clear_128(data);
             ForceClaimNotice(6, 0, 1);

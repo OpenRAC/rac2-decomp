@@ -134,7 +134,6 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
 {
     char *hero_base = g_hero_state_object_view;
     unsigned char view_mode;
-    float zero;
 
     view_mode = *(unsigned char *)(hero_base + 0x22C3);
 
@@ -149,10 +148,9 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
         float m[16];
         float v[4];
 
-        zero = 0.0f;
-        v[0] = FastCos(zero) * scale;
-        v[1] = FastSin(zero) * scale;
-        v[2] = zero;
+        v[0] = FastCos(0.0f) * scale;
+        v[1] = FastSin(0.0f) * scale;
+        v[2] = 0.0f;
         euler_to_matrix(m, (char *)*(int *)(hero_base + 0x2290) + 240);
         transform_vector(v, v, m);
         FastVecAdd(out, in, v);
@@ -722,7 +720,7 @@ void level_spawn_glow_object(char *object) {
                 glow_object->flags | MOBY_NO_UPDATE;
             glow_object->in_view = 1;
             glow_object->light = 0x20202000000000UL;
-            *(int *)&glow_object->update = 0;
+            glow_object->update = 0;
             if (glow_object->pclass->metal_part_count != 0)
                 glow_object->metal_dist = 0x10;
             glow_object->flags =
@@ -763,7 +761,6 @@ int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *b
 
 extern int g_menu_toggle_option __attribute__((sda));
 extern char *g_follow_camera_object;
-extern Hero g_hero;
 
 /* Returns 1 when a hero action is allowed right now. Returns 0 in several special modes and hero states. */
 int hero_is_action_allowed(void)

@@ -767,7 +767,7 @@ f32 math_step_int_toward_target(s32 *number, s32 target, s32 maxStep)
         step = maxStep;
     else if (step < -maxStep)
         step = -maxStep;
-    value = *(volatile s32 *)number + step;
+    value = *(s32 *)number + step;
     *number = value;
     return (f32)subtract_integer_with_clamp(target - value);
 }
@@ -832,11 +832,10 @@ f32 math_shortest_angle_delta(float from, s32 direction, float to)
     if (direction == 0 || base * (f32)direction > 0.0f)
         return base;
     {
-        f32 zero = 0.0f;
 
         if (math_fabs(base) <= 0.001745329471305012702941895f)
-            return zero;
-        if (base > zero)
+            return 0.0f;
+        if (base > 0.0f)
             return base - 6.2831859588623046875f;
         return base + 6.2831859588623046875f;
     }

@@ -5,13 +5,14 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 #define BLAST_LIMIT 5
 
 
 extern float g_limited_blast_count __attribute__((sda)); /* how many there are now; -1: not set up yet */
 extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
-extern u8 g_camera_l05_state[]; /* a CameraState */
+extern CameraSystem g_camera_l05_state;
 
 /* Whether a sphere is in view, not further than a distance. */
 /* An angle from a sine (assumed). */
@@ -81,9 +82,9 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             vars->flash_frames = 25;
             vars->flash_step = 0.04f;
-            if ((fast_vec_dist(position, ((CameraState *)g_camera_l05_state)->view.position) < 48.0f)
+            if ((fast_vec_dist(position, g_camera_l05_state.pos) < 48.0f)
                 && (shake_camera != 0)) {
-                CameraView *camera = (CameraView *)g_camera_l05_state;
+                CameraView *camera = (CameraView *)&g_camera_l05_state;
 
                 camera->shake_timer = 0;
                 camera->shake_duration = 40;
@@ -91,9 +92,9 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
             }
             if (vars->has_flash != 0) {
                 /* Only within 26 degrees of where the camera looks. */
-                FastVecSub(&direction, moby->position, ((CameraState *)g_camera_l05_state)->view.position);
+                FastVecSub(&direction, moby->position, g_camera_l05_state.pos);
                 vec_scale_to_length(&direction, &direction, 1.0f);
-                angle = FastArcSin(FastVecDot(&direction, ((CameraState *)g_camera_l05_state)->forward));
+                angle = FastArcSin(FastVecDot(&direction, g_camera_l05_state.matrix[0]));
                 if (1.5707964f - angle < 0.45378566f) {
                     vars->has_flash = 1;
                 } else {

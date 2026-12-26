@@ -116,7 +116,7 @@ void pulsing_l09_light_update_pal(Moby *moby)
                 sound = g_sound_effect_table + (vars->light_slot << 5);
                 qcopy(sound + 0x10, moby->position);
                 *(float *)(sound + 0x1C) = pitch2;
-                *(float *)(sound + 0) = r2;
+                *(float *)sound = r2;
                 *(float *)(sound + 4) = g2;
                 *(float *)(sound + 8) = b2;
                 *(float *)(sound + 0xC) = IntToFloat(vars->strength) * 0.01f;

@@ -62,7 +62,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         if(object->command&2) ready=1;
         if(ready) {
             state->move.area_path=state->shape_index; object->collision=object->pclass->collision;
-            object->update_dist=*(u8 *)&state->near_range; qzero_nc(state->move.velocity);
+            object->update_dist=state->near_range; qzero_nc(state->move.velocity);
             state->delay=math_random_int_range(0,180); moby_set_state(object,3,-1);
         }
         break;
@@ -165,7 +165,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         }
         if(math_random_int_below(7)) break;
         if(state->chase_frames || SelectNearestListedMoby(object,state->search_center,(float)object->draw_dist,(float)state->far_range,state->face_box_index_41C,state->edge_box_index_424,state->far_group,-1)!=2) {
-            if(state->shape_index!=-1) {u8 *waypoint_list=g_path_list_table[state->shape_index];math_closest_point_on_polygon_edge(state->search_center,state->search_center,waypoint_list+0x10,*(int *)((u8 *)waypoint_list + 0));}
+            if(state->shape_index!=-1) {u8 *waypoint_list=g_path_list_table[state->shape_index];math_closest_point_on_polygon_edge(state->search_center,state->search_center,waypoint_list+0x10,*(int *)((u8 *)waypoint_list));}
             if(state->wake_mode==3) {
                 state->alert_frames=600;state->move.area_path=state->shape_index;state->wake_mode=1;
                 qcopy_nc(state->point,state->goal);
@@ -254,7 +254,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                         state->delay=0;state->wander_frames=math_random_int_range(90,180);
                         crawler_choose_goal(object);moby_set_state(object,7,0);
                     }
-                    goto update_timers;
+                    break;
                 }
             }
             if(state->alert_frames>0) {qcopy_nc(state->search_center,g_hero.motion.pos);qcopy_nc(state->goal,g_hero.motion.pos);state->goal[2]+=0.4f;}
@@ -328,7 +328,6 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         return;
     }
     }
-    update_timers:
     crawler_tick_timers(object);
     if(object->position[0]<30 || object->position[0]>993 || object->position[1]<30 || object->position[1]>993 || object->position[2]<30 || object->position[2]>993)DeleteMoby(object);
 }

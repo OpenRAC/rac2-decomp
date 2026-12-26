@@ -23,16 +23,15 @@ extern s32 g_game_l18_mode[] __attribute__((sda));
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
 void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
 {
-    Hero *base = &g_hero;
     Moby *current;
     cancel_hero_item_animation_pal();
-    base->force_wrench = 1;
+    g_hero.force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
-    base->moby = base->own_moby;
-    moby_trail_end((SmallSlotReset128Owner *)(&base->trail));
-    moby_trail_end((SmallSlotReset128Owner *)(&base->wrench_trail));
-    base->moby->ray_collision = -1;
-    if (mode != 4 || base->vehicle_mode != 4) hero_set_objects_flag_bit();
+    g_hero.moby = g_hero.own_moby;
+    moby_trail_end((SmallSlotReset128Owner *)(&g_hero.trail));
+    moby_trail_end((SmallSlotReset128Owner *)(&g_hero.wrench_trail));
+    g_hero.moby->ray_collision = -1;
+    if (mode != 4 || g_hero.vehicle_mode != 4) hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
     g_hero.vehicle_mode = mode;
@@ -51,7 +50,7 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
     if (mode == 4) {
         *(VecQuad *)&g_hero.motion = *(VecQuad *)object->position;
         *(VecQuad *)g_hero.motion.rot = *(VecQuad *)object->rot;
-        g_hero.health.saved_hp = *(u16 *)&g_hero.health.hp;
+        g_hero.health.saved_hp = g_hero.health.hp;
         g_hero.health.hp = 3;
     }
     hero_l18_set_move_state_pal(index, 2);

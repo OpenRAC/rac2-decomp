@@ -14,6 +14,7 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "structs/camera.h"
+#include "globals/screen_adjust_offsets.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
@@ -31,7 +32,7 @@ extern int g_vram_zbuffer_address;
 
 extern int g_vram_zbuffer_restore_address;
 
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 
 extern char g_fading_moby_list[];
 
@@ -45,7 +46,7 @@ void blast_draw_screen_flash(Moby *object)
     s1 = object->pvars;
     if (s1->unk_24 != 0) {
         VU1_addGSregister(GS_REG_ZBUF, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (s1->unk_24 << 24) | 0xFFFFFF);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (s1->unk_24 << 24) | 0xFFFFFF);
         VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_restore_address));
     }
 }

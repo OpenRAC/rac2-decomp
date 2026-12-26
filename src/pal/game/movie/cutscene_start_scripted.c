@@ -7,6 +7,7 @@
 #include "globals/loader_memory.h"
 
 #include "structs/hero.h"
+#include "globals/scene_music_state.h"
 extern unsigned int g_scene_played_bits[];
 extern char g_cutscene_scratch_d[] MACRO_ADDR;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
@@ -22,7 +23,7 @@ extern short snd_pump_music_and_disc_read_pal(int);
 extern ScenePlaybackState g_scene_playback_state;
 extern LoaderMemory g_loader_memory;
 typedef struct { char pad0[4]; short mode; char pad6[0x1e]; int destination, count; char pad2c[0x40]; short progress; char pad6e[4]; short state; } Transition;
-extern Transition g_scene_music_state;
+extern SceneMusicState g_scene_music_state;
 extern int scene_load_chunk_data_pal(int), sceGsSyncV(int);
 
 /* Scene start for `id`: sets its bit in g_scene_played_bits, maps it to an index
@@ -45,7 +46,7 @@ void cutscene_start_scripted_pal(unsigned int id) {
  if (id < 0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_scene_played_bits) |= 1 << (id & 31);
  index = cutscene_map_id_to_index(id);
  if (index < 0) return;
- FastMemSet((g_hero.items),0,0x230);
+ FastMemSet(g_hero.items,0,0x230);
  FastMemSet(&g_scene_playback_state,0,0x1D0);
  FastMemSet(g_cutscene_scratch_d,0,0x40);
  FastMemSet(g_cutscene_scratch_a,0,0x40);
@@ -73,10 +74,10 @@ void cutscene_start_scripted_pal(unsigned int id) {
  if(g_scene_music_state.mode) snd_pump_music_and_disc_read_pal(1);
  moby_spawn_model_parts(); level_select_data_bank();
  g_scene_music_state.count=0;
- g_scene_music_state.destination=g_scene_playback_state.selected+4000;
- while(!(g_scene_music_state.state==3 && g_scene_music_state.progress<6000)) { UpdateSoundVoices_pal(); sceGsSyncV(0); }
+ g_scene_music_state.pending=g_scene_playback_state.selected+4000;
+ while(!(((Transition *)&g_scene_music_state)->state==3 && g_scene_music_state.progress<6000)) { UpdateSoundVoices_pal(); sceGsSyncV(0); }
  g_scene_playback_state.wait=-3;
  count=0;
- do { snd_resume_music_stream(); scene_load_chunk_data_pal(1); } while (0);
+ snd_resume_music_stream(); scene_load_chunk_data_pal(1);
  while(g_scene_playback_state.wait<count) { sceGsSyncV(0); count--; }
 }

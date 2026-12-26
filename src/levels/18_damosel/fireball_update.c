@@ -16,11 +16,11 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, vo
 extern void part_l18_spawn_ring_of_sparks(void *,int);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern VecQuad g_default_quad MACRO_ADDR;
-extern u8 g_hero_ground_hit[];
+extern CollisionHit g_hero_ground_hit;
 typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; VecQuad q[0x10]; } ObjectView;
 #define OBJ ((ObjectView *)obj)
 #define STATE ((ObjectView *)st)
-#define COLL ((CollisionHit *)g_hero_ground_hit)
+#define COLL ((CollisionHit *)&g_hero_ground_hit)
 extern u8 *g_nearby_hit_targets[];
 extern float g_fireball_delta_vector[3];
 extern float g_fireball_collision_radius __attribute__((sda));
@@ -83,7 +83,7 @@ void fireball_update(u8 *obj) {
                 life_ratio=(float)st->life; life_ratio/=denominator;
                 speed_jitter=math_random_float_range(0.9f,1.0f);
                 spark=SpawnSpinningSparkParticle(pos, g_fireball_spark_size, 1, 1, amount, &g_default_quad, speed_jitter*(g_fireball_spark_speed_min+(g_fireball_spark_speed_max-g_fireball_spark_speed_min)*life_ratio), g_fireball_spark_lifetime, 0);
-                if(spark) { ParticleRender *particle; spark->lifetime=particleLifetime; particle=&spark->render; particle->flags=2; particle->alpha=127; particle->lifetime=*(u8 *)&spark->lifetime; }
+                if(spark) { ParticleRender *particle; spark->lifetime=particleLifetime; particle=&spark->render; particle->flags=2; particle->alpha=127; particle->lifetime=spark->lifetime; }
                 }
             }
         }

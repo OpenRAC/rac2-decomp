@@ -69,16 +69,12 @@ void moby_randomize_reach_and_angles(Moby *moby_arg)
     float value;
     float scale;
     float degrees_to_radians;
-    float zero;
-    float one;
     int kind_index;
 
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
     kind_index = moby_class_id_to_table_index(moby->oclass);
-    zero = 0.0f;
     degrees_to_radians = 0.01745329424738884f;
-    one = 1.0f;
     scale = moby->scale * *(float *)((char *)&g_shot_reach_table + 4 * kind_index);
     moby->scale = scale;
     value = math_random_angle();
@@ -87,13 +83,13 @@ void moby_randomize_reach_and_angles(Moby *moby_arg)
     moby->rot[1] = value;
     value = math_random_angle();
     moby->rot[2] = value;
-    value = math_random_float_range(zero, 0.5f) * degrees_to_radians;
+    value = math_random_float_range(0.0f, 0.5f) * degrees_to_radians;
     pvars->spin_x = value;
-    value = math_random_float_range(zero, one) * degrees_to_radians;
+    value = math_random_float_range(0.0f, 1.0f) * degrees_to_radians;
     pvars->spin_y = value;
-    value = math_random_float_range(zero, 2.0f) * degrees_to_radians;
+    value = math_random_float_range(0.0f, 2.0f) * degrees_to_radians;
     pvars->spin_z = value;
-    pvars->life = one;
+    pvars->life = 1.0f;
 }
 
 /* Spawns the object's effect once its guards clear, then runs the timer and marks the run.

@@ -25,7 +25,6 @@ typedef struct WanderingCreatureVars {
     /* 0x70 */ s32 timer;
 } WanderingCreatureVars;
 
-extern Hero g_hero;
 extern CollisionHit g_collision_hit;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;

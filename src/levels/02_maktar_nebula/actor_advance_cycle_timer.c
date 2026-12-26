@@ -350,16 +350,14 @@ extern int moby_compute_scaled_entry_value_shifted(int);
 void scene_start_count_views(Moby *moby, int sceneKind) {
     MaktarNebulaArenaVars *state = moby->pvars;
     int savedWord;
-    Hero *hero;
     int score;
 
     if (sceneKind == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
-        hero = &g_hero;
-        savedWord = hero->pending_item[0];
+        savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
         help_unlock_entry(0x26);
         moby_handle_request_slot_state(0x26);
-        hero->pending_item[0] = savedWord;
+        g_hero.pending_item[0] = savedWord;
     } else {
         switch (sceneKind) {
         case 6:
@@ -535,7 +533,7 @@ void menu_select_next_usable(Moby *moby) {
                     continue;
             }
             state->selected_challenge = i;
-            g_game_flag_table[0x3C] = *(u8 *)&state->selected_challenge;
+            g_game_flag_table[0x3C] = state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(0x10, 0x3C, 0) != 0) {
@@ -573,9 +571,6 @@ extern s32 g_player_stats;
 /* Picks a random idle message for the actor to say, from the ones not yet played. */
 void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float threshold) {
     MaktarNebulaArenaVars *state = moby->pvars;
-    MusicStreamState *msgSystem = &g_music_state;
-    Hero *hero;
-    Hero *hero2;
     s32 id23;
     s32 id24;
     s32 list[12];
@@ -586,9 +581,9 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
     s32 count;
     float acc;
 
-    if (msgSystem->secondary.handle != 0)
+    if (g_music_state.secondary.handle != 0)
         return;
-    if (msgSystem->queued_secondary_track != -1)
+    if (g_music_state.queued_secondary_track != -1)
         return;
     if (state->action_delay != 0)
         return;
@@ -625,14 +620,12 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
                 listPtr[candidateCount++] = id;
         }
     }
-    hero = &g_hero;
-    if ((float)hero->health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
+    if ((float)g_hero.health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
         id23 = 0x23;
         if (state->unk_216 == 0)
             list[candidateCount++] = id23;
     }
-    hero2 = &g_hero;
-    if (hero2->health.hp <= 0) {
+    if (g_hero.health.hp <= 0) {
         id24 = 0x24;
         if (state->unk_218 == 0)
             list[candidateCount++] = id24;

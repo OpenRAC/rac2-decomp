@@ -9,6 +9,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/world_quad.h"
+#include "structs/camera.h"
 
 /* UpdateWaveLineEffect and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
@@ -21,7 +22,7 @@ extern float g_wave_line_width_max __attribute__((sda));
 extern float g_wave_ribbon_width_start __attribute__((sda));
 extern float g_wave_ribbon_outline_scale __attribute__((sda));
 extern int g_wave_ribbon_second_alpha __attribute__((sda));
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 
 /* Draws a two-layer ribbon through count points, one quad per segment. */
 void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, int count)
@@ -86,7 +87,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     transform_vector(&second, &points[1], &frame);
     FastVecSub(segment.row, &second, &first);
     vec_scale_to_length(segment.row, segment.row, 1);
-    FastVecSub(&segment.row[1], g_camera_l00_state + 0x140, &first);
+    FastVecSub(&segment.row[1], g_camera_l00_state.pos, &first);
     FastVecCross(&segment.row[2], &segment.row[1], segment.row);
     vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
     FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
@@ -108,7 +109,7 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
             transform_vector(&second, &points[i + 1], &frame);
             FastVecSub(segment.row, &second, &first);
             vec_scale_to_length(segment.row, segment.row, 1);
-            FastVecSub(&segment.row[1], g_camera_l00_state + 0x140, &first);
+            FastVecSub(&segment.row[1], g_camera_l00_state.pos, &first);
             FastVecCross(&segment.row[2], &segment.row[1], segment.row);
             vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
             FastVecCross(&segment.row[1], segment.row, &segment.row[2]);

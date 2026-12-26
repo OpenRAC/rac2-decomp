@@ -176,8 +176,8 @@ void UpdatePartsPurchaseNpc(Moby *obj)
         active = 1;
         if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(obj->rot[2],
-                          fast_arc_tan(((Hero *)(((char *)&g_hero + 0x80) - 128))->motion.body_center[0] - obj->position[0],
-                                        ((Hero *)(((char *)&g_hero + 0x80) - 128))->motion.body_center[1] - obj->position[1])) < 1.5707965f) {
+                          fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
+                                        g_hero.motion.body_center[1] - obj->position[1])) < 1.5707965f) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 state->timer_114 = 120;
             else

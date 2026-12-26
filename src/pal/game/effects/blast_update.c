@@ -83,8 +83,8 @@ void blast_update_pal(Blast *self)
             float a = math_random_angle();
             float b = math_random_angle();
             vec_build_spherical_offset(v, state->radius, a, b);
-            FastVecAdd(v, v, (Vec4 *)g_hero.motion.body_center);
-            if (CollLine((Vec4 *)g_hero.motion.body_center, v, 0, g_hero.moby, 0))
+            FastVecAdd(v, v, g_hero.motion.body_center);
+            if (CollLine(g_hero.motion.body_center, v, 0, g_hero.moby, 0))
                 qcopy(v, g_coll_hit_position);
             part_claim_lightning_bolt_pal(self, v, 8);
         }
@@ -93,7 +93,7 @@ void blast_update_pal(Blast *self)
         if (fast_dec_word_timer(&state->timer)) {
             state->timer = 100;
             self->mode = 3;
-            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 0, self, 0, 15.0f);
+            count = coll_process_hit(g_hero.motion.body_center, 0, self, 0, 15.0f);
             i = 0;
             if (i < count) {
                 list = g_nearby_mobys;
@@ -102,7 +102,7 @@ void blast_update_pal(Blast *self)
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
                         (char *)list[i] != g_hero.moby &&
                         *(short *)((char *)list[i] + 0xAA) != 3303 && *(short *)((char *)list[i] + 0xAA) != 3000) {
-                        FastVecSub(v, (char *)list[i] + 0x10, (Vec4 *)g_hero.motion.body_center);
+                        FastVecSub(v, (char *)list[i] + 0x10, g_hero.motion.body_center);
                         vec_scale_to_length(v, v, 1.0f);
                         vec_scale_to_length(info, info, 1.0f);
                         make_hit_descriptor(info, self, 0x830000, v, 30.0f);

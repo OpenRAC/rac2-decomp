@@ -299,7 +299,7 @@ void shooting_enemy_update(Moby *moby)
         if (math_is_value_within_step(moby, 17.0f) != 0) {
             moby_transform_joint_to_world(moby, 4, muzzle_pos);
             shot_target = vars->aim.moby;
-            if (shot_target == (char *)g_hero.moby) {
+            if (shot_target == g_hero.moby) {
                 qcopy(target_pos, g_hero.motion.near_ground_point);
                 aim_point = target_pos;
             } else {
@@ -385,7 +385,7 @@ void shooting_enemy_update(Moby *moby)
         if (math_is_value_within_step(moby, 16.0f) != 0) {
             moby_transform_joint_to_world(moby, 4, muzzle_pos);
             volley_target = vars->aim.moby;
-            if (volley_target == (char *)g_hero.moby) {
+            if (volley_target == g_hero.moby) {
                 qcopy(target_pos, g_hero.motion.near_ground_point);
                 aim_point = target_pos;
             } else {

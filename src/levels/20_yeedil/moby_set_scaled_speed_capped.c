@@ -145,7 +145,7 @@ void group_activate_waiting_members(int group, float amount) {
         Moby *member = (char *)g_group_l20_member_table + ((*(u16 *)idList & 0x7FFF) << 8);
 
         if (member == 0) {
-            goto end;
+            return;
         }
         if (member->state == 1) {
             u16 flags = member->flags;
@@ -162,7 +162,7 @@ void group_activate_waiting_members(int group, float amount) {
             }
         }
         idList += 2;
-        if ((group & 0xFF) == 0xFF || g_group_count < group) goto end;
+        if ((group & 0xFF) == 0xFF || g_group_count < group) return;
         if (idList == 0) {
             return;
         }
@@ -174,7 +174,6 @@ void group_activate_waiting_members(int group, float amount) {
         }
         break;
     }
-end:
     return;
 }
 
@@ -244,7 +243,6 @@ void collectable_update(Moby *moby) {
     s32 *slot = (s32 *)state;
     s32 count;
     s32 nextState;
-    Hero *hero;
 
     for (count = 0; count < 8; count++) {
         if (*slot != -1) {
@@ -254,15 +252,14 @@ void collectable_update(Moby *moby) {
             slot++;
         }
     }
-    hero = &g_hero;
-    if (hero->state.current == HERO_STATE_RIDE) {
+    if (g_hero.state.current == HERO_STATE_RIDE) {
         return;
     }
-    if (state->cuboid_index != -1 && IsPointInCuboid(&hero->motion, state->cuboid_index) == 0) {
+    if (state->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, state->cuboid_index) == 0) {
         return;
     }
     if (state->linked_group != -1) {
-        moby->command = *(u8 *)&state->linked_group;
+        moby->command = state->linked_group;
     }
     nextState = state->next_state;
     if (nextState == 0xFF) {
@@ -281,7 +278,7 @@ void collectable_update(Moby *moby) {
         return;
     }
     if (nextState != -1) {
-        moby->state = *(u8 *)&state->next_state;
+        moby->state = state->next_state;
     }
     if (state->group_id != -1) {
         moby_set_group_enabled(state->group_id, 1);

@@ -19,73 +19,60 @@ extern s32 g_current_map_index __attribute__((sda));
    move state (0x7C, 0x78, 0x65 or 0x74) when the height and speed tests pass. */
 void hero_refresh_action_triggers(void)
 {
-    Hero *hero = &g_hero;
-    s16 action = hero->ground_type;
-    u8 saved_149d = hero->ground_sound_class;
+    s16 action = g_hero.ground_type;
+    u8 saved_149d = g_hero.ground_sound_class;
 
-    FastMemZero16(&hero->ground_type, 16);
-    hero->ground_type = action;
-    hero->ground_sound_class = saved_149d;
-    hero->wading = 0;
-    hero->magnet_mode = 0;
-    if (hero->tilt_disabled)
+    FastMemZero16(&g_hero.ground_type, 16);
+    g_hero.ground_type = action;
+    g_hero.ground_sound_class = saved_149d;
+    g_hero.wading = 0;
+    g_hero.magnet_mode = 0;
+    if (g_hero.tilt_disabled)
         return;
-    if (hero->grounded_frames != 0) {
+    if (g_hero.grounded_frames != 0) {
         if (action == -1)
             return;
     } else {
         if (action == -1)
             return;
     }
-    {
-        if (action == GROUND_MAGNET) {
-            Hero *hero_state = &g_hero;
-            if (hero_state->grab_lockout == 0 && (hero_state->frames_off_ground == 0 || hero_state->ground_distance < 2.5f)) {
-                hero_state->on_magnet_ground = 1;
-                if (hero_state->vehicle_mode == HERO_AS_RATCHET && g_hero_input_enabled != 0)
-                    hero_state->magnet_mode = 1;
-            }
+    if (action == GROUND_MAGNET) {
+        if (g_hero.grab_lockout == 0 && (g_hero.frames_off_ground == 0 || g_hero.ground_distance < 2.5f)) {
+            g_hero.on_magnet_ground = 1;
+            if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero_input_enabled != 0)
+                g_hero.magnet_mode = 1;
         }
-        if (action == GROUND_SHALLOW_WATER) {
-            Hero *hero_base = &g_hero;
-            hero_base->in_water = 1;
-            hero_base->water_depth = 0.2f;
-            hero_base->water_surface_z = hero_base->ground_z + 0.2f;
-        }
-        if (action == GROUND_WATER) {
-            float height_above;
-            Hero *hero_base = &g_hero;
-            height_above = hero_base->water_surface_z - hero_base->ground_z;
-            hero_base->water_depth = height_above;
-            if (height_above < 0.85f && height_above > 0.25f)
-                hero_base->wading = 1;
-            hero_base = &g_hero;
-            hero_base->in_water = 1;
-        }
-        if (action == GROUND_QUICKSAND) {
-            Hero *hero_base = &g_hero;
-            hero_base->on_quicksand = 1;
-        }
-        if (action == GROUND_DEADLY) {
-            Hero *hero_base = &g_hero;
-            hero_base->on_deadly_ground = 1;
-        }
-        if (action == GROUND_ICE) {
-            Hero *hero_base = &g_hero;
-            hero_base->on_ice_ground = 1;
-        }
-        if (action == GROUND_ICE_WATER) {
-            Hero *hero_base = &g_hero;
-            hero_base->on_ice_water = 1;
-        }
-        if (action == GROUND_SLIPPERY) {
-            Hero *hero_base = &g_hero;
-            hero_base->on_slip_ground = 1;
-        }
-        if (action == GROUND_SLIPPERY_NO_LEDGE) {
-            Hero *hero_base = &g_hero;
-            hero_base->on_slip_ground = 1;
-        }
+    }
+    if (action == GROUND_SHALLOW_WATER) {
+        g_hero.in_water = 1;
+        g_hero.water_depth = 0.2f;
+        g_hero.water_surface_z = g_hero.ground_z + 0.2f;
+    }
+    if (action == GROUND_WATER) {
+        float height_above;
+        height_above = g_hero.water_surface_z - g_hero.ground_z;
+        g_hero.water_depth = height_above;
+        if (height_above < 0.85f && height_above > 0.25f)
+            g_hero.wading = 1;
+        g_hero.in_water = 1;
+    }
+    if (action == GROUND_QUICKSAND) {
+        g_hero.on_quicksand = 1;
+    }
+    if (action == GROUND_DEADLY) {
+        g_hero.on_deadly_ground = 1;
+    }
+    if (action == GROUND_ICE) {
+        g_hero.on_ice_ground = 1;
+    }
+    if (action == GROUND_ICE_WATER) {
+        g_hero.on_ice_water = 1;
+    }
+    if (action == GROUND_SLIPPERY) {
+        g_hero.on_slip_ground = 1;
+    }
+    if (action == GROUND_SLIPPERY_NO_LEDGE) {
+        g_hero.on_slip_ground = 1;
     }
 
     if ((char)g_hero.on_ice_water && g_hero.state.current != HERO_STATE_FREEZE_IN_WATER &&

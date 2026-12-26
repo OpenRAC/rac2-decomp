@@ -11,12 +11,11 @@ extern void level_transition_scene_start();
 /* One-shot init: raises an int flag, forces a state word outside {6,7} to 5, runs three calls, then clears a 16-bit global. */
 void scene_reset_state_on_start_pal(void)
 {
-    Hero *p = &g_hero;
     char *q;
     unsigned short v;
 
-    if (p->health.hp <= 0) {
-        p->health.hp = 1;
+    if (g_hero.health.hp <= 0) {
+        g_hero.health.hp = 1;
     }
     music_Pause(0);
 

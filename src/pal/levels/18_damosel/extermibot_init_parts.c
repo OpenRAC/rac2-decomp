@@ -104,7 +104,7 @@ spawned:
     if (s->route != -1)
         s->route_length = path_build_route_nodes(moby, s->route, s->route_nodes, 0x20);
     if (s->cable_state) s->cable_frames = math_random_int_below(150);
-    s->burst_count = *(unsigned short *)&s->burst_limit;
+    s->burst_count = s->burst_limit;
     if (s->was_hit) {
         moby_set_state(moby, 1, 0);
         moby->collision = 0;

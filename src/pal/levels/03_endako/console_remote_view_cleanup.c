@@ -24,12 +24,10 @@ void console_remote_view_cleanup_pal(char *moby)
 {
     Moby *obj = moby;
     char *vars = obj->pvars;
-    Hero *game_state;
     void *linked;
 
     hero_reset_carried_objects(0);
-    game_state = &g_hero;
-    game_state->pack_disabled = 0;
+    g_hero.pack_disabled = 0;
     moby_mark_table_entry_flagged(obj->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
@@ -48,6 +46,6 @@ void console_remote_view_cleanup_pal(char *moby)
     DeleteMoby(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
     obj->glow_color = 0x80468CDC;
     script_queue_keyed_request(*(s32 *)(vars + 0x24), -1);
-    level_capture_checkpoint_state(&game_state->motion, game_state->motion.rot);
+    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
     MemcardSave(0, -1);
 }

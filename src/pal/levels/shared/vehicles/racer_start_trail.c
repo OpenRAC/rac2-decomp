@@ -2,12 +2,13 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "globals/racer_trail_entry.h"
 
 extern s32 func_00342228(u8 *a0, s32 a1);
 extern f32 func_0030FE40(f32 x, f32 y);
 extern f32 func_0030F3A0(f32 x);
 extern f32 func_0030F3B8(f32 x);
-extern u8 g_racer_trail_pool[];
+extern RacerTrailEntry g_racer_trail_pool[];
 typedef struct RankState {
     u8 pad0[0xA2];
     u8 rank;

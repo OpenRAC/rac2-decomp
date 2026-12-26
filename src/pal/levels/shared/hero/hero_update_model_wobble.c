@@ -8,14 +8,13 @@
    height once two resident flags are clear */
 void hero_update_model_wobble_pal(void)
 {
-    Hero *base = &g_hero;
 
-    if (base->state.current == HERO_STATE_FREEZE_IN_WATER)
-        moby_wobble(base->moby, &base->rock_phase_a, &base->rock_phase_b,
+    if (g_hero.state.current == HERO_STATE_FREEZE_IN_WATER)
+        moby_wobble(g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
                       0.174532949924469f, 0.031415932f, 0.04188791f);
-    if (base->grind_rolls == 0)
+    if (g_hero.grind_rolls == 0)
         return;
-    if (base->rail_switching != 0)
+    if (g_hero.rail_switching != 0)
         return;
-    base->moby->rot[1] = base->grind_roll;
+    g_hero.moby->rot[1] = g_hero.grind_roll;
 }

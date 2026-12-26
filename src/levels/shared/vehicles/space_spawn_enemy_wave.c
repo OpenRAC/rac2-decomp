@@ -26,7 +26,7 @@ void space_spawn_enemy_wave(Moby *obj)
     list = g_moby_l05_list_head;
     while (list != 0) {
         if (*(short *)(list + 0xAA) == 0x12B3) {
-            *(long long *)&obj->light = *(long long *)(list + 0x38);
+            obj->light = *(long long *)(list + 0x38);
             break;
         }
         list = *(unsigned char **)(list + 0x28);
@@ -40,7 +40,7 @@ void space_spawn_enemy_wave(Moby *obj)
     list = g_moby_l05_list_head;
     while (list != 0) {
         if (*(short *)(list + 0xAA) == 0x12B6) {
-            *(long long *)&obj->light = *(long long *)(list + 0x38);
+            obj->light = *(long long *)(list + 0x38);
             break;
         }
         list = *(unsigned char **)(list + 0x28);

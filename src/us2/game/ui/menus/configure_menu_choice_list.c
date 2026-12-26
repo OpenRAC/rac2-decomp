@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/ui_us2.h"
 #include "game/render.h"
 
@@ -16,7 +17,6 @@ extern int g_pause_widget_icons_b[1] __attribute__((sda));
 extern int g_pause_widget_icons_c[1] __attribute__((sda));
 extern int g_pause_widget_icons_d[1] __attribute__((sda));
 extern int g_pause_widget_data[];
-extern unsigned char g_hero[];
 extern int stub_empty_22(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), choice_list_set_images(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
 extern int menu_choice_list_update_widgets_us2(char *, int);
@@ -81,7 +81,7 @@ void ConfigureMenuChoiceList_us2(void)
         choice_list_set_images((((UiChoiceList *)&g_ui[0]->choice_list)), g_pause_sprite_values);
         { UiChoiceList *menu = (((UiChoiceList *)&g_ui[0]->choice_list));
         menu->row_places = g_pause_widget_data;
-        if (g_hero[0x22B4] == 1) {
+        if (g_hero.vehicle_mode == 1) {
             menu_set_indexed_word_488_us2(menu, 0, 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 1, 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 2, 0);
@@ -101,7 +101,7 @@ void ConfigureMenuChoiceList_us2(void)
             menu_set_word_4b8_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
             menu_set_indexed_word_488_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 6, 0);
         }
-        if (g_hero[0x22B4] == 1) { UiChoiceList *menu = (((UiChoiceList *)&g_ui[0]->choice_list)); menu->selected = 3; }
+        if (g_hero.vehicle_mode == 1) { UiChoiceList *menu = (((UiChoiceList *)&g_ui[0]->choice_list)); menu->selected = 3; }
         else { UiChoiceList *menu = (((UiChoiceList *)&g_ui[0]->choice_list)); menu->selected = 0; }
     }
     menu_choice_list_update_widgets_us2((((UiChoiceList *)&g_ui[0]->choice_list)), 0);

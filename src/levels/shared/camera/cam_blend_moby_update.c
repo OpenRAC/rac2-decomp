@@ -26,7 +26,7 @@ void cam_blend_moby_update(Moby *object)
         position.f[0] = FastCos(heading) * 5.0f;
         position.f[1] = FastSin(heading) * 5.0f;
         position.f[2] = 0;
-        FastVecAdd(&position, &position, (Vec4 *)g_hero.motion.pos);
+        FastVecAdd(&position, &position, g_hero.motion.pos);
         position.f[2] += 1.0f;
         vec_clear_128(&rotation);
         rotation.f[2] = FastAddRotations(heading, 3.141590118408203125f);

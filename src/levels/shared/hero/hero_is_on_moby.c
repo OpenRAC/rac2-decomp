@@ -27,13 +27,12 @@
 
 /* Returns 1 if the given object is the one the hero is standing on (or holding). */
 s32 hero_is_on_moby(s32 moby) {
-    Hero *hero = &g_hero;
-    if (hero->state.control_mode == HERO_MODE_LEDGE || hero->state.current == HERO_STATE_LEDGE_JUMP) {
-        if ((s32)hero->ledge_moby != moby) goto failure;
+    if (g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
+        if ((s32)g_hero.ledge_moby != moby) goto failure;
         return 1;
     }
-    if (hero->air_frames == 0) {
-        if ((s32)hero->ground_moby == moby) return 1;
+    if (g_hero.air_frames == 0) {
+        if ((s32)g_hero.ground_moby == moby) return 1;
     }
 failure:
     return 0;

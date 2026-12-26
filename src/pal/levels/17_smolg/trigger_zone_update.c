@@ -61,7 +61,7 @@ void trigger_l17_zone_update_pal(Moby *m)
             break;
         if (g_coin_door_state != 0)
             break;
-        if (p->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), p->cuboid) == 0)
+        if (p->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, p->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

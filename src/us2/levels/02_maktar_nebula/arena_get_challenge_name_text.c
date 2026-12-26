@@ -20,7 +20,6 @@ extern void blade_ball_explode(char *);
 
 extern s32 arena_start_announcer_message(char *, s32);
 
-extern int D_L02_002A5600[];
 
 /* Runs sway_update_piece_mask first when bit 0 of g_frame_l02_counter is set. The angle at +0x88 is stepped
    (ApproachValue, 0.05 degree) towards the target at +0x8C when fast_dec_word_timer reports the timer at
@@ -30,13 +29,9 @@ extern int D_L02_002A5600[];
    which multiplies the 64-byte records of g_sway_piece_table that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
 /* Maps the values 0, 1, 3, 5, 6, 7, 8, 10, 11 and 13 to 0..9 (in no regular order) and any other
-   value to -1. The dispatch reads the level's own jump table (fourteen words in the level's data
-   at 0x2A5520, one per value); `cases` only keeps the labels alive, and each label is named after
-   the value that reaches it. */
+   value to -1. */
 /* Maps a value below 14 to an id (0x31 to 0x3B and 0x91 to 0x93, in no regular order) and any
-   other value to -1. The dispatch reads the level's own jump table (fourteen words in the level's
-   data at 0x2A5560, one per value); `cases` only keeps the labels alive, and each label is named
-   after the value that reaches it. */
+   other value to -1. */
 s32 arena_get_challenge_save_index(s32 a0);
 
 extern s32 arena_register_spawned_enemy(char *, char *);
@@ -96,45 +91,40 @@ extern int arena_get_challenge_save_index(int);
 /* Runs moby_finish_release_child on every entity of the object's two groups (state words 0xC8 and
    0xC4); an empty group, or a group word of 0xFF, ends the function. */
 /* Maps a value below 14 to an id (0x2F48 to 0x2F51, 0x2F6E and 0x3240 to 0x3242, in no regular
-   order); any other value gives 0x2F48. The dispatch reads the level's own jump table (fourteen
-   words in the level's data at 0x2A5600, one per value); `cases` only keeps the labels alive, and
-   each label is named after the value that reaches it. */
+   order); any other value gives 0x2F48. */
 s32 arena_get_challenge_name_text_us2(u32 index) {
-    static void *cases[14] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7, &&c8, &&c9, &&c10,
-                              &&c11, &&c12, &&c13};
-    if (index < 14)
-        goto *D_L02_002A5600[index];
-    goto dflt;
-c0:
-    return 0x2dde;
-c2:
-    return 0x2ddf;
-c4:
-    return 0x2de0;
-c9:
-    return 0x2de1;
-c6:
-    return 0x2de2;
-c3:
-    return 0x2de3;
-c1:
-    return 0x2de4;
-c5:
-    return 0x2de5;
-c7:
-    return 0x2e04;
-c10:
-    return 0x2de6;
-c11:
-    return 0x2de7;
-c8:
-    return 0x30d6;
-c12:
-    return 0x30d7;
-c13:
-    return 0x30d8;
-dflt:
-    return 0x2dde;
+    switch (index) {
+    case 0:
+        return 0x2dde;
+    case 2:
+        return 0x2ddf;
+    case 4:
+        return 0x2de0;
+    case 9:
+        return 0x2de1;
+    case 6:
+        return 0x2de2;
+    case 3:
+        return 0x2de3;
+    case 1:
+        return 0x2de4;
+    case 5:
+        return 0x2de5;
+    case 7:
+        return 0x2e04;
+    case 10:
+        return 0x2de6;
+    case 11:
+        return 0x2de7;
+    case 8:
+        return 0x30d6;
+    case 12:
+        return 0x30d7;
+    case 13:
+        return 0x30d8;
+    default:
+        return 0x2dde;
+    }
 }
 
 /* Timer for one of the thirty-nine messages, refused while one is running. */

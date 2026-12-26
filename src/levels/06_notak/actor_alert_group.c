@@ -339,7 +339,6 @@ void object_ring_spin_update(Moby *moby)
     char *center = moby->position;
     float step = 0.000290888245f;
     float one = 1.0f;
-    float two = 2.0f;
     int i;
 
     *(float *)((char *)((u8 *)vars) + 0x120) = FastAddRotations(vars->unk_120[0], g_ring_spin_speed_x * step);
@@ -354,7 +353,7 @@ void object_ring_spin_update(Moby *moby)
         FastVecAdd((char *)v0, (char *)v0, center);
         FastVecAdd((char *)v1, (char *)v1, center);
         v0[3] = one;
-        v1[3] = two;
+        v1[3] = 2.0f;
         moby_init_between_points(*(u8 **)obj_ptr, v0, v1);
         obj_ptr += 4;
     }

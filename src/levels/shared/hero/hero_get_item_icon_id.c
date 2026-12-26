@@ -10,6 +10,8 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "globals/item_matrix_buffers.h"
+#include "structs/hero.h"
+extern Hero g_hero;
 
 extern unsigned char g_hero_state_target_view[];
 
@@ -65,7 +67,6 @@ typedef struct {
     char reserved24B8[0x34];
     short suppressed;
 } HeldAnimationHero;
-extern HeldAnimationHero g_hero;
 extern ItemMatrixBuffers g_item_matrix_buffers[];
 /* What allocate_moby_animation_slot allocates for each of the two slots, addressed $gp-relative. */
 extern int g_hero_item_anim_ids[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
@@ -86,14 +87,14 @@ void start_equipped_item_animation(void)
     item = hero_slot_item_id(0);
     if (item == -1 || item == 0)
         return;
-    g_hero.item = item;
+    g_hero.item_anim_item_id = item;
     definition = (WeaponRow *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
     primary = definition->fire_anim;
     held = definition->fire_anim_arms;
-    if (g_hero.controlMode == 12)
+    if (g_hero.state.control_mode == 12)
         held = definition->fire_anim_arms_crouch;
-    g_hero.active = 1;
-    { int flags = definition->firing_held; g_hero.flags = flags; }
+    g_hero.item_anim_active = 1;
+    { int flags = definition->firing_held; g_hero.item_anim_held = flags; }
     duration = -1;
     if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
         duration = 11;
@@ -107,26 +108,26 @@ void start_equipped_item_animation(void)
     if (blendDuration < 0)
         blendDuration = 11;
     hero_clear_slot_records();
-    g_hero.idleTimer = math_random_int_range(90, 120);
-    if (g_hero.controlMode == 0 && g_hero.suppressed == 0) {
-        g_hero.animation = primary;
+    g_hero.idle_look_timer = math_random_int_range(90, 120);
+    if (g_hero.state.control_mode == 0 && g_hero.item_near_wall == 0) {
+        g_hero.item_hold_anim = primary;
         set_hero_animation((void *)primary, 0, (float)duration);
         return;
     }
     if (held == -1)
         return;
-    for (i = 0; i < 2 && (i != 1 || g_hero.dual == 2); i++) {
-        if (g_hero.slots[i])
-            release_moby_animation_slot(g_hero.moby, &g_hero.slots[i]);
+    for (i = 0; i < 2 && (i != 1 || g_hero.item_hands == 2); i++) {
+        if (g_hero.held_item_anim_blend[i])
+            release_moby_animation_slot(g_hero.moby, &((HeldAnimationHero *)&g_hero)->slots[i]);
         slot = allocate_moby_animation_slot(g_hero.moby, g_hero_item_anim_ids[i]);
-        g_hero.slots[i] = slot;
+        g_hero.held_item_anim_blend[i] = slot;
         if (slot) {
-            g_hero.animation = held;
-            g_hero.cancel = 0;
+            g_hero.item_hold_anim = held;
+            g_hero.item_anim_fade = 0;
             slot->weight = 1.0f;
             slot->firstMatrices = g_item_matrix_buffers[i].first;
             slot->secondMatrices = g_item_matrix_buffers[i].second;
-            initialize_moby_animation_blend(g_hero.moby, slot, g_hero.animation, 0, blendDuration, 1);
+            initialize_moby_animation_blend(g_hero.moby, slot, g_hero.item_hold_anim, 0, blendDuration, 1);
         }
     }
 }
@@ -182,66 +183,60 @@ void update_hero_held_items_and_orientation(void)
             }
         }
         current = slotOwner->slots + i;
-        {
-            HeldAnimationHero *poseOwner = &g_hero;
-            AdvanceAndDecodeAnimationFrames(poseOwner->moby, *current);
-            if (poseOwner->cancel != 0) {
-                if (poseOwner->cancel == 2)
-                    ApproachValue(&(*current)->weight, 0.0f, 0.25f);
-                else
-                    ApproachValue(&(*current)->weight, 0.0f, 0.07f);
-                owner = &g_hero;
-                if ((*slot)->weight != 0.0f)
-                    continue;
-                release_moby_animation_slot(owner->moby, slot);
+        AdvanceAndDecodeAnimationFrames(g_hero.moby, *current);
+        if (g_hero.item_anim_fade != 0) {
+            if (g_hero.item_anim_fade == 2)
+                ApproachValue(&(*current)->weight, 0.0f, 0.25f);
+            else
+                ApproachValue(&(*current)->weight, 0.0f, 0.07f);
+            owner = &g_hero;
+            if ((*slot)->weight != 0.0f)
+                continue;
+            release_moby_animation_slot(owner->moby, slot);
+            return;
+        } else {
+            ApproachValue(&(*current)->weight, 1.0f, 0.2f);
+            if (((*current)->state & 2) == 0)
+                continue;
+            if (g_hero.item_anim_held == 0) {
+                g_hero.item_anim_fade = 1;
+                (*current)->loopCount = 0;
+                g_hero.item_anim_active = 0;
                 return;
-            } else {
-                ApproachValue(&(*current)->weight, 1.0f, 0.2f);
-                if (((*current)->state & 2) == 0)
-                    continue;
-                if (poseOwner->flags == 0) {
-                    poseOwner->cancel = 1;
-                    (*current)->loopCount = 0;
-                    poseOwner->active = 0;
-                    return;
-                }
             }
         }
     }
-    {
-        HeldAnimationHero *poseOwner = &g_hero;
-        if (poseOwner->controlMode == 15) {
-            float *target = poseOwner->lookTarget;
-            if (target != 0) {
-                poseOwner->pose.q = (VecQuad)poseOwner->rotation.q;
-                poseOwner->pose.f[2] = fast_arc_tan(target[4] - poseOwner->position[0],
-                                                     target[5] - poseOwner->position[1]);
-                poseOwner->pose.f[1] = -poseOwner->railPitch;
-            } else {
-                poseOwner->pose.q = (VecQuad)poseOwner->rotation.q;
-                poseOwner->pose.f[2] = FastAddRotations(poseOwner->railYaw, poseOwner->railLean);
-                poseOwner->pose.f[1] = -poseOwner->railPitch;
-            }
-            {
-                char *basis = (char *)g_hero.basis;
-                euler_rotation_basis(basis, basis + 0x40);
-                vec_clear_128(basis + 0x30);
-                *(float *)(basis + 0x30) = 1.0f;
-                matrix_mul_vec3(basis + 0x30, basis + 0x30, basis);
-            }
+    if (g_hero.state.control_mode == 15) {
+        float *target = g_hero.grind_look_moby;
+        if (target != 0) {
+            ((HeldAnimationHero *)&g_hero)->pose.q = (VecQuad)((HeldAnimationHero *)&g_hero)->rotation.q;
+            g_hero.held_pose_rot[2] = fast_arc_tan(target[4] - g_hero.motion.pos[0],
+                                                 target[5] - g_hero.motion.pos[1]);
+            g_hero.held_pose_rot[1] = -g_hero.rail_pitch;
         } else {
-            Moby *moby = poseOwner->moby;
-            Vec4 *basis = poseOwner->basis;
-            float *offset = poseOwner->facing.f;
-            basis[0].q = *(VecQuad *)moby->rot_rows[0];
-            basis[1].q = *(VecQuad *)moby->rot_rows[1];
-            basis[2].q = *(VecQuad *)moby->rot_rows[2];
-            vec_clear_128(offset);
-            poseOwner->facing.f[0] = 1.0f;
-            matrix_mul_vec3(offset, offset, basis);
-            poseOwner->pose.q = (VecQuad)poseOwner->rotation.q;
-            if (poseOwner->transformed == 0)
-                poseOwner->pose.f[2] = FastAddRotations(poseOwner->pose.f[2], 0.0f);
+            ((HeldAnimationHero *)&g_hero)->pose.q = (VecQuad)((HeldAnimationHero *)&g_hero)->rotation.q;
+            g_hero.held_pose_rot[2] = FastAddRotations(g_hero.rail_dir_yaw, g_hero.rail_lean);
+            g_hero.held_pose_rot[1] = -g_hero.rail_pitch;
         }
+        {
+            char *basis = (char *)g_hero.basis[0];
+            euler_rotation_basis(basis, basis + 0x40);
+            vec_clear_128(basis + 0x30);
+            *(float *)(basis + 0x30) = 1.0f;
+            matrix_mul_vec3(basis + 0x30, basis + 0x30, basis);
+        }
+    } else {
+        Moby *moby = g_hero.moby;
+        Vec4 *basis = g_hero.basis[0];
+        float *offset = g_hero.facing;
+        basis[0].q = *(VecQuad *)moby->rot_rows[0];
+        basis[1].q = *(VecQuad *)moby->rot_rows[1];
+        basis[2].q = *(VecQuad *)moby->rot_rows[2];
+        vec_clear_128(offset);
+        g_hero.facing[0] = 1.0f;
+        matrix_mul_vec3(offset, offset, basis);
+        ((HeldAnimationHero *)&g_hero)->pose.q = (VecQuad)((HeldAnimationHero *)&g_hero)->rotation.q;
+        if (g_hero.gravity_mode == 0)
+            g_hero.held_pose_rot[2] = FastAddRotations(g_hero.held_pose_rot[2], 0.0f);
     }
 }

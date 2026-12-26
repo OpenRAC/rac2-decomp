@@ -104,7 +104,7 @@ void mpeg_finish_picture(MpegDecoder *decoder) {
  * survive as a value (constant propagation puts it back), but it does
  * survive as a register-class decision. Where retail spends a
  * callee-saved register on something that looks like it needs no
- * register at all, the source defined it before the call.
+ * at all, the source defined it before the call.
  */
 /* Points the decoder buffers at fast scratchpad memory and clears a flag. */
 void mpeg_set_scratchpad_buffers(void *decoder) {

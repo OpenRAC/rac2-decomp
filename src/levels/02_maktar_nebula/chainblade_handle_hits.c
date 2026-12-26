@@ -27,10 +27,10 @@ void chainblade_handle_hits(Moby *self) {
         state->info.unk_09 = 1;
         state->move.run_anim = 1;
         state->timer = 0;
-        *(int *)&state->boss = 0;
+        state->boss = 0;
         state->was_hit = 0;
         state->phase = 0;
-        *(int *)&state->child = 0;
+        state->child = 0;
         state->reaction.drag = 0.004166667f;
         state->reaction.height = 5.0f;
         state->reaction.bounce = 0.15f;
@@ -95,5 +95,5 @@ void chainblade_handle_hits(Moby *self) {
         }
     }
     state->sees_target = weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
-    *(int *)&state->target = (s32)state->aim.moby;
+    state->target = state->aim.moby;
 }

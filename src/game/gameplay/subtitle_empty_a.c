@@ -16,6 +16,7 @@
 #include "globals/update_record_entry.h"
 #include "globals/voice_line_request.h"
 #include "structs/disc_table.h"
+#include "globals/player_bolts.h"
 
 extern int hud_close_element_by_key(int key);
 extern void hud_queue_hint_message(int key, int value);
@@ -91,13 +92,12 @@ extern UsageStat g_subtitle_history[];
 /* Queues a spoken line with subtitles, but only if no line is playing or waiting. Returns 1 if it was accepted, otherwise 0. */
 int subtitle_request_voice_line(int key, int selection)
 {
-    VoiceLineRequest *state = &g_voice_line_request;
-    if (state->active == 0 && state->key == -1 && g_music_state.secondary.handle == 0 &&
+    if (g_voice_line_request.active == 0 && g_voice_line_request.key == -1 && g_music_state.secondary.handle == 0 &&
         g_music_state.queued_secondary_track == -1 && g_subtitle_history[selection].count != 65535) {
-        state->key = key;
-        state->selection = selection;
-        state->unk_040 = 0;
-        state->unk_044 = 0;
+        g_voice_line_request.key = key;
+        g_voice_line_request.selection = selection;
+        g_voice_line_request.unk_040 = 0;
+        g_voice_line_request.unk_044 = 0;
         return 1;
     }
     return 0;
@@ -227,7 +227,7 @@ typedef struct {
 } CounterState;
 extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
-extern int g_player_bolts[] __attribute__((sda));
+extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int level_has_value_pair(void);
 extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
@@ -246,21 +246,21 @@ void UpdateBoltCounter(void)
     if (level_has_value_pair())
         return;
     resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
-    if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts[0] < g_bolt_counter_state.shown) {
+    if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts.bolts < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {
         falling = g_bolt_counter_state.falling;
-        if (!falling && g_bolt_counter_state.active == -1 && g_player_bolts[0] < g_bolt_counter_state.shown) {
+        if (!falling && g_bolt_counter_state.active == -1 && g_player_bolts.bolts < g_bolt_counter_state.shown) {
             index = g_bolt_counter_state.rows[0].state != 0;
             row = &g_bolt_counter_state.rows[index];
             falling = 1;
             row->state = falling;
             row->timer = 0;
             row->age = 0;
-            row->value = g_bolt_counter_state.shown - g_player_bolts[0];
+            row->value = g_bolt_counter_state.shown - g_player_bolts.bolts;
             g_bolt_counter_state.active = index;
             g_bolt_counter_state.falling = falling;
-        } else if (!falling && g_bolt_counter_state.active == -1 && g_bolt_counter_state.shown + g_bolt_counter_state.pending < g_player_bolts[0]) {
+        } else if (!falling && g_bolt_counter_state.active == -1 && g_bolt_counter_state.shown + g_bolt_counter_state.pending < g_player_bolts.bolts) {
             index = g_bolt_counter_state.rows[0].state != 0;
             row = &g_bolt_counter_state.rows[index];
             row->state = 1;
@@ -277,7 +277,7 @@ void UpdateBoltCounter(void)
         if (row->state != 3) {
             previous = row->value;
             if (previous >= 0) {
-                row->value = g_player_bolts[0] - g_bolt_counter_state.shown + g_bolt_counter_state.pending;
+                row->value = g_player_bolts.bolts - g_bolt_counter_state.shown + g_bolt_counter_state.pending;
                 if (row->value != previous)
                     row->timer = 0;
             }
@@ -762,21 +762,21 @@ void hud_init_counter_values(u8 *element) {
     if (value!=0 && ((u32)value&3)==0) {
         s32 initial=*value;
         s32 maximum=*(s32 *)(element+8);
-        *(volatile s32 *)(element+0x78)=initial;
-        if (maximum<initial) *(volatile s32 *)(element+0x78)=maximum;
-        *(s32 *)(element+0x74)=*(volatile s32 *)(element+0x78);
+        *(s32 *)(element+0x78)=initial;
+        if (maximum<initial) *(s32 *)(element+0x78)=maximum;
+        *(s32 *)(element+0x74)=*(s32 *)(element+0x78);
     } else {
         *(volatile s32 *)(element+0x74)=99999;
         *(volatile s32 *)(element+0x78)=99999;
     }
     digits=0;
-    for (remaining=*(volatile s32 *)(element+8);remaining>9;remaining/=10) digits++;
+    for (remaining=*(s32 *)(element+8);remaining>9;remaining/=10) digits++;
     if ((*(u32 *)(element+0x60)&3)==0 && (*(u32 *)(element+0x60)&12)!=0) {
         *(s32 *)(element+0x5c)+=(digits+1)*12;
-        if (*(volatile s32 *)(element+0x58)<14) { *(s32 *)(element+0x58)=14; return; }
+        if (*(s32 *)(element+0x58)<14) { *(s32 *)(element+0x58)=14; return; }
     } else {
         if (*(s32 *)(element+0x5c)<12) *(s32 *)(element+0x5c)=12;
-        *(s32 *)(element+0x58)=*(volatile s32 *)(element+0x58)+(digits+1)*14;
+        *(s32 *)(element+0x58)=*(s32 *)(element+0x58)+(digits+1)*14;
     }
 }
 

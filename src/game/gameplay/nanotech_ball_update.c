@@ -119,7 +119,7 @@ void nanotech_ball_update(Moby *moby) {
         qcopy_nc((Vec4A *)moby->rot, (Vec4A *)crate->rot);
         vec_scale_to_length(&ball->pos, (Vec4A *)moby->rot_rows[2], 0.5f);
         FastVecAdd(&ball->pos, &ball->pos, (Vec4A *)moby->position);
-        *(int *)&ball->bob_offset = 0;
+        ball->bob_offset = 0;
         ball->h8 = 0;
         ball->bob_phase = math_random_float_range(ball->bob_offset, 3.1415927f);
         ball->collected = 0;
@@ -187,11 +187,10 @@ void nanotech_ball_update(Moby *moby) {
             }
         }
         {
-            Hero *hero = &g_hero;
             int max_health = g_player_stats;
-            if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
-            if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && hero->health.hp != 0
-                && (hero->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending_heals < max_health || (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0 && hero->invulnerable_frames == 0))
+            if (g_hero.vehicle_mode == HERO_AS_CLANK) max_health = 4;
+            if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && g_hero.health.hp != 0
+                && (g_hero.health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending_heals < max_health || (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0 && g_hero.invulnerable_frames == 0))
                 && (ball->slots[0] || ball->slots[1] || ball->slots[2] || ball->slots[3] || ball->slots[4] || ball->slots[5] || ball->slots[6] || ball->slots[7])
                 && fast_vec_dist((Vec4A *)moby->position, g_hero.motion.pos) < 10.0f
                 && is_nanotech_ball_target_line_clear(moby)) {
@@ -299,10 +298,9 @@ void nanotech_ball_update(Moby *moby) {
             if (EmitFourTimedParticlePairs(moby) != 0 && math_random_int_below(5) == 0) part_spawn_sparkles(moby);
         }
         {
-            Hero *hero = &g_hero;
             int max_health = g_player_stats;
-            if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
-            if (hero->health.hp == max_health && hero->invulnerable_frames != 0 && g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) {
+            if (g_hero.vehicle_mode == HERO_AS_CLANK) max_health = 4;
+            if (g_hero.health.hp == max_health && g_hero.invulnerable_frames != 0 && g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) {
                 int r = g_nanotech_random_value;
                 if (ball->flight_timer < r) {
                     int i;
@@ -332,20 +330,19 @@ void nanotech_ball_update(Moby *moby) {
                 particle_vars = (Ext *)(particle + 1);
                 if (FastDecTimer(&particle_vars->frames_left)) {
                     if (ball->collected == 0) {
-                        Hero *hero = &g_hero;
                         int max_health = g_player_stats;
                         int old_health = 0;
-                        if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
-                        old_health = hero->health.hp;
-                        if (hero->health.hp != 0) {
+                        if (g_hero.vehicle_mode == HERO_AS_CLANK) max_health = 4;
+                        old_health = g_hero.health.hp;
+                        if (g_hero.health.hp != 0) {
                             int amount = 1;
                             if (g_extras_unlocked_flag) amount = g_nanotech_amount_alt;
                             if (ball->is_purple) {
-                                int t = hero->health.hp + amount * 4;
-                                hero->health.hp = (max_health < t) ? max_health : t;
+                                int t = g_hero.health.hp + amount * 4;
+                                g_hero.health.hp = (max_health < t) ? max_health : t;
                             } else {
-                                int t = hero->health.hp + amount;
-                                hero->health.hp = (max_health < t) ? max_health : t;
+                                int t = g_hero.health.hp + amount;
+                                g_hero.health.hp = (max_health < t) ? max_health : t;
                             }
                             if (old_health != g_hero.health.hp) hud_meter_show(0x168);
                         }

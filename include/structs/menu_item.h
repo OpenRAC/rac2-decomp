@@ -43,4 +43,13 @@ typedef struct MenuPageItem {
     u16 fade_timer; /* 0xA */
 } MenuPageItem;
 
+/* A cell of a grid of items. rac1-decomp's record (GPL-3.0). */
+typedef struct MenuGridCell {
+    u16 icon; /* 0x0 */
+    s16 frame; /* 0x2: the first frame of the icon */
+    s16 kind; /* 0x4: 0: an item, else a flag of the game (2: always there) */
+    s16 item; /* 0x6 */
+    s16 stream_entry; /* 0x8: the picture that shows it */
+} MenuGridCell;
+
 #endif

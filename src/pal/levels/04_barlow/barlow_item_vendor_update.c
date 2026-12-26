@@ -169,7 +169,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price) {
             module_call_table_handler(150);
             moby_set_state(moby,3,-1);
-        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid((g_hero.motion.pos),vars->cuboid_index)) {
+        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(150);
             text_print_localized_formatted(0x12F1,(&g_weapon_l04_table[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
             level_apply_index_for_key((int)moby);
@@ -242,7 +242,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             if (distance < 8.0f) {
                 angle = fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]);
                 if (FastDiffRots(moby->rot[2],angle) < 1.5707964897155762f) {
-                    if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer_114 = 100;
+                    if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 100;
                     else fast_dec_word_timer((int *)&vars->timer_114);
                 } else goto stopTracking;
             } else {

@@ -63,7 +63,7 @@ void trooper_legs_update_frame_pal(Moby *object)
                 state->torso->parts_left |= 0x300;
                 state->info.health = 0;
                 moved = state->torso->pvars;
-                *(AnimationParameters *)&moved->info = *(AnimationParameters *)&state->info;
+                moved->info = state->info;
                 part_spawn_damage_debris(state->torso, &moved->parts, &moved->info);
                 TransferStateToNearestEligibleObject(object);
                 part_spawn_small_burst(object,0.4f);
@@ -89,7 +89,7 @@ void trooper_legs_update_frame_pal(Moby *object)
                 } }
             } else {
                 vars = child->pvars;
-                *(AnimationParameters *)&vars->info = *(AnimationParameters *)&state->info;
+                vars->info = state->info;
                 part_spawn_damage_debris(state->torso,&vars->parts,&vars->info);
                 anim_start_blended(state->torso,object->next_seq,0,2);
                 state->torso->anim_speed = object->anim_speed;

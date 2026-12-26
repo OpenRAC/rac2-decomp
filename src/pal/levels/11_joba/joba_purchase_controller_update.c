@@ -135,9 +135,9 @@ void joba_purchase_controller_update_pal(Moby *moby) {
     blend = 0.3f;
     if ((moby->next_seq) == 0) {
         tracking = 1;
-        distance = vec_distance_xy(moby->position, (g_hero.motion.pos));
+        distance = vec_distance_xy(moby->position, g_hero.motion.pos);
         if (distance < 8.0f && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
-            if (FastVecLength((g_hero.motion.displacement)) > 0.01f) *(int *)(vars + 0x114) = 100;
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f) *(int *)(vars + 0x114) = 100;
             else fast_dec_word_timer(vars + 0x114);
         } else if (*(int *)(vars + 0x114)) {
             *(int *)(vars + 0x114) = 0;

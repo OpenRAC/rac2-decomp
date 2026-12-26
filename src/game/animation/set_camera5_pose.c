@@ -34,8 +34,8 @@ void SetCamera5Pose(VecQuad *position, VecQuad *rotation, int mode, int duration
         *(int *)(transition + 0x48) = 0;
         qcopy(camera + 0x30, &oldpos);
         qcopy(camera + 0x40, &oldrot);
-        qcopy(state + 0x110, (g_hero.motion.pos));
-        cam_compute_direction_angles(state + 0xFC, &oldpos, (g_hero.motion.pos));
+        qcopy(state + 0x110, g_hero.motion.pos);
+        cam_compute_direction_angles(state + 0xFC, &oldpos, g_hero.motion.pos);
         /* fall through */
     case 2:
         *(int *)(transition + 4) = duration;

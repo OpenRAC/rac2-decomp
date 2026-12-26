@@ -1,6 +1,9 @@
 /* hero_update_item_slot_us2, the USA v2.00 copy of ApplyHeroEquipmentRequest: the same C, where the slot 1 section
    is skipped on the `disabled` test also written in src/levels/shared/hero/hero_update_items_frame.c. */
 #include "common.h"
+#include "structs/hero.h"
+#include "structs/moby_anim.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -10,40 +13,8 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/animation.h"
-typedef struct { u8 pad00[0xC]; u8 rank; } MobyClass;
-typedef struct { u8 pad00[0x24]; MobyClass *cls; u8 pad28[0x54]; s16 visible; } SlotMoby;
-typedef struct { u8 pad00[0x34]; int dirty; } Panel;
-/* One equipment slot of the hero (0x50 bytes). */
-typedef struct {
-    SlotMoby *moby, *holster;
-    u8 pad08[0x11];
-    u8 pose, swap, pad1B, state, restPose, pad1E[2];
-    int anim, mode, item;
-    u8 pad2C[0x24];
-} Slot;
-typedef struct {
-    u8 pad0000[0x80];
-    Vec4 position;
-    u8 pad0090[0xE00];
-    Panel *panel[2];
-    u8 pad0E98[0x308];
-    int quickTimer;
-    u8 pad11A4[0x7C];
-    Slot slots[4];
-    u8 pad1360[0x137];
-    u8 swimming;
-    u8 pad1498[0x43C];
-    int armed;
-    u8 pad18D8[0x9BC];
-    int move, pad2298, state;
-    u8 pad22A0[0x16];
-    u8 pending, locked, refresh, pad22B9[2], skin, blocked, pad22BD[0xB];
-    int request[4], pad22D8[3], current[4], pad22F4[3], previous[4], pad2310[3], restore[4];
-    int pad232C[3], queued;
-    u8 pad233C[0x1B4];
-    u8 diving;
-} HeroState;
-extern u8 g_hero[];
+/* items[slot], with the slot added to g_hero first: the retail code has both forms. */
+#define ITEM_OF(slot) (((Hero *)((u8 *)&g_hero + (slot) * sizeof(HeroItemSlot)))->items[0])
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_weapon_mods_owned[] __attribute__((sda));
 extern u8 g_player_stats[] __attribute__((sda));
@@ -59,55 +30,55 @@ void hero_update_item_slot_us2(int slot) {
     int changed, keepHelmet, keepSuit, combo, sound, cur, disabled;
     u8 *pose;
     if (slot == 0) {
-        if (((HeroState *)g_hero)->locked && ((HeroState *)g_hero)->slots[slot].item != 10)
-            ((HeroState *)g_hero)->pending = 1;
+        if (g_hero.item_select_blocked && g_hero.items[slot].item_id != 10)
+            g_hero.force_wrench = 1;
     }
-    if (slot == 0 && ((HeroState *)g_hero)->locked && ((HeroState *)g_hero)->slots[slot].item == 10) {
-        if (((HeroState *)g_hero)->request[slot] == 0x1F) {
-            qcopy(&point, &((HeroState *)g_hero)->position);
+    if (slot == 0 && g_hero.item_select_blocked && g_hero.items[slot].item_id == 10) {
+        if (g_hero.pending_item[slot] == 0x1F) {
+            qcopy(&point, (Vec4 *)g_hero.motion.pos);
             point.f[2] += 1.5f;
             if ((&g_weapon_l00_table[g_item_slot_to_record[(0x1F)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
             else synthenoid_spawn_or_kilonoid(&point, 0xCB2);
-            ((HeroState *)g_hero)->request[slot] = 0;
+            g_hero.pending_item[slot] = 0;
         }
-        if (((HeroState *)g_hero)->request[slot] == 9) {
-            if (weapon_spend_ammo(9, 1)) ((HeroState *)g_hero)->armed = 1;
-            else ((HeroState *)g_hero)->armed = 0;
-            ((HeroState *)g_hero)->request[slot] = 0;
+        if (g_hero.pending_item[slot] == 9) {
+            if (weapon_spend_ammo(9, 1)) g_hero.beam_hit = 1;
+            else g_hero.beam_hit = 0;
+            g_hero.pending_item[slot] = 0;
         }
-        if (((HeroState *)g_hero)->request[slot] == 0x2D) {
+        if (g_hero.pending_item[slot] == 0x2D) {
             CreateTrailOwnerMoby((&g_weapon_l00_table[g_item_slot_to_record[(0x2D)]])->level != 0);
-            ((HeroState *)g_hero)->request[slot] = 0;
+            g_hero.pending_item[slot] = 0;
         }
     }
-    if (((HeroState *)g_hero)->blocked && slot == 0 &&
-        (!((HeroState *)g_hero)->pending || ((HeroState *)g_hero)->slots[slot].item == 10)) {
-        ((HeroState *)g_hero)->pending = 0;
+    if (g_hero.item_use_locked && slot == 0 &&
+        (!g_hero.force_wrench || g_hero.items[slot].item_id == 10)) {
+        g_hero.force_wrench = 0;
         return;
     }
     changed = 0;
 
-    if (PadPressedWithin(0x80, 3, 0) || ((HeroState *)g_hero)->pending) {
-        if (slot == 0 && ((HeroState *)g_hero)->slots[slot].item != 10) {
-            if (((HeroState *)g_hero)->pending) {
-                if (((HeroState *)g_hero)->slots[slot].item != 0 && ((HeroState *)g_hero)->slots[slot].item != 0x1F && ((HeroState *)g_hero)->slots[slot].item != 0x2D && ((HeroState *)g_hero)->slots[slot].item != 9)
-                    ((HeroState *)g_hero)->previous[slot] = ((HeroState *)g_hero)->slots[slot].item;
+    if (PadPressedWithin(0x80, 3, 0) || g_hero.force_wrench) {
+        if (slot == 0 && g_hero.items[slot].item_id != 10) {
+            if (g_hero.force_wrench) {
+                if (g_hero.items[slot].item_id != 0 && g_hero.items[slot].item_id != 0x1F && g_hero.items[slot].item_id != 0x2D && g_hero.items[slot].item_id != 9)
+                    g_hero.saved_item[slot] = g_hero.items[slot].item_id;
             }
-            ((HeroState *)g_hero)->current[slot] = 10;
+            g_hero.selected_item[slot] = 10;
             changed = 1;
         }
     }
     if (slot == 0) {
         combo = 0;
-        if (((HeroState *)g_hero)->slots[0].item == 10 && g_menu_choice_table[0] && (g_weapon_mods_owned[g_menu_choice_table[0]] & 0x20)) {
+        if (g_hero.items[0].item_id == 10 && g_menu_choice_table[0] && (g_weapon_mods_owned[g_menu_choice_table[0]] & 0x20)) {
             if ((g_pad_state.held & (PAD_L2 | PAD_R2)) == 3 && (g_pad_state.pressed & (PAD_L2 | PAD_R2))) combo = 1;
         }
         if (((g_pad_state.pressed & PAD_CIRCLE) || ((g_pad_state.pressed & (PAD_L2 | PAD_L1)) && hero_is_action_allowed()) || combo) &&
-            !((HeroState *)g_hero)->locked) {
+            !g_hero.item_select_blocked) {
             int item = g_menu_choice_table[slot];
-            if (((HeroState *)g_hero)->slots[0].item != item && item) {
+            if (g_hero.items[0].item_id != item && item) {
                 changed = 1;
-                ((HeroState *)g_hero)->current[slot] = item;
+                g_hero.selected_item[slot] = item;
             }
         }
     }
@@ -116,168 +87,168 @@ void hero_update_item_slot_us2(int slot) {
         || g_player_stats[0x42] || g_player_stats[0x4B] || g_player_stats[0x4A])
         disabled = 1;
     if (slot == 1 && !disabled) {
-        if (((HeroState *)g_hero)->state == 0xF && g_status_flag_b[4]) {
-            if (g_menu_choice_table[1] != 0x14 || !((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].item) {
-                ((HeroState *)g_hero)->request[1] = 0x14;
-                if (((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].item)
-                    ((HeroState *)g_hero)->previous[slot] = ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].item;
-                else ((HeroState *)g_hero)->previous[slot] = 0x77;
+        if (g_hero.state.control_mode == 0xF && g_status_flag_b[4]) {
+            if (g_menu_choice_table[1] != 0x14 || !ITEM_OF(slot).item_id) {
+                g_hero.pending_item[1] = 0x14;
+                if (ITEM_OF(slot).item_id)
+                    g_hero.saved_item[slot] = ITEM_OF(slot).item_id;
+                else g_hero.saved_item[slot] = 0x77;
             }
         }
         {
-            if (((HeroState *)g_hero)->swimming && g_status_flag_b[3] &&
-                (g_menu_choice_table[1] != 0x13 || !((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].item)) {
-                ((HeroState *)g_hero)->request[1] = 0x13;
-                if (((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].item)
-                    ((HeroState *)g_hero)->previous[slot] = ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].item;
-                else ((HeroState *)g_hero)->previous[slot] = 0x77;
+            if (g_hero.on_magnet_ground && g_status_flag_b[3] &&
+                (g_menu_choice_table[1] != 0x13 || !g_hero.items[slot].item_id)) {
+                g_hero.pending_item[1] = 0x13;
+                if (ITEM_OF(slot).item_id)
+                    g_hero.saved_item[slot] = ITEM_OF(slot).item_id;
+                else g_hero.saved_item[slot] = 0x77;
             }
         }
     }
-    if (slot == 2 && ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].moby) {
-        if (((HeroState *)g_hero)->state == 0x11 || ((HeroState *)g_hero)->move == 0x73 ||
-            ((HeroState *)g_hero)->move == 0x67 || ((HeroState *)g_hero)->move == 0x7F ||
-            ((HeroState *)g_hero)->diving)
-            ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].moby->visible = 1;
-        else ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].moby->visible = 0;
+    if (slot == 2 && ITEM_OF(slot).moby) {
+        if (g_hero.state.control_mode == 0x11 || g_hero.state.current == 0x73 ||
+            g_hero.state.current == 0x67 || g_hero.state.current == 0x7F ||
+            g_hero.vent_updraft)
+            ITEM_OF(slot).moby->parts_left = 1;
+        else ITEM_OF(slot).moby->parts_left = 0;
     }
     keepHelmet = 0;
     keepSuit = 0;
     if (slot == 3) {
-        if (hero_is_in_special_kind_or_mode() || ((HeroState *)g_hero)->move == 0x12) {
-            if (g_menu_choice_table[3] != 4 && ((HeroState *)g_hero)->slots[slot].item != 4) {
-                ((HeroState *)g_hero)->previous[slot] = ((HeroState *)g_hero)->slots[slot].item;
+        if (hero_is_in_special_kind_or_mode() || g_hero.state.current == 0x12) {
+            if (g_menu_choice_table[3] != 4 && g_hero.items[slot].item_id != 4) {
+                g_hero.saved_item[slot] = g_hero.items[slot].item_id;
                 keepHelmet = 1;
-                ((HeroState *)g_hero)->request[slot] = 4;
+                g_hero.pending_item[slot] = 4;
             }
-        } else if (((HeroState *)g_hero)->slots[slot].item == 4 && ((HeroState *)g_hero)->previous[slot]) {
-            ((HeroState *)g_hero)->restore[slot] = 1;
+        } else if (g_hero.items[slot].item_id == 4 && g_hero.saved_item[slot]) {
+            g_hero.restore_item[slot] = 1;
         }
-        if (((HeroState *)g_hero)->move == 0x82) {
-            if (g_menu_choice_table[slot] != 8 && ((HeroState *)g_hero)->slots[slot].item != 8) {
+        if (g_hero.state.current == 0x82) {
+            if (g_menu_choice_table[slot] != 8 && g_hero.items[slot].item_id != 8) {
                 keepSuit = 1;
-                ((HeroState *)g_hero)->previous[slot] = ((HeroState *)g_hero)->slots[slot].item;
-                ((HeroState *)g_hero)->request[slot] = 8;
+                g_hero.saved_item[slot] = g_hero.items[slot].item_id;
+                g_hero.pending_item[slot] = 8;
             }
-        } else if (((HeroState *)g_hero)->slots[slot].item == 8 && ((HeroState *)g_hero)->previous[slot]) {
-            ((HeroState *)g_hero)->restore[slot] = 1;
+        } else if (g_hero.items[slot].item_id == 8 && g_hero.saved_item[slot]) {
+            g_hero.restore_item[slot] = 1;
         }
-        if (((HeroState *)g_hero)->move == 8 &&
-            (g_menu_choice_table[slot] == 4 || g_menu_choice_table[slot] == ((HeroState *)g_hero)->move)) {
-            if (g_player_stats[9]) ((HeroState *)g_hero)->request[slot] = 3;
-            else ((HeroState *)g_hero)->request[slot] = 2;
+        if (g_hero.state.current == 8 &&
+            (g_menu_choice_table[slot] == 4 || g_menu_choice_table[slot] == g_hero.state.current)) {
+            if (g_player_stats[9]) g_hero.pending_item[slot] = 3;
+            else g_hero.pending_item[slot] = 2;
         }
     }
-    if (((HeroState *)g_hero)->restore[slot]) {
+    if (g_hero.restore_item[slot]) {
         int item;
-        ((HeroState *)g_hero)->restore[slot] = 0;
-        item = ((HeroState *)g_hero)->previous[slot];
-        if (item && item != ((HeroState *)g_hero)->slots[slot].item) {
+        g_hero.restore_item[slot] = 0;
+        item = g_hero.saved_item[slot];
+        if (item && item != g_hero.items[slot].item_id) {
             { int *tbl = g_menu_choice_table;
             if (item == 0x77) item = 0;
-            ((HeroState *)g_hero)->previous[slot] = 0;
-            ((HeroState *)g_hero)->current[slot] = item;
+            g_hero.saved_item[slot] = 0;
+            g_hero.selected_item[slot] = item;
             tbl[slot] = item; }
-            if (slot == 0) (&g_weapon_l00_table[g_item_slot_to_record[(((HeroState *)g_hero)->current[0])]])->unk_24 = 0x20;
+            if (slot == 0) (&g_weapon_l00_table[g_item_slot_to_record[(g_hero.selected_item[0])]])->unk_24 = 0x20;
             changed = 1;
         }
     }
-    if (((HeroState *)g_hero)->request[slot] == 0x1F || ((HeroState *)g_hero)->request[slot] == 0x3D) {
-        qcopy(&point, &((HeroState *)g_hero)->position);
+    if (g_hero.pending_item[slot] == 0x1F || g_hero.pending_item[slot] == 0x3D) {
+        qcopy(&point, (Vec4 *)g_hero.motion.pos);
         point.f[2] += 1.5f;
         if ((&g_weapon_l00_table[g_item_slot_to_record[(0x1F)]])->level) synthenoid_spawn_or_kilonoid(&point, 0xB02);
         else synthenoid_spawn_or_kilonoid(&point, 0xCB2);
-        ((HeroState *)g_hero)->request[slot] = 0;
+        g_hero.pending_item[slot] = 0;
     }
-    if (((HeroState *)g_hero)->request[slot] == 9) {
-        if (weapon_spend_ammo(9, 1)) ((HeroState *)g_hero)->armed = 1;
-        else ((HeroState *)g_hero)->armed = 0;
-        ((HeroState *)g_hero)->request[slot] = 0;
+    if (g_hero.pending_item[slot] == 9) {
+        if (weapon_spend_ammo(9, 1)) g_hero.beam_hit = 1;
+        else g_hero.beam_hit = 0;
+        g_hero.pending_item[slot] = 0;
     }
-    if (((HeroState *)g_hero)->request[slot] == 0x2D) {
+    if (g_hero.pending_item[slot] == 0x2D) {
         CreateTrailOwnerMoby((&g_weapon_l00_table[g_item_slot_to_record[(0x2D)]])->level != 0);
-        ((HeroState *)g_hero)->request[slot] = 0;
+        g_hero.pending_item[slot] = 0;
     }
-    if (((HeroState *)g_hero)->request[slot]) {
-        if (((HeroState *)g_hero)->request[slot] != ((HeroState *)g_hero)->current[slot]) {
-            if (slot == 1 && !((HeroState *)g_hero)->previous[slot]) {
-                *(s16 *)&g_player_stats[0x24] = ((HeroState *)g_hero)->request[slot];
+    if (g_hero.pending_item[slot]) {
+        if (g_hero.pending_item[slot] != g_hero.selected_item[slot]) {
+            if (slot == 1 && !g_hero.saved_item[slot]) {
+                *(s16 *)&g_player_stats[0x24] = g_hero.pending_item[slot];
                 if (*(s16 *)&g_player_stats[0x24] == 0x77) *(s16 *)&g_player_stats[0x24] = 0;
             }
-            if (((HeroState *)g_hero)->request[slot] == 0x77) {
-                ((HeroState *)g_hero)->current[slot] = 0;
+            if (g_hero.pending_item[slot] == 0x77) {
+                g_hero.selected_item[slot] = 0;
                 g_menu_choice_table[slot] = 0;
             } else {
                 int item;
                 if (slot == 0) {
                     int item = g_menu_choice_table[0];
-                    if (item != 0x26 && item != 0x33 && item && ((HeroState *)g_hero)->request[0] != 0x26 &&
-                        ((HeroState *)g_hero)->request[0] != 0x33 && ((HeroState *)g_hero)->request[0] != item)
+                    if (item != 0x26 && item != 0x33 && item && g_hero.pending_item[0] != 0x26 &&
+                        g_hero.pending_item[0] != 0x33 && g_hero.pending_item[0] != item)
                         *(int *)&g_player_stats[4] = item;
                 }
-                item = ((HeroState *)g_hero)->request[slot];
-                ((HeroState *)g_hero)->current[slot] = item;
+                item = g_hero.pending_item[slot];
+                g_hero.selected_item[slot] = item;
                 if (!keepHelmet || item != 4) g_menu_choice_table[slot] = item;
-                if (!keepSuit || ((HeroState *)g_hero)->current[slot] != 8)
-                    g_menu_choice_table[slot] = ((HeroState *)g_hero)->current[slot];
-                if (slot == 0) (&g_weapon_l00_table[g_item_slot_to_record[(((HeroState *)g_hero)->current[0])]])->unk_24 = 0x20;
+                if (!keepSuit || g_hero.selected_item[slot] != 8)
+                    g_menu_choice_table[slot] = g_hero.selected_item[slot];
+                if (slot == 0) (&g_weapon_l00_table[g_item_slot_to_record[(g_hero.selected_item[0])]])->unk_24 = 0x20;
             }
             changed = 1;
         } else {
-            ((HeroState *)g_hero)->request[slot] = 0;
+            g_hero.pending_item[slot] = 0;
         }
     }
-    if (((HeroState *)g_hero)->slots[slot].state == 2) changed = 0;
-    if (((HeroState *)g_hero)->slots[slot].state == 1 && !((HeroState *)g_hero)->slots[slot].pose) ((HeroState *)g_hero)->slots[slot].pose = ((HeroState *)g_hero)->slots[slot].restPose;
-    pose = &((HeroState *)g_hero)->slots[0].pose;
-    if (!fast_dec_byte_timer(pose + slot * sizeof(Slot))) changed = 0;
+    if (g_hero.items[slot].switch_lock == 2) changed = 0;
+    if (g_hero.items[slot].switch_lock == 1 && !g_hero.items[slot].timer) g_hero.items[slot].timer = g_hero.items[slot].timer_reload;
+    pose = &g_hero.items[0].timer;
+    if (!fast_dec_byte_timer(pose + slot * sizeof(HeroItemSlot))) changed = 0;
     if (slot == 0) {
         if (changed) {
             changed = 0;
-            ((HeroState *)g_hero)->queued = *(int *)(pose + 0x10AB);
+            g_hero.loading_item = *(int *)(pose + 0x10AB);
         }
-        if (((HeroState *)g_hero)->queued) {
-            sound = (&g_weapon_l00_table[g_item_slot_to_record[(((HeroState *)g_hero)->queued)]])->moby_class[0];
+        if (g_hero.loading_item) {
+            sound = (&g_weapon_l00_table[g_item_slot_to_record[(g_hero.loading_item)]])->moby_class[0];
             if (!load_is_class_cached(sound)) {
                 LoadClassIntoFreeCacheSlot(sound);
             } else {
                 changed = 1;
-                *(int *)(pose + 0x10AB) = ((HeroState *)g_hero)->queued;
-                ((HeroState *)g_hero)->queued = 0;
+                *(int *)(pose + 0x10AB) = g_hero.loading_item;
+                g_hero.loading_item = 0;
             }
         }
     }
     if (changed) {
-        ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].anim = 3;
+        ITEM_OF(slot).ready_frames = 3;
         hero_clear_slot_records();
-        ((HeroState *)g_hero)->quickTimer = math_random_int_range(0x32, 0x5A);
-        hero_start_timed_state_for_mode(((HeroState *)g_hero)->current[slot]);
-        if (((HeroState *)g_hero)->refresh) cancel_hero_item_animation();
+        g_hero.idle_look_timer = math_random_int_range(0x32, 0x5A);
+        hero_start_timed_state_for_mode(g_hero.selected_item[slot]);
+        if (g_hero.item_anim_active) cancel_hero_item_animation();
         if (slot == 0) {
-            if (((HeroState *)g_hero)->current[0] == 10) g_player_stats[8] = 1;
+            if (g_hero.selected_item[0] == 10) g_player_stats[8] = 1;
             else g_player_stats[8] = 0;
         }
         if (slot == 3) {
-            if (((HeroState *)g_hero)->slots[3].item == 3) g_player_stats[9] = 1;
+            if (g_hero.items[3].item_id == 3) g_player_stats[9] = 1;
             else g_player_stats[9] = 0;
         }
-        ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].swap = 0;
-        ((HeroState *)g_hero)->request[slot] = 0;
-        ((HeroState *)g_hero)->pending = 0;
-        cur = ((HeroState *)g_hero)->current[slot];
-        if (slot == 0 && (&g_weapon_l00_table[g_item_slot_to_record[(cur)]])->hold_type != ((HeroState *)g_hero)->skin) {
-            if (((HeroState *)g_hero)->panel[0]) ((HeroState *)g_hero)->panel[0]->dirty = 1;
-            if (((HeroState *)g_hero)->panel[1]) ((HeroState *)g_hero)->panel[1]->dirty = 1;
+        g_hero.items[slot].thrown = 0;
+        g_hero.pending_item[slot] = 0;
+        g_hero.force_wrench = 0;
+        cur = g_hero.selected_item[slot];
+        if (slot == 0 && (&g_weapon_l00_table[g_item_slot_to_record[(cur)]])->hold_type != g_hero.item_hands) {
+            if (g_hero.hand_anim_slot[0]) g_hero.hand_anim_slot[0]->releasing = 1;
+            if (g_hero.hand_anim_slot[1]) g_hero.hand_anim_slot[1]->releasing = 1;
         }
-        if (((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].moby && ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].moby->cls->rank >= 3)
-            anim_start_blended(((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].moby, 2, 0, 2);
-        if (((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].holster && slot != 3 &&
-            ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].holster->cls->rank >= 3)
-            anim_start_blended(((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].holster, 2, 0, 2);
-        ((HeroState *)(g_hero + slot * sizeof(Slot)))->slots[0].mode = 3;
+        if (ITEM_OF(slot).moby && ITEM_OF(slot).moby->pclass->seq_count >= 3)
+            anim_start_blended(ITEM_OF(slot).moby, 2, 0, 2);
+        if (ITEM_OF(slot).moby2 && slot != 3 &&
+            ITEM_OF(slot).moby2->pclass->seq_count >= 3)
+            anim_start_blended(ITEM_OF(slot).moby2, 2, 0, 2);
+        ITEM_OF(slot).state = 3;
     }
-    if (slot == 2 && !g_menu_choice_table[2] && !((HeroState *)g_hero)->slots[2].moby)
-        ((HeroState *)g_hero)->request[2] = 0x2F;
-    if (slot == 1 && !g_menu_choice_table[1] && !((HeroState *)g_hero)->slots[1].moby)
-        ((HeroState *)g_hero)->request[1] = 0x34;
+    if (slot == 2 && !g_menu_choice_table[2] && !g_hero.items[2].moby)
+        g_hero.pending_item[2] = 0x2F;
+    if (slot == 1 && !g_menu_choice_table[1] && !g_hero.items[1].moby)
+        g_hero.pending_item[1] = 0x34;
 }

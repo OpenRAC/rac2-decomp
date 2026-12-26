@@ -360,7 +360,7 @@ void tether_l05_update_lock_on(Moby *self)
                     FastVecSub(point_c, point_c, scratch);
                 }
             } else {
-                *(int *)&point_c[2] = 0;
+                point_c[2] = 0;
             }
             point_length = FastVecLength(point_c);
             if (point_length == 0.0f)
@@ -415,7 +415,7 @@ void tether_l05_update_lock_on(Moby *self)
             FastVecScale(axis_part, g_hero.moby->rot_rows[2], lock_a_axis_dot);
             FastVecSub(scratch, scratch, axis_part);
         } else {
-            *(int *)&scratch[2] = 0;
+            scratch[2] = 0;
         }
         vec_scale_to_length(scratch, scratch, 1.0f);
         scratch[3] = HIT_PUSH_MARK;
@@ -442,7 +442,7 @@ void tether_l05_update_lock_on(Moby *self)
             FastVecScale(hit_buf.q, g_hero.moby->rot_rows[2], lock_b_axis_dot);
             FastVecSub(scratch, scratch, hit_buf.q);
         } else {
-            *(int *)&scratch[2] = 0;
+            scratch[2] = 0;
         }
         vec_scale_to_length(scratch, scratch, 1.0f);
         scratch[3] = HIT_PUSH_MARK;

@@ -96,9 +96,6 @@ void EmitHeroTimedEffects_pal(void) {
             vec_build_spherical_offset(velocity.f, speed, firstAngle, secondAngle);
             part_spawn_scaling(&position, &velocity, color, 0x70F0, 33, firstLife, secondLife, 1);
         }
-        {
-            Hero *finalBase = &g_hero;
-            finalBase->foot_smoke_timer = math_random_int_range(2, 6);
-        }
+        g_hero.foot_smoke_timer = math_random_int_range(2, 6);
     }
 }

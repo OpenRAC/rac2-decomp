@@ -6,6 +6,7 @@
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/disc_table.h"
+#include "globals/subtitle_state.h"
 
 extern MenuSystem g_menu_system;
 extern DiscTable g_disc_table;
@@ -55,7 +56,7 @@ int help_log_text_leave_pal(char *object)
 }
 
 extern unsigned char g_language __attribute__((sda));
-extern int g_subtitle_state[];
+extern SubtitleState g_subtitle_state;
 extern int g_stream_data_offset SDATA(D_PAL_001ABBA0);
 
 /* The loader object of help_log_text_enter_pal: its flags, the entry table it replaced and its state. */
@@ -81,9 +82,8 @@ int help_log_text_update_pal(char *object)
     case 0:
         g_stream_data_offset = 0;
         if (g_sequence_active_flag == 0) {
-            DiscTable *stream = &g_disc_table;
 
-            if (load_start_disc_read(g_block_load_disc_handle, stream->help_log_pictures.sector + stream->menu_base, 1))
+            if (load_start_disc_read(g_block_load_disc_handle, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, 1))
                 loader->state = 1;
             else
                 loader->state = 5;
@@ -95,12 +95,11 @@ int help_log_text_update_pal(char *object)
         break;
     case 2:
         if (g_sequence_active_flag == 0) {
-            DiscTable *stream = &g_disc_table;
             int *table = (int *)g_block_load_disc_handle;
             int position = table[g_language];
 
             g_stream_data_offset = position % 2048;
-            if (load_start_disc_read((int)table, stream->help_log_pictures.sector + stream->menu_base + position / 2048, 100))
+            if (load_start_disc_read((int)table, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base + position / 2048, 100))
                 loader->state = 3;
             else
                 loader->state = 5;
@@ -117,11 +116,11 @@ int help_log_text_update_pal(char *object)
 
             mem_copy_aligned(data, header, ((size + 3) & ~3) - 8);
             loader->saved_base = g_subtitle_entries;
-            loader->saved_count = g_subtitle_state[11];
-            g_subtitle_state[11] = count;
+            loader->saved_count = g_subtitle_state.count;
+            g_subtitle_state.count = count;
             base = (char *)g_menu_system.help_text_buffer;
             g_subtitle_entries = (int)base;
-            for (i = 0; i < g_subtitle_state[11]; i++) {
+            for (i = 0; i < g_subtitle_state.count; i++) {
                 int reloc = (int)base - 8;
 
                 ((int *)base)[i * 4] += reloc;

@@ -192,7 +192,7 @@ void UpdateSpreadWeapon(Moby *self)
             if (FastDecTimer(&shot_state->fire_delay)) {
                 if ((cannon->state) == 2) {
                     (cannon->state) = 3;
-                    qcopy(shot_state->shot_direction, (g_hero.facing));
+                    qcopy(shot_state->shot_direction, g_hero.facing);
                     local_pos[0] = g_effect_local_pos_x;
                     local_pos[1] = g_local_pos_y_offset - 0.25f;
                     local_pos[2] = g_local_pos_z_offset;
@@ -293,10 +293,10 @@ void UpdateSpreadWeapon(Moby *self)
                         FastVecScale(fwd, cannon->rot_rows[2], 0.1f);
                         multiply_matrix3x3(basis, cannon->rot_rows, inv);
                     } else {
-                        qcopy(up, ((HeroView *)&g_hero)->b + 0x730);
+                        qcopy(up, &g_hero.facing[0] - 12);
                         qcopy(side, ((HeroView *)&g_hero)->b + 0x740);
                         FastVecScale(fwd, ((HeroView *)&g_hero)->b + 0x750, -0.1f);
-                        multiply_matrix3x3(basis, ((HeroView *)&g_hero)->b + 0x730, inv);
+                        multiply_matrix3x3(basis, &g_hero.facing[0] - 12, inv);
                     }
                     qcopy(shot_state->shot_direction, up);
                     spread = 1.0471977f;

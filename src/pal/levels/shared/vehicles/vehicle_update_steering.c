@@ -47,7 +47,6 @@ void vehicle_update_steering_pal(Moby *object,VehicleHandleVars *state,float inp
     float limit=g_vehicle_steer_limit_a;
     float bound,value,step;
     float magnitude;
-    Hero *hero;
     if (object->state==8) {
         limit=g_vehicle_steer_limit_c;
         if (state->boost_frames==0) bias=-2.0f;
@@ -86,11 +85,10 @@ void vehicle_update_steering_pal(Moby *object,VehicleHandleVars *state,float inp
             if (state->turn_speed[1]>bound) state->turn_speed[1]=bound;
             else if (state->turn_speed[1]<-bound) state->turn_speed[1]=-bound;
         } else {
-            hero=&g_hero;
-            magnitude=math_fabs(hero->stick_y);
+            magnitude=math_fabs(g_hero.stick_y);
             if (magnitude<math_fabs(state->lean_y))
-                ApproachValue((float *)&state->lean_y,-hero->stick_y,g_vehicle_bank_approach_rate*1.44f);
-            else state->lean_y=-hero->stick_y;
+                ApproachValue((float *)&state->lean_y,-g_hero.stick_y,g_vehicle_bank_approach_rate*1.44f);
+            else state->lean_y=-g_hero.stick_y;
             step=(state->lean_y*0.01745329424738884f)*g_vehicle_turn_step_scale;
             if (math_fabs(state->lean_y)>0.2f) {
                 value=fast_subtract_rotations(step,state->turn_speed[1]);

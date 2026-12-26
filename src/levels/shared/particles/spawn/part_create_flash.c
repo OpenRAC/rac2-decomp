@@ -72,7 +72,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
                 FastVecSub(difference, moby->position, g_camera_l16_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference,
-                                                          ((CameraState *)&g_camera_l16_state)->forward));
+                                                          g_camera_l16_state.matrix[0]));
                 if (1.5707963705f - angle < 0.4537856579f) {
                     vars->has_flash = 1;
                 } else {

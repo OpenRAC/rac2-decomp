@@ -40,7 +40,7 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
     hero = g_hero.moby;
     hero->collision = hero->pclass->collision;
     vec_transform_by_object_or_given(obj, basis, basis, 0);
-    *(s32 *)&state->move.velocity[1] = 0;
+    state->move.velocity[1] = 0;
     matrix_mul_vec3(basis, basis, obj->rot_rows);
     rate = (state->move.speed + state->move.speed) / state->move.max_speed;
     if (rate < 0.5f) {
@@ -62,9 +62,9 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
         }
     }
     if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
-        if (vec_distance_xy((g_hero.motion.pos), obj->position) <= 4.0f) {
+        if (vec_distance_xy(g_hero.motion.pos, obj->position) <= 4.0f) {
             g_hero.motion.pos[2] += 5.0f;
-            g_hero.motion.pos[2] = coll_probe_ground_height_below((g_hero.motion.pos), 0, 0.5f);
+            g_hero.motion.pos[2] = coll_probe_ground_height_below(g_hero.motion.pos, 0, 0.5f);
             g_hero.move_lock_timer = 5;
             g_hero.collision_off_frames = 5;
         }

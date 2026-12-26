@@ -202,7 +202,7 @@ void hero_l20_decide_state_transition_pal(void) {
             goto end;
         }
     }
-    if ((g_hero.vehicle_mode == 4) && (g_hero.motion.pos[2] < FLD(FLD((char *)g_hero.moby, void *, 0x68), f32, 0x3EC))) {
+    if ((g_hero.vehicle_mode == 4) && (g_hero.motion.pos[2] < FLD(FLD(g_hero.moby, void *, 0x68), f32, 0x3EC))) {
         hero_l20_set_move_state_pal(HERO_STATE_DEATH_145, 1);
     }
     switch (g_hero.state.current) {
@@ -487,7 +487,7 @@ void hero_l20_decide_state_transition_pal(void) {
             break;
         }
         g_hero.item_select_blocked = 1;
-        if ((g_hero.dive_lockout == 0) && (FLD(FLD((char *)g_hero.moby, u8 *, 0x24), s32, 0x134) != 0)) {
+        if ((g_hero.dive_lockout == 0) && (FLD(FLD(g_hero.moby, u8 *, 0x24), s32, 0x134) != 0)) {
             if ((PadPressedWithin(0x80, 6, NULL) != 0) || ((g_hero.pack_disabled == 0) && (PadPressedWithin(0xA, 6, NULL) != 0))) {
                 if (g_hero.pack_disabled != 0) {
                     hero_l20_set_move_state_pal(HERO_STATE_SWIM, 1);
@@ -511,7 +511,7 @@ void hero_l20_decide_state_transition_pal(void) {
             hero_l20_set_move_state_pal(HERO_STATE_WATER_JUMP, 1);
             break;
         }
-        if ((g_hero.dive_lockout == 0) && (FLD(FLD((char *)g_hero.moby, u8 *, 0x24), s32, 0x134) != 0) && (PadPressedWithin(0x80, 6, NULL) != 0)) {
+        if ((g_hero.dive_lockout == 0) && (FLD(FLD(g_hero.moby, u8 *, 0x24), s32, 0x134) != 0) && (PadPressedWithin(0x80, 6, NULL) != 0)) {
             if (g_hero.pack_disabled != 0) {
                 hero_l20_set_move_state_pal(HERO_STATE_SWIM, 1);
             } else if (g_pad_state.held & (PAD_R2 | PAD_R1)) {
@@ -1699,7 +1699,7 @@ void hero_l20_decide_state_transition_pal(void) {
             break;
         }
         if (g_hero.state_timer < 0x8) {
-            g_hero.jump_buffer_lockout = 0xA - *(u16 *)&g_hero.state_timer;
+            g_hero.jump_buffer_lockout = 0xA - g_hero.state_timer;
         }
         hero_resolve_stick_direction(0, 1.0f);
         if ((g_hero.state.prev == HERO_STATE_PACK_LONG_JUMP) && (g_hero.state_timer < 3)) {
@@ -2224,7 +2224,7 @@ void hero_l20_decide_state_transition_pal(void) {
             break;
         }
         if (g_hero.state_timer < 0x8) {
-            g_hero.jump_buffer_lockout = 0xA - *(u16 *)&g_hero.state_timer;
+            g_hero.jump_buffer_lockout = 0xA - g_hero.state_timer;
         }
         if (g_hero.stick_magnitude > 0.3f) {
             hero_l20_set_move_state_pal(HERO_STATE_CLANK_RUN, 1);

@@ -19,9 +19,6 @@ extern int arena_queue_voice_line(char *, int);
    accumulated counters pass their limits (PAL copy of joba_boss_start_random_action). */
 void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amount_delta, float level) {
     JobaArenaVars *state = object->pvars;
-    MusicStreamState *music = &g_music_state;
-    Hero *hero;
-    Hero *hero2;
     s32 id23;
     s32 id24;
     s32 off;
@@ -33,9 +30,9 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
     s32 count;
     float acc;
 
-    if (music->secondary.handle != 0)
+    if (g_music_state.secondary.handle != 0)
         return;
-    if (music->queued_secondary_track != -1)
+    if (g_music_state.queued_secondary_track != -1)
         return;
     if (state->action_delay != 0)
         return;
@@ -70,14 +67,12 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
                 lp[n++] = id;
         }
     }
-    hero = &g_hero;
-    if ((float)hero->health.hp < (float)g_player_stats * g_joba_boss_low_health_fraction) {
+    if ((float)g_hero.health.hp < (float)g_player_stats * g_joba_boss_low_health_fraction) {
         id23 = 0x18;
         if (state->unk_2D0 == 0)
             list[n++] = id23;
     }
-    hero2 = &g_hero;
-    if (hero2->health.hp <= 0) {
+    if (g_hero.health.hp <= 0) {
         id24 = math_random_int_below(2) + 0x19;
         off = id24 * 2;
         if (*(s16 *)((char *)state + off + 0x2A0) == 0)

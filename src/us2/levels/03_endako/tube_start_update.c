@@ -83,7 +83,7 @@ void tube_start_update_us2(Moby *moby)
             moby->state_time = timer;
             if (old_timer < 0xB5) break;
             FastVecSub(pos,(g_hero.motion.pos),moby->position);
-            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero((g_hero.motion.velocity));
+            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero(g_hero.motion.velocity);
             if (moby->state_time>=0x169) {
                 moby_set_state(moby,1,-1);
                 hero_start_loader_state(0);
@@ -91,7 +91,7 @@ void tube_start_update_us2(Moby *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) { *(int *)&vars->hero_blend=0; moby->update_dist=255; }
+        if (flag_set_first_pending(moby)) { vars->hero_blend=0; moby->update_dist=255; }
         (moby->state_time)++;
         g_hero.item_select_blocked=1;
         ApproachValue(&vars->hero_blend,1.57079649f,0.104719773f);
@@ -115,7 +115,7 @@ void tube_start_update_us2(Moby *moby)
         g_hero.body_scale[2]=2.0f-FastCos(vars->hero_blend);
         g_hero.item_select_blocked=1;
         if (vars->hero_blend<=0.0f) {
-            moby->update_dist=*(unsigned char *)&moby->draw_dist;
+            moby->update_dist=moby->draw_dist;
             g_hero.item_select_blocked=0;
             moby_set_state(moby,1,-1);
         }
@@ -126,9 +126,9 @@ void tube_start_update_us2(Moby *moby)
             moby->flags|=0x100;
             basis_row=((char *)moby->rot_rows); scale_cursor=((char *)&vars->first_amount);
             for (countdown=2;countdown>=0;countdown--) {
-                *(float *)(scale_cursor + 0)=0.02f;
+                *(float *)scale_cursor=0.02f;
                 vars->blend=0;
-                vec_scale_to_length(basis_row,basis_row,*(float *)(scale_cursor + 0)); basis_row+=0x10; scale_cursor+=4;
+                vec_scale_to_length(basis_row,basis_row,*(float *)scale_cursor); basis_row+=0x10; scale_cursor+=4;
             }
             moby->flags=(moby->flags&0xFFBE)|0x1000;
             moby->collision=moby->pclass->collision;
@@ -142,10 +142,10 @@ void tube_start_update_us2(Moby *moby)
         one=1.0f;
         i=0; basis_row=((char *)moby->rot_rows); velocity_ptr=vars->velocity; scale_ptr=scale_cursor;
         for (;i<3;i++,basis_row+=16,velocity_ptr+=4,scale_ptr+=4,scale_cursor+=4) {
-            if (*(float *)(scale_cursor + 0)<one && (!i || *(float *)(scale_cursor + (-4))>g_tube_start_scale_threshold)) {
+            if (*(float *)scale_cursor<one && (!i || *(float *)(scale_cursor + (-4))>g_tube_start_scale_threshold)) {
                 math_step_value_toward_target(scale_ptr,velocity_ptr,1.0f,step,step,rate);
-                if (*(float *)(scale_cursor + 0)>one) *(float *)(scale_cursor + 0)=one;
-                vec_scale_to_length(basis_row,basis_row,*(float *)(scale_cursor + 0));
+                if (*(float *)scale_cursor>one) *(float *)scale_cursor=one;
+                vec_scale_to_length(basis_row,basis_row,*(float *)scale_cursor);
             }
         }
         if (vars->first_amount>=1.0f && vars->second_amount>=1.0f && vars->third_amount>=1.0f) moby_set_state(moby,1,-1);

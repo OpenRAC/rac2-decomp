@@ -53,24 +53,23 @@ extern Effect *part_spawn_water_drop_pal(void *, void *, int, int);
 /* Every so often, sprinkles a small spark particle near the hero that drifts the way the hero moves (PAL). */
 void part_emit_hero_trail_spark_pal(int period, int threshold)
 {
-    Hero *state = &g_hero;
     float position[4];
     float velocity[4];
     float angle;
     float radius;
     int lifetime;
-    (state->spray_count)++;
-    if (threshold < state->spray_count) {
-        position[0] = state->motion.pos[0] + math_random_float_range(-0.15f, 0.15f) + state->motion.displacement[0] * 8.0f;
-        position[1] = state->motion.pos[1] + math_random_float_range(-0.15f, 0.15f) + state->motion.displacement[1] * 8.0f;
-        position[2] = state->water_surface_z + 0.1f;
+    (g_hero.spray_count)++;
+    if (threshold < g_hero.spray_count) {
+        position[0] = g_hero.motion.pos[0] + math_random_float_range(-0.15f, 0.15f) + g_hero.motion.displacement[0] * 8.0f;
+        position[1] = g_hero.motion.pos[1] + math_random_float_range(-0.15f, 0.15f) + g_hero.motion.displacement[1] * 8.0f;
+        position[2] = g_hero.water_surface_z + 0.1f;
         angle = math_random_angle();
         radius = math_random_float_range(0.0f, 0.060000002f);
-        velocity[0] = FastCos(angle) * radius + state->motion.displacement[0] * 0.75f;
-        velocity[1] = FastSin(angle) * radius + state->motion.displacement[1] * 0.75f;
+        velocity[0] = FastCos(angle) * radius + g_hero.motion.displacement[0] * 0.75f;
+        velocity[1] = FastSin(angle) * radius + g_hero.motion.displacement[1] * 0.75f;
         velocity[2] = math_random_float_range(0.060000002f, 0.13000001f);
         lifetime = math_random_int_range(90, 120);
-        if (state->water_depth < 0.25f)
+        if (g_hero.water_depth < 0.25f)
             part_spawn_water_drop_pal(position, velocity, 3, lifetime);
         else
             part_spawn_water_drop_pal(position, velocity, 1, lifetime);

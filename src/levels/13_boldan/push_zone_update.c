@@ -16,7 +16,7 @@ void push_zone_update(Moby *moby) {
         moby->state = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (box_ids[i] != -1 && IsPointInCuboid((g_hero.motion.pos), box_ids[i]) != 0) {
+        if (box_ids[i] != -1 && IsPointInCuboid(g_hero.motion.pos, box_ids[i]) != 0) {
             vec_scale_to_length(g_hero.gravity_override, g_moby_slot_table + (box_ids[i] << 7), -1.0f);
             g_hero.gravity_override[3] = 10.0f;
         }

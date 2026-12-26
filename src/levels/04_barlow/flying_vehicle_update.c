@@ -42,9 +42,9 @@ void flying_vehicle_update(Moby *moby)
   vars->move.max_speed = vars->extra_accel * (1.0f / 60.0f);
   vars->move.turn_braking = 0.0001939255016623065f;
   vars->sound = -1;
-  *(int *)&vars->move.gravity = 0;
-  *(int *)&vars->move.turn_accel = 0;
-  *(int *)&vars->move.max_turn_speed = 0;
+  vars->move.gravity = 0;
+  vars->move.turn_accel = 0;
+  vars->move.max_turn_speed = 0;
   moby->rot[2] = fast_arc_tan(*(float *)(g_route_path_table[vars->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[vars->path] + 0x24) - moby->position[1]);
   vars->angle_1A8 = math_random_angle();
   vars->angle_1AC = math_random_angle();

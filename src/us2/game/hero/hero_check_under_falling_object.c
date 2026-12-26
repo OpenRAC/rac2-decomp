@@ -25,7 +25,6 @@ void hero_check_under_falling_object_us2(Moby *moby)
     FallingChunkVars *probe;
     float aux[4];
     float result[4];
-    MusicStreamState *context;
     int mode;
 
     if (target == 0) {
@@ -56,8 +55,7 @@ void hero_check_under_falling_object_us2(Moby *moby)
                     if (stub_empty_30() == 0) {
                         object->command += 1;
                         if (object->command >= 25) {
-                            context = &g_music_state;
-                            if (context->secondary.state == STREAM_READY && context->secondary.track < 6000)
+                            if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000)
                                 snd_resume_music_stream();
                         }
                         if (object->group != MOBY_NO_GROUP)

@@ -156,12 +156,11 @@ void cutscene_start_pal(int cutscene_id)
     }
     {
         int ticks = 0;
-        ScenePlaybackState *state = &g_scene_playback_state;
 
-        state->wait = -3;
+        g_scene_playback_state.wait = -3;
         snd_resume_music_stream();
         load_chunk_part_from_disc_pal(1);
-        for (; state->wait < ticks; ticks--)
+        for (; g_scene_playback_state.wait < ticks; ticks--)
             sceGsSyncV(0);
     }
 }
@@ -181,8 +180,6 @@ extern void hero_destroy_equipment_pieces(void);
 void cutscene_end_pal(void)
 {
     char *moby_ptr;
-    Hero *hero;
-    ScenePlaybackState *scene;
     float hero_ground, scene_ground;
     int i;
 
@@ -210,21 +207,19 @@ void cutscene_end_pal(void)
         if (!((unsigned char)moby_ptr[0x20] & 0x80) && *(short *)(moby_ptr + 0xAA) == 0xCB)
             *(unsigned short *)(moby_ptr + 0x34) &= 0xFF7F;
     }
-    hero = &g_hero;
-    if ((int)hero->moby) {
+    if ((int)g_hero.moby) {
         stub_empty_9(1);
-        hero_ground = coll_probe_ground_height_below((&hero->motion), 0, 0.5f);
+        hero_ground = coll_probe_ground_height_below((&g_hero.motion), 0, 0.5f);
         if (2.0f < hero_ground) {
-            if (math_fabs(hero->motion.pos[2] - hero_ground) < 4.5f)
-                hero->motion.pos[2] = hero_ground;
+            if (math_fabs(g_hero.motion.pos[2] - hero_ground) < 4.5f)
+                g_hero.motion.pos[2] = hero_ground;
         }
         g_hero.hide_hero = 0;
         stub_empty_4();
-        scene = &g_scene_playback_state;
-        if (scene->restore) {
-            scene_ground = coll_probe_ground_height_below(scene->pos, 0, 0.5f);
-            if (2.0f < scene_ground && math_fabs(scene->pos[2] - scene_ground) < 2.0f)
-                scene->pos[2] = scene_ground;
+        if (g_scene_playback_state.restore) {
+            scene_ground = coll_probe_ground_height_below(g_scene_playback_state.pos, 0, 0.5f);
+            if (2.0f < scene_ground && math_fabs(g_scene_playback_state.pos[2] - scene_ground) < 2.0f)
+                g_scene_playback_state.pos[2] = scene_ground;
             stub_empty_14(g_scene_playback_state.pos, g_scene_playback_state.rot, 0, 1);
         }
     }

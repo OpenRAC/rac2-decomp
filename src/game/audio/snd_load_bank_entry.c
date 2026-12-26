@@ -4,14 +4,14 @@
 
 typedef struct { char pad[0x17a0]; unsigned int status[1]; } BankStatuses;
 typedef struct { char pad[0x17a4]; unsigned int status[1]; } BankCallbackStatuses;
-extern int g_disc_table[];
+extern DiscTable g_disc_table;
 extern void snd_BankLoadByLoc_CB(void *, int, void (*)(int, long), unsigned long);
 extern void load_store_callback_result(int, long);
 
 /* Load a table entry and write its completion result to the next bank status slot. */
 void snd_load_bank_entry(int index)
 {
-    int *d = g_disc_table;
+    int *d = (int *)&g_disc_table;
     int offset = ((DiscTable *)d)->level_banks[index].sector;
     BankStatuses *b;
 

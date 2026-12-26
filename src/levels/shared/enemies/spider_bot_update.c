@@ -56,7 +56,6 @@ void spider_bot_update(Moby *object)
 {
     char oldpos[16], ahead[16], behind[16];
     SpiderBotVars *data = object->pvars;
-    Hero *player;
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)(char)object->state >= 2) {
@@ -89,7 +88,7 @@ void spider_bot_update(Moby *object)
     switch ((unsigned char)(char)object->state) {
     case 0: {
         object->state = 1;
-        *(s32 *)&data->step_length = 0;
+        data->step_length = 0;
         object->scale = 0.00025f;
         g_spider_bot_timer = 1800;
         object->collision = 0;
@@ -105,9 +104,8 @@ void spider_bot_update(Moby *object)
     }
         /* fall through */
     case 1: {
-        player = &g_hero;
-        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
-            player->state.current == HERO_STATE_LEDGE_HANG_ENTRY || player->state.current == HERO_STATE_LEDGE_HANG || player->state.current == HERO_STATE_BOUNCE_JUMP || player->state.current == HERO_STATE_GRIND) {
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_AT_TARGET_POSE || g_hero.state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+            g_hero.state.current == HERO_STATE_LEDGE_HANG_ENTRY || g_hero.state.current == HERO_STATE_LEDGE_HANG || g_hero.state.current == HERO_STATE_BOUNCE_JUMP || g_hero.state.current == HERO_STATE_GRIND) {
             ref_L00_003DD6A8_11();
             object->state = 7;
             ref_L00_003DD6A8_12();
@@ -126,7 +124,7 @@ void spider_bot_update(Moby *object)
         if (ref_L00_003DD6A8_04(oldpos, object->position, 2, object, 0)) {
             char *hitinfo = g_collision_result;
             Moby *hit = *(char **)(hitinfo + 0x18);
-            if (hit && (hit == player->moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            if (hit && (hit == g_hero.moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(object->position, hitinfo + 0x20);
             ref_L00_003DD6A8_17(data);
             ref_L00_003DD6A8_07(6, 0, 1);
@@ -230,7 +228,7 @@ void spider_bot_update(Moby *object)
                 ref_L00_003DD6A8_11();
                 data->spider_bot_state = 0;
             } else data->spider_bot_state = g_spider_bot_state_value;
-            *(s32 *)&data->body_radius = 0;
+            data->body_radius = 0;
         }
         break;
     }

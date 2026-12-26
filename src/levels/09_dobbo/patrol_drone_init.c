@@ -43,7 +43,7 @@ void patrol_drone_init(Moby *moby) {
   vars->spring_speed=vars->velocity_x=vars->velocity_y=vars->velocity_z=0.0f;
   vars->drone_flags=0;
   vars->roll_speed=vars->roll_offset=vars->pitch_speed=vars->pitch_offset=vars->wobble_time=0.0f;
-  vars->yaw_goal=moby->rot[2]; vars->turn_delay=0; *(s32 *)&vars->target=0;
+  vars->yaw_goal=moby->rot[2]; vars->turn_delay=0; vars->target=0;
   vars->spring_z=vars->spring_y=vars->yaw_speed=0.0f;
   moby_set_state(moby,1,-1);
   {VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);

@@ -102,7 +102,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
         }
         height=cam_get_view_space_height(v5);
         if(height+ledgeHero.groundHeight<1.8f || height<0.5f) return 0;
-        *(VecQuad *)v11=0; *(float *)((u8 *)v11 + 0)=1.0f; *(float *)((u8 *)v11 + 8)=down;
+        *(VecQuad *)v11=0; *(float *)((u8 *)v11)=1.0f; *(float *)((u8 *)v11 + 8)=down;
         matrix_mul_vec3(v11,v11,(char *)&ledgeHero);
         edge=0;
         FastVecAdd(v11,v11,v6);
@@ -140,7 +140,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
                     vec_scale_to_length(out,(char *)&ledgeHero+0x2c0,-drop);
                     FastVecAdd(out,v19,out);
                     FastVecAdd(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)v12 + 0),*(float *)((u8 *)v12 + 4));
+                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)v12),*(float *)((u8 *)v12 + 4));
                     *(int *)((u8 *)out + 0x28)=1;
                 }
                 return 1;

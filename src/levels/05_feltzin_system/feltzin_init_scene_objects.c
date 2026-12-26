@@ -24,6 +24,7 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "globals/scene_objects.h"
+#include "globals/feltzin_challenge_state.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingShotVars {
@@ -90,7 +91,7 @@ extern char g_camera_l05_state[];
 
 extern char g_beam_records[];
 
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
@@ -396,7 +397,7 @@ void feltzin_enemy_init_position(Moby *obj)
     obj->flags = obj->flags | 0x100;
     *(int *)(moby_get_motion_data(obj) + 0x148) = 0x14;
     moby_init_spawned_sub_object(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
@@ -523,7 +524,7 @@ void feltzin_enemy_init_with_helpers(Moby *obj)
     info = moby_get_motion_data(obj);
     *(int *)(info + 0x148) = 5;
     moby_init_spawned_sub_object(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
     state->sound = -1;
     state->info.health = 5.0f;
     state->delay = 0;
@@ -718,7 +719,7 @@ void feltzin_enemy_init_position_fast(Moby *obj)
     obj->flags = obj->flags | 0x100;
     *(int *)(moby_get_motion_data(obj) + 0x148) = 5;
     moby_init_spawned_sub_object(obj, 1);
-    table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
+    table = g_feltzin_enemy_table + g_feltzin_challenge_state.count * 128;
     state->delay = 0;
     state->info.health = 5.0f;
     obj->scale = 0.08f;

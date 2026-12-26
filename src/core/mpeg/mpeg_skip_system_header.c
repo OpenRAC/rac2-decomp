@@ -328,11 +328,11 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
     decoder->out_max_size = 0;
     decoder->unk_E8 = 0;
     decoder->replacement_pts_state = 0;
-    *(int *)&decoder->handlers[0].func = 0;
-    *(int *)&decoder->handlers[1].func = 0;
-    *(int *)&decoder->handlers[4].func = 0;
-    *(int *)&decoder->handlers[5].func = 0;
-    *(int *)&decoder->handlers[6].func = 0;
+    decoder->handlers[0].func = 0;
+    decoder->handlers[1].func = 0;
+    decoder->handlers[4].func = 0;
+    decoder->handlers[5].func = 0;
+    decoder->handlers[6].func = 0;
     *(long *)((char *)decoder + 0xF0) = -1;
     *(int *)&decoder->handlers[2].func = (int)r1_func_0012CC70;
     *(int *)&decoder->handlers[3].func = (int)r1_func_0012CC80;
@@ -359,15 +359,15 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
     sceMpegReset(mpeg_ptr);
     mpeg_clear_buffer_flags(mpeg_ptr);
 
-    *(int *)&decoder->ref_images[0] = (int)decoder->ref_image_store;
-    *(int *)&decoder->ref_images[1] = (int)&decoder->ref_image_store[1];
-    *(int *)&decoder->ref_images[3] = (int)&decoder->ref_image_store[2];
-    *(int *)&decoder->ref_images[4] = (int)&decoder->ref_image_store[3];
-    *(int *)&decoder->ref_images[5] = (int)&decoder->ref_image_store[4];
-    *(int *)&decoder->ref_images[7] = (int)&decoder->ref_image_store[5];
-    *(int *)&decoder->ref_images[8] = (int)&decoder->ref_image_store[6];
-    *(int *)&decoder->ref_images[9] = (int)&decoder->ref_image_store[7];
-    *(int *)&decoder->ref_images[11] = (int)&decoder->ref_image_store[8];
+    decoder->ref_images[0] = decoder->ref_image_store;
+    decoder->ref_images[1] = &decoder->ref_image_store[1];
+    decoder->ref_images[3] = &decoder->ref_image_store[2];
+    decoder->ref_images[4] = &decoder->ref_image_store[3];
+    decoder->ref_images[5] = &decoder->ref_image_store[4];
+    decoder->ref_images[7] = &decoder->ref_image_store[5];
+    decoder->ref_images[8] = &decoder->ref_image_store[6];
+    decoder->ref_images[9] = &decoder->ref_image_store[7];
+    decoder->ref_images[11] = &decoder->ref_image_store[8];
 
     mpeg_copy_counter(heap);
 

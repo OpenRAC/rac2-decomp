@@ -255,7 +255,7 @@ checkAttached:
             state->trigger = 1;
             state->recoil_frames = 0;
             state->unk_44 = 0;
-            *(s32 *)&state->target = 0;
+            state->target = 0;
             qcopy(state->ground_normal, state->normal);
             qcopy(&state->velocity, state->normal);
         }

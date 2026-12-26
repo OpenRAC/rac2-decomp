@@ -96,11 +96,11 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
             FastVecCross(obj->rot_rows[2], obj->rot_rows[1], direction);
             basis = direction;
         } else {
-            qcopy(obj->rot_rows[0], (g_hero.facing));
+            qcopy(obj->rot_rows[0], g_hero.facing);
             basis = obj->rot_rows[0];
             if (g_hero.item_mode)
                 math_compute_aim_direction(basis, pos, 1.0f, 75.0f, 0.52359885f);
-            FastVecCross(obj->rot_rows[1], basis, (g_hero.basis[2]));
+            FastVecCross(obj->rot_rows[1], basis, g_hero.basis[2]);
             vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
             FastVecCross(obj->rot_rows[2], obj->rot_rows[1], basis);
         }

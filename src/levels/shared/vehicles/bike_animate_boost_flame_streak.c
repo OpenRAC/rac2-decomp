@@ -329,9 +329,9 @@ void racer_reset_state(Moby *moby, int keep)
     vars->scrape_sound = 0;
     vars->unk_33C = 0;
     vars->unk_338 = 0;
-    *(s32 *)&vars->angle = 0;
+    vars->angle = 0;
     vars->unk_390 = 0;
-    *(s32 *)&vars->bomb = 0;
+    vars->bomb = 0;
     vars->unk_3B0 = 0;
     vars->unk_3AC = 0;
     vars->unk_3B4 = 0;
@@ -351,7 +351,7 @@ void racer_reset_state(Moby *moby, int keep)
         vars->unk_3A4 = 0;
         vars->anim_id = -1;
         vars->unk_3B8 = 0;
-        *(s32 *)&vars->race_distance = 0;
+        vars->race_distance = 0;
         vars->anim_frame = 0;
     }
     for (other_moby = g_racer_moby_list; other_moby; other_moby = other_moby->next) {

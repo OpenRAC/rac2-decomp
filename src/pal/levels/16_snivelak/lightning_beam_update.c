@@ -48,7 +48,7 @@ void lightning_l16_beam_update_pal(Moby *object)
         if (object->state == 1) {
             target = g_moby_instance_table + state->linked_moby * 256;
             if (target == 0 || target->state == 254 || target->state == 253) {
-                if (IsPointInCuboid((g_hero.motion.pos), state->cuboid_index)) {
+                if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
                     clear_link(state);
                     object->state = 2;
                     goto active;

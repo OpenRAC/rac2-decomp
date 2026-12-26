@@ -13,6 +13,7 @@
 #include "game/text.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "globals/game_flag_table.h"
 
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
@@ -24,7 +25,7 @@ extern u8 g_cheats MACRO_ADDR;
  * key; removing this input is not independently justified. */
 extern u32 g_object_state_flags_b;
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
-extern u8 g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 extern void conversation_clear_target_on_talk(void *);
 
 /* Runs a talking character: waits for the hero to come close, plays the dialogue, then shows a message and sets a game flag, while the head follows the hero. */
@@ -73,8 +74,8 @@ void barlow_hint_npc_update(Moby *object) {
         }
         break;
     case 3:
-        if (!((GameFlags *)g_game_flag_table)->b[0xA4]) {
-            ((GameFlags *)g_game_flag_table)->b[0xA4] = 1;
+        if (!((GameFlags *)&g_game_flag_table)->b[0xA4]) {
+            ((GameFlags *)&g_game_flag_table)->b[0xA4] = 1;
             message = GetLocalizedString(0x1137);
             settings_store_four(message, 0, GetLocalizedString(0x3296), 1);
             menu_set_size_limits(0x40, 0);

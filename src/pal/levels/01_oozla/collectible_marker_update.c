@@ -38,7 +38,7 @@ void collectible_marker_update_pal(Moby *moby) {
     vars->glow_phase = FastAddRotations(vars->glow_phase, 0.12566373f);
     if (moby->state == 0) {
         moby_transform_joint_to_world(moby, 0, position);
-        distance = vec_distance_xy((g_hero.motion.pos), position);
+        distance = vec_distance_xy(g_hero.motion.pos, position);
         vars->is_started = 0;
         if (g_hero.ground_moby == moby && g_hero.grounded_frames && distance < 0.5f) {
             u16 object_id;

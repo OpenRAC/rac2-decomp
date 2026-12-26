@@ -33,7 +33,7 @@ void flashing_update_pal(Moby *moby)
     moby->glow_color = color;
     sub_object = (s32)moby->pvars;
     sub_object->unk_8C |= 1;
-    *(u16 *)&sub_object->info.unk_1E |= 8;
+    sub_object->info.unk_1E |= 8;
     moby->update_dist = 0;
 }
 

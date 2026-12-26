@@ -112,7 +112,7 @@ void UpdateRouteFollowerPace(Moby *moby, EnemyHoverbikeVars *vars)
             }
             *(VecQuad *)toNext = *(VecQuad *)vars->target->position;
             closest = vec_find_nearest_point_index(toNext, vars->route);
-            if (closest == 0 || closest == *(int *)(vars->route + 0) - 1)
+            if (closest == 0 || closest == *(int *)(vars->route) - 1)
                 vars->route_distance = 0;
             else {
                 float nextDist, prevDist;
@@ -153,8 +153,8 @@ void UpdateRouteFollowerPace(Moby *moby, EnemyHoverbikeVars *vars)
     distance = vec_distance_xy(vars->route_target, moby->position);
     if ((vars->near_hero && distance < 15.0f) || (!vars->near_hero && distance < 5.0f)) {
         vars->target_distance += (vars->near_hero ? 15.0f : 5.0f) - distance;
-        if (*(float *)(vars->route + 0x1C) * IntToFloat(*(int *)(vars->route + 0)) < vars->target_distance)
-            vars->target_distance -= *(float *)(vars->route + 0x1C) * IntToFloat(*(int *)(vars->route + 0));
+        if (*(float *)(vars->route + 0x1C) * IntToFloat(*(int *)(vars->route)) < vars->target_distance)
+            vars->target_distance -= *(float *)(vars->route + 0x1C) * IntToFloat(*(int *)(vars->route));
         anim_sample_key_track(vars->target_distance, *(float *)(vars->route + 0x1C), vars->route,
                       &vars->old_index, &vars->route_node, vars->route_target);
     } else {

@@ -96,9 +96,9 @@ void joba_shot_update(Moby *moby) {
   if(CollLine(moby->position,scratch.v.a,0,moby,0) && !func_IsOwnerClass((char *)g_collision_l11_result.moby,pvars)) qcopy(moby->position,g_collision_l11_result.point.f);
   else qcopy(moby->position,scratch.v.a);
   if(!coll_test_point(moby->position,0,moby,g_joba_shot_probe_distance))break;
-  if(moby->state!=2) {CollisionHit *col=&g_collision_l11_result;if(!(moby->position[2]-col->point.f[2]<0))break;}
-  {CollisionHit *col=&g_collision_l11_result;
-  if(func_IsOwnerClass((char *)col->moby,pvars))break;}
+  if(moby->state!=2) {if(!(moby->position[2]-g_collision_l11_result.point.f[2]<0))break;}
+  {
+  if(func_IsOwnerClass((char *)g_collision_l11_result.moby,pvars))break;}
   vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal.f,g_joba_shot_probe_distance);
   FastVecAdd(moby->position,g_collision_l11_result.point.f,scratch.v.b);
   reflect_vector(pvars->move.velocity,pvars->move.velocity,g_collision_l11_result.normal.f);

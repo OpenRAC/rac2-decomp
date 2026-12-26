@@ -2,6 +2,7 @@
 #include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "globals/hero_moby_default.h"
 
 extern void tex_load_pack_to_vram_pal(int);
 extern u8 *g_object_l03_pointer_table[];
@@ -27,7 +28,7 @@ typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
 extern UploadTable upload_table __asm__("D_0014B540");
 typedef struct { char p0[0x30]; int index; char p1[4]; long word; } UploadState;
-extern UploadState g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern int g_packet_buffer_table[];
 extern int g_packet_buffer_index[] __attribute__((sda));
 extern int g_vram_clut_second[] __attribute__((sda));
@@ -42,12 +43,10 @@ void LoadDiscTableTexture_pal(int index)
     GsLoadImage packet;
     char *base;
     char *clut;
-    UploadState *state;
     UploadTable *table;
     int width, log;
 
-    state = &g_hero_moby_default;
-    state->index = index;
+    g_hero_moby_default.audio = index;
     VU1_syncChain(CHAIN_END);
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read_pal(1);
@@ -77,6 +76,6 @@ void LoadDiscTableTexture_pal(int index)
         clut_base = (((long)g_vram_clut_second[0] >> 8) << 37) | 0x400000000L;
         word = tex | clut_base;
         word |= 0x8000000000000000UL;
-        state->word = word;
+        ((UploadState *)&g_hero_moby_default)->word = word;
     }
 }

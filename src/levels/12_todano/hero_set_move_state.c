@@ -774,7 +774,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
             break;
         }
         if (action != HERO_STATE_AIMED_ATTACK) g_hero.camera_id = HERO_CAMERA_FOLLOW;
-        g_hero.speed_scale = 1.0f; g_hero.heading_locked = 0; *(u32 *)&g_hero.melee_target = 0; g_hero.wrench_hit_latch = 0;
+        g_hero.speed_scale = 1.0f; g_hero.heading_locked = 0; g_hero.melee_target = 0; g_hero.wrench_hit_latch = 0;
         switch (g_hero.state.current) {
         case HERO_STATE_WRENCH_SLAM:
             if (g_progress_statistics[0].count < 0xFFFF) g_progress_statistics[0].count++;
@@ -788,7 +788,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
                 throw_weapon_moby = hero_get_slot_object(0);
                 if (moby_is_class_71((u8 *)throw_weapon_moby)) anim_start_blended((u8 *)throw_weapon_moby, 10, 4, throw_blend + 2);
             }
-            goto finish;
+            break;
         case HERO_STATE_WRENCH_THROW:
             if (g_progress_statistics[1].count < 0xFFFF) g_progress_statistics[1].count++;
             if (g_frame_counter > g_progress_statistics[1].last_time) g_progress_statistics[1].last_time = g_frame_counter;
@@ -804,7 +804,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
                 if (g_hero.state.prev == HERO_STATE_LOOK) blend_15 = 17;
                 set_hero_animation(0x1A, 0, (f32)blend_15); hero_select_anim_frame(6, 21);
             }
-            goto finish;
+            break;
         case HERO_STATE_AIMED_ATTACK:
             g_hero.attack_record = 3;
             UpdateHeroAimTarget(64.0f, 0.174532949924469f, 0.349065899848938f);
@@ -813,7 +813,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
                 if (g_hero.state.prev == HERO_STATE_LOOK) blend_83 = 17;
                 set_hero_animation(0x1A, 0, (f32)blend_83);
             }
-            goto finish;
+            break;
         case HERO_STATE_WALLOPER_ATTACK:
             if ((s32)g_hero.items[0].moby) {
                 actuator_play_pattern(19);
@@ -823,7 +823,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
                 }
                 hero_l00_select_aim_target(11.0f, 0.8726646900177002f, -1.0f);
             }
-            goto finish;
+            break;
         case HERO_STATE_WRENCH_COMBO:
         if (g_statistics_table[10].count < 0xFFFF) g_statistics_table[10].count++;
         if (g_frame_counter > g_statistics_table[10].last_time) g_statistics_table[10].last_time = g_frame_counter;
@@ -851,7 +851,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
             combo_weapon_moby = hero_get_slot_object(0);
             if (moby_is_class_71((u8 *)combo_weapon_moby)) anim_start_blended((u8 *)combo_weapon_moby, combo_step + 3, combo_start_frame, combo_blend);
         }
-        goto finish;
+        break;
         case HERO_STATE_CLANK_ATTACK: {
             s32 combo_step_4d;
             f32 rate = 5.0f;
@@ -862,7 +862,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
             g_hero.attack_record = combo_step_4d + 7;
             hero_l00_select_aim_target(rate, 0.785398244857788f, 0.785398244857788f);
             if (animate) set_hero_animation(combo_step_4d + 0xF, 1, rate);
-            goto finish; }
+            break; }
         case HERO_STATE_GLOVE_THROW:
             if (animate) set_hero_animation(0x2C, 7, 9.0f);
             if (g_hero.items[0].item_id == ITEM_BOMB_GLOVE && g_hero.throw_target) {
@@ -920,7 +920,7 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
     case HERO_STATE_QUICKSAND_STUCK:
         g_hero.state.control_mode = HERO_MODE_QUICKSAND; g_hero.camera_id = HERO_CAMERA_FOLLOW; (g_hero.sink_jump_count)++;
         hero_play_sound(7, 0);
-        *(u32 *)&g_hero.platform_moby = 0; g_hero.target_speed = 0; g_hero.ground_speed = 0; g_hero.blink_range = 0x68;
+        g_hero.platform_moby = 0; g_hero.target_speed = 0; g_hero.ground_speed = 0; g_hero.blink_range = 0x68;
         if (!animate) break;
         set_hero_animation(0x6A, 0, 8.0f); break;
     case HERO_STATE_DEADLY_GROUND_SINK:
@@ -1075,7 +1075,6 @@ s32 hero_l12_set_move_state(s32 action, s32 animate) {
         break;
     }
 /* Common clean-up after any change of state. */
-finish:
     if (was_airborne && !g_hero.item_select_blocked) g_hero.restore_item[0] = ITEM_PLAIN_PACK;
     if (g_hero.magnet_mode == 0 && g_hero.items[1].item_id == ITEM_GRAVITY_BOOTS && g_hero.saved_item[1]) g_hero.restore_item[1] = ITEM_PLAIN_PACK;
     if ((u32)(g_hero.state.control_mode - 13) > 2 && (g_hero.state.current != HERO_STATE_FALL || g_hero.state.prev != HERO_STATE_GRAPPLE_PULL) &&

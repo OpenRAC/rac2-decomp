@@ -9,7 +9,6 @@
 extern void hero_resolve_stick_direction(int mode, float scale);
 
 #include "structs/collision.h"
-extern Hero g_hero;
 
 /* Sets and eases the three hero blend channel targets from the hero state; PAL copy of hero_l01_update_blend_channels: the same C with the step and rates at 50 Hz. */
 void hero_l01_update_blend_channels_pal(void) {

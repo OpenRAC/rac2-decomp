@@ -16,6 +16,7 @@
 #include "globals/is_pal_video.h"
 #include "globals/lock_update_pause_menu_state.h"
 #include "structs/disc_table.h"
+#include "globals/subtitle_state.h"
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 typedef struct {
@@ -120,23 +121,20 @@ extern unsigned char g_map_selection_flag;
 int map_page_leave(void)
 {
     if (g_music_state.read_state == CD_READ_IDLE) {
-        MapOverlayState *map = &g_map_overlay_state;
-        int index = map->selected;
+        int index = g_map_overlay_state.selected;
         if (index != -1) {
             g_map_selection_flag = 0;
-            map->flags[index] ^= 0x1000;
-            map->selected = -1;
+            g_map_overlay_state.flags[index] ^= 0x1000;
+            g_map_overlay_state.selected = -1;
         }
     }
     if (g_music_state.read_state != CD_READ_IDLE) {
         State *state = &g_menu_system;
         if (state->active != 0) {
-            MapOverlayState *map;
             load_request_disc_read_break();
             state->active = 0;
-            map = &g_map_overlay_state;
-            map->flags[map->selected] = -1;
-            map->selected = -1;
+            g_map_overlay_state.flags[g_map_overlay_state.selected] = -1;
+            g_map_overlay_state.selected = -1;
         }
     }
     return 0;
@@ -322,7 +320,7 @@ int help_log_text_leave(char *object)
 }
 
 extern unsigned char g_language __attribute__((sda));
-extern int g_subtitle_state[];
+extern SubtitleState g_subtitle_state;
 
 /* The loader object of help_log_text_enter: its flags, the entry table it replaced and its state. */
 typedef struct {
@@ -345,9 +343,8 @@ int help_log_text_update(char *object)
         break;
     case 0:
         if (g_sequence_active_flag == 0) {
-            DiscTable *stream = &g_disc_table;
 
-            if (load_start_disc_read(g_block_load_disc_handle, stream->help_log_pictures.sector + stream->menu_base, stream->help_log_pictures.size))
+            if (load_start_disc_read(g_block_load_disc_handle, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size))
                 loader->state = 1;
             else
                 loader->state = 3;
@@ -364,11 +361,11 @@ int help_log_text_update(char *object)
 
             mem_copy_aligned(data, header, ((size + 3) & ~3) - 8);
             loader->saved_base = g_subtitle_entries;
-            loader->saved_count = g_subtitle_state[11];
-            g_subtitle_state[11] = count;
+            loader->saved_count = g_subtitle_state.count;
+            g_subtitle_state.count = count;
             base = g_menu_system.help_text_buffer;
             g_subtitle_entries = (int)base;
-            for (i = 0; i < g_subtitle_state[11]; i++) {
+            for (i = 0; i < g_subtitle_state.count; i++) {
                 int reloc = (int)base - 8;
 
                 ((int *)base)[i * 4] += reloc;
@@ -882,13 +879,12 @@ int map_page_frame_draw(void)
 /* Choice list input: close, back, row navigation and cycling the selected row's value. */
 int menu_choice_list_update(ChoiceMenu *menu)
 {
-    MenuSystem *menuSystem = &g_menu_system;
     int result;
     int previous;
 
-    if (menuSystem->current->focus != menu)
+    if (g_menu_system.current->focus != menu)
         return 0;
-    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) != 0 && menuSystem->close_locked == 0)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) != 0 && g_menu_system.close_locked == 0)
         return 1;
     if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) != 0) {
         return menu_go_back();

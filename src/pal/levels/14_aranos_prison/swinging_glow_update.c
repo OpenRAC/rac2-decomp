@@ -32,7 +32,7 @@ void swinging_glow_update_pal(Moby *self) {
             self->flags |= MOBY_GLOWS;
             vars->glow_frames = 0;
         } else {
-            *(int *)&vars->pivot_moby = 0;
+            vars->pivot_moby = 0;
         }
         vars->unk_04 *= 1.2f;
         if (vars->swings_back) {

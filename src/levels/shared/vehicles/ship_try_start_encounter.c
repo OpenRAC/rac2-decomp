@@ -18,16 +18,14 @@ extern char g_moby_group_flags[];
 int ship_try_start_encounter(char *object)
 {
     char *row;
-    Hero *base;
 
     row = g_ship_encounter_table[*(short *)(object + 0x84)].row;
     if (g_ship_encounter_flag != 0 ||
         (*(unsigned char *)(*(char **)(row + 0x5C) + (g_current_map_index << 4) + (int)g_moby_group_flags) & 0x80) != 0)
         return 0;
     hero_l00_set_move_state(HERO_STATE_RIDE, 1);
-    base = &g_hero;
-    base->moby->collision = 0;
+    g_hero.moby->collision = 0;
     hero_set_objects_flag_bit();
-    base->hide_hero = 1;
+    g_hero.hide_hero = 1;
     return 1;
 }

@@ -115,33 +115,30 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_thrown_l08_coll_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_thrown_l08_coll_result;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_thrown_l08_coll_result.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer <= 0x121) {
-                    reread = &g_thrown_l08_coll_result;
-                    model = reread->moby;
+                    model = g_thrown_l08_coll_result.moby;
                     if (((int)model->update) != g_thrown_l08_ignored_update_func || model->oclass == 0x336) {
                         moby->command = 1;
-                        qcopy(moby->position, &reread->point);
-                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        qcopy(moby->position, &g_thrown_l08_coll_result.point);
+                        reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_thrown_l08_coll_result.surface >= 1) {
                     moby->command = 1;
-                    qcopy(moby->position, &collision->point);
-                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    qcopy(moby->position, &g_thrown_l08_coll_result.point);
+                    reflect_vector(&frame.velocity, vars, &g_thrown_l08_coll_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_thrown_l08_coll_result.normal, 1.0f);
                 }
             }
         }
@@ -172,7 +169,6 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     BouncingL08ProjectileUpdateVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
-    CollisionHit *collision;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -198,34 +194,30 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        collision = &g_bouncing_l08_coll_result;
-        hit = collision->moby;
+        hit = g_bouncing_l08_coll_result.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer < 0x122) {
-                reread = &g_bouncing_l08_coll_result;
-                model = reread->moby;
+                model = g_bouncing_l08_coll_result.moby;
                 if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
                     moby->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_bouncing_l08_coll_result.point;
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_bouncing_l08_coll_result;
-            if (collision->surface > 0) {
+            if (g_bouncing_l08_coll_result.surface > 0) {
                 moby->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&frame.velocity, vars, &collision->normal);
+                qcopy(position, &g_bouncing_l08_coll_result.point);
+                reflect_vector(&frame.velocity, vars, &g_bouncing_l08_coll_result.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_bouncing_l08_coll_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {

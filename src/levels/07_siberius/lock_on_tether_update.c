@@ -361,7 +361,7 @@ void lock_l07_on_tether_update(Moby *moby)
                     FastVecSub(scratch_vec, scratch_vec, temp_vec);
                 }
             } else {
-                *(int *)&scratch_vec[2] = 0;
+                scratch_vec[2] = 0;
             }
             side_dist = FastVecLength(scratch_vec);
             if (side_dist == 0.0f)
@@ -416,7 +416,7 @@ void lock_l07_on_tether_update(Moby *moby)
             FastVecScale(up_part, g_hero.moby->rot_rows[2], first_up_dot);
             FastVecSub(temp_vec, temp_vec, up_part);
         } else {
-            *(int *)&temp_vec[2] = 0;
+            temp_vec[2] = 0;
         }
         vec_scale_to_length(temp_vec, temp_vec, 1.0f);
         temp_vec[3] = HIT_PUSH_MARK;
@@ -443,7 +443,7 @@ void lock_l07_on_tether_update(Moby *moby)
             FastVecScale(hit_buf.q, g_hero.moby->rot_rows[2], second_up_dot);
             FastVecSub(temp_vec, temp_vec, hit_buf.q);
         } else {
-            *(int *)&temp_vec[2] = 0;
+            temp_vec[2] = 0;
         }
         vec_scale_to_length(temp_vec, temp_vec, 1.0f);
         temp_vec[3] = HIT_PUSH_MARK;

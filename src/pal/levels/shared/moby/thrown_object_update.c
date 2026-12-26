@@ -106,33 +106,30 @@ void thrown_l06_object_update_pal(Moby *obj) {
                 part_spawn_water_drop_pal(&state.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_collision_result;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_collision_result.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
-                    reread = &g_collision_result;
-                    model = reread->moby;
+                    model = g_collision_result.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&state.velocity, vars, &reread->normal);
+                        qcopy(obj->position, &g_collision_result.point);
+                        reflect_vector(&state.velocity, vars, &g_collision_result.normal);
                         vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
-                        vec_scale_to_length(&state.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_collision_result.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&state.velocity, vars, &collision->normal);
+                    qcopy(obj->position, &g_collision_result.point);
+                    reflect_vector(&state.velocity, vars, &g_collision_result.normal);
                     vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
-                    vec_scale_to_length(&state.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
                 }
             }
         }
@@ -160,7 +157,6 @@ void falling_l06_object_update_pal(Moby *obj) {
     FallingL06ObjectUpdateVars *vars = obj->pvars;
     char *position = obj->position;
     Moby *hit;
-    CollisionHit *collision;
 
     state.velocity.q = 0;
     state.velocity.f[2] = 0.040000003f;
@@ -186,34 +182,30 @@ void falling_l06_object_update_pal(Moby *obj) {
     state.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&state.old, position, 0x10, obj, &state.packet)) {
-        collision = &g_collision_result;
-        hit = collision->moby;
+        hit = g_collision_result.moby;
         if (hit) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
-                reread = &g_collision_result;
-                model = reread->moby;
+                model = g_collision_result.moby;
                 if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_collision_result.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&state.velocity, vars, &reread->normal);
+                    reflect_vector(&state.velocity, vars, &g_collision_result.normal);
                     vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
-                    vec_scale_to_length(&state.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
                 }
             }
         } else {
-            collision = &g_collision_result;
-            if (collision->surface > 0) {
+            if (g_collision_result.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &collision->point);
-                reflect_vector(&state.velocity, vars, &collision->normal);
+                qcopy(position, &g_collision_result.point);
+                reflect_vector(&state.velocity, vars, &g_collision_result.normal);
                 vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
-                vec_scale_to_length(&state.normal, &collision->normal, 1.0f);
+                vec_scale_to_length(&state.normal, &g_collision_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {

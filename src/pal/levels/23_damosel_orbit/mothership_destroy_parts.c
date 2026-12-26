@@ -2,9 +2,10 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "globals/game_flag_table.h"
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_boss_part_age_counter __attribute__((sda));
-extern unsigned char g_game_flag_table[];
+extern GameFlagTable g_game_flag_table;
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
@@ -28,7 +29,7 @@ void mothership_destroy_parts_pal(void) {
         DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
-    flags = g_game_flag_table;
+    flags = (unsigned char *)&g_game_flag_table;
     g_boss_part_age_counter = 1;
     flags[0xA1] = 1;
     flags[0x88] = 1;

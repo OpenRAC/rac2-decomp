@@ -102,13 +102,13 @@ char *SpawnStateVectorMoby(Moby *obj, void *first_vector, void *second_vector, f
         moby->in_view = 1;
         moby->state = 0;
         vars = moby->pvars;
-        *(unsigned long long *)&moby->light = obj->light;
+        moby->light = obj->light;
         qcopy(moby->position, vars);
         *(VecQuad *)vars->start_velocity = vectors[0];
         qcopy(vars->direction, saved);
         vars->grow = value;
-        *(int *)&vars->frames = 0;
-        *(int *)&vars->speed = 0;
+        vars->frames = 0;
+        vars->speed = 0;
     }
     return moby;
 }
@@ -799,7 +799,7 @@ void drone_setup_and_hits(Moby *object) {
         state->move.walk_angle = 0.523598849773407f;
         state->move.arrive_distance = 2.0f;
         state->move.gravity = 0.0027777778450399637f;
-        *(s32 *)&state->reaction.height = 0;
+        state->reaction.height = 0;
         moby_set_controller_speed_limits(object, 0.2777777910232544f, 0.3333333432674408f,
                       0.0017453294713050127f, 0.05235988646745682f);
         if (state->info.max_health == 0) {

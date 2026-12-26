@@ -30,12 +30,11 @@ Particle *part_spawn_bubble(void *position, f32 *velocity, float size, float sur
         particle->texture = *g_part_tex_bubble;
         particle->timer = math_random_int_range(70, 140);
         if (surface_z == SURFACE_AT_HERO) {
-            Hero *hero = &g_hero;
 
-            if (hero->state.current == HERO_STATE_48) {
-                bubble->surface_z = hero->motion.pos[2] + 0.4f;
+            if (g_hero.state.current == HERO_STATE_48) {
+                bubble->surface_z = g_hero.motion.pos[2] + 0.4f;
             } else {
-                bubble->surface_z = hero->water_surface_z;
+                bubble->surface_z = g_hero.water_surface_z;
             }
         } else {
             bubble->surface_z = surface_z;

@@ -196,7 +196,7 @@ void spread_weapon_update_pal(Moby *self)
             if (FastDecTimer(&shot->t6)) {
                 if ((turret->state) == 2) {
                     turret->state = 3;
-                    qcopy(shot->q30, (g_hero.facing));
+                    qcopy(shot->q30, g_hero.facing);
                     a[0] = g_effect_local_pos_x;
                     a[1] = g_local_pos_y_offset - 0.25f;
                     a[2] = g_local_pos_z_offset;
@@ -297,10 +297,10 @@ void spread_weapon_update_pal(Moby *self)
                         FastVecScale(fwd, turret->rot_rows[2], 0.1f);
                         multiply_matrix3x3(basis, turret->rot_rows, inv);
                     } else {
-                        qcopy(up, ((HeroView *)&g_hero)->b + 0x730);
+                        qcopy(up, &g_hero.facing[0] - 12);
                         qcopy(side, ((HeroView *)&g_hero)->b + 0x740);
                         FastVecScale(fwd, ((HeroView *)&g_hero)->b + 0x750, -0.1f);
-                        multiply_matrix3x3(basis, ((HeroView *)&g_hero)->b + 0x730, inv);
+                        multiply_matrix3x3(basis, &g_hero.facing[0] - 12, inv);
                     }
                     qcopy(shot->q30, up);
                     spread = 1.0471977f;

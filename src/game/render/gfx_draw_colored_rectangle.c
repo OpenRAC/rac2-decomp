@@ -13,7 +13,7 @@ void gfx_draw_colored_rectangle(int top, int bottom, int left, int right, u64 co
 {
     unsigned char *current, *next;
     const u64 depth_bits = 0xFFFFF000000000ULL;
-    *(u32 *)(g_dma_packet_cursor + 0) = DMA_CNT(5);
+    *(u32 *)g_dma_packet_cursor = DMA_CNT(5);
     *(u32 *)(g_dma_packet_cursor + 4) = 0;
     *(u32 *)(g_dma_packet_cursor + 8) = 0;
     *(u32 *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(5);

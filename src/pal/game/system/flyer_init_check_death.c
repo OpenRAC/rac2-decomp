@@ -63,9 +63,9 @@ int flyer_init_check_death_pal(Moby *self)
         data->reaction.small_anim = 0; data->reaction.big_anim = 0; data->reaction.death_anim = 0; data->reaction.tumble_anim = 0;
         data->reaction.radius = 0.5f; data->reaction.height = 0.5f;
         data->reaction.no_motion = 1;
-        *(s32 *)&data->move.clearance = 0;
+        data->move.clearance = 0;
         data->move.max_step_down = 0.5f;
-        *(s32 *)&data->move.gravity = 0;
+        data->move.gravity = 0;
         data->move.flags |= 0x10;
         moby_set_controller_speed_limits(self, 0.0096f, 0.080000006f, 1.0053098f, 1.0053098f);
         qcopy(data->home, self->position);
@@ -73,7 +73,7 @@ int flyer_init_check_death_pal(Moby *self)
         data->unk_210 = 1.0f;
         data->unk_21C = 5.0f;
         data->unk_220 = 10.0f;
-        data->hit_damage = (unsigned char)*(char *)&data->info.damage;
+        data->hit_damage = (unsigned char)data->info.damage;
         data->info.aim_height -= 0.5f;
         data->idle_frames = math_random_int_below(10);
         moby_set_state(self, 2, 0);
@@ -82,7 +82,7 @@ int flyer_init_check_death_pal(Moby *self)
     if (self->in_view && fast_vec_dist(self->position, g_active_camera.pos) < 48.0f) {
         moby_update_ground_check(self); self->shadow_range = 45;
     }
-    is_dead = (unsigned char)*(char *)&data->info.morph == 2;
+    is_dead = (unsigned char)data->info.morph == 2;
     result = moby_apply_damage_to_object_pal(self, &data->reaction.fade.timer, 0);
     if (result || is_dead) {
         flyer_alert_group(self);

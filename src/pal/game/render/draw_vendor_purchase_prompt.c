@@ -35,11 +35,9 @@ void DrawVendorPurchasePrompt_pal(void)
     char text[256];
     char info[224];
     int available = 1;
-    VendorState *v;
     int color = 0x80F0F0F0;
-    v = &g_vendor_menu_state;
-    if (v->slots[v->index].kind == available) {
-        int id = v->slots[v->index].id;
+    if (g_vendor_menu_state.slots[g_vendor_menu_state.index].kind == available) {
+        int id = g_vendor_menu_state.slots[g_vendor_menu_state.index].id;
         char *copied;
         char *fmt = g_str_vendor_format;
         if (g_item_ammo_counts[id] >=
@@ -48,8 +46,8 @@ void DrawVendorPurchasePrompt_pal(void)
         copied = strcpy(text, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[id]])->name_text));
         sprintf(text, fmt, copied, GetLocalizedString(0xbda));
         text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, text, -1);
-        text_format_number_with_separators_pal(text, (&g_weapon_table[g_item_slot_to_record[v->slots[v->index].id]])->round_price);
-        if (g_player_bolts < (&g_weapon_table[g_item_slot_to_record[v->slots[v->index].id]])->round_price)
+        text_format_number_with_separators_pal(text, (&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->round_price);
+        if (g_player_bolts < (&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->round_price)
             color = (int)0x802020F0;
     } else {
         if (g_vendor_menu_state.slots[g_vendor_menu_state.index].owned) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/usage_stat.h"
 #include "structs/impact.h"
 #include "pvars/fading_scaled.h"
@@ -93,7 +94,7 @@ void anim_start_slot(Moby *moby, int slot) {
     if (slot == vars->unk_4E8) return;
     bit = 1 << slot;
     { u8 *entry = (u8 *)vars + slot * 4; *(int *)&animState->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
-    *(int *)&animState->next = 0;
+    animState->next = 0;
     vars->unk_4E8 = slot;
     vars->unk_4E4 = 1800;
     vars->unk_4E0 |= bit;
@@ -151,13 +152,12 @@ f32 moby_get_class_setting_value(Moby *moby) {
     }
 }
 
-extern u8 g_hero[];
 extern void hero_restart_in_mode(int a0, int a1, void *a2);
 
 /* Per-frame update for moby class 637: when the player is close, it starts an effect on this object. */
 void proximity_effect_update(u8 *moby) {
-    if (g_hero[0x22B4] != 0) return;
-    if (fast_vec_dist(g_hero + 0x80, moby + 0x10) < 4.0f) {
+    if (g_hero.vehicle_mode != 0) return;
+    if (fast_vec_dist(g_hero.motion.pos, moby + 0x10) < 4.0f) {
         hero_restart_in_mode(2, 0x56, moby);
     }
 }
@@ -183,7 +183,7 @@ void fading_scaled_moby_update(u8 *moby) {
     obj->scale = obj->scale * sub->scale;
     n = ctl->timer;
     if (n < 0x28) obj->alpha = n * 127 / 40;
-    resident = g_hero;
+    resident = (u8 *)&g_hero;
     coll_sweep_from_object(*(void **)(resident + 0x2290), obj->position, v, 0x30000, (f32)FloatToInt(ctl->alpha), 1.0f, 0, 1, 0);
     if (fast_dec_word_timer(&ctl->timer))
         DeleteMoby(obj);
@@ -223,9 +223,9 @@ void spark_lane_update(Moby *obj)
         u8 *player;
         UsageStat *history;
 
-        if (fast_vec_dist(g_hero + 0x80, obj->position) < 3.0f)
+        if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
             g_hero_action_float_param[0] = ctl->lane_speed;
-        player = g_hero;
+        player = (u8 *)&g_hero;
         if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
             PlayMobySound(0, 0, (char *)obj);
         history = g_subtitle_history;
@@ -234,7 +234,7 @@ void spark_lane_update(Moby *obj)
              * increments the unmasked value */
             unsigned int count = history[31].count;
             if ((unsigned short)count <= 65534) {
-                u8 *player2 = g_hero;
+                u8 *player2 = (u8 *)&g_hero;
                 if (*(int *)(player2 + 0x2294) == 0x81)
                     history[31].count = 65535;
                 else if (*(u8 **)(player2 + 0x33C) == obj) {
@@ -256,7 +256,7 @@ void spark_lane_update(Moby *obj)
                 }
             }
         }
-        if (FastVecDot(obj->rot_rows[2], g_hero + 0x2C0) < -0.6f) {
+        if (FastVecDot(obj->rot_rows[2], g_hero.gravity_dir) < -0.6f) {
             spark_emit_random((char *)obj);
             gfx_add_draw_callback_first(spark_lane_draw, obj);
         }

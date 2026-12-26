@@ -4,7 +4,6 @@
 #include "structs/hero.h"
 
 #include "structs/vector.h"
-extern Hero g_hero;
 extern HeroEase g_hero_joint_eases[];
 extern VecQuad g_hero_blink_quaternions[7];
 extern VecQuad g_hero_blink_scales[7];
@@ -46,7 +45,7 @@ void ClampHeroControlAndUpdateEffects_pal(void)
         int i;
         for (i = 0; i < 7; i++) {
             if (g_hero.manipulators[i].attached)
-                moby_detach_manipulator((char *)g_hero.moby, (char *)&g_hero.manipulators[i]);
+                moby_detach_manipulator(g_hero.moby, (char *)&g_hero.manipulators[i]);
         }
         return;
     }

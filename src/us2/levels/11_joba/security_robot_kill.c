@@ -23,11 +23,11 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
     VecQuad vec;
     float epsilon;
 
-    *(s32 *)&state->info.health = 0;
+    state->info.health = 0;
     if (state->alert_kind == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
     state->alert_kind = 0;
-    *(s32 *)&state->partner = 0;
+    state->partner = 0;
     if (state->child != 0) {
         vec = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item(object, &vec);

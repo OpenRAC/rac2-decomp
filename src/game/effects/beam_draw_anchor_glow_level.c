@@ -38,7 +38,7 @@ void beam_draw_anchor_glow_level(Moby *moby) {
     basis[3].f[3] = 1.0f;
     FastVecSub(basis, &g_camera_eye_state, &basis[3]);
     vec_scale_to_length(basis, basis, 1.0f);
-    FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
+    FastVecCross(&basis[1], basis, g_hero.gravity_dir);
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     quad.colors[3] = g_anchor_glow_level_color;

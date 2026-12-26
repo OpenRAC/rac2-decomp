@@ -91,15 +91,13 @@ char *hero_l07_find_aim_target_in_cone_pal(Moby *moby,Vec4 *origin,float *yaw,fl
             visible=1;
             qcopy(&frame.ray,start); tries=0;
             while(CollLine(&frame.ray,&frame.target,6,moby,0)) {
-                CollisionHit *col;
                 if(++tries>6) break;
-                col=&g_collision_l07_result;
-                hit=col->moby;
+                hit=g_collision_l07_result.moby;
                 if(hit) {
                     if(hit->oclass==0xE7D || hit->oclass==0xEB0) {
                         frame.disabled[n++]=hit; hit->collision=0;
                         if(n>127) break;
-                        qcopy(&frame.ray,&col->point);
+                        qcopy(&frame.ray,&g_collision_l07_result.point);
                         continue;
                     }
                     if(hit==candidate) break;

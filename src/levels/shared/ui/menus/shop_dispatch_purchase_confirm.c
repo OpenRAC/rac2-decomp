@@ -25,12 +25,11 @@ extern void UpdateSelectedItemPurchaseDialog(int *a, int *b);
 /* Runs the purchase confirmation step that matches the current menu mode. */
 void shop_dispatch_purchase_confirm(void)
 {
-    VendorState *menu = &g_level_vendor_state;
     int mode;
 
-    if (menu->buy_step == 0)
+    if (g_level_vendor_state.buy_step == 0)
         return;
-    mode = menu->mode;
+    mode = g_level_vendor_state.mode;
     if (mode == 0)
         VendorPurchaseDialogUpdate(&g_purchase_dialog_selection, &g_purchase_dialog_result);
     else if (mode == 1)

@@ -67,7 +67,7 @@ void ammo_pickup_update_pal(Moby *moby)
         if (FastVecLength(vars->velocity) != 0.0f) break;
         eligible=1;
         if (math_fabs(moby->position[2]-g_hero.motion.pos[2]) > g_hero.reach_height) eligible=0;
-        else if (vec_distance_xy(moby->position,((Hero *)&g_hero)->motion.pos)>g_hero.reach_distance) eligible=0;
+        else if (vec_distance_xy(moby->position,g_hero.motion.pos)>g_hero.reach_distance) eligible=0;
         item=vars->sound_item;
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -112,11 +112,11 @@ void ammo_pickup_update_pal(Moby *moby)
         moby->position[2]+=vars->fall_speed;
         speed=FastVecLength(vars->velocity);
         ApproachValue(&speed,1.2800001f,0.0096f);
-        FastVecSub(vars->velocity,((Hero *)&g_hero)->motion.body_center,moby->position);
+        FastVecSub(vars->velocity,g_hero.motion.body_center,moby->position);
         if (moby->scale==0.0f || FastVecLength(vars->velocity)<speed) { DeleteMoby(moby); break; }
         vec_scale_to_length(vars->velocity,vars->velocity,speed);
         FastVecAdd(moby->position,moby->position,vars->velocity);
-        ease=fast_vec_dist(moby->position,((Hero *)&g_hero)->motion.body_center)/(speed*25.0f+0.01f);
+        ease=fast_vec_dist(moby->position,g_hero.motion.body_center)/(speed*25.0f+0.01f);
         if (ease>1.0f) ease=1.0f;
         else if (ease<0.3f) ease=0.3f;
         ApproachValue(&moby->scale,moby->pclass->scale*ease,moby->pclass->scale*0.1f);

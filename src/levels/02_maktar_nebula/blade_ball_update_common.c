@@ -46,14 +46,14 @@ void blade_ball_update_common(Moby *object)
         get_moby_color(object, (s32 *)&state->color, (s32 *)&state->color_2, (s32 *)&state->unk_1A8);
         state->move.radius = 0.75f;
         state->move.max_step_up = 0.75f;
-        *(s32 *)&state->move.clearance = 0;
-        *(s32 *)&state->info.aim_height = 0;
+        state->move.clearance = 0;
+        state->info.aim_height = 0;
         state->was_hit = 0;
         state->move.max_step_down = 0.5f;
         state->move.max_slope = 1.1344641f;
         state->move.walk_angle = 0.52359885f;
         state->move.gravity = 0.0027777778f;
-        *(u32 *)&state->move.flags |= 0x14;
+        state->move.flags |= 0x14;
         state->info.weight = 3;
         blade_ball_explode(object);
     }

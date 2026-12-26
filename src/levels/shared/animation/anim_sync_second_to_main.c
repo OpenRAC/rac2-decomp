@@ -36,16 +36,15 @@ typedef struct {
    hero+0xC24, the animation time and the sequence, then looks up the id of each of the two
    sequence slots. Does nothing without a second object. */
 void anim_sync_second_to_main(void) {
-    Hero *hero = &g_hero;
-    AnimState *second_moby = hero->linked_moby;
+    AnimState *second_moby = g_hero.linked_moby;
 
     if (second_moby == 0) {
         return;
     }
-    second_moby->f4C = hero->anim_frame_rate;
-    second_moby->anim_time = hero->moby->anim_time;
-    second_moby->seq[0] = hero->moby->next_frame;
-    second_moby->seq[1] = hero->moby->next_frame;
+    second_moby->f4C = g_hero.anim_frame_rate;
+    second_moby->anim_time = g_hero.moby->anim_time;
+    second_moby->seq[0] = g_hero.moby->next_frame;
+    second_moby->seq[1] = g_hero.moby->next_frame;
     second_moby->id[0] = second_moby->model->banks[second_moby->bank[0]]->ids[second_moby->seq[0]];
     second_moby->id[1] = second_moby->model->banks[second_moby->bank[1]]->ids[second_moby->seq[1]];
 }

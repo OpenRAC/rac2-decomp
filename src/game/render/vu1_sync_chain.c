@@ -40,7 +40,7 @@ void VU1_syncChain(u64 mask)
 /* Adds one 16-byte entry to the packet list that points at a block of data. */
 void VU1_addDataRef(u32 data_address, u32 tag_bits)
 {
-    *(u32 *)(g_data_ref_dma_cursor + 0) = tag_bits | 0x30000000u;
+    *(u32 *)g_data_ref_dma_cursor = tag_bits | 0x30000000u;
     *(u32 *)(g_data_ref_dma_cursor + 4) = data_address;
     *(u32 *)(g_data_ref_dma_cursor + 8) = 0;
     *(u32 *)(g_data_ref_dma_cursor + 0xC) = 0;
@@ -50,7 +50,7 @@ void VU1_addDataRef(u32 data_address, u32 tag_bits)
 /* Adds one 16-byte entry to the packet list that carries a single command word. */
 void vu1_add_vif_code(u32 final_word)
 {
-    *(u32 *)(g_vif_code_dma_cursor + 0) = 0x10000000u;
+    *(u32 *)g_vif_code_dma_cursor = 0x10000000u;
     *(u32 *)(g_vif_code_dma_cursor + 4) = 0;
     *(u32 *)(g_vif_code_dma_cursor + 8) = 0;
     *(u32 *)(g_vif_code_dma_cursor + 0xC) = final_word;
@@ -60,7 +60,7 @@ void vu1_add_vif_code(u32 final_word)
 /* Adds a 48-byte entry to the packet list that writes one value to a graphics register. */
 void VU1_addGSregister(u32 final_word, u64 value)
 {
-    *(u32 *)(g_gs_register_dma_cursor + 0) = 0x10000002u;
+    *(u32 *)g_gs_register_dma_cursor = 0x10000002u;
     *(u32 *)(g_gs_register_dma_cursor + 4) = 0;
     *(u32 *)(g_gs_register_dma_cursor + 8) = 0;
     *(u32 *)(g_gs_register_dma_cursor + 0xC) = 0x50000002u;
@@ -78,7 +78,7 @@ void VU1_addGSregister(u32 final_word, u64 value)
 /* Adds two entries to the packet list that send a fixed block of eleven 16-byte pieces of data. */
 void gfx_append_fixed_dma_block_tags(void)
 {
-    *(u32 *)(g_fixed_block_dma_cursor + 0) = 0x3000000bu;
+    *(u32 *)g_fixed_block_dma_cursor = 0x3000000bu;
     *(u32 *)(g_fixed_block_dma_cursor + 4) = (u32)g_fixed_dma_block;
     *(u32 *)(g_fixed_block_dma_cursor + 8) = 0;
     *(u32 *)(g_fixed_block_dma_cursor + 0xC) = 0x5000000bu;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/collision.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -65,7 +66,7 @@ typedef struct RelocBlock {
     RelocItem items[1];
 } RelocBlock;
 
-extern u32 g_collision_result[4];
+extern CollisionHit g_collision_result;
 
 /* The same two pointers under two names: the stores of 0 are absolute `lui $at` stores in retail, the others $gp-relative. */
 extern RelocBlock *g_reloc_block_first __attribute__((section(".sdata")));
@@ -79,8 +80,8 @@ extern RelocBlock *D_L00_001B1AC4_1 __attribute__((sda));
 /* Publishes the three blocks a header's offsets select and relocates the second and third. */
 void level_relocate_header_blocks(u8 *header)
 {
-    if (*(int *)(header + 0) != 0)
-        g_collision_result[0] = (u32)(header + *(int *)(header + 0));
+    if (*(int *)header != 0)
+        (u32)g_collision_result.mesh = (u32)(header + *(int *)header);
     if (*(int *)(header + 4) != 0) {
         int i;
 

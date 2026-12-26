@@ -169,7 +169,6 @@ void path_update_attached_point_table(Moby *moby)
     char *sourcePoint;
     char *position;
     char *matrix;
-    Hero *base;
     int tableEntry;
     int i;
 
@@ -190,8 +189,7 @@ void path_update_attached_point_table(Moby *moby)
         FastVecAdd(outPoint, outPoint, position);
         outPoint += 0x10;
     }
-    base = &g_hero;
-    base->path_constrain_pending = *(unsigned short *)&vars->table_entry;
+    g_hero.path_constrain_pending = vars->table_entry;
 }
 
 /* Draws a flat textured square twice, the second one slightly in front, as the look of the swaying effect moby. */

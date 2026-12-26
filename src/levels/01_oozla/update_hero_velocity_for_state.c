@@ -27,7 +27,7 @@ void UpdateHeroVelocityForState(void)
         float speed;
         Hero *hero = &g_hero;
         if (g_hero.state_timer > 54) {
-            ApproachValue((float *)(&g_hero.jump_gravity), 0.0069444445f, 0.0019444445f);
+            ApproachValue(&g_hero.jump_gravity, 0.0069444445f, 0.0019444445f);
         }
         if (g_hero.state_timer <= 54) speed = g_hero.long_jump_speed;
         else speed = 0.058333337f;
@@ -42,8 +42,8 @@ void UpdateHeroVelocityForState(void)
         }
         if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
             if (27.0f < g_hero.anim_frame)
-                ApproachValue((float *)(&g_hero.ledge_jump_speed), 0.0f, 0.0022222223f);
-            else ApproachValue((float *)(&g_hero.ledge_jump_speed), 0.033333335f, 0.0022222223f);
+                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, 0.0022222223f);
+            else ApproachValue(&g_hero.ledge_jump_speed, 0.033333335f, 0.0022222223f);
         }
         local.f[0] = g_hero.ledge_jump_speed;
         local.f[1] = 0.0f;
@@ -58,12 +58,12 @@ void UpdateHeroVelocityForState(void)
         if (g_hero.high_jump_strafes != 0) {
             float rate = g_hero.stick_magnitude * 0.083333336f;
             if (rate < 0.033333335f) rate = 0.033333335f;
-            ApproachValue((float *)(&g_hero.high_jump_drift_speed), rate, 0.010277778f);
+            ApproachValue(&g_hero.high_jump_drift_speed, rate, 0.010277778f);
             g_hero.ground_speed = g_hero.motion.flat_speed;
         } else {
             if (g_hero.past_jump_apex != 0 && g_hero.past_apex_frames <= 11)
-                ApproachValue((float *)(&g_hero.high_jump_drift_speed), 0.0f, 0.0022222223f);
-            else ApproachValue((float *)(&g_hero.high_jump_drift_speed), 0.07f, 0.0022222223f);
+                ApproachValue(&g_hero.high_jump_drift_speed, 0.0f, 0.0022222223f);
+            else ApproachValue(&g_hero.high_jump_drift_speed, 0.07f, 0.0022222223f);
         }
         if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN) {
             ((float *)(VecQuad *)g_hero.motion.velocity)[0] = FastCos(g_hero.high_jump_drift_yaw);

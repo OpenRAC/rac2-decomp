@@ -91,8 +91,8 @@ void blast_update(Blast *blast)
             float yaw = math_random_angle();
             float pitch = math_random_angle();
             vec_build_spherical_offset(scratch, pvars->radius, yaw, pitch);
-            FastVecAdd(scratch, scratch, (Vec4 *)g_hero.motion.body_center);
-            if (CollLine((Vec4 *)g_hero.motion.body_center, scratch, 0, g_hero.moby, 0))
+            FastVecAdd(scratch, scratch, g_hero.motion.body_center);
+            if (CollLine(g_hero.motion.body_center, scratch, 0, g_hero.moby, 0))
                 qcopy(scratch, g_coll_hit_position);
             part_claim_lightning_bolt(blast, scratch, 10);
         }
@@ -101,7 +101,7 @@ void blast_update(Blast *blast)
         if (fast_dec_word_timer(&pvars->timer)) {
             pvars->timer = 120;
             blast->mode = 3;
-            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 15.0f, 0, blast, 0);
+            count = coll_process_hit(g_hero.motion.body_center, 15.0f, 0, blast, 0);
             i = 0;
             if (i < count) {
                 list = g_nearby_mobys;
@@ -110,7 +110,7 @@ void blast_update(Blast *blast)
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
                         (char *)list[i] != g_hero.moby &&
                         *(short *)((char *)list[i] + 0xAA) != 3303 /* moby class 3303 */ && *(short *)((char *)list[i] + 0xAA) != MOBY_CLASS_SPACE_TOURIST) {
-                        FastVecSub(scratch, (char *)list[i] + 0x10, (Vec4 *)g_hero.motion.body_center);
+                        FastVecSub(scratch, (char *)list[i] + 0x10, g_hero.motion.body_center);
                         vec_scale_to_length(scratch, scratch, 1.0f);
                         vec_scale_to_length(hit_info, hit_info, 1.0f);
                         make_hit_descriptor(hit_info, blast, 0x830000, scratch, 30.0f);

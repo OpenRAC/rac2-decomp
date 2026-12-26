@@ -36,30 +36,28 @@ extern void ref_L03_002AD540_06(void);
 
 /* Runs one frame of the level: updates the hero, camera, effects and every game system, then the sound and the HUD. (PAL: 50 Hz timings) */
 void level_update_frame_pal(void) {
-    Hero *hero;
 
-    hero = &g_hero;
-    hero->glow_draw_queued = 0;
-    hero->draw_queue_count = 0;
-    if (hero->vehicle_mode != HERO_AS_RATCHET) {
+    g_hero.glow_draw_queued = 0;
+    g_hero.draw_queue_count = 0;
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET) {
         ref_L03_002AD540_00();
         return;
     }
     AdvanceHeroAnimation_pal();
     ref_L03_002AD540_01();
     ref_L03_002AD540_02();
-    ref_L03_002AD540_03(&hero->motion, hero->motion.rot, hero->ledge_pull_pos);
+    ref_L03_002AD540_03(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
     if (g_game_l03_mode == GAME_MODE_CUTSCENE || g_game_l03_mode == GAME_MODE_SPACE) {
-        if (hero->hide_hero != 0)
+        if (g_hero.hide_hero != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
         return;
     }
     RebuildRegionObjectMembership();
-    if (hero->vehicle_mode != HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds_pal();
     UpdateHeroEasingTargetsAndPointEffects_pal();
@@ -77,7 +75,7 @@ void level_update_frame_pal(void) {
     hero_update_lock_on_weapon_fire_pal();
     hero_play_voice_line_for_progress_pal();
     hero_update_items_frame();
-    if (hero->hide_hero != 0 || hero_is_action_allowed() != 0)
+    if (g_hero.hide_hero != 0 || hero_is_action_allowed() != 0)
         hero_set_objects_flag_bit();
     else
         hero_clear_objects_flag_bit();
@@ -87,16 +85,10 @@ void level_update_frame_pal(void) {
     hero_update_collection_progress_pal();
     hero_check_targeting_triggers_pal();
     UpdateHeroAimAndTransitions_pal();
-    {
-        Hero *state = &g_hero;
-        if ((state->state.control_mode != 0x16 && state->state.control_mode != 0x1F
-             && state->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(g_hero.motion.pos);
-    }
-    {
-        Hero *state = &g_hero;
-        light_moby_from_zones((int)state->moby);
-    }
+    if ((g_hero.state.control_mode != 0x16 && g_hero.state.control_mode != 0x1F
+         && g_hero.state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
+        coll_clear_map_bits_around_pos(g_hero.motion.pos);
+    light_moby_from_zones((int)g_hero.moby);
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();
 }

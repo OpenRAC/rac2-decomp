@@ -76,7 +76,7 @@ void robot_guard_init_update_state(Moby *obj) {
         if (vars->entry_path != -1)
             moby_set_state(obj, ROBOT_GUARD_WAITS_UNSEEN, ROBOT_GUARD_IS_ABSENT);
         if (vars->attacker_slot)
-            *(int *)((u8 *)((char *)vars->attacker_slot) + 0) = -1;
+            *(int *)((u8 *)((char *)vars->attacker_slot)) = -1;
     }
     if (obj->in_view && fast_vec_dist(obj->position, g_hero_prev_position) < 24.0f) {
         moby_update_ground_check(obj);
@@ -107,7 +107,7 @@ void robot_guard_init_update_state(Moby *obj) {
             vars->hit_timer = 50;
     }
     vars->sees_hero = weapon_select_aim_target(obj, vars->sleep_area, 6.0f, 0.0f, 0, 0);
-    *(int *)&vars->target = (int)vars->aim.moby;
+    vars->target = vars->aim.moby;
     if (vars->aim.moby && vec_distance_xy(vars->aim.moby->position, obj->position) < 16.0f) {
         qcopy(pos, obj->position);
         pos[2] += g_robot_guard_spawn_height;

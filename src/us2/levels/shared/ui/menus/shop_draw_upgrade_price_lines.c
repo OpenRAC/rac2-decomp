@@ -27,20 +27,19 @@ void shop_draw_upgrade_price_lines_us2(void) {
     char first[256];
     char second[256];
     unsigned int colors[4];
-    VendorState *model = &g_level_vendor_state;
-    int group = g_level_vendor_state.rows.mods[model->selected].item;
-    int slot = g_level_vendor_state.rows.mods[model->selected].mod;
+    int group = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item;
+    int slot = g_level_vendor_state.rows.mods[g_level_vendor_state.selected].mod;
     int handle;
     int width;
     if (((unsigned long)g_weapon_mods_owned[group] & ((1U << (slot * 2)) & 255UL)) != 0) return;
     if (group != 0) {
         sprintf(first, g_str_shop_price_format,
             (unsigned char *)GetLocalizedString(g_shop_upgrade_string_ids[slot]),
-            (unsigned char *)GetLocalizedString((&g_weapon_l00_table[g_item_slot_to_record[g_level_vendor_state.rows.mods[model->selected].item]])->name_text));
+            (unsigned char *)GetLocalizedString((&g_weapon_l00_table[g_item_slot_to_record[g_level_vendor_state.rows.mods[g_level_vendor_state.selected].item]])->name_text));
         text_draw_centered_medium(g_shop_price_second_x, (int)((float)g_shop_price_second_y * g_menu_slide_scale + 0.5f),
                       0x80F0F0F0ULL, (unsigned char *)first, -1);
     }
-    text_format_number_with_separators(first, g_level_vendor_state.rows.mods[model->selected].price);
+    text_format_number_with_separators(first, g_level_vendor_state.rows.mods[g_level_vendor_state.selected].price);
     sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(0x31DA), first,
         (unsigned char *)GetLocalizedString(0x30F8));
     text_draw_centered_medium(g_shop_price_line_x, (int)((float)g_shop_price_line_y * g_menu_slide_scale + 0.5f),

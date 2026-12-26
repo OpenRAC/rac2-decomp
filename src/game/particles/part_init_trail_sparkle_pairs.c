@@ -47,7 +47,6 @@ void part_init_trail_sparkle_pairs(void) {
     s32 alpha;
     f32 *point;
     Particle *sprite;
-    Hero *hero;
     f32 red_size;
 
     index = 0;
@@ -65,8 +64,7 @@ void part_init_trail_sparkle_pairs(void) {
             sprite->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
         index += 1;
-        hero = &g_hero;
-        moby_get_facing_direction(hero->moby->position, drift);
+        moby_get_facing_direction(g_hero.moby->position, drift);
         vec_scale_to_length(drift, drift, -0.00277777785f);
         FastVecAdd(point, point, drift);
     } while (index < SPARKLE_PAIR_COUNT);

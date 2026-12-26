@@ -84,7 +84,7 @@ void gorn_ship_init_pal(Moby *object)
     (state->sound) = -1;
     (state->unk_268) = 1;
     (state->parts_ready) = 0;
-    (*(int *)&state->fall_speed) = 0;
+    state->fall_speed = 0;
     (state->is_silent) = 0;
     (state->has_crashed) = 0;
     moby_transform_joint_point(object, 14, state->joint14_matrix);

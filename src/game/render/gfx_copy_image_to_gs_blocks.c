@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/object_preview_state.h"
+#include "globals/screen_adjust_offsets.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -96,7 +97,7 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     int data_offset = 0;
 
     while (remaining > 0) {
-        *(int *)((char *)D_L02_001B3D08_3 + 0) = DMA_CNT(6);
+        *(int *)((char *)D_L02_001B3D08_3) = DMA_CNT(6);
         *(int *)((char *)D_L02_001B3D08_3 + 4) = 0;
         *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
         *(int *)((char *)D_L02_001B3D08_3 + 0xC) = VIF_DIRECT(6);
@@ -151,7 +152,7 @@ long long tex_upload_blocks_return_setup(int data, int destination, int width, i
             int *next;
             int *cursor;
             int source;
-            *(int *)((char *)D_L02_001B3D08_5 + 0) = DMA_CNT(6);
+            *(int *)((char *)D_L02_001B3D08_5) = DMA_CNT(6);
             *(int *)((char *)D_L02_001B3D08_5 + 4) = 0;
             *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
             *(int *)((char *)D_L02_001B3D08_5 + 0xC) = VIF_DIRECT(6);
@@ -638,7 +639,7 @@ extern short g_unused_short;
 
 extern short g_preview_dim_alpha __attribute__((sda));
 
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 
 extern void VU1_addGSregister(int, long long);
 
@@ -650,7 +651,7 @@ void shop_draw_preview_dim_overlay(void)
     short alpha;
     VU1_addGSregister(GS_REG_ALPHA, ((long long)g_preview_dim_alpha << 32) | 0x44);
     alpha = g_preview_dim_alpha;
-    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (alpha << 24) | 0xFFFFFF);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (alpha << 24) | 0xFFFFFF);
 }
 
 /* Puts a value in the first free place of a 64-entry list and returns the place, or -1 if full. */

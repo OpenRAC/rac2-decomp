@@ -22,5 +22,5 @@ void ship_update_record_transform(char *object, float strength)
     FastVecScale((char *)local, object, entry, -strength);
     FastVecAdd(g_ship_record_position, g_ship_record_position, (char *)local);
     if (coll_process_hit(object + 0x30, 0.25f, 0x10, record, 0) != 0)
-        *(VecQuad *)(object + 0x30) = *(VecQuad *)&g_projectile_pos_scratch;
+        *(VecQuad *)(object + 0x30) = g_projectile_pos_scratch;
 }

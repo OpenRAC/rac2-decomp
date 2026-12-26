@@ -124,9 +124,9 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         }
         matrix_mul_vec3(vec,g_str_unused_label_a_gp,obj->rot_rows);
         FastVecAdd(vec,vec,obj->position);
-        FastVecSub((g_hero.motion.platform_delta),vec,(g_hero.motion.pos));
+        FastVecSub(g_hero.motion.platform_delta,vec,(g_hero.motion.pos));
         g_hero.motion.platform_delta[2]=0;
-        vec_clamp_length((g_hero.motion.platform_delta),0.015000001f);
+        vec_clamp_length(g_hero.motion.platform_delta,0.015000001f);
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],3.1415927f),0.020943955f);
         g_hero.gadget_hold_timer=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation_pal(0x55,0,6.0f);

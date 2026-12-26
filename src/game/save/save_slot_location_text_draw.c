@@ -18,14 +18,13 @@ extern void SetupGifPaging(long);
 int save_slot_location_text_draw(int *box)
 {
     char buf[64];
-    MemoryCardState *saveInfo = &g_memcard_state;
     int locationIndex;
     int extraText;
     int lineOffset;
 
-    locationIndex = saveInfo->card[0].slots[((MenuList *)g_menu_system.current->focus)->selected].level % 0x1C;
+    locationIndex = g_memcard_state.card[0].slots[((MenuList *)g_menu_system.current->focus)->selected].level % 0x1C;
     SetupGifPaging(0);
-    if (saveInfo->state < CARD_FORMAT && saveInfo->job < 0 && g_menu_system.card_idle_frames >= 11 && saveInfo->card[0].type == CARD_TYPE_PS2) {
+    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_menu_system.card_idle_frames >= 11 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
         if (locationIndex == -1) {
             text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0x2F14), -1);
         } else {

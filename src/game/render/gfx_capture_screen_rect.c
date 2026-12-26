@@ -2,6 +2,7 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "globals/modal_state.h"
+#include "globals/screen_width.h"
 
 /* lot10: privately byte-gated bodies. */
 extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);
@@ -10,12 +11,12 @@ extern s32 sceGsExecStoreImage(u8 *, u8 *);
 
 extern s32 g_vram_zbuffer_address[] __attribute__((sda));
 
-extern s32 g_screen_width[] __attribute__((sda));
+extern ScreenWidth g_screen_width __attribute__((sda));
 
 /* Copies a rectangle of the screen picture into the given buffer. */
 void gfx_capture_screen_rect(s32 left, s32 top, s32 width, s32 height, u8 *destination) {
     u8 image[112];
-    sceGsSetDefStoreImage(image, (g_vram_zbuffer_address[0]<<8)>>16, (g_screen_width[0]<<10)>>16,
+    sceGsSetDefStoreImage(image, (g_vram_zbuffer_address[0]<<8)>>16, (g_screen_width.width<<10)>>16,
                 0x30,(short)left,(short)top,(short)width,(short)height);
     FlushCache(0);
     sceGsExecStoreImage(image,destination);

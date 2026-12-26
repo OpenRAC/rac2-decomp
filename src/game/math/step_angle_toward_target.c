@@ -317,7 +317,7 @@ void mat_transform_via_copy(void *quaternion, void *matrix) {
 /* Copies the 8 bytes at offset 0x38 of the hero's moby into the same place in another moby. */
 void moby_copy_hero_light(Moby *moby) {
     Moby *hero_moby = g_hero.moby;
-    *(long *)&moby->light = *(long *)&hero_moby->light;
+    moby->light = hero_moby->light;
 }
 
 /* Builds a rotation quaternion from an axis and an angle in radians: the axis times sin(angle /
@@ -340,7 +340,7 @@ void mat_get_euler_angles(float *source, float *angles)
     float step_angles[4];
     float angle_z, angle_y, angle_x;
 
-    *(VecQuad *)(work + 0) = *(VecQuad *)(source + 0);
+    *(VecQuad *)work = *(VecQuad *)source;
     *(VecQuad *)(work + 4) = *(VecQuad *)(source + 4);
     *(VecQuad *)(work + 8) = *(VecQuad *)(source + 8);
     *(VecQuad *)(work + 0xC) = *(VecQuad *)(source + 0xC);

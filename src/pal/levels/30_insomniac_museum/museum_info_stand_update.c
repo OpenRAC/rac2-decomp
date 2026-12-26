@@ -14,7 +14,6 @@ extern void museum_info_stand_advance_state(char *);
 
 /* Updates an info stand in the museum: it waits to be used, shows a notice when the hero stands at it, and sends the hero to the stand's exhibit (PAL version). */
 void museum_info_stand_update_pal(Moby *object) {
-    Hero *hero;
     MuseumInfoVars *state = object->pvars;
     int notice_id;
 
@@ -55,26 +54,24 @@ void museum_info_stand_update_pal(Moby *object) {
         } else {
             notice_id = 0x133F;
         }
-        hero = &g_hero;
-        if (hero->ground_moby == object && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == object && g_hero.grounded_frames != 0) {
             TryClaimNotice(8, notice_id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 Moby *entry = g_museum_entries + (state->entry << 8);
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction_pal(entry->position, entry->rot, 0x6F, 1);
-                hero->hide_hero = 1;
+                g_hero.hide_hero = 1;
             }
         }
         break;
     case 4:
         break;
     case 5: {
-        Hero *hero_now = &g_hero;
 
-        if (hero_now->state.current == HERO_STATE_STAND_STILL) {
-            hero_now->hide_hero = 0;
-            hero_reset_position_and_direction_pal(&hero_now->motion, hero_now->motion.rot, 0, 0);
+        if (g_hero.state.current == HERO_STATE_STAND_STILL) {
+            g_hero.hide_hero = 0;
+            hero_reset_position_and_direction_pal(&g_hero.motion, g_hero.motion.rot, 0, 0);
         }
         object->state = 3;
         break;

@@ -67,7 +67,7 @@ void part_update_floating_dust(Particle *particle)
             particle->color = 0x40909090;
         }
     }
-    particle->spin += *(u8 *)&dust->spin_speed;
+    particle->spin += dust->spin_speed;
     if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
     }

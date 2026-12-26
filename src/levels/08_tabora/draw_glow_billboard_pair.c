@@ -28,7 +28,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     position[3] = 1.0f;
     FastVecSub(basis[0], g_hero_position_vec, position);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
-    FastVecCross(basis[1], basis[0], (g_hero.gravity_dir));
+    FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
 
@@ -85,7 +85,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     qcopy(position, g_beam_end_positions[index]);
     FastVecSub(basis[0], g_hero_position_vec, position);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
-    FastVecCross(basis[1], basis[0], (g_hero.gravity_dir));
+    FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
 

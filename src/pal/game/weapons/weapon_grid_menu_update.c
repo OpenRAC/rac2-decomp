@@ -134,22 +134,20 @@ int weapon_grid_menu_update_pal(MenuGrid *menu)
     if (menu->selected_cell != old || g_menu_system.current->pending_focus != 0)
         snd_play_menu_sound_if_enabled(1, 0x11);
     if (g_pad_state.pressed_unmasked & 0x40) {
-        MenuSystem *root;
         GridEntry *entry;
         int slot;
         if (!((menu->flags ^ 1) & 1))
             return 0;
-        root = &g_menu_system;
-        if (root->select_cooldown != 0)
+        if (g_menu_system.select_cooldown != 0)
             return 0;
         entry = (GridEntry *)menu->cells + menu->selected_cell;
         if (entry->item != 0 && g_item_owned_flags[entry->item] != 0) {
             WeaponRow *info = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[entry->item]].is_weapon;
             slot = info->slot;
             snd_play_menu_sound_if_enabled(0, 0x11);
-            root->select_cooldown = 10;
-            if (root->equipped[slot] == entry->item && slot != 0 && slot != 3)
-                root->equipped[slot] = 0;
+            g_menu_system.select_cooldown = 10;
+            if (g_menu_system.equipped[slot] == entry->item && slot != 0 && slot != 3)
+                g_menu_system.equipped[slot] = 0;
             else
                 g_menu_system.equipped[slot] = entry->item;
         } else

@@ -23,14 +23,14 @@ void lancer_init_pal(Moby *object)
     float range;
     state->target_class = -1;
     state->cooldown_left = 0.4166667f;
-    *(s32 *)&state->locked = 0;
+    state->locked = 0;
     state->empty_delay = 0;
     state->is_lit = 0;
     state->recoil = 0;
     state->light = -1;
     state->fire_frames = 0;
     state->unk_2C = 0;
-    *(s32 *)&state->last_target = 0;
+    state->last_target = 0;
     state->rumble = -1;
     if (object->oclass == 1490)
         state->spark_delay = ((s32)(g_lancer_state_int) * 5 + 2) / 6;

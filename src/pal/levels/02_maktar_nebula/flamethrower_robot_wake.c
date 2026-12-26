@@ -56,7 +56,7 @@ void flamethrower_robot_knock_out_pal(Moby *moby) {
     float direction[3];
 
     vars->was_hit = 0;
-    *(u32 *)&vars->target = 0;
+    vars->target = 0;
     if (moby->in_view) {
         SpawnExplosion_pal(moby->position, 0, 5, 5, 0x19, 0x14, 0xA, 1, 0.5f, 0.0f,
                       1, 0, 0, 0);

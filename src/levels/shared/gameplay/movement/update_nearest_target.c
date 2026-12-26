@@ -204,7 +204,7 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
 /* Stores one 16-byte block through the pointer at 0x68 of the argument. */
 void moby_store_position_in_pvars(Moby *moby, void *source)
 {
-    *(volatile VecQuad *)*(u32 *)&moby->pvars = *(VecQuad *)source;
+    *(volatile VecQuad *)moby->pvars = *(VecQuad *)source;
 }
 
 /* Makes every other object of the same kind glow bright when the shop screen is open. */

@@ -76,17 +76,17 @@ void select_moby_context(int requested)
         active_first = *(char *volatile *)&g_moby_pool_end;
         second = *(char *volatile *)&g_moby_context_second;
         *(char *volatile *)&g_moby_context_second = active_first;
-        active_first = (char *)*(volatile int *)&g_moby_context_aux;
+        active_first = (char *)g_moby_context_aux;
         third = *(volatile int *)&g_moby_context_third;
         active_fourth = *(volatile int *)&g_moby_context_extra;
         fourth = *(volatile int *)&g_moby_context_fourth;
         *(volatile int *)&g_moby_context_state = requested;
         *(char *volatile *)&g_moby_pool_start = first;
         *(char *volatile *)&g_moby_pool_end = second;
-        *(volatile int *)&g_moby_context_aux = third;
-        *(volatile int *)&g_moby_context_third = (int)active_first;
-        *(volatile int *)&g_moby_context_extra = fourth;
-        *(volatile int *)&g_moby_context_fourth = active_fourth;
+        g_moby_context_aux = third;
+        g_moby_context_third = (int)active_first;
+        g_moby_context_extra = fourth;
+        g_moby_context_fourth = active_fourth;
     }
 }
 

@@ -5,9 +5,10 @@
 #include "globals/view_params.h"
 
 #include "structs/camera.h"
+#include "globals/scene_playback_state.h"
 typedef struct { u8 pad00[0xC]; u8 kind; u8 pad0D[3]; f32 w0[4]; } CamRec;
 typedef struct { u8 pad00[0x38]; s32 index; u8 pad3C[0x68 - 0x3C]; CamRec *recs; } CamList;
-extern CamList g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 extern ViewParams g_view_params;
 extern CameraSystem g_active_camera;
 extern u8 g_cheats;
@@ -26,7 +27,7 @@ u8 cutscene_apply_camera_key_pal(void)
     f32 blend;
     u8 kind;
 
-    rec = &g_scene_playback_state.recs[g_scene_playback_state.index];
+    rec = &((CamList *)&g_scene_playback_state)->recs[g_scene_playback_state.tick];
     angles = rec->w0;
     kind = rec->kind;
     scale = angles[3];

@@ -20,23 +20,22 @@ typedef struct { short key; short val; } Entry;
 /* Guards three fields of a level state block, calls one helper with two stack outputs, then copies a shared float into offset 72 of two optional objects. */
 void hero_update_linked_object_clock(void)
 {
-    Hero *level = &g_hero;
     int animA;
     int animB;
     Moby *linkedObj;
 
-    if (level->vehicle_mode != HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode != HERO_AS_RATCHET)
         return;
-    if (level->items[3].state != HERO_ITEM_READY)
+    if (g_hero.items[3].state != HERO_ITEM_READY)
         return;
-    if (hero_pick_linked_anim_pair(level->moby->next_seq, &animA, &animB) == 0)
+    if (hero_pick_linked_anim_pair(g_hero.moby->next_seq, &animA, &animB) == 0)
         return;
-    linkedObj = (int *)(int)level->items[3].moby;
+    linkedObj = (int *)(int)g_hero.items[3].moby;
     if (linkedObj != 0)
-        linkedObj->anim_speed = level->anim_speed;
-    linkedObj = (int *)(int)level->items[3].moby2;
+        linkedObj->anim_speed = g_hero.anim_speed;
+    linkedObj = (int *)(int)g_hero.items[3].moby2;
     if (linkedObj != 0)
-        linkedObj->anim_speed = level->anim_speed;
+        linkedObj->anim_speed = g_hero.anim_speed;
 }
 
 /* A14-struct-2field-20 freshly exact-verified under family reservation */
@@ -77,17 +76,16 @@ int hero_lookup_anim_by_key(int key, int *out)
    object's own flag picks the fixed mode 7. Same two gates as its sibling below. */
 void hero_start_linked_object_anim(int seq, int frame, float speed)
 {
-    Hero *base = &g_hero;
     int animId;
 
-    if ((int)base->linked_moby == 0)
+    if ((int)g_hero.linked_moby == 0)
         return;
-    if (((int)base->linked_anims) == 0)
+    if (((int)g_hero.linked_anims) == 0)
         return;
     if (hero_lookup_anim_by_key(seq, &animId) != 0) {
-        anim_start_blended(base->linked_moby, animId, frame, (int)speed);
-    } else if (base->linked_moby->next_seq != 0) {
-        anim_start_blended(base->linked_moby, 0, 0, 7);
+        anim_start_blended(g_hero.linked_moby, animId, frame, (int)speed);
+    } else if (g_hero.linked_moby->next_seq != 0) {
+        anim_start_blended(g_hero.linked_moby, 0, 0, 7);
     }
 }
 
@@ -95,18 +93,17 @@ void hero_start_linked_object_anim(int seq, int frame, float speed)
    the second gate are both set and the helper accepts the object's key. */
 void hero_sync_linked_object_clock(void)
 {
-    Hero *base = &g_hero;
     int animId;
     Moby *linkedObj;
 
-    if ((int)base->linked_moby == 0)
+    if ((int)g_hero.linked_moby == 0)
         return;
-    if (((int)base->linked_anims) == 0)
+    if (((int)g_hero.linked_anims) == 0)
         return;
-    if (hero_lookup_anim_by_key(base->moby->next_seq, &animId) == 0)
+    if (hero_lookup_anim_by_key(g_hero.moby->next_seq, &animId) == 0)
         return;
-    linkedObj = (int)base->linked_moby;
-    linkedObj->anim_speed = base->anim_speed;
+    linkedObj = (int)g_hero.linked_moby;
+    linkedObj->anim_speed = g_hero.anim_speed;
 }
 
 /* updates the resident selection and index after validating the selected table entry */
@@ -125,9 +122,8 @@ void hero_select_anim_frame(s32 selected, s32 index) {
 
 /* Marks no slot as running and parks the cursor past the end of the list. */
 void hero_clear_queued_anim(void) {
-    Hero *hero = &g_hero;
-    hero->anim_loop_frame = -1;
-    hero->queued_frame_request = 0;
+    g_hero.anim_loop_frame = -1;
+    g_hero.queued_frame_request = 0;
 }
 
 /* The resident word published below. */
@@ -163,70 +159,51 @@ void hero_clear_objects_flag_bit(void)
             obj->flags &= ~MOBY_HIDDEN;
     }
 
-    if (1) {
-        Hero *heroBlock = &g_hero;
-        obj = heroBlock->items[3].glow_moby;
+    obj = g_hero.items[3].glow_moby;
+    if (obj != 0)
+        obj->flags &= ~MOBY_HIDDEN;
+
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
+        obj = g_hero.antenna_moby;
         if (obj != 0)
             obj->flags &= ~MOBY_HIDDEN;
     }
 
-    if (1) {
-        Hero *heroBlock = &g_hero;
-        if (heroBlock->vehicle_mode == HERO_AS_CLANK) {
-            heroBlock = &g_hero;
-            obj = heroBlock->antenna_moby;
-            if (obj != 0)
-                obj->flags &= ~MOBY_HIDDEN;
-        }
+    if (g_hero.pack_disabled != 0 || g_hero.state.control_mode == 31) {
+        obj = g_hero.items[3].moby;
+        if (obj != 0)
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+        obj = g_hero.items[3].moby2;
+        if (obj != 0)
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+        obj = g_hero.items[3].glow_moby;
+        if (obj != 0)
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
 
-    if (1) {
-        Hero *heroBlock = &g_hero;
-        if (heroBlock->pack_disabled != 0 || heroBlock->state.control_mode == 31) {
-            heroBlock = &g_hero;
-            obj = heroBlock->items[3].moby;
-            if (obj != 0)
-                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            heroBlock = &g_hero;
-            obj = heroBlock->items[3].moby2;
-            if (obj != 0)
-                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            heroBlock = &g_hero;
-            obj = heroBlock->items[3].glow_moby;
-            if (obj != 0)
-                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        }
-    }
-
-    if (1) {
-        Hero *heroBlock = &g_hero;
-        if ((heroBlock->hide_wrench != 0 && heroBlock->items[0].item_id == ITEM_WRENCH) ||
-            heroBlock->hide_item != 0) {
-            Hero *heroBlock2 = &g_hero;
-            obj = heroBlock2->items[0].moby;
-            if (obj != 0)
-                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        }
+    if ((g_hero.hide_wrench != 0 && g_hero.items[0].item_id == ITEM_WRENCH) ||
+        g_hero.hide_item != 0) {
+        obj = g_hero.items[0].moby;
+        if (obj != 0)
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
 }
 
 /* Set bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_set_pair_flag_bit(void) {
-    Hero *root = &g_hero;
-    Moby *primary = root->moby;
+    Moby *primary = g_hero.moby;
     Moby *secondary;
     primary->flags |= 1;
-    secondary = root->clank_pack_moby;
+    secondary = g_hero.clank_pack_moby;
     if (secondary) secondary->flags |= 1;
 }
 
 /* Clear bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_clear_pair_flag_bit(void) {
-    Hero *root = &g_hero;
-    Moby *primary = root->moby;
+    Moby *primary = g_hero.moby;
     Moby *secondary;
     primary->flags &= ~1;
-    secondary = root->clank_pack_moby;
+    secondary = g_hero.clank_pack_moby;
     if (secondary) secondary->flags &= ~1;
 }
 
@@ -249,7 +226,7 @@ float hero_compute_aim_angle(void)
     aimVec[2] = 0.0f;
     euler_to_matrix(matrix, g_hero.motion.rot);
     transform_vector(aimVec, aimVec, matrix);
-    heroState = ((char *)&g_hero + 0x90) - 0x90;
+    heroState = &g_hero;
 
     if (*(float *)(heroState + 0x2A0) != 0.0f || *(float *)(heroState + 0x2A4) != 0.0f) {
         *(VecQuad *)aimCopy = *(VecQuad *)(heroState + 0x2A0);

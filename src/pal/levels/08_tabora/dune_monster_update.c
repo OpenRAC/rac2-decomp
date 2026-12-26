@@ -257,13 +257,13 @@ resume_patrol:
             } else {
                 vars->patrol_delay = 200;
                 if (!(((moby->group) != 255 &&
-                        (*(int *)(((vars->attack_turn)) + 0)) != (vars->turn_in_group)) ||
+                        (*(int *)(((vars->attack_turn)))) != (vars->turn_in_group)) ||
                     !FastDecTimer(&vars->claim_frames) || !ClaimTaboraSlot(moby, 1, 0) ||
                     (vars->chase_frames))) {
                     vars->sweep = -0.78539824f;
                     vars->sweep_direction = 1.0f;
                     vars->has_claim = 0;
-                    (*(int *)&vars->speed_21C) = 0;
+                    vars->speed_21C = 0;
                     vars->attack_count = 0;
                     if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
                     moby_set_state(moby, 4, 3);
@@ -369,7 +369,7 @@ patrol_heading:
                 qzero(vars->push);
                 (vars->reaction.phase) = 2;
                 if ((moby->next_seq) != 4) anim_start_blended(moby, 4, 0, 40);
-                (*(s16 *)&vars->hit_frames) = 0;
+                vars->hit_frames = 0;
                 qzero(vars->movement);
                 moby->update_dist = (vars->wake_range);
                 moby_set_state(moby, 4, 2);
@@ -427,7 +427,7 @@ patrol_heading:
     hover_update_follow_counters_pal(moby);
     if ((unsigned int)((moby->state) - 2) < 4 && (moby->in_view)) {
         int index = (vars->handle_1E8);
-        if (index != -1 && (*(int *)(((vars->group_size)) + 0))) {
+        if (index != -1 && (*(int *)(((vars->group_size))))) {
             Moby *target = (char *)(g_moby_array + (index << 8));
             if (!target || (target->state) == 0xFE || (target->state) == 0xFD)
                 UpdateNearestTarget(moby, moby->position);

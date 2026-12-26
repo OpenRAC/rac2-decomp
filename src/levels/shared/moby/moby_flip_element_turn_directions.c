@@ -973,7 +973,7 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
     pkt.tex0 = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l02_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l02_state.pos[0] - *(float *)pos,
                             g_camera_l02_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, (void *)&g_camera_l02_state.pos[0]),
                              g_camera_l02_state.pos[2] - *(float *)(pos + 8));
@@ -981,7 +981,7 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
 
     euler_to_matrix(m, quat);
 
-    m[12] = *(float *)(pos + 0);
+    m[12] = *(float *)pos;
     m[13] = *(float *)(pos + 4);
     m[14] = *(float *)(pos + 8);
     m[15] = 1.0f;

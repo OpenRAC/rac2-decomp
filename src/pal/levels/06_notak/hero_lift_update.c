@@ -65,7 +65,7 @@ void hero_l06_lift_update_pal(Moby *obj)
                 DeleteMoby(obj);
                 return;
             }
-            data->point = math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path]) + 0));
+            data->point = math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path])));
             data->timeout = 500;
             if (obj->next_seq != 1) anim_start_blended_pal(obj,1,0,8);
             obj->position[2] = *(float *)((u8 *)(g_path_list[data->path]) + 0x18) - g_lift_path_offset;
@@ -79,7 +79,7 @@ void hero_l06_lift_update_pal(Moby *obj)
         vec_scale_to_length(step,obj->rot_rows,0.060000002f);
         FastVecAdd(obj->position,obj->position,step);
         if (fast_vec_dist(obj->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
-            data->point = (data->point+math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path]) + 0))) % *(s32 *)((u8 *)(g_path_list[data->path]) + 0);
+            data->point = (data->point+math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path])))) % *(s32 *)((u8 *)(g_path_list[data->path]));
             data->timeout = 500;
         }
         break;
@@ -105,7 +105,7 @@ void hero_l06_lift_update_pal(Moby *obj)
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(g_hero.motion.pos,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path]) + 0))) data->wait=((s32)(data->insideWait) * 5 + 2) / 6;
+            if (point_in_path_xy(g_hero.motion.pos,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path])))) data->wait=((s32)(data->insideWait) * 5 + 2) / 6;
             else data->wait=((s32)(data->outsideWait) * 5 + 2) / 6;
         }
         break;

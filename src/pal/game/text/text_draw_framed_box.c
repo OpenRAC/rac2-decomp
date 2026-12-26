@@ -2,6 +2,7 @@
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/render.h"
+#include "globals/screen_width.h"
 
 
 /* Text box laid out by text_panel_init/msg_box_init_state: text at +0xA8, its line table at +0x1D8. */
@@ -9,7 +10,7 @@
 extern int sprintf(char *, char *, ...); /* formats into a buffer */
 extern char g_str_framed_box_fmt_single_spaced[], g_str_framed_box_fmt_double_spaced[], g_str_framed_box_fmt_single_plain[], g_str_framed_box_fmt_double_plain[];
 extern char g_str_framed_box_fmt_single_short[], g_str_framed_box_fmt_double_short[], g_str_string_format[];
-extern int g_screen_width[] __attribute__((sda)); /* screen size: [1] = height */
+extern ScreenWidth g_screen_width __attribute__((sda));
 extern void text_box_draw_frame_pal(char *, unsigned int, unsigned int, float, float, float, float);
 
 /* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
@@ -64,7 +65,7 @@ void text_draw_framed_box_pal(UiTextBox *object, short *box, int style, char *te
     }
     if (center) {
         int height = (unsigned short)box[7];
-        int newTop = (g_screen_width[1] - (short)height) >> 1;
+        int newTop = (g_screen_width.height - (short)height) >> 1;
         int middle = newTop + ((short)height >> 1);
 
         box[1] = newTop + height;

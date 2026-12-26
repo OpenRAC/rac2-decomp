@@ -94,6 +94,6 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         if (moby->state >= 2 && vars->info.morph == 2)
             flamethrower_robot_knock_out_pal(moby);
         vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
-        *(s32 *)&vars->target = (s32)vars->aim.moby;
+        vars->target = vars->aim.moby;
     }
 }

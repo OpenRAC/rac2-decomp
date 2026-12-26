@@ -90,7 +90,7 @@ void ant_bridge_update_pal(char *moby)
             if (0.0006981318f < rate) {
                 vars->rate = rate * -0.5f;
             } else {
-                *(s32 *)&vars->rate = 0;    /* the retail stores the word, not the float */
+                vars->rate = 0;    /* the retail stores the word, not the float */
                 moby_set_state(obj, 5, -1);
             }
         }
@@ -115,7 +115,7 @@ void ant_bridge_update_pal(char *moby)
             if (0.0006981318f < rate) {
                 vars->rate = rate * -0.5f;
             } else {
-                *(s32 *)&vars->rate = 0;    /* the retail stores the word, not the float */
+                vars->rate = 0;    /* the retail stores the word, not the float */
                 moby_set_state(obj, 5, -1);
             }
         }

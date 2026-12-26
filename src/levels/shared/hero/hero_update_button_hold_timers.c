@@ -15,7 +15,7 @@ void hero_update_button_hold_timers(void)
 
     FastDecTimer(&g_hero.quick_swap_tap_timer);
     FastDecTimer(&g_hero.quick_swap_tap_window);
-    hero = ((char *)&g_hero + 0x24F8) - 0x24F8;
+    hero = &g_hero;
     if (0x37 == hero->state.current)
         return;
     if (hero->item_use_locked != 0)

@@ -12,7 +12,7 @@ void label_init_us2(UiLabel *widget)
     widget_init(widget);
     widget->font = (char *)g_font_glyphs_small;
     widget->style = 1;
-    *(int *)&widget->text = 0;
+    widget->text = 0;
     *widget->base.scale = 1.0f;
     (widget->base.scale)[1] = 1.0f;
     widget->alignment = 1;

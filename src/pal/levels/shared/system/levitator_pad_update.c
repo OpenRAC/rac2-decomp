@@ -16,8 +16,6 @@ extern int hero_l11_set_move_state_pal(int, int);
 void levitator_l11_pad_update_pal(Moby *obj)
 {
     LevitatorPadVars *rig = obj->pvars;
-    Hero *hero;
-    Hero *other;
     int word, level, glow;
     float turn, pulse;
 
@@ -34,20 +32,18 @@ void levitator_l11_pad_update_pal(Moby *obj)
                 rig->cam_lock = -1;
             }
         }
-        hero = &g_hero;
-        if (hero->ground_moby == obj && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == obj && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
-                hero->levitator_timer = 0x8;
+                g_hero.levitator_timer = 0x8;
                 turn = rig->turn;
                 if (turn != 0.0f)
-                    hero->levitator_next_power = turn;
+                    g_hero.levitator_next_power = turn;
             }
         } else {
-            other = &g_hero;
-            if (other->state.current == HERO_STATE_LEVITATOR) {
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 level = rig->level;
-                if (level >= 0 && IsPointInCuboid(&other->motion, level) != 0)
+                if (level >= 0 && IsPointInCuboid(&g_hero.motion, level) != 0)
                     hero_l11_set_move_state_pal(HERO_STATE_FALL, 1);
             }
         }

@@ -155,7 +155,7 @@ void DrawNativeQuads(char *object, float x, float y, int flags, float frame, flo
             qcopy((void *)tagPacket,&g_native_quad_gif_tag);
             packet=tagPacket+4;
             g_dma_packet_cursor=packet;
-            payload=(volatile NativeCompactU64 *)packet;
+            payload=(NativeCompactU64 *)packet;
             payload[0]=command;
             payload[1]=0x5c;
             vertex=quad[0];

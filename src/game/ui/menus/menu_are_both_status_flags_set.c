@@ -122,16 +122,16 @@ void update_moby_animation_state(Moby *moby)
     if (moby->seq != 255) {
         u8 *animTable = (u8 *)(*(volatile int *)&moby->pclass + 72);
 
-        moby->cur_frame_data = *(void **)(*(int *)(animTable + (*(volatile u8 *)&moby->seq << 2)) + (moby->frame << 2) + 28);
-        moby->anim_trigger_count = *(u8 *)(*(int *)(animTable + (*(volatile u8 *)&moby->seq << 2)) + 18);
-        moby->loop_sound = *(u8 *)(*(int *)(animTable + (*(volatile u8 *)&moby->seq << 2)) + 17);
+        moby->cur_frame_data = *(void **)(*(int *)(animTable + (moby->seq << 2)) + (moby->frame << 2) + 28);
+        moby->anim_trigger_count = *(u8 *)(*(int *)(animTable + (moby->seq << 2)) + 18);
+        moby->loop_sound = *(u8 *)(*(int *)(animTable + (moby->seq << 2)) + 17);
     } else {
         moby->loop_sound = 255;
         moby->anim_trigger_count = 0;
         moby->cur_frame_data = g_moby_animation_state_pool + (moby->frame << 11);
     }
 
-    moby->next_frame_data = *(void **)(*(int *)(*(volatile int *)&moby->pclass + (moby->next_seq << 2) + 72) + (moby->next_frame << 2) + 28);
+    moby->next_frame_data = *(void **)(*(int *)(*(int *)&moby->pclass + (moby->next_seq << 2) + 72) + (moby->next_frame << 2) + 28);
 }
 
 /* Starts or stops the sound attached to a moby depending on its flags. */

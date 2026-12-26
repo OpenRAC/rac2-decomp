@@ -116,15 +116,13 @@ int leviathan_update_helper_pal(Moby *moby)
             mat_align_to_dir(state->source->rot_rows,g_hit_matrix_buf,0);
         }
         {
-        float half=0.5f;
-        float one=1.f;
         state->height=state->previousHeight=moby->position[2];
         { u16 distance=90; moby->draw_dist=distance; moby->update_dist=distance; }
-        state->f228=0.1f; state->w22C=0; state->f230=one; state->f234=0.1f;
-        state->f170=half;state->f174=half;state->b1B7=1;
+        state->f228=0.1f; state->w22C=0; state->f230=1.f; state->f234=0.1f;
+        state->f170=0.5f;state->f174=0.5f;state->b1B7=1;
         state->f238=0.1f; state->b150=12; state->w188=3; state->b156=5;
         state->f17C=0.15f; state->range=16.f; state->phase=1;
-        if (!state->healthSet) {state->health=one;state->healthSet=1;}
+        if (!state->healthSet) {state->health=1.f;state->healthSet=1;}
         }
         state->w50=0;state->f84=0.5f;state->f54=0.2f;state->f5C=state->f58=0.75f;
         state->f60=1.5707965f;state->f80=0.52359885f;

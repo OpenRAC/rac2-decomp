@@ -45,10 +45,10 @@ extern void moby_trail_add_copy(void *, int, int, float);
 extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_active_tether_object MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 extern char g_cam_follow_matrix[];
 extern CollisionHit g_collision_result;
-#define VIEW (((CameraSystem *)g_camera_l00_state)->rot)
+#define VIEW (((CameraSystem *)&g_camera_l00_state)->rot)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up (PAL: 50 Hz speed and shorter life). */
 char *guided_rocket_create_pal(Moby *owner, void *pos, int mode, int id, char *hint, int flag)
 {

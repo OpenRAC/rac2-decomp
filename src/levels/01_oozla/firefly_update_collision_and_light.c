@@ -51,7 +51,7 @@ void firefly_update_collision_and_light(Moby *moby)
             vars->glow_level += 0.01f;
             if (vars->glow_level > 1.0f) vars->glow_level = 1.0f;
             entry = g_dynamic_light_table + vars->glow_slot * 32;
-            *(float *)(entry + 0) = vars->glow_level;
+            *(float *)entry = vars->glow_level;
             *(float *)(entry + 4) = vars->glow_level * 0.9f;
             *(float *)(entry + 8) = vars->glow_level * 0.3f;
             *(float *)(entry + 0x10) = moby->position[0];

@@ -5,10 +5,11 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/camera.h"
 
 
 typedef struct {char pad[0x158];float angle;char gap[0x370-0x15c];char matrix[64];} InputCamera;
-extern InputCamera g_camera_l00_state;
+extern CameraSystem g_camera_l00_state;
 extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern float hero_compute_aim_angle(void);
 
@@ -40,9 +41,9 @@ void hero_resolve_stick_direction(int mode,float scale) {
             g_hero.strafe_anim_state=dir;
             if(dir==3 && g_hero.stick_magnitude>0.15f) g_hero.lock_no_strafe=1;else g_hero.lock_no_strafe=0;
         }
-        g_hero.motion.move_yaw=FastAddRotations(g_hero.motion.move_yaw,g_camera_l00_state.angle);
+        g_hero.motion.move_yaw=FastAddRotations(g_hero.motion.move_yaw,g_camera_l00_state.rot[2]);
         {float x=stick.x,y=stick.y;stick.y=-x;stick.x=-y;stick.z=stick.w=0.0f;if(g_cheat_mirrored_levels[0]) stick.y=x;}
-        matrix_mul_vec3(g_hero.motion.move_dir,&stick,g_camera_l00_state.matrix);
+        matrix_mul_vec3(g_hero.motion.move_dir,&stick,g_camera_l00_state.matrix[0]);
         g_hero.target_speed=scale*vec_length_xy(&stick);
     }
 }

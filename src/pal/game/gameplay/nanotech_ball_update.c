@@ -116,7 +116,7 @@ void nanotech_ball_update_pal(Moby *moby) {
         qcopy_nc((Vec4A *)moby->rot, (Vec4A *)c->rot);
         vec_scale_to_length(&data->pos, (Vec4A *)moby->rot_rows[2], 0.5f);
         FastVecAdd(&data->pos, &data->pos, (Vec4A *)moby->position);
-        *(int *)&data->f0 = 0;
+        data->f0 = 0;
         data->h8 = 0;
         data->f4 = math_random_float_range(data->f0, 3.1415927f);
         data->h56 = 0;
@@ -184,11 +184,10 @@ void nanotech_ball_update_pal(Moby *moby) {
             }
         }
         {
-            Hero *g = &g_hero;
             int lim = g_player_stats;
-            if (g->vehicle_mode == HERO_AS_CLANK) lim = 4;
-            if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && g->health.hp != 0
-                && (g->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending < lim || (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0 && g->invulnerable_frames == 0))
+            if (g_hero.vehicle_mode == HERO_AS_CLANK) lim = 4;
+            if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && g_hero.health.hp != 0
+                && (g_hero.health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending < lim || (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0 && g_hero.invulnerable_frames == 0))
                 && (data->slots[0] || data->slots[1] || data->slots[2] || data->slots[3] || data->slots[4] || data->slots[5] || data->slots[6] || data->slots[7])
                 && fast_vec_dist((Vec4A *)moby->position, g_hero.motion.pos) < 10.0f
                 && is_nanotech_ball_target_line_clear(moby)) {
@@ -296,10 +295,9 @@ void nanotech_ball_update_pal(Moby *moby) {
             if (emit_four_timed_particle_pairs_pal(moby) != 0 && math_random_int_below(5) == 0) part_spawn_sparkles_pal(moby);
         }
         {
-            Hero *g = &g_hero;
             int lim = g_player_stats;
-            if (g->vehicle_mode == HERO_AS_CLANK) lim = 4;
-            if (g->health.hp == lim && g->invulnerable_frames != 0 && g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) {
+            if (g_hero.vehicle_mode == HERO_AS_CLANK) lim = 4;
+            if (g_hero.health.hp == lim && g_hero.invulnerable_frames != 0 && g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) {
                 int r = ((s32)(g_nanotech_random_value) * 5 + 2) / 6;
                 if (data->h54 < r) {
                     int i;
@@ -329,20 +327,19 @@ void nanotech_ball_update_pal(Moby *moby) {
                 x = (Ext *)(e + 1);
                 if (FastDecTimer(&x->h1E)) {
                     if (data->h56 == 0) {
-                        Hero *g = &g_hero;
                         int lim = g_player_stats;
                         int old_health = 0;
-                        if (g->vehicle_mode == HERO_AS_CLANK) lim = 4;
-                        old_health = g->health.hp;
-                        if (g->health.hp != 0) {
+                        if (g_hero.vehicle_mode == HERO_AS_CLANK) lim = 4;
+                        old_health = g_hero.health.hp;
+                        if (g_hero.health.hp != 0) {
                             int amount = 1;
                             if (g_extras_unlocked_flag) amount = g_nanotech_amount_alt;
                             if (data->special) {
-                                int t = g->health.hp + amount * 4;
-                                g->health.hp = (lim < t) ? lim : t;
+                                int t = g_hero.health.hp + amount * 4;
+                                g_hero.health.hp = (lim < t) ? lim : t;
                             } else {
-                                int t = g->health.hp + amount;
-                                g->health.hp = (lim < t) ? lim : t;
+                                int t = g_hero.health.hp + amount;
+                                g_hero.health.hp = (lim < t) ? lim : t;
                             }
                             if (old_health != g_hero.health.hp) level_forward_value_b_pal(0x12c);
                         }

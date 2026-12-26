@@ -6,6 +6,7 @@
 #include "game/particles.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "globals/part_tex_by_type.h"
 
 /* part_l00_spawn_explosion_burst_2_pal, the PAL copy of part_l00_spawn_explosion_burst_2: the same C, where the
  * frame counts are scaled to 50 Hz and the per-frame rates grow by 6/5 (36/25 for
@@ -20,7 +21,7 @@ extern int g_explosion_burst2_flash_life __attribute__((sda));
 extern float g_default_vector[4] __attribute__((sda));
 typedef struct Cam_00435CE8 Cam_00435CE8;
 extern CameraSystem g_camera_l00_state;
-extern u8 *g_part_tex_l00_by_type[] NOT_SDA;
+extern PartTexByType g_part_tex_l00_by_type NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
 typedef struct BurstPayload {
     u8 pad00[4];
@@ -61,19 +62,19 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
         outer = g_explosion_burst2_outer_scale * state->scale * 210000.0f;
         effect = part_spawn_gravity_fade(object->position, g_default_vector, ((s32)(g_explosion_burst2_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 100, 0, inner,
             outer, 0.0f, 0);
-        if (effect) effect[2] = g_part_tex_l00_by_type[92][0];
+        if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[0];
         effect = part_spawn_gravity_fade(object->position, g_default_vector, ((s32)(g_explosion_burst2_flash_life) * 5 + 2) / 6, 0x63F7, 0, 100, 0, inner,
             outer, 0.0f, 0);
-        if (effect) effect[2] = g_part_tex_l00_by_type[92][0];
+        if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[0];
         for (i = 0; i < 2; i++) {
             effect = part_spawn_gravity_fade(object->position, g_default_vector, ((s32)(g_explosion_burst2_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 127, 0,
                 inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_part_tex_l00_by_type[92][5];
+            if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[5];
         }
         for (i = 0; i < 2; i++) {
             effect = part_spawn_gravity_fade(object->position, g_default_vector, ((s32)(g_explosion_burst2_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 127, 0,
                 inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_part_tex_l00_by_type[92][6];
+            if (effect) effect[2] = g_part_tex_l00_by_type.fire_colors[6];
         }
     }
     {
@@ -104,7 +105,7 @@ void part_l00_spawn_explosion_burst_2_pal(Moby *object)
             phase *= 2;
             effect = part_spawn_fading_drift(position, velocity, ((s32)(lifetime) * 5 + 2) / 6, 0x20FF, -phase, 48, 48, size * 1260000.0f,
                 state->scale * 4200.0f, 0.00584f, 0);
-            if (effect) effect[2] = g_part_tex_l00_by_type[53][0];
+            if (effect) effect[2] = g_part_tex_l00_by_type.spark_colors[0];
         }
     }
     {

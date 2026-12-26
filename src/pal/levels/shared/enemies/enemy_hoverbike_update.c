@@ -74,7 +74,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
         ph = (f32 *)(vars->phases);
         racer_compute_route_lengths(moby);
         moby->state = 1;
-        *(s32 *)&vars->info.aim_height = 0;
+        vars->info.aim_height = 0;
         t0 = g_hoverbike_axes.unk_000[0];
         t1 = g_hoverbike_axes.unk_000[1];
         t2 = g_hoverbike_axes.unk_000[2];
@@ -131,7 +131,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
         (moby->state_time)++;
         break;
     case 4:
-        *(s32 *)&moby->anim_speed = 0;
+        moby->anim_speed = 0;
         if ((u8 *)vars->child != 0)
             *(s32 *)((u8 *)vars->child + 0x48) = 0;
         moby->state = 1;

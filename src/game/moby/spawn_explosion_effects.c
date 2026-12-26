@@ -103,10 +103,8 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 vectors.random[2] += 0.03333333507180214f;
                 {
                     int rem = i % 3;
-                    int one = 1;
-                    int zero = 0;
-                    special = zero;
-                    if (rem == 0) special = one;
+                    special = 0;
+                    if (rem == 0) special = 1;
                 }
                 life = math_random_int_range(60, 90);
                 part_spawn_spinning_debris(position, vectors.random, life, special, 0);
@@ -196,11 +194,8 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
                 CameraSystem *camera = &g_active_camera;
                 if (distance < 20.0f) camera->shake[0].amplitude = 0.4f - distance * 0.017500000074505806f;
                 else camera->shake[0].amplitude = 0.050000011920928955f;
-                {
-                    CameraSystem *state = &g_active_camera;
-                    state->shake[0].frames = 25;
-                    state->shake[0].frames_max = 0;
-                }
+                g_active_camera.shake[0].frames = 25;
+                g_active_camera.shake[0].frames_max = 0;
             }
         }
     }
@@ -212,15 +207,13 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
             vector[3] = blast;
             if (fast_bsphere_check(vector, 100.0f) != -1) {
                 if (blast > 0.0f) {
-                    BlastEffectA *effect = &g_blast_effect_a;
-                    effect->scale[1] = blast;
-                    effect->scale[2] = blast;
-                    effect->scale[0] = blast;
+                    g_blast_effect_a.scale[1] = blast;
+                    g_blast_effect_a.scale[2] = blast;
+                    g_blast_effect_a.scale[0] = blast;
                 } else {
-                    BlastEffectA *effect = &g_blast_effect_a;
-                    effect->scale[1] = 15.0f;
-                    effect->scale[2] = 15.0f;
-                    effect->scale[0] = 15.0f;
+                    g_blast_effect_a.scale[1] = 15.0f;
+                    g_blast_effect_a.scale[2] = 15.0f;
+                    g_blast_effect_a.scale[0] = 15.0f;
                 }
                 if (channels) moby_spawn_template_effect(&g_blast_effect_b, position, 0, 0);
                 else moby_spawn_template_effect(&g_blast_effect_a, position, 0, 0);

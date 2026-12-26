@@ -124,7 +124,7 @@ stop:
         qcopy(state->position, pos);
         qcopy(state->tail.snap.unk1F0, pos);
         snap->unk200 = tail->unk15C - FastVecLength(tail->unk130);
-        *(s32 *)&reset->unk34 = 0;
+        reset->unk34 = 0;
         reset->look_height = follow_copy->look_height;
         reset->distance = tail->distance;
         zero = reset->unk34;
@@ -177,7 +177,7 @@ stop:
     }
     dir[0] = FastCos(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw);
     dir[1] = FastSin(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw);
-    *(s32 *)&dir[2] = 0;
+    dir[2] = 0;
     swing = params->swing * ((params->timer / total) * 0.01745329424738884f);
     if ((params->type != 1 && params->type != 7 && params->type != 9) || at_end == 0) {
         follow_camera_turn_to_direction_at(dir, swing, params->pitch * 0.01745329424738884f);

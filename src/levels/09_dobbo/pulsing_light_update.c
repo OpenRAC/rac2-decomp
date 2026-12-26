@@ -124,7 +124,7 @@ void pulsing_l09_light_update(Moby *moby)
                 light = g_sound_effect_table + (pvars->light_slot << 5);
                 qcopy(light->origin, moby->position);
                 light->origin[3] = mixed_radius;
-                *(float *)((char *)light + 0) = mixed_red;
+                *(float *)((char *)light) = mixed_red;
                 light->spread_y = mixed_green;
                 light->spread_z = mixed_blue;
                 *(float *)((char *)light + 0xC) = IntToFloat(pvars->strength) * 0.01f;

@@ -31,7 +31,7 @@ void path_guide_update_pal(Moby *obj)
     case 0: {
         DobboPath *path;
         path = g_path_l09_table[vars->guide_path];
-        *(int *)&vars->distance=0;
+        vars->distance=0;
         vars->path=path;
         distance = fast_vec_dist(path->points[0],path->points[1]);
         inverse = 1.0f / distance;
@@ -44,7 +44,7 @@ void path_guide_update_pal(Moby *obj)
         if (g_hero.state.current==HERO_STATE_RIDE) {
             hero_target=g_hero.ship_moby;
             if(hero_target && hero_target->oclass==MOBY_CLASS_GLIDER && hero_target->state!=0xfe && hero_target->state!=0xfd) {
-                obj->update_dist=0xff; obj->draw_dist=0x3ff; *(int *)&vars->distance=0;
+                obj->update_dist=0xff; obj->draw_dist=0x3ff; vars->distance=0;
                 if(obj->next_seq!=4) anim_start_blended_pal(obj,4,0,10);
                 moby_set_state(obj,1,-1);
             }
@@ -95,7 +95,7 @@ void path_guide_update_pal(Moby *obj)
     if(obj->next_seq==0) {
         if(vec_distance_xy(obj->position,(g_hero.motion.pos))<8.0f &&
            FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707965f) {
-            if(FastVecLength((g_hero.motion.displacement))>0.01f) vars->timer_290=100;
+            if(FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_290=100;
             else fast_dec_word_timer(&vars->timer_290);
         } else if(vars->timer_290) { vars->timer_290=0; qcopy(vars->look_target,(g_hero.motion.body_center)); }
         if(fast_dec_word_timer(&vars->timer_294)) {

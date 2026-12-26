@@ -515,7 +515,6 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
     float up_direction[4];
     float line_start[4];
     float line_end[4];
-    char *hit_position;
     char *hit_info;
 
     gravity_get_up_direction(moby->position, (char *)up_direction, 1);
@@ -524,12 +523,11 @@ void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
     FastVecAdd((char *)line_start, (char *)line_start, moby->position);
     FastVecAdd((char *)line_end, (char *)line_end, moby->position);
     if (CollLine((char *)line_start, (char *)line_end, 0, moby, 0)) {
-        hit_position = &g_scratch_vec;
-        controller->ground_height = gravity_get_center_distance(hit_position);
-        hit_info = hit_position - 0x20;
+        controller->ground_height = gravity_get_center_distance(&g_scratch_vec);
+        hit_info = &g_scratch_vec - 0x20;
         *(int *)((char *)controller + 0x88) = *(int *)(hit_info + 0x18);
         controller->ground_shape = *(int *)(hit_info + 0x1C);
-        vec_scale_to_length((float *)(controller->ground_normal), (float *)(hit_position + 0x20), 1.0f);
+        vec_scale_to_length((float *)(controller->ground_normal), (float *)(&g_scratch_vec + 0x20), 1.0f);
     } else {
         *(int *)((char *)controller + 0x90) = 0;
         controller->ground_moby = 0;
@@ -574,7 +572,7 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
         range = *(short **)((char *)config + 8);
         fraction = roll / IntToFloat(range[1] - range[0]);
 
-        pair = *(int **)((char *)config + 0);
+        pair = *(int **)((char *)config);
         rec->color = math_lerp_int_fraction(pair[0], pair[1], fraction);
 
         values = *(short **)((char *)config + 4);

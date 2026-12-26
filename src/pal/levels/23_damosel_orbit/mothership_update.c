@@ -15,6 +15,7 @@
 #include "game/text.h"
 #include "game/collision.h"
 #include "structs/moby.h"
+#include "globals/path_end_masks.h"
 
 typedef struct L23Boss L23Boss;
 
@@ -143,7 +144,7 @@ extern int g_mothership_beam_handles[8][3];
 extern Moby *g_mothership_beam_end_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
 extern Moby *g_mothership_crowd_mobys[];
-extern unsigned char g_path_end_masks[0xFE0];
+extern PathEndMasks g_path_end_masks[];
 extern void mothership_project_point_onto_surface(void *, float);
 extern void mothership_link_touching_path_ends(Moby *);
 extern void part_spawn_random_path_effects(Moby *);
@@ -300,7 +301,7 @@ void mothership_update_pal(Moby *moby) {
         vars->f80 = 1.55334318f;
         moby_set_controller_speed_limits(moby, 0.028f, 0.76000005f, 0.0025132746f, 0.25132746f);
         moby_set_state(moby, 2, 0);
-        memset(g_path_end_masks, 0, 0xFE0);
+        memset((unsigned char *)g_path_end_masks, 0, 0xFE0);
         vars->h390 = 0;
         vars->h39C = -1;
         vars->h39A = -1;
@@ -356,23 +357,22 @@ void mothership_update_pal(Moby *moby) {
     if (vars->m610) vars->m610->scale = vars->m610->pclass->scale * g_mothership_scale_factor;
     if (vars->m614) vars->m614->scale = vars->m614->pclass->scale * g_mothership_scale_factor;
     if (g_boss_part_age_counter) {
-        Hero *game = &g_hero;
         PadState *pad = (PadState *)&g_pad_state;
         g_boss_part_age_counter++;
-        game->move_lock_timer = 8;
+        g_hero.move_lock_timer = 8;
         vars->h390 = 0;
         if (pad->pressed & 0x50) {
             g_boss_part_age_counter = 0;
             moby_set_state(moby, 1, 0);
-            game->move_lock_timer = 17;
+            g_hero.move_lock_timer = 17;
             pad->pressed = 0;
             g_boss_hud_timer = (((int)(g_mothership_init_value_a) * 5 + 2) / 6);
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x106b), -1);
         } else if (g_boss_part_age_counter < 30) {
-            game->state.current = HERO_STATE_IDLE;
+            g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation_pal();
-            release_moby_animation_slot(game->moby, (&game->vehicle_hp));
-            game->giant_clank_high_jump = 0;
+            release_moby_animation_slot(g_hero.moby, (&g_hero.vehicle_hp));
+            g_hero.giant_clank_high_jump = 0;
             hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
         }
     }

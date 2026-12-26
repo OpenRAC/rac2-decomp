@@ -113,7 +113,7 @@ void UpdateBouncingChildLauncher(Moby *obj) {
                 matrix_mul_vec3(muzzle_pos, g_turret_l18_muzzle_offset, ((float *)obj->rot_rows[0]));
                 FastVecAdd(muzzle_pos, muzzle_pos, obj->position);
                 protopet_launch_shot(child, muzzle_pos, velocity);
-                *(s32 *)&child->parent = (s32)obj;
+                child->parent = obj;
                 vars->fireTimer = math_random_int_range(g_turret_fire_timer_min, g_turret_fire_timer_max);
             }
         } else if (vars->fireTimer == -1) {

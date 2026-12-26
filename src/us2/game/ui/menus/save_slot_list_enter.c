@@ -34,14 +34,13 @@ int save_slot_location_text_draw_us2(int *box)
 {
     char name_buffer[64];
     char *menu_state = g_menu_system;
-    MemoryCardState *slots = &g_memcard_state;
     int location_index;
     int second_line_id;
     int y_offset;
 
-    location_index = slots->card[0].slots[*(int *)(*(char **)(*(char **)(menu_state + 0x14) + 0xE8) + 0x40)].level % 0x1C;
+    location_index = g_memcard_state.card[0].slots[*(int *)(*(char **)(*(char **)(menu_state + 0x14) + 0xE8) + 0x40)].level % 0x1C;
     SetupGifPaging(0);
-    if (slots->state < CARD_FORMAT && slots->job < 0 && *(int *)(menu_state + 0x164) >= 11 && slots->card[0].type == CARD_TYPE_PS2) {
+    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && *(int *)(menu_state + 0x164) >= 11 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
         if (location_index == -1) {
             text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0x2DAA), -1);
         } else {

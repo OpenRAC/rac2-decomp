@@ -62,7 +62,7 @@ char *visibomb_create_missile_pal(Moby *owner, char *position, float yaw, float 
         state->field08 = 0;
         state->field0c = 0;
         if (g_hero.ground_moby && moby_get_ride(g_hero.ground_moby))
-            state->speed = FastVecLength((g_hero.motion.displacement));
+            state->speed = FastVecLength(g_hero.motion.displacement);
         else state->speed = 0;
         state->field18 = 0;
         state->field1c = 0;
@@ -98,7 +98,7 @@ char *visibomb_create_missile_pal(Moby *owner, char *position, float yaw, float 
         ForceClaimNotice(6, 0, 1);
         if (g_hero_locked_flag) {
             actor->flags |= MOBY_OWN_MATRIX;
-            qcopy(actor->rot_rows, (g_hero.facing));
+            qcopy(actor->rot_rows, g_hero.facing);
             gravity_get_up_direction(actor->position, actor->rot_rows[2], 1);
             FastVecCross(side, actor->rot_rows, actor->rot_rows[2]);
             vec_scale_to_length(actor->rot_rows[1], side, 1.0f);

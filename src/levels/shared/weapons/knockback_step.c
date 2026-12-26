@@ -30,7 +30,6 @@ int knockback_step(Moby *moby, Knockback *knock) {
     float slide_vec[4];
     float speed, root0, root1, clamped_speed;
 
-    Vec4 *hit;
     char *hit_record;
     int flags = 0;
 
@@ -168,15 +167,14 @@ int knockback_step(Moby *moby, Knockback *knock) {
     }
     if (coll_test_point(end_pos, 36, moby, IntToFloat(knock->radius) * unit_scale) != 0) {
         flags |= 2;
-        hit = &g_trace_hit_info;
-        qcopy(moby->position, hit);
+        qcopy(moby->position, &g_trace_hit_info);
         one = 1.0f;
         moby->position[2] = moby->position[2] - knock->height;
-        vec_scale_to_length(hit_normal, (char *)hit + 0x10, one);
+        vec_scale_to_length(hit_normal, (char *)&g_trace_hit_info + 0x10, one);
         if (0.7070000171661377f <= hit_normal[2]) {
             float impact = FastVecDot(knock->velocity, hit_normal);
             if (impact < 0.0f) {
-                hit_record = (char *)hit - 0x30;
+                hit_record = (char *)&g_trace_hit_info - 0x30;
                 if (*(int *)(hit_record + 0x18) == 0 || *(int *)(hit_record + 0x1C) > 0) {
                     flags |= 1;
                     knock->phase = 2;

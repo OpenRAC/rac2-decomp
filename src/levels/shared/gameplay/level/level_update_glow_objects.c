@@ -52,34 +52,33 @@ void level_update_glow_objects(char *object)
 
     {
         Moby *listObject;
-        Hero *hero = &g_hero;
 
-        listObject = hero->items[2].moby;
+        listObject = g_hero.items[2].moby;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->items[1].moby;
+        listObject = g_hero.items[1].moby;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->items[1].moby2;
+        listObject = g_hero.items[1].moby2;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->items[4].moby;
+        listObject = g_hero.items[4].moby;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->items[4].moby2;
+        listObject = g_hero.items[4].moby2;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->items[4].moby3;
+        listObject = g_hero.items[4].moby3;
         if (listObject != 0) {
             flags = listObject->flags;
             listObject->flags = flags & 0xFFFE;

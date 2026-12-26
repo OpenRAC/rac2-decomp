@@ -55,7 +55,7 @@ void portal_update_us2(Moby *moby) {
     }
     case 1:
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            FastVecSub(position, (g_hero.motion.pos), moby->position);
+            FastVecSub(position, g_hero.motion.pos, moby->position);
             vec_transform_by_object_or_given(moby, position, position, 0);
             if (position[2] < -0.6f) {
                 int map_index;

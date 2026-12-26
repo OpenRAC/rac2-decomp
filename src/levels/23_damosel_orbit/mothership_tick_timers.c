@@ -4,6 +4,7 @@
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "globals/path_end_masks.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselPartResetVars {
@@ -49,7 +50,7 @@ extern s32 math_get_mask_bit(u64, s32);
 
 extern int *g_path_lists[];
 
-extern char g_path_end_masks[];
+extern PathEndMasks g_path_end_masks[];
 
 /* Returns 0 when bit arg of the slot's first mask is set; otherwise tests the second mask and
    returns the slot's count minus one. */
@@ -59,11 +60,11 @@ s32 mothership_test_path_end_mask(Moby *moby, s32 index, s32 arg) {
     s32 slotId;
     s32 lastIndex;
 
-    if (math_get_mask_bit(*(u64 *)(g_path_end_masks + (*slot << 4)), arg) != 0)
+    if (math_get_mask_bit(*(u64 *)((char *)g_path_end_masks + (*slot << 4)), arg) != 0)
         return 0;
     slotId = *slot;
     lastIndex = *g_path_lists[slotId] - 1;
-    math_get_mask_bit(*(u64 *)(g_path_end_masks + (slotId << 4) + 8), arg);
+    math_get_mask_bit(*(u64 *)((char *)g_path_end_masks + (slotId << 4) + 8), arg);
     return lastIndex;
 }
 
@@ -74,7 +75,7 @@ s32 math_get_mask_bit(u64 value, s32 shift) { return (s32)((value >> shift) & 1)
 void mothership_push_path_history(Moby *moby, s16 newValue) {
     MothershipVars *state = moby->pvars;
     s16 ringPos = state->ring_position;
-    u16 oldValue = *(u16 *)&state->path_slot;
+    u16 oldValue = state->path_slot;
     int byteOffset;
     int nextPos;
 
@@ -137,7 +138,7 @@ void mothership_clear_measure_flags(Moby *moby) {
     MothershipVars *state = moby->pvars;
 
     state->speed_change = 0;
-    *(s32 *)&state->speed_now = 0;
+    state->speed_now = 0;
     state->unk_5DC = 0;
 }
 

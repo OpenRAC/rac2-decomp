@@ -25,7 +25,7 @@ void tracked_target_offsets_update_pal(char *moby)
             target = *(char **)(slot + 0x18);
             FastVecScale(offset, offset, *(float *)(target + 0xC) * 0.0008300250046886504f);
             target = *(char **)(slot + 0x18);
-            offset[0] += *(float *)(target + 0) * 0.0009764999849721789f;
+            offset[0] += *(float *)target * 0.0009764999849721789f;
             offset[1] += *(float *)(target + 4) * 0.0009764999849721789f;
             offset[2] += *(float *)(target + 8) * 0.0009764999849721789f;
         }

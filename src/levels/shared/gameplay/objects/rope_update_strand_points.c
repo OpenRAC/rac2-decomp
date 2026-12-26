@@ -56,7 +56,7 @@ void rope_update_strand_points(Moby *object)
                 qcopy_nc(&g_rope_strand_points[state->burst_count + row][column], &source[column + 1]);
             if (state->flags & 8) {
                 float distance, strength;
-                FastVecSub(&toward, (g_hero.motion.pos), state->origin);
+                FastVecSub(&toward, g_hero.motion.pos, state->origin);
                 distance = FastVecLength(&toward);
                 vec_scale_to_length(&toward, &toward, 1.1f);
                 if (!(distance > state->radius + 1.1f)) {

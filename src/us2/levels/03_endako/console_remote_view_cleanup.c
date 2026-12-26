@@ -20,12 +20,10 @@ void console_remote_view_cleanup_us2(char *arg_moby)
 {
     Moby *moby = arg_moby;
     char *vars = moby->pvars;
-    Hero *resident;
     void *view_data;
 
     func_2B8510(0);
-    resident = &g_hero;
-    resident->pack_disabled = 0;
+    g_hero.pack_disabled = 0;
     func_313378(moby->mission);
     g_remote_view_done_flag = 1;
     *(u8 *)0x001A7B3A = 1;
@@ -42,6 +40,6 @@ void console_remote_view_cleanup_us2(char *arg_moby)
     func_311758(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
     moby->glow_color = 0x80468CDC;
     func_32F140(*(s32 *)(vars + 0x24), -1);
-    func_359FD0(&resident->motion, resident->motion.rot);
+    func_359FD0(&g_hero.motion, g_hero.motion.rot);
     func_30D710(0, -1);
 }

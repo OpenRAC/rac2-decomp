@@ -41,14 +41,13 @@ extern void water_update_controller_pal(L08SpawnBlock *);
 void water_update_pal(Moby *object)
 {
     L08SpawnBlock block;
-    Hero *level = &g_hero;
-    Moby *player = level->ship_moby;
+    Moby *player = g_hero.ship_moby;
     WaterVars *state;
     int count;
 
     if (player != 0 && player->oclass == 0x45 &&
         player->state != 0xFE && player->state != 0xFD &&
-        level->state.current == HERO_STATE_RIDE)
+        g_hero.state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;
     if (state == 0)

@@ -29,9 +29,9 @@ void hero_update_held_object_pal(void) {
         qcopy(p, (VecQuad *)g_hero.motion.pos);
         qcopy(obj->rot, (VecQuad *)g_hero.motion.rot);
         obj->draw_dist = 0x40;
-        *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x31) = 1;
-        *(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x30) = 0;
-        *(u16 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x34) = 0;
+        g_hero.clank_pack_moby->in_view = 1;
+        g_hero.clank_pack_moby->update_dist = 0;
+        g_hero.clank_pack_moby->flags = 0;
         refresh_moby_spatial_bounds(g_hero.clank_pack_moby);
         if (g_hero.clank_pack_moby == 0) {
             return;
@@ -47,10 +47,10 @@ void hero_update_held_object_pal(void) {
         s.euler[2] = -((float *)(VecQuad *)g_hero.motion.rot)[2];
         euler_to_matrix(s.rotation, s.euler);
         multiply_matrix(s.matrix, s.matrix, s.rotation);
-        copy_matrix3x4(*(u8 * *)((char *)&g_hero + 0x1860) + 0xC0, s.matrix);
-        *(u64 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x38) = g_hero.moby->light;
+        copy_matrix3x4(g_hero.clank_pack_moby->rot_rows, s.matrix);
+        g_hero.clank_pack_moby->light = g_hero.moby->light;
         if (g_hero.state.current == HERO_STATE_CLANK_GLIDE) {
-            if (*(u8 *)(*(u8 * *)((char *)&g_hero + 0x1860) + 0x43) != 1) {
+            if (g_hero.clank_pack_moby->next_seq != 1) {
                 anim_start_blended_pal(g_hero.clank_pack_moby, 1, 0, 0x8);
             }
         } else {

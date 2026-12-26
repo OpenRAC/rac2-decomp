@@ -161,7 +161,7 @@ void target_tether_draw_beam_pal(Moby *moby)
         g_hero.move_lock_timer = 25;
         moby_set_flag_bit(control->moby, 1);
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
-            level_capture_checkpoint_state((Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
     }
     if (control->f44 > dist) {

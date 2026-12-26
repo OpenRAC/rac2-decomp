@@ -255,9 +255,8 @@ void protopet_run_state_machine_pal(Moby *object)
             if (count != 0) {
                 for (i = 0; i < count; i++) {
                     u8 *e = g_nearby_hit_targets[i];
-                    Hero *h = &g_hero;
-                    if (e == h->moby) {
-                        qcopy(q, h->motion.pos);
+                    if (e == g_hero.moby) {
+                        qcopy(q, g_hero.motion.pos);
                     } else {
                         qcopy(q, e + 0x10);
                         if (*(s16 *)(e + 0xAA) == MOBY_CLASS_PROTOPET) {
@@ -482,7 +481,7 @@ void protopet_run_state_machine_pal(Moby *object)
                     if (coll_test_point(p, 1, object, state->move.radius + 0.2f) != 0) {
                         hit = g_tether_l18_hit_result[0];
                         if (hit != 0 && hit->oclass != MOBY_CLASS_PROTOPET) {
-                            *(s32 *)&state->info.health = 0;
+                            state->info.health = 0;
                             vec_scale_to_length(q, object->rot_rows, -1.0f);
                             vec_add_random_offset(q, 0.3f);
                             moby_start_hit_reaction_pal(object, &state->reaction.fade.timer, q, 2);
@@ -551,7 +550,7 @@ void protopet_run_state_machine_pal(Moby *object)
             object->anim_speed = 1.0f;
         }
         if ((object->anim_flags & MOBY_ANIM_ENDED) || object->state_time >= 0x33) {
-            *(s32 *)&state->info.health = 0;
+            state->info.health = 0;
             SetDeathBits_pal(object, 0, 1);
             protopet_end_action(object, 0);
         }

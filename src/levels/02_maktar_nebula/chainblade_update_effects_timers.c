@@ -65,7 +65,7 @@ void chainblade_update_effects_timers(Moby *self) {
         state->throw_frames = -1;
     }
     state->throw_frames = (unsigned short)state->throw_frames + 1;
-    state->timer = *(u16 *)&state->timer + 1;
+    state->timer = state->timer + 1;
     joint_turn_set_cheat_scale(self, &state->joint6_turn, 6, 1, 2.5f);
 }
 
@@ -196,7 +196,7 @@ void chainblade_spawn_chain_links(Moby *self) {
             *(unsigned char *)(*slots + 0x30) = 0;
             *(unsigned short *)(*slots + 0x32) = (u16)self->draw_dist;
             *(unsigned long long *)(*slots + 0x38) =
-                *(unsigned long long *)&self->light;
+                self->light;
             *(unsigned short *)(*slots + 0x34) |= 1;
             *(unsigned char *)(*slots + 0x31) = 0;
         }
@@ -249,7 +249,7 @@ void chainblade_end_chain_throw(Moby *self) {
 
     if (trail != 0) {
         chainblade_free_effect_trail(trail);
-        *(int *)&state->child = 0;
+        state->child = 0;
     }
     state->left_block.scale_on = 0;
     state->left_block.scale.f[2] = 1.0f;
@@ -280,7 +280,7 @@ void chainblade_free_chain_links(Moby *self) {
 
     if (trail != 0) {
         chainblade_free_effect_trail(trail);
-        *(int *)&state->child = 0;
+        state->child = 0;
     }
     leftBlock = &state->left_block;
     slots = (char **)&state->links;
@@ -393,7 +393,6 @@ void chainblade_release_held_actors(Moby *self) {
     }
     actor = state->actor_10;
     for (count = 0, i = 0; i < 3; i++) {
-        Hero *hero = &g_hero;
 
         if (i == 1) {
             actor = state->actor_14;
@@ -407,8 +406,8 @@ void chainblade_release_held_actors(Moby *self) {
         *(int *)(actor + 0xF0) = 0;
         *(int *)(actor + 0xF4) = 0;
         *(float *)(actor + 0xF8) =
-            fast_arc_tan(hero->motion.pos[0] - *(float *)(actor + 0x10),
-                          hero->motion.pos[1] - *(float *)(actor + 0x14));
+            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(actor + 0x10),
+                          g_hero.motion.pos[1] - *(float *)(actor + 0x14));
         *(int *)(actor + 0xFC) = 0;
         switch (*(short *)(actor + 0xAA)) {
         case 0x9CA: /* moby class 2506 */
@@ -426,9 +425,9 @@ void chainblade_release_held_actors(Moby *self) {
             break;
         }
     }
-    *(int *)&state->actor_10 = 0;
-    *(int *)&state->actor_14 = 0;
-    *(int *)&state->actor_18 = 0;
+    state->actor_10 = 0;
+    state->actor_14 = 0;
+    state->actor_18 = 0;
 }
 
 /* Updates the turret's linked object each frame: animates it, copies its tint, draws effects and hides it when the camera is very close. */

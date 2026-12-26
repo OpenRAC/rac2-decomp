@@ -27,6 +27,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/collision.h"
 
 
 /* The parts of the hero that this file reads. */
@@ -121,7 +122,7 @@ extern f32 g_camera_eye_state[];
 extern f32 g_camera_yaw[]; /* the yaw of the camera (assumed). KEPT: an array, for the order of a load. */
 extern f32 g_coll_hit_position[]; /* where CollLine hit */
 extern f32 g_coll_hit_normal[]; /* 8 floats after g_coll_hit_position */
-extern f32 g_collision_hit[]; /* the whole result: the position is at 8 */
+extern CollisionHit g_collision_hit;
 extern int g_nearby_mobys[];
 extern u8 *g_part_tex_burst_ember_table;
 extern u8 *g_part_tex_drifting;
@@ -135,7 +136,7 @@ static __inline__ void particle_copy_xyz(float *dst, float *src)
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
-    *(int *)&dst[3] = 0;
+    dst[3] = 0;
 }
 
 /* ---- Simple particles, bubbles and drops ---- */
@@ -166,7 +167,7 @@ void part_update_bubble(Particle *particle)
         return;
     }
     if (particle->position[2] > bubble->surface_z) {
-        *(int *)&bubble->velocity[2] = 0;
+        bubble->velocity[2] = 0;
         if (particle->timer >= BUBBLE_FADE_TIME - 1) {
             particle->timer = BUBBLE_FADE_TIME - 2;
         }
@@ -238,8 +239,8 @@ void part_update_water_drop(Particle *particle)
         FastVecAdd(next, particle->position, drop->velocity);
         if (CollLine(particle->position, next, 2, 0, 0)) {
             if (GetCollHitMaterial() != COLL_WATER) {
-                g_collision_hit[10] += 0.05f;
-                part_spawn_puff(&g_collision_hit[8], -1, 0.25f, 3150.0f);
+                g_collision_hit.point.f[2] += 0.05f;
+                part_spawn_puff(g_collision_hit.point.f, -1, 0.25f, 3150.0f);
             }
             part_kill(particle);
             return;
@@ -608,7 +609,7 @@ void part_update_cloud(Particle *particle)
         }
         particle->position[3] = CARRIED_FROM_NOW;
     }
-    FastVecScale(up, (g_hero.gravity_dir), cloud->up_speed);
+    FastVecScale(up, g_hero.gravity_dir, cloud->up_speed);
     FastVecAdd(velocity, velocity, up);
     FastVecScale(velocity, velocity, cloud->velocity_scale);
     cloud->velocity[0] = velocity[0];
@@ -657,7 +658,7 @@ void *part_spawn_ripple(void *position, float size, void *surface_z, float size_
         ripple->velocity[1] = FastSin(angle) * speed;
         ripple->surface_z = surface_z;
         ripple->size_step = size_step;
-        *(int *)&ripple->velocity[2] = 0;
+        ripple->velocity[2] = 0;
     }
     return particle;
 }
@@ -1002,7 +1003,7 @@ Particle *part_spawn_fading(float size, void *position, int color, u8 spin, int 
 
         picture->follows_hero = follows_hero;
         if (follows_hero == 1) {
-            r1_func_001F9BF0(picture, position, (g_hero.motion.pos));
+            r1_func_001F9BF0(picture, position, g_hero.motion.pos);
         }
         qcopy(particle->position, position);
         particle->color = color;
@@ -1027,7 +1028,7 @@ void part_update_view_anchored(Particle *particle)
     TimedPicture *picture = (TimedPicture *)particle->data;
 
     if (picture->follows_hero == 1) {
-        FastVecAdd(particle->position, (g_hero.motion.pos), picture);
+        FastVecAdd(particle->position, g_hero.motion.pos, picture);
     }
     if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
@@ -1043,15 +1044,14 @@ void part_update_size_fade(Particle *particle)
     float left;
 
     if (glow->follows_hero == 1) {
-        Hero *hero = &g_hero;
 
-        particle->position[0] = hero->motion.pos[0] + glow->hero_offset[0];
-        particle->position[1] = hero->motion.pos[1] + glow->hero_offset[1];
-        particle->position[2] = hero->motion.pos[2] + glow->hero_offset[2];
+        particle->position[0] = g_hero.motion.pos[0] + glow->hero_offset[0];
+        particle->position[1] = g_hero.motion.pos[1] + glow->hero_offset[1];
+        particle->position[2] = g_hero.motion.pos[2] + glow->hero_offset[2];
         FastVecAdd(particle->position, particle->position, glow);
-        glow->hero_offset[0] = particle->position[0] - hero->motion.pos[0];
-        glow->hero_offset[1] = particle->position[1] - hero->motion.pos[1];
-        glow->hero_offset[2] = particle->position[2] - hero->motion.pos[2];
+        glow->hero_offset[0] = particle->position[0] - g_hero.motion.pos[0];
+        glow->hero_offset[1] = particle->position[1] - g_hero.motion.pos[1];
+        glow->hero_offset[2] = particle->position[2] - g_hero.motion.pos[2];
     } else {
         FastVecAdd(particle->position, particle->position, glow);
     }
@@ -1350,7 +1350,7 @@ void part_update_attracted(Particle *particle)
     if (g_game_time[0] & 1) {
         particle->spin++;
     }
-    distance = fast_vec_dist(particle->position, (g_hero.motion.body_center));
+    distance = fast_vec_dist(particle->position, g_hero.motion.body_center);
     if ((distance < 5.0f) && (motion->target[2] > 0.0f)) {
         f32 *to_target = start_velocity;
 
@@ -1454,7 +1454,7 @@ void part_update_dragged_falling(Particle *particle)
         }
     } else {
         if (color_decrease_alpha(&particle->color, motion->alpha_step)) {
-            *(int *)&particle->size = 0;
+            particle->size = 0;
             part_kill(particle);
         }
     }
@@ -1538,17 +1538,14 @@ void part_update_burst_ember(Particle *particle)
             part_kill(particle);
         }
         vec_clear_128(&info);
-        {
-            Hero *hero = &g_hero;
 
-            info.source = hero->moby;
-            info.flags = HIT_FROM_MOBY;
-            info.kind = 2;
-            info.source_class = MOBY_CLASS_FIREBOOT_WEAPON;
-            info.strength = 1;
-            info.damage = 1.0f;
-            info.has_push = 0;
-        }
+        info.source = g_hero.moby;
+        info.flags = HIT_FROM_MOBY;
+        info.kind = 2;
+        info.source_class = MOBY_CLASS_FIREBOOT_WEAPON;
+        info.strength = 1;
+        info.damage = 1.0f;
+        info.has_push = 0;
         if ((g_game_time[0] + ember->hit_frame) % 10 == 0) {
             coll_process_hit(particle->position, 0.2f, 16, info.source, &info);
         }
@@ -1915,7 +1912,7 @@ Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravi
         FastVecSub(((SparkTrail *)particle->data)->tail, origin, step);
         particle->timer = life;
         particle->position[3] = 0.05f;
-        particle->spin = *(u8 *)&particle->timer - 15; /* how long it fades out */
+        particle->spin = particle->timer - 15; /* how long it fades out */
         ((SparkTrail *)particle->data)->tail[3] = 2.0f;
     }
     return particle;

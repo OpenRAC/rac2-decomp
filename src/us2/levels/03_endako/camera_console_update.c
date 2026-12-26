@@ -82,7 +82,7 @@ void camera_console_update_us2(Moby *moby)
         g_hero.invulnerable_frames = 5;
         if (g_pad_held_flags & 0x10) {
             cam_set_mode_state(0);
-            hero_reset_position_and_direction((g_hero.motion.pos), (g_hero.motion.rot), 0, 1);
+            hero_reset_position_and_direction(g_hero.motion.pos, g_hero.motion.rot, 0, 1);
             g_hero.ship_moby = 0;
             console_end_remote_view(g_moby_record_base + (vars->linked_moby << 8));
             g_camera_l03_state.unk_3D4 = 64.42f;

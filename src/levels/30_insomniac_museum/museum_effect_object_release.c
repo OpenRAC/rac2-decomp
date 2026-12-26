@@ -141,7 +141,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
     long buttons;
     switch (moby->state) {
     case 0:
-        *(int *)&moby->position[3] = 0;
+        moby->position[3] = 0;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -178,7 +178,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
     }
     if (moby->position[3] >= 45.0f) {
         int color;
-        *(int *)&moby->position[3] = 0;
+        moby->position[3] = 0;
         color = (vars->unk_28 << 16) | (vars->unk_24 << 8) | vars->unk_20;
         *(char **)vars = museum_explosion_spawn(moby->position, vars->unk_04, vars->shake, vars->unk_0C, vars->unk_10, vars->unk_14, vars->unk_18, vars->unk_1C, vars->sound, vars->unk_34, vars->unk_38, color);
     }

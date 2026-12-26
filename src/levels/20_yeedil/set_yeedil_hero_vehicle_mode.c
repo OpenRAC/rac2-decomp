@@ -11,13 +11,14 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/ui.h"
+#include "structs/collision.h"
 
 typedef struct {
     unsigned char pad0[0x18]; int contact; int count;
     unsigned char pad20[0x20]; Vec4f normal;
 } ContactView;
-extern unsigned char g_collision_contact[];
-#define CONTACT ((ContactView *)g_collision_contact)
+extern CollisionHit g_collision_contact;
+#define CONTACT ((ContactView *)&g_collision_contact)
 /* EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_point(float *, float, float, int, float);
 
@@ -40,26 +41,23 @@ extern void UpdateYeedilHeroCollisionCapsule(void);
 /* Puts the hero into a new mode (on foot or riding) and attaches it to the given object. */
 void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
 {
-    Hero *hero = &g_hero;
     s32 mode = new_mode;
     char *vehicle = attach_object;
     s32 state_id = move_state;
-    Hero *block;
     cancel_hero_item_animation();
-    hero->force_wrench = 1;
+    g_hero.force_wrench = 1;
     UpdateHeroSlotCallbacks();
-    *(s32 *)&hero->moby = (s32)hero->own_moby;
-    moby_trail_end(&hero->trail);
-    moby_trail_end(&hero->wrench_trail);
-    ((Moby *)hero->moby)->ray_collision = -1;
-    if (mode != 4 || hero->vehicle_mode != mode)
+    g_hero.moby = g_hero.own_moby;
+    moby_trail_end(&g_hero.trail);
+    moby_trail_end(&g_hero.wrench_trail);
+    ((Moby *)g_hero.moby)->ray_collision = -1;
+    if (mode != 4 || g_hero.vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
-    block = &g_hero;
-    block->vehicle_mode = mode;
-    *(s32 *)&block->vehicle_moby = (s32)vehicle;
-    *(s32 *)&block->moby = (s32)vehicle;
+    g_hero.vehicle_mode = mode;
+    g_hero.vehicle_moby = (s32)vehicle;
+    g_hero.moby = (s32)vehicle;
     if ((mode & 0xFF) == 1) {
         if (g_pad_pressed_flags[0] & 0x10) {
             hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init, (void *)UpdateRadialMenuSelection,
@@ -68,27 +66,26 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
         }
     }
     UpdateYeedilHeroCollisionCapsule();
-    hero = &g_hero;
-    hero->capsule_top = hero->capsule_top_target;
-    hero->capsule_bottom = hero->capsule_bottom_target;
-    ((Moby *)hero->moby)->flags |= 6;
-    hero->anim_speed = 1.0f;
-    hero->anim_frame_rate = 1.0f;
+    g_hero.capsule_top = g_hero.capsule_top_target;
+    g_hero.capsule_bottom = g_hero.capsule_bottom_target;
+    ((Moby *)g_hero.moby)->flags |= 6;
+    g_hero.anim_speed = 1.0f;
+    g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    light_moby_from_zones((s32)hero->moby);
-    hero->condition_anim = state_id;
+    light_moby_from_zones((s32)g_hero.moby);
+    g_hero.condition_anim = state_id;
     switch (mode) {
     case 1:
-        hero->health.saved_hp = *(u16 *)&hero->health.hp;
-        hero->health.hp = hero->health.vehicle_mode_hp;
-        if (hero->health.hp >= 5)
-            hero->health.hp = 4;
+        g_hero.health.saved_hp = g_hero.health.hp;
+        g_hero.health.hp = g_hero.health.vehicle_mode_hp;
+        if (g_hero.health.hp >= 5)
+            g_hero.health.hp = 4;
         break;
     case 4:
-        qcopy(hero->motion.pos, vehicle + 0x10);
-        qcopy(hero->motion.rot, vehicle + 0xF0);
-        hero->health.saved_hp = *(u16 *)&hero->health.hp;
-        hero->health.hp = 3;
+        qcopy(g_hero.motion.pos, vehicle + 0x10);
+        qcopy(g_hero.motion.rot, vehicle + 0xF0);
+        g_hero.health.saved_hp = g_hero.health.hp;
+        g_hero.health.hp = 3;
     }
     hero_l20_set_move_state(state_id, 2);
     if (mode == 4)
@@ -147,7 +144,7 @@ void hero_slide_along_wall(int force)
     float height, radius, angle;
     float lowerHeight;
     int kind;
-    if (cam_get_view_space_vector_length((g_hero.motion.velocity)) < 0.0016666668f) return;
+    if (cam_get_view_space_vector_length(g_hero.motion.velocity) < 0.0016666668f) return;
     height = 0.37f;
     radius = 0.5f;
     if ((unsigned int)(g_hero.state.control_mode - 0x11) < 2) {
@@ -160,11 +157,11 @@ void hero_slide_along_wall(int force)
     hero_build_relative_point(&offset.x, 0.0f, 0.0f, 1, height);
     lowerHeight = height * 0.3f;
     hero_build_relative_point(&lowerOffset.x, 0.0f, 0.0f, 1, lowerHeight);
-    if (force || vec_length_xy((g_hero.motion.velocity)) < 0.01f) {
+    if (force || vec_length_xy(g_hero.motion.velocity) < 0.01f) {
         vec_scale_to_length(&start, &g_hero, radius);
         vec_scale_to_length(&lowerStart, &g_hero, radius * 1.4f);
     } else {
-        cam_set_view_space_height((VecQuad *)&start, (VecQuad *)(g_hero.motion.velocity), 0.0f);
+        cam_set_view_space_height((VecQuad *)&start, g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(&start, &start, radius);
         FastVecScale(&lowerStart, &start, 1.4f);
     }
@@ -181,10 +178,10 @@ void hero_slide_along_wall(int force)
         g_hero.moby_ahead = CONTACT->contact;
         cam_set_view_space_height((VecQuad *)&CONTACT->normal, (VecQuad *)&CONTACT->normal, 0.0f);
         vec_scale_to_length(&CONTACT->normal, &CONTACT->normal, 1.0f);
-        dot = FastVecDot(&CONTACT->normal, (g_hero.motion.velocity));
+        dot = FastVecDot(&CONTACT->normal, g_hero.motion.velocity);
         if (dot < 0.0f) {
             FastVecScale(&CONTACT->normal, &CONTACT->normal, -dot);
-            FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), &CONTACT->normal);
+            FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &CONTACT->normal);
         }
     }
 }

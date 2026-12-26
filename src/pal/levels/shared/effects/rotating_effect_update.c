@@ -25,7 +25,7 @@ void rotating_effect_update_pal(Moby *moby) {
         moby->position[2]+=0.5f; vars->phase=0; vars->frames=0;
         vars->base_height=moby->position[2]; moby->update_dist=255; moby->draw_dist=127;
         moby->scale=moby->pclass->scale;
-        *(int *)&vars->first_child=0; *(int *)&vars->second_child=0; *(int *)&vars->third_child=0;
+        vars->first_child=0; vars->second_child=0; vars->third_child=0;
         glow_l04_ring_init_pal(moby); moby->state=1;
     }
     if(!vars->first_child)vars->first_child=moby_create_at_parent_pose(moby,(void *)0xB1C,1.0f);

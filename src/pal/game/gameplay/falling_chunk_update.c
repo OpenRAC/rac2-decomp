@@ -38,9 +38,9 @@ void falling_chunk_update_pal(Moby *self)
         self->flags|=8;
         state->age=0;
         state->lock_mode=0;
-        *(s32 *)&state->player=0;
+        state->player=0;
         if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
-            *(char **)&g_music_state.queued_volume=self;
+            g_music_state.queued_volume=self;
             g_music_state.queued_secondary_track=0xDB8;
         }
     case 1:
@@ -96,7 +96,7 @@ void falling_chunk_update_pal(Moby *self)
         }
         break;
     case 3: {
-        float one, low, high, scale;
+        float low, high, scale;
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
         FastVecScale(state, state, 0.8f);
@@ -110,13 +110,12 @@ void falling_chunk_update_pal(Moby *self)
             (s8)self->alpha -= 2;
         else
             self->alpha = 0;
-        one = 1.0f;
         low = -0.5f;
         high = 0.5f;
         scale = 0.2f;
-        self->position[2]+=one;
+        self->position[2]+=1.0f;
         height=coll_get_ground_height_at_position(self->position, hit);
-        self->position[2]-=one;
+        self->position[2]-=1.0f;
         velocity[0]=math_random_float_range(low, high);
         velocity[1]=math_random_float_range(low, high);
         velocity[2]=math_random_float_range(low, 2);

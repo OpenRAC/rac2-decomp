@@ -31,7 +31,6 @@ s32 snivelak_boss_update_pal(Moby *moby)
     Impact *effect_slot;
     float speed_rate_a;
     float speed_rate_b;
-    float zero;
     float damage;
 
     vars = moby->pvars;
@@ -54,7 +53,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
         speed_rate_b = vars->speed_b;
         speed_rate_a = (speed_rate_b + speed_rate_b) * 0.00040000002f;
         speed_rate_b = speed_rate_b * 0.020000001f;
-        *(s32 *)&vars->move.radius = 0;
+        vars->move.radius = 0;
         vars->move.flags = vars->move.flags | 0x17;
         vars->info.morph = 1;
         vars->move.arrive_distance = 0.5f;
@@ -104,8 +103,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
         SetDeathBits_pal(moby, 0, 3);
         return 1;
     }
-    zero = 0.0f;
-    vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, vars->attack_range, zero, 0, 0);
-    vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target_2, zero, zero, 0, 0);
+    vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, vars->attack_range, 0.0f, 0, 0);
+    vars->sees_target_2 = weapon_select_aim_target(moby, vars->aim_target_2, 0.0f, 0.0f, 0, 0);
     return 0;
 }

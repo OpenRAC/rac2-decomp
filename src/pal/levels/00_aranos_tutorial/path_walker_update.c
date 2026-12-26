@@ -122,7 +122,7 @@ void path_walker_update_pal(Moby *self)
         break;
     case 4:
         path=g_launch_path_table[vars->launch_path];
-        if (vars->path_point>=*(int *)(path + 0)) {
+        if (vars->path_point>=*(int *)path) {
             vars->launch_path=-1;
             vars->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
@@ -132,7 +132,7 @@ void path_walker_update_pal(Moby *self)
             vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
             if (vec_distance_xy(self->position,target)<0.5f) (vars->path_point)++;
-            if (vars->path_point>=*(int *)(path + 0)-6 && vars->move.speed>=0.120000005f)
+            if (vars->path_point>=*(int *)path-6 && vars->move.speed>=0.120000005f)
                 vars->move.speed-=0.0032000002f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;

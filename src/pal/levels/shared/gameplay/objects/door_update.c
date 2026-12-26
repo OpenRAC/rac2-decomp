@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ extern float g_flare_wave_speed __attribute__((sda));
 extern float g_flare_wave_amplitude __attribute__((sda));
 extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
-extern u8 g_moby_group_flags[], g_hero[];
+extern u8 g_moby_group_flags[];
 extern int g_current_map_index;
 extern void DrawLayeredDoorQuads(void *object);
 
@@ -54,7 +55,6 @@ void door_update_pal(Moby *object)
     /* Preserve each 64-bit packing stage when combining the signed selectors
        into the unsigned GS register word. */
     unsigned long alpha;
-    DoorPacket *second, *third;
     float position[4] __attribute__((aligned(16)));
     if (data == 0)
         return;
@@ -79,31 +79,29 @@ void door_update_pal(Moby *object)
         g_effect_quad_packets_a.tag = 0;
         g_effect_quad_packets_a.tex1 = 0xff9000000260UL;
         texture = GetEffectTextureDescriptor(72);
-        second = &g_effect_quad_packets_b;
-        third = &g_effect_quad_packets_c;
         /* As in RAC1, each of these packets gets its ALPHA word last. */
-        second->colour[0] = second->colour[1] = second->colour[2] = second->colour[3] = g_flare_second_colour;
-        second->tex0 = texture;
-        second->tex1 = 0xff9000000260UL;
-        second->tag = 0;
+        g_effect_quad_packets_b.colour[0] = g_effect_quad_packets_b.colour[1] = g_effect_quad_packets_b.colour[2] = g_effect_quad_packets_b.colour[3] = g_flare_second_colour;
+        g_effect_quad_packets_b.tex0 = texture;
+        g_effect_quad_packets_b.tex1 = 0xff9000000260UL;
+        g_effect_quad_packets_b.tag = 0;
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_f |
                            ((unsigned long)g_flare_tex_bits_g << 2)) |
                     (long)((unsigned long)g_flare_tex_bits_h << 4)) |
                     ((unsigned long)g_flare_tex_bits_i << 6)) |
                     (long)((unsigned long)g_flare_tex_bits_j << 32));
-        second->alpha = alpha;
-        third->colour[0] = third->colour[1] = third->colour[2] = third->colour[3] = g_flare_third_colour;
-        third->tex0 = texture;
-        third->tex1 = 0xff9000000260UL;
-        third->tag = 0;
+        g_effect_quad_packets_b.alpha = alpha;
+        g_effect_quad_packets_c.colour[0] = g_effect_quad_packets_c.colour[1] = g_effect_quad_packets_c.colour[2] = g_effect_quad_packets_c.colour[3] = g_flare_third_colour;
+        g_effect_quad_packets_c.tex0 = texture;
+        g_effect_quad_packets_c.tex1 = 0xff9000000260UL;
+        g_effect_quad_packets_c.tag = 0;
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_k |
                            ((unsigned long)g_flare_tex_bits_l << 2)) |
                     (long)((unsigned long)g_flare_tex_bits_m << 4)) |
                     ((unsigned long)g_flare_tex_bits_n << 6)) |
                     (long)((unsigned long)g_flare_tex_bits_o << 32));
-        third->alpha = alpha;
+        g_effect_quad_packets_c.alpha = alpha;
         ((Moby *)object)->in_view = 0;
         ((Moby *)object)->flags |= 1;
         if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
@@ -134,10 +132,10 @@ void door_update_pal(Moby *object)
     half = (data->x - data->y) * 0.5f;
     phase = FastCos(fast_subtract_rotations(data->z, 3.1415927410125732f));
     object->position[2] = data->y + (phase * half + half);
-    if (g_hero[0x22b4] == 4 ||
-        (*(int *)(g_hero + 0x229c) != 20 && *(int *)(g_hero + 0x229c) != 25 &&
-         *(int *)(g_hero + 0x2294) != 0x39 && *(int *)(g_hero + 0x2294) != 0x78 &&
-         *(int *)(g_hero + 0x2294) != 0x79))
+    if (g_hero.vehicle_mode == 4 ||
+        (g_hero.state.control_mode != 20 && g_hero.state.control_mode != 25 &&
+         g_hero.state.current != 0x39 && g_hero.state.current != 0x78 &&
+         g_hero.state.current != 0x79))
         data->z = FastAddRotations(data->z, data->w);
     data->w = rate;
     if (g_frame_l08_counter != g_flare_last_frame) {

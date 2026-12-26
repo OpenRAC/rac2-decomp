@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "structs/moby_anim.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -19,7 +20,7 @@ void hero_update_status_icon_overlay(void)
     int enabled=0,id=0,mode;
     float opacity=1.0f;
     TargetInfo *data;
-    char *overlay;
+    MobyAnimSlot *overlay;
     if(g_hero.look_target) {
         data=moby_get_target_info(g_hero.look_target);
         enabled=1;
@@ -46,21 +47,21 @@ void hero_update_status_icon_overlay(void)
     if(enabled) {
         if(!g_hero.condition_anim_slot) {
             g_hero.condition_anim_slot=ref_L00_002AEB18_0((int)g_hero.moby,24);
-            I(g_hero.condition_anim_slot,8)=0;
+            g_hero.condition_anim_slot->weight=0;
         }
     } else {
         if(!g_hero.condition_anim_slot) return;
-        if(ApproachValue((float *)(((char *)g_hero.condition_anim_slot)+8),0.0f,0.05f)==0.0f)
+        if(ApproachValue(&g_hero.condition_anim_slot->weight,0.0f,0.05f)==0.0f)
             ref_L00_002AEB18_1((int)g_hero.moby,(char **)&g_hero.condition_anim_slot);
     }
     overlay=g_hero.condition_anim_slot;
     if(!overlay) return;
     if(!enabled) return;
     {
-        ApproachValue((float *)(overlay+8),opacity,0.05f);
-        P(g_hero.condition_anim_slot,0x38)=g_hero_status_overlay_buffer;
-        P(g_hero.condition_anim_slot,0x3c)=g_hero_status_overlay_buffer+0x600;
-        if((unsigned char)(((char *)g_hero.condition_anim_slot))[0x23]!=id)
+        ApproachValue(&overlay->weight,opacity,0.05f);
+        g_hero.condition_anim_slot->pose_buffers[0]=g_hero_status_overlay_buffer;
+        g_hero.condition_anim_slot->pose_buffers[1]=g_hero_status_overlay_buffer+0x600;
+        if(g_hero.condition_anim_slot->next_seq!=id)
             ref_L00_002AEB18_2((int)g_hero.moby,g_hero.condition_anim_slot,id,0,8,1);
         else ref_L00_002AEB18_3((int)g_hero.moby,g_hero.condition_anim_slot);
     }

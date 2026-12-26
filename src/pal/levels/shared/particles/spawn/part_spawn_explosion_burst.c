@@ -48,14 +48,14 @@ void part_l00_spawn_explosion_burst_pal(char *parent, char *position, float scal
         swap_color_channel_words(rgb, rgb + 1, rgb + 2, 1);
         glow = scale * 4.0f;
         part_spawn_shockwave_ring_pal(parent, position, (char *)&zero, glow, 17,
-                      *(unsigned char *)&rgb[0], *(unsigned char *)&rgb[1],
-                      *(unsigned char *)&rgb[2], 48);
+                      rgb[0], rgb[1],
+                      rgb[2], 48);
         rgb[0] = 96; rgb[1] = 32; rgb[2] = 0;
         swap_color_channel_words(rgb, rgb + 1, rgb + 2, 1);
         glow = scale * 3.0f;
         part_spawn_shockwave_ring_pal(parent, position, (char *)&zero, glow, 24,
-                      *(unsigned char *)&rgb[0], *(unsigned char *)&rgb[1],
-                      *(unsigned char *)&rgb[2], 32);
+                      rgb[0], rgb[1],
+                      rgb[2], 32);
     }
     if (flash != 0.0f) {
         if (flash > 0.0f) {

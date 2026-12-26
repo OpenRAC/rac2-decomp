@@ -156,13 +156,13 @@ void blitz_gun_update_pal(Moby *moby)
         RayTail *tail = &block.tail;
         if (g_hero.aim_target) {
             vec_compute_object_to_target(g_hero.aim_target,state->muzzle_position,(g_hero.facing),1.0f);
-            qcopy((g_hero.basis), (g_hero.facing));
+            qcopy(g_hero.basis, g_hero.facing);
         }
         if (moby->state == 2) {
             moby->state = 3;
             moby_transform_joint_to_world(moby,0,state->muzzle_position);
             SpawnLayeredParticleBurst(moby,state->muzzle_position);
-            qcopy(vars + 0x30, (g_hero.facing));
+            qcopy(vars + 0x30, g_hero.facing);
             ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
             PlayMobySound(0,0,moby);
             if (state->is_firing)
@@ -206,8 +206,8 @@ void blitz_gun_update_pal(Moby *moby)
             FastVecScale(bias,moby->rot_rows[2],0.1f);
             multiply_matrix3x3(frame,self + 0xC0,orientation);
         } else {
-            qcopy(forward, (g_hero.basis));
-            qcopy(up, (g_hero.basis[1]));
+            qcopy(forward, g_hero.basis);
+            qcopy(up, g_hero.basis[1]);
             FastVecScale(bias,(g_hero.basis[2]),-0.1f);
             multiply_matrix3x3(frame,(g_hero.basis),orientation);
         }

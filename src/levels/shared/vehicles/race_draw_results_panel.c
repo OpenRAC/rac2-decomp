@@ -13,6 +13,7 @@ extern void VU1_addGSregister(u32 final_word, u64 value);
  * Owner standard of 12 November 2026. hud_coord and label_y are the owner-allowed dead-test helpers. */
 #include "structs/moby.h"
 #include "structs/pad.h"
+#include "globals/water_camera.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
@@ -22,7 +23,7 @@ extern unsigned char *g_race_controller __attribute__((sda));
 extern unsigned char *g_popup_resource_table;
 extern float g_race_hud_layout_scale;
 extern int g_game_tick_counter;
-extern float g_water_camera[];
+extern WaterCamera g_water_camera;
 extern int g_race_best_times_primary[] MACRO_ADDR;
 extern int g_race_best_times_other[];
 extern RaceChallengeEntry g_race_challenge_table[];
@@ -135,7 +136,7 @@ int race_draw_results_panel(void)
     tangent = FastSin(angle);
     tangent /= FastCos(angle);
     centerf = (float)center;
-    g_water_camera[44] = tangent;
+    g_water_camera.tangent = tangent;
     UpdateViewContext();
     icon = image_table_find(g_popup_resource_table + 0x8710,0x45);
     py = (float)label_y(icon, 200.0f, g_race_hud_layout_scale, 0.5f, 1);
@@ -164,7 +165,7 @@ int race_draw_results_panel(void)
     if (controller->state != 3) {
         float projection_angle = *(float *)(vars+0x28c)*0.008726647f;
         float sine = FastSin(projection_angle);
-        g_water_camera[44] = sine / FastCos(projection_angle);
+        g_water_camera.tangent = sine / FastCos(projection_angle);
         UpdateViewContext();
     }
     { int n_ = sprintf(buffer,GetLocalizedString(0x2f72),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }

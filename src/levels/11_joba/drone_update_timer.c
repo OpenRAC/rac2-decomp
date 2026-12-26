@@ -166,16 +166,16 @@ void drone_update_lock_on(Moby *moby) {
 
     if (moby->state < 4) {
         vars->unk_1EC = 0;
-        *(s32 *)&vars->target = 0;
+        vars->target = 0;
     } else {
         if (vars->unk_1EC == 1) {
             vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
-            *(s32 *)&vars->target = (s32)vars->aim.moby;
+            vars->target = vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
                 vars->unk_1EC = 1;
                 vars->unk_1EA = weapon_select_aim_target(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
-                *(s32 *)&vars->target = (s32)vars->aim.moby;
+                vars->target = vars->aim.moby;
             } else {
                 vars->unk_1EC = 0;
                 if (moby->state == 0xB || moby->state == 8) {
@@ -259,7 +259,7 @@ void drone_reset_to_idle(Moby *moby)
     moby->collision = 0;
     moby->in_view = 0;
     vars->unk_1EC = 0;
-    *(int *)&vars->target = 0;
+    vars->target = 0;
 }
 
 /* Sets up the actor's tuning on its first stage, handles contacts while active, and runs the
@@ -400,7 +400,6 @@ void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float p
     float *impulse;
     int count = coll_process_hit(kind, radius, 0, source, 0);
     Moby **entry;
-    Hero *resident;
     int remaining;
     Moby *target;
     float *point;
@@ -409,15 +408,14 @@ void joba_damage_objects_in_radius(Moby *source, int kind, float radius, float p
     if (count != 0) {
         if (count > 0) {
             impulse = impulseStorage;
-            resident = &g_hero;
             entry = g_damage_target_list;
             remaining = count;
             do {
                 target = *entry;
-                if (target == resident->moby) {
+                if (target == g_hero.moby) {
                     if (playerDamage <= 0.0f)
                         goto next;
-                    qcopy(pos, (&resident->motion));
+                    qcopy(pos, (&g_hero.motion));
                     scale = playerScale;
                     z = playerZ;
                     damage = playerDamage;
@@ -661,7 +659,7 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     pkt.tex0 = r;
 
     quat[3] = 0.0f;
-    quat[2] = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)(pos + 0),
+    quat[2] = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)pos,
                            g_camera_l11_state.pos[1] - *(float *)(pos + 4));
     quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.pos[0]),
                              g_camera_l11_state.pos[2] - *(float *)(pos + 8));
@@ -671,7 +669,7 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     FastVecSub(off, &g_camera_l11_state.pos[0], pos);
     vec_scale_to_length(off, off, offset_scale);
 
-    m[12] = *(float *)(pos + 0) + off[0];
+    m[12] = *(float *)pos + off[0];
     m[13] = *(float *)(pos + 4) + off[1];
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;

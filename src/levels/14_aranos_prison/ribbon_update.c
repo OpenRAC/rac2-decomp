@@ -103,8 +103,7 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     RibbonVector normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     int i, coreColor, haloColor;
     float length, initialLength, haloLength, firstLength, lastLength;
-    /* Each pass declares its own zero constant; one shared constant changes the code. */
-    const float zero = 0.0f;
+    /* Each pass declares its own 0.0f constant; one shared constant changes the code. */
     RibbonOwnerState *state = object->pvars;
     long texture = GetEffectTextureDescriptor(g_ribbon_l14_core_texture);
 
@@ -127,20 +126,20 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     halo.color[1] = haloColor;
     halo.color[0] = haloColor;
 
-    halo.uv[0] = zero;
-    halo.uv[1] = zero;
-    halo.uv[2] = zero;
+    halo.uv[0] = 0.0f;
+    halo.uv[1] = 0.0f;
+    halo.uv[2] = 0.0f;
     halo.uv[3] = 1.0f;
     halo.uv[4] = 1.0f;
-    halo.uv[5] = zero;
+    halo.uv[5] = 0.0f;
     halo.uv[6] = 1.0f;
     halo.uv[7] = 1.0f;
     core.uv[0] = g_ribbon_l14_uv_scroll;
-    core.uv[1] = zero;
+    core.uv[1] = 0.0f;
     core.uv[2] = g_ribbon_l14_uv_scroll;
     core.uv[3] = 1.0f;
     core.uv[4] = g_ribbon_l14_uv_scroll + 1.0f;
-    core.uv[5] = zero;
+    core.uv[5] = 0.0f;
     core.uv[6] = g_ribbon_l14_uv_scroll + 1.0f;
     core.uv[7] = 1.0f;
 
@@ -149,7 +148,7 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
     FastVecSub(tangent, &points[1], points);
     FastVecCross(normal, tangent, eye);
     initialLength = FastVecLength(normal);
-    if (initialLength != zero)
+    if (initialLength != 0.0f)
         initialLength = 1.0f / initialLength;
     FastVecScale(normal, normal, coreWidth * initialLength);
     FastVecAdd(coreVertices[0], points, normal);

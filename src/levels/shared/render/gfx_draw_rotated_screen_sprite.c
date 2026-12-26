@@ -55,7 +55,7 @@ void gfx_draw_rotated_screen_sprite(float center_x, float center_y, float width,
     FastVecSub(lower_left, center, horizontal);
     qcopy(lower_right, center);
 
-    *(int *)(g_dma_packet_cursor_2[0].address + 0) = DMA_CNT(7);
+    *(int *)(g_dma_packet_cursor_2[0].address) = DMA_CNT(7);
     color = color | (green_bits << 8);
     vif_tag = VIF_DIRECT(7);
     register_list = 0x53535353106;

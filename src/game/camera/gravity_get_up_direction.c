@@ -14,7 +14,6 @@ extern int D_L00_001A8FF4_1 __attribute__((sda));
    The direction is flipped unless the flag is set. */
 void gravity_get_up_direction(char *origin, char *outDir, int flag)
 {
-    Hero *table;
     float sign;
 
     if (g_hero_locked_flag == 0) {
@@ -22,11 +21,10 @@ void gravity_get_up_direction(char *origin, char *outDir, int flag)
     } else if (D_L00_001A8FF4_1 != 0) {
         vec_compute_flat_direction_from_point(origin, outDir, 1);
     } else {
-        table = &g_hero;
         sign = 1.0f;
-        if (0.0f < table->motion.gravity_point[3])
+        if (0.0f < g_hero.motion.gravity_point[3])
             sign = -1.0f;
-        FastVecSub(outDir, table->motion.gravity_point, origin);
+        FastVecSub(outDir, g_hero.motion.gravity_point, origin);
         vec_scale_to_length(outDir, outDir, sign);
     }
     if (flag == 0)

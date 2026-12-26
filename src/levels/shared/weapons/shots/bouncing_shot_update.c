@@ -80,7 +80,6 @@ void bouncing_l00_shot_update(Moby *self)
                 float x;
                 float f;
                 float third = 0.33329999446868896f;
-                float one = 1.0f;
                 *(VecQuad *)work.tmp.f = *(VecQuad *)self->position;
                 LerpVector4(work.params.point.f, work.old.f, work.tmp.f, IntToFloat(i) * third);
                 id = math_random_int_below(6);
@@ -88,7 +87,7 @@ void bouncing_l00_shot_update(Moby *self)
                     id = -id;
                 }
                 x = (float)shot->trail / IntToFloat(50) * 65000.0f + 10000.0f;
-                particle = SpawnSpinningSparkParticle(work.params.point.f, 0.025f, one, one, id, g_default_vector, x, 0x80808080, 1);
+                particle = SpawnSpinningSparkParticle(work.params.point.f, 0.025f, 1.0f, 1.0f, id, g_default_vector, x, 0x80808080, 1);
                 if (particle) {
                     short life = 50;
                     EffectParticleExtension *extension = (EffectParticleExtension *)(particle + 1);

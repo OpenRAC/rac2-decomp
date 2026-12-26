@@ -23,16 +23,15 @@ extern float g_grid_menu_fourth_offset_y;
 /* Moves four parts of the grid menu to their places next to the menu position. */
 void item_screen_place_widgets(UiItemScreen *menu)
 {
-    float zero = 0.0f;
 
     widget_set_position(menu->counters, g_grid_menu_first_offset_x + ((Vec2f *)menu->position)->x,
-            g_grid_menu_first_offset_y + ((Vec2f *)menu->position)->y, zero, zero);
+            g_grid_menu_first_offset_y + ((Vec2f *)menu->position)->y, 0.0f, 0.0f);
     widget_set_position(&menu->counters[1], g_grid_menu_second_offset_x + ((Vec2f *)menu->position)->x,
-            g_grid_menu_second_offset_y + ((Vec2f *)menu->position)->y, zero, zero);
+            g_grid_menu_second_offset_y + ((Vec2f *)menu->position)->y, 0.0f, 0.0f);
     widget_set_position(&menu->counters[2], g_grid_menu_third_offset_x + ((Vec2f *)menu->position)->x,
-            g_grid_menu_third_offset_y + ((Vec2f *)menu->position)->y, zero, zero);
+            g_grid_menu_third_offset_y + ((Vec2f *)menu->position)->y, 0.0f, 0.0f);
     widget_set_position(&menu->status, g_grid_menu_fourth_offset_x + ((Vec2f *)menu->position)->x,
-            g_grid_menu_fourth_offset_y + ((Vec2f *)menu->position)->y, zero, zero);
+            g_grid_menu_fourth_offset_y + ((Vec2f *)menu->position)->y, 0.0f, 0.0f);
 }
 
 /* These four fill DrawItemGrid's 23-word descriptor, defaults first. f[21] defaults to 1

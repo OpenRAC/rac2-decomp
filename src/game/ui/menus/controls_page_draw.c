@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
+#include "structs/usage_stat.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -65,7 +66,7 @@ typedef struct {
     unsigned int maximum;
     unsigned int levels;
 } Statistics;
-extern Statistics g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern int resident_update_camera_screen_input(int);
 
 /* Handles button input for a menu page: counts the visit in the statistics and either accepts, cancels or passes the button to the page. */
@@ -74,17 +75,15 @@ int camera_page_update(void)
     int result = 0;
     unsigned int flags = g_menu_input_flags;
     if (flags & 0x10) {
-        Statistics *stats = &g_progress_statistics;
-        if (stats->count < 0xffff) stats->count++;
-        if (g_frame_counter > stats->maximum) stats->maximum = g_frame_counter;
-        stats->levels = (stats->levels | (1u << g_current_map_index)) | 0x80000000u;
+        if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
+        if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         return menu_go_back();
     }
     if (flags & 0x900) {
-        Statistics *stats = &g_progress_statistics;
-        if (stats->count < 0xffff) stats->count++;
-        if (g_frame_counter > stats->maximum) stats->maximum = g_frame_counter;
-        stats->levels = (stats->levels | (1u << g_current_map_index)) | 0x80000000u;
+        if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
+        if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1u << g_current_map_index)) | 0x80000000u;
         result = 1;
     } else resident_update_camera_screen_input(flags);
     return result;

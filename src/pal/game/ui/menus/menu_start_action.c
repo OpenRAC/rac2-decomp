@@ -26,23 +26,19 @@ extern unsigned char g_map_selection_flag;
 int map_page_leave_pal(void)
 {
     if (g_music_state.read_state == CD_READ_IDLE) {
-        MapOverlayState *map = &g_map_overlay_state;
-        int index = map->selected;
+        int index = g_map_overlay_state.selected;
         if (index != -1) {
             g_map_selection_flag = 0;
-            map->flags[index] ^= 0x1000;
-            map->selected = -1;
+            g_map_overlay_state.flags[index] ^= 0x1000;
+            g_map_overlay_state.selected = -1;
         }
     }
     if (g_music_state.read_state != CD_READ_IDLE) {
-        MenuSystem *state = &g_menu_system;
-        if (state->map_is_read != 0) {
-            MapOverlayState *map;
+        if (g_menu_system.map_is_read != 0) {
             load_request_disc_read_break();
-            state->map_is_read = 0;
-            map = &g_map_overlay_state;
-            map->flags[map->selected] = -1;
-            map->selected = -1;
+            g_menu_system.map_is_read = 0;
+            g_map_overlay_state.flags[g_map_overlay_state.selected] = -1;
+            g_map_overlay_state.selected = -1;
         }
     }
     return 0;

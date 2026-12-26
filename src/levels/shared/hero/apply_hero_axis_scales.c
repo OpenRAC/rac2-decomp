@@ -40,17 +40,11 @@ void ApplyHeroAxisScales(void) {
             }
         }
     }
-    {
-        Hero *tail = &g_hero;
-        if (g_hero.body_scale[0] == 1.0f &&
-            g_hero.body_scale[1] == 1.0f &&
-            g_hero.body_scale[2] == 1.0f)
-            tail->scale_sequence_step = 0;
-        {
-            Hero *tail = &g_hero;
-            tail->body_scale[0] = 1.0f;
-            tail->body_scale[1] = 1.0f;
-            tail->body_scale[2] = 1.0f;
-        }
-    }
+    if (g_hero.body_scale[0] == 1.0f &&
+        g_hero.body_scale[1] == 1.0f &&
+        g_hero.body_scale[2] == 1.0f)
+        g_hero.scale_sequence_step = 0;
+    g_hero.body_scale[0] = 1.0f;
+    g_hero.body_scale[1] = 1.0f;
+    g_hero.body_scale[2] = 1.0f;
 }

@@ -27,7 +27,7 @@ void coll_apply_velocity_and_resolve(Moby *self, MoveController *ctl, float *tar
 
     FastVecAdd(position, position, ctl->velocity);
     qcopy(&saved, position);
-    *(int *)&ctl->wall_moby = 0;
+    ctl->wall_moby = 0;
     qzero(ctl->wall_point);
     changed = 0;
     for (i = 0; i < 8; i++) {

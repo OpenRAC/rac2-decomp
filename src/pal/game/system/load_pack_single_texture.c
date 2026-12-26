@@ -26,7 +26,6 @@ void LoadPackSingleTexture_pal(int index)
     long packet[12] __attribute__((aligned(16)));
     char *base;
     char *hdr;
-    DiscTable *table;
     int width, log;
     char *clut;
 
@@ -35,8 +34,7 @@ void LoadPackSingleTexture_pal(int index)
     snd_pump_music_and_disc_read_pal(1);
     hdr = base + 0x10;
     clut = base + 0x30;
-    table = &g_disc_table;
-    load_read_disc_with_pause_pal(base, table->wrenches[index].textures.sector + table->skins_base, table->wrenches[index].textures.size);
+    load_read_disc_with_pause_pal(base, g_disc_table.wrenches[index].textures.sector + g_disc_table.skins_base, g_disc_table.wrenches[index].textures.size);
     sceGsSetDefLoadImage(packet, g_vram_clut_first[0] >> 8, 1, 0, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(packet, clut);
@@ -62,5 +60,5 @@ void LoadPackSingleTexture_pal(int index)
         word |= 0x8000000000000000UL;
         g_tex_fill_table[5] = word;
     }
-    load_read_disc_with_pause_pal(base, table->wrenches[index].model.sector + table->skins_base, table->wrenches[index].model.size);
+    load_read_disc_with_pause_pal(base, g_disc_table.wrenches[index].model.sector + g_disc_table.skins_base, g_disc_table.wrenches[index].model.size);
 }

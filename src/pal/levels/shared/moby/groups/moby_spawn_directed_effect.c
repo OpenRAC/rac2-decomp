@@ -32,7 +32,6 @@ Moby *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, Moby *pa
     if (obj != 0) {
         SpawnState *st;
         float step;
-        float one;
         int count;
 
         obj->in_view = 1;
@@ -42,20 +41,19 @@ Moby *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, Moby *pa
         obj->draw_dist = 0x1FF;
         step = g_effect_time_scale * (0.020000001f);
         st->flag = flag;
-        one = 1.0f;
         count = FloatToInt(g_effect_count_divisor);
         st->count = count;
         st->a2 = param;
         st->a3 = (char *)parent;
         st->zero = 0;
-        st->rate = one / g_effect_count_divisor;
+        st->rate = 1.0f / g_effect_count_divisor;
         st->value = ((s32)(g_effect_state_value) * 5 + 2) / 6;
         qcopy(obj->position, pos);
         obj->scale = obj->scale * 0.5f;
         vec_scale_to_length(st, vec, step);
-        vec_scale_to_length(obj->rot_rows[0], st, one);
+        vec_scale_to_length(obj->rot_rows[0], st, 1.0f);
         FastVecCross(obj->rot_rows[1], obj->rot_rows[0], parent->rot_rows[2]);
-        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], one);
+        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
         FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows[0]);
     }
     return obj;

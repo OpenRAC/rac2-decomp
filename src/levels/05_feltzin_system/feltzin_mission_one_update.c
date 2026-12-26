@@ -9,13 +9,14 @@
 #include "game/text.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "globals/feltzin_challenge_state.h"
 
 
 extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
 extern int g_feltzin_frame_counter __attribute__((sda));
 extern int g_feltzin_challenge_data __attribute__((sda));
-extern int g_feltzin_challenge_state[];
+extern FeltzinChallengeState g_feltzin_challenge_state;
 extern int g_feltzin_mission_index;
 extern char *g_feltzin_target_mobys;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
@@ -37,7 +38,7 @@ void feltzin_mission_one_update(Moby *actor)
     int object_count;
 
     if (g_feltzin_challenge_active == 0) {
-        g_feltzin_challenge_state[11] = 0;
+        g_feltzin_challenge_state.pending = 0;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -64,9 +65,9 @@ void feltzin_mission_one_update(Moby *actor)
             } while (--remaining != 0);
         }
     }
-    if (g_feltzin_challenge_state[4] != 0 || g_feltzin_mission_index < 6)
+    if (g_feltzin_challenge_state.objectives != 0 || g_feltzin_mission_index < 6)
         return;
-    if (g_feltzin_challenge_state[5] <= 0) {
+    if (g_feltzin_challenge_state.wave <= 0) {
         if (fast_dec_word_timer(&vars->fifth) == 0)
             return;
         vars->fifth = 120;

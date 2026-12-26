@@ -19,7 +19,7 @@ void *waterfall_spawn_piece(void *parent, int class_id, short rotation_speed, in
         qcopy(child->rot, parent_bytes->rot);
         child->rot[2] = parent_bytes->rot[2];
         *(int *)child->rot = 0;
-        *(int *)&child->rot[1] = 0;
+        child->rot[1] = 0;
         child_vars = (unsigned char *)(unsigned int)child->pvars;
         *(unsigned short *)(child_vars + 0x4) = rotation_speed;
         child_vars[0x1C] = is_open;

@@ -23,7 +23,6 @@ void clank_scene_finish(Moby *moby)
     s32 class_data = (s32)entry->pclass;
     VecQuad copy;
     f32 *z_value;
-    Hero *base;
 
     flags = (flags & 0xFFBE) | 0x1000;
     entry->flags = flags;
@@ -33,8 +32,7 @@ void clank_scene_finish(Moby *moby)
     *z_value = FastAddRotations(*z_value, -1.0471977f);
     hero_reset_position_and_direction(entry->position, (char *)&copy, 0, 1);
     SetHeroMode(1, 0x3F, entry);
-    base = &g_hero;
-    base->motion.rot[2] = FastAddRotations(base->motion.rot[2], 1.0471977f);
+    g_hero.motion.rot[2] = FastAddRotations(g_hero.motion.rot[2], 1.0471977f);
     cam_reset_entry(vars->camera);
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;

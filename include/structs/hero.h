@@ -16,6 +16,7 @@
  */
 
 struct Moby;
+struct MobyAnimSlot;
 
 enum HeroForm {
     HERO_AS_RATCHET = 0,
@@ -87,7 +88,7 @@ typedef struct HeroItemSlot {
     /* 0x30 */ u32 button_mask; /* the button that uses it */
     /* 0x34 */ s32 respawn_frame; /* no new item in the hand before this frame */
     /* 0x38 */ u8 out_of_ammo; /* 255: the weapon in the hand has no shots left */
-    /* 0x39 */ s8 timer; /* a slot change waits until it is 0 (assumed) */
+    /* 0x39 */ u8 timer; /* a slot change waits until it is 0 (assumed) */
     /* 0x3A */ u8 thrown; /* the wrench is in the air */
     /* 0x3B */ u8 released_frames;
     /* 0x3C */ u8 switch_lock; /* not 0: no other item */
@@ -250,9 +251,14 @@ typedef struct Hero {
     /* 0x034A */ s16 on_no_walk_moby; /* stands on a crate or something like it */
     /* 0x034C */ s16 frames_off_ground; /* 0 on any ground, steep or not */
     /* 0x034E */ s16 air_frames; /* 0 only on ground that is not too steep */
-    /* 0x0350 */ u8 pad_0350[0x50];
+    /* 0x0350 */ f32 attach_anchor_pos[4]; /* where the hero stands, in the moving object's own space */
+    /* 0x0360 */ f32 attach_anchor_rot[4];
+    /* 0x0370 */ f32 attach_anchor_alt_pos[4]; /* second point, for a ledge */
+    /* 0x0380 */ u8 pad_0380[0x10];
+    /* 0x0390 */ f32 attached_moby_move[4]; /* move of that object in this frame */
     /* 0x03A0 */ struct Moby *platform_moby; /* what carries the hero */
-    /* 0x03A4 */ u8 pad_03A4[0x4C];
+    /* 0x03A4 */ s32 attach_flags; /* 1: the position is kept, 2: the rotation is kept */
+    /* 0x03A8 */ u8 pad_03A8[0x48];
     /* 0x03F0 */ f32 run_start_dir[4]; /* rot_matrix's first row when RUN began */
     /* 0x0400 */ f32 run_blend; /* how far the first steps are blended in (assumed) */
     /* 0x0404 */ f32 ice_ground_pitch;
@@ -547,9 +553,9 @@ typedef struct Hero {
     /* 0x0C48 */ s32 queued_frame_request; /* not 0: goes to queued_anim_frame next */
     /* 0x0C4C */ u8 pad_0C4C[0x4];
     /* 0x0C50 */ f32 joint_matrices[9][4][4]; /* where the joints that carry items are; row 3 is the place */
-    /* 0x0E90 */ void *hand_anim_slot[2]; /* hold the item in slot 0, one for each hand */
-    /* 0x0E98 */ void *held_item_anim_blend[2]; /* animation of using the item, one for each hand */
-    /* 0x0EA0 */ void *condition_anim_slot; /* animation of being tired, short of air or hurt */
+    /* 0x0E90 */ struct MobyAnimSlot *hand_anim_slot[2]; /* hold the item in slot 0, one for each hand */
+    /* 0x0E98 */ struct MobyAnimSlot *held_item_anim_blend[2]; /* animation of using the item, one for each hand */
+    /* 0x0EA0 */ struct MobyAnimSlot *condition_anim_slot; /* animation of being tired, short of air or hurt */
     /* 0x0EA4 */ s32 item_anim_fade; /* 1 fades held_item_anim_blend out, 2 does it fast */
     /* 0x0EA8 */ u8 pad_0EA8[0x8];
     /* 0x0EB0 */ f32 height_probe_pitch;
@@ -710,8 +716,8 @@ typedef struct Hero {
     /* 0x22E4 */ s32 selected_item[7]; /* per slot: item after a switch */
     /* 0x2300 */ s32 saved_item[7]; /* per slot: item kept while another is forced in */
     /* 0x231C */ s32 restore_item[7]; /* per slot: 1 puts saved_item back */
-    /* 0x2338 */ f32 yaw_history[32]; /* ring of the last yaws */
-    /* 0x23B8 */ u8 pad_23B8[0x4];
+    /* 0x2338 */ s32 loading_item; /* item for the hand whose model still has to be loaded */
+    /* 0x233C */ f32 yaw_history[32]; /* ring of the last yaws */
     /* 0x23BC */ s32 yaw_history_index;
     /* 0x23C0 */ s32 yaw_history_count;
     /* 0x23C4 */ s32 pos_history_index;
@@ -766,7 +772,8 @@ typedef struct Hero {
     /* 0x2504 */ s16 glow_pulse_level;
     /* 0x2506 */ u8 pad_2506[0x2];
     /* 0x2508 */ s32 glow_color;
-    /* 0x250C */ u8 pad_250C[0x14];
+    /* 0x250C */ f32 item_glow_angles[3]; /* phase of the glow of items[4]'s three mobys */
+    /* 0x2518 */ u8 pad_2518[0x8];
     /* 0x2520 */ s16 antenna_flash_timer;
     /* 0x2522 */ s16 antenna_flash_kind;
     /* 0x2524 */ s32 antenna_glow_color;

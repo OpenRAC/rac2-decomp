@@ -99,10 +99,8 @@ void sheepinator_update_beam_shape(Moby *object)
     if ((void *)obj->owner == 0) {
         qcopy(temp, obj);
         while (CollLine(temp, beam_end, 0x14, g_hero.moby, 0)) {
-            CollisionHit *col;
             char *hit;
             if (++tries >= 7) break;
-            col = &g_collision_result;
             if (g_collision_result.moby != 0 && (((Moby *)g_collision_result.moby)->oclass == 0xE7D || ((Moby *)g_collision_result.moby)->oclass == 0xEB0)) {
                 disabled[disabled_count++] = g_collision_result.moby;
                 ((Moby *)g_collision_result.moby)->collision = 0;
@@ -239,38 +237,36 @@ void sheepinator_update_beam_shape(Moby *object)
             }
         }
     }
-    {
     for (kk = 0; kk < 3; kk++) {
-        if (g_sheepinator_spark_active[kk] != 0) {
-            if (fast_dec_word_timer(&g_sheepinator_spark_timers[kk]) != 0) {
-                g_sheepinator_spark_active[kk] = 0;
+    if (g_sheepinator_spark_active[kk] != 0) {
+        if (fast_dec_word_timer(&g_sheepinator_spark_timers[kk]) != 0) {
+            g_sheepinator_spark_active[kk] = 0;
+        } else {
+            float step, travel_fraction, rem, inv;
+            float sample[4];
+            if (g_sheepinator_spark_timers[kk] < g_sheepinator_beam_fade_threshold) g_sheepinator_spark_alphas[kk] -= g_sheepinator_beam_fade_step;
+            step = g_sheepinator_beam_particle_speed * 0.016666668f;
+            g_sheepinator_spark_ages[kk] += step;
+            travel_fraction = g_sheepinator_spark_ages[kk] / g_sheepinator_beam_range;
+            if (travel_fraction > 1.0f) travel_fraction = 1.0f;
+            g_sheepinator_spark_sizes[kk] = g_sheepinator_beam_size_start + (g_sheepinator_beam_size_end - g_sheepinator_beam_size_start) * travel_fraction;
+            if (g_sheepinator_spark_ages[kk] >= g_sheepinator_beam_range) {
+                FastVecScale(side, &g_sheepinator_spark_directions[kk], step);
+                FastVecAdd(&g_sheepinator_spark_positions[kk], &g_sheepinator_spark_positions[kk], side);
             } else {
-                float step, travel_fraction, rem, inv;
-                float sample[4];
-                if (g_sheepinator_spark_timers[kk] < g_sheepinator_beam_fade_threshold) g_sheepinator_spark_alphas[kk] -= g_sheepinator_beam_fade_step;
-                step = g_sheepinator_beam_particle_speed * 0.016666668f;
-                g_sheepinator_spark_ages[kk] += step;
-                travel_fraction = g_sheepinator_spark_ages[kk] / g_sheepinator_beam_range;
-                if (travel_fraction > 1.0f) travel_fraction = 1.0f;
-                g_sheepinator_spark_sizes[kk] = g_sheepinator_beam_size_start + (g_sheepinator_beam_size_end - g_sheepinator_beam_size_start) * travel_fraction;
-                if (g_sheepinator_spark_ages[kk] >= g_sheepinator_beam_range) {
-                    FastVecScale(side, &g_sheepinator_spark_directions[kk], step);
-                    FastVecAdd(&g_sheepinator_spark_positions[kk], &g_sheepinator_spark_positions[kk], side);
-                } else {
-                    seg = FloatToInt(g_sheepinator_spark_ages[kk] / g_sheepinator_segment_length);
-                    rem = g_sheepinator_spark_ages[kk] - IntToFloat(seg) * g_sheepinator_segment_length;
-                    qcopy(&g_sheepinator_spark_positions[kk], &g_sheepinator_beam_points[seg]);
-                    if (seg == 11) FastVecSub(side, &g_sheepinator_beam_points[seg], &g_sheepinator_beam_points[seg + -1]);
-                    else FastVecSub(side, &g_sheepinator_beam_points[seg + 1], &g_sheepinator_beam_points[seg]);
-                    inv = FastVecLength(side);
-                    if (inv != 0.0f) {
-                        inv = 1.0f / inv;
-                        FastVecScale(sample, side, rem * inv);
-                        FastVecAdd(&g_sheepinator_spark_positions[kk], &g_sheepinator_spark_positions[kk], sample);
-                        vec_scale_to_length(sample, side, inv);
-                        lerp_vector(&g_sheepinator_spark_directions[kk], &g_sheepinator_spark_directions[kk], sample, 0.1f);
-                        vec_scale_to_length(&g_sheepinator_spark_directions[kk], &g_sheepinator_spark_directions[kk], 1.0f);
-                    }
+                seg = FloatToInt(g_sheepinator_spark_ages[kk] / g_sheepinator_segment_length);
+                rem = g_sheepinator_spark_ages[kk] - IntToFloat(seg) * g_sheepinator_segment_length;
+                qcopy(&g_sheepinator_spark_positions[kk], &g_sheepinator_beam_points[seg]);
+                if (seg == 11) FastVecSub(side, &g_sheepinator_beam_points[seg], &g_sheepinator_beam_points[seg + -1]);
+                else FastVecSub(side, &g_sheepinator_beam_points[seg + 1], &g_sheepinator_beam_points[seg]);
+                inv = FastVecLength(side);
+                if (inv != 0.0f) {
+                    inv = 1.0f / inv;
+                    FastVecScale(sample, side, rem * inv);
+                    FastVecAdd(&g_sheepinator_spark_positions[kk], &g_sheepinator_spark_positions[kk], sample);
+                    vec_scale_to_length(sample, side, inv);
+                    lerp_vector(&g_sheepinator_spark_directions[kk], &g_sheepinator_spark_directions[kk], sample, 0.1f);
+                    vec_scale_to_length(&g_sheepinator_spark_directions[kk], &g_sheepinator_spark_directions[kk], 1.0f);
                 }
             }
         }

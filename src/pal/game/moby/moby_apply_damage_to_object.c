@@ -33,7 +33,7 @@ int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)
     int result=0,timeout;
     int kind;
     if (!(object->flags&MOBY_HAS_BLOCKS)) return 0;
-    health=*(char **)((u8 *)((char *)object->pvars) + 0);
+    health=*(char **)((u8 *)((char *)object->pvars));
     callback=*(char **)((u8 *)((char *)object->pvars) + 0x1c);
     if (!state || !health) return 0;
     gfx_update_color_fade_pal(object,state);

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "globals/screen_width.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawTiledScreenOverlayVars {
@@ -10,7 +11,7 @@ typedef struct DrawTiledScreenOverlayVars {
 } DrawTiledScreenOverlayVars;
 
 /* The viewport is one array, so its reads stay two-word macros out of delay slots. The phase pointer is set outside the inner loop: loop hoists it, it gets no register, and reload builds the address beside the load. */
-extern int g_screen_width[] MACRO_ADDR;
+extern ScreenWidth g_screen_width MACRO_ADDR;
 extern int g_tile_int_table[];
 /* Tiles an alpha-blended texture over the current viewport. */
 void DrawTiledScreenOverlay(Moby *actor) {
@@ -24,11 +25,11 @@ void DrawTiledScreenOverlay(Moby *actor) {
     float scale[2];
     float pos[2];
 
-    scale[0] = IntToFloat(g_screen_width[2]);
-    scale[1] = IntToFloat(g_screen_width[3]);
+    scale[0] = IntToFloat(g_screen_width.half_width);
+    scale[1] = IntToFloat(g_screen_width.half_height);
     texture = GetEffectTextureDescriptor(30);
-    rows = g_screen_width[0] / 32 + 1;
-    columns = g_screen_width[1] / 32 + 1;
+    rows = g_screen_width.width / 32 + 1;
+    columns = g_screen_width.height / 32 + 1;
     for (row = 0; row < rows; row++) {
         int *offset_ptr = g_tile_int_table;
         for (column = 0; column < columns; column++) {

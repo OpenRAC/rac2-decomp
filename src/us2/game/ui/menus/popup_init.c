@@ -16,11 +16,11 @@ extern s32 g_popup_layout_data __attribute__ ((sda));
 void popup_init_us2 (UiPopup *self, UiPool *arg)
 {
   s32 p;
-  *(s32 *)&self->pool = arg;
+  self->pool = arg;
   if (arg != 0)
     {
       p = ui_use_cell (16, pool_alloc_cell (arg, arg));
-      *(s32 *)&self->position = p;
+      self->position = p;
       ((s32 *) p)[1] = 0;
       ((s32 *) p)[2] = 0;
       ((s32 *) p)[3] = 0;

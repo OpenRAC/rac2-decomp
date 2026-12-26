@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "structs/camera.h"
 
 extern f32 ApproachValue(void *value, float target, float step);
 extern float FastDiffRots(float, float);
@@ -87,8 +88,8 @@ typedef struct {
     unsigned char pad_15C[0x214];
     HopVector basis;
 } HopSavedState;
-extern unsigned char g_camera_l03_state[];
-#define HOP_SAVED (*(HopSavedState *)g_camera_l03_state)
+extern CameraSystem g_camera_l03_state;
+#define HOP_SAVED (*(HopSavedState *)&g_camera_l03_state)
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
 extern void cam_set_view_space_vector_length(float, void *, void *);

@@ -39,14 +39,14 @@ void hero_steer_reference_point_pal(void)
     qcopy_nc(original, desired);
     if (g_hero.impulse_speed > 0.0f) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy_nc(previous, (g_hero.move_impulse));
-        FastVecAdd(desired, desired, (g_hero.move_impulse));
-        vec_clear_128((g_hero.move_impulse));
+        qcopy_nc(previous, g_hero.move_impulse);
+        FastVecAdd(desired, desired, g_hero.move_impulse);
+        vec_clear_128(g_hero.move_impulse);
     }
     x = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
     if (x > 0.0f) {
         x /= vec_length_xy(desired);
-        x /= vec_length_xy((g_hero.motion.velocity));
+        x /= vec_length_xy(g_hero.motion.velocity);
     }
     if (x > 1.0f) x = 1.0f;
     if (x < 0.0f) x = 0.0f;
@@ -65,10 +65,10 @@ void hero_steer_reference_point_pal(void)
         if (g_hero.stick_magnitude < 0.3f && adjustment < 0.0012f) adjustment = 0.0012f;
         if (limit < adjustment) limit = adjustment;
     }
-    FastVecSub(delta, desired, (g_hero.motion.resolved_velocity_xy));
+    FastVecSub(delta, desired, g_hero.motion.resolved_velocity_xy);
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
-    FastVecAdd((g_hero.motion.velocity), (g_hero.motion.resolved_velocity_xy), delta);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.resolved_velocity_xy, delta);
     if (g_hero.ground_slope > 0.087266475f) {
         angle = fast_arc_tan(g_hero.ground_normal[0], g_hero.ground_normal[1]);
         scale = g_hero.ground_slope * 0.20371832f;
@@ -76,19 +76,19 @@ void hero_steer_reference_point_pal(void)
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
-        FastVecSub(correction, delta, (g_hero.motion.velocity));
+        FastVecSub(correction, delta, g_hero.motion.velocity);
         correction[2] = 0.0f;
         if (FastVecLength(correction) > step) vec_scale_to_length(correction, correction, step);
-        FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), correction);
+        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, correction);
     }
-    qcopy_nc(delta, (g_hero.motion.velocity));
+    qcopy_nc(delta, g_hero.motion.velocity);
     delta[2] = 0.0f;
     g_hero.run_blend = FastVecDot(delta, desired);
     t = FastVecLength(desired);
     if (t > 0.0f) g_hero.run_blend /= t * 0.11800001f;
     ref_L00_002B9598_0(0);
     if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
-        FastVecScale((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
+        FastVecScale(g_hero.motion.velocity, g_hero.motion.velocity, FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }

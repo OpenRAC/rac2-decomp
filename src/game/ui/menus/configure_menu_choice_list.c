@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/ui.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -15,7 +16,6 @@ extern int g_pause_widget_icons_b[1] __attribute__((sda));
 extern int g_pause_widget_icons_c[1] __attribute__((sda));
 extern int g_pause_widget_icons_d[1] __attribute__((sda));
 extern int g_pause_widget_data[];
-extern unsigned char g_hero[];
 extern int stub_empty_22(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
 extern void choice_list_set_second_frame(char *, int), choice_list_set_mode(char *, int), choice_list_set_images(char *, int *), choice_list_enable_row(char *, int, int), choice_list_set_texts(char *, int, int *);
 void ConfigureMenuChoiceList(void)
@@ -78,7 +78,7 @@ void ConfigureMenuChoiceList(void)
         choice_list_set_images((((UiChoiceList *)&g_ui[0]->choice_list)), g_pause_sprite_values);
         { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list));
         p->row_places = g_pause_widget_data;
-        if (g_hero[0x22B4] == 1) {
+        if (g_hero.vehicle_mode == 1) {
             choice_list_enable_row(p, 0, 0);
             choice_list_enable_row((((UiChoiceList *)&g_ui[0]->choice_list)), 1, 0);
             choice_list_enable_row((((UiChoiceList *)&g_ui[0]->choice_list)), 2, 0);
@@ -98,7 +98,7 @@ void ConfigureMenuChoiceList(void)
             choice_list_set_second_frame((((UiChoiceList *)&g_ui[0]->choice_list)), 0);
             choice_list_enable_row((((UiChoiceList *)&g_ui[0]->choice_list)), 6, 0);
         }
-        if (g_hero[0x22B4] == 1) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
+        if (g_hero.vehicle_mode == 1) { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 3; }
         else { UiChoiceList *p = (((UiChoiceList *)&g_ui[0]->choice_list)); p->selected = 0; }
     }
     choice_list_update((((UiChoiceList *)&g_ui[0]->choice_list)), 0);

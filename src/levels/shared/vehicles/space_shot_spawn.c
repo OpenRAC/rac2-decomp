@@ -34,7 +34,6 @@ Moby *space_shot_spawn(float *position, float *direction, int a2, Moby *owner, i
     if (shot != 0) {
         SpawnState *pvars;
         float speed;
-        float one;
         int lifetime;
 
         shot->in_view = 1;
@@ -44,20 +43,19 @@ Moby *space_shot_spawn(float *position, float *direction, int a2, Moby *owner, i
         shot->draw_dist = 0x1FF;
         speed = g_effect_time_scale * (1.0f / 60.0f);
         pvars->variant = variant;
-        one = 1.0f;
         lifetime = FloatToInt(g_effect_count_divisor);
         pvars->lifetime = lifetime;
         pvars->value = g_effect_state_value;
         pvars->a2 = a2;
         pvars->owner = (char *)owner;
         pvars->zero = 0;
-        pvars->rate = one / g_effect_count_divisor;
+        pvars->rate = 1.0f / g_effect_count_divisor;
         qcopy(shot->position, position);
         shot->scale = shot->scale * 0.5f;
         vec_scale_to_length(pvars, direction, speed);
-        vec_scale_to_length(shot->rot_rows[0], pvars, one);
+        vec_scale_to_length(shot->rot_rows[0], pvars, 1.0f);
         FastVecCross(shot->rot_rows[1], shot->rot_rows[0], owner->rot_rows[2]);
-        vec_scale_to_length(shot->rot_rows[1], shot->rot_rows[1], one);
+        vec_scale_to_length(shot->rot_rows[1], shot->rot_rows[1], 1.0f);
         FastVecCross(shot->rot_rows[2], shot->rot_rows[1], shot->rot_rows[0]);
     }
     return shot;

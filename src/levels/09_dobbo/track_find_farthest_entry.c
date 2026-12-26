@@ -25,7 +25,7 @@ extern char g_camera_l09_position[];
 extern unsigned char g_game_flag_table[];
 extern UsageStat g_progress_statistics[];
 typedef struct { char pad[0x2c0]; int first; char pad2[0x11c]; int second; char pad3[0x20]; int third; char pad4[0x24]; unsigned short flag; } DobboDialogue;
-extern DobboDialogue g_subtitle_history;
+extern UsageStat g_subtitle_history[];
 extern int g_subtitle_pending_word;
 extern unsigned char g_item_enabled_flags[] __attribute__((sda)), g_status_flag_b[] __attribute__((sda));
 extern short g_player_state_shorts[] __attribute__((sda));
@@ -140,7 +140,7 @@ void region_scan_objects(Moby *object)
         }
     }
 
-    if (!g_subtitle_history.flag && g_subtitle_pending_word < 0 && !g_status_flag_b[5]) {
+    if (!g_subtitle_history[89].count && g_subtitle_pending_word < 0 && !g_status_flag_b[5]) {
         if (IsPointInCuboid(g_hero.motion.pos, s->region[0]))
             subtitle_request_voice_line(0xa02, 0x59);
     }
@@ -150,7 +150,7 @@ void region_scan_objects(Moby *object)
         g_game_flag_table[0x7a]++;
     if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, s->region[1])) {
         if (g_game_flag_table[0x7a] % 5 == 4 && !s->hint1c && g_hero.state.current != HERO_STATE_DYING) {
-            if (g_subtitle_history.second >= 0)
+            if ((s32)g_subtitle_history[82].level_mask >= 0)
                 subtitle_request_voice_line(0x9fb, 0x52);
             s->hint1c = 1;
             g_game_flag_table[0x7a]++;
@@ -162,7 +162,7 @@ void region_scan_objects(Moby *object)
     }
     if (!g_status_flag_b[7] && IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
         if (g_game_flag_table[0x79] % 5 == 4 && !s->hint18 && g_hero.state.current != HERO_STATE_DYING) {
-            if (g_subtitle_history.third >= 0)
+            if ((s32)g_subtitle_history[85].level_mask >= 0)
                 subtitle_request_voice_line(0x9fe, 0x55);
             s->hint18 = 1;
             g_game_flag_table[0x79]++;
@@ -171,7 +171,7 @@ void region_scan_objects(Moby *object)
     if (IsPointInCuboid(g_hero.motion.pos, s->region[3])) {
         if ((!g_progress_statistics[37].count || g_frame_counter - g_progress_statistics[37].last_time > 432000) &&
             g_game_flag_table[0x7d] < 3 && !s->hint14) {
-            if (g_subtitle_history.first >= 0)
+            if ((s32)g_subtitle_history[58].level_mask >= 0)
                 subtitle_request_voice_line(0x9e3, 0x3a);
             g_game_flag_table[0x7d]++;
             s->hint14 = 1;

@@ -14,7 +14,6 @@ extern int g_pHeroMoby[];
 void object_life_timer_update(Moby *obj)
 {
     YeedilEnemyVars *state = obj->pvars;
-    float zero;
     float step;
     float left;
 
@@ -32,14 +31,13 @@ void object_life_timer_update(Moby *obj)
         obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(obj, 1, -1);
     }
-    zero = 0.0f;
-    weapon_select_aim_target(obj, state->aim_target, zero, zero, 0, 0);
+    weapon_select_aim_target(obj, state->aim_target, 0.0f, 0.0f, 0, 0);
     if ((s32)state->aim.moby == 0)
         *(s32 *)&state->aim.moby = g_pHeroMoby[0];
     step = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x10000, 0));
     left = state->info.health - step;
     state->info.health = left;
-    if (left <= zero)
+    if (left <= 0.0f)
         moby_set_state(obj, 5, -1);
     if (5.0f <= step)
         moby_set_state(obj, 4, -1);

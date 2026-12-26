@@ -55,7 +55,7 @@ void UpdatePlayerRelativeCameraPosition(Camera *obj) {
         if (*(int *)(state + 0x278) <= 0 && *(int *)(state + 0x338) <= 0) g_cam_boost_timer = -1;
     }
     FastVecScale(&negative, ((Hero *)&g_hero), -1.0f);
-    qcopy(&center, (Vec4 *)g_hero.motion.pos);
+    qcopy(&center, g_hero.motion.pos);
     velocity.q = 0;
     velocity.f[2] = 1.0f;
     velocity.f[3] = 1.0f;
@@ -64,7 +64,7 @@ void UpdatePlayerRelativeCameraPosition(Camera *obj) {
     vec_scale_to_length(&projection, &projection, 1.0f);
     FastVecCross(&negative, &axis, &projection);
     transform_vector(&rotated, &offset, &negative);
-    FastVecSub(&delta, &rotated, (Vec4 *)g_hero.motion.pos);
+    FastVecSub(&delta, &rotated, g_hero.motion.pos);
     lerp_vector(motion, motion, &delta, smoothing);
     velocity.q = (VecQuad)motion->q;
     if (g_cam_boost_timer > 0) {
@@ -78,7 +78,7 @@ void UpdatePlayerRelativeCameraPosition(Camera *obj) {
         }
         fast_dec_word_timer(&g_cam_boost_timer);
     }
-    FastVecAdd(obj->pos, (Vec4 *)g_hero.motion.pos, &velocity);
+    FastVecAdd(obj->pos, g_hero.motion.pos, &velocity);
     if (CollLine(&old, obj->pos, 4, 0, 0)) {
         hit = g_probe_hit.moby;
         if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC /* moby class 3004 */ && hit->oclass != 0xA1F /* moby class 2591 */)) {
@@ -87,12 +87,12 @@ void UpdatePlayerRelativeCameraPosition(Camera *obj) {
             FastVecAdd(obj->pos, &old, &velocity);
         }
     }
-    if (CollLine((Vec4 *)g_hero.motion.pos, obj->pos, 2, 0, 0)) {
+    if (CollLine(g_hero.motion.pos, obj->pos, 2, 0, 0)) {
         hit = g_probe_hit.moby;
         if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC /* moby class 3004 */ && hit->oclass != 0xA1F /* moby class 2591 */)) {
-            FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, (Vec4 *)g_hero.motion.pos);
+            FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
-            FastVecAdd(obj->pos, (Vec4 *)g_hero.motion.pos, &velocity);
+            FastVecAdd(obj->pos, g_hero.motion.pos, &velocity);
         }
     }
     if (coll_test_point(obj->pos, 4, 0, 0.15f)) {

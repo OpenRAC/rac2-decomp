@@ -28,28 +28,27 @@ extern void cam_l00_init_blend_values(void);
    blend values are set up. */
 void cam_reset_default(void)
 {
-    CameraState *camera = &g_camera_l00_state;
-    if (camera->active) {
-        *(short *)(camera->active+0x8e)=0;
-        camera->active[0x7d]=0;
-        *(short *)(camera->active+0x7e)=0;
+    if (g_camera_l00_state.active) {
+        *(short *)(g_camera_l00_state.active+0x8e)=0;
+        g_camera_l00_state.active[0x7d]=0;
+        *(short *)(g_camera_l00_state.active+0x7e)=0;
     }
-    camera->active=cam_find_record(0);
-    *(short *)(camera->active+0x8e)=1;
-    *(char **)(camera->active+0x70)=g_cam_default_params;
-    camera->active[0x7d]=0;
-    camera->state=0;
+    g_camera_l00_state.active=cam_find_record(0);
+    *(short *)(g_camera_l00_state.active+0x8e)=1;
+    *(char **)(g_camera_l00_state.active+0x70)=g_cam_default_params;
+    g_camera_l00_state.active[0x7d]=0;
+    g_camera_l00_state.state=0;
     cam_update_follow_hero();
-    camera->flags=0;
-    moby_call_class_update(camera->active);
+    g_camera_l00_state.flags=0;
+    moby_call_class_update(g_camera_l00_state.active);
     cam_copy_working_data();
-    { char *camera_object=camera->active;
-      float *position=camera->position.f;
+    { char *camera_object=g_camera_l00_state.active;
+      float *position=g_camera_l00_state.position.f;
       *(VecQuad *)position=*(VecQuad *)(camera_object+0x30);
       { float *saved_position=(float *)(camera_object+0x64);
         saved_position[0]=position[0]; saved_position[1]=position[1]; saved_position[2]=position[2];
       }
-      { float *target=camera->target; float *hero_position=(g_hero.motion.pos);
+      { float *target=g_camera_l00_state.target; float *hero_position=(g_hero.motion.pos);
         target[0]=hero_position[0]; target[1]=hero_position[1]; target[2]=hero_position[2];
       }
     }

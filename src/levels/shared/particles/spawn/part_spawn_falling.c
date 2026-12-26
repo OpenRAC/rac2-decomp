@@ -50,7 +50,7 @@ void part_spawn_falling(Moby *moby)
 
     for (i = 5; i < 8; i++) {
         moby_transform_joint_to_world(moby, i, &position);
-        if (vec_distance_xy(&position, (g_hero.motion.pos)) < g_falling_part_hero_range) {
+        if (vec_distance_xy(&position, g_hero.motion.pos) < g_falling_part_hero_range) {
             /* velocity: here the place to look at. */
             qcopy(&velocity, &position);
             velocity.f[2] -= g_falling_l09_part_drop;

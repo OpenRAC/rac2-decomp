@@ -115,7 +115,7 @@ void flamethrower_robot_update_common(Moby *moby) {
         if (moby->state >= 2 && vars->info.morph == 2)
             flamethrower_robot_knock_out(moby);
         vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
-        *(int *)&vars->target = (s32)vars->aim.moby;
+        vars->target = vars->aim.moby;
     }
 }
 
@@ -179,7 +179,7 @@ void flamethrower_robot_knock_out(Moby *moby) {
     float burstVelocity[3];
 
     vars->was_hit = 0;
-    *(u32 *)&vars->target = 0;
+    vars->target = 0;
     if (moby->in_view) {
         SpawnExplosion(moby->position, 0.5f, 0, 5, 5, 0x19, 0x14, 0xA, 1, 1, 0, 0, 0, 0.0f);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
@@ -235,16 +235,16 @@ void blade_ball_update_targeting(Moby *moby) {
 
     if (moby->state < 4) {
         vars->was_hit = 0;
-        *(s32 *)&vars->target = 0;
+        vars->target = 0;
     } else {
         if ((s16)vars->was_hit == 1) {
             vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
-            *(s32 *)&vars->target = (s32)vars->aim.moby;
+            vars->target = vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_take_enemy_quota(moby->parent, moby->oclass) != 0) {
                 vars->was_hit = 1;
                 vars->sees_target = weapon_select_aim_target(moby, vars->aim_target, 100.0f, 100.0f, 0, 0);
-                *(s32 *)&vars->target = (s32)vars->aim.moby;
+                vars->target = vars->aim.moby;
             } else {
                 vars->was_hit = 0;
                 if (moby->state == 0xB || moby->state == 8) {
@@ -276,7 +276,7 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
     vars->phase = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
     vars->alert_delay = alertDelay;
     vars->info.attack_time = 0;
-    *(u32 *)&vars->info.attacker = 0;
+    vars->info.attacker = 0;
     if (vars->flash != 0) {
         vars->flash = 0;
         set_moby_color(moby, vars->color, vars->color_2,
@@ -309,7 +309,7 @@ void blade_ball_explode(Moby *moby) {
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
     vars->was_hit = 0;
-    *(s32 *)&vars->target = 0;
+    vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);

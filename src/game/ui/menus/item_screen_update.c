@@ -75,20 +75,19 @@ int item_screen_update(UiItemScreen *menu, unsigned int buttons)
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[idx]].unk_06;
     }
     {
-        float zero = 0.0f;
         Vec2f offset = g_grid_menu_offsets[0];
         Vec2f **pos = (Vec2f **)&menu->position;
 
-        widget_set_position(&menu->back, g_grid_menu_cursor_x_offset + (*pos)->x, g_grid_menu_cursor_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->inner, g_grid_menu_frame_x_offset + (*pos)->x, g_grid_menu_frame_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->frame, g_grid_menu_icon_x_offset + (*pos)->x, g_grid_menu_icon_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->border, g_grid_menu_title_x_offset + (*pos)->x, g_grid_menu_title_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->cursor, g_grid_menu_text_x_offset + (*pos)->x, g_grid_menu_text_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->title, offset.x + (*pos)->x, offset.y + (*pos)->y, zero, zero);
-        widget_set_position(&menu->hint, g_grid_menu_panel_x_offset + (*pos)->x, g_grid_menu_panel_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->name_label, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->cursor, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, zero, zero);
-        widget_set_position(&menu->cursor_frame, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, zero, zero);
+        widget_set_position(&menu->back, g_grid_menu_cursor_x_offset + (*pos)->x, g_grid_menu_cursor_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->inner, g_grid_menu_frame_x_offset + (*pos)->x, g_grid_menu_frame_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->frame, g_grid_menu_icon_x_offset + (*pos)->x, g_grid_menu_icon_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->border, g_grid_menu_title_x_offset + (*pos)->x, g_grid_menu_title_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->cursor, g_grid_menu_text_x_offset + (*pos)->x, g_grid_menu_text_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->title, offset.x + (*pos)->x, offset.y + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->hint, g_grid_menu_panel_x_offset + (*pos)->x, g_grid_menu_panel_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->name_label, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->cursor, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, 0.0f, 0.0f);
+        widget_set_position(&menu->cursor_frame, g_grid_menu_label_x_offset + (*pos)->x, g_grid_menu_label_y_offset + (*pos)->y, 0.0f, 0.0f);
     }
     if (g_menu_input_flags[0] & 0xF000)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);

@@ -6,6 +6,7 @@
 
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
+#include "globals/camera_position_data.h"
 
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
@@ -14,7 +15,7 @@ extern u8 *g_path_l16_table[];
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void group_wake_members(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern float g_camera_l16_position[];
+extern CameraPositionData g_camera_l16_position;
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern s32 g_group_id_limit[] __attribute__((sda));
 
@@ -28,8 +29,8 @@ void small_enemy_part_update_pal(Moby *moby)
 
     state = moby->pvars;
     if (moby->state == 0) {
-        *(s32 *)&state->move.clearance = 0;
-        *(s32 *)&state->move.gravity = 0;
+        state->move.clearance = 0;
+        state->move.gravity = 0;
         state->reaction.state = 5;
         state->reaction.behavior = 3;
         state->reaction.bounce = 0.15f;
@@ -53,7 +54,7 @@ void small_enemy_part_update_pal(Moby *moby)
         state->info.look_height = FloatToInt(16.0f);
         state->base_z = moby->position[2];
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position.position) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }

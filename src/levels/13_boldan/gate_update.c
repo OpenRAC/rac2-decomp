@@ -14,7 +14,7 @@ void gate_l13_update(Moby *moby) {
     if (!vars) { DeleteMoby(moby); return; }
     switch (moby->state) {
     case 0:
-        *(int *)&vars->watched_moby=0;
+        vars->watched_moby=0;
         vars->is_silent=0;
         moby->flags|=MOBY_OWN_MATRIX;
         if (vars->starts_open) moby->state=1;

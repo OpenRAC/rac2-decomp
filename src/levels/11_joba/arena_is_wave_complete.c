@@ -376,9 +376,8 @@ void arena_update_camera_guide(Moby *obj) {
             else if (*(s16 *)(((u8 *)s->watched_enemy) + 0xAA) == MOBY_CLASS_ARACHNOID)
                 (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_d_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_d_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_d_z);
         } else if (obj->state == 9) {
-            Hero *player = &g_hero;
             (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);
-            if (player->motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
+            if (g_hero.motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 500)
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.17453295f, 0.0f);
                 else

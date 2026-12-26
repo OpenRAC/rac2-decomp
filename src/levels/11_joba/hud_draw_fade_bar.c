@@ -2,6 +2,7 @@
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
+#include "globals/screen_adjust_offsets.h"
 
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,7 +18,7 @@ extern s32 g_fade_bar_packet_arg __attribute__((sda));
 extern s32 g_fade_bar_max_height __attribute__((sda));
 extern s32 g_fade_bar_color_b __attribute__((sda));
 extern s32 g_fade_bar_margin __attribute__((sda));
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern float IntToFloat(short);
 
 /* Same body as gfx_draw_screen_wipe, with this function's own callees. */
@@ -37,7 +38,7 @@ void hud_draw_fade_bar(Moby *moby) {
     color = g_fade_bar_color_a;
     state->bar_y -= g_fade_bar_height_step;
     fadeAmount = IntToFloat(state->bar_y);
-    screenHeight = (float)g_screen_adjust_offsets[0xA9];
+    screenHeight = (float)g_screen_adjust_offsets.height;
     fadeAmount = fadeAmount / screenHeight;
     fadeAmount = fadeAmount * fadeAmount;
     {
@@ -48,9 +49,9 @@ void hud_draw_fade_bar(Moby *moby) {
     }
     VU1_addGSregister(GS_REG_ALPHA, 0x8000000049LL);
     for (i = 0; i < g_fade_bar_count; i++)
-        AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
+        AppendScreenRectPacket(0, 0, g_screen_adjust_offsets.width, g_screen_adjust_offsets.height, color, 0);
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
-    screen = g_screen_adjust_offsets;
+    screen = (short *)&g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->bar_y, g_fade_bar_packet_arg, 0);
     texId = GetEffectTextureDescriptor(0x10);
     color = g_fade_bar_color_b;

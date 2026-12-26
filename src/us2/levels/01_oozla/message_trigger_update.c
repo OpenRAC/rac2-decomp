@@ -60,7 +60,7 @@ void message_l01_trigger_update_us2(Moby *m)
             break;
         if (g_hero_l01_control_mode != 0)
             break;
-        if (p->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), p->cuboid) == 0)
+        if (p->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, p->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

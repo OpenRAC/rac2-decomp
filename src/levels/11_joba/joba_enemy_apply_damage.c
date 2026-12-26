@@ -78,7 +78,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
     moby->hit_slot = MOBY_NO_HIT;
     part_spawn_damage_debris(moby, vars->parts.thresholds, &vars->info.health);
     if (moby->state >= 2 && vars->info.morph == 2) {
-        *(s32 *)&vars->info.health = 0;
+        vars->info.health = 0;
         joba_enemy_reset(moby);
     }
     vars->has_aim = weapon_select_aim_target(moby, vars->aim_target, 200.0f, 200.0f, 0, 0);
@@ -128,7 +128,6 @@ void joba_place_child_mobys(u8 *moby_arg) {
     Moby *moby = moby_arg;
     SlidingGateVars *vars = moby->pvars;
     Moby *part;
-    Hero *hero;
     f32 local_point[4];
     s32 offset_total;
     s32 i;
@@ -159,7 +158,6 @@ void joba_place_child_mobys(u8 *moby_arg) {
         vars->child_18->position[3] = local_point[3];
     }
 
-    hero = &g_hero;
     part = (u8 *)vars->child_10;
     offset_total = 0;
     for (i = 0; i < 3; i++) {
@@ -174,9 +172,9 @@ void joba_place_child_mobys(u8 *moby_arg) {
         }
         *(s32 *)part->rot = 0;
         part->rot[1] = 0.0f;
-        part->rot[2] = fast_arc_tan(hero->motion.pos[0] - part->position[0],
-                                          hero->motion.pos[1] - part->position[1]);
-        *(s32 *)&part->rot[3] = 0;
+        part->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - part->position[0],
+                                          g_hero.motion.pos[1] - part->position[1]);
+        part->rot[3] = 0;
         euler_rotation_basis(part->rot_rows, part->rot);
         switch (part->oclass) {
         case 0xD98: /* moby class 3480 */

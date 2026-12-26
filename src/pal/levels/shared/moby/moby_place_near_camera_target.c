@@ -17,7 +17,7 @@ void moby_place_near_camera_target_pal(char *object)
     float amount;
     if (g_camera_target_view.current) {
         FIELD(VecQuad,object,0x10)=FIELD(VecQuad,g_camera_target_view.current,0x30);
-        FastVecSub(&difference,object+0x10,(Vec4 *)g_hero.motion.pos);
+        FastVecSub(&difference,object+0x10,g_hero.motion.pos);
         amount=FastVecDot(&difference,g_hero.moby->rot_rows[2]);
         FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
         FastVecSub(&difference,&difference,&projected);
@@ -31,7 +31,7 @@ void moby_place_near_camera_target_pal(char *object)
                 amount=FastVecDot(object+0x10,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
                 FastVecSub(&difference,object+0x10,&projected);
-                amount=FastVecDot((Vec4 *)g_hero.motion.pos,g_hero.moby->rot_rows[2]);
+                amount=FastVecDot(g_hero.motion.pos,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
                 FastVecAdd(object+0x10,&difference,&projected);
             }

@@ -76,7 +76,7 @@ void barrier_pieces_update_pal(Moby *obj) {
             vars->kind=kind;
             euler_rotation_basis(obj->rot_rows,obj->rot);
             {
-                u16 group=*(u16 *)&vars->nearest;
+                u16 group=vars->nearest;
                 int count=g_barrier_shrub_group_count;
                 vars->group=group;
                 if((s16)group>=count) vars->group=-1;

@@ -35,7 +35,7 @@ void tether_pull_entity_pal(Moby *moby) {
     *(VecQuad *)point = *(VecQuad *)moby->position;
     point[2] += g_tether_pull_height;
     if (g_hero.lock_moby == target) {
-        FastVecSub(hero_dir, (g_hero.motion.body_center), point);
+        FastVecSub(hero_dir, g_hero.motion.body_center, point);
         step = FastVecLength(hero_dir);
         ApproachValue(&step, 0.1f, g_tether_pull_step_limit);
         vec_scale_to_length(hero_dir, hero_dir, step);

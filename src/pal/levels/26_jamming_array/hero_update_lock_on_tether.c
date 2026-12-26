@@ -361,7 +361,7 @@ void hero_l26_update_lock_on_tether_pal(Moby *self)
                     FastVecSub(vec_b, vec_b, work_vec);
                 }
             } else {
-                *(int *)&vec_b[2] = 0;
+                vec_b[2] = 0;
             }
             vec_len = FastVecLength(vec_b);
             if (vec_len == 0.0f)
@@ -414,7 +414,7 @@ void hero_l26_update_lock_on_tether_pal(Moby *self)
             FastVecScale(temp_ptr, g_hero.moby->rot_rows[2], proj_a);
             FastVecSub(work_vec, work_vec, temp_ptr);
         } else {
-            *(int *)&work_vec[2] = 0;
+            work_vec[2] = 0;
         }
         vec_scale_to_length(work_vec, work_vec, 1.0f);
         work_vec[3] = HIT_PUSH_MARK;
@@ -441,7 +441,7 @@ void hero_l26_update_lock_on_tether_pal(Moby *self)
             FastVecScale(hit_buf.q, g_hero.moby->rot_rows[2], proj_b);
             FastVecSub(work_vec, work_vec, hit_buf.q);
         } else {
-            *(int *)&work_vec[2] = 0;
+            work_vec[2] = 0;
         }
         vec_scale_to_length(work_vec, work_vec, 1.0f);
         work_vec[3] = HIT_PUSH_MARK;

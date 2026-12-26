@@ -179,11 +179,7 @@ int moby_count_teammates_by_side(Moby *object, float *point) {
 
 extern void part_spawn_at_attachment_points(unsigned char *);
 
-/* This function is in levels 3 and 14, which keep the data it reads at other addresses: none of
-   it is named by an address. _00 is the level's jump table for the object kind (nine words), _01
-   to _18 the pairs of ids and the scales of the kinds, _19 the frame counter, _20 to _22 the group
-   walk's tables. */
-extern void *g_pulse_tint_kind_jump_table[];
+/* This function is in levels 3 and 14, which keep its data at other addresses. */
 extern int g_pulse_tint_kind_1_7_color_a __attribute__((sda));
 extern int g_pulse_tint_kind_1_7_color_b[3] __attribute__((sda));
 extern float g_pulse_tint_kind_1_7_speed __attribute__((sda));
@@ -211,11 +207,8 @@ extern unsigned char *g_pulse_tint_moby_base[3] __attribute__((sda));
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
    FastTweenColor on the pair in a0->tint, and, when the state's stamp is not the frame counter,
    stamps the counter into the state of every entity of its group and registers
-   part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. The kind selects its arm through the
-   level's jump table; `cases` only keeps the labels alive, and the labels are named after the
-   kind that reaches them. */
+   part_spawn_at_attachment_points for the object with gfx_add_draw_callback_first. */
 void moby_pulse_tint(Moby *moby) {
-    static void *cases[9] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c1, &&c8};
     BotVars *vars = moby->pvars;
     int tint_colors[2];
     float phase_step;
@@ -227,66 +220,67 @@ void moby_pulse_tint(Moby *moby) {
 
     if (moby->in_view != 0) {
         kind = moby->behavior;
-        if (kind < 9)
-            goto *g_pulse_tint_kind_jump_table[kind];
-        goto c0;
-c1:
-        tint_colors[0] = g_pulse_tint_kind_1_7_color_a;
-        tint_colors[1] = g_pulse_tint_kind_1_7_color_b[0];
-        phase_step = g_pulse_tint_kind_1_7_speed * 0.00029088825f;
-        goto join;
-c8:
-        tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
-        tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
-        phase_step = g_pulse_tint_kind_8_speed * 0.00029088825f;
-        goto join;
-c2:
-        tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
-        tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
-        phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
-        goto join;
-c3:
-        tint_colors[0] = g_pulse_tint_kind_3_color_a;
-        tint_colors[1] = g_pulse_tint_kind_3_color_b[0];
-        phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
-        goto join;
-c4:
-        tint_colors[0] = g_pulse_tint_kind_4_color_a;
-        tint_colors[1] = g_pulse_tint_kind_4_color_b[0];
-        phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
-        goto join;
-c5:
-        tint_colors[0] = g_pulse_tint_kind_5_color_a;
-        tint_colors[1] = g_pulse_tint_kind_5_color_b[0];
-        phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
-        goto join;
-c6:
-        tint_colors[0] = g_pulse_tint_kind_6_color_a;
-        tint_colors[1] = g_pulse_tint_kind_6_color_b[0];
-        phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
-        goto join;
-c0:
-        tint_colors[0] = g_pulse_tint_default_color_a;
-        tint_colors[1] = g_pulse_tint_default_color_b[0];
-        phase_step = g_pulse_tint_default_speed * 0.00029088825f;
-join:
-        new_phase = FastAddRotations(vars->phase, phase_step);
-        vars->phase = new_phase;
-        wave = FastSin(new_phase);
-        moby->glow_color = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
-        if (vars->stamp != g_pulse_tint_frame_counter) {
-            for (entry = g_pulse_tint_group_id_lists[moby->group];
-                 moby->group != 0xFF && moby->group <= g_pulse_tint_group_count && entry != 0 &&
-                 ((entry != 0 && (short)entry[-1] >= 0) || entry == g_pulse_tint_group_id_lists[moby->group]);
-                 entry++) {
-                other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
-                if (other == 0)
-                    break;
-                ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
-            }
-            gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
-        }
+        switch (kind) {
+        case 1:
+        case 7:
+                    tint_colors[0] = g_pulse_tint_kind_1_7_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_1_7_color_b[0];
+                    phase_step = g_pulse_tint_kind_1_7_speed * 0.00029088825f;
+                    goto join;
+        case 8:
+                    tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
+                    phase_step = g_pulse_tint_kind_8_speed * 0.00029088825f;
+                    goto join;
+        case 2:
+                    tint_colors[0] = g_pulse_tint_kind_2_8_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_2_8_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    goto join;
+        case 3:
+                    tint_colors[0] = g_pulse_tint_kind_3_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_3_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    goto join;
+        case 4:
+                    tint_colors[0] = g_pulse_tint_kind_4_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_4_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    goto join;
+        case 5:
+                    tint_colors[0] = g_pulse_tint_kind_5_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_5_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    goto join;
+        case 6:
+                    tint_colors[0] = g_pulse_tint_kind_6_color_a;
+                    tint_colors[1] = g_pulse_tint_kind_6_color_b[0];
+                    phase_step = g_pulse_tint_kind_2_6_speed * 0.00029088825f;
+                    goto join;
+        case 0:
+        default:
+                    tint_colors[0] = g_pulse_tint_default_color_a;
+                    tint_colors[1] = g_pulse_tint_default_color_b[0];
+                    phase_step = g_pulse_tint_default_speed * 0.00029088825f;
+            join:
+                    new_phase = FastAddRotations(vars->phase, phase_step);
+                    vars->phase = new_phase;
+                    wave = FastSin(new_phase);
+                    moby->glow_color = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
+                    if (vars->stamp != g_pulse_tint_frame_counter) {
+                        for (entry = g_pulse_tint_group_id_lists[moby->group];
+                             moby->group != 0xFF && moby->group <= g_pulse_tint_group_count && entry != 0 &&
+                             ((entry != 0 && (short)entry[-1] >= 0) || entry == g_pulse_tint_group_id_lists[moby->group]);
+                             entry++) {
+                            other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
+                            if (other == 0)
+                                break;
+                            ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
+                        }
+                        gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
+                    }
     }
+}
 }
 
 /* The level's own copies of the helpers this function calls, at another address in every level

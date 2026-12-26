@@ -11,7 +11,6 @@
 #include "pvars/dark_sheep.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern Hero g_hero;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern CollisionHit g_collision_hit;

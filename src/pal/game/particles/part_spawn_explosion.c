@@ -28,7 +28,6 @@ char *part_spawn_explosion_pal(Vec4A *position, int flash, int n0, int n1,
     Moby *object;
     EffectState *state;
     float angle;
-    CameraSystem *camera;
     object=CreateMoby(0x13A0);
     if (object) {
         object->update_dist=255;
@@ -67,10 +66,9 @@ char *part_spawn_explosion_pal(Vec4A *position, int flash, int n0, int n1,
             state->visible=8;
             state->fade=0.125f;
             if (fast_vec_dist(position,(Vec4A *)g_active_camera.pos)<48.0f && flash) {
-                camera=&g_active_camera;
-                camera->shake[0].frames_max=0;
-                camera->shake[0].frames=33;
-                camera->shake[0].amplitude=0.075f;
+                g_active_camera.shake[0].frames_max=0;
+                g_active_camera.shake[0].frames=33;
+                g_active_camera.shake[0].amplitude=0.075f;
             }
             if (state->orient) {
                 FastVecSub(&direction,object->position,(Vec4A *)g_active_camera.pos);

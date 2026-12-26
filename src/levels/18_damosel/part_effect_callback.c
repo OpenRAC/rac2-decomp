@@ -442,7 +442,7 @@ void destructible_object_update(Moby *object)
     Impact *hit;
     Moby *owner;
     int excluded;
-    float zero, damage;
+    float damage;
     float direction[4];
     switch (object->state) {
     case 0:
@@ -464,16 +464,15 @@ void destructible_object_update(Moby *object)
             excluded = 0;
             if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e /* moby class 3998 */)) excluded = 1;
             if (excluded) break;
-            zero = 0.0f;
             damage = moby_update_aim_target_strength(object, hit);
             object->hit_slot = MOBY_NO_HIT;
             state->info.health -= damage;
-            if (state->info.health <= zero) {
-                SpawnExplosionEffects(object, object->position, 0, zero, zero, 10, 3, 9,
-                             4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+            if (state->info.health <= 0.0f) {
+                SpawnExplosionEffects(object, object->position, 0, 0.0f, 0.0f, 10, 3, 9,
+                             4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
                 PlayMobySound(0, 0, object);
                 FastVecSub(direction, object->position, g_hero.motion.pos);
-                vec_transform_and_set_height(object, direction, direction, 0, zero);
+                vec_transform_and_set_height(object, direction, direction, 0, 0.0f);
                 vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
                 part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
                 SetDeathBits(object, 0, 3);

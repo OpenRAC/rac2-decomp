@@ -33,7 +33,7 @@ void anim_start_slot_pal(Moby *moby, int slot) {
     if (slot == vars->unk_4E8) return;
     bit = 1 << slot;
     { u8 *entry = (u8 *)vars + slot * 4; *(int *)&state->pclass = (*(int *)(entry + 0x480) & 0x3fff) + 2000; }
-    *(int *)&state->next = 0;
+    state->next = 0;
     vars->unk_4E8 = slot;
     vars->unk_4E4 = 1500;
     vars->unk_4E0 |= bit;

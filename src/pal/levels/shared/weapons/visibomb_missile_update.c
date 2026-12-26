@@ -81,7 +81,7 @@ void visibomb_missile_update_pal(Moby *actor) {
         g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode > 12 ||
         g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE ||
         g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || !g_hero.grounded_frames ||
-        ((mount = (void *)g_hero.ground_moby) && (mount->oclass == 0x13E || mount->oclass == 0x46F)) || g_pad_device_idle_flag) {
+        ((mount = g_hero.ground_moby) && (mount->oclass == 0x13E || mount->oclass == 0x46F)) || g_pad_device_idle_flag) {
         tether_release(actor, state); return;
     }
     if (timer < 0) {
@@ -169,27 +169,26 @@ void visibomb_missile_update_pal(Moby *actor) {
         }
         state->sound = -1;
     } else if (CollLine(&previous, actor->position, 0, ignore, &damage)) {
-        CollisionResult *col = &g_collision_result;
-        Moby *hit = col->hit;
+        Moby *hit = g_collision_result.hit;
         if (hit) {
-            if (hit == (void *)g_hero.moby) player_hit = 1;
+            if (hit == g_hero.moby) player_hit = 1;
             actor->command = 2;
-            qcopy(actor->position, &col->position);
-            FastVecSub(&contact_edge, &col->edgeStart, &col->edgeEnd);
+            qcopy(actor->position, &g_collision_result.position);
+            FastVecSub(&contact_edge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
             vec_scale_to_length(&contact_edge, &contact_edge, 1);
-            reflect_vector(&blast, &velocity, &col->normal); vec_scale_to_length(&blast, &blast, 0.040000003f);
-            vec_scale_to_length(&blast_normal, &col->normal, 1);
+            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, 0.040000003f);
+            vec_scale_to_length(&blast_normal, &g_collision_result.normal, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);
                 if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
             }
             state->sound = -1;
-        } else if (col->mesh > 0) {
-            actor->command = 1; qcopy(actor->position, &col->position);
-            FastVecSub(&contact_edge, &col->edgeStart, &col->edgeEnd);
+        } else if (g_collision_result.mesh > 0) {
+            actor->command = 1; qcopy(actor->position, &g_collision_result.position);
+            FastVecSub(&contact_edge, &g_collision_result.edgeStart, &g_collision_result.edgeEnd);
             vec_scale_to_length(&contact_edge, &contact_edge, 1);
-            reflect_vector(&blast, &velocity, &col->normal); vec_scale_to_length(&blast, &blast, 0.040000003f);
-            vec_scale_to_length(&blast_normal, &col->normal, 1);
+            reflect_vector(&blast, &velocity, &g_collision_result.normal); vec_scale_to_length(&blast, &blast, 0.040000003f);
+            vec_scale_to_length(&blast_normal, &g_collision_result.normal, 1);
             if (state->sound != -1) {
                 sound = VOICE_ROW(state->sound);
                 if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);

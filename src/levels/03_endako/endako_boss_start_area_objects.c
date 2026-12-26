@@ -180,21 +180,20 @@ void endako_boss_remove_target(Moby *entity, s32 index) {
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */
 void endako_boss_start_voice_line(Moby *entity, s32 requested) {
-    MusicStreamState *voice = &g_music_state;
     s32 slotIndex = requested;
     EndakoBossVars *vars = entity->pvars;
     u8 *slot;
     s32 *row;
     u32 slotWord;
 
-    if (voice->secondary.handle != 0) return;
-    if (voice->queued_secondary_track != -1) return;
+    if (g_music_state.secondary.handle != 0) return;
+    if (g_music_state.queued_secondary_track != -1) return;
     if (slotIndex == vars->slot_index) return;
     slot = (u8 *)vars + slotIndex;
     row = (s32 *)((u8 *)vars + slotIndex * 4);
     slotWord = *(u32 *)((u8 *)row + 0x3D0);
-    voice->queued_volume = 0;
-    voice->queued_secondary_track = (slotWord & 0x3FFF) + 0x7D0;
+    g_music_state.queued_volume = 0;
+    g_music_state.queued_secondary_track = (slotWord & 0x3FFF) + 0x7D0;
     *(u8 *)(slot + 0x410) = 1;
     vars->voice_delay = 0x258;
     vars->slot_index = slotIndex;
@@ -289,7 +288,7 @@ void rivet_bot_move_along_path(Moby *entity) {
         state->slot = -1;
     }
     moby_l01_turn_toward_target(entity, point);
-    *(s32 *)&state->move.velocity[2] = 0;
+    state->move.velocity[2] = 0;
 }
 
 /* Updates the actor's small timers and effects every frame. */

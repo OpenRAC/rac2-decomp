@@ -101,12 +101,11 @@ extern s32 g_current_map_index;
 
 /* Reads the player's aim and stick values and gives back six values clamped to the range -1 to 1. */
 void hero_read_aim_input_values(f32 *out_x, f32 *out_y, f32 *out_z, f32 *out_a, f32 *out_b, f32 *out_c) {
-    Hero *player_data = &g_hero;
     f32 value;
     {
         char *settings = (char *)&g_pad_state;
-        *out_x = -player_data->stick_x;
-        *out_z = -player_data->stick_y;
+        *out_x = -g_hero.stick_x;
+        *out_z = -g_hero.stick_y;
         *out_y = math_ease_out_quad(*(f32 *)(settings + 0x128)) - math_ease_out_quad(*(f32 *)(settings + 0x124));
     }
     if (g_current_map_index == 8 || g_current_map_index == 0x1E || g_current_map_index == 0x15) {

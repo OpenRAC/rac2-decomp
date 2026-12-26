@@ -85,7 +85,7 @@ int ResolveHeroPositionCollisions(int reason)
             qcopy(g_hero.wall_contact_normal, collision + 0x10);
             qcopy(g_hero.wall_contact_point, collision - 0x10);
             g_hero.wall_hit = 1;
-            *(s32 *)&g_hero.coll_hit_moby = *(s32 *)(collision - 0x18);
+            g_hero.coll_hit_moby = *(s32 *)(collision - 0x18);
         }
     }
 

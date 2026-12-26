@@ -38,16 +38,15 @@ extern Vec4f g_effect_track_vectors[];
 void moby_init_effect_track(Moby *moby)
 {
     Body b;
-    f32 one = 1.0f;
     VecQuad *aim = (VecQuad *)(moby->position);
     Vec4f *p;
     int i;
 
     part_init_effect_record(&b.st, moby, 0x10000, 2.0f);
-    coll_sweep_from_object(moby, aim, 1.25f, 0x10000, 100.0f, one, 0, 1, 0);
+    coll_sweep_from_object(moby, aim, 1.25f, 0x10000, 100.0f, 1.0f, 0, 1, 0);
     copy_matrix_rotation(b.v, moby->rot_rows);
     qcopy(&b.q80, aim);
-    *(f32 *)((u8 *)&b.q80 + 12) = one;
+    *(f32 *)((u8 *)&b.q80 + 12) = 1.0f;
     transform_vector(&b.q30, g_effect_track_vectors, b.v);
     p = &g_effect_track_vectors[1];
     for (i = 3; i >= 0; i--) {

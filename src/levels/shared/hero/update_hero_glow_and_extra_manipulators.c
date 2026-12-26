@@ -7,7 +7,6 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 
-extern Hero g_hero;
 extern unsigned char g_cheat_big_head_clank;
 extern float g_big_head_clank_scale SDATA(D_L00_001A7CF8);
 extern int g_frame_l00_counter;

@@ -79,10 +79,9 @@ extern int sprintf(char *, const char *, ...);
 void load_start_disc_entry_by_id(int id, int destBuffer)
 {
     int i;
-    DiscTable *table = &g_disc_table_bytes;
 
     for (i = 0; i < 48; i++) {
-        if (table->held_items[i].oclass == id)
+        if (g_disc_table_bytes.held_items[i].oclass == id)
             break;
     }
     if (i != 48) {
@@ -636,9 +635,8 @@ void map_update_state_machine(void)
 {
     int prevState;
     int flags;
-    MemoryCardState *state = &g_memcard_state;
-    if (state->error != 0 ||
-        state->card[0].result != 0 || state->card[0].outdated_parts > 0)
+    if (g_memcard_state.error != 0 ||
+        g_memcard_state.card[0].result != 0 || g_memcard_state.card[0].outdated_parts > 0)
         g_map_state_flag = 1;
     flags = *(int *)g_save_menu_flags;
     prevState = g_save_menu_screen[0];
@@ -671,14 +669,13 @@ void map_resolve_state_requests(void)
     int cleared = flags & ~4;
     int kept_flags = cleared & ~2;
     int new_flags, new_screen;
-    MemoryCardState *state = &g_memcard_state;
 
     g_save_menu_flags[0] = kept_flags;
-    if (state->save_requests == 0) {
+    if (g_memcard_state.save_requests == 0) {
         g_save_menu_screen[0] = 3;
         return;
     }
-    if ((flags & 0x80) || state->error != 0) {
+    if ((flags & 0x80) || g_memcard_state.error != 0) {
         int other_flags = kept_flags & ~0x80;
         g_save_menu_screen[0] = 21;
         g_save_menu_flags[0] = other_flags | 0x40;
@@ -690,8 +687,8 @@ void map_resolve_state_requests(void)
         g_save_menu_flags[0] = card_flags;
         return;
     }
-    if (state->card[0].result != 0) {
-        state->save_requests = 0;
+    if (g_memcard_state.card[0].result != 0) {
+        g_memcard_state.save_requests = 0;
         if (g_menu_panel_active[0] != 0 || g_menu_panel_flag[0] != 0) {
             g_save_menu_screen[0] = 3;
             return;

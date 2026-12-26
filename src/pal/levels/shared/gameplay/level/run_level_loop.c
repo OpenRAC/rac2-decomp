@@ -26,6 +26,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "structs/checkpoint.h"
 
 extern unsigned char g_level_bss_end_marker[];
 extern const char g_str_l00_debug_message[];
@@ -58,7 +59,7 @@ extern struct { char reserved00[0x84]; unsigned short resume; } g_subtitle_histo
 extern int g_save_menu_screen, g_save_menu_flags, g_is_pal_video;
 extern int g_slow_frame_state __attribute__((sda));
 extern int g_slow_frame_count __attribute__((sda));
-extern unsigned char g_level_l00_checkpoint[];
+extern CheckpointState g_level_l00_checkpoint;
 extern short g_current_music_id NOT_SDA;
 extern unsigned char g_map_occlusion_data[];
 
@@ -350,7 +351,7 @@ void RunLevelLoop_pal(void)
             snd_clear_all_voices();
             snd_wait_for_music_idle();
             sound = g_current_music_id;
-            if (*(int *)g_level_l00_checkpoint) sound = *(int *)(g_level_l00_checkpoint + 0xc64);
+            if (*(int *)&g_level_l00_checkpoint) sound = g_level_l00_checkpoint.music_track;
             subtitle_clear_state();
             LoadLevelArchiveResources_pal(0, extra);
             pad_reset_input_state(0);

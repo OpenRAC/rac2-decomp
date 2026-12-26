@@ -105,7 +105,7 @@ void clank_scene_switch_update_pal(Moby *obj)
     }
     case 1:
         if (!g_game_flag_table.first
-            && IsPointInCuboid((g_hero.motion.pos), vars->cuboid_index)
+            && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)
             && req_push_queue(g_str_clank_scene_key, 0x31)) {
             req_launch_queued(g_str_clank_scene_key);
             game_set_stored_value_pair(object_restore_linked_after_scene_pal, obj);

@@ -79,7 +79,7 @@ void mpeg_output_picture(MpegDecoder *dec, MpegRefImage *pic) {
     r1_func_00129CA0(dec, pic, &transfer->pts, &transfer->dts, &transfer->flags);
     transfer = dec->mpeg;
     flags = transfer->flags;
-    dec->last_pts = *(int *)&transfer->pts;
+    dec->last_pts = transfer->pts;
     dec->last_fields = r1_D_00132F98[(int)(flags >> 5) & 0xF];
     dec->out_display_width = pic->display_horizontal_size;
     dec->out_display_height = pic->display_vertical_size;

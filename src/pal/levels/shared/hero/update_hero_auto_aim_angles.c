@@ -48,7 +48,7 @@ void UpdateHeroAutoAimAngles_pal(void)
                 info = moby_get_target_info(obj);
                 if (!info)
                     continue;
-                distance = vec_distance_xy((g_hero.motion.pos), obj->position);
+                distance = vec_distance_xy(g_hero.motion.pos, obj->position);
                 if ((unsigned char)info->look_range < distance)
                     continue;
                 angle = fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
@@ -56,7 +56,7 @@ void UpdateHeroAutoAimAngles_pal(void)
                 angle = FastDiffRots(angle, g_hero.motion.rot[2]);
                 if (angle > 1.9198623895645142f)
                     continue;
-                pitch = vec_distance_xy(obj->position, (g_hero.motion.pos));
+                pitch = vec_distance_xy(obj->position, g_hero.motion.pos);
                 pitch = fast_arc_tan(pitch, g_hero.motion.pos[2] - obj->position[2]);
                 pitch = math_fabs(pitch);
                 if (pitch > 1.047197699546814f)

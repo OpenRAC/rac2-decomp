@@ -33,7 +33,6 @@ int mine_fall_pal(Moby *moby, char *fall) {
     float push_vec[4];
     float speed_xy, root1, root2, slide_speed;
 
-    Vec4 *hit_info;
     char *hit_prev;
     int flags = 0;
 
@@ -108,7 +107,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
         case 1:
             tmp_val = moby_get_anim_value(moby);
             if (*(float *)(fall + 0x54) <= tmp_val) {
-                *(int *)&moby->anim_speed = 0;
+                moby->anim_speed = 0;
             } else {
                 float numerator1;
                 float h = *(float *)(fall + 0x10) * -0.5f;
@@ -171,15 +170,14 @@ int mine_fall_pal(Moby *moby, char *fall) {
     }
     if (coll_test_point(new_pos, IntToFloat(*(int *)(fall + 0x20)) * grid_step, 36, moby) != 0) {
         flags |= 2;
-        hit_info = &g_trace_hit_info;
-        qcopy((((char *)moby->position)), hit_info);
+        qcopy((((char *)moby->position)), &g_trace_hit_info);
         unit_len = 1.0f;
         moby->position[2] = moby->position[2] - *(float *)(fall + 0x28);
-        vec_scale_to_length(hit_normal, (char *)hit_info + 0x10, unit_len);
+        vec_scale_to_length(hit_normal, (char *)&g_trace_hit_info + 0x10, unit_len);
         if (0.7070000171661377f <= hit_normal[2]) {
             float e = FastVecDot(fall, hit_normal);
             if (e < 0.0f) {
-                hit_prev = (char *)hit_info - 0x30;
+                hit_prev = (char *)&g_trace_hit_info - 0x30;
                 if (*(int *)(hit_prev + 0x18) == 0 || *(int *)(hit_prev + 0x1C) > 0) {
                     flags |= 1;
                     *(short *)(fall + 0x3E) = 2;

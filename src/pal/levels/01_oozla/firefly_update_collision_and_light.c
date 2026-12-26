@@ -49,7 +49,7 @@ void firefly_update_collision_and_light_pal(Moby *moby)
             ((MutantFireflyVars *)state)->glow_level += 0.012f;
             if (((MutantFireflyVars *)state)->glow_level > 1.0f) ((MutantFireflyVars *)state)->glow_level = 1.0f;
             entry = g_dynamic_light_table + ((MutantFireflyVars *)state)->glow_slot * 32;
-            *(float *)(entry + 0) = ((MutantFireflyVars *)state)->glow_level;
+            *(float *)entry = ((MutantFireflyVars *)state)->glow_level;
             *(float *)(entry + 4) = ((MutantFireflyVars *)state)->glow_level * 0.9f;
             *(float *)(entry + 8) = ((MutantFireflyVars *)state)->glow_level * 0.3f;
             *(float *)(entry + 0x10) = moby->position[0];

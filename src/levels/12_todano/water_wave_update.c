@@ -192,33 +192,30 @@ void falling_spark_update(Moby *obj) {
                 part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), life);
             } while (i >= 0);
         } else {
-            /* The hit branch re-reads the collision record through its own pointer and has its
+            /* The hit branch re-reads the &g_collision_l12_result record through its own pointer and has its
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
-            CollisionHit *collision = &g_collision_l12_result;
             Moby *model;
             Moby *hit;
-            hit = collision->moby;
+            hit = g_collision_l12_result.moby;
             if (hit) {
-                CollisionHit *reread;
                 if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
-                    reread = &g_collision_l12_result;
-                    model = reread->moby;
+                    model = g_collision_l12_result.moby;
                     if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                         obj->command = 1;
-                        qcopy(obj->position, &reread->point);
-                        reflect_vector(&frame.velocity, vars, &reread->normal);
+                        qcopy(obj->position, &g_collision_l12_result.point);
+                        reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                        vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                        vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
                     }
                 }
             } else {
-                if (collision->surface >= 1) {
+                if (g_collision_l12_result.surface >= 1) {
                     obj->command = 1;
-                    qcopy(obj->position, &collision->point);
-                    reflect_vector(&frame.velocity, vars, &collision->normal);
+                    qcopy(obj->position, &g_collision_l12_result.point);
+                    reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
                 }
             }
         }
@@ -241,7 +238,6 @@ void thrown_shard_update(Moby *obj) {
     ThrownShardVars *vars = obj->pvars;
     char *position = obj->position;
     Moby *hit_moby;
-    CollisionHit *hit_info;
 
     frame.velocity.q = 0;
     frame.velocity.f[2] = 0.033333335f;
@@ -267,34 +263,30 @@ void thrown_shard_update(Moby *obj) {
     frame.packet.strength = 1;
     (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        hit_info = &g_collision_l12_result;
-        hit_moby = hit_info->moby;
+        hit_moby = g_collision_l12_result.moby;
         if (hit_moby) {
-            CollisionHit *reread;
             Moby *model;
             if ((hit_moby != g_hero.moby && hit_moby->oclass != 0xC0) || vars->timer < 0x122) {
-                reread = &g_collision_l12_result;
-                model = reread->moby;
+                model = g_collision_l12_result.moby;
                 if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
-                        void *source = &reread->point;
+                        void *source = &g_collision_l12_result.point;
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, vars, &reread->normal);
+                    reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                    vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
+                    vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
                 }
             }
         } else {
-            hit_info = &g_collision_l12_result;
-            if (hit_info->surface > 0) {
+            if (g_collision_l12_result.surface > 0) {
                 obj->command = 1;
-                qcopy(position, &hit_info->point);
-                reflect_vector(&frame.velocity, vars, &hit_info->normal);
+                qcopy(position, &g_collision_l12_result.point);
+                reflect_vector(&frame.velocity, vars, &g_collision_l12_result.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
-                vec_scale_to_length(&frame.normal, &hit_info->normal, 1.0f);
+                vec_scale_to_length(&frame.normal, &g_collision_l12_result.normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(&vars->timer)) {

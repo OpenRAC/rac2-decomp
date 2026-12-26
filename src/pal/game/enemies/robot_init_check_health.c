@@ -89,7 +89,7 @@ int robot_init_check_health_pal(Moby *object)
             child->update_dist=object->update_dist;
             data->hit_box->draw_dist=(unsigned short)object->draw_dist;
             data->hit_box->in_view=1;
-            *(long long *)&data->hit_box->light=*(long long *)&object->light;
+            data->hit_box->light=object->light;
             data->hit_box->flags|=0x41;
             qcopy_nc(data->hit_box->position,object->position);
             refresh_moby_spatial_bounds(data->hit_box);

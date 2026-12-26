@@ -15,6 +15,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "globals/screen_adjust_offsets.h"
 
 extern void moby_set_record_callback(int, void *);
 
@@ -47,7 +48,7 @@ extern void backdrop_update_effects(void);
 extern void backdrop_draw_fade_layers(void);
 
 extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
-extern short g_screen_adjust_offsets[];
+extern ScreenAdjustOffsets g_screen_adjust_offsets;
 extern char g_part_channel_points[];
 
 /* Sets the level's four effect blocks up: the screen context first, then, when
@@ -57,7 +58,7 @@ void gorn_draw_ribbon_effects(Moby *moby) {
     char *vars = moby->pvars;
 
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], 0x40404040);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, 0x40404040);
     if (fast_dec_word_timer(vars + 0x50) == 0) {
         char *ribbon_data = g_part_channel_points;
 
@@ -278,7 +279,7 @@ void gorn_ship_init(Moby *moby)
     state->sound = -1;
     state->unk_268 = 1;
     state->parts_ready = 0;
-    (*(int *)&state->fall_speed) = 0;
+    state->fall_speed = 0;
     state->is_silent = 0;
     state->has_crashed = 0;
     moby_transform_joint_point(moby, 14, state->joint14_matrix);

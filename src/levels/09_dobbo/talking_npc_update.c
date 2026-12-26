@@ -21,6 +21,7 @@
 #include "pvars/talking_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "globals/scene_played_bits.h"
 
 typedef struct {
     char pad[0x60];
@@ -37,7 +38,7 @@ typedef struct {
 } DobboProgress;
 
 extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
-extern DobboInput g_scene_played_bits NOT_SDA;
+extern ScenePlayedBits g_scene_played_bits NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
 extern char g_request_l09_queue[] NOT_SDA;
@@ -48,8 +49,7 @@ extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __att
 
 /* Returns the yaw angle from the moby's position to the hero's point at hero state +0xE0. */
 static inline float yawToHero(Moby *moby) {
-    Hero *hero = &g_hero;
-    return fast_arc_tan(hero->motion.body_center[0] - moby->position[0], hero->motion.body_center[1] - moby->position[1]);
+    return fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1]);
 }
 
 /* Eases one of the moby's joint nodes, passing the arguments straight to joint_turn_update. */
@@ -73,10 +73,10 @@ void talking_npc_update(Moby *obj) {
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             obj->collision = 0;
         }
-        status = g_scene_played_bits.status;
+        status = ((DobboInput *)&g_scene_played_bits)->status;
         if (status >> 7) {
             moby_set_state(obj, 6, -1);
-        } else if (g_game_flag_table.unlocked || (g_scene_played_bits.flags & 8)) {
+        } else if (g_game_flag_table.unlocked || (g_scene_played_bits.flags_060 & 8)) {
             moby_set_state(obj, 3, -1);
         } else {
             moby_set_state(obj, 1, -1);

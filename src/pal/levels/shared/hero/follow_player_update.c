@@ -60,7 +60,7 @@ void follow_player_update_pal(u8 *object)
         FastVecAdd(object+0x10,position,vars->last_position);
         if (fast_dec_word_timer((int *)&vars->hop_delay) && fast_vec_dist(object+0x10,g_hero.motion.pos)<1.75f) {
             if (!g_hero.items[0].thrown && !g_hero.vehicle_mode) {
-                if (g_subtitle_history[30].count<65535 && *(int *)((u8 *)g_follow_state_words + 0)==0 && *(int *)((u8 *)g_follow_state_words + 0x24)==-1) {
+                if (g_subtitle_history[30].count<65535 && *(int *)((u8 *)g_follow_state_words)==0 && *(int *)((u8 *)g_follow_state_words + 0x24)==-1) {
                     subtitle_request_voice_line(0x9C7,30);
                     g_subtitle_history[30].count=-1;
                 }

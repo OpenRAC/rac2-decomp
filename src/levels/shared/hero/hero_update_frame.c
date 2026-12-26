@@ -24,47 +24,45 @@ extern void func_2CB3A8(void);
    The closing tail always runs, from the hero position block. */
 void hero_l00_update_frame(void)
 {
-    Hero *base;
     char *hero;
 
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     func_2ACA08();
-    base = &g_hero;
 
-    if (base->vehicle_mode == HERO_AS_CLANK) {
-        hero_find_ledge_grab(&base->motion, base->motion.rot, base->ledge_pull_pos);
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
+        hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
         UpdateHeroMotionResponseParameters();
     }
 
     func_2CB3A8();
     RebuildRegionObjectMembership();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
 
     UpdateDelayedSounds();
     attachment_update_all();
-    if (base->vehicle_mode == HERO_AS_RATCHET)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         return;
 
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
 
-    if (base->vehicle_mode == HERO_AS_CLANK) {
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         int record;
 
         g_hero_frame_float = g_big_head_clank_scale;
         UpdateHeroGlowAndExtraManipulators();
         UpdateHeroJointEffect();
         hero_update_held_object();
-        record = base->antenna_flash_request;
+        record = g_hero.antenna_flash_request;
         if (record != 0) {
-            PlayMobySound((char *)record + 0x10, 0, base->moby);
-            base->antenna_flash_timer = 0x39;
-            base->antenna_flash_kind = *(u16 *)&base->antenna_flash_request;
+            PlayMobySound((char *)record + 0x10, 0, g_hero.moby);
+            g_hero.antenna_flash_timer = 0x39;
+            g_hero.antenna_flash_kind = g_hero.antenna_flash_request;
         }
-        base->antenna_flash_request = 0;
+        g_hero.antenna_flash_request = 0;
     }
 
     hero = &g_hero.motion;

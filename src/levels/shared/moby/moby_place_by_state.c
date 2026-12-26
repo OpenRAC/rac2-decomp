@@ -224,7 +224,7 @@ void portal_update(Moby *obj) {
     }
     case 1:
         if (g_hero.ground_moby == obj && g_hero.grounded_frames) {
-            FastVecSub(delta, (g_hero.motion.pos), obj->position);
+            FastVecSub(delta, g_hero.motion.pos, obj->position);
             vec_transform_by_object_or_given(obj, delta, delta, 0);
             if (delta[2] < -0.6f) {
                 int currentLevel;

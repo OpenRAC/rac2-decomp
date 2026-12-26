@@ -71,7 +71,7 @@ void switch_controller_update_pal(Moby *obj)
             if ((u8)g_game_flag_table[0x1E]) {
                 index4 = data->first_switch;
                 if (index4 != -1 && data->first_value != -1)
-                    *(s32 *)(*(char **)(g_moby_record_table+(index4<<8)+0x68) + 0) = data->first_value;
+                    *(s32 *)(*(char **)(g_moby_record_table+(index4<<8)+0x68)) = data->first_value;
             }
             index5 = data->linked_index_50;
             if (index5 == -1) goto inactive;
@@ -185,7 +185,7 @@ after_release:
             g_game_flag_table[0x1E] = 1;
             index10 = data->first_switch;
             if (index10 != -1 && data->first_value != -1)
-                *(s32 *)(*(char **)(g_moby_record_table+(index10<<8)+0x68) + 0) = data->first_value;
+                *(s32 *)(*(char **)(g_moby_record_table+(index10<<8)+0x68)) = data->first_value;
             dobbo_update_item_indicator(obj);
             moby_set_state(obj,3,-1);
         }

@@ -73,7 +73,7 @@ clone_failed:
             if ((unsigned char *)slot->voice.moby != moby || !slot->voice.state)
                 state->slot = PlayMobySound(1, 4, (char *)moby);
         } else {
-            moby->command = *(unsigned char *)&state->original;
+            moby->command = state->original;
             moby_set_state(moby, 1, -1);
             index = state->slot;
             if (index != -1) {

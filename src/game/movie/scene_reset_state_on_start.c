@@ -30,12 +30,11 @@ extern u8 g_data_bank_object[];
 /* Resets the scene state when a scene starts. */
 void scene_reset_state_on_start(void)
 {
-    Hero *game_data = &g_hero;
     char *transition_data;
     unsigned short state_value;
 
-    if (game_data->health.hp <= 0) {
-        game_data->health.hp = 1;
+    if (g_hero.health.hp <= 0) {
+        g_hero.health.hp = 1;
     }
     music_Pause(0);
 
@@ -67,14 +66,12 @@ extern int g_small_data_value MACRO_ADDR;
 /* Starts the scene list: sets up its memory block and loads the first page of data. */
 void scene_init_list(int level)
 {
-    HeroMobyDefault *menu = &g_hero_moby_default;
-    short none = -1;
     int base;
 
     g_screen_fade = 1.0f;
     g_screen_flash_alpha = 0;
-    menu->mode = 0;
-    menu->frame = none;
+    g_hero_moby_default.mode = 0;
+    g_hero_moby_default.frame = -1;
     gfx_select_packet_buffer_setup();
     base = g_packet_buffer_size - 0x60000;
     g_scene_playback_state.start = g_loader_memory.start + base;
@@ -90,8 +87,8 @@ void scene_init_list(int level)
     } else {
         MemcardSave(0, level);
         g_small_data_value = level;
-        menu->mode = 1;
-        menu->frame = none;
+        g_hero_moby_default.mode = 1;
+        g_hero_moby_default.frame = -1;
     }
 }
 

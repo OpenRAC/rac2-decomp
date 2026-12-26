@@ -45,7 +45,7 @@ void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
     } else {
         float limit;
 
-        dist = vec_distance_xy(pos, (g_hero.motion.pos));
+        dist = vec_distance_xy(pos, g_hero.motion.pos);
         limit = *(float *)(wander + 0x20);
         if (dist < limit) {
             dist = dist / limit;

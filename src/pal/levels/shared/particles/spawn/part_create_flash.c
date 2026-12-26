@@ -5,8 +5,9 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/camera.h"
 extern void part_l16_spawn_explosion_burst_pal(char *, char *);
-extern char g_camera_l00_state[];
+extern CameraSystem g_camera_l00_state;
 typedef struct SpawnState {
     short life;
     short timer;
@@ -33,7 +34,7 @@ char *part_create_flash_pal(float size, char *position, int trigger, int kind, i
         object->state = 0;
         qcopy(object->position, position);
         object->position[3] = 1.0f;
-        camera = g_camera_l00_state + 0x140;
+        camera = g_camera_l00_state.pos;
         FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(object->position, (char *)up, 1);
@@ -67,9 +68,9 @@ char *part_create_flash_pal(float size, char *position, int trigger, int kind, i
                 *(volatile int *)(manager + 0x168) = 33;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state.pos);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state.matrix[0]));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else

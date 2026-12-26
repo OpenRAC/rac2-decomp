@@ -17,6 +17,7 @@
 #include "game/particles.h"
 #include "game/camera.h"
 #include "game/audio.h"
+#include "globals/camera_position_data.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CleanUpVars {
@@ -92,7 +93,7 @@ extern s32 g_frame_l16_counter MACRO_ADDR;
 extern void snivelak_emit_fire_burst(u8 *);
 extern void group_wake_members(Moby *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern float g_camera_l16_position[];
+extern CameraPositionData g_camera_l16_position;
 
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
    rates; then, with +0x31 set and the object within 32 units of g_camera_l16_position, runs
@@ -105,8 +106,8 @@ void small_enemy_part_update(Moby *moby)
 
     state = moby->pvars;
     if (moby->state == 0) {
-        *(s32 *)&state->move.clearance = 0;
-        *(s32 *)&state->move.gravity = 0;
+        state->move.clearance = 0;
+        state->move.gravity = 0;
         state->reaction.state = 5;
         state->reaction.behavior = 3;
         state->reaction.bounce = 0.15f;
@@ -130,7 +131,7 @@ void small_enemy_part_update(Moby *moby)
         state->info.look_height = FloatToInt(16.0f);
         state->base_z = moby->position[2];
     }
-    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position.position) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }
@@ -299,20 +300,19 @@ extern void STUB_printf(void *);
 /* Asks to play voice line number idx unless one is already playing or loading. */
 void RequestVoiceLine(Moby *moby, s32 idx)
 {
-    MusicStreamState *voice = &g_music_state;
     SnivelakVars *vars;
 
     vars = moby->pvars;
-    if (voice->secondary.handle == 0) {
-        if (voice->queued_secondary_track == -1 && idx != vars->last_voice_line) {
+    if (g_music_state.secondary.handle == 0) {
+        if (g_music_state.queued_secondary_track == -1 && idx != vars->last_voice_line) {
             if (idx < 20) {
                 s32 line_key = *(s32 *)((u8 *)vars + (idx << 2) + 0x280);
-                voice->queued_volume = 0;
-                voice->queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
+                g_music_state.queued_volume = 0;
+                g_music_state.queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
             } else {
                 s32 line_key = *(s32 *)((u8 *)vars + ((idx - 20) << 2) + 0x2D0);
-                voice->queued_volume = 0;
-                voice->queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
+                g_music_state.queued_volume = 0;
+                g_music_state.queued_secondary_track = (line_key & 0x3FFF) + 0x7D0;
             }
             STUB_printf(g_snivelak_anim_params);
             *(u8 *)((u8 *)vars + idx + 0x310) = 1;
@@ -454,7 +454,7 @@ void debris_l16_piece_update(Moby *moby)
         if (old > 90 && coll_test_point(moby->position, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_camera_l16_position, moby->position);
+            FastVecSub(toward, g_camera_l16_position.position, moby->position);
             angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, toward, 0.0f);

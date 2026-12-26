@@ -8,6 +8,7 @@
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "globals/path_end_masks.h"
 
 extern float g_boss_timer_value __attribute__((sda));
 extern float g_boss_path_half_width __attribute__((sda));
@@ -15,7 +16,7 @@ extern float g_boss_path_target_distance __attribute__((sda));
 extern float g_boss_path_max_deviation __attribute__((sda));
 extern float g_boss_drift_active_flag __attribute__((sda));
 extern VecQuad g_boss_drift_vector;
-extern char g_path_end_masks[];
+extern PathEndMasks g_path_end_masks[];
 extern int *g_path_lists[];
 
 extern void mothership_project_point_onto_surface(char *, float);
@@ -57,14 +58,14 @@ void boss_drift_along_path(Moby *obj) {
             if (step < 0) {
                 char *ids = state->path_ids;
 
-                SelectMaskedEncounterTarget(obj, *(u64 *)(g_path_end_masks + (*(int *)(ids + (state->path_slot << 2)) << 4)), side, 1);
+                SelectMaskedEncounterTarget(obj, *(u64 *)((char *)g_path_end_masks + (*(int *)(ids + (state->path_slot << 2)) << 4)), side, 1);
             } else {
                 char *ids = state->path_ids;
 
                 slot = *(int *)(ids + (state->path_slot << 2));
                 list = g_path_lists[slot];
                 if (step >= *list) {
-                    char *masks = g_path_end_masks;
+                    char *masks = (char *)g_path_end_masks;
                     char *second = masks + 8;
 
                     SelectMaskedEncounterTarget(obj, *(u64 *)(second + (slot << 4)), side, 1);

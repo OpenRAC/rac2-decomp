@@ -54,14 +54,14 @@ void drone_launcher_update_state_pal(Moby *moby)
         vars->move.flags |= 4;
         vars->move.radius = 0.75f;
         vars->move.max_step_up = 0.75f;
-        *(s32 *)&vars->move.clearance = 0;
+        vars->move.clearance = 0;
         vars->move.max_step_down = 0.5f;
         vars->move.max_slope = 1.134464144706726f;
         vars->move.walk_angle = 0.523598849773407f;
         vars->move.gravity = 0.004f;
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         vars->info.weight = 3;
-        *(s32 *)&vars->info.aim_height = 0;
+        vars->info.aim_height = 0;
         vars->unk_1EC = 0;
         drone_reset_to_idle_pal(moby);
     }

@@ -33,11 +33,10 @@ void gfx_draw_spinning_quad_pair(Moby *object)
     Vec4A angles;
     RotorStatePrefix *state = object->pvars;
     int i;
-    float one, minus;
+    float minus;
     if (g_game_l00_mode == GAME_MODE_CUTSCENE)
         return;
     minus = -1.0f;
-    one = 1.0f;
     for (i = 0; i < 2; i++) {
         int side = i & 1;
         float phase;
@@ -69,17 +68,17 @@ void gfx_draw_spinning_quad_pair(Moby *object)
         quad.alpha = 0x8000000048UL;
         quad.clamp = GS_CLAMP_REPEAT;
         quad.corners[0][0] = minus; quad.corners[0][1] = 0.0f;
-        quad.corners[0][2] = one; quad.corners[0][3] = one;
-        quad.corners[1][0] = one; quad.corners[1][1] = 0.0f;
-        quad.corners[1][2] = one; quad.corners[1][3] = one;
+        quad.corners[0][2] = 1.0f; quad.corners[0][3] = 1.0f;
+        quad.corners[1][0] = 1.0f; quad.corners[1][1] = 0.0f;
+        quad.corners[1][2] = 1.0f; quad.corners[1][3] = 1.0f;
         quad.corners[2][0] = minus; quad.corners[2][1] = 0.0f;
-        quad.corners[2][2] = minus; quad.corners[2][3] = one;
-        quad.corners[3][0] = one; quad.corners[3][1] = 0.0f;
-        quad.corners[3][2] = minus; quad.corners[3][3] = one;
-        quad.uv[0][0] = 0.0f; quad.uv[0][1] = one;
-        quad.uv[1][0] = one; quad.uv[1][1] = one;
+        quad.corners[2][2] = minus; quad.corners[2][3] = 1.0f;
+        quad.corners[3][0] = 1.0f; quad.corners[3][1] = 0.0f;
+        quad.corners[3][2] = minus; quad.corners[3][3] = 1.0f;
+        quad.uv[0][0] = 0.0f; quad.uv[0][1] = 1.0f;
+        quad.uv[1][0] = 1.0f; quad.uv[1][1] = 1.0f;
         quad.uv[2][0] = 0.0f; quad.uv[2][1] = 0.0f;
-        quad.uv[3][0] = one; quad.uv[3][1] = 0.0f;
+        quad.uv[3][0] = 1.0f; quad.uv[3][1] = 0.0f;
         draw_world_quad(&quad, &model, 1);
     }
 }

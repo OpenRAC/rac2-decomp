@@ -5,6 +5,7 @@
 #include "game/math.h"
 /* moby_l00_probe_surface_and_move_pal, the PAL copy of moby_probe_surface_and_move: the same C. */
 #include "structs/moby.h"
+#include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyL00ProbeSurfaceAndMoveVars {
@@ -21,7 +22,7 @@ extern float g_gravity_direction[4] __attribute__((sda));
 extern int g_surface_probe_skip;
 /* The collision result: the object hit at +0x18, then vectors at +0x20 (the
    hit point), +0x30 and +0x40. */
-extern char g_collision_hit[32];
+extern CollisionHit g_collision_hit;
 extern float g_coll_hit_position[12], g_coll_hit_point[4];
 
 
@@ -82,7 +83,7 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
             vec_scale_to_length(normal, normal, 1.0f);
             FastVecSub(hit, g_coll_hit_position, end_ptr);
             FastVecAdd(total, total, hit);
-            result = g_collision_hit;
+            result = (char *)&g_collision_hit;
             if (*(char **)(result + 0x18) != 0
                 && *(short *)(*(char **)(*(char **)(result + 0x18) + 0x24) + 0x46) == 5) {
                 self->state = 9;

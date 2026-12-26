@@ -231,7 +231,7 @@ void joba_hud_draw_challenge_us2(Moby *moby)
     {
     s32 x, y;
     x = label_y(moby, (f32)g_challenge_hud_a_x[language_at_least_two_us2()][0], g_hud_label_y_param, half, 1);
-    do { k3 = 1; } while (0);
+    k3 = 1;
     y = label_y(&box_d, (f32)g_challenge_hud_a_y[language_at_least_two_us2()][0], g_hud_label_y_param, half, k3);
     FontSetWindow(&box_d, x, y, g_challenge_hud_a_window_left[language_at_least_two_us2()][0], g_challenge_hud_a_window_right[language_at_least_two_us2()][0], g_challenge_hud_a_window_flags, hud_coord((f32)g_challenge_hud_a_height, g_hud_label_y_param, half, k3), 0, three);
     }

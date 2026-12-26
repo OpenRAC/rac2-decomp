@@ -342,7 +342,7 @@ void gfx_l00_init_default_block(WorldQuad *block)
     block->corners[3][2] = 2.0f;
     block->corners[0][1] = -2.0f;
     block->corners[2][1] = 2.0f;
-    *(int *)((char *)block + 0) = 0;
+    *(int *)((char *)block) = 0;
     *(int *)((char *)block + 0x10) = 0;
     *(int *)((char *)block + 0x20) = 0;
     *(int *)((char *)block + 0x30) = 0;
@@ -469,7 +469,7 @@ void gfx_l00_init_default_block_2(WorldQuad *block)
     block->corners[3][2] = 2.0f;
     block->corners[0][1] = -2.0f;
     block->corners[2][1] = 2.0f;
-    *(int *)((char *)block + 0) = 0;
+    *(int *)((char *)block) = 0;
     *(int *)((char *)block + 0x10) = 0;
     *(int *)((char *)block + 0x20) = 0;
     *(int *)((char *)block + 0x30) = 0;

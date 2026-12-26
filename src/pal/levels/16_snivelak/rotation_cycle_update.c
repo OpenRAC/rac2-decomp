@@ -51,7 +51,7 @@ void rotation_cycle_update_pal(Moby *self) {
             self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
             vars->frames -= 5;
         } else {
-            self->command = *(u8 *)&vars->unk_24;
+            self->command = vars->unk_24;
             vars->timer_14 = (vars->first_rate * 5.0f + 2.0f) * 0.16666667f;
             vars->timer_18 = (vars->second_rate * 5.0f + 2.0f) * 0.16666667f;
             self->rot[0] = vars->saved_angle;

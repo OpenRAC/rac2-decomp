@@ -12,7 +12,7 @@
 void gfx_start_color_fade_pal(int first, char *object)
 {
     char *state = object;
-    short old_timer = *(short *)(state + 0);
+    short old_timer = *(short *)state;
     int total;
     float limit;
     int result;
@@ -21,13 +21,13 @@ void gfx_start_color_fade_pal(int first, char *object)
         return;
     total = ((s32)(*(short *)(state + 0xC)) * 5 + 2) / 6;
     *(short *)(state + 2) = 0;
-    *(short *)(state + 0) = total;
+    *(short *)state = total;
     if (old_timer != 0) {
         limit = IntToFloat(((s32)(*(short *)(state + 0xE)) * 5 + 2) / 6);
         result = FloatToInt((float)(((s32)(*(short *)(state + 0xC)) * 5 + 2) / 6) * ((float)old_timer / limit));
-        *(short *)(state + 0) = (short)result;
+        *(short *)state = (short)result;
         if ((short)result <= 0)
-            *(short *)(state + 0) = 1;
+            *(short *)state = 1;
     } else {
         int red, green, blue;
         get_moby_color(first, (char *)&red, (char *)&green, (char *)&blue);

@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "globals/camera_position_data.h"
 typedef Vec4A Row[4];
 typedef struct {
     int index;
@@ -23,7 +24,7 @@ extern float g_beam_spark_spread_angle __attribute__((sda)), g_beam_velocity_spr
 extern int g_beam_trail_param_a __attribute__((sda)), g_beam_trail_param_b __attribute__((sda));
 extern int g_beam_color_a __attribute__((sda)), g_beam_l16_color_b __attribute__((sda));
 extern char *g_beam_definition_table __attribute__((sda));
-extern float g_camera_l16_position[4];
+extern CameraPositionData g_camera_l16_position;
 
 /* The second particle loop draws this coin and never reads it. The test still has to be there at
    gcse: it splits the block, so the call's &jitter takes the reaching register as in the first loop. */
@@ -44,7 +45,6 @@ void start_vendor_beam_pulse(Moby *object)
     const float frameTime = 0.01666666753590107f;
     float half;
     float timeStep;
-    float unit;
     float spread;
     int i, smoothIndex, branchIndex, particleIndex, j, k;
     int selected;
@@ -56,7 +56,6 @@ void start_vendor_beam_pulse(Moby *object)
     else spread = math_random_float_range(4.0f, 8.0f);
     half = 0.5f;
     timeStep = frameTime;
-    unit = 1.0f;
     for (i = 0; i < 32; i++) {
         float height = IntToFloat(i);
         float last = IntToFloat(31);
@@ -73,7 +72,7 @@ void start_vendor_beam_pulse(Moby *object)
         }
         {
             float y = positions[i].y;
-            positions[i].w = unit;
+            positions[i].w = 1.0f;
             positions[i].y = y + height;
         }
     }
@@ -113,7 +112,7 @@ void start_vendor_beam_pulse(Moby *object)
             }
         }
     }
-    if (vec_distance_xy((Vec4A *)object->position, g_camera_l16_position) >= 4.0f) {
+    if (vec_distance_xy((Vec4A *)object->position, g_camera_l16_position.position) >= 4.0f) {
         char *definition = (char *)(beam->index * 128 + (int)g_beam_definition_table);
         beam->rotation[2] = *(float *)(definition + 0x78);
         beam->rotation[1] = *(float *)(definition + 0x74);

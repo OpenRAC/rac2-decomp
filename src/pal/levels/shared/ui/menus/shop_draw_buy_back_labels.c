@@ -12,10 +12,9 @@ extern int g_buy_back_label_y;
 /* Draws the buy and back button labels of the selected item. */
 void shop_draw_buy_back_labels_pal(void)
 {
-    VendorState *model = &g_level_vendor_state;
 
-    if (model->buy_step != 0) {
-        int index = model->selected;
+    if (g_level_vendor_state.buy_step != 0) {
+        int index = g_level_vendor_state.selected;
 
         if (g_player_bolts >= g_level_vendor_state.rows.mods[index].price) {
             text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_menu_slide_scale[0] + 0.5f),

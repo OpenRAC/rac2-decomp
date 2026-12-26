@@ -86,7 +86,7 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
         }
         height=cam_get_view_space_height(to_ledge);
         if(height+g_hero.ground_distance<rise || height<0.5f) return 0;
-        *(VecQuad *)probe_end=0; *(float *)((u8 *)probe_end + 0)=1.0f; *(float *)((u8 *)probe_end + 8)=down;
+        *(VecQuad *)probe_end=0; *(float *)((u8 *)probe_end)=1.0f; *(float *)((u8 *)probe_end + 8)=down;
         matrix_mul_vec3(probe_end,probe_end,&g_hero);
         edge=0;
         FastVecAdd(probe_end,probe_end,ledge_point);
@@ -124,7 +124,7 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
                     vec_scale_to_length(out,g_hero.gravity_dir,-drop);
                     FastVecAdd(out,back_offset,out);
                     FastVecAdd(out,out+0x10,out);
-                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)edge_normal + 0),*(float *)((u8 *)edge_normal + 4));
+                    *(float *)((u8 *)out + 0x24)=fast_arc_tan(*(float *)((u8 *)edge_normal),*(float *)((u8 *)edge_normal + 4));
                     *(int *)((u8 *)out + 0x28)=1;
                 }
                 return 1;

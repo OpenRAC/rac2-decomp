@@ -60,7 +60,7 @@ void item_l23_give_trigger_update_us2(Moby *trigger)
             break;
         if (g_hero_contact_push_flag != 0)
             break;
-        if (vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid) == 0)
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
         fail = 1;
         missing = 1;

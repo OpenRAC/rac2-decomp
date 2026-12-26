@@ -21,6 +21,7 @@
 #include "pvars/talking_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "globals/scene_played_bits.h"
 
 typedef struct {
     char pad[0x60];
@@ -37,7 +38,7 @@ typedef struct {
 } DobboProgress;
 
 extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
-extern DobboInput g_scene_played_bits NOT_SDA;
+extern ScenePlayedBits g_scene_played_bits NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
 extern char g_request_l09_queue[] NOT_SDA;
@@ -47,8 +48,7 @@ extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __att
 
 
 static inline float yawToHero(Moby *obj) {
-    Hero *hero = &g_hero;
-    return fast_arc_tan(hero->motion.body_center[0] - obj->position[0], hero->motion.body_center[1] - obj->position[1]);
+    return fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0], g_hero.motion.body_center[1] - obj->position[1]);
 }
 
 static inline void updateJoint(char *obj, char *joint, int index, float speed, float rate) {
@@ -71,10 +71,10 @@ void talking_npc_update_pal(Moby *obj) {
             obj->flags = (obj->flags | 0x41) & 0xEFFF;
             obj->collision = 0;
         }
-        status = g_scene_played_bits.status;
+        status = ((DobboInput *)&g_scene_played_bits)->status;
         if (status >> 7) {
             moby_set_state(obj, 6, -1);
-        } else if (g_game_flag_table.unlocked || (g_scene_played_bits.flags & 8)) {
+        } else if (g_game_flag_table.unlocked || (g_scene_played_bits.flags_060 & 8)) {
             moby_set_state(obj, 3, -1);
         } else {
             moby_set_state(obj, 1, -1);

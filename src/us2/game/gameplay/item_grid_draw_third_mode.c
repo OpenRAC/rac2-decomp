@@ -108,16 +108,15 @@ extern float g_object_offset_y_d_2;
 
 void item_screen_place_widgets_us2(UiItemScreen *self)
 {
-    float zero = 0.0f;
 
     widget_set_position(self->counters, g_object_offset_x_a_2 + ((Vec2f *)self->position)->x,
-            g_object_offset_y_a_2 + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_a_2 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->counters[1], g_object_offset_x_b_2 + ((Vec2f *)self->position)->x,
-            g_object_offset_y_b_2 + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_b_2 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->counters[2], g_object_offset_x_c_2 + ((Vec2f *)self->position)->x,
-            g_object_offset_y_c_2 + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_c_2 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     widget_set_position(&self->status, g_object_offset_x_d_2 + ((Vec2f *)self->position)->x,
-            g_object_offset_y_d_2 + ((Vec2f *)self->position)->y, zero, zero);
+            g_object_offset_y_d_2 + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
 }
 
 extern char g_str_object_label_a[];

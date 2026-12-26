@@ -12,7 +12,6 @@ extern s32 SetHeroMoveState_pal(int, int);
 /* Holds the player in the monster's grip, pulling him to the monster's hand and stopping him moving (PAL: 50 Hz timings). */
 void swamp_monster_hold_hero_pal(Moby *moby)
 {
-    Hero *hero = &g_hero;
     struct L01_003C08A0_S {
         float x;
         float y;
@@ -21,25 +20,25 @@ void swamp_monster_hold_hero_pal(Moby *moby)
     float offset[4];
     int saved_flag;
 
-    if (hero->state.current != HERO_STATE_STAND_STILL) {
-        saved_flag = hero->hide_hero != 0;
+    if (g_hero.state.current != HERO_STATE_STAND_STILL) {
+        saved_flag = g_hero.hide_hero != 0;
         moby->collision = 0;
         SetHeroMoveState_pal(0x6F, 1);
         set_hero_animation_pal(10, 0, 8.0f);
-        hero->hide_hero = saved_flag;
+        g_hero.hide_hero = saved_flag;
     }
-    hero->collision_off_frames = 2;
+    g_hero.collision_off_frames = 2;
     moby_transform_joint_to_world(moby, 10, &joint_position);
     joint_position.z = joint_position.z - 1.0f;
-    FastVecSub(offset, &joint_position, hero->motion.pos);
+    FastVecSub(offset, &joint_position, g_hero.motion.pos);
     vec_clamp_length(offset, 0.080000006f);
-    FastVecAdd(hero->motion.pos, hero->motion.pos, offset);
-    vec_clear_128(hero->motion.velocity);
-    vec_clear_128(hero->motion.displacement);
-    vec_clear_128(hero->motion.resolved_velocity);
-    vec_clear_128(hero->motion.resolved_velocity_z);
-    hero->on_deadly_ground = 0;
-    hero->on_quicksand = 0;
-    hero->state_timer = 0;
-    hero->sink_jump_count = 0;
+    FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, offset);
+    vec_clear_128(g_hero.motion.velocity);
+    vec_clear_128(g_hero.motion.displacement);
+    vec_clear_128(g_hero.motion.resolved_velocity);
+    vec_clear_128(g_hero.motion.resolved_velocity_z);
+    g_hero.on_deadly_ground = 0;
+    g_hero.on_quicksand = 0;
+    g_hero.state_timer = 0;
+    g_hero.sink_jump_count = 0;
 }

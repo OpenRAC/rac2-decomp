@@ -12,21 +12,18 @@ void hero_compute_push_direction(float angle)
     float direction[4];
     float useAngle;
     float length;
-    float zero;
-    Hero *hero = &g_hero;
-    useAngle = hero->motion.rot[2];
+    useAngle = g_hero.motion.rot[2];
     if (angle <= 3.1415927f)
         useAngle = angle;
-    length = hero->ground_speed;
-    if (hero->gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
-        zero = 0.0f;
-        direction[0] = FastCos(zero) * length;
-        direction[1] = FastSin(zero) * length;
-        direction[2] = zero;
-        transform_vector(direction, direction, hero);
+    length = g_hero.ground_speed;
+    if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
+        direction[0] = FastCos(0.0f) * length;
+        direction[1] = FastSin(0.0f) * length;
+        direction[2] = 0.0f;
+        transform_vector(direction, direction, &g_hero);
         *(V4 *)&result = *(V4 *)direction;
     } else {
-        vec_build_spherical_offset(&result, length, useAngle, hero->ground_pitch);
+        vec_build_spherical_offset(&result, length, useAngle, g_hero.ground_pitch);
     }
     *(V4 *)g_hero.motion.velocity = *(V4 *)&result;
 }

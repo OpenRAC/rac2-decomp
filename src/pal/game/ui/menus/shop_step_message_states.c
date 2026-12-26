@@ -30,30 +30,21 @@
  * shop_set_message_text becomes a GetLocalizedString(id) lookup (ids 0x1B72, 0x1B70, 0x1B71, 0x1B6F). */
 #include "structs/memcard.h"
 
-/* The resident table already holds the retail label addresses. The unused
- * label list keeps each C branch available; it is not read by the program. */
-extern void *g_shop_message_state_labels[];
-
 extern void shop_mark_bought_special_items_owned(void);
 
 extern VendorState g_vendor_menu_state;
 extern s32 g_special_items_bought_flags;
 
 void shop_step_message_states_pal(void) {
-    {
-    static void *rc2_labels[] = {&&rc2_case_0, &&rc2_case_1, &&rc2_case_2, &&rc2_case_3, &&rc2_case_4, &&rc2_case_5, &&rc2_case_6};
-    u32 rc2_selector = (u32)(g_vendor_menu_state.special_step);
-    if (rc2_selector > 6U) goto rc2_default;
-goto *g_shop_message_state_labels[rc2_selector];
-
-    rc2_case_0:
-    rc2_case_2:
+    switch (g_vendor_menu_state.special_step) {
+    case 0:
+    case 2:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
             if (g_memcard_state.card[0].format != 0) {
                 g_memcard_state.job = CARD_LOOK_FOR_RAC1;
                 g_vendor_menu_state.special_step = 3;
                 g_memcard_state.job_card = 0;
-                goto rc2_switch_end;
+                return;
             }
         }
         if (g_vendor_menu_state.special_step != 0) {
@@ -61,9 +52,9 @@ goto *g_shop_message_state_labels[rc2_selector];
         } else {
             g_vendor_menu_state.special_step = 6;
         }
-        goto rc2_switch_end;
-    rc2_case_1:
-    rc2_case_3:
+        return;
+    case 1:
+    case 3:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[0].rac1_save == 1) {
@@ -83,17 +74,17 @@ goto *g_shop_message_state_labels[rc2_selector];
                 g_vendor_menu_state.special_step = 6;
             }
         }
-        goto rc2_switch_end;
-    rc2_case_4:
+        return;
+    case 4:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_memcard_state.card[1].type == CARD_TYPE_PS2 && g_memcard_state.card[1].format != 0) {
             g_memcard_state.job = CARD_LOOK_FOR_RAC1;
             g_memcard_state.job_card = 1;
             g_vendor_menu_state.special_step = 5;
-            goto rc2_switch_end;
+            return;
         }
         g_vendor_menu_state.special_step = 6;
-        goto rc2_switch_end;
-    rc2_case_5:
+        return;
+    case 5:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[1].rac1_save == 1) {
@@ -109,24 +100,22 @@ goto *g_shop_message_state_labels[rc2_selector];
             shop_mark_bought_special_items_owned();
             g_vendor_menu_state.special_step = 6;
         }
-        goto rc2_switch_end;
-    rc2_case_6:
+        return;
+    case 6:
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_memcard_state.card[0].rac1_save == 0) {
                 s32 a = g_memcard_state.card[0].type;
                 if (a == 2 && g_memcard_state.card[0].format != 0) {
                     g_vendor_menu_state.special_step = a;
-                    goto rc2_switch_end;
+                    return;
                 }
             }
             if (g_memcard_state.card[1].rac1_save == 0 && g_memcard_state.card[1].type == CARD_TYPE_PS2 && g_memcard_state.card[1].format != 0) {
                 g_vendor_menu_state.special_step = 4;
             }
         }
-        goto rc2_switch_end;
-    rc2_default:
-        goto rc2_switch_end;
-    
-rc2_switch_end: ;
-}
+        return;
+    default:
+        return;
+    }
 }

@@ -6,46 +6,40 @@
    0x140b. */
 
 
-extern int D_L02_002A5600[];
 
 /* Maps a value below 14 to an id (0xe6d to 0xe76, 0xe93 and 0x1409 to 0x140b, in no regular
-   order); any other value gives 0xe6d. The dispatch reads the level's own jump table (fourteen
-   words in the level's data at 0x2A5440 in PAL, one per value); `cases` only keeps the labels
-   alive, and each label is named after the value that reaches it. */
+   order); any other value gives 0xe6d. */
 s32 arena_get_challenge_name_text_pal(u32 challenge) {
-    static void *cases[14] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7, &&c8, &&c9, &&c10,
-                              &&c11, &&c12, &&c13};
-    if (challenge < 14)
-        goto *D_L02_002A5600[challenge];
-    goto dflt;
-c0:
-    return 0xe6d;
-c2:
-    return 0xe6e;
-c4:
-    return 0xe6f;
-c9:
-    return 0xe70;
-c6:
-    return 0xe71;
-c3:
-    return 0xe72;
-c1:
-    return 0xe73;
-c5:
-    return 0xe74;
-c7:
-    return 0xe93;
-c10:
-    return 0xe75;
-c11:
-    return 0xe76;
-c8:
-    return 0x1409;
-c12:
-    return 0x140a;
-c13:
-    return 0x140b;
-dflt:
-    return 0xe6d;
+    switch (challenge) {
+    case 0:
+        return 0xe6d;
+    case 2:
+        return 0xe6e;
+    case 4:
+        return 0xe6f;
+    case 9:
+        return 0xe70;
+    case 6:
+        return 0xe71;
+    case 3:
+        return 0xe72;
+    case 1:
+        return 0xe73;
+    case 5:
+        return 0xe74;
+    case 7:
+        return 0xe93;
+    case 10:
+        return 0xe75;
+    case 11:
+        return 0xe76;
+    case 8:
+        return 0x1409;
+    case 12:
+        return 0x140a;
+    case 13:
+        return 0x140b;
+    default:
+        return 0xe6d;
+    }
 }

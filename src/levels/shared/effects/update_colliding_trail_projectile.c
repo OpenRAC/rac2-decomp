@@ -118,8 +118,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
         else
             collision = coll_test_point(moby->position, 0, moby, 0.05f) != 0;
         if (collision) {
-            CollisionHit *contact = &g_collision_result;
-            Moby *target = contact->moby;
+            Moby *target = g_collision_result.moby;
             if (target != 0) {
                 Moby *hero;
                 if ((*(long long *)&target->update_dist & ((long long)0xA000 << 31)) && target != (hero = g_hero.moby)
@@ -135,18 +134,18 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     hit.pos.f[3] = 5627.925f;
                     hit.count = 1;
                     hit.flag = 1;
-                    hit.type = *(unsigned short *)(contact->moby + 0xAA);
-                    QueueMobyImpact(contact->moby, &hit);
+                    hit.type = *(unsigned short *)(g_collision_result.moby + 0xAA);
+                    QueueMobyImpact(g_collision_result.moby, &hit);
                     }
-                    StartAttachedEffect(contact->moby, 0x3F, (int)moby->parent);
-                    *(VecQuad *)scratch_b = *(VecQuad *)(contact->moby + 0x10);
+                    StartAttachedEffect(g_collision_result.moby, 0x3F, (int)moby->parent);
+                    *(VecQuad *)scratch_b = *(VecQuad *)(g_collision_result.moby + 0x10);
                     scratch_b[2] = scratch_b[2] + 5.0f;
                     *(VecQuad *)scratch_a = *(VecQuad *)scratch_b;
                     scratch_a[2] = scratch_a[2] - 10.0f;
-                    *(VecQuad *)moby->position = (VecQuad)contact->point.q;
+                    *(VecQuad *)moby->position = (VecQuad)g_collision_result.point.q;
                     moby->state = 2;
                     moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                    *(VecQuad *)vars->hit_normal = (VecQuad)contact->normal.q;
+                    *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
                     vars->has_hit = 1;
                     for (i = 0; i < 3; i++) {
                         vec_scale_to_length(spark_velocity, &g_hero_l00_velocity, math_random_float_range(0.16666667f, 0.33333334f));
@@ -171,10 +170,10 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     }
                 }
             } else {
-                *(VecQuad *)moby->position = (VecQuad)contact->point.q;
+                *(VecQuad *)moby->position = (VecQuad)g_collision_result.point.q;
                 moby->state = 2;
                 moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-                *(VecQuad *)vars->hit_normal = (VecQuad)contact->normal.q;
+                *(VecQuad *)vars->hit_normal = (VecQuad)g_collision_result.normal.q;
                 for (i = 0; i < 6; i++) {
                     vec_scale_to_length(scratch_a, &g_hero_l00_velocity, math_random_float_range(0.16666667f, 0.33333334f));
                     scratch_a[0] += math_random_float_range(-0.15f, 0.15f);

@@ -132,9 +132,9 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
     rate = 0.02f;
     if ((object->next_seq) == 0) {
         tracking = 1;
-        distance = vec_distance_xy(object->position, (g_hero.motion.pos));
+        distance = vec_distance_xy(object->position, g_hero.motion.pos);
         if (distance < 8.0f && FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - object->position[0], g_hero.motion.body_center[1] - object->position[1])) < 1.5707965f) {
-            if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer_114 = 120;
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 120;
             else fast_dec_word_timer(&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114 = 0;

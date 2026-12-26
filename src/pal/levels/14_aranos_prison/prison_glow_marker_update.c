@@ -49,7 +49,7 @@ void prison_glow_marker_update_pal(Moby *object)
         if (voice->voice.moby != object || !voice->voice.state)
             state->sound = PlayMobySound(1, 4, object);
         moby_transform_joint_to_world(object, 0, pos);
-        distance = vec_distance_xy((g_hero.motion.pos), pos);
+        distance = vec_distance_xy(g_hero.motion.pos, pos);
         state->unk_0C = 0;
         if (g_hero.ground_moby == object && g_hero.grounded_frames && distance < 0.5f) {
             moby_set_state(object, 2, -1);

@@ -34,7 +34,7 @@ void gfx_finish_wave_grid_packet(void)
     }
     UpdateViewContext();
     update_camera_view_matrices();
-    *(u32 *)(g_water_packet_headers[0] + 0) = DMA_CNT(2);
+    *(u32 *)(g_water_packet_headers[0]) = DMA_CNT(2);
     *(u32 *)(g_water_packet_headers[0] + 4) = 0;
     *(u32 *)(g_water_packet_headers[0] + 8) = 0x11000000;
     *(u32 *)(g_water_packet_headers[0] + 12) = VIF_DIRECT(2);

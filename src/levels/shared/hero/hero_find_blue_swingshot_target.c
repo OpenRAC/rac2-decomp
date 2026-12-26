@@ -45,7 +45,7 @@ int hero_find_blue_swingshot_target(void)
             if (g_hero.state.control_mode == HERO_MODE_GRIND) heading = g_hero.rail_dir_yaw;
             score = hero_score_target_by_heading((char *)node, &blocked, heading, 30.0f, horizontal, vertical);
             if (blocked != 0) continue;
-            if (vec_distance_xy((g_hero.motion.pos), node->position) < 4.0f) continue;
+            if (vec_distance_xy(g_hero.motion.pos, node->position) < 4.0f) continue;
             active = node->in_view;
             if (active == 0) score += 10.0f;
             if (score < closest) { closest = score; best = node; }
@@ -53,7 +53,7 @@ int hero_find_blue_swingshot_target(void)
     }
     if (best) {
         g_hero.pull_target = best;
-        qcopy(first, (g_hero.motion.pos));
+        qcopy(first, g_hero.motion.pos);
         first[2] += 0.5f;
         qcopy(second, best->position);
         if (!CollLine(first, second, 2, 0, 0)) g_hero.pull_target_in_sight = 1;

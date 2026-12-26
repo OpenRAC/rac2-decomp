@@ -45,7 +45,7 @@ void hovering_object_update_motion(Moby *moby)
             vars->height_speed = 0;
         }
         matrix_from_basis_rows(matrix, moby->rot_rows);
-        FastVecSub(delta, ((Player *)&g_hero)->b + 0x80, moby->position);
+        FastVecSub(delta, g_hero.motion.pos, moby->position);
         matrix_mul_vec3(delta, delta, matrix);
         input[0] += -delta[1] * 0.333f;
         input[1] += delta[0] * 1.5f;

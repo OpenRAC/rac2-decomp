@@ -159,7 +159,7 @@ void ant_bridge_update(char *moby)
             if (0.00058177649f < rate) {
                 vars->rate = rate * -0.5f;
             } else {
-                *(s32 *)&vars->rate = 0;    /* the retail stores the word, not the float */
+                vars->rate = 0;    /* the retail stores the word, not the float */
                 moby_set_state(self, 5, -1);
             }
         }
@@ -184,7 +184,7 @@ void ant_bridge_update(char *moby)
             if (0.00058177649f < rate) {
                 vars->rate = rate * -0.5f;
             } else {
-                *(s32 *)&vars->rate = 0;    /* the retail stores the word, not the float */
+                vars->rate = 0;    /* the retail stores the word, not the float */
                 moby_set_state(self, 5, -1);
             }
         }
@@ -256,7 +256,6 @@ void camera_trigger_area_update(Moby *moby)
     f32 offset[4] __attribute__((aligned(16)));
     f32 follow_rate;
     f32 len;
-    f32 one;
     f32 turn_rate;
 
     if (g_camera_trigger_active != 0) {
@@ -278,16 +277,15 @@ void camera_trigger_area_update(Moby *moby)
     case 2:
         follow_rate = 0.0027777778450399637f;
         cam_compute_aim_and_angles(moby, target_pos, target_angles);
-        one = 1.0f;
         FastVecSub(offset, target_pos, g_camera_pose_buffer);
         turn_rate = 0.0008726647356525064f;
         len = FastVecLength(offset);
-        math_approach_target_with_braking(&vars->unk_18, len, follow_rate, follow_rate, one);
+        math_approach_target_with_braking(&vars->unk_18, len, follow_rate, follow_rate, 1.0f);
         vec_scale_to_length(offset, offset, vars->unk_18);
         FastVecAdd(g_camera_pose_buffer, offset, g_camera_pose_buffer);
         object_copy_vector_to_selected(g_camera_pose_buffer);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, target_angles[1], &vars->unk_1C, turn_rate, turn_rate, one, 0);
-        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, target_angles[2], &vars->unk_20, turn_rate, turn_rate, one, 0);
+        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, target_angles[1], &vars->unk_1C, turn_rate, turn_rate, 1.0f, 0);
+        math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, target_angles[2], &vars->unk_20, turn_rate, turn_rate, 1.0f, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
         if (point_in_path_xy(g_hero.motion.pos, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->unk_000) == 0) {
             cam_set_mode_state(1);

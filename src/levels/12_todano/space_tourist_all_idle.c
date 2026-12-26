@@ -89,18 +89,18 @@ void slot_timers_update(Moby *object) {
 
     if (state->was_woken != 0) {
         state->was_woken = 0;
-        if (*(s16 *)&state->alert_timer < g_slot_timer_threshold)
-            *(s16 *)&state->alert_timer = math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max);
+        if (state->alert_timer < g_slot_timer_threshold)
+            state->alert_timer = math_random_int_range(g_guard_cooldown_min, g_guard_cooldown_max);
     }
     if (FastDecTimer(&state->alert_timer) == 0)
-        *(u16 *)&state->look_timer = g_slot_timer_reset_value;
+        state->look_timer = g_slot_timer_reset_value;
     FastDecTimer(&state->attack_delay);
     FastDecTimer((u8 *)state + 0x2E6);
     FastDecTimer(&state->look_timer);
     age = object->state_time;
     if (age <= 0xFFFE)
         object->state_time = age + 1;
-    ((void (*)(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3))joint_turn_set_cheat_scale)(*(void **)&state->torso, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
+    ((void (*)(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3))joint_turn_set_cheat_scale)(state->torso, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
 }
 
 extern u8 *g_tracked_object_ptr __attribute__((sda));

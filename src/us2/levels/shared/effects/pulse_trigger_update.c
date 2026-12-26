@@ -15,8 +15,6 @@ extern int hero_l13_set_move_state_us2(int, int);
 void l13_pulse_trigger_update_us2(Moby *obj)
 {
     char *rig = obj->pvars;
-    Hero *hero;
-    Hero *other;
     int word, level, glow;
     float turn, pulse;
 
@@ -33,20 +31,18 @@ void l13_pulse_trigger_update_us2(Moby *obj)
                 *(int *)rig = -1;
             }
         }
-        hero = &g_hero;
-        if (hero->ground_moby == obj && hero->grounded_frames != 0) {
+        if (g_hero.ground_moby == obj && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
-                hero->levitator_timer = 0xA;
+                g_hero.levitator_timer = 0xA;
                 turn = *(float *)(rig + 0xC);
                 if (turn != 0.0f)
-                    hero->levitator_next_power = turn;
+                    g_hero.levitator_next_power = turn;
             }
         } else {
-            other = &g_hero;
-            if (other->state.current == HERO_STATE_LEVITATOR) {
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 level = *(int *)(rig + 8);
-                if (level >= 0 && IsPointInCuboid(&other->motion, level) != 0)
+                if (level >= 0 && IsPointInCuboid(&g_hero.motion, level) != 0)
                     hero_l13_set_move_state_us2(HERO_STATE_FALL, 1);
             }
         }

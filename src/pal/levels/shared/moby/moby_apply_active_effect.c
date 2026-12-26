@@ -39,7 +39,7 @@ void tracked_state_update_pal(unsigned char *moby) {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(self, (unsigned char *)state + 0x30, 0x64, *(int *)((u8 *)state + 0x4), *(int *)&state->tie_group, -1, 7, 0);
+        BuildObjectAttachmentTransforms(self, (unsigned char *)state + 0x30, 0x64, *(int *)((u8 *)state + 0x4), state->tie_group, -1, 7, 0);
         state->unk_C5A = 1;
         self->state = 1;
         break;

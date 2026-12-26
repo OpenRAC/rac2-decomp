@@ -186,22 +186,20 @@ int hud_draw_level_status_us2(void)
         int y;
         float x;
         unsigned int c0, c1;
-        int one, entry;
-        float half, fade, z;
+        int entry;
+        float fade, z;
         entry = 0x8710;
         hero_begin_saved_float_hold();
-        one = 1;
         hero_set_saved_float_and_update();
-        half = 0.5f;
         str = (unsigned char *)image_table_find(g_hud_l08_text_table + entry,0xA8);
         x = (float)(g_screen_width / 2);
-        y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, half, 1);
+        y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, 0.5f, 1);
         fade = 1.0f;
         z = 0.0f;
         sprite((char *)str, mask & 0x60442D00, x, g_screen_height / 2 + y, fade, fade, z);
         str = (unsigned char *)image_table_find(g_hud_l08_text_table + entry,0xA9);
         x = (float)(g_screen_width / 2);
-        y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, half, 1);
+        y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, 0.5f, 1);
         sprite((char *)str, mask & 0x55F0C070, x, g_screen_height / 2 + y, fade, fade, z);
         delta = *(float *)(hero + 0x183C) - ((HudState *)s)->level;
         delta *= 0.2f;
@@ -218,7 +216,7 @@ int hud_draw_level_status_us2(void)
         *(struct Palette *)colors = palette;
         colors[1] = FastTweenColor(c0,c1,ratio);
         gfx_draw_screen_rectangle((int)g_hud_bar_rect_x,
-            g_screen_height - hud_coord(g_hud_l08_layout_mode, g_hud_bar_rect_y, half, one, -4.0f),
+            g_screen_height - hud_coord(g_hud_l08_layout_mode, g_hud_bar_rect_y, 0.5f, 1, -4.0f),
             (int)(g_hud_bar_rect_x + g_hud_bar_rect_width * ratio),
             hud_bar_bottom(),
             0xFFFFF1, colors);

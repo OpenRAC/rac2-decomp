@@ -6,12 +6,13 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "pvars/mission_target.h"
+#include "globals/mission_state.h"
 
 
 extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
 extern void hrugis_init_flying_piece_pal(Moby *arg0);
 
-extern u8 g_mission_state[];
+extern MissionState g_mission_state;
 
 
 #define NOT_SDA __attribute__((section(".data")))
@@ -34,7 +35,7 @@ void hrugis_init_flying_piece_pal(Moby *moby) {
     moby->flags |= 0x100;
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 10;
     moby_init_spawned_sub_object_pal(moby, 1);
-    spot = g_spot_record_table + *(s32 *)g_mission_state * 128;
+    spot = g_spot_record_table + g_mission_state.idx * 128;
     vars->effect_id = -1;
     vars->info.health = 10.0f;
     vars->sound = 0;

@@ -388,7 +388,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     int i, color, alpha, spriteAlpha;
-    float inv255, half, three;
+    float inv255, half;
 
     if (moby->oclass == 0x11C7 /* moby class 4551 */) {
         vec_scale_to_length(point, moby->rot_rows[2], 1.5f);
@@ -413,7 +413,6 @@ void EmitGrelbinGlowSprites(Moby *moby)
     }
     inv255 = 1.0f / 255.0f;
     half = 0.5f;
-    three = 3.0f;
     FastVecSub(point, g_hero_origin_vec, origin);
     vec_scale_to_length(point, point, -0.3f);
     vec_scale_to_length(step, point, 0.1f);
@@ -428,7 +427,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
             alpha = 255 - alpha;
         spriteAlpha = (u8)alpha;
         part_spawn_fading(point, color, spriteAlpha, g_group_release_fade_param_b[0], g_group_release_fade_param_a[0], 2, 0,
-                      (IntToFloat(i) + three) * (moby->scale / moby->pclass->scale));
+                      (IntToFloat(i) + 3.0f) * (moby->scale / moby->pclass->scale));
         FastVecAdd(point, point, step);
     }
 }

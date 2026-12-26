@@ -98,13 +98,13 @@ void laser_bot_update_pal(Moby *moby) {
             moby_set_flag_bit(moby,0);
             state->move.braking=0.004f;
             state->move.accel=0.004f;
-            *(s32 *)&state->move.max_speed=0;
+            state->move.max_speed=0;
         }
         ApproachValue(&state->speed,6.0f,0.060000002f);
         laser_bot_trace_beam(moby);
         moby->rot[2]=FastAddRotations(moby->rot[2],g_laser_bot_turn_rate*0.0003490659f);
         if (moby_l01_turn_toward_target_pal(moby,path+(state->path_point*16+16))&0x80)
-            state->path_point=(state->path_point+1)%*(s32 *)((u8 *)path + 0);
+            state->path_point=(state->path_point+1)%*(s32 *)((u8 *)path);
         if (moby->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         break;
     case 2:

@@ -106,7 +106,7 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
 {
     long long *packet;
 
-    *(int *)((char *)D_L05_001B2C88_5 + 0) = DMA_CNT(3);
+    *(int *)((char *)D_L05_001B2C88_5) = DMA_CNT(3);
     *(int *)((char *)D_L05_001B2C88_5 + 4) = 0;
     *(int *)((char *)D_L05_001B2C88_5 + 8) = 0;
     *(int *)((char *)D_L05_001B2C88_5 + 0xC) = VIF_DIRECT(3);
@@ -116,8 +116,8 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
     packet[3] = 17424;
     packet[4] = 65;
     packet[5] = color;
-#define LO_D0 (*(int *)((char *)&D_001A7350_1 + 0))
-#define HI_D4 (*(int *)((char *)&D_001A7354_1 + 0))
+#define LO_D0 (*(int *)((char *)&D_001A7350_1))
+#define HI_D4 (*(int *)((char *)&D_001A7354_1))
 
     if (is_subpixel != 0) {
         packet[6] = (x0 + LO_D0 - 8)
@@ -143,7 +143,7 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
 {
     long long *packet;
 
-    *(int *)((char *)D_L03_001B3188_1 + 0) = DMA_CNT(3);
+    *(int *)((char *)D_L03_001B3188_1) = DMA_CNT(3);
     *(int *)((char *)D_L03_001B3188_1 + 4) = 0;
     *(int *)((char *)D_L03_001B3188_1 + 8) = 0;
     *(int *)((char *)D_L03_001B3188_1 + 0xC) = VIF_DIRECT(3);
@@ -153,8 +153,8 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
     packet[3] = 17424;
     packet[4] = 70;
     packet[5] = color;
-#define LO_D0 (*(int *)((char *)&g_screen_offset_x + 0))
-#define HI_D4 (*(int *)((char *)&g_screen_offset_y + 0))
+#define LO_D0 (*(int *)((char *)&g_screen_offset_x))
+#define HI_D4 (*(int *)((char *)&g_screen_offset_y))
 
     if (is_subpixel != 0) {
         packet[6] = (x0 + LO_D0 - 8)

@@ -79,7 +79,7 @@ void minirocket_tube_update_pal(Moby *moby)
     if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     if ((s32)g_hero.lock_target != 0)
-        *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
+        g_hero.aim_target = g_hero.lock_target;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & 1)) {
         unsigned int color;

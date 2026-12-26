@@ -42,15 +42,13 @@ void part_update_debris_pieces(void *owner)
     s32 *timer; /* KEPT: the timer of the piece, stepped on its own; piece->timer changes the bytes. */
     DebrisPiece *pieces;
     DebrisPiece *piece;
-    Hero *hero;
 
     pieces = g_debris_pieces;
     timer = &pieces->timer;
     piece = pieces;
-    hero = &g_hero;
     do {
         if (piece->owner == owner) {
-            moby_get_facing_direction(hero->moby->position, facing);
+            moby_get_facing_direction(g_hero.moby->position, facing);
             time_left = IntToFloat(piece->timer);
             life_ratio = time_left / IntToFloat(DEBRIS_PIECE_LIFE);
             math_apply_axis_rotation_to_quat(trail_offset, piece->offset, facing, piece->angle);

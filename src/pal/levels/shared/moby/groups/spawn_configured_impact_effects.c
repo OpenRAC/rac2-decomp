@@ -50,7 +50,7 @@ void SpawnConfiguredImpactEffects_pal(Moby *object, void *point)
             sign = 1;
             if (math_random_int_below(2))
                 sign = negative;
-            *(float *)(query + 0) = position[0] + math_random_signed_float_range(0.0f, 0.5f);
+            *(float *)query = position[0] + math_random_signed_float_range(0.0f, 0.5f);
             *(float *)(query + 4) = position[1] + math_random_signed_float_range(0.0f, 0.5f);
             *(float *)(query + 8) = position[2] + math_random_signed_float_range(0.0f, 0.5f);
             part_spawn_ground_effect(spark, effect, 10.0f, 0.1f, 0x4010ff10, 2, sign, velocity, 0.0f, 1);

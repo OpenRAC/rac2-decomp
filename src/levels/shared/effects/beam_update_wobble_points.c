@@ -207,7 +207,7 @@ void weapon_spawn_muzzle_effect(Moby *moby)
     moby_transform_joint_to_world(moby, 0, origin);
     effect = projectile_spawn_targeted(moby, origin, vars->target, g_default_vector, vars->turn_rate, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
-        *(int *)&effect->parent = moby;
+        effect->parent = moby;
     }
 }
 
@@ -250,11 +250,10 @@ void moby_build_axis_vectors(Moby *moby, char *direction)
 {
     char *base = moby->rot_rows;
     char *other = moby->rot_rows[1];
-    float one = 1.0f;
 
-    vec_scale_to_length(base, (char *)((int)moby->pvars), one);
+    vec_scale_to_length(base, (char *)((int)moby->pvars), 1.0f);
     FastVecCross(other, base, direction);
-    vec_scale_to_length(other, other, one);
+    vec_scale_to_length(other, other, 1.0f);
     FastVecCross(moby->rot_rows[2], other, base);
 }
 

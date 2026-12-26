@@ -87,14 +87,13 @@ void scripted_pickup_update_us2(Moby *self) {
         fast_dec_word_timer(&state->frames);
         group_raise_from_saved_heights(self);
         if (state->frames == 0) {
-            Hero *hero = &g_hero;
 
-            if (hero->state.current == HERO_STATE_STAND_STILL)
+            if (g_hero.state.current == HERO_STATE_STAND_STILL)
                 break;
             if (state->exit_vehicle)
                 hero_exit_vehicle_mode_us2(0);
             if (state->unk_17)
-                level_capture_checkpoint_state(&hero->motion, hero->motion.rot);
+                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             self->state = 3;
         }
         break;

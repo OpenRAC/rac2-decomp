@@ -157,7 +157,7 @@ void cloud_puff_startup_update(u8 *moby) {
 
     switch (state) {
     case 0:
-        *(int *)&puff->position[3] = 0;
+        puff->position[3] = 0;
         puff->state = 1;
         zero = puff->position[3];
         puff->draw_dist = 0x1FF;

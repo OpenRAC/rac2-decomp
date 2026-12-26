@@ -9,11 +9,12 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "structs/checkpoint.h"
+#include "globals/tutorial_points.h"
 
 extern unsigned short g_current_music_id[];
 extern CheckpointState g_level_l00_checkpoint;
 extern unsigned char g_level_l00_state[0xC70];
-extern int g_tutorial_points[];
+extern TutorialPoints g_tutorial_points;
 extern unsigned char g_fog_color_r[] __attribute__((sda));
 extern unsigned char g_fog_color_g[] __attribute__((sda));
 extern unsigned char g_fog_color_b[] __attribute__((sda));
@@ -46,8 +47,8 @@ void RestoreSavedHeroState(void) {
     g_sound_state.reverb_feedback = g_level_l00_checkpoint.reverb[2];
     g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
     g_current_music_id[0] = g_level_l00_checkpoint.music_track;
-    if (g_tutorial_points[0] != g_level_l00_checkpoint.map_mode)
-        load_scene_chunk(g_level_l00_checkpoint.map_mode, *(int *)&g_level_l00_checkpoint.music_track);
+    if (((int *)&g_tutorial_points)[0] != g_level_l00_checkpoint.map_mode)
+        load_scene_chunk(g_level_l00_checkpoint.map_mode, g_level_l00_checkpoint.music_track);
     g_fog_color_r[0] = g_level_l00_checkpoint.fog_color[0];
     g_fog_color_g[0] = g_level_l00_checkpoint.fog_color[1];
     g_fog_color_b[0] = g_level_l00_checkpoint.fog_color[2];

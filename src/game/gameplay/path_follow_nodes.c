@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "structs/disc_table.h"
+#include "globals/scene_playback_state.h"
 
 #ifndef RAC2_T_T16_FD6E0D08A
 #define RAC2_T_T16_FD6E0D08A
@@ -58,7 +59,7 @@ extern void FlushCache(s32);
 
 extern s32 snd_StreamSafeCdGetError(void);
 
-extern int g_disc_table[];
+extern DiscTable g_disc_table;
 
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
@@ -137,7 +138,7 @@ extern char g_loader_movie[];
 extern void text_draw_pulsing(void);
 extern void DrawSubtitles(void);
 extern char g_dma_screen_packet[];
-extern int g_scene_playback_state[];
+extern ScenePlaybackState g_scene_playback_state;
 extern void iFlushCache(int);
 
 /* Starts a DMA chain at packet: two ref tags sent through VIF DIRECT (9 quadwords from
@@ -158,7 +159,7 @@ void BuildFrameDmaChain(void *chain, int unusedMode)
     *(unsigned int *)(g_dma_packet_cursor + 0x18) = 0;
     *(unsigned int *)(g_dma_packet_cursor + 0x1C) = VIF_DIRECT(37);
     g_dma_packet_cursor += 0x20;
-    g_scene_playback_state[13]++;
+    g_scene_playback_state.frame++;
     if (*(int *)g_loader_movie)
         text_draw_pulsing();
     else
@@ -226,27 +227,26 @@ extern void request_store_result_and_advance_alt(int, long);
    index + 1 (offset plus the table base, long sums as in snd_queue_music_transition_stream) on it with flag 1. */
 void snd_start_music_stream(int index, int mode, int volume)
 {
-    MusicStreamState *music = &g_music_state;
     DiscTable *table;
     long first_location, second_location;
     int offset;
 
-    if (music->primary.handle) return;
-    table = (DiscTable *)g_disc_table;
+    if (g_music_state.primary.handle) return;
+    table = &g_disc_table;
     offset = table->level_sounds[index].sector;
     if (!offset) return;
-    music->primary.handle = STREAM_PENDING;
-    music->primary.state = STREAM_STARTING;
-    music->primary.track = index;
-    music->primary.flags = mode;
-    music->primary.poll_interval = 10;
-    music->primary.remaining_time = 48000;
-    music->primary.volume = volume;
-    music->primary.crossfade_enabled = 0;
+    g_music_state.primary.handle = STREAM_PENDING;
+    g_music_state.primary.state = STREAM_STARTING;
+    g_music_state.primary.track = index;
+    g_music_state.primary.flags = mode;
+    g_music_state.primary.poll_interval = 10;
+    g_music_state.primary.remaining_time = 48000;
+    g_music_state.primary.volume = volume;
+    g_music_state.primary.crossfade_enabled = 0;
     first_location = offset + table->level_sound_base;
     second_location = table->level_sounds[index + 1].sector + table->level_sound_base;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, 0, 0, 1,
-                  request_store_result_and_advance_alt, (unsigned int)&music->primary);
+                  request_store_result_and_advance_alt, (unsigned int)&g_music_state.primary);
 }
 
 extern void request_store_result_move_to_end(int, long);
@@ -255,29 +255,27 @@ extern void request_store_result_move_to_end(int, long);
    stores in the order retail's scheduling needs. */
 void snd_start_music_stream_no_loop(int index, int mode, int volume)
 {
-    MusicStreamState *music;
     DiscTable *table;
     long first_location, second_location;
     int offset;
 
     if (index < 0) return;
-    music = &g_music_state;
-    if (music->primary.handle) return;
-    table = (DiscTable *)g_disc_table;
+    if (g_music_state.primary.handle) return;
+    table = &g_disc_table;
     offset = table->level_sounds[index].sector;
     if (!offset) return;
-    music->primary.handle = STREAM_PENDING;
-    music->primary.state = STREAM_STARTING;
-    music->primary.poll_interval = 10;
-    music->primary.remaining_time = 48000;
-    music->primary.track = index;
-    music->primary.flags = mode;
-    music->primary.volume = volume;
-    music->primary.crossfade_enabled = 0;
+    g_music_state.primary.handle = STREAM_PENDING;
+    g_music_state.primary.state = STREAM_STARTING;
+    g_music_state.primary.poll_interval = 10;
+    g_music_state.primary.remaining_time = 48000;
+    g_music_state.primary.track = index;
+    g_music_state.primary.flags = mode;
+    g_music_state.primary.volume = volume;
+    g_music_state.primary.crossfade_enabled = 0;
     first_location = offset + table->level_sound_base;
     second_location = table->level_sounds[index + 1].sector + table->level_sound_base;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, 0, 0, 0,
-                  request_store_result_move_to_end, (unsigned int)&music->primary);
+                  request_store_result_move_to_end, (unsigned int)&g_music_state.primary);
 }
 
 extern void request_resume_pending_result(int, long);
@@ -290,29 +288,28 @@ extern void request_resume_pending_result(int, long);
    retail), and the statements keep the order retail's scheduling and allocation need. */
 void snd_queue_music_transition_stream(int index, int mode, int volume)
 {
-    MusicStreamState *music = &g_music_state;
     DiscTable *table;
     long first_location, second_location;
     unsigned int handle;
     int stream_flags;
     unsigned long channel_address;
 
-    if (music->primary.state == STREAM_TO_BODY) return;
-    handle = music->primary.handle;
+    if (g_music_state.primary.state == STREAM_TO_BODY) return;
+    handle = g_music_state.primary.handle;
     if (handle == 0 || handle == 0xffffffffU) return;
-    table = (DiscTable *)g_disc_table;
+    table = &g_disc_table;
     if (!table->level_sounds[index + 1].sector) return;
-    music->primary.state = STREAM_TO_BODY;
+    g_music_state.primary.state = STREAM_TO_BODY;
     second_location = table->level_sounds[index + 2].sector + table->level_sound_base;
-    music->primary.volume = volume;
-    music->primary.track = index;
-    music->primary.flags = mode;
-    music->primary.poll_interval = 10;
-    music->primary.crossfade_enabled = 0;
+    g_music_state.primary.volume = volume;
+    g_music_state.primary.track = index;
+    g_music_state.primary.flags = mode;
+    g_music_state.primary.poll_interval = 10;
+    g_music_state.primary.crossfade_enabled = 0;
     first_location = table->level_sounds[index + 3].sector + table->level_sound_base;
-    music->primary.remaining_time = 48000;
+    g_music_state.primary.remaining_time = 48000;
     stream_flags = (mode & 1) << 2;
-    channel_address = (unsigned int)&music->primary;
+    channel_address = (unsigned int)&g_music_state.primary;
     snd_PlayVAGStreamByLocEx_CB(first_location, second_location, 0, 0, (short)volume, 0, 1, handle, 0, stream_flags,
                   request_resume_pending_result, channel_address);
 }
@@ -354,13 +351,12 @@ void music_Unpause(void) {
 /* Sets the value of each music channel that is switched on. */
 void music_set_active_track_value(s32 newValue)
 {
-    MusicStreamState *state = &g_music_state;
-    if (state->primary.pause_flags & 0x8000)
-        state->primary.pause_timer = newValue;
-    if (state->transition.pause_flags & 0x8000)
-        state->transition.pause_timer = newValue;
-    if (state->secondary.pause_flags & 0x8000)
-        state->secondary.pause_timer = newValue;
+    if (g_music_state.primary.pause_flags & 0x8000)
+        g_music_state.primary.pause_timer = newValue;
+    if (g_music_state.transition.pause_flags & 0x8000)
+        g_music_state.transition.pause_timer = newValue;
+    if (g_music_state.secondary.pause_flags & 0x8000)
+        g_music_state.secondary.pause_timer = newValue;
 }
 
 extern char g_str_disc_read_break_message[];
@@ -368,11 +364,10 @@ extern void STUB_printf(void *);
 extern int snd_StreamSafeCdBreak(void);
 /* Asks the music system to stop the disc read that is in progress. */
 void load_request_disc_read_break(void) {
-    MusicStreamState *state = &g_music_state;
-    if (state->read_state != 0) {
+    if (g_music_state.read_state != 0) {
         STUB_printf(g_str_disc_read_break_message);
         snd_StreamSafeCdBreak();
-        (state->break_requested) = 1;
+        (g_music_state.break_requested) = 1;
     }
 }
 
@@ -382,15 +377,14 @@ extern void raise_kernel_trap(void);
 /* Starts reading disc sectors into memory when no read is running. Returns the number of bytes requested, or 0 if it could not start. */
 int load_start_disc_read(int dest, int sector, int sectorCount)
 {
-    MusicStreamState *state = &g_music_state;
-    if (state->read_state == 0 && sectorCount != 0) {
-        state->callback = 0;
-        state->callback_data = 0;
-        if (CdStartRead(sector, sectorCount, dest, (CdMode *)((char *)state + 0x40))) {
-            state->read_dst = dest;
-            state->read_state = 1;
-            state->read_sector = sector;
-            state->read_sector_count = sectorCount;
+    if (g_music_state.read_state == 0 && sectorCount != 0) {
+        g_music_state.callback = 0;
+        g_music_state.callback_data = 0;
+        if (CdStartRead(sector, sectorCount, dest, (CdMode *)((char *)&g_music_state + 0x40))) {
+            g_music_state.read_dst = dest;
+            g_music_state.read_state = 1;
+            g_music_state.read_sector = sector;
+            g_music_state.read_sector_count = sectorCount;
             return sectorCount << 11;
         }
         STUB_printf(g_str_disc_read_message);

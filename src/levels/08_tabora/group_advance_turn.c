@@ -112,7 +112,7 @@ void creature_pick_random_target(Moby *moby) {
     vars->wander_point[2] = vars->wander_point[2] + 6.5f;
     if (vars->claim_frames != 0) {
         FastVecSub(local, vars->wander_point, g_hero.motion.pos);
-        *(s32 *)&local[2] = 0;
+        local[2] = 0;
         vec_scale_to_length(local, local, 3.0f);
         FastVecAdd(vars->wander_point, vars->wander_point, local);
     }

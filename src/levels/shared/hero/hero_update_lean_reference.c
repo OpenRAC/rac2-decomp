@@ -123,14 +123,14 @@ void hero_steer_reference_point(void)
     qcopy_nc(original, desired);
     if (g_hero.impulse_speed > 0.0f) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy_nc(previous, (g_hero.move_impulse));
-        FastVecAdd(desired, desired, (g_hero.move_impulse));
-        vec_clear_128((g_hero.move_impulse));
+        qcopy_nc(previous, g_hero.move_impulse);
+        FastVecAdd(desired, desired, g_hero.move_impulse);
+        vec_clear_128(g_hero.move_impulse);
     }
     opposition = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
     if (opposition > 0.0f) {
         opposition /= vec_length_xy(desired);
-        opposition /= vec_length_xy((g_hero.motion.velocity));
+        opposition /= vec_length_xy(g_hero.motion.velocity);
     }
     if (opposition > 1.0f) opposition = 1.0f;
     if (opposition < 0.0f) opposition = 0.0f;
@@ -149,10 +149,10 @@ void hero_steer_reference_point(void)
         if (g_hero.stick_magnitude < 0.3f && adjustment < 0.00083333335f) adjustment = 0.00083333335f;
         if (limit < adjustment) limit = adjustment;
     }
-    FastVecSub(delta, desired, (g_hero.motion.resolved_velocity_xy));
+    FastVecSub(delta, desired, g_hero.motion.resolved_velocity_xy);
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
-    FastVecAdd((g_hero.motion.velocity), (g_hero.motion.resolved_velocity_xy), delta);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.resolved_velocity_xy, delta);
     if (g_hero.ground_slope > 0.087266475f) {
         angle = fast_arc_tan(g_hero.ground_normal[0], g_hero.ground_normal[1]);
         scale = g_hero.ground_slope * 0.16976526f;
@@ -160,19 +160,19 @@ void hero_steer_reference_point(void)
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
-        FastVecSub(correction, delta, (g_hero.motion.velocity));
+        FastVecSub(correction, delta, g_hero.motion.velocity);
         correction[2] = 0.0f;
         if (FastVecLength(correction) > step) vec_scale_to_length(correction, correction, step);
-        FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), correction);
+        FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, correction);
     }
-    qcopy_nc(delta, (g_hero.motion.velocity));
+    qcopy_nc(delta, g_hero.motion.velocity);
     delta[2] = 0.0f;
     g_hero.run_blend = FastVecDot(delta, desired);
     desired_length = FastVecLength(desired);
     if (desired_length > 0.0f) g_hero.run_blend /= desired_length * 0.09833333641290665f;
     ref_L00_002B9598_0(0);
     if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
-        FastVecScale((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
+        FastVecScale(g_hero.motion.velocity, g_hero.motion.velocity, FastCos(g_hero.ground_pitch));
     g_hero.ice_ground_pitch = g_hero.ground_pitch;
     if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
@@ -309,18 +309,16 @@ int hero_probe_ground_slope_ahead(void)
 {
     char buf[48];
     char *view = D_L00_001B8C80_2;
-    Hero *hero;
     float angle;
     vec_build_spherical_offset(buf, 10.0f, *(float *)(view + 0x158), -*(float *)(view + 0x154));
     FastVecAdd(buf, buf, view + 320);
-    hero = &g_hero;
-    if (CollLine(view + 320, buf, 4, (int)hero->moby, 0)) {
+    if (CollLine(view + 320, buf, 4, (int)g_hero.moby, 0)) {
         hero_build_relative_point(buf + 16, 1, 0.5f, 0.0f, 0.5f);
         FastVecSub(buf + 32, g_hero_l00_position, buf + 16);
         angle = fast_arc_tan(*(float *)(buf + 0x20), *(float *)(buf + 0x24));
-        hero->aim_yaw = angle;
+        g_hero.aim_yaw = angle;
         angle = vec_length_xy(buf + 32);
-        hero->aim_pitch = fast_arc_tan(angle, *(float *)(buf + 0x28));
+        g_hero.aim_pitch = fast_arc_tan(angle, *(float *)(buf + 0x28));
         return 1;
     }
     return 0;

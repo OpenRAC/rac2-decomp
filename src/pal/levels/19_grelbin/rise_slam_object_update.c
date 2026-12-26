@@ -45,7 +45,7 @@ void rise_slam_object_update_pal(Moby *moby)
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (IsPointInCuboid((g_hero.motion.pos),vars->cuboid_index)) moby_set_state(moby,2,-1);
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) moby_set_state(moby,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,(char *)moby);

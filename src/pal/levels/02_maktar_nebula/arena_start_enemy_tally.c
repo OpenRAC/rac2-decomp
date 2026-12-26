@@ -18,7 +18,6 @@ void arena_start_enemy_tally_pal(Moby *moby)
     short *cursor;
     char *table;
     Moby *record;
-    Hero *hero;
 
     state->alive_count = 0;
     state->health_sum = 0;
@@ -46,8 +45,7 @@ void arena_start_enemy_tally_pal(Moby *moby)
             state->health_sum += *(float *)(record->pvars + 0x20);
         }
     } while (*cursor++ >= 0);
-    hero = &g_hero;
-    state->round_health = (float)hero->health.hp;
+    state->round_health = (float)g_hero.health.hp;
     state->unwrapped_index = 0;
     do {
         state->reload_time = ((int)g_arena_tally_reload_time * 5 + 2) / 6;

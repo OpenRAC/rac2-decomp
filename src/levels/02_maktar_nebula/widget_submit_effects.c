@@ -157,11 +157,10 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
         if (entity == 0)
             break;
         if (entity->oclass == 0xAAF /* moby class 2735 */) {
-            Hero *heroBlock = &g_hero;
             void *effect;
 
-            if (entity == heroBlock->ground_moby) {
-                if (heroBlock->grounded_frames != 0)
+            if (entity == g_hero.ground_moby) {
+                if (g_hero.grounded_frames != 0)
                     result = 1;
             }
             effect = (void *)moby_get_ride(entity);
@@ -341,20 +340,15 @@ void hero_trigger_spawn_effect(void) {
     int found = 0;
     int selector = 0;
     float puff_pos[4];
-    Hero *hero;
-    Hero *hero_for_kind;
-    Hero *hero_for_effect;
 
-    hero = &g_hero;
-    if (hero->ground_type == 10 && hero->grounded_frames != 0) {
-        if (hero->state_timer == 1 && hero->state.current == HERO_STATE_RUN) {
+    if (g_hero.ground_type == 10 && g_hero.grounded_frames != 0) {
+        if (g_hero.state_timer == 1 && g_hero.state.current == HERO_STATE_RUN) {
             selector = math_random_int_below(2);
             found = 1;
         } else {
-            hero_for_kind = &g_hero;
-            switch (hero_for_kind->moby->next_seq) {
+            switch (g_hero.moby->next_seq) {
             case 3:
-                if (hero_for_kind->anim_changing == 0) {
+                if (g_hero.anim_changing == 0) {
                     if (math_is_below_plane_within_depth(49.5f) != 0) {
                         found = 1;
                         selector = 0;
@@ -366,7 +360,7 @@ void hero_trigger_spawn_effect(void) {
                 }
                 break;
             case 4:
-                if (hero_for_kind->anim_changing == 0) {
+                if (g_hero.anim_changing == 0) {
                     if (math_is_below_plane_within_depth(12.5f) != 0) {
                         found = 1;
                         selector = 0;
@@ -381,10 +375,9 @@ void hero_trigger_spawn_effect(void) {
         }
     }
     if (found) {
-        hero_for_effect = &g_hero;
-        moby_transform_joint_to_world(hero_for_effect->moby, selector + 0x16, (char *)puff_pos);
-        puff_pos[0] += FastCos(hero_for_effect->motion.rot[2]) * 0.15f;
-        puff_pos[1] += FastSin(hero_for_effect->motion.rot[2]) * 0.15f;
+        moby_transform_joint_to_world(g_hero.moby, selector + 0x16, (char *)puff_pos);
+        puff_pos[0] += FastCos(g_hero.motion.rot[2]) * 0.15f;
+        puff_pos[1] += FastSin(g_hero.motion.rot[2]) * 0.15f;
         puff_pos[2] = coll_probe_ground_height_below(puff_pos, 0, 0.5f) + 0.04f;
         part_spawn_puff(puff_pos, -1, math_random_float_range(g_hero_puff_scale_min, g_hero_puff_scale_max), 5250.0f);
     }

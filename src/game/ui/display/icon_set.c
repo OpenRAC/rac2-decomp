@@ -31,7 +31,7 @@ void label_init(UiLabel *obj)
     widget_init(&obj->base);
     obj->font = (char *)g_font_glyphs_small;
     obj->style = 1;
-    *(int *)&obj->text = 0;
+    obj->text = 0;
     *obj->base.scale = 1.0f;
     (obj->base.scale)[1] = 1.0f;
     obj->alignment = 1;
