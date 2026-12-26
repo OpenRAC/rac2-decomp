@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L07_003F4CC0 (DrawSegmentedBeam) reads its parameters through $gp and
    needs -g, so it has a -G8 -g unit of its own (config/cflags.txt).
@@ -37,7 +38,7 @@ extern f32 g_beam_l07_uv_v_table[] __attribute__((sda));
 #define F(p, o) (*(f32 *)((p) + (o)))
 
 /* Draws the glowing beam between its two end points: a flat strip along it plus a string of sprites that spin and fade with the beam's strength. */
-void DrawSegmentedBeam(u8 *moby)
+void DrawSegmentedBeam(Moby *moby)
 {
     f32 start[4], end[4], delta[4], side[4], normal[4], base[4];
     struct Vec4 { f32 x, y, z, w; };
@@ -48,14 +49,14 @@ void DrawSegmentedBeam(u8 *moby)
         u8 rest[32];
     } draw;
     f32 current[4], step[4];
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     s32 i, color;
     f32 length, count, alpha, rotation, width;
     f32 uvOffset;
 
     beam_get_end_points(moby, start, end);
     FastVecSub(delta, end, start);
-    FastVecSub(side, g_hero_position_block, moby + 0x10);
+    FastVecSub(side, g_hero_position_block, moby->position);
     FastVecCross(normal, side, delta);
     vec_scale_to_length(normal, normal, 1);
     qzero_nc(side);
@@ -102,7 +103,7 @@ void DrawSegmentedBeam(u8 *moby)
     draw_world_quad(&draw, delta, 0);
     length = FastVecLength(delta) / g_beam_segment_length;
     rotation = F(vars, 0x28);
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         alpha = 1;
         count = (length * F(vars, 0x24)) * 2.0f;
         if (count > length + 1)

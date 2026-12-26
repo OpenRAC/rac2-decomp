@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -23,16 +24,16 @@ typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 
 /* Updates a tether anchor. It pulses its colour, spawns a glow while its class 0xA61 partner is active, and springs out along its facing when the anchor is pulled (PAL). */
-void tether_anchor_update_pal(char *moby) {
-    StateA180 *anchor = *(StateA180 **)(moby + 0x68);
+void tether_anchor_update_pal(Moby *moby) {
+    StateA180 *anchor = moby->pvars;
     Quadword vector;
     int color;
     float direction;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         anchor->angle = math_random_angle();
-        qcopy(anchor, moby + 0x10);
+        qcopy(anchor, moby->position);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -72,9 +73,9 @@ void tether_anchor_update_pal(char *moby) {
             }
         }
         direction = -1.0f;
-        if (*(short *)(moby + 0xAA) == 0xAAC) direction = 1.0f;
-        vec_scale_to_length(moby + 0x10, moby + 0xC0, direction * anchor->position);
-        FastVecAdd(moby + 0x10, moby + 0x10, anchor);
+        if (moby->oclass == 0xAAC) direction = 1.0f;
+        vec_scale_to_length(moby->position, moby->rot_rows, direction * anchor->position);
+        FastVecAdd(moby->position, moby->position, anchor);
         break;
     }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_0030B4E0, the PAL copy of func_0030A188: the same C, where D_001B2408 takes D_001AEE84 at the 50 Hz scale. */
 /* Adapted from RAC1 initialize_electric_water_bolt_effect (OpenRAC, GPL-3.0). */
@@ -29,9 +30,9 @@ extern Vec g_tether_chain_offsets[];
 extern int g_tether_chain_heights[];
 extern int g_tether_chain_mirror_heights[];
 /* Resets the twenty beam chain points to a straight line when the beam starts (PAL copy). */
-void initialize_electric_water_bolt_effect_pal(char *obj) {
+void initialize_electric_water_bolt_effect_pal(Moby *obj) {
     Vec delta, step;
-    Vec *state = *(Vec **)(obj + 0x68);
+    Vec *state = obj->pvars;
     int i;
     if (g_tether_reset_flag) {
         g_tether_reset_flag = 0;

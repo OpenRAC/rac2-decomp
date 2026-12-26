@@ -3,6 +3,7 @@
    0.0034906589426100254f becomes 0.005026549f; 0.41887909173965454f becomes 0.5026549f; 0xA
    becomes 0x8. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void func_31E6A0(char *, int, int);
 
@@ -15,22 +16,22 @@ extern void func_316150(char *, int, int, int);
 extern void func_316180(char *, int *, int *, int *);
 
 extern void armed_enemy_spawn_held_object(char *self);
-void armed_enemy_setup_pal(char *self, int delay) {
-    char *state = *(char **)(self + 0x68);
+void armed_enemy_setup_pal(Moby *self, int delay) {
+    char *state = self->pvars;
 
     *(short *)(state + 0x2F6) = 0;
     *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
     func_332710(0.008f, 0.124000005f, 0.005026549f,
                 0.5026549f);
     func_31E6A0(self, 3, 1);
-    if (*(unsigned char *)(self + 0x43) != 0)
+    if (self->next_seq != 0)
         func_31E3C0(self, 0, 0, 0x8);
-    *(int *)(self + 0x98) = *(int *)(*(char **)(self + 0x24) + 0x10);
+    self->collision = *(int *)(self->pclass + 0x10);
     *(unsigned char *)(state + 0x6A) = 0;
     *(unsigned char *)(state + 0x2E) = 1;
-    *(unsigned char *)(self + 0x7F) = 0;
-    *(unsigned char *)(self + 0x31) = 1;
-    *(unsigned short *)(self + 0x34) = (*(unsigned short *)(self + 0x34) | 0x1000) & 0xFFB8;
+    self->unk_7F = 0;
+    self->in_view = 1;
+    self->flags = (self->flags | 0x1000) & 0xFFB8;
     armed_enemy_spawn_held_object(self);
     *(short *)(state + 0x2FC) = delay;
     *(short *)(state + 0x88) = 0;

@@ -1,37 +1,38 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern char g_hero_state[];
 extern void update_moby_animation_state(void *);
 extern void anim_start_blended(void *, int, int, int);
 
 
 /* Makes the weapon object copy the hero's current swing animation, or go back to idle. */
-void weapon_sync_anim_to_hero(unsigned char *target)
+void weapon_sync_anim_to_hero(Moby *target)
 {
     char *globals = g_hero_state;
     int state;
-    unsigned char *source;
+    Moby *source;
     int oldState;
     if (*(int *)(globals + 0x2294) == 0x37) {
         source = *(unsigned char **)(globals + 0x2290);
-        oldState = source[0x43];
+        oldState = source->next_seq;
         state = 0xB;
         if (oldState == 0x40) state = 0x13;
         if (oldState == 0x41) state = 0x12;
         if ((unsigned int)(state - 0x12) < 2) {
             unsigned char flag;
-            target[0x42] = state;
-            target[0x43] = state;
-            *(float *)(target + 0x44) = *(float *)(*(char **)(globals + 0x2290) + 0x44);
-            target[0x40] = (*(unsigned char **)(globals + 0x2290))[0x40];
+            target->seq = state;
+            target->next_seq = state;
+            target->anim_time = *(float *)(*(char **)(globals + 0x2290) + 0x44);
+            target->frame = (*(unsigned char **)(globals + 0x2290))[0x40];
             flag = (*(unsigned char **)(globals + 0x2290))[0x41];
-            target[0x41] = flag;
+            target->next_frame = flag;
             if ((*(unsigned char **)(globals + 0x2290))[0x42] != (*(unsigned char **)(globals + 0x2290))[0x43])
-                target[0x40] = flag;
+                target->frame = flag;
             update_moby_animation_state(target);
         } else anim_start_blended(target, state, 0, 7);
     } else {
-        int old = target[0x43];
+        int old = target->next_seq;
         if (old == 0xB || old == 0x13 || old == 0x12)
             anim_start_blended(target, 1, 0, 0x11);
     }

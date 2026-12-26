@@ -1,14 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 extern void moby_set_state(void *, s32, s32);
 
@@ -64,7 +58,6 @@ extern void DeleteMoby(void *);
 
 extern void SetDeathBits(void *, s32, s32);
 
-extern void *CreateMoby(s32);
 
 extern float math_interpolate_between_limits(s32, s32, float, float);
 
@@ -100,27 +93,27 @@ extern void gfx_draw_beam_quads_glows_alt(void *, s32, s32, s32, float, float, f
 /* Raises the handle's measured flag, rebuilds the motion record from the level's
    pair of measured vectors and submits both halves of the sub-object. */
 /* Sets up a child object so it starts on the parent's position and direction. */
-void snivelak_attach_child_to_parent_pose(u8 *child, u8 *parent)
+void snivelak_attach_child_to_parent_pose(Moby *child, u8 *parent)
 {
     u8 basis[0x30];
 
     moby_set_state(child, 1, -1);
-    *(u16 *)(child + 0x34) |= 0x100;
+    child->flags |= 0x100;
     euler_rotation_basis(basis, &g_snivelak_attach_rotation);
-    multiply_matrix3x3(child + 0xC0, parent, basis);
-    transform_vector(child + 0x10, &g_snivelak_attach_offset, parent);
+    multiply_matrix3x3(child->rot_rows, parent, basis);
+    transform_vector(child->position, &g_snivelak_attach_offset, parent);
 }
 
 /* Raises the level's one-shot flag while the counter is low, then hands the sub-object
    its tail record. */
 /* Plays voice lines and a sound when the hero reaches certain moments of the fight. */
-void snivelak_play_voice_cues(u8 *moby)
+void snivelak_play_voice_cues(Moby *moby)
 {
     u8 *vars;
     u8 *hero;
     u8 *voice;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     hero = g_hero_l16_moby;
     if (*(s32 *)(hero + 0x2294) == 0x39) {
         if (*(s32 *)(hero + 0x1B8) == 0) {
@@ -142,17 +135,17 @@ void snivelak_play_voice_cues(u8 *moby)
 /* Two timed transitions of the same handle: the first drops the swung state once the
    measured clock passes the level's threshold, the second raises it below the other. */
 /* Switches the boss between a flying state and a hovering state depending on how high the hero is. */
-void snivelak_switch_fly_hover_state(u8 *moby)
+void snivelak_switch_fly_hover_state(Moby *moby)
 {
     u8 *vars;
     u8 *hero;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (*(s32 *)(vars + 0x26C) != 0) {
         if (*(float *)(vars + 0x264) + g_snivelak_hover_height_offset > g_snivelak_hover_limit) {
             *(s32 *)(vars + 0x26C) = 0;
-            *(s32 *)(vars + 0x270) = *(u8 *)(moby + 0x20);
-            *(s32 *)(vars + 0x274) = *(u8 *)(moby + 0x95);
+            *(s32 *)(vars + 0x270) = moby->state;
+            *(s32 *)(vars + 0x274) = moby->behavior;
             moby_set_state(moby, 0x10, 4);
         }
     } else {
@@ -161,7 +154,7 @@ void snivelak_switch_fly_hover_state(u8 *moby)
             && *(float *)(vars + 0x264) + g_snivelak_hover_height_offset < *(float *)(hero + 0xD8)) {
             *(s32 *)(vars + 0x268) = 0;
             *(s32 *)(vars + 0x26C) = 1;
-            if (*(u8 *)(moby + 0x43) != 0x16)
+            if (moby->next_seq != 0x16)
                 anim_start_blended(moby, 0x16, 0, 0x1E);
             if (*(u8 *)(*(u8 **)(vars + 0x1F0) + 0x43) == 0xA)
                 anim_start_blended(*(u8 **)(vars + 0x1F0), 0, 0, 0x1E);
@@ -174,7 +167,7 @@ void snivelak_switch_fly_hover_state(u8 *moby)
 /* Arms the object the level has just spawned: the entry latch, the two measured speed
    ratios, the object's own timer, then the two children and the hero sensor. */
 /* Updates the Snivelak boss each frame: setup, hearing the hero, taking damage; returns 1 when it dies. */
-s32 snivelak_boss_update(u8 *moby)
+s32 snivelak_boss_update(Moby *moby)
 {
     u8 *vars;
     u8 *hit;
@@ -183,13 +176,13 @@ s32 snivelak_boss_update(u8 *moby)
     float zero;
     float damage;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x20) == 0) {
+    vars = moby->pvars;
+    if (moby->state == 0) {
         if (g_current_map_index[0] == 0x10
-            && (*(s16 *)(moby + 0xB2) == 0x27 || *(s16 *)(moby + 0xB2) == 0x114))
+            && (moby->uid == 0x27 || moby->uid == 0x114))
             *(s32 *)(vars + 0x2AC) = 1;
         if (*(s32 *)(vars + 0x2AC) != 0)
-            *(float *)(vars + 0x28C) = *(float *)(moby + 0x18) + 300.0f;
+            *(float *)(vars + 0x28C) = moby->position[2] + 300.0f;
         *(u8 *)(vars + 0x150) = 8;
         *(s32 *)(vars + 0x188) = 3;
         *(float *)(vars + 0x17C) = 0.15000001f;
@@ -214,15 +207,15 @@ s32 snivelak_boss_update(u8 *moby)
         *(float *)(vars + 0x80) = 1.5533432f;
         moby_set_controller_speed_limits(moby, speedA, speedB, 0.0017453295f, 0.20943955f);
         moby_set_state(moby, 1, 0);
-        if (*(u8 *)(moby + 0x43) != 0)
+        if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0);
         *(u8 *)(vars + 0x48) = FloatToInt(17.0f);
         *(u8 *)(vars + 0x4A) = FloatToInt(32.0f);
     }
-    if (*(u8 *)(moby + 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_camera_l16_position) < 24.0f) {
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, g_camera_l16_position) < 24.0f) {
             moby_update_ground_check(moby);
-            *(u8 *)(moby + 0x6F) = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
     math_update_wrapped_angle_offset(moby, vars + 0x284, vars + 0x278, g_snivelak_angle_limit,
@@ -236,15 +229,15 @@ s32 snivelak_boss_update(u8 *moby)
 
         if (*(float *)(vars + 0x1E8) != 0.0f
             && *(u8 **)(hit + 0x20) != 0
-            && *(s16 *)(moby + 0xAA) == *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA))
+            && moby->oclass == *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA))
             *(float *)(hit + 0x2C) = v * *(float *)(vars + 0x1E8);
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
     }
     damage = moby_update_aim_target_strength(moby, hit);
-    *(u8 *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     *(float *)(vars + 0x20) = *(float *)(vars + 0x20) - damage;
     if ((float)*(s16 *)(vars + 0x24) * 0.33000001f <= damage || *(float *)(vars + 0x20) <= 0.0f) {
-        if (*(u8 *)(moby + 0x43) != 4)
+        if (moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 3);
         moby_set_state(moby, 9, 3);
     }
@@ -284,7 +277,6 @@ extern float FastSin(float);
 extern float g_snivelak_shot_speed __attribute__((sda));
 extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
 extern void FastVecScale(void *, void *, float);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern float vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -295,15 +287,15 @@ extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));
 
 /* Updates a boss part each frame: follows the parent, makes sounds and moves the children. */
-void snivelak_part_update(u8 *moby)
+void snivelak_part_update(Moby *moby)
 {
     u8 *state;
     s32 value;
     float rate;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     if (*(s32 *)(state + 0x26C) != 0)
         moby_bob_along_sine_wave(moby);
-    if (moby[0x95] != 0) {
+    if (moby->behavior != 0) {
         if (g_snivelak_part_threshold > 118.0f && *(s16 *)(g_linked_node_state_ptr + 0x86) == 0) {
             rate = 0.003f;
             follow_camera_set_distance(0, g_snivelak_camera_distance, rate);
@@ -319,14 +311,14 @@ void snivelak_part_update(u8 *moby)
     if (*(void **)(state + 0x1F0)) moby_set_light_color(*(void **)(state + 0x1F0), value);
     if (*(void **)(state + 0x238)) moby_set_light_color(*(void **)(state + 0x238), value);
     if (*(void **)(state + 0x23C)) moby_set_light_color(*(void **)(state + 0x23C), value);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
+    if (moby->state_time < 0xFFFF) ++moby->state_time;
     value_set_and_smooth(*(void **)(state + 0x1F0), state + 0x390, 2, 1, 4.0f);
 }
 
 
 
 /* Aims the turret part at the hero and swivels it, limited to a safe angle. */
-void turret_l16_aim_at_hero(u8 *moby)
+void turret_l16_aim_at_hero(Moby *moby)
 {
     float partPos[4];
     float target[4];
@@ -334,22 +326,22 @@ void turret_l16_aim_at_hero(u8 *moby)
     u8 *aimPoint;
     float value;
     float scale;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     fast_dec_word_timer(state + 0x238);
     FastDecTimer(state + 0x23C);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
+    if (moby->state_time < 0xFFFF) ++moby->state_time;
     moby_transform_joint_to_world(moby, 0, partPos);
-    if (moby[0x20] != 4) {
+    if (moby->state != 4) {
         aimPoint = state + 0x1F0;
         value = fast_vec_dist(partPos, aimPoint) - 1.0f;
         FastVecScale(target, g_turret_aim_vector, value + value);
         target[2] = 0.0f;
         FastVecAdd(target, target, aimPoint);
         FastVecSub(partPos, target, partPos);
-        *(float *)(state + 0x2B8) = fast_subtract_rotations(fast_arc_tan(partPos[0], partPos[1]), *(float *)(moby + 0xF8));
+        *(float *)(state + 0x2B8) = fast_subtract_rotations(fast_arc_tan(partPos[0], partPos[1]), moby->rot[2]);
         moby_transform_joint_to_world(moby, 1, partPos);
         FastVecSub(partPos, target, partPos);
-        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(partPos), partPos[2]), *(float *)(moby + 0xF4));
+        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(partPos), partPos[2]), moby->rot[1]);
         if (value > 0.523598849773407f) value = 0.523598849773407f;
         else if (value < -0.523598849773407f) value = -0.523598849773407f;
         *(float *)(state + 0x334) = value;

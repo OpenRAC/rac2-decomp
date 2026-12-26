@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern long long GetEffectTextureDescriptor(int id);
 extern float math_random_angle(void);
@@ -38,15 +39,13 @@ extern void mat_build_rotation_from_angles(void *, float *);
 /* func_003202E8 is in 0031F210-g8.c. */
 
 extern void moby_set_state(unsigned char *, unsigned char, int);
-extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void group_alert_peers_type_a(char *);
-extern void robot_destroy_child_cleanup(char *);
+extern void robot_destroy_child_cleanup(Moby *);
 extern void vec_clear_128(void *);
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern int CollLine(void *, void *, int, char *, int);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void anim_start_blended(char *, int, int, int);
@@ -78,7 +77,7 @@ int robot_init_check_health(char *object)
     int status, special;
     char *child;
     short *list;
-    char *other;
+    Moby *other;
     if (!U(object,0x20)) {
         F(object,0x2c) *= 1.1f;
         U(object,0x7e) |= 1;
@@ -172,11 +171,11 @@ int robot_init_check_health(char *object)
             list=g_moby_group_lists[U(object,0x21)];
             for (;;) {
                 other=(char *)(g_moby_pool_start+((*list & 0x7fff)<<8));
-                if (*(short *)(other+0xaa)==0xb0a /* moby class 2826 */) {
-                    char *d=*(char **)(other+0x68);
+                if (other->oclass==0xb0a /* moby class 2826 */) {
+                    char *d=other->pvars;
                     if (!I(d,0x294)) {I(d,0x294)=1;break;}
-                } else if (*(short *)(other+0xaa)==0xb0b /* moby class 2827 */) {
-                    char *d=*(char **)(other+0x68);
+                } else if (other->oclass==0xb0b /* moby class 2827 */) {
+                    char *d=other->pvars;
                     if (!I(d,0x294)) {
                         I(d,0x294)=1;
                         if (!I(data,0x29c)) break;
@@ -201,11 +200,11 @@ extern void DeleteMoby(void *);
 extern void group_alert_peers_type_a(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
-void robot_destroy_child_cleanup(char *object)
+void robot_destroy_child_cleanup(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
-    char *child = *(char **)(data + 0x2AC);
-    if (child != 0 && *(short *)(child + 0xAA) == 0xAB7 /* moby class 2743 */) {
+    char *data = object->pvars;
+    Moby *child = *(char **)(data + 0x2AC);
+    if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */) {
         DeleteMoby(child);
         *(char **)(data + 0x2AC) = 0;
     }
@@ -218,9 +217,9 @@ extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void value_set_and_smooth(char *, char *, int, int, float);
 
 /* Does per-frame upkeep for the enemy: counts its timers down, moves its two limb chains and adds one to its age. */
-void robot_update_timers_limbs(char *object)
+void robot_update_timers_limbs(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     char *first;
     gfx_update_color_fade(object, data + 0x50);
     first = data + 0x3D0;
@@ -228,8 +227,8 @@ void robot_update_timers_limbs(char *object)
     FastDecTimer(data + 0x272);
     moby_update_eased_node(object, first, 5, 0.03f, 0.3f);
     moby_update_eased_node(object, data + 0x450, 6, 0.03f, 0.3f);
-    if (*(unsigned short *)(object + 0x96) < 65535)
-        (*(unsigned short *)(object + 0x96))++;
+    if (object->state_time < 65535)
+        (object->state_time)++;
     value_set_and_smooth(object, first, 5, 1, 2.5f);
 }
 
@@ -410,23 +409,23 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
 extern int cam_moby_update(char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 /* Updates a short-lived effect: waits for its animation, then fades out and removes itself. */
-void part_update_fading_debris(char *object)
+void part_update_fading_debris(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     *(float *)(data + 4) -= 1.0f / 120.0f;
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         if (cam_moby_update(object)) {
             moby_set_state((unsigned char *)object, 1, -1);
-            *(unsigned short *)(object + 0x34) |= 0x2800;
+            object->flags |= 0x2800;
         }
         break;
     case 1:
         cam_moby_update(object);
-        if (*(unsigned char *)(object + 0x23) < 2)
+        if (object->alpha < 2)
             DeleteMoby(object);
         else
-            *(unsigned char *)(object + 0x23) -= 2;
+            object->alpha -= 2;
         break;
     }
 }
@@ -437,13 +436,13 @@ extern void group_destroy_attached_parts(char *, char *);
 extern void group_alert_peers_type_b(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
-void enemy_destroy_child_cleanup_b(char *object)
+void enemy_destroy_child_cleanup_b(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
-    char *child;
+    char *data = object->pvars;
+    Moby *child;
     group_destroy_attached_parts(object, data + 0x2A0);
     child = *(char **)(data + 0x2E0);
-    if (child != 0 && *(short *)(child + 0xAA) == 0xAB7 /* moby class 2743 */) {
+    if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */) {
         DeleteMoby(child);
         *(char **)(data + 0x2E0) = 0;
     }
@@ -549,14 +548,14 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
 /* func_00325A88 (cursor bookkeeping and a 16-byte copy) is a near miss:
    nonmatching/game/func_00325A88.c */
 /* Saves the enemy's current position into a ring of the four most recent positions, used for a trail. */
-void enemy_record_position_trail(char *object) {
-    char *state = *(char **)(object + 0x68);
+void enemy_record_position_trail(Moby *object) {
+    char *state = object->pvars;
 
     *(int *)(state + 0x2B8) = 0;
     *(int *)(state + 0x2B4) = (*(int *)(state + 0x2B4) + 1) % 4;
     if (*(int *)(state + 0x2B0) < 4)
         (*(int *)(state + 0x2B0))++;
-    mat_build_rotation_from_angles(state + (*(int *)(state + 0x2B4) * 16 + 0x420), (float *)(object + 0xF0));
+    mat_build_rotation_from_angles(state + (*(int *)(state + 0x2B4) * 16 + 0x420), object->rot);
     qcopy(state + *(int *)(state + 0x2B4) * 16 + 0x320,
           (char *)(*(int *)(state + 0x2A4) + 0x10));
 }
@@ -564,13 +563,12 @@ void enemy_record_position_trail(char *object) {
 
 /* func_00325B28 is in the -G8 sibling. */
 
-extern char *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void func_002A0F48(void *);
 
 /* Creates the two child parts of the enemy and attaches them to it. */
-void enemy_spawn_child_parts(char *self, char **children, int first, int second)
+void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
 {
     int i;
     for (i = 0; i < 2; i++, children++) {
@@ -585,7 +583,7 @@ void enemy_spawn_child_parts(char *self, char **children, int first, int second)
                 else
                     child[0xBC] = first;
             }
-            *(unsigned short *)(*children + 0x32) = *(unsigned short *)(self + 0x32);
+            *(unsigned short *)(*children + 0x32) = (u16)self->draw_dist;
             moby_copy_joint_transform_to_object(self, *children, *(unsigned char *)(*children + 0xBC), 0);
             func_002A0F48(*children);
         }
@@ -604,11 +602,11 @@ void enemy_spawn_child_parts(char *self, char **children, int first, int second)
 
 
 /* negates two floats read from a fixed global table, clamps each to [-1,1] into an object reached through the parameter's +104 pointer, packs the pair into a two-float stack buffer, passes it to two callees and stores the second callee's float return value at object+48 */
-void pad_clamp_stick_to_vars(char *obj)
+void pad_clamp_stick_to_vars(Moby *obj)
 {
     float buf[2];
     char *pad_data = g_hero_state_scene_view;
-    char *vars = *(char **)(obj + 104);
+    char *vars = obj->pvars;
     float a, b, value;
 
     a = -*(float *)(pad_data + 8112);

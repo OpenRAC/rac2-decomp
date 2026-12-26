@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *moby_get_motion_data(u8 *);
 extern f32 FastSin(f32);
 extern f32 FastCos(f32);
@@ -49,23 +50,23 @@ extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Sets a flying piece up and places it at a random point around the current spot record (PAL copy of hrugis_init_flying_piece). */
-void hrugis_init_flying_piece_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void hrugis_init_flying_piece_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *table;
     f32 radius, yaw, pitch;
 
-    moby[0x20] = 1;
-    *(u16 *)(moby + 0x34) |= 0x100;
+    moby->state = 1;
+    moby->flags |= 0x100;
     *(s32 *)((u8 *)func_0037BA88(moby) + 0x148) = 10;
     func_0037CCB0(moby, 1);
     table = g_spot_record_table + *(s32 *)g_mission_state * 128;
     *(s32 *)(vars + 0x26C) = -1;
     *(f32 *)(vars + 0x180) = 10.0f;
     *(s32 *)(vars + 0x268) = 0;
-    *(f32 *)(moby + 0x2C) = 0.04f;
+    moby->scale = 0.04f;
     radius = math_random_float_range(0.0f, *(f32 *)table);
     yaw = math_random_angle();
     pitch = math_random_angle();
-    vec_build_spherical_offset(moby + 0x10, radius, yaw, pitch);
-    FastVecAdd(moby + 0x10, table + 0x30, moby + 0x10);
+    vec_build_spherical_offset(moby->position, radius, yaw, pitch);
+    FastVecAdd(moby->position, table + 0x30, moby->position);
 }

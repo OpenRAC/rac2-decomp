@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int VectorWord4140 __attribute__((mode(TI)));
 typedef union { VectorWord4140 q; float f[4]; } Vector4140;
@@ -764,7 +765,6 @@ void level_fade_glow_colors(void)
 
 
 extern char D_00189E20_4D98[];
-extern char *CreateMoby(int);
 extern void part_spawn_effect_from_record(char *);
 extern void update_hero_item_mobys(char *);
 
@@ -774,22 +774,22 @@ extern void update_hero_item_mobys(char *);
 /* Creates the glow object for the level effect if it does not exist yet, then runs the two level update steps. */
 void level_spawn_glow_object(char *object) {
     char *hero_base = D_00189E20_4D98;
-    char *glow_object;
+    Moby *glow_object;
 
     *(int *)(hero_base + 0x12E8) = 0x2F;
     if (*(int *)(hero_base + 0x12C0) == 0) {
         glow_object = CreateMoby(0x50A);
         if (glow_object != 0) {
-            *(unsigned short *)(glow_object + 0x32) = 0x20;
-            *(unsigned short *)(glow_object + 0x34) =
-                *(unsigned short *)(glow_object + 0x34) | 2;
-            *(unsigned char *)(glow_object + 0x31) = 1;
-            *(unsigned long *)(glow_object + 0x38) = 0x20202000000000UL;
-            *(int *)(glow_object + 0x64) = 0;
-            if (*(unsigned char *)(*(int *)(glow_object + 0x24) + 6) != 0)
-                *(unsigned char *)(glow_object + 0x63) = 0x10;
-            *(unsigned short *)(glow_object + 0x34) =
-                *(unsigned short *)(glow_object + 0x34) | 0x800;
+            glow_object->draw_dist = 0x20;
+            glow_object->flags =
+                glow_object->flags | 2;
+            glow_object->in_view = 1;
+            glow_object->light = 0x20202000000000UL;
+            *(int *)&glow_object->update = 0;
+            if (*(unsigned char *)((int)glow_object->pclass + 6) != 0)
+                glow_object->metal_dist = 0x10;
+            glow_object->flags =
+                glow_object->flags | 0x800;
             *(int *)(hero_base + 0x12C0) = (int)glow_object;
             *(int *)(hero_base + 0x12E4) = 2;
         }

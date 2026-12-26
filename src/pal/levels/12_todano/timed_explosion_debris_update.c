@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
 extern f32 g_burst_piece_params_b[] SDATA(D_L12_001B1F58);
 extern f32 g_burst_piece_params_c[] SDATA(D_L12_001B1F60);
@@ -26,19 +27,18 @@ extern int cam_moby_update_pal(unsigned char *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
-extern u8 *CreateMoby(int);
 extern void mem_copy_aligned(void *, void *, int);
 
 /* Counts down a short timer, then blows up with an explosion and sound and drops a smaller piece of debris (PAL: 50 Hz timings). */
-void timed_explosion_debris_update_pal(u8 *moby)
+void timed_explosion_debris_update_pal(Moby *moby)
 {
-    s32 *vars = *(s32 **)(moby + 0x68);
+    s32 *vars = moby->pvars;
     s32 life;
     u8 *piece;
     u16 hit_flags;
     f32 blast_pos[4];
 
-    int state = moby[0x20];
+    int state = moby->state;
 
     switch (state) {
     case 0:
@@ -48,12 +48,12 @@ void timed_explosion_debris_update_pal(u8 *moby)
     case 1:
         life = *(s16 *)((u8 *)vars + 0x34);
         if (life < 0 || cam_moby_update_pal(moby)) {
-            matrix_mul_vec3(blast_pos, (u8 *)vars + 0x20, moby + 0xC0);
+            matrix_mul_vec3(blast_pos, (u8 *)vars + 0x20, moby->rot_rows);
             piece = 0;
-            FastVecAdd(blast_pos, moby + 0x10, blast_pos);
+            FastVecAdd(blast_pos, moby->position, blast_pos);
             SpawnExplosion_pal(blast_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, state, state, 0, 0);
             snd_play_from_class_bank(2, 0, moby, 0x12B1);
-            hit_flags = *(u16 *)(moby + 0x7C);
+            hit_flags = moby->parts_left;
             if (hit_flags & 1)
                 piece = CreateMoby(0x12E0);
             else if (hit_flags & 2)
@@ -63,8 +63,8 @@ void timed_explosion_debris_update_pal(u8 *moby)
             if (piece != 0) {
                 qcopy(piece + 0x10, blast_pos);
                 *(f32 *)(piece + 0x2C) = *(f32 *)(*(u8 **)(piece + 0x24) + 0x24) *
-                                       (*(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24));
-                mem_copy_aligned(piece + 0xC0, moby + 0xC0, 0x18);
+                                       (moby->scale / *(f32 *)(moby->pclass + 0x24));
+                mem_copy_aligned(piece + 0xC0, moby->rot_rows, 0x18);
                 part_explode_object_into_pieces_pal(piece, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
                                   g_explosion_piece_effect, 0xF, 0xFF, 0xFF, 0);
                 DeleteMoby(piece);

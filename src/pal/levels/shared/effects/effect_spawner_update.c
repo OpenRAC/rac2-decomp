@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_puff_fall_speed_range[2];
 extern f32 g_puff_size_a __attribute__((sda));
 extern f32 g_puff_size_b;
@@ -24,10 +25,10 @@ extern f32 g_l07_spawner_piece_velocity_range[2] __attribute__((sda));
    spawner and marks the object, 2 replaces the moby and runs the level's setup. */
 void effect_l07_spawner_update_pal(u8 *moby)
 {
-    u8 *spawner = moby;
-    u8 *vars = *(u8 **)(spawner + 0x68);
+    Moby *spawner = moby;
+    u8 *vars = spawner->pvars;
 
-    switch (spawner[0x20]) {
+    switch (spawner->state) {
     case 0:
         moby_set_state(spawner, 1, -1);
         break;
@@ -38,7 +39,7 @@ void effect_l07_spawner_update_pal(u8 *moby)
             goto done;
         moby_set_state(spawner, 2, -1);
     done:
-        spawner[0xA8] = 0xFF;
+        spawner->hit_slot = 0xFF;
         break;
     case 2:
         PlayMobySound(0, 0, spawner);

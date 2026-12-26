@@ -1,5 +1,5 @@
 #include "common.h"
-extern char *CreateMoby(int);
+#include "structs/moby.h"
 struct EffectState98 {
     short timer, duration, delay, pad6;
     float scale2, scale4, fade, scale;
@@ -30,24 +30,24 @@ extern void EmitScaledParticleBurst(void *, void *);
 char *space_explosion_emit_burst(void *position, int shake, int debris_count, int smoke_count, int a4, int spark_count, int a6, int alternate_sparks, float size)
 {
     float to_hero[4], normal[4], bounds[4], from_hero[4];
-    char *moby;
+    Moby *moby;
     struct EffectState98 *pvars;
     moby = CreateMoby(0x12e8);
     if (moby) {
-        pvars = *(struct EffectState98 **)(moby + 0x68);
-        *(unsigned char *)(moby + 0x30) = 0xff;
-        *(unsigned short *)(moby + 0x32) = 0xff;
-        moby[0x20] = 0;
-        qcopy(moby + 0x10, position);
-        *(float *)(moby + 0x1c) = 1.0f;
-        func_306660(to_hero, g_camera_l05_state.position, moby + 0x10);
+        pvars = moby->pvars;
+        moby->update_dist = 0xff;
+        moby->draw_dist = 0xff;
+        moby->state = 0;
+        qcopy(moby->position, position);
+        moby->position[3] = 1.0f;
+        func_306660(to_hero, g_camera_l05_state.position, moby->position);
         func_3068F8(to_hero, to_hero, 1.0f);
-        func_33C3F8(moby + 0x10, normal, 1);
-        qcopy(moby + 0xc0, to_hero);
-        func_306748(moby + 0xd0, moby + 0xc0, normal);
-        func_3068F8(moby + 0xd0, moby + 0xd0, 1.0f);
-        func_306748(moby + 0xe0, moby + 0xd0, moby + 0xc0);
-        *(float *)(moby + 0xcc) = *(float *)(moby + 0xdc) = *(float *)(moby + 0xec) = 0.0f;
+        func_33C3F8(moby->position, normal, 1);
+        qcopy(moby->rot_rows, to_hero);
+        func_306748(moby->rot_rows[1], moby->rot_rows, normal);
+        func_3068F8(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        func_306748(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         pvars->duration = pvars->timer = 60;
         pvars->scale2 = size * 2.0f;
         pvars->scale4 = size * 4.0f;
@@ -58,7 +58,7 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
         pvars->a6 = a6;
         pvars->a7 = alternate_sparks;
         pvars->scale = size;
-        qcopy(bounds, moby + 0x10);
+        qcopy(bounds, moby->position);
         bounds[3] = size * 3.0f;
         if (func_307840(bounds, 128.0f) == 1) {
             pvars->delay = 10;
@@ -70,7 +70,7 @@ char *space_explosion_emit_burst(void *position, int shake, int debris_count, in
                 *(float *)(camera + 0x160) = 0.075f;
             }
             if (pvars->visible) {
-                func_306660(from_hero, moby + 0x10, g_camera_l05_state.position);
+                func_306660(from_hero, moby->position, g_camera_l05_state.position);
                 func_3068F8(from_hero, from_hero, 1.0f);
                 if (1.57079637f - func_306C38(func_306720(from_hero, g_camera_l05_state.forward)) < 0.45378566f)
                     pvars->visible = 1;

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L08_003D81E8, the PAL copy of func_L08_003D4190: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L08_003D3EF8 becomes func_PAL_L08_003D7F30; scale D_L08_001B0370; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int PickupQuad __attribute__((mode(TI)));
 extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
@@ -40,16 +41,16 @@ typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
 typedef struct { u8 p[0x8e]; short lock; } VData;
 typedef struct { u8 p[0x31]; u8 held; u8 p2[2]; u16 flags; u8 p3[0x12]; float scale; } OView;
 /* Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the mining vehicle, then follows the hero while its amount drains, and disappears when used up (PAL: 50 Hz timings). */
-void raritanium_pickup_update_pal(u8 *object)
+void raritanium_pickup_update_pal(Moby *object)
 {
-    PickupState *data = *(PickupState **)(object + 0x68);
-    u8 *vehicle;
+    PickupState *data = object->pvars;
+    Moby *vehicle;
     u8 *vehicle_data;
     unsigned short id;
     float cost;
     float movement[4] __attribute__((aligned(16)));
-    if (object[0xb0] != 255) {
-        id = *(unsigned short *)(object + 0xb2);
+    if (object->mission != 255) {
+        id = (u16)object->uid;
         {
         int n;
         if (((Hist *)g_moby_spawn_state_flags_b)->x[(short)id])
@@ -59,31 +60,31 @@ void raritanium_pickup_update_pal(u8 *object)
         else if (n & 7) goto kill;
         }
     }
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0: {
         float value;
-        object[0x30] = 255;
-        object[0x31] = 0;
-        *(unsigned short *)(object + 0x34) |= 1;
+        object->update_dist = 255;
+        object->in_view = 0;
+        object->flags |= 1;
         data->timer = data->duration * 50;
-        if (object[0x43])
+        if (object->next_seq)
             anim_start_blended_pal(object, 0, 0, 2);
-        object[0x20] = 1;
-        value = coll_probe_ground_height_below(object + 0x10, 0, 200.0f);
+        object->state = 1;
+        value = coll_probe_ground_height_below(object->position, 0, 200.0f);
         if (value != 0.0f)
-            *(float *)(object + 0x18) = value;
+            object->position[2] = value;
         break;
     }
     case 1: {
         float value;
         vehicle = g_hero_state.vehicle;
-        if (vehicle == 0 || *(short *)(vehicle + 0xaa) != MOBY_CLASS_MINING_VEHICLE ||
-            vehicle[0x20] == 254 || vehicle[0x20] == 253 ||
+        if (vehicle == 0 || vehicle->oclass != MOBY_CLASS_MINING_VEHICLE ||
+            vehicle->state == 254 || vehicle->state == 253 ||
             g_hero_state.mode != 0x31)
             return;
-        vehicle_data = *(u8 **)(vehicle + 0x68);
+        vehicle_data = vehicle->pvars;
         *(u8 **)(vehicle_data + 0x1b0) = object;
-        value = vec_distance_xy(object + 0x10, &g_hero_state.position);
+        value = vec_distance_xy(object->position, &g_hero_state.position);
         if (value < *(float *)(vehicle_data + 0x68)) {
             *(float *)(vehicle_data + 0x68) = value;
             *(u8 **)(vehicle_data + 0x6c) = object;
@@ -93,23 +94,23 @@ void raritanium_pickup_update_pal(u8 *object)
         { u8 *active_vehicle = g_hero_state.vehicle;
         if (active_vehicle == 0 || (active_vehicle[0x42] != 2 && active_vehicle[0x43] != 2))
             return; }
-        FastVecSub(movement, &g_hero_state.position, object + 0x10);
+        FastVecSub(movement, &g_hero_state.position, object->position);
         FastVecScale(movement, movement, 0.1f);
         movement[2] = 0;
         clamp_vector_length(movement, movement, g_pickup_pull_scale * 0.020000001f);
-        FastVecAdd(object + 0x10, object + 0x10, movement);
+        FastVecAdd(object->position, object->position, movement);
         if (!fast_dec_word_timer(&data->timer))
             return;
         ((VData *)vehicle_data)->lock = 180;
         data->timer = (((int)(g_raritanium_pickup_timer) * 5 + 2) / 6);
-        qcopy(object + 0x10, &g_hero_state.position);
+        qcopy(object->position, &g_hero_state.position);
         ((OView *)object)->held = 1;
         ((OView *)object)->flags = (((OView *)object)->flags & 0xfffe) | 0x800;
         data->progress = g_raritanium_pickup_start_progress;
-        if (object[0x43] != 1)
+        if (object->next_seq != 1)
             anim_start_blended_pal(object, 1, 0, 30);
         ((OView *)object)->scale = data->progress * 2.0f;
-        object[0x20] = 2;
+        object->state = 2;
         break;
     }
     case 2: {
@@ -117,18 +118,18 @@ void raritanium_pickup_update_pal(u8 *object)
         value = data->progress;
         value += (1.0f - value) * g_raritanium_pickup_blend;
         data->progress = value;
-        *(float *)(object + 0x48) = value * 2.0f;
-        qcopy(object + 0x10, &g_hero_state.position);
-        if (fast_dec_word_timer(&data->timer) || *(float *)(object + 0x2c) <= 0.0f) {
-            cost = g_raritanium_pickup_drain_scale * ((*(float *)(*(u8 **)(object + 0x24) + 0x24)) * 1.2f);
-            if (cost < *(float *)(object + 0x2c) || g_hero_state.world == 20 ||
+        object->anim_speed = value * 2.0f;
+        qcopy(object->position, &g_hero_state.position);
+        if (fast_dec_word_timer(&data->timer) || object->scale <= 0.0f) {
+            cost = g_raritanium_pickup_drain_scale * ((*(float *)(object->pclass + 0x24)) * 1.2f);
+            if (cost < object->scale || g_hero_state.world == 20 ||
                 g_hero_state.world == 25 ||
                 g_hero_state.mode == 0x39 ||
                 g_hero_state.mode == 0x6f) {
-                *(float *)(object + 0x2c) -= cost;
+                object->scale -= cost;
             } else {
                 g_current_map_index[3]++;
-                { unsigned short id2 = *(unsigned short *)(object + 0xb2);
+                { unsigned short id2 = (u16)object->uid;
                 if (id2 & 1) {
                     u8 *h = &g_moby_nibble_table[((short)id2 >> 1) + (g_current_map_index[0] << 10)];
                     if (((*h >> 4) & 7) != 7)

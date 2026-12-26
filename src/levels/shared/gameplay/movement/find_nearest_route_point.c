@@ -1,13 +1,6 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef signed short s16;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef float f32;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -297,13 +290,13 @@ float UpdateNearestRoutePoint(L04_RouteObject *object, L04_RouteState *state, s3
 
 /* Scans the 0x20 slots at +0x110 of the state block for the first whose stored id the
    matcher accepts, and records its index in +0x270. */
-void racer_find_zone_slot(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void racer_find_zone_slot(Moby *moby) {
+    u8 *vars = moby->pvars;
     s32 *slot = (s32 *)(vars + 0x110);
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (func_00342228(moby + 0x10, *slot) != 0) {
+        if (func_00342228(moby->position, *slot) != 0) {
             *(s32 *)(vars + 0x270) = i;
             return;
         }
@@ -391,7 +384,7 @@ float FastSin(float);
 float FastAddRotations(float, float);
 
 /* Turns a stored angle by a step and moves the object sideways by a short distance in that direction. */
-void math_step_angle_offset(void *moby, void *vars, float angleStep, float radius) {
+void math_step_angle_offset(Moby *moby, void *vars, float angleStep, float radius) {
     float angle;
     float newY;
     float stepX;
@@ -399,9 +392,9 @@ void math_step_angle_offset(void *moby, void *vars, float angleStep, float radiu
     angle = FastAddRotations((*(float *)((unsigned char *)vars + 0x38C)), angleStep);
     *(float *)((unsigned char *)vars + 0x38C) = angle;
     stepX = FastCos(angle) * radius;
-    newY = (*(float *)((unsigned char *)moby + 0xF4)) + (FastSin((*(float *)((unsigned char *)vars + 0x38C))) * radius);
-    *(float *)((unsigned char *)moby + 0xF0) = (float) ((*(float *)((unsigned char *)moby + 0xF0)) + stepX);
-    *(float *)((unsigned char *)moby + 0xF4) = newY;
+    newY = (moby->rot[1]) + (FastSin((*(float *)((unsigned char *)vars + 0x38C))) * radius);
+    moby->rot[0] = (float) ((moby->rot[0]) + stepX);
+    moby->rot[1] = newY;
 }
 
 /* func_L04_004135B8 is defined in L04_004135B8-g8.c. */
@@ -414,10 +407,6 @@ void math_step_angle_offset(void *moby, void *vars, float angleStep, float radiu
 /* func_L04_00415EA8 is a near miss: nonmatching/levels/func_L04_00415EA8.c */
 
 /* Copies one quadword (16 bytes) from src to dst. */
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 typedef struct {
     f32 start[4];

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L16_002F7B18, the PAL copy of func_L16_002F60B8: the same C, where the frame numbers
    820, 822 and 870 and the particle lifetimes 20 and 30 go through the 50 Hz scale, the effect
@@ -8,8 +8,6 @@
    before the load, 4000 has the lifetime for loop's first pass, so it stays ahead of the giv init
    while 0x33 waits for the second pass. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
 typedef int Quadword __attribute__((mode(TI)));
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct SnivelakScene {
@@ -44,7 +42,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *CreateMoby(short);
 extern void moby_init_child_from_parent(char *, char *);
 extern void moby_set_light_color(void *, int);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -56,25 +53,25 @@ void snivelak_room_scene_update_pal(void)
 {
     union { Quadword q; float f[4]; } position;
     float orientation[16], step[4], random_position[4];
-    char *object;
+    Moby *object;
     int i = 0;
     anim_start_startup_animations();
     for (; i < g_snivelak_scene.object_count; i++) {
-        char *entry = g_snivelak_scene.objects[i];
-        if (entry && *(short *)(entry + 0xaa) == 0xe29)
-            *(u16 *)(entry + 0x34) |= 0x800;
-        if (*(short *)(entry + 0xaa) == 0xd54)
+        Moby *entry = g_snivelak_scene.objects[i];
+        if (entry && entry->oclass == 0xe29)
+            entry->flags |= 0x800;
+        if (entry->oclass == 0xd54)
             update_equipment_pieces_pal(entry);
         if (entry) {
             int id = 4000;
-            if (*(short *)(entry + 0xaa) == id && g_current_map_index[0] != 0x33 && *(char **)(entry + 0x68))
-                math_store_angle_update_result(entry, (float *)(*(char **)(entry + 0x68) + 12), 0x80aaaad2, 0x80396464, 0.07330384f);
+            if (entry->oclass == id && g_current_map_index[0] != 0x33 && entry->pvars)
+                math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, 0.07330384f);
         }
     }
     if (g_current_map_index[0] == 16 && g_snivelak_scene.state == 1) {
         object = g_snivelak_scene.objects[6];
-        *(int *)(object + 0x78) = 0xff0020ff;
-        *(u16 *)(object + 0x34) |= 16;
+        object->glow_color = 0xff0020ff;
+        object->flags |= 16;
         if (subtract_integer_with_clamp(g_snivelak_scene.frame - 683) < 4) {
             float fade = (float)subtract_integer_with_clamp(g_snivelak_scene.frame - 683) * 0.333f;
             if (fade > 1.0f) fade = 1.0f;
@@ -113,13 +110,13 @@ void snivelak_room_scene_update_pal(void)
             if (object) {
                 moby_init_child_from_parent(object, 0);
                 moby_set_light_color(object, 0x80000000);
-                *(float *)(object + 0x2c) = *(float *)(*(char **)(object + 0x24) + 0x24) * 0.333f;
+                object->scale = *(float *)(object->pclass + 0x24) * 0.333f;
                 position.q = 0;
                 position.f[0] = -3.0f;
                 position.f[1] = 2.0f;
                 matrix_mul_vec3(&position, &position, g_camera_l16_position.matrix);
                 FastVecAdd(&position, &position, g_camera_l16_position.position);
-                *(Quadword *)(object + 0x10) = position.q;
+                *(Quadword *)object->position = position.q;
                 part_spawn_masked_debris_pal(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 part_spawn_masked_debris_pal(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 DeleteMoby(object);

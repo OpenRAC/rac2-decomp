@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Advances a trail object's phase and draws its four-vertex strips. The template, state and packet
  * layouts are measured from this function; the four selected rows stay in separate locals because
@@ -43,12 +44,12 @@ extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
 /* Advance and draw the four-vertex strips for the current weapon trail. */
-void UpdateTrailStrips(char *object)
+void UpdateTrailStrips(Moby *object)
 {
     TrailPacket packet;
     int selected0, selected1, selected2, selected3;
     int baseColor;
-    TrailState *state = *(TrailState **)(object + 0x68);
+    TrailState *state = object->pvars;
     TrailTemplate *shape;
     float alpha, scale, phase, advanced;
     int texture, primitive, kind, shapeIndex, elapsed, frame, segment, vertex;

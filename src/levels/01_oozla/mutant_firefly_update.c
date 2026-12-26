@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L01_003BEA08: the level's state-machine update for a swimming critter (states 0-11 at
    moby + 0x20, sub-state at + 0x95, pvars at + 0x68), followed by the shared out-of-bounds check.
@@ -54,7 +55,7 @@ extern void func_003BE628(u8 *);
 extern void func_003E9CF8(u8 *, s32, s32);
 
 /* Updates the Mutant Firefly. It wanders, chases and attacks the player, and is removed when it dies or leaves the level. */
-void mutant_firefly_update(u8 *moby)
+void mutant_firefly_update(Moby *moby)
 {
     f32 vec[4] __attribute__((aligned(16)));
     u8 *vars;
@@ -67,7 +68,7 @@ void mutant_firefly_update(u8 *moby)
     s32 flags;
     s32 in_range;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F) {
         if (*(s16 *)(vars + 0x202) != -1) {
             *(s32 *)(vars + 0x204) = 0;
@@ -78,18 +79,18 @@ void mutant_firefly_update(u8 *moby)
             func_003258B8(*(s32 *)(vars + 0x290));
             *(s32 *)(vars + 0x290) = 0;
         }
-        moby[0x31] = 0;
-        *(u16 *)(moby + 0x34) |= 1;
+        moby->in_view = 0;
+        moby->flags |= 1;
         return;
     }
-    if ((*(u16 *)(moby + 0x34) & 1) && *(s16 *)(vars + 0x202) == -1) {
-        *(u16 *)(moby + 0x34) &= 0xFFFE;
-        moby[0x31] = 1;
+    if ((moby->flags & 1) && *(s16 *)(vars + 0x202) == -1) {
+        moby->flags &= 0xFFFE;
+        moby->in_view = 1;
     }
-    if (moby[0x20] != 0) {
+    if (moby->state != 0) {
         func_003BE628(moby);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         func_003BD6B0(moby);
         break;
@@ -100,14 +101,14 @@ void mutant_firefly_update(u8 *moby)
         if (*(s32 *)(vars + 0x114) == 1) {
             got_hit = 1;
         }
-        if (moby[0xBC] != 0) {
+        if (moby->unk_BC != 0) {
             got_hit = 1;
         }
-        if (moby[0xBC] & 2) {
+        if (moby->unk_BC & 2) {
             got_hit = 1;
         }
         if (got_hit) {
-            moby[0x30] = vars[0x200];
+            moby->update_dist = vars[0x200];
             qzero(vars + 0x1F0);
             *(s32 *)(vars + 0x230) = func_00310528(g_firefly_random_min, g_firefly_random_max);
             func_00310418(moby, 3, -1);
@@ -115,15 +116,15 @@ void mutant_firefly_update(u8 *moby)
         break;
     case 3:
         if (func_002E30E0(vars + 0x230) != 0) {
-            if (moby[0x43] != 0) {
+            if (moby->next_seq != 0) {
                 func_00310138(moby, 0, 0, 0xA);
             }
             func_00310418(moby, 2, 0);
         }
         break;
     case 2:
-        target_height = *(f32 *)(moby + 0x18);
-        switch (moby[0x95]) {
+        target_height = moby->position[2];
+        switch (moby->behavior) {
         case 0:
             target_height = *(f32 *)(vars + 0x228);
             break;
@@ -131,25 +132,25 @@ void mutant_firefly_update(u8 *moby)
             target_height = *(f32 *)(vars + 0x224) - 1.7f;
             break;
         }
-        func_00313BF8(moby + 0x18, target_height, 0.0069444445f, 0.0041666669f, vars + 0x1F8, 0.5f);
+        func_00313BF8(&moby->position[2], target_height, 0.0069444445f, 0.0041666669f, vars + 0x1F8, 0.5f);
         if (func_00306448(moby) < 12.0f) {
-            qcopy(vec, moby + 0x10);
+            qcopy(vec, moby->position);
             vec[2] = *(f32 *)(vars + 0x224);
             func_003BD178(moby, vec, 3, 1.0f, 1.5f, 0.5f, 0.0f, 0.1f, 0.8f);
         }
-        if (func_002E33E0(*(f32 *)(moby + 0x18) - target_height) < 0.2f) {
-            switch (moby[0x95]) {
+        if (func_002E33E0(moby->position[2] - target_height) < 0.2f) {
+            switch (moby->behavior) {
             case 0:
-                *(u16 *)(moby + 0x34) |= 0x1000;
-                if (moby[0x43] != 3) {
+                moby->flags |= 0x1000;
+                if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
                 *(s32 *)(vars + 0x230) = func_00310528(0xB4, 0x168);
                 func_00310418(moby, 5, -1);
                 break;
             case 1:
-                *(u16 *)(moby + 0x34) &= 0xEFFF;
-                if (moby[0x43] != 1) {
+                moby->flags &= 0xEFFF;
+                if (moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
                 *(s32 *)(vars + 0x230) = 0;
@@ -161,29 +162,29 @@ void mutant_firefly_update(u8 *moby)
         }
         break;
     case 4:
-        pos = moby + 0x10;
+        pos = moby->position;
         func_002E3470(pos, pos, vars + 0x1F0);
         *(f32 *)(vars + 0x1F8) -= 0.0027222224f;
-        *(f32 *)(moby + 0x18) += 0.3f;
+        moby->position[2] += 0.3f;
         if (func_002D4CE0(pos, 0, moby, 0.3f) != 0 &&
             (g_hit_l01_result[0] == 0 || *(s16 *)(g_hit_l01_result[0] + 0xAA) != 0x945 /* moby class 2373 */)) {
-            if (moby[0x43] != 3) {
+            if (moby->next_seq != 3) {
                 func_00310138(moby, 3, 0, 3);
             }
             *(s32 *)(vars + 0x230) = func_00310528(0xB4, 0x168);
             func_00310418(moby, 5, -1);
         }
         if (*(f32 *)(vars + 0x1F8) < 0.0f || *(s32 *)(vars + 0x234) >= 0xF1) {
-            if (moby[0x43] != 3) {
+            if (moby->next_seq != 3) {
                 func_00310138(moby, 3, 0, 3);
             }
             *(s32 *)(vars + 0x230) = func_00310528(0xB4, 0x168);
             func_00310418(moby, 5, -1);
         }
-        *(f32 *)(moby + 0x18) -= 0.3f;
+        moby->position[2] -= 0.3f;
         *(f32 *)(vars + 0x1F8) -= 0.0027222224f;
-        if (*(f32 *)(moby + 0x18) < *(f32 *)(vars + 0x224)) {
-            *(f32 *)(moby + 0x18) = *(f32 *)(vars + 0x224);
+        if (moby->position[2] < *(f32 *)(vars + 0x224)) {
+            moby->position[2] = *(f32 *)(vars + 0x224);
         }
         break;
     case 5:
@@ -203,15 +204,15 @@ void mutant_firefly_update(u8 *moby)
         *(f32 *)(vars + 0x270) = func_002E4460(*(f32 *)(vars + 0x270), *(f32 *)(vars + 0x264) * func_002E3A60(*(f32 *)(vars + 0x26C)));
         *(f32 *)(vars + 0x274) = func_002E4460(*(f32 *)(vars + 0x274),
             *(f32 *)(vars + 0x268) * func_002E4460(func_002E3A48(*(f32 *)(vars + 0x26C)), func_002E3A60(*(f32 *)(vars + 0x270))));
-        *(f32 *)(vars + 0x1E0) = func_002E3A48(func_002E4460(*(f32 *)(moby + 0xF8), func_002E3A60(*(f32 *)(vars + 0x270)) * 0.16289742f));
-        *(f32 *)(vars + 0x1E4) = func_002E3A60(func_002E4460(*(f32 *)(moby + 0xF8), func_002E3A60(*(f32 *)(vars + 0x270)) * 0.16289742f));
+        *(f32 *)(vars + 0x1E0) = func_002E3A48(func_002E4460(moby->rot[2], func_002E3A60(*(f32 *)(vars + 0x270)) * 0.16289742f));
+        *(f32 *)(vars + 0x1E4) = func_002E3A60(func_002E4460(moby->rot[2], func_002E3A60(*(f32 *)(vars + 0x270)) * 0.16289742f));
         *(f32 *)(vars + 0x1E8) = 0.0f;
-        func_002E3470(vars + 0x1E0, vars + 0x1E0, moby + 0x10);
+        func_002E3470(vars + 0x1E0, vars + 0x1E0, moby->position);
         func_003BDBE8(moby);
         func_003BE058(moby, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
                       *(f32 *)(vars + 0x24C) + func_002E3A60(*(f32 *)(vars + 0x274)) * 2.0f, -2.0f);
         if (*(s32 *)(vars + 0x230) == 0) {
-            if (moby[0x43] != 1) {
+            if (moby->next_seq != 1) {
                 func_00310138(moby, 1, 0, 3);
             }
             *(f32 *)(vars + 0x22C) = 0.0f;
@@ -219,11 +220,11 @@ void mutant_firefly_update(u8 *moby)
         }
         break;
     case 6:
-        switch (moby[0x95]) {
+        switch (moby->behavior) {
         case 0:
             if (*(s32 *)(vars + 0x230) == 0) {
                 *(s32 *)(vars + 0x230) = func_00310528(0x1E, 0x5A);
-                if (*(s32 *)(vars + 0x230) >= 7 && moby[0x43] != 3) {
+                if (*(s32 *)(vars + 0x230) >= 7 && moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
                 *(f32 *)(vars + 0x22C) = 0;
@@ -235,7 +236,7 @@ void mutant_firefly_update(u8 *moby)
             if (*(s32 *)(vars + 0x230) == 0) {
                 func_003BDF28(moby);
                 *(s32 *)(vars + 0x230) = func_00310528(0, 0);
-                if (*(s32 *)(vars + 0x230) >= 7 && moby[0x43] != 1) {
+                if (*(s32 *)(vars + 0x230) >= 7 && moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
                 *(f32 *)(vars + 0x22C) = 0;
@@ -245,7 +246,7 @@ void mutant_firefly_update(u8 *moby)
         case 2:
             qcopy(vars + 0x1E0, vars + 0x1D0);
             if (func_003BE058(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, *(f32 *)(vars + 0x24C) + 1.7f, 1.0f) & 8) {
-                if (moby[0x43] != 2) {
+                if (moby->next_seq != 2) {
                     func_00310138(moby, 2, 0, 0xA);
                 }
                 func_00310418(moby, 2, 1);
@@ -260,17 +261,17 @@ void mutant_firefly_update(u8 *moby)
                 *(s32 *)(vars + 0x29C) = *(s32 *)(vars + 0x298);
                 func_00310418(moby, 7, 0);
             }
-        } else if (moby[0x20] == 6 && *(s32 *)(vars + 0x208) == 0) {
+        } else if (moby->state == 6 && *(s32 *)(vars + 0x208) == 0) {
             *(f32 *)(vars + 0x22C) = 0;
             func_00310418(moby, 6, 2);
         }
         break;
     case 7:
-        switch (moby[0x95]) {
+        switch (moby->behavior) {
         case 0:
             if (*(s32 *)(vars + 0x230) == 0) {
                 *(s32 *)(vars + 0x230) = func_00310528(0x1E, 0x5A);
-                if (*(s32 *)(vars + 0x230) >= 7 && moby[0x43] != 3) {
+                if (*(s32 *)(vars + 0x230) >= 7 && moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
                 *(f32 *)(vars + 0x22C) = *(f32 *)(vars + 0x20C);
@@ -285,7 +286,7 @@ void mutant_firefly_update(u8 *moby)
             if (*(s32 *)(vars + 0x230) == 0) {
                 func_003BDF28(moby);
                 *(s32 *)(vars + 0x230) = func_00310528(0, 0);
-                if (*(s32 *)(vars + 0x230) >= 7 && moby[0x43] != 1) {
+                if (*(s32 *)(vars + 0x230) >= 7 && moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
                 *(f32 *)(vars + 0x22C) = *(f32 *)(vars + 0x20C);
@@ -305,7 +306,7 @@ void mutant_firefly_update(u8 *moby)
                 func_00310418(moby, 6, 0);
             }
         } else if (**(s32 **)(vars + 0x250) < 3 && *(s32 *)(vars + 0x23C) == 0) {
-            position = moby + 0x10;
+            position = moby->position;
             target = vars + 0x100;
             if (func_002E3650(position, target) < 12.0f &&
                 func_003165E8(position, *(s32 *)(vars + 0x210), *(s32 *)(vars + 0x218), *(s32 *)(vars + 0x21C), -1) != 0) {
@@ -320,12 +321,12 @@ void mutant_firefly_update(u8 *moby)
         break;
     case 8:
         qcopy(vars + 0x1E0, vars + 0x100);
-        switch (moby[0x95]) {
+        switch (moby->behavior) {
         case 0:
             func_003BE058(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
-            if (func_002E3650(moby + 0x10, vars + 0x100) < 1.0f &&
-                func_002E33E0(*(f32 *)(moby + 0x18) - *(f32 *)(*(u8 **)(vars + 0x110) + 0x18)) < 1.3f) {
-                if (moby[0x43] != 4) {
+            if (func_002E3650(moby->position, vars + 0x100) < 1.0f &&
+                func_002E33E0(moby->position[2] - *(f32 *)(*(u8 **)(vars + 0x110) + 0x18)) < 1.3f) {
+                if (moby->next_seq != 4) {
                     func_00310138(moby, 4, 0, 0xA);
                 }
                 *(f32 *)(vars + 0x22C) = 0;
@@ -342,15 +343,15 @@ void mutant_firefly_update(u8 *moby)
         case 2:
             speed = 0.4f;
             func_003BE058(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, speed, 0.5f);
-            if (moby[0x42] == 4) {
+            if (moby->seq == 4) {
                 if (func_00306448(moby) > 19.5f && func_00306448(moby) < 29.0f) {
                     func_00307390(moby, 1, vec);
                     func_00311EB8(moby, vec, 0x4000001, 0, 1, 0, speed, vars[0x34], 1.0f);
                 }
-                if (moby[0x60] & 2) {
+                if (moby->anim_flags & 2) {
                     *(s32 *)(vars + 0x230) = 0x78;
                     *(s32 *)(vars + 0x23C) = func_00310528(0xB4, 0x104);
-                    if (moby[0x43] != 1) {
+                    if (moby->next_seq != 1) {
                         func_00310138(moby, 1, 0, 3);
                     }
                     *(f32 *)(vars + 0x22C) = 0;
@@ -361,9 +362,9 @@ void mutant_firefly_update(u8 *moby)
             break;
         case 3:
             if (func_002E30E0(vars + 0x230) != 0) {
-                if (func_002E3650(moby + 0x10, vars + 0x100) < 1.0f &&
-                    func_002E33E0(*(f32 *)(moby + 0x18) - *(f32 *)(*(u8 **)(vars + 0x110) + 0x18)) < 1.3f) {
-                    if (moby[0x43] != 4) {
+                if (func_002E3650(moby->position, vars + 0x100) < 1.0f &&
+                    func_002E33E0(moby->position[2] - *(f32 *)(*(u8 **)(vars + 0x110) + 0x18)) < 1.3f) {
+                    if (moby->next_seq != 4) {
                         func_00310138(moby, 4, 0, 3);
                     }
                     *(f32 *)(vars + 0x22C) = 0;
@@ -380,22 +381,22 @@ void mutant_firefly_update(u8 *moby)
         }
         *(f32 *)(vars + 0x22C) = 0;
         *(s32 *)(vars + 0x29C) = *(s32 *)(vars + 0x298);
-        in_range = func_003165E8(moby + 0x10, *(s32 *)(vars + 0x210), *(s32 *)(vars + 0x218), *(s32 *)(vars + 0x21C), -1) != 0;
+        in_range = func_003165E8(moby->position, *(s32 *)(vars + 0x210), *(s32 *)(vars + 0x218), *(s32 *)(vars + 0x21C), -1) != 0;
         if (*(s32 *)(vars + 0x114) == 0 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x31 ||
             ((Hero *)g_hero_state)->i[0x229C / 4] == 0x11 || ((Hero *)g_hero_state)->i[0x229C / 4] == 0x12 ||
             !in_range || g_hero_l01_control_mode == 2 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F) {
             if (*(s32 *)(vars + 0x238) != 0) {
                 func_003BDBB0(moby);
                 *(s32 *)(vars + 0x230) = 0;
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
                 *(f32 *)(vars + 0x22C) = 0;
                 func_00310418(moby, 6, 1);
             } else {
                 func_003BDBB0(moby);
-                func_002E34A0(vars + 0x1E0, moby + 0x10, vars + 0x1E0);
-                func_002E3470(vars + 0x1E0, vars + 0x1E0, moby + 0x10);
+                func_002E34A0(vars + 0x1E0, moby->position, vars + 0x1E0);
+                func_002E3470(vars + 0x1E0, vars + 0x1E0, moby->position);
                 func_002E3738(vars + 0x1E0, vars + 0x1E0, 5.0f);
                 func_003BDBE8(moby);
                 *(f32 *)(vars + 0x244) *= 3.0f;
@@ -405,7 +406,7 @@ void mutant_firefly_update(u8 *moby)
                     func_003BE058(moby, 780.0f, 180.0f, 810.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 }
                 *(s32 *)(vars + 0x230) = 0;
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
                 *(s32 *)(vars + 0x23C) = func_00310528(0xB4, 0x104);
@@ -422,7 +423,7 @@ void mutant_firefly_update(u8 *moby)
             func_00310418(moby, 0xB, -1);
         } else if ((flags & 2) || *(s32 *)(vars + 0x220) >= 0x169) {
             vars[0x6A] = 2;
-            if (moby[0x43] != 1) {
+            if (moby->next_seq != 1) {
                 func_00310138(moby, 1, 0, 3);
             }
             *(s32 *)(vars + 0x220) = 0;
@@ -451,9 +452,9 @@ void mutant_firefly_update(u8 *moby)
         return;
     }
     func_003BE4D0(moby);
-    if (*(f32 *)(moby + 0x10) < 30.0f || *(f32 *)(moby + 0x10) > 993.0f ||
-        *(f32 *)(moby + 0x14) < 30.0f || *(f32 *)(moby + 0x14) > 993.0f ||
-        *(f32 *)(moby + 0x18) < 30.0f || *(f32 *)(moby + 0x18) > 993.0f) {
+    if (moby->position[0] < 30.0f || moby->position[0] > 993.0f ||
+        moby->position[1] < 30.0f || moby->position[1] > 993.0f ||
+        moby->position[2] < 30.0f || moby->position[2] > 993.0f) {
         func_00306250(moby);
     }
 }

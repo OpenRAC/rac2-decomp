@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
@@ -27,50 +28,50 @@ extern char *cloud_spawn_object(int);
    func_L10_0042E590) bursts it as well; otherwise func_L10_0042E4D0 runs on a random half of the frames.
    -G16 for the $gp target; -frac2-gcse-unsplit-edges keeps the object+0x10 PRE copy in the
    dispatch block, as retail (the split edge of the state-0 timer test would get its own). */
-void cloud_object_update(char *object)
+void cloud_object_update(Moby *object)
 {
-    char *work = *(char **)(object + 0x68);
+    char *work = object->pvars;
 
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         if (fast_dec_word_timer(work + 0x1C))
             moby_set_state(object, 1, -1);
         break;
     case 1: {
         float speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
-        vec_spring_to_target(object + 0x10, g_cloud_path_points + *(int *)(work + 0x28) * 16, work + 0x18,
+        vec_spring_to_target(object->position, g_cloud_path_points + *(int *)(work + 0x28) * 16, work + 0x18,
                       0.00083333335f, 0.027777778f, speed);
-        if (fast_vec_dist(object + 0x10, g_cloud_path_points + *(int *)(work + 0x28) * 16) < 2.0f)
+        if (fast_vec_dist(object->position, g_cloud_path_points + *(int *)(work + 0x28) * 16) < 2.0f)
             moby_set_state(object, 2, -1);
         break;
     }
     case 2:
-        vec_spring_to_target(object + 0x10, g_cloud_target_pos, work + 0x18, 0.0033333334f, 0.0033333334f,
+        vec_spring_to_target(object->position, g_cloud_target_pos, work + 0x18, 0.0033333334f, 0.0033333334f,
                       0.13333334f);
-        if (fast_vec_dist(object + 0x10, g_cloud_target_pos) < 0.5f) {
-            if (*(short *)(object + 0xAA) == 0x1315 /* moby class 4885 */)
-                space_explosion_emit_burst(object + 0x10, 0, 0, 0, 0, 15, 0, 1, 0.7f);
+        if (fast_vec_dist(object->position, g_cloud_target_pos) < 0.5f) {
+            if (object->oclass == 0x1315 /* moby class 4885 */)
+                space_explosion_emit_burst(object->position, 0, 0, 0, 0, 15, 0, 1, 0.7f);
             else
-                part_spawn_shockwave_burst(object + 0x10, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
+                part_spawn_shockwave_burst(object->position, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
             cloud_spawn_object(*(int *)(work + 0x14));
             DeleteMoby(object);
             return;
         }
         break;
     }
-    FastVecAdd(object + 0x10, object + 0x10, work);
+    FastVecAdd(object->position, object->position, work);
     vec_scale_to_length(work, work, FastVecLength(work) * 0.9875f);
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.03f);
-    *(float *)(object + 0xF0) = FastAddRotations(*(float *)(object + 0xF0), 0.01f);
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), -0.02f);
-    if (cloud_check_object_blocked(object) || *(float *)(object + 0x10) < 2.0f || *(float *)(object + 0x10) > 1021.0f ||
-        *(float *)(object + 0x14) < 2.0f || *(float *)(object + 0x14) > 1021.0f ||
-        *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f) {
+    object->rot[2] = FastAddRotations(object->rot[2], 0.03f);
+    object->rot[0] = FastAddRotations(object->rot[0], 0.01f);
+    object->rot[1] = FastAddRotations(object->rot[1], -0.02f);
+    if (cloud_check_object_blocked(object) || object->position[0] < 2.0f || object->position[0] > 1021.0f ||
+        object->position[1] < 2.0f || object->position[1] > 1021.0f ||
+        object->position[2] < 2.0f || object->position[2] > 1021.0f) {
         cloud_drop_reward(object, 0);
-        if (*(short *)(object + 0xAA) == 0x1315 /* moby class 4885 */)
-            space_explosion_emit_burst(object + 0x10, 0, 0, 0, 0, 30, 0, 1, 0.7f);
+        if (object->oclass == 0x1315 /* moby class 4885 */)
+            space_explosion_emit_burst(object->position, 0, 0, 0, 0, 30, 0, 1, 0.7f);
         else
-            part_spawn_shockwave_burst(object + 0x10, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);
+            part_spawn_shockwave_burst(object->position, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);
         cloud_spawn_object(*(int *)(work + 0x14));
         DeleteMoby(object);
     } else if (math_random_int_below(2)) {

@@ -11,6 +11,7 @@
  * register that would be issued ahead of the list's address. D_L00_001A8F00 is
  * declared plain: its macro load uses one register for the lui and the lw. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_init_first_frame(char *);
 extern void ref_L00_00408E58_00(int, int);
@@ -66,9 +67,9 @@ extern char g_cam_follow_matrix[];
 #define B(p, n) (*(unsigned char *)((char *)(p) + (n)))
 
 /* Per-frame update of a charging weapon: it charges, fires a pulse that damages everything in range and plays a sound for the hits. */
-void charging_weapon_update(char *object)
+void charging_weapon_update(Moby *object)
 {
-    char *vars = *(char **)(object + 104);
+    char *vars = object->pvars;
     int base[4] __attribute__((aligned(16)));
     int v[4] __attribute__((aligned(16)));
     int out[4] __attribute__((aligned(16)));
@@ -89,7 +90,7 @@ void charging_weapon_update(char *object)
     if (B(object, 0x42) == B(object, 0x43) && (B(object, 0x60) & 2)) {
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     }
-    FastVecAdd(base, base, object + 16);
+    FastVecAdd(base, base, object->position);
     fast_dec_float_timer(vars);
     if (B(object, 32) == 1) {
         if (g_game_l00_mode || g_hero_state.disabled || !(g_pad_held_flags & g_hero_state.mask) || g_hero_state.level < 23) {
@@ -145,7 +146,7 @@ void charging_weapon_update(char *object)
         hits.timer = (int *)(vars + 4);
         FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(object);
-        SelectBestTargetInCone(object + 16, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,
+        SelectBestTargetInCone(object->position, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,
                       0.0f, 0, 0);
         for (i = 0; i < hits.count; i++) {
             char *p;

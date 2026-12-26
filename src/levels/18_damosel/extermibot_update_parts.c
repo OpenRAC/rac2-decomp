@@ -1,5 +1,5 @@
 #include "common.h"
-extern void moby_transform_joint_to_world(void *,int,void *);
+#include "structs/moby.h"
 extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
@@ -19,12 +19,12 @@ extern void moby_update_ground_check(void *);
 extern void value_set_and_smooth(void *,float *,float,int,int);
 
 /* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. */
-void extermibot_update_parts(unsigned char *object)
+void extermibot_update_parts(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    unsigned char *state=*(unsigned char **)(object+0x68);
-    if(*(unsigned short *)(object+0x96)<0xFFFF)
-        ++*(unsigned short *)(object+0x96);
+    unsigned char *state=object->pvars;
+    if(object->state_time<0xFFFF)
+        ++object->state_time;
     if(*(short *)(state+0x804)<0x7FFF)
         ++*(unsigned short *)(state+0x804);
     if(*(void **)(state+0x7C0)) {
@@ -32,12 +32,12 @@ void extermibot_update_parts(unsigned char *object)
         {
             unsigned char *child=*(unsigned char **)(state+0x7C0);
             qcopy(child+0x10,position);
-            *(float *)(child+0x48)=*(float *)(object+0x48);
+            *(float *)(child+0x48)=object->anim_speed;
         }
         if(*(void **)(state+0x7C8))
             moby_copy_joint_transform_to_object(*(void **)(state+0x7C0),*(void **)(state+0x7C8),2,0);
         if(*(void **)(state+0x7C4)) {
-            *(float *)(*(unsigned char **)(state+0x7C4)+0x48)=*(float *)(object+0x48);
+            *(float *)(*(unsigned char **)(state+0x7C4)+0x48)=object->anim_speed;
             moby_transform_joint_to_world(*(void **)(state+0x7C0),0,position);
             {
                 unsigned char *child=*(unsigned char **)(state+0x7C4);
@@ -53,12 +53,12 @@ void extermibot_update_parts(unsigned char *object)
             func_002A10E8(*(void **)(state+0x7C4));
         }
     }
-    if(object && object[0x20]!=0xFE && object[0x20]!=0xFD && object[0x20]>=2) {
+    if(object && object->state!=0xFE && object->state!=0xFD && object->state>=2) {
         if(*(short *)(state+0x7FC)==0 && *(void **)(state+0x7C8)) {
             extermibot_beam_update(object);
             gfx_add_draw_callback_third(DrawPairedBranchingRibbonEffects,object);
         }
-        if(object[0x31])
+        if(object->in_view)
             gfx_add_draw_callback_third(extermibot_update_linked_parts,object);
         if(!*(void **)(state+0x7C0)) {
             moby_transform_joint_to_world(object,0,position);
@@ -67,9 +67,9 @@ void extermibot_update_parts(unsigned char *object)
             gfx_add_draw_callback_third(part_spawn_glow_flash,object);
         }
     }
-    if(object[0x31] && fast_vec_dist(object+0x10,g_camera_l18_position)<24.0f) {
+    if(object->in_view && fast_vec_dist(object->position,g_camera_l18_position)<24.0f) {
         moby_update_ground_check(object);
-        object[0x6F]=22;
+        object->shadow_range=22;
     }
     {
         void *child=*(void **)(state+0x7C4);

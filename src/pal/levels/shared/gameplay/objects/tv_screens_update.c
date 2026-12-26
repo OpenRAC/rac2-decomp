@@ -2,6 +2,7 @@
 /* func_PAL_L01_00416484, the PAL copy of func_L01_004110E0: the same C, where both float
  * arguments are scaled by 6/5 and case 1 first leaves when D_001A79F0 (the current area) is 0x33. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_hero_l01_control_mode __attribute__((sda));
@@ -10,12 +11,12 @@ extern void moby_set_state(s8 *, s32, s32);
 extern void math_store_angle_update_result(s8 *, s8 *, s32, s32, f32);
 
 /* Updates a TV Screens moby: starts it, then keeps its screen effect running (PAL: 6/5 scaled rates). */
-void tv_l01_l01_screens_update_pal(s8 *moby) {
+void tv_l01_l01_screens_update_pal(Moby *moby) {
     s8 *vars;
     u8 state;
 
-    state = *(u8 *)(moby + 0x20);
-    vars = *(s8 **)(moby + 0x68);
+    state = moby->state;
+    vars = moby->pvars;
     switch (state) {
     case 0:
         moby_set_state(moby, 1, -1);

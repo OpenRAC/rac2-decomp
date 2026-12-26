@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
 extern u8 g_beam_target_vec[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -15,8 +14,8 @@ extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern u8 g_data_block_base[];
 
 /* Runs the boss each frame: sets it up in state 0, does nothing in state 1, and otherwise runs its four sub-updates. (PAL version) */
-void extermibot_update_subsystems_pal(u8 *moby) {
-    u8 mode = *(u8 *)(moby + 0x20);
+void extermibot_update_subsystems_pal(Moby *moby) {
+    u8 mode = moby->state;
     if (mode == 0) {
         extermibot_init_parts(moby);
         return;

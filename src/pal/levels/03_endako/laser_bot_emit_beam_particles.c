@@ -3,6 +3,7 @@
  * 0.020000001f and the first random value is scaled to 50 Hz. The scale's extra insns keep loop.c from
  * hoisting 210000.0f on its own, so the loop's constants are locals, in retail's preheader order. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 extern float fast_vec_dist(void *, void *);
@@ -32,7 +33,7 @@ extern int D_L03_001B1C60_1[] MACRO_ADDR;
 extern int g_laser_beam_type_range __attribute__((sda));
 extern float D_L03_001B1C70_1[] MACRO_ADDR;
 /* Emits two particle families along the visible segment between from and to. */
-void laser_bot_emit_beam_particles_pal(u8 *moby, Vector *from, Vector *to, int enabled) {
+void laser_bot_emit_beam_particles_pal(Moby *moby, Vector *from, Vector *to, int enabled) {
     Vector test, velocity, point, aux;
     int i, count, color, rotation;
     float life, step;
@@ -54,7 +55,7 @@ void laser_bot_emit_beam_particles_pal(u8 *moby, Vector *from, Vector *to, int e
     if (enabled) {
         int j;
         count = g_laser_beam_particle_count;
-        if (moby[0x20] == 5) count = math_random_int_below(2);
+        if (moby->state == 5) count = math_random_int_below(2);
         step = 1.0f / (float)g_laser_beam_particle_count;
         for (j=0; j<count; j++) {
             point.q = 0;

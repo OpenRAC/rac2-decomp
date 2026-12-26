@@ -2,6 +2,7 @@
 /* Updates contact state, retaining the separate attached-owner pointer lifetime.
  * Position and fallback vectors are complete sixteen-byte transfers. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -21,24 +22,24 @@ extern float ApproachValue(float *, float, float);
 extern void turret_death_burst(char *);
 
 /* Handles the turret's health and aim target: sets it up on the first frame, takes damage from hits, and blows up when its health reaches zero. */
-void turret_update_health_aim(char *moby) {
+void turret_update_health_aim(Moby *moby) {
     char *state;
     char *hit;
     u32 *hitter;
     short hit_class;
     float damage;
 
-    state = *(char **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x20) == 0) {
+    state = moby->pvars;
+    if (moby->state == 0) {
         moby_set_state(moby, 1, -1);
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-        *(int *)(moby + 0x98) = 0;
-        qcopy((state + 0x180), (moby + 0x10));
-        *(float *)(moby + 0x2C) =
-            *(float *)(*(u32 *)(moby + 0x24) + 0x24) * g_turret_health_aim_scale;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        qcopy((state + 0x180), moby->position);
+        moby->scale =
+            *(float *)((u32)moby->pclass + 0x24) * g_turret_health_aim_scale;
         *(int *)(state + 0x1B8) = -1;
     }
-    if (*(u8 *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         return;
     }
     hit = moby_get_hit(moby, 0x10000, 0);
@@ -53,15 +54,15 @@ void turret_update_health_aim(char *moby) {
     }
     damage = moby_update_aim_target_strength(moby, hit);
     ApproachValue((float *)(state + 0x20), 0.0f, damage);
-    *(u8 *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     if (*(float *)(state + 0x20) == 0.0f) {
         turret_death_burst(moby);
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         moby_set_state(moby, 1, -1);
-        *(int *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
     }
-    if (*(u8 *)(moby + 0x20) == 5) {
+    if (moby->state == 5) {
         return;
     }
     {

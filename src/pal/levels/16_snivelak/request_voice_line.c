@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 func_313EA0(s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
@@ -29,12 +30,12 @@ extern s32 coll_test_point(void *, s32, void *, float);
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,
    unless a load is active or pending or that line is already the current one. The arms are written
    out: cross-jump merges their stores after allocation, which leaves them before the shared tail. */
-void RequestVoiceLine_pal(u8 *moby, s32 idx)
+void RequestVoiceLine_pal(Moby *moby, s32 idx)
 {
     L16VoiceState *voice = &g_music_state;
     u8 *state;
 
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     if (voice->active == 0) {
         if (voice->key == -1 && idx != *(s32 *)(state + 0x354)) {
             if (idx < 20) {
@@ -57,18 +58,18 @@ void RequestVoiceLine_pal(u8 *moby, s32 idx)
 
 extern s32 math_random_int_below(s32);
 extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
-extern void RequestVoiceLine_pal(u8 *, s32);
+extern void RequestVoiceLine_pal(Moby *, s32);
 
 /* Walks a rotating candidate index over the measured byte table until a free slot
    is found, arms it, and clears the whole window when none is. */
-void snd_play_unplayed_voice_line_pal(u8 *moby, s32 start, s32 end)
+void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
 {
     u8 *state;
     s32 count;
     s32 i;
     s32 index;
 
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     if (end < start)
         return;
     count = end - start + 1;
@@ -94,19 +95,19 @@ extern void script_queue_keyed_request(s32, s32);
 extern void moby_set_flag_bit(void *, s32);
 extern void level_capture_checkpoint_state(void *, void *);
 extern int MemcardSave(s32, s32);
-extern void snd_play_unplayed_voice_line_pal(u8 *, s32, s32);
+extern void snd_play_unplayed_voice_line_pal(Moby *, s32, s32);
 extern void snivelak_clean_up_arena_mobys(u8 *);
 extern void SetMobyAndGroupsEnabled(u8 *, s32);
 
 /* Finishes the pending entry (its two saved vectors are copied back), then resets the
    level's handles. */
-void snivelak_finish_boss_intro_state_pal(u8 *moby)
+void snivelak_finish_boss_intro_state_pal(Moby *moby)
 {
     u8 *state;
     s32 offset;
     u8 *beam_table;
 
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     if (*(s32 *)(state + 0x1BC) != 0) {
         s32 effect_id = *(s32 *)(state + 0x1B0);
         s32 effect_arg = *(s32 *)(state + 0x1B4);
@@ -115,8 +116,8 @@ void snivelak_finish_boss_intro_state_pal(u8 *moby)
         part_start_record_effect_by_index_pal(effect_id, effect_arg);
         offset = *(s32 *)(state + 0x1B8) << 7;
         beam_table = g_beam_definition_table[0];
-        qcopy(moby + 0x10, beam_table + 0x30 + offset);
-        qcopy(moby + 0xF0, beam_table + 0x70 + offset);
+        qcopy(moby->position, beam_table + 0x30 + offset);
+        qcopy(moby->rot, beam_table + 0x70 + offset);
         script_queue_keyed_request(*(s32 *)(state + 0x1A4), -1);
     } else {
         script_queue_keyed_request(*(s32 *)(state + 0x1A4), *(s32 *)(state + 0x1AC));
@@ -139,8 +140,8 @@ extern void moby_mark_flag_and_append_to_list(s32);
 extern char g_hero_position[];
 
 /* Cleans up the boss and its parts when the fight ends, then frees the object. */
-void snivelak_clean_up_boss_and_free_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
+    char *state = moby->pvars;
 
     g_snivelak_boss_state = 2;
     moby_spin_group_entities(g_moby_instance_table[0] + (*(s32 *)(state + 0x190) << 8), 0.0f);
@@ -180,7 +181,7 @@ extern char *cam_moby_create_pal(void *, s32, s32, s32, void *, void *, void *, 
    +0x34, turns its basis by the state's rotation and ages; on a collision record, or past
    90 frames when func_00277258 reports, it runs its impact effects toward D_L16_001B9B00,
    spawns six particles and frees itself. */
-void debris_l16_piece_update_pal(u8 *moby)
+void debris_l16_piece_update_pal(Moby *moby)
 {
     float rotation[12];
     float toward[4];
@@ -196,41 +197,41 @@ void debris_l16_piece_update_pal(u8 *moby)
     float speed;
     float life;
 
-    state = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+    state = moby->pvars;
+    switch (moby->state) {
     case 0:
-        FastVecAdd(moby + 0x10, moby + 0x10, state);
-        if (fast_dec_word_timer(state + 0x30) && !moby[0x31])
+        FastVecAdd(moby->position, moby->position, state);
+        if (fast_dec_word_timer(state + 0x30) && !moby->in_view)
             DeleteMoby(moby);
         break;
     case 2:
-        FastVecAdd(moby + 0x10, moby + 0x10, state);
-        basis = moby + 0xC0;
+        FastVecAdd(moby->position, moby->position, state);
+        basis = moby->rot_rows;
         *(float *)(state + 8) -= *(float *)(state + 0x34);
         quaternion_to_rotation_basis(state + 0x20, rotation);
         multiply_matrix3x3(basis, rotation, basis);
         hit = 0;
         if (moby_get_hit(moby, 0x10000, 0))
             hit = 1;
-        age = *(u16 *)(moby + 0x96);
+        age = moby->state_time;
         old = age++;
-        *(u16 *)(moby + 0x96) = age;
-        if (old > 75 && coll_test_point(moby + 0x10, 0, moby, 1.0f))
+        moby->state_time = age;
+        if (old > 75 && coll_test_point(moby->position, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_camera_l16_position, moby + 0x10);
-            angles = moby + 0xF0;
+            FastVecSub(toward, g_camera_l16_position, moby->position);
+            angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
-            part_spawn_blast_effect_moby_pal(moby, moby + 0x10, toward, 0.0f);
-            coll_sweep_from_object(moby, moby + 0x10, 0x10001, 0, 1, 0, 4.0f, 20.0f, 2.0f);
+            part_spawn_blast_effect_moby_pal(moby, moby->position, toward, 0.0f);
+            coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 4.0f, 20.0f, 2.0f);
             mat_get_euler_angles(basis, angles);
             for (i = 0; i < 6; i++) {
                 vec_random_direction(velocity, 0.0f, 0.40000004f);
                 FastVecAdd(velocity, velocity, state);
-                kind = *(s16 *)(moby + 0xAA);
+                kind = moby->oclass;
                 speed = math_random_float_range(180.0f, 720.0f);
                 life = math_random_float_range(5.0f, 15.0f);
-                cam_moby_create_pal(moby, 2, kind, i, moby + 0x10, moby + 0xF0, velocity, 255, speed, life);
+                cam_moby_create_pal(moby, 2, kind, i, moby->position, moby->rot, velocity, 255, speed, life);
             }
             DeleteMoby(moby);
         }

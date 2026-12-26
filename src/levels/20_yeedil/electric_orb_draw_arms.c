@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecAdd(void *, const void *, const void *);
@@ -17,11 +18,11 @@ extern unsigned int g_electric_arm_color __attribute__((sda));
 extern unsigned int g_tesla_barrier_arm_color __attribute__((sda));
 
 /* Draws the ten fading arms of the electric orb, each one following behind the orb. */
-void electric_orb_draw_arms(unsigned char *object) {
+void electric_orb_draw_arms(Moby *object) {
     Vector offset;
     Vector origin;
     Vector differences[10];
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     int i, j, k, alphaValue;
     Vector (*row)[10];
     Vector (*table)[10] = g_electric_orb_arm_points;
@@ -29,7 +30,7 @@ void electric_orb_draw_arms(unsigned char *object) {
     unsigned int colour;
     offset.q = 0;
     offset.f[2] = 0.75f;
-    FastVecAdd(&origin, object + 0x10, &offset);
+    FastVecAdd(&origin, object->position, &offset);
     for (i = 0; i < 10; ++i) {
         if (g_orb_arm_numerators[i]) {
             for (j = 1; j < 10; ++j)
@@ -55,7 +56,7 @@ void electric_orb_draw_arms(unsigned char *object) {
         if (g_orb_arm_numerators[k]) {
             alphaValue = FloatToInt(IntToFloat(g_orb_arm_alphas[k]) * g_orb_alpha_scale[0]);
             colour = g_electric_arm_color;
-            if (*(short *)(object + 0xAA) == MOBY_CLASS_TESLA_BARRIER) colour = g_tesla_barrier_arm_color;
+            if (object->oclass == MOBY_CLASS_TESLA_BARRIER) colour = g_tesla_barrier_arm_color;
             DrawTwoLayerPolylineRibbon(g_electric_orb_arm_points[k], 23, 14, 10,
                              ((unsigned int)alphaValue << 24) | 0x7F7F7F,
                              ((unsigned int)alphaValue << 24) | colour, 0.0f, 4.0f, 0.0f);

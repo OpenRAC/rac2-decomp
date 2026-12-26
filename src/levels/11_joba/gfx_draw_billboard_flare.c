@@ -1,8 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef unsigned long long u64;
 typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 reserved,texture,setup,state; } QuadPacket;
 extern void ref_L11_0045A3C8_00(char *);
 extern u64 GetEffectTextureDescriptor(int);
@@ -22,12 +20,12 @@ extern u32 g_effect_quad_color __attribute__((sda));
 /* Submit one billboarding flare at the object's current endpoint. */
 /* Same body as func_L02_00422BB8, with this function's own callees. */
 /* Draws a bright flare that always faces the camera. */
-void gfx_l11_draw_billboard_flare(u8 *object)
+void gfx_l11_draw_billboard_flare(Moby *object)
 {
     QuadPacket packet;
     float transform[16];
     float rotation[4];
-    u8 *state=*(u8 **)(object+0x68);
+    u8 *state=object->pvars;
     float size;
     u32 color;
     ref_L11_0045A3C8_00((char *)&packet);
@@ -38,11 +36,11 @@ void gfx_l11_draw_billboard_flare(u8 *object)
     color=(g_effect_quad_color&0xFFFFFF)+(math_random_int_range(32,48)<<24);
     packet.color[3]=color; packet.color[2]=color; packet.color[1]=color; packet.color[0]=color;
     rotation[3]=0;
-    rotation[2]=fast_arc_tan(g_camera_l11_state.position[0]-*(float *)(object+0x10),g_camera_l11_state.position[1]-*(float *)(object+0x14));
-    rotation[1]=-fast_arc_tan(vec_distance_xy(object+0x10,g_camera_l11_state.position),g_camera_l11_state.position[2]-*(float *)(object+0x18));
+    rotation[2]=fast_arc_tan(g_camera_l11_state.position[0]-object->position[0],g_camera_l11_state.position[1]-object->position[1]);
+    rotation[1]=-fast_arc_tan(vec_distance_xy(object->position,g_camera_l11_state.position),g_camera_l11_state.position[2]-object->position[2]);
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
-    transform[12]=*(float *)(object+0x10); transform[13]=*(float *)(object+0x14); transform[14]=*(float *)(object+0x18); transform[15]=1;
+    transform[12]=object->position[0]; transform[13]=object->position[1]; transform[14]=object->position[2]; transform[15]=1;
     size=math_random_float_range(0.35f,0.45f)**(float *)(state+0x60);
     FastVecScale(packet.vertex[0],packet.vertex[0],size);
     FastVecScale(packet.vertex[1],packet.vertex[1],size);

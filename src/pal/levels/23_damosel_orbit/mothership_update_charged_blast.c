@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int PlayMobySound(int index, int a1, char *a2);
 typedef int TI128 __attribute__((mode(TI)));
@@ -172,7 +173,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
 }
 
 /* Builds the measured vector when the state's first word names the argument, and lays out the call. */
-void part_l23_spawn_hit_sparks_pal(char *target) {
+void part_l23_spawn_hit_sparks_pal(Moby *target) {
     union {
         TI128 q;
         float f[4];
@@ -184,12 +185,12 @@ void part_l23_spawn_hit_sparks_pal(char *target) {
         spark_pos.f[0] = 1.3f;
         spark_pos.f[2] = 4.5f;
         spark_pos.f[3] = 1.0f;
-        matrix_mul_vec3((char *)&spark_pos, (char *)&spark_pos, target + 0xC0);
+        matrix_mul_vec3((char *)&spark_pos, (char *)&spark_pos, target->rot_rows);
         FastVecAdd((char *)&spark_pos, (char *)&spark_pos, hero + 0x80);
         SpawnExplosion((char *)&spark_pos, 0, 10, 10, 10, 25, 30, 0, 3.0f, 20.0f, 0, 1, 0, 0);
     } else {
-        SpawnExplosion(target + 0x10, 0, 25, 20, 20, 15, 25, 1, 1.5f, 20.0f, 0, 0, 0, 0);
+        SpawnExplosion(target->position, 0, 25, 20, 20, 15, 25, 1, 1.5f, 20.0f, 0, 0, 0, 0);
     }
-    if (*(short *)(target + 0xAA) != 0x118F)
+    if (target->oclass != 0x118F)
         PlayMobySound(3, 0, g_mothership_boss_moby);
 }

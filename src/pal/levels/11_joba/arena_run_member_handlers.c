@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 point_in_path_xy(f32 *point, f32 *vertices, s32 count);
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
@@ -31,9 +32,9 @@ extern u8 g_hero_state[];
 extern u8 g_music_state[];
 
 /* Resets every member of the object's group by calling the reset handler of its class. */
-void arena_run_member_handlers_pal(u8 *obj)
+void arena_run_member_handlers_pal(Moby *obj)
 {
-    s32 index = *(s32 *)(*(u8 **)(obj + 0x68) + 0xC0);
+    s32 index = *(s32 *)(obj->pvars + 0xC0);
     u16 *cursor;
     u8 *list;
     u8 *entry;

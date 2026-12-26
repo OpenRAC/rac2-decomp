@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 extern char *g_pickup_slot_table[3][60] __attribute__((section(".data")));
 extern int g_pickup_counts[] MACRO_ADDR;
@@ -28,9 +29,9 @@ extern int CollLine(void *, void *, int, int, int);
 extern void SpawnRandomKindAt(void *, int);
 
 /* Every frame, checks the spawned pickups: collects the ones the ship reaches, fades the ones near it, and now and then spawns a new one. */
-void pickup_update_spawned(char *obj) {
+void pickup_update_spawned(Moby *obj) {
     struct { Quadword point, high; } v;
-    char *st = *(char **)(obj + 0x68);
+    char *st = obj->pvars;
     int i, n;
     int *counts = g_pickup_counts;
     int offset;
@@ -60,9 +61,9 @@ void pickup_update_spawned(char *obj) {
                         continue;
                     }
                 } else {
-                    if (!(*(float *)(st + 0x20) > 0.0f) || (unsigned char)obj[0x43] == 4 || (unsigned char)obj[0x43] == 8)
+                    if (!(*(float *)(st + 0x20) > 0.0f) || (unsigned char)(s8)obj->next_seq == 4 || (unsigned char)(s8)obj->next_seq == 8)
                         continue;
-                    if (!(fast_vec_dist(*slot + 0x10, obj + 0x10) < g_pickup_pull_distance) || !pickup_apply_to_ship(obj, *slot, i, 0))
+                    if (!(fast_vec_dist(*slot + 0x10, obj->position) < g_pickup_pull_distance) || !pickup_apply_to_ship(obj, *slot, i, 0))
                         continue;
                     if (!*(unsigned char *)(*slot + 0x20)) moby_set_state(*slot, 17, 0);
                     (*count)--;

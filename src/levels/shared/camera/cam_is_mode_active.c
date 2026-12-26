@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* The two small-data words below are reached through $gp in ordinary flow, not
    in a delay slot, so this unit has to be the -G8 sibling of L05_00428350.c. */
@@ -101,21 +102,21 @@ int cam_is_mode_active(void)
 /* On the first pass seeds the slot's speed and timer, then picks the state's +0x40 rate from
    the distance to D_L05_001B96C0; afterwards either chains func_L05_00428518 or releases the
    slot and drops the live count. */
-void expanding_effect_update(char *object)
+void expanding_effect_update(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
 
-    if (!*(unsigned char *)(object + 0x20)) {
+    if (!object->state) {
         g_expanding_effect_scales[*(int *)(state + 0x3C)] = 0.01f;
         g_expanding_effect_alphas[*(int *)(state + 0x3C)] = 0x80;
-        *(unsigned char *)(object + 0x20) = 1;
-        if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 200.0f)
+        object->state = 1;
+        if (fast_vec_dist(object->position, g_camera_l05_position) > 200.0f)
             *(float *)(state + 0x40) = 4.0f;
-        else if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 100.0f)
+        else if (fast_vec_dist(object->position, g_camera_l05_position) > 100.0f)
             *(float *)(state + 0x40) = 2.0f;
-        else if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 25.0f)
+        else if (fast_vec_dist(object->position, g_camera_l05_position) > 25.0f)
             *(float *)(state + 0x40) = 1.0f;
-        else if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 0.0f)
+        else if (fast_vec_dist(object->position, g_camera_l05_position) > 0.0f)
             *(float *)(state + 0x40) = 0.5f;
     }
     if (!FastDecTimer(state)) {
@@ -207,7 +208,6 @@ extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern ListMoby *g_pickup_first_moby __attribute__((sda));
 extern ListMoby *g_moby_l05_list_head;
-extern char *CreateMoby(s32 a0);
 extern float math_random_angle(void);
 extern void moby_init_randomized_vars(char *a0);
 extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
@@ -215,7 +215,7 @@ extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected. */
 char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
 {
-    char *moby;
+    Moby *moby;
     char *vars;
     ListMoby *listed;
     u8 *collected = g_level_progress_flags;
@@ -226,23 +226,23 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
     if (moby != 0) {
         float x, y, z, random_angle;
 
-        vars = *(char **)(moby + 0x68);
-        *(long *)(moby + 0x38) = *(long *)(g_hero_moby + 0x38);
-        qcopy(moby + 0x10, position);
-        *(s16 *)(moby + 0x32) = 0x40;
-        *(u8 *)(moby + 0x30) = 0x40;
-        *(u8 *)(moby + 0x31) = 1;
+        vars = moby->pvars;
+        moby->light = *(long *)(g_hero_moby + 0x38);
+        qcopy(moby->position, position);
+        moby->draw_dist = 0x40;
+        moby->update_dist = 0x40;
+        moby->in_view = 1;
         *(u32 *)vars = kind;
-        qcopy(vars + 0x10, moby + 0x10);
-        *(float *)(vars + 0x1C) = *(float *)(moby + 0xF8);
-        *(float *)(moby + 0xF0) = math_random_angle();
-        *(float *)(moby + 0xF4) = math_random_angle();
-        *(float *)(moby + 0xF8) = math_random_angle();
+        qcopy(vars + 0x10, moby->position);
+        *(float *)(vars + 0x1C) = moby->rot[2];
+        moby->rot[0] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[2] = math_random_angle();
         random_angle = math_random_angle();
         x = g_collectible_spin_x;
         y = g_collectible_spin_y;
         z = g_collectible_spin_z;
-        *(float *)(moby + 0xFC) = random_angle;
+        moby->rot[3] = random_angle;
         *(s32 *)(vars + 8) = a3;
         *(s32 *)(vars + 4) = a2;
         x *= 0.00029088825f;
@@ -251,7 +251,7 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         *(float *)(vars + 0x60) = z;
         *(float *)(vars + 0x68) = x;
         *(float *)(vars + 0x64) = y;
-        *(u8 *)(moby + 0x20) = 1;
+        moby->state = 1;
         moby_init_randomized_vars(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);
         if (g_pickup_first_moby == 0) {
@@ -446,7 +446,7 @@ extern void gfx_build_textured_ring_strip(void *, void *, float, float, int, int
                            float, float, float, float);
 
 /* Advances five wrapped phases, then draws four layers along the actor heading. */
-void gfx_draw_scrolling_stream_layers(u8 *actor)
+void gfx_draw_scrolling_stream_layers(Moby *actor)
 {
     float direction[4] __attribute__((aligned(16)));
     g_stream_scroll_u_a += g_stream_scroll_u_speed;
@@ -464,20 +464,20 @@ void gfx_draw_scrolling_stream_layers(u8 *actor)
     g_stream_scroll_y_a += g_stream_scroll_y_speed;
     if (g_stream_scroll_y_a > 7.0f) g_stream_scroll_y_a -= 7.0f;
     else if (g_stream_scroll_y_a < -7.0f) g_stream_scroll_y_a += 7.0f;
-    direction[0] = FastCos(*(float *)(actor + 0xF8));
-    direction[1] = FastSin(*(float *)(actor + 0xF8));
+    direction[0] = FastCos(actor->rot[2]);
+    direction[1] = FastSin(actor->rot[2]);
     direction[2] = 0.0f;
     gfx_draw_tiled_ground_quad(actor);
-    gfx_build_textured_ring_strip(actor + 0x10, direction, g_stream_span_b, g_stream_ring_radius_b, g_stream_strip_texture_b, g_stream_layer_param_b,
+    gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_b, g_stream_ring_radius_b, g_stream_strip_texture_b, g_stream_layer_param_b,
                      g_stream_layer_length_d * 0.03225806355f,
                      g_stream_layer_width_d * 0.2f, 0.0f, g_stream_scroll_u_a);
-    gfx_build_textured_ring_strip(actor + 0x10, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_a, g_stream_layer_param_a,
+    gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_a, g_stream_layer_param_a,
                      g_stream_layer_length_a * 0.03225806355f,
                      g_stream_layer_width_a * 0.2f, g_stream_scroll_w_a, g_stream_scroll_u_a);
-    gfx_build_textured_ring_strip(actor + 0x10, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_d, g_stream_layer_param_d,
+    gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_d, g_stream_layer_param_d,
                      g_stream_layer_length_c * 0.03225806355f,
                      g_stream_layer_width_c * 0.2f, g_stream_scroll_x_a, g_stream_scroll_v_a);
-    gfx_build_textured_ring_strip(actor + 0x10, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_c, g_stream_layer_param_c,
+    gfx_build_textured_ring_strip(actor->position, direction, g_stream_span_a, g_stream_ring_radius_a, g_stream_strip_texture_c, g_stream_layer_param_c,
                      g_stream_layer_length_b * 0.03225806355f,
                      g_stream_layer_width_b * 0.2f, g_stream_scroll_y_a, g_stream_scroll_u_a);
 }

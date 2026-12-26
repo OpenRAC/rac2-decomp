@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
@@ -18,7 +19,6 @@ extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern char g_beam_strip_buffers[][0x60];
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
-extern unsigned char *CreateMoby(int);
 extern float IntToFloat(int);
 extern void gfx_queue_draw_callback(void *, void *);
 
@@ -99,7 +99,7 @@ extern short *g_track_entry_table[];
 extern float math_random_angle(void);
 extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips(void *, int);
-extern void DrawBeamLinks(char *);
+extern void DrawBeamLinks(Moby *);
 
 /* func_L09_002F8BA0 is defined in L09_002F8BA0-draw-g8.c. */
 
@@ -153,7 +153,7 @@ void mob_list_update_flags(void) {
 
 
 /* Moves a falling debris piece, bounces it off the world and, when it lands hard, bursts it into sparks. */
-void debris_update_falling(unsigned char *obj) {
+void debris_update_falling(Moby *obj) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -167,7 +167,7 @@ void debris_update_falling(unsigned char *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = *(char **)(obj + 0x68), *position = (char *)obj + 0x10;
+    char *ctx = obj->pvars, *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -194,19 +194,19 @@ void debris_update_falling(unsigned char *obj) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_surface_handle, g_ripple_surface_param, 1,
-                *(float *)(obj + 0x10), *(float *)(obj + 0x14), 0.5f, -0.35f);
+                obj->position[0], obj->position[1], 0.5f, -0.35f);
             *(int *)(ctx + 0x14) = 1;
             vec_clear_128(ctx);
             *(float *)(ctx + 8) = -0.025000002f;
-            frame.position.f[0] = *(float *)(obj + 0x10);
-            frame.position.f[1] = *(float *)(obj + 0x14);
+            frame.position.f[0] = obj->position[0];
+            frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l09_result.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -238,34 +238,34 @@ void debris_update_falling(unsigned char *obj) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_debris_l09_model_ptr && *(short *)(model + 0xAA) != 0x336)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &reread->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &reread->point);
                 reflect_vector(&frame.velocity, ctx, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &collision->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (obj[0xBC]) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
 
 /* Moves a drifting debris piece along the ground surface and bounces it off whatever it hits. */
-void debris_update_ground(char *obj) {
+void debris_update_ground(Moby *obj) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -278,8 +278,8 @@ void debris_update_ground(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
     char *hit;
     Collision *collision;
 
@@ -302,7 +302,7 @@ void debris_update_ground(char *obj) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -318,10 +318,10 @@ void debris_update_ground(char *obj) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_debris_l09_model_ptr && *(short *)(model + 0xAA) != 0x336)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = obj + 0x10;
+                void *dest = obj->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -331,18 +331,18 @@ void debris_update_ground(char *obj) {
             collision = &g_collision_l09_result;
             if (collision->count <= 0)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (*(unsigned char *)(obj + 0xBC)) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
@@ -364,25 +364,25 @@ finish:
    2*pi/21600 (a per-frame 1/100 s turn rate) and folded into the record's own
    angle before its track block is stepped again. */
 void turn_record_update(unsigned char *moby) {
-    unsigned char *self = moby;
-    unsigned char *vars = *(unsigned char **)(self + 0x68);
-    switch (self[0x20]) {
+    Moby *self = moby;
+    unsigned char *vars = self->pvars;
+    switch (self->state) {
     case 0:
         if (*(long long *)vars == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
-            *(unsigned char *)(self + 0x30) = stamp;
+            self->update_dist = stamp;
         }
         BuildObjectAttachmentTransforms(self, vars + 0x30, 0x64, *(int *)(vars + 4), *(int *)vars,
                           -1, 7, 0);
         vars[0xC5A] = 1;
-        self[0x20] = 1;
+        self->state = 1;
         break;
     case 1:
-        *(float *)(self + 0xF0) = FastAddRotations(
-            *(float *)(self + 0xF0), *(float *)(vars + 8) * 0.000290888245f);
+        self->rot[0] = FastAddRotations(
+            self->rot[0], *(float *)(vars + 8) * 0.000290888245f);
         moby_update_attached_transforms(self, vars + 0x30);
         break;
     }
@@ -393,12 +393,12 @@ void turn_record_update(unsigned char *moby) {
    duration in 150..200 is drawn and the record is marked active; in the active
    state the stored duration becomes a signed angle (0.000290888245f is
    2*pi/21600) which the resident step body folds into the record's angle. */
-void random_l09_offset_anim_start(unsigned char *moby) {
+void random_l09_offset_anim_start(Moby *moby) {
     int type_data;
     unsigned char *type_stats;
-    if (moby[0x20] != 0)
+    if (moby->state != 0)
         return;
-    type_data = *(int *)(moby + 0x24);
+    type_data = (int)moby->pclass;
     type_stats = *(unsigned char **)(type_data + 0x48);
     anim_start_blended(moby, 0,
                   (int)((float)type_stats[0x10] * ((float)((int)moby % 3) * 0.333f)), 1);
@@ -406,12 +406,12 @@ void random_l09_offset_anim_start(unsigned char *moby) {
 }
 
 /* Same measured body as func_L09_003DDAA0, at its own place in the level. */
-void random_l09_offset_anim_start_2(unsigned char *moby) {
+void random_l09_offset_anim_start_2(Moby *moby) {
     int type_data;
     unsigned char *type_stats;
-    if (moby[0x20] != 0)
+    if (moby->state != 0)
         return;
-    type_data = *(int *)(moby + 0x24);
+    type_data = (int)moby->pclass;
     type_stats = *(unsigned char **)(type_data + 0x48);
     anim_start_blended(moby, 0,
                   (int)((float)type_stats[0x10] * ((float)((int)moby % 3) * 0.333f)), 1);
@@ -423,22 +423,22 @@ void random_l09_offset_anim_start_2(unsigned char *moby) {
    State 0 draws a random duration in 150..200 and marks the record active;
    state 1 converts the drawn duration to a signed angle and folds it into the
    record's angle through the resident step body. */
-void random_turn_update(unsigned char *moby) {
-    switch (moby[0x20]) {
+void random_turn_update(Moby *moby) {
+    switch (moby->state) {
     case 0:
-        moby[0xBC] = math_random_int_range(0x96, 0xC8);
+        moby->unk_BC = math_random_int_range(0x96, 0xC8);
         if (math_random_int_below(2) != 0) {
-            moby[0x95] = 1;
+            moby->behavior = 1;
         }
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
-        if (moby[0x95] != 0) {
-            *(float *)(moby + 0xF4) = FastAddRotations(
-                *(float *)(moby + 0xF4), -((float)moby[0xBC] * 0.000290888245f));
+        if (moby->behavior != 0) {
+            moby->rot[1] = FastAddRotations(
+                moby->rot[1], -((float)moby->unk_BC * 0.000290888245f));
         } else {
-            *(float *)(moby + 0xF4) = FastAddRotations(
-                *(float *)(moby + 0xF4), (float)moby[0xBC] * 0.000290888245f);
+            moby->rot[1] = FastAddRotations(
+                moby->rot[1], (float)moby->unk_BC * 0.000290888245f);
         }
         break;
     }
@@ -447,8 +447,8 @@ void random_turn_update(unsigned char *moby) {
 /* Arms the sub-object: the halfword 10 at 0x24, the angle 10.0f, the word
    at 0xA4 copied to 0x8C, the byte 3, the scale 1.0f and the live byte 0x2F,
    then the resident four-argument starter on the record. */
-void sub_object_arm_defaults(unsigned char *moby) {
-    unsigned char *state = *(unsigned char **)(moby + 0x68);
+void sub_object_arm_defaults(Moby *moby) {
+    unsigned char *state = moby->pvars;
 
     *(float *)(state + 0x20) = 10.0f;
     *(short *)(state + 0x24) = 10;
@@ -463,10 +463,10 @@ void sub_object_arm_defaults(unsigned char *moby) {
 /* Advances the object's saturation counter while it is below 0xFFFF and runs
    the resident two-call teardown on the sub-object; the counter's guard is an
    unsigned `x < 0xFFFFu`, which cc1 prints as `0xFFFE < x`. */
-void counter_tick_release_sounds(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
-    if (*(unsigned short *)(moby + 0x96) < 0xFFFFu) {
-        *(unsigned short *)(moby + 0x96) = *(unsigned short *)(moby + 0x96) + 1;
+void counter_tick_release_sounds(Moby *moby) {
+    unsigned char *vars = moby->pvars;
+    if (moby->state_time < 0xFFFFu) {
+        moby->state_time = moby->state_time + 1;
     }
     FastDecTimer((unsigned short *)(vars + 0x92));
     fast_dec_byte_timer((unsigned short *)(vars + 0x90));
@@ -487,7 +487,6 @@ typedef struct {
 extern DobboLimits g_dobbo_limits;
 extern void dobbo_handle_damage(unsigned char *);
 extern int PlayMobySound(int, int, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void DeleteMoby(void *);
 extern void SetDeathBits(void *, int, int);
 extern void FastVecSub(void *, void *, void *);
@@ -861,12 +860,12 @@ typedef struct {
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
    quad per link, with a per-link scroll offset that advances while func_L02_002F1658() is true. */
-void DrawBeamLinks(char *moby)
+void DrawBeamLinks(Moby *moby)
 {
     Vec sphere, midpoint;
     int i, fade, x, y, big, small;
     char *small_tex;
-    DobboLinkScreen *screen = *(DobboLinkScreen **)(moby + 0x68);
+    DobboLinkScreen *screen = moby->pvars;
 
     VU1_addGSregister(0x47, 0x51001);
     for (i = 0; i < 16; i++) {
@@ -918,8 +917,8 @@ void DrawBeamLinks(char *moby)
    per frame. When the sub-object's halfword 0x32A is clear and the starter
    reported no live record, the saved 0x324 word and 0x3EC float are put back
    and the 0x388 angle is negated. */
-void sub_object_ramp_channels(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void sub_object_ramp_channels(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     float buf[4];
     float step = 0.02f;
     float keep = *(float *)(vars + 0x3EC);
@@ -953,20 +952,20 @@ void sub_object_ramp_channels(unsigned char *moby) {
    resident two-way draw -- before the shared four-float ramp body runs on the
    block at 0x3D8. */
 void sub_object_update_turn_ramps(unsigned char *moby) {
-    unsigned char *self = moby;
-    unsigned char *vars = *(unsigned char **)(self + 0x68);
+    Moby *self = moby;
+    unsigned char *vars = self->pvars;
     math_update_wrapped_angle_offset(moby, vars + 0x3C0, vars + 0x3C4, 0.25f, 0.06f, -1.0f);
     moby_scale_owner_words_by_angles(self, vars + 0x3C8, vars + 0x3CC, 0.15f, 0.05f, 0.025f);
-    if (self[0x20] != 1)
+    if (self->state != 1)
         return;
     if (FastDecTimer((unsigned short *)(vars + 0x3D4)) != 0) {
         float t = 2.0943954f;
         *(short *)(vars + 0x3D4) = 0x104;
         if (math_random_int_below(2) != 0)
             t = -t;
-        *(float *)(vars + 0x3D0) = FastAddRotations(*(float *)(self + 0xF8), t);
+        *(float *)(vars + 0x3D0) = FastAddRotations(self->rot[2], t);
     }
-    math_spring_float_to_goal(self + 0xF8, vars + 0x3D8, *(float *)(vars + 0x3D0), 0.003f, 0.2f,
+    math_spring_float_to_goal(&self->rot[2], vars + 0x3D8, *(float *)(vars + 0x3D0), 0.003f, 0.2f,
                   0.02f);
 }
 
@@ -983,8 +982,8 @@ void sub_object_update_turn_ramps(unsigned char *moby) {
    selects, counting the first negative one. The pointer has to walk itself
    (`v = *q; q++;`) inside a do/while: the indexed spelling rotates the two
    body instructions the other way and grows an induction-variable copy. */
-int track_count_entries(unsigned char *moby) {
-    short *q = g_track_entry_table[moby[0x21]];
+int track_count_entries(Moby *moby) {
+    short *q = g_track_entry_table[moby->group];
     int i = 0;
     int v;
     if (q == 0)
@@ -1002,10 +1001,10 @@ int track_count_entries(unsigned char *moby) {
 /* Same counter step as func_L09_003F0330, followed by the sub-object's own
    two-track restart: track 0x412 only when its live word at 0x154 is clear,
    then tracks 0x428 and 0x426 unconditionally. */
-void counter_tick_restart_tracks(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
-    if (*(unsigned short *)(moby + 0x96) < 0xFFFFu) {
-        *(unsigned short *)(moby + 0x96) = *(unsigned short *)(moby + 0x96) + 1;
+void counter_tick_restart_tracks(Moby *moby) {
+    unsigned char *vars = moby->pvars;
+    if (moby->state_time < 0xFFFFu) {
+        moby->state_time = moby->state_time + 1;
     }
     if (*(int *)(vars + 0x154) == 0) {
         FastDecTimer((unsigned short *)(vars + 0x412));

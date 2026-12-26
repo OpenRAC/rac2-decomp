@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int SpawnQuad __attribute__((mode(TI)));
 extern int GetFirstMobyInGroup(u8 **out, int index, int activate, int reset);
 extern float fast_arc_tan(float x, float y);
@@ -23,7 +24,7 @@ typedef struct {
 
 /* Takes a free object from the owner's two pool slots, sets it up at the given position facing
    the given direction, and returns it (or 0 if none is free). */
-u8 *pool_alloc_owned_object(u8 *owner, SpawnQuad *position, float *direction)
+u8 *pool_alloc_owned_object(Moby *owner, SpawnQuad *position, float *direction)
 {
     u8 *child;
     PoolSlotsPrefix *vars;
@@ -33,7 +34,7 @@ u8 *pool_alloc_owned_object(u8 *owner, SpawnQuad *position, float *direction)
     int i;
     if (owner == 0)
         return 0;
-    vars = *(PoolSlotsPrefix **)(owner + 0x68);
+    vars = owner->pvars;
     child = 0;
     for (i = 0; i < 2; i++) {
         if (GetFirstMobyInGroup(&child, vars->slots[i], 1, 1) != 0)
@@ -78,11 +79,11 @@ u8 *pool_alloc_owned_object(u8 *owner, SpawnQuad *position, float *direction)
             STUB_printf(g_str_pool_alloc_child_debug, *(short *)(child + 0xaa), *(short *)(child + 0xb2), g_frame_l08_counter);
         if (vars->smallScale)
             *(float *)(child + 0x2c) = *(float *)(*(u8 **)(child + 0x24) + 0x24) * 0.1f;
-        if (*(short *)(owner + 0xb4) < *(short *)(child + 0xb4))
-            *(short *)(child + 0xb4) = *(short *)(owner + 0xb4);
-        *(short *)(owner + 0xb4) -= *(short *)(child + 0xb4);
-        if (*(short *)(owner + 0xb4) < 0)
-            *(short *)(owner + 0xb4) = 0;
+        if (owner->bolts < *(short *)(child + 0xb4))
+            *(short *)(child + 0xb4) = owner->bolts;
+        owner->bolts -= *(short *)(child + 0xb4);
+        if (owner->bolts < 0)
+            owner->bolts = 0;
         *(u8 **)(child + 0xb8) = owner;
         child[0x6e] = 0;
         child[0x6c] = 255;
@@ -100,6 +101,6 @@ u8 *pool_alloc_owned_object(u8 *owner, SpawnQuad *position, float *direction)
         }
         return result;
     }
-    STUB_printf(g_str_pool_alloc_owner_debug, *(short *)(owner + 0xb2), g_frame_l08_counter);
+    STUB_printf(g_str_pool_alloc_owner_debug, owner->uid, g_frame_l08_counter);
     return 0;
 }

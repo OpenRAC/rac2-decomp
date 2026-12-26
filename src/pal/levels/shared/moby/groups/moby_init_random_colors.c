@@ -1,13 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern int math_random_int_below(int x);
 
 /* func_PAL_L03_0042A5C8, the PAL copy of func_L03_00425030: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
-void moby_init_random_colors_pal(char *moby)
+void moby_init_random_colors_pal(Moby *moby)
 {
-    float *vars = *(float **)(moby + 104);
+    float *vars = moby->pvars;
     float *randoms = vars + 4;
     int *fade_table;
     int i;
@@ -51,15 +52,15 @@ extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float)
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Spawns four fading glow sprites in a row next to the object, their brightness pulsing (PAL: 50 Hz timings). */
-void gfx_draw_glow_ring_sprites_pal(unsigned char *moby)
+void gfx_draw_glow_ring_sprites_pal(Moby *moby)
 {
-    GlowState *glow = *(GlowState **)(moby + 0x68);
+    GlowState *glow = moby->pvars;
     float point[4];
     float randoms[4];
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)(moby + 0x10);
+    *(Quadword *)src = *(Quadword *)moby->position;
     FastVecSub(point, ref_L03_00425108_00, src);
     vec_scale_to_length(point, point, -0.3f);
     vec_scale_to_length(randoms, point, 0.1f);

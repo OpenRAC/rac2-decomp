@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void path_apply_move_step_copy(void *);
 extern int moby_push_away_from_hit(void *);
 extern void vec_scale_to_length(float, void *, void *);
@@ -20,14 +21,14 @@ extern int snd_set_voice_offset(int, char *);
 extern void reflect_vector(void *, void *, void *);
 extern float g_coll_hit_normal[];
 
-int cam_moby_update_colliding_pal(char *object)
+int cam_moby_update_colliding_pal(Moby *object)
 {
     float delta[4];
     float direction[4];
     float scaled[4];
     float correction[4];
     float length;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *orientation;
     float distance, step, factor;
     int sound;
@@ -38,7 +39,7 @@ int cam_moby_update_colliding_pal(char *object)
         vec_scale_to_length(1.0f, g_coll_hit_normal, g_coll_hit_normal);
         FastVecCross(delta, g_coll_hit_normal, state);
         coll_clamp_movement_vector_pal(object, orientation, delta);
-        gravity_get_up_direction(object + 0x10, direction, 1);
+        gravity_get_up_direction(object->position, direction, 1);
         if (FastVecDot(direction, g_coll_hit_normal) > 0.7f) {
             distance = FastVecDot(state, g_coll_hit_normal);
             step = distance * 0.5f;

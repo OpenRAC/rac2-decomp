@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_0042A8E0, the PAL copy of func_L12_00425448: the same C, where scale func_002A7820(D_L12_001B20C0, (s32)D_L12_001B20C4). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* A unit of its own for -mno-split-addresses (config/cflags.txt): the level word at 0x001B20C4
    is then one assembler operand, which the assembler expands to the retail's absolute lui + load
@@ -15,8 +16,8 @@ extern s32 g_spark_timer_min __attribute__((sda));
 
 /* Starts the sub-object's timer when it has finished, then tells the engine to
    advance to mode 1.  The gp word at 0x30D0 needs its `sda` declaration (measured). */
-void spark_timer_restart_sound_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void spark_timer_restart_sound_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
 
     if (fast_dec_word_timer(vars + 0x2C0) != 0) {
         *(s32 *)(vars + 0x2C0) = (((int)(math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max)) * 5 + 2) / 6);

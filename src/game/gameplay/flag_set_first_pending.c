@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 extern float func_00282E80_1(char *, float *);
 
@@ -39,9 +37,9 @@ extern int g_ground_check_inhibit __attribute__((sda));
 extern int g_hero_moby;
 
 /* Rates how good a target is to aim at: its distance, made worse when it is off to the side, and worse again for the player. */
-float weapon_rate_aim_target(char *object, char *target)
+float weapon_rate_aim_target(Moby *object, char *target)
 {
-    char *position = object + 0x10;
+    char *position = object->position;
     char *destination = target + 0x10;
     float distance;
     float value = vec_distance_xy(position, (float *)destination);
@@ -49,9 +47,9 @@ float weapon_rate_aim_target(char *object, char *target)
         value = fast_vec_dist(position, destination);
     distance = value;
     if (g_ground_check_inhibit == 0) {
-        float angle = fast_arc_tan(*(float *)(target + 0x10) - *(float *)(object + 0x10),
-                                  *(float *)(target + 0x14) - *(float *)(object + 0x14));
-        angle = FastDiffRots(angle, *(float *)(object + 0xF8));
+        float angle = fast_arc_tan(*(float *)(target + 0x10) - object->position[0],
+                                  *(float *)(target + 0x14) - object->position[1]);
+        angle = FastDiffRots(angle, object->rot[2]);
         distance = distance + angle * distance;
     }
     if (target == (char *)g_hero_moby)
@@ -63,13 +61,13 @@ float weapon_rate_aim_target(char *object, char *target)
 
 /* Calls a callee on (second pointer, first pointer + 16); if the result is not below the first float argument it returns 0, otherwise it evaluates a second callee on (a float at second+8 minus a float at first+24) and returns 1 when that is below the second float argument, else 0. */
 /* Checks that the target is close enough in the flat distance and also close enough in height. */
-int weapon_is_target_in_range(char *moby, char *point, float maxRange, float maxHeight)
+int weapon_is_target_in_range(Moby *moby, char *point, float maxRange, float maxHeight)
 {
-    float distance = func_00282E80_1(point, (float *)(moby + 16));
+    float distance = func_00282E80_1(point, moby->position);
 
     if (!(distance < maxRange))
         return 0;
-    if (func_00282C48_6(*(float *)(point + 8) - *(float *)(moby + 24)) < maxHeight)
+    if (func_00282C48_6(*(float *)(point + 8) - moby->position[2]) < maxHeight)
         return 1;
     return 0;
 }
@@ -161,14 +159,14 @@ extern int math_random_int_range(int, int);
 extern int moby_step_controller(void *, void *, float);
 
 /* Turns toward the target by a limited angle (with an optional side-to-side swing), then runs the movement step. */
-int moby_turn_toward_target_and_step(char *self, float *target, float amount)
+int moby_turn_toward_target_and_step(Moby *self, float *target, float amount)
 {
     char *data = moby_get_controller(self);
     float angle;
     if (data == 0)
         return 8;
-    angle = fast_arc_tan(target[0] - *(float *)(self + 0x10),
-                         target[1] - *(float *)(self + 0x14));
+    angle = fast_arc_tan(target[0] - self->position[0],
+                         target[1] - self->position[1]);
     angle = FastAddRotations(angle, amount);
     if (*(float *)(data + 0xDC) != 0.0f) {
         angle = FastAddRotations(angle, *(float *)(data + 0xDC));
@@ -186,6 +184,6 @@ int moby_turn_toward_target_and_step(char *self, float *target, float amount)
 extern int moby_step_controller(void *, void *, float);
 
 /* Runs the movement step on an object using its own position and heading. */
-int moby_step_at_own_position(char *moby) {
-    return moby_step_controller(moby, moby + 0x10, *(float *)(moby + 0xF8));
+int moby_step_at_own_position(Moby *moby) {
+    return moby_step_controller(moby, moby->position, moby->rot[2]);
 }

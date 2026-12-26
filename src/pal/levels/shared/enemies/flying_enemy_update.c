@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
 extern char g_sound_state[];
 extern u8 *g_moby_base_table __attribute__((sda));
 extern u8 *g_flying_enemy_targets[];
@@ -27,22 +24,23 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 typedef struct { char pad0[0x104]; int f104; int f108; int pad10c; int f110; int pad114[2]; int f11C; u8 *f120; } Motion;
 
 /* Updates the two attack modes, chooses a live target and maintains its sound. */
-void flying_l10_enemy_update_pal(u8 *self) {
-    char *state = *(char **)(self + 0x68);
+void flying_l10_enemy_update_pal(Moby *self) {
+    char *state = self->pvars;
     Motion *motion = (Motion *)moby_get_motion_data(self);
     Motion *otherMotion;
-    u8 *target, *current;
+    Moby *target;
+    u8 *current;
     int handle, i, count;
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
-        self[0x30] = 255;
+        self->update_dist = 255;
         if (!state_get_stored_pointer_value()) return;
         flying_object_restore_state_pal(self);
         if (*(int *)(state + 0x264))
             level_append_object((int)self, (int)ref_L10_00418D88_00, 0, 0);
         break;
     case 1:
-        *(float *)(self + 0x2C) = 0.019999999552965164f;
+        self->scale = 0.019999999552965164f;
         follower_l05_update_pal(self);
         if (moby_process_collision_hit(self, 0, 0, 0)) {
             handle = *(int *)(state + 0x26C);
@@ -66,7 +64,7 @@ void flying_l10_enemy_update_pal(u8 *self) {
         }
         break;
     case 2:
-        *(float *)(self + 0x2C) = 0.07999999821186066f;
+        self->scale = 0.07999999821186066f;
         follower_l05_update_pal(self);
         moby_process_collision_hit(self, 0, 0, 0);
         if (!motion->f110) break;
@@ -77,10 +75,10 @@ void flying_l10_enemy_update_pal(u8 *self) {
             if (!otherMotion->f110) motion->f120 = 0;
         }
         if (!current || !motion->f120) {
-            count = coll_process_hit(self + 0x10, 0, self, 0, 80.0f);
+            count = coll_process_hit(self->position, 0, self, 0, 80.0f);
             for (i = 0; i < count; i++) {
                 target = g_flying_enemy_targets[i];
-                if (*(s16 *)(target + 0xAA) == 0xCBE) {
+                if (target->oclass == 0xCBE) {
                     otherMotion = (Motion *)moby_get_motion_data(target);
                     if (otherMotion->f110) {
                         motion->f120 = target;

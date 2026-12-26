@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_00334160: retail keeps the owned-flag mask 2 in a register from the first block and
    reuses it for the weapon type==2 test; the type tests are one || whose true arm jumps to a
@@ -62,7 +63,7 @@ static __inline__ int IsEffect3_1271(int id)
     return active;
 }
 /* Starts a slow health drain on a target hit by a weapon. If the target runs out of health, it deals the final hit to it. */
-int weapon_start_health_drain(char *target,int weapon_id,int owner)
+int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
 {
     float backwards[4] __attribute__((aligned(16)));
     Hit damage __attribute__((aligned(16)));
@@ -75,8 +76,8 @@ int weapon_start_health_drain(char *target,int weapon_id,int owner)
     mode=IsEffect1271(mapped) || IsEffect3_1271(mapped);
     {
         if(H(P(target,0x24),0x46)!=5) return 1;
-        if(!(*(unsigned short *)(target+0x34)&0x1000)) return 1;
-        if(*(signed char *)(target+0x20)<0) return 1;
+        if(!(target->flags&0x1000)) return 1;
+        if((signed char)target->state<0) return 1;
         if(!I(target,0x98)) return 1;
         {
             float *health=moby_get_private_value_0(target);

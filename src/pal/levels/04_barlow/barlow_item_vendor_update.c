@@ -3,6 +3,7 @@
    120 becomes 100, the two text ids change, the idle timer gets the 50 Hz scale, and the blend
    and smoothing rates are multiplied by 1.44 (1.2 squared) at the end. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 #define INT(p,o) (*(int *)((char *)(p)+(o)))
@@ -35,7 +36,6 @@ extern void DeleteMoby(char *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void moby_set_state(void *,int,int);
 extern void moby_reset_vars_defaults(char *);
-extern void *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void hero_copy_field_to_moby(u8 *);
 extern int hero_is_reachable_for_count(u8 *,int,float);
@@ -72,16 +72,16 @@ extern int moby_handle_request_slot_state(int);
 /* Offers the item in slot 0x27 of D_00139568 for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
    linked moby's flags. D_L04_001B2224[1] is set while the cutscene runs. */
-void barlow_item_vendor_update_pal(char *moby)
+void barlow_item_vendor_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     union { Quad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend;
     int facing;
     moby_reset_matching_effects_alt(moby);
 
-    switch ((u8)moby[0x20]) {
+    switch ((u8)(s8)moby->state) {
     case 0: {
         char *child;
         if (g_game_tick_counter < 2) return;
@@ -115,7 +115,7 @@ void barlow_item_vendor_update_pal(char *moby)
         *(char **)(vars+0x11c) = CreateMoby(0xd99);
         child = *(char **)(vars+0x11c);
         if (child) {
-            (*(char **)(vars+0x11c))[0x30] = moby[0x30];
+            (*(char **)(vars+0x11c))[0x30] = (s8)moby->update_dist;
             UHALF(*(char **)(vars+0x11c),0x32) = UHALF(moby,0x32);
             (*(char **)(vars+0x11c))[0x31] = 1;
             func_002A0F48(*(char **)(vars+0x11c));
@@ -146,18 +146,18 @@ void barlow_item_vendor_update_pal(char *moby)
     case 2:
         g_cutscene_flags[1] = 1;
         if (g_game_l04_mode == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             UHALF(moby,0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
             target.f[1] = 366.81f;
             target.f[2] = 63.0f;
-            qcopy(&rotation, (moby+0xf0));
+            qcopy(&rotation, moby->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],3.1415929794311523f);
             hero_reset_position_and_direction_pal(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
-            moby[0x31] = 1;
+            moby->in_view = 1;
             UHALF(moby,0x34) &= 0xfffe;
             if (((u8 *)moby)[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
             if (g_player_bolts[0] < ((WeaponSettings *)(g_item_l04_record_table + g_item_slot_to_record[0x27]*0xE0))->cost) moby_set_state(moby,3,-1);
@@ -193,18 +193,18 @@ void barlow_item_vendor_update_pal(char *moby)
         int save;
         g_cutscene_flags[1] = 1;
         if (g_game_l04_mode == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             UHALF(moby,0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
             target.f[1] = 366.81f;
             target.f[2] = 63.0f;
-            qcopy(&rotation, (moby+0xf0));
+            qcopy(&rotation, moby->rot);
             rotation.f[2] = FastAddRotations(rotation.f[2],-1.5707964897155762f);
             hero_reset_position_and_direction_pal(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
-            moby[0x31] = 1;
+            moby->in_view = 1;
             UHALF(moby,0x34) &= 0xfffe;
             if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
             if (!g_skill_point_zone_flag) {
@@ -240,12 +240,12 @@ void barlow_item_vendor_update_pal(char *moby)
     smoothing = 0.02f;
     blend = 0.3f;
     facing = 0;
-    if ((u8)moby[0x20] >= 2) {
+    if ((u8)(s8)moby->state >= 2) {
         FLOAT(moby,0xf0) = 0.0f;
         if (((u8 *)moby)[0x43] == 1) {
             float distance, angle;
             facing = 1;
-            distance = vec_distance_xy(moby+0x10,g_hero_state.position);
+            distance = vec_distance_xy(moby->position,g_hero_state.position);
             if (distance < 8.0f) {
                 angle = fast_arc_tan(g_hero_state.target[0]-FLOAT(moby,0x10),g_hero_state.target[1]-FLOAT(moby,0x14));
                 if (FastDiffRots(FLOAT(moby,0xf8),angle) < 1.5707964897155762f) {
@@ -264,7 +264,7 @@ stopTracking:
                 INT(vars,0x118) = FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 angle = FastAddRotations(FLOAT(moby,0xf8),math_random_float_range(-90.0f,90.0f)*turn);
                 vec_build_spherical_offset((float *)(vars+0x100),6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
-                FastVecAdd(vars+0x100,vars+0x100,moby+0x10);
+                FastVecAdd(vars+0x100,vars+0x100,moby->position);
             }
             if (INT(vars,0x114) != 0) {
                 qcopy(&target, (g_hero_state.target));
@@ -278,7 +278,7 @@ stopTracking:
     }
     if (facing) {
         float yaw, pitch;
-        qcopy(&rotation, (moby+0x10));
+        qcopy(&rotation, moby->position);
         rotation.f[2] += 2.0f;
         FastVecSub(&difference,&target,&rotation);
         yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),FLOAT(moby,0xf8));

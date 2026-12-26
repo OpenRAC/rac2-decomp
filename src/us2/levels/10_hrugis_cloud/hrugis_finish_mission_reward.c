@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { u8 pad[0x270]; s32 effect; } RewardOwnerState;
 extern u8 *g_moby_pool_base;
 extern u8 g_effect_l10_record_table[];
@@ -35,10 +36,10 @@ extern int request_begin_slot(s32, s32, s32, s32, s32);
    into D_L10_001B143C and calls func_L10_00423500, and bit 0x10 calls
    func_002B49E0(3, 1, 4, 0, 0). One variable, tmp, holds the state and later the 0x40
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
-void hrugis_finish_mission_reward_us2(u8 *obj, s32 kind) {
-    u8 *s = *(u8 **)(obj + 0x68);
-    u8 *other = g_moby_pool_base + *(s32 *)(s + 0x24) * 256;
-    RewardOwnerState *os = *(RewardOwnerState **)(other + 0x68);
+void hrugis_finish_mission_reward_us2(Moby *obj, s32 kind) {
+    u8 *s = obj->pvars;
+    Moby *other = g_moby_pool_base + *(s32 *)(s + 0x24) * 256;
+    RewardOwnerState *os = other->pvars;
     s32 id = os->effect;
     s32 n, reward, tmp, capped;
     u8 multiplier;

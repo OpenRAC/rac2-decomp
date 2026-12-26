@@ -1,11 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
 #define H ((Hero *)D_00189E20)
 
-#include "include_asm.h"
-#include "names.h"
 extern char *g_moby_instance_table;
 
 extern char g_sound_state[];
@@ -43,19 +43,19 @@ static __inline__ void clear_link(char *pvars)
 
 /* Advances the object's timed activation states and maintains its linked effect. */
 /* Runs the timed states of the lightning beam object and keeps its sound effect linked. */
-void lightning_l16_beam_update(char *moby)
+void lightning_l16_beam_update(Moby *moby)
 {
-    char *pvars = *(char **)(moby + 104);
+    char *pvars = moby->pvars;
     char *target;
     int voice;
     char *voice_record;
-    if (*(unsigned char *)(moby + 32) != 0) {
-        if (*(unsigned char *)(moby + 32) == 1) {
+    if (moby->state != 0) {
+        if (moby->state == 1) {
             target = g_moby_instance_table + *(int *)(pvars + 1576) * 256;
             if (target == 0 || *(unsigned char *)(target + 32) == 254 || *(unsigned char *)(target + 32) == 253) {
                 if (IsPointInCuboid((&H->c[128]), *(int *)(pvars + 1632))) {
                     clear_link(pvars);
-                    *(unsigned char *)(moby + 32) = 2;
+                    moby->state = 2;
                     goto active;
                 }
             }
@@ -68,11 +68,11 @@ void lightning_l16_beam_update(char *moby)
 active:
     if (g_beam_active_flag)
         return;
-    switch (*(unsigned char *)(moby + 32)) {
+    switch (moby->state) {
     case 0:
         start_vendor_beam_pulse(moby);
         *(unsigned short *)(pvars + 16) = *(unsigned short *)(pvars + 12);
-        *(unsigned char *)(moby + 32) = 1;
+        moby->state = 1;
         *(float *)(pvars + 1572) = 2.5f;
         *(short *)(pvars + 8) = 1;
         *(short *)(pvars + 10) = 1;
@@ -82,7 +82,7 @@ active:
         break;
     case 2:
         if (FastDecTimer(pvars + 16)) {
-            *(unsigned char *)(moby + 32) = 3;
+            moby->state = 3;
             *(short *)(pvars + 16) = 120;
         }
         break;
@@ -96,7 +96,7 @@ active:
         }
         if (FastDecTimer(pvars + 16)) {
             if (*(short *)(pvars + 6))
-                *(unsigned char *)(moby + 32) = 2;
+                moby->state = 2;
             *(short *)(pvars + 16) = 0;
         } else if (*(short *)(pvars + 18) == 0) {
             start_vendor_beam_pulse(moby);

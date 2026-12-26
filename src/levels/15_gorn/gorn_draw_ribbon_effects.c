@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void AttachManipulator(unsigned char *, int, unsigned char *);
 extern void moby_set_record_callback(int, void *);
@@ -67,8 +68,8 @@ extern char g_part_channel_points[];
 /* Sets the level's four effect blocks up: the screen context first, then, when
    the level's own record says the object is idle, the four blocks of the
    effect data, each with its own size and colour. */
-void gorn_draw_ribbon_effects(void *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void gorn_draw_ribbon_effects(Moby *moby) {
+    char *vars = moby->pvars;
 
     VU1_addGSregister(0x42, 0x48);
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], 0x40404040);
@@ -91,7 +92,7 @@ extern float FastAddRotations(float, float);
 extern void *state_get_stored_pointer_value(void);
 extern void level_append_object(void *, void *, int, int);
 extern void moby_reset_action_state(void *);
-extern void gorn_ship_init(char *);
+extern void gorn_ship_init(Moby *);
 extern void gorn_ship_update_flight(void *, int);
 extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
@@ -100,18 +101,18 @@ extern int math_random_int_below(int);
 extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 /* Per-frame update of the Gorn enemy ship moby (class 4625): arms it, runs its route, fades it in and out, and drops it when it falls out of the level. */
-void gorn_ship_update(unsigned char *moby) {
+void gorn_ship_update(Moby *moby) {
     float point[4] __attribute__((aligned(16)));
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     float ratio;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         if (!state_get_stored_pointer_value()) return;
         gorn_ship_init((char *)moby);
         if (*(int *)(vars + 0x264))
             level_append_object(moby, ResetGroupToPathStart, 0, 0);
-        qcopy(vars + 0x430, moby + 0x10);
+        qcopy(vars + 0x430, moby->position);
         break;
     case 1:
         gorn_ship_update_flight(moby, 0);
@@ -119,70 +120,70 @@ void gorn_ship_update(unsigned char *moby) {
     case 2:
         gorn_ship_update_flight(moby, 1);
         if (fast_dec_word_timer(vars + 0x274)) {
-            moby[0x20] = 3;
+            moby->state = 3;
             *(int *)(vars + 0x274) = 180;
         }
         break;
     case 3:
         gorn_ship_update_flight(moby, 1);
         ratio = IntToFloat(*(int *)(vars + 0x274)) / IntToFloat(180);
-        moby[0x23] = FloatToInt((1.0f - ratio) * 95.0f) + 32;
+        moby->alpha = FloatToInt((1.0f - ratio) * 95.0f) + 32;
         if (fast_dec_word_timer(vars + 0x274)) {
-            *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
-            moby[0x20] = 4;
+            moby->collision = *(int *)(moby->pclass + 0x10);
+            moby->state = 4;
             *(int *)(vars + 0x274) = 600;
-            moby[0x23] = 128;
-            *(unsigned short *)(moby + 0x34) &= 0xFFF7;
+            moby->alpha = 128;
+            moby->flags &= 0xFFF7;
         }
         break;
     case 4:
         gorn_ship_update_flight(moby, 0);
         if (fast_dec_word_timer(vars + 0x274)) {
-            *(int *)(moby + 0x98) = 0;
-            moby[0x20] = 5;
+            moby->collision = 0;
+            moby->state = 5;
             *(int *)(vars + 0x274) = 180;
-            *(unsigned short *)(moby + 0x34) |= 8;
+            moby->flags |= 8;
         }
         break;
     case 5:
         gorn_ship_update_flight(moby, 1);
         ratio = IntToFloat(*(int *)(vars + 0x274)) / IntToFloat(180);
-        moby[0x23] = FloatToInt(ratio * 95.0f) + 32;
+        moby->alpha = FloatToInt(ratio * 95.0f) + 32;
         if (fast_dec_word_timer(vars + 0x274)) {
-            *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
-            moby[0x20] = 2;
+            moby->collision = *(int *)(moby->pclass + 0x10);
+            moby->state = 2;
             *(int *)(vars + 0x274) = 480;
-            moby[0x23] = 32;
+            moby->alpha = 32;
         }
         break;
     case 6:
-        point[0] = *(float *)(moby + 0x10) + math_random_float_range(-3.0f, 3.0f);
-        point[1] = *(float *)(moby + 0x14) + math_random_float_range(-3.0f, 3.0f);
-        point[2] = *(float *)(moby + 0x18) + math_random_float_range(-3.0f, 3.0f);
+        point[0] = moby->position[0] + math_random_float_range(-3.0f, 3.0f);
+        point[1] = moby->position[1] + math_random_float_range(-3.0f, 3.0f);
+        point[2] = moby->position[2] + math_random_float_range(-3.0f, 3.0f);
         if (*(int *)(vars + 0x278) == 0) {
             part_spawn_shockwave_burst(point, 1, 24, 24, 24, 24, 24, 0, 3.0f, 1, 1, 1);
             *(int *)(vars + 0x278) = 1;
         }
-        if (math_random_int_below(12) == 0 && *(float *)(moby + 0x18) > 350.0f)
+        if (math_random_int_below(12) == 0 && moby->position[2] > 350.0f)
             part_spawn_shockwave_burst(point, 0, 4, 4, 4, 4, 4, 0, 1.5f, 0, 0, 0);
-        *(float *)(moby + 0x18) -= *(float *)(vars + 0x27C);
+        moby->position[2] -= *(float *)(vars + 0x27C);
         *(float *)(vars + 0x27C) += 0.0005555555690079927f;
         *(float *)(vars + 0x404) = FastAddRotations(*(float *)(vars + 0x404), 0.0014544413425028324f);
-        euler_rotation_basis(moby + 0xC0, vars + 0x400);
+        euler_rotation_basis(moby->rot_rows, vars + 0x400);
         gorn_ship_spawn_damage_effects(moby);
-        if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
-            *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
-            *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f)
+        if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f)
             moby_reset_action_state(moby);
         break;
     case 7:
-        FastVecAdd(moby + 0x10, vars + 0x410, moby + 0x10);
+        FastVecAdd(moby->position, vars + 0x410, moby->position);
         *(float *)(vars + 0x418) -= 0.003055555745959282f;
         *(float *)(vars + 0x404) = FastAddRotations(*(float *)(vars + 0x404), 0.02617994323372841f);
-        euler_rotation_basis(moby + 0xC0, vars + 0x400);
-        if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
-            *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
-            *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
+        euler_rotation_basis(moby->rot_rows, vars + 0x400);
+        if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
             DeleteMoby(moby);
             return;
         }
@@ -198,7 +199,6 @@ extern u8 g_ship_sound_slots[];
 extern s32 PlayMobySound(s32 a, s32 b, void *c);
 extern s32 math_random_int_below(s32 a);
 extern f32 math_random_float_range(f32 a, f32 b);
-extern void moby_transform_joint_to_world(void *obj, s32 a, void *out);
 extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, f32 e, f32 f, f32 g, f32 h, s32 i, s32 j, s32 k, s32 l);
 extern s32 FloatToInt(f32 a);
 extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
@@ -208,8 +208,8 @@ extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radiu
 /* Adds damage effects to the Gorn ship: crackling sparks and puffs of smoke that grow as it loses parts. */
 void gorn_ship_spawn_damage_effects(void *object)
 {
-    u8 *obj = (u8 *)object;
-    u8 *vars = *(u8 **)(obj + 0x68);
+    Moby *obj = (u8 *)object;
+    u8 *vars = obj->pvars;
     u8 *sound_slot = g_ship_sound_slots + *(s32 *)(vars + 0x458) * 0x70;
     f32 from_point[4] __attribute__((aligned(16)));
     f32 to_point[4] __attribute__((aligned(16)));
@@ -256,7 +256,6 @@ typedef struct GornEffectCamera {
 } GornEffectCamera;
 extern GornEffectCamera g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
@@ -304,10 +303,10 @@ void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
 }
 
 /* Sets up the Gorn ship the first time: its health, joint positions and the table of part positions. */
-void gorn_ship_init(char *moby)
+void gorn_ship_init(Moby *moby)
 {
     GornOwnerFields *moby_fields = (GornOwnerFields *)moby;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *motion_data;
     char *joint14_offset = state + 0x2B0;
     char *joint16_offset = state + 0x2F0;
@@ -315,17 +314,17 @@ void gorn_ship_init(char *moby)
     char *joint15_offset = state + 0x370;
     char *joint17_offset = state + 0x3B0;
     char *joint19_offset = state + 0x3F0;
-    char *position = moby + 0x10;
+    char *position = moby->position;
     motion_data = (char *)moby_get_motion_data((unsigned char *)moby);
     *(int *)(motion_data + 0x148) = FloatToInt(150.0f);
     moby_init_spawned_sub_object(moby, 1);
     GF(0x180) = 150.0f;
-    moby[0x20] = 1;
-    *(unsigned char *)(moby + 0x30) = 255;
-    *(unsigned short *)(moby + 0x32) = 0x1FF;
-    *(float *)(moby + 0x2C) = 0.675f;
-    *(unsigned short *)(moby + 0x34) |= 0x100;
-    *(unsigned short *)(moby + 0x7C) = 63;
+    moby->state = 1;
+    moby->update_dist = 255;
+    moby->draw_dist = 0x1FF;
+    moby->scale = 0.675f;
+    moby->flags |= 0x100;
+    moby->parts_left = 63;
     GI(0x458) = -1;
     GI(0x268) = 1;
     GI(0x270) = 0;
@@ -407,20 +406,20 @@ void gorn_ship_init(char *moby)
 }
 
 /* Turns the ship's eight parts toward the camera by building a rotation for each joint pair. */
-void gorn_ship_aim_parts(char *moby) {
+void gorn_ship_aim_parts(Moby *moby) {
     float forward[4], up[4], side[4], axis1[4], axis2[4];
     float matrix1[16], matrix2[16], to_camera[4], projection[4];
     float angle, dot;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *motion_data = (char *)moby_get_motion_data((unsigned char *)moby);
     *(GornQuad *)forward = 0; *(GornQuad *)up = 0; *(GornQuad *)side = 0;
     *(GornQuad *)axis1 = 0; *(GornQuad *)axis2 = 0;
     forward[0] = 1.0f; up[2] = 1.0f; side[1] = 1.0f;
     axis1[2] = 1.0f; axis2[1] = 1.0f;
     if (*(int *)(motion_data + 0x120) == 0) return;
-    matrix_mul_vec3(forward, forward, moby + 0xC0);
-    matrix_mul_vec3(up, up, moby + 0xC0);
-    matrix_mul_vec3(side, side, moby + 0xC0);
+    matrix_mul_vec3(forward, forward, moby->rot_rows);
+    matrix_mul_vec3(up, up, moby->rot_rows);
+    matrix_mul_vec3(side, side, moby->rot_rows);
     moby_transform_joint_point(moby, 14, matrix1);
     moby_transform_joint_point(moby, 15, matrix2);
     FastVecSub(to_camera, g_camera_l15_position, matrix1 + 12);
@@ -492,16 +491,16 @@ void gorn_ship_aim_parts(char *moby) {
 /* func_L15_00435E80 is in L15_00435E80.c. */
 
 /* Puts the object into its falling state with a long timer and full health value. */
-void gorn_ship_start_falling(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void gorn_ship_start_falling(Moby *moby) {
+    char *vars = moby->pvars;
 
     *(int *)(vars + 0x270) = 1;
     *(int *)(vars + 0x274) = 0x1E0;
-    *(char *)(moby + 0x23) = 0x20;
-    *(char *)(moby + 0x20) = 2;
-    *(unsigned short *)(moby + 0x34) |= 8;
+    moby->alpha = 0x20;
+    moby->state = 2;
+    moby->flags |= 8;
     *(float *)(vars + 0x180) = 450.0f;
-    *(int *)(moby + 0x98) = 0;
+    moby->collision = 0;
 }
 
 /* func_L15_004360D8 is in L15_004360D8.c. */
@@ -548,12 +547,12 @@ void gorn_path_mover_fire_shots(char *moby) {
 /* Advance through the path points, pausing when an odd encoded action supplies
    a duration in seconds. The path has a 16-byte header and 16-byte points. */
 void UpdateGornPathMover(char *object) {
-    char *mover = object;
-    char *state = *(char **)(mover + 0x68);
+    Moby *mover = object;
+    char *state = mover->pvars;
 
-    switch (*(unsigned char *)(mover + 0x20)) {
+    switch (mover->state) {
     case 0:
-        *(unsigned char *)(mover + 0x30) = 0xFF;
+        mover->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0) {
             return;
         }
@@ -575,14 +574,14 @@ void UpdateGornPathMover(char *object) {
             index = *(int *)(state + 0x26C);
             *(int *)(state + 0x26C) = index + 1;
             if (index + 1 == path->count - 1) {
-                *(unsigned char *)(mover + 0x20) = 3;
+                mover->state = 3;
             } else {
                 float action = path->points[index].action;
 
                 if (action != -1.0f) {
                     if ((FloatToInt(action) & 1) != 0) {
                         *(int *)(state + 0x274) = (FloatToInt(action) >> 1) * 0x3C;
-                        *(unsigned char *)(mover + 0x20) = 2;
+                        mover->state = 2;
                     }
                 }
                 follower_set_push_vector(mover, (char *)&path->points[*(int *)(state + 0x26C)]);
@@ -596,7 +595,7 @@ void UpdateGornPathMover(char *object) {
     }
     case 2:
         if (fast_dec_word_timer((int *)(state + 0x274)) != 0) {
-            *(unsigned char *)(mover + 0x20) = 1;
+            mover->state = 1;
         }
         break;
     }
@@ -605,18 +604,18 @@ void UpdateGornPathMover(char *object) {
 
 /* Sets up the Gorn path mover the first time: health, size and starting path counters. */
 void gorn_path_mover_init(char *moby) {
-    char *mover = moby;
-    char *vars = *(char **)(mover + 0x68);
+    Moby *mover = moby;
+    char *vars = mover->pvars;
     char *owner = (char *)moby_get_motion_data((unsigned char *)moby);
 
     *(int *)(owner + 0x148) = 100;
     moby_init_spawned_sub_object(mover, 1);
     *(float *)(vars + 0x180) = 100.0f;
-    *(unsigned char *)(mover + 0x20) = 1;
-    *(unsigned char *)(mover + 0x30) = 0xFF;
-    *(unsigned short *)(mover + 0x32) = 0x1FF;
-    *(unsigned short *)(mover + 0x34) |= 0x100;
-    *(float *)(mover + 0x2C) = 0.20000000298023224f;
+    mover->state = 1;
+    mover->update_dist = 0xFF;
+    mover->draw_dist = 0x1FF;
+    mover->flags |= 0x100;
+    mover->scale = 0.20000000298023224f;
     *(float *)(vars + 0x278) = 10.0f;
     *(int *)(vars + 0x26C) = 0;
     *(int *)(vars + 0x270) = 0;
@@ -755,9 +754,9 @@ extern void euler_rotation_basis(void *, void *);
    loop.  The sign test is a store followed by a conditional store, which gives retail's
    `bc1f` with the first store in its slot and lets the constant 1 be shared by both stores. */
 /* Per-frame update of a Gorn moby (class 4729): finds the nearest group, aims at it and spins its parts. */
-void gorn_group_aim_update(unsigned char *moby)
+void gorn_group_aim_update(Moby *moby)
 {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     unsigned short *p;
     unsigned short *q;
     unsigned char *record;
@@ -768,7 +767,7 @@ void gorn_group_aim_update(unsigned char *moby)
     float distance;
     float turn_b;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         best_group = -1;
         best_distance = 9999.0f;
@@ -779,7 +778,7 @@ void gorn_group_aim_update(unsigned char *moby)
                 record = g_gorn_group_record_base[0] + ((*p & 0x7FFF) << 6);
                 if (record == 0)
                     break;
-                distance = vec_distance_xy(record + 0x30, moby + 0x10);
+                distance = vec_distance_xy(record + 0x30, moby->position);
                 if (distance < best_distance) {
                     best_distance = distance;
                     best_group = i;
@@ -795,7 +794,7 @@ void gorn_group_aim_update(unsigned char *moby)
         *(float *)(vars + 0xC) = FastSin(*(float *)(vars + 0x1C)) * *(float *)(vars + 0x28);
         math_update_wrapped_angle_offset(moby, vars + 0x1C, vars + 0xC, *(float *)(vars + 0x28),
                       *(float *)(vars + 0x2C) * 0.000290888245f, -1.0f);
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         BuildObjectAttachmentTransforms(moby, vars + 0x40, 20, *(int *)(vars + 4), *(int *)vars,
                           *(int *)(vars + 8), 7, 0);
         if (vars[0x8A] == 0) {
@@ -815,14 +814,14 @@ void gorn_group_aim_update(unsigned char *moby)
                 level_set_record_payload_by_key(vars + 0x40, 1, (short)*q, vars + 0x6A0);
         }
         vars[0x8D] = 1;
-        *(unsigned short *)(moby + 0x34) |= 0x104;
-        euler_rotation_basis(moby + 0xC0, moby + 0xF0);
+        moby->flags |= 0x104;
+        euler_rotation_basis(moby->rot_rows, moby->rot);
         *(float *)(vars + 0x38) = math_random_signed_float_range(27.0f, 52.0f) * 0.000290888245f;
         turn_b = math_random_signed_float_range(25.0f, 37.0f) * 0.000290888245f;
         *(float *)(vars + 0x3C) = turn_b;
         if (0.0f <= *(float *)(vars + 0x38) * turn_b)
             *(float *)(vars + 0x3C) = -turn_b;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
         math_update_wrapped_angle_offset(moby, vars + 0x1C, vars + 0xC, *(float *)(vars + 0x28),

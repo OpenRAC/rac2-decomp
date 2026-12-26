@@ -5,6 +5,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern int fast_dec_byte_timer(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -19,7 +20,7 @@ extern int FloatToInt(float);
 
 
 /* Emit layered sparks while the object's effect timer remains active. */
-void EmitLayeredSparks_pal(char *moby)
+void EmitLayeredSparks_pal(Moby *moby)
 {
     float position[4], offset[4], velocity[4];
     int count, rotation;
@@ -27,17 +28,17 @@ void EmitLayeredSparks_pal(char *moby)
     int first_style;
     int first_kind, first_alpha, second_kind, second_alpha;
     float size;
-    if (!*(unsigned char *)(moby + 0xBC))
+    if (!moby->unk_BC)
         return;
-    fast_dec_byte_timer(moby + 0xBC);
+    fast_dec_byte_timer(&moby->unk_BC);
     first_style = 7;
     first_kind = 2;
     first_alpha = 127;
-    FastVecScale(position, moby + 0xD0, 0.1f);
-    FastVecAdd(position, position, moby + 0x10);
-    FastVecScale(offset, moby + 0xC0, 0.275f);
+    FastVecScale(position, moby->rot_rows[1], 0.1f);
+    FastVecAdd(position, position, moby->position);
+    FastVecScale(offset, moby->rot_rows, 0.275f);
     FastVecAdd(position, position, offset);
-    FastVecScale(velocity, moby + 0xD0, 0.120000005f);
+    FastVecScale(velocity, moby->rot_rows[1], 0.120000005f);
     for (count = 3; count >= 0; count--) {
         char *particle;
         rotation = math_random_int_below(16);
@@ -48,7 +49,7 @@ void EmitLayeredSparks_pal(char *moby)
             char *sub;
             sub = particle + 0x20;
             *(short *)(particle + 10) = first_style;
-            *(unsigned char *)(particle + 9) = ((*(short *)(moby + 0x32) >> 5) << 4) + FloatToInt(4.0f);
+            *(unsigned char *)(particle + 9) = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(int *)(sub + 4) = first_kind;
             *(unsigned char *)(sub + 10) = first_alpha;
             *(unsigned char *)(sub + 11) = *(unsigned char *)(particle + 10);
@@ -65,7 +66,7 @@ void EmitLayeredSparks_pal(char *moby)
             char *sub;
             int brightness;
             sub = particle + 0x20;
-            brightness = ((*(short *)(moby + 0x32) >> 5) << 4) + FloatToInt(4.0f);
+            brightness = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(short *)(particle + 10) = style;
             *(unsigned char *)(particle + 9) = brightness;
             *(unsigned char *)(particle + 8) = math_random_int_below(255);

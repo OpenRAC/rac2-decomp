@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L18_0043ECA0, the PAL copy of func_L18_00439960: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L18_002CFF48 becomes func_PAL_L18_002CFE30; expr 0.083333336f becomes 0.10000001f; wrap F(state,0x84) (({e}) * 5.0f + 2.0f) * 0.16666667f; wrap ((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f (({e}) * . */
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 #define I(p,o) (*(int *)((u8 *)(p)+(o)))
 #define F(p,o) (*(float *)((u8 *)(p)+(o)))
@@ -31,16 +32,16 @@ extern int PlayMobySound(int,int,void *);
 extern float FastCos(float),math_move_angle_toward_target(float,float,float);
 extern void hero_detach_from_object_pal(int),mat_combine_and_store(void *,void *,void *,void *);
 /* Mover that glides to a waypoint when triggered, carrying the hero with it (PAL: 50 Hz timings). */
-void triggered_l18_mover_update_pal(u8 *obj)
+void triggered_l18_mover_update_pal(Moby *obj)
 {
     float old_position[4] __attribute__((aligned(16)));
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj+0x68);
+    u8 *state = obj->pvars;
     float ease;
-    *(TI128 *)old_position = *(TI128 *)(obj+0x10);
-    *(TI128 *)old_rotation = *(TI128 *)(obj+0xF0);
+    *(TI128 *)old_position = *(TI128 *)obj->position;
+    *(TI128 *)old_rotation = *(TI128 *)obj->rot;
     switch (B(obj,0x20)) {
     case 0:
         if (I(state,0x80)==-1) {
@@ -50,13 +51,13 @@ void triggered_l18_mover_update_pal(u8 *obj)
         }
         I(state,0x88)=0;
         I(state,0x5C)|=1;
-        *(TI128 *)(state+0x60) = *(TI128 *)(obj+0x10);
-        *(TI128 *)(state+0x70) = *(TI128 *)(obj+0xF0);
+        *(TI128 *)(state+0x60) = *(TI128 *)obj->position;
+        *(TI128 *)(state+0x70) = *(TI128 *)obj->rot;
         if (g_trigger_l18_flags.flags[I(state,0x8C)] ||
             (B(obj,0xB0)!=255 && B(state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
             (I(state,0x98)!=-1 && coll_point_inside_region(g_hero_position,I(state,0x98)))) {
-            qcopy_nc(obj+0x10,g_waypoint_table[I(state,0x80)].position);
-            qcopy_nc(obj+0xF0,g_waypoint_table[I(state,0x80)].rotation);
+            qcopy_nc(obj->position,g_waypoint_table[I(state,0x80)].position);
+            qcopy_nc(obj->rot,g_waypoint_table[I(state,0x80)].rotation);
             H(obj,0x34)|=2;
             if (!B(state,0x91)) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
@@ -74,29 +75,29 @@ void triggered_l18_mover_update_pal(u8 *obj)
     effects:
         if (!B(state,0x91) && moby_get_hit(obj,0x40000,0)) {
             if (I(state,0x94)!=-1) B(g_moby_l18_table+I(state,0x94)*256,0xBC)=1;
-            FastVecAdd(delta,obj+0xD0,obj+0xE0);
+            FastVecAdd(delta,obj->rot_rows[1],obj->rot_rows[2]);
             vec_scale_to_length(delta,delta,0.10000001f);
-            FastVecAdd(offset,obj+0x10,obj+0xE0);
+            FastVecAdd(offset,obj->position,obj->rot_rows[2]);
             SpawnExplosionEffects_pal(obj,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris_pal(obj,31,3,6,3,6,delta,255);
             H(obj,0x34)|=1;
             B(obj,0x31)=0;
             I(obj,0x98)=0;
-            if (*(s16 *)(obj+0xAA)==0x10ED) PlayMobySound(0,0,obj);
+            if (obj->oclass==0x10ED) PlayMobySound(0,0,obj);
             if (B(state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
             moby_set_state(obj,2,-1);
         }
         B(obj,0xA8)=255;
         break;
     case 2:
-        if (flag_set_first_pending(obj) && (*(s16 *)(obj+0xAA)==0xEDB || *(s16 *)(obj+0xAA)==0x1146)) PlayMobySound(0,0,obj);
+        if (flag_set_first_pending(obj) && (obj->oclass==0xEDB || obj->oclass==0x1146)) PlayMobySound(0,0,obj);
         F(state,0x88)+=1.0f/((((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f) * 1.0f);
         if (F(state,0x88)>1) F(state,0x88)=1;
         ease=1.0f-FastCos(F(state,0x88)*3.1415927f);
         ease*=0.5f;
         FastVecSub(delta,g_waypoint_table[I(state,0x80)].position,state+0x60);
         FastVecScale(delta,delta,ease);
-        FastVecAdd(obj+0x10,state+0x60,delta);
+        FastVecAdd(obj->position,state+0x60,delta);
         R(obj,0xF8)=math_move_angle_toward_target(F(state,0x78),g_waypoint_table[I(state,0x80)].rotation[2],ease);
         R(obj,0xF4)=math_move_angle_toward_target(F(state,0x74),g_waypoint_table[I(state,0x80)].rotation[1],ease);
         R(obj,0xF0)=math_move_angle_toward_target(F(state,0x70),g_waypoint_table[I(state,0x80)].rotation[0],ease);
@@ -109,7 +110,7 @@ void triggered_l18_mover_update_pal(u8 *obj)
         break;
     }
     if (B(obj,0x20)<3) {
-        FastVecSub(delta,obj+0x10,old_position);
-        mat_combine_and_store(state+0x20,delta,old_rotation,obj+0xF0);
+        FastVecSub(delta,obj->position,old_position);
+        mat_combine_and_store(state+0x20,delta,old_rotation,obj->rot);
     }
 }

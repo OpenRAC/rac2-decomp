@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_glow_ring_pulse_away_point[];
@@ -15,15 +15,15 @@ extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow ring: moves four pulsing sprites around the ring, fading their colour, and spawns one particle for each. */
-void glow_ring_update_variant_pal(unsigned char *moby)
+void glow_ring_update_variant_pal(Moby *moby)
 {
-    GlowState *glow = *(GlowState **)(moby + 0x68);
+    GlowState *glow = moby->pvars;
     float point[4];
     float step[4];
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)(moby + 0x10);
+    *(Quadword *)src = *(Quadword *)moby->position;
     src[2] += 0.25f;
     FastVecSub(point, g_glow_ring_pulse_away_point, src);
     vec_scale_to_length(point, point, -0.3f);

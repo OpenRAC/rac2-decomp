@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern float fast_arc_tan(float, float);
@@ -8,16 +10,16 @@ extern float vec_distance_xy(const void *, const void *);
 extern void object_swing_along_arc(unsigned char *);
 
 /* Turns the trooper toward its target, tilts it up or down to aim, then runs the move step. */
-void trooper_aim_at_target(unsigned char *object) {
+void trooper_aim_at_target(Moby *object) {
     Vector position;
-    unsigned char *state = *(unsigned char **)(object + 0x68);
-    if (*(unsigned short *)(object + 0x96) < 65000)
-        ++*(unsigned short *)(object + 0x96);
-    *(float *)(state + 0xF8) = fast_arc_tan(*(float *)(state + 0x50) - *(float *)(object + 0x10),
-                                           *(float *)(state + 0x54) - *(float *)(object + 0x14));
-    *(float *)(state + 0xF8) = fast_subtract_rotations(*(float *)(state + 0xF8), *(float *)(object + 0xF8));
+    unsigned char *state = object->pvars;
+    if (object->state_time < 65000)
+        ++object->state_time;
+    *(float *)(state + 0xF8) = fast_arc_tan(*(float *)(state + 0x50) - object->position[0],
+                                           *(float *)(state + 0x54) - object->position[1]);
+    *(float *)(state + 0xF8) = fast_subtract_rotations(*(float *)(state + 0xF8), object->rot[2]);
     moby_update_eased_node(object, state + 0x90, 0, 0.03f, 0.3f);
-    position.q = *(Quadword *)(object + 0x10);
+    position.q = *(Quadword *)object->position;
     position.f[2] += 2.0f;
     *(float *)(state + 0x174) = -fast_arc_tan(vec_distance_xy(&position, state + 0x50),
                                             *(float *)(state + 0x58) - position.f[2]);

@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L05_0042C880, the PAL copy of func_L05_003CD598: the same C, where 0xFF becomes 0xD4;
    0.0039215689f becomes 0.004716981f; 0x50FF4040 becomes 0x50204FFF; 0x10FF4040 becomes
    0x10204FFF. */
-#include "include_asm.h"
 typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_pickup_glow_away_point[];
 extern void FastVecSub(float *, void *, float *);
@@ -19,15 +20,15 @@ extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float)
 
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Advances the four glow sprites of an L05 ring and spawns a fading particle for each, tinted by its alpha (PAL: 50 Hz alpha scale). */
-void glow_l05_ring_draw_2_pal(unsigned char *object)
+void glow_l05_ring_draw_2_pal(Moby *object)
 {
-    GlowState *st = *(GlowState **)(object + 0x68);
+    GlowState *st = object->pvars;
     float pos[4];
     float step[4];
     float origin[4];
     int i;
 
-    *(Quadword *)origin = *(Quadword *)(object + 0x10);
+    *(Quadword *)origin = *(Quadword *)object->position;
     origin[2] += 0.25f;
     FastVecSub(pos, g_pickup_glow_away_point, origin);
     vec_scale_to_length(pos, pos, -0.3f);

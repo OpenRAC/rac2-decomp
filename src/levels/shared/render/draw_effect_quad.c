@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned long long U64;
 typedef int TI128 __attribute__((mode(TI)));
@@ -33,7 +34,7 @@ extern int FastTweenColor(int, int, float);
 extern U64 GetEffectTextureDescriptor(int);
 
 /* Draws the effect's quad twice, scaled by the two timers and faded through three colours. */
-void DrawEffectQuad(char *moby)
+void DrawEffectQuad(Moby *moby)
 {
     struct Packet packet;
     float matrix[16] __attribute__((aligned(16)));
@@ -45,7 +46,7 @@ void DrawEffectQuad(char *moby)
     float *uv_u, *uv_v;
     *(TI128 *)spin = 0;
     spin[2] = g_scratch_floats[0];
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     *(TI128 *)angles = *(TI128 *)spin;
     euler_to_matrix(matrix, angles);
     width_scale = *(float *)(vars + 8);
@@ -56,7 +57,7 @@ void DrawEffectQuad(char *moby)
     FastVecScale(matrix, matrix, width_scale);
     FastVecScale(matrix + 4, matrix + 4, width_scale);
     FastVecScale(matrix + 8, matrix + 8, depth_scale);
-    qcopy(matrix + 12, moby + 0x10);
+    qcopy(matrix + 12, moby->position);
     matrix[14] -= g_effect_depth_scale * *(float *)(vars + 12) * 0.5f;
     matrix[15] = 1.0f;
     if (*(float *)(vars + 8) < 1.0f)

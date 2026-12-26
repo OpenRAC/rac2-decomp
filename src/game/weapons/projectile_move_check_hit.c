@@ -10,6 +10,7 @@
  */
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -23,14 +24,14 @@ extern int CollLine(void *a, void *b, int c, void *d, int e);
    field, and marks the object when it is. */
 void projectile_move_check_hit(void *obj)
 {
-    void *moby = obj;
-    void *position = (char *)moby + 0x10;
-    void *vars = *(void **)((char *)moby + 0x68);
+    Moby *moby = obj;
+    void *position = moby->position;
+    void *vars = moby->pvars;
     TI128 local;
 
     *(TI128 *)&local = *(TI128 *)position;
     FastVecAdd(position, position, vars);
     vec_add_object_direction_scaled(position, vars, g_projectile_speed * 2.7777778e-05f);
     if (CollLine(&local, position, 0x10, moby, 0) != 0)
-        *(unsigned char *)((char *)moby + 0x20) = 8;
+        moby->state = 8;
 }

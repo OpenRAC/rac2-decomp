@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
 
 typedef struct Node {
     u8 pad0[0x28];
@@ -23,13 +19,13 @@ extern Node *g_flag_node_list_head[1] __attribute__((sda));
 
 /* state 0 starts the effect, state 1 flags every live node of four ids */
 /* Starts an effect, then in state 1 marks every live object of four kinds with a flag while the level is in a special mode. */
-void flag_nodes_effect_update(u8 *moby) {
+void flag_nodes_effect_update(Moby *moby) {
     Node *node;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
-        moby[0x20] = 1;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         break;
     case 1:
         if (g_level_progress_state == 2 && g_level_state_word == 3) {

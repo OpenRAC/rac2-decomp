@@ -1,6 +1,7 @@
 /* func_L00_002D2E68 in its own unit: the mode word is read through $gp, so the unit needs -G8
    (given by its name). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Word, byte and pointer views of the resident hero state at the offsets read here. */
 typedef union { u8 b[0x2600]; s32 i[0x980]; u8 *ptr[0x980]; } Hero2E68;
@@ -26,7 +27,7 @@ void hero_set_objects_flag_bit(void)
     u8 *base;
     u8 *guard;
     u8 *slot;
-    u8 *obj;
+    Moby *obj;
     u8 *hero;
     u8 *tail;
     s32 i;
@@ -56,11 +57,11 @@ void hero_set_objects_flag_bit(void)
             continue;
         slot = base + i * 0x50;
         obj = *(u8 **)(slot + 0x1220);
-        if (obj) *(u16 *)(obj + 0x34) |= 1;
+        if (obj) obj->flags |= 1;
         obj = *(u8 **)(slot + 0x1224);
-        if (obj) *(u16 *)(obj + 0x34) |= 1;
+        if (obj) obj->flags |= 1;
         obj = *(u8 **)(slot + 0x1228);
-        if (obj) *(u16 *)(obj + 0x34) |= 1;
+        if (obj) obj->flags |= 1;
     }
     tail = H->ptr[0x131C / 4];
     if (tail) *(u16 *)(tail + 0x34) |= 1;

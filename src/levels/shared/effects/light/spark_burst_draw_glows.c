@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
@@ -16,10 +17,10 @@ extern int g_spark_glow_color_d_start[] NOT_SDA;
 extern int g_spark_glow_color_d_end[] NOT_SDA;
 
 /* Draws four coloured glow sprites at the current point along the curved path of the spark burst. */
-void spark_burst_draw_glows(char *object)
+void spark_burst_draw_glows(Moby *object)
 {
     float a[4], b[4], position[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float factor = FastSin(*(float *)(state + 0x4c) * 3.1415927f);
     unsigned int color;
     float angle, fraction;

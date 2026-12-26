@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef union { u8 b[0x2600]; s32 i[0x980]; f32 f[0x980]; char *ptr[0x980]; } Hero;
 extern f32 D_L16_001B1AD0_gp[][4] SDATA(D_L16_001B1AD0);
 extern f32 D_L16_001B1AF0_gp[] SDATA(D_L16_001B1AF0);
@@ -26,22 +27,22 @@ extern char *SpawnEA7Moby_pal(char *, char *, char *, s32, f32);
 /* Once the refire timer runs out while a fire button is held: places the alternating muzzle
    and the aim point in the turret's frame, aims at the hit of a ray (or the camera-line
    collision point, or the far end of the camera line), spawns the projectile and rearms. */
-void FireAlternatingMuzzleShot_pal(char *moby) {
+void FireAlternatingMuzzleShot_pal(Moby *moby) {
     char muzzle[16], aim[16], far[16], near[16], velocity[16];
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     f32 speed;
 
     if (!fast_dec_word_timer(state + 0x8C)) return;
     if (!(g_pad_pressed_flags & 0xA0)) return;
-    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[*(s32 *)(state + 0x88)], moby + 0xC0);
-    FastVecAdd(muzzle, muzzle, moby + 0x10);
-    matrix_mul_vec3(aim, D_L16_001B1AF0_gp, moby + 0xC0);
-    FastVecAdd(aim, aim, moby + 0x10);
+    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[*(s32 *)(state + 0x88)], moby->rot_rows);
+    FastVecAdd(muzzle, muzzle, moby->position);
+    matrix_mul_vec3(aim, D_L16_001B1AF0_gp, moby->rot_rows);
+    FastVecAdd(aim, aim, moby->position);
     vec_scale_to_length(near, g_camera_l16_position + 0x230, 2.0f);
     FastVecAdd(near, near, g_camera_l16_position);
     vec_scale_to_length(far, g_camera_l16_position + 0x230, 120.0f);
     FastVecAdd(far, far, g_camera_l16_position);
-    *(s32 *)(moby + 0x98) = 0;
+    moby->collision = 0;
     if (coll_process_hit(aim, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0, g_turret_aim_params[3]) && g_aim_target_moby)
         FastVecSub(velocity, g_aim_target_moby + 0x10, muzzle);
     else if (CollLine(near, far, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0))
@@ -50,7 +51,7 @@ void FireAlternatingMuzzleShot_pal(char *moby) {
         FastVecSub(velocity, far, muzzle);
     vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * 0.020000001f);
     speed = g_turret_aim_speed;
-    *(s32 *)(moby + 0x98) = *(s32 *)(*(char **)(moby + 0x24) + 0x10);
+    moby->collision = *(s32 *)(moby->pclass + 0x10);
     if (g_extras_unlocked_flag[0]) speed *= 5.0f;
     SpawnEA7Moby_pal(moby, velocity, muzzle, 0, speed);
     *(s32 *)(state + 0x8C) = ((s32)(g_turret_aim_init_word) * 5 + 2) / 6;

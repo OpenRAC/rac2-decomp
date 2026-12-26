@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; u32 word[4]; } PatrolVector;
@@ -56,7 +57,7 @@ extern void blade_ball_update_hit_reaction(u8 *);
 
 /* Follow the patrol path, handle landing and contact states, then emit the trail. */
 /* Update handler of the PX6 BladeBall (moby class 3134). */
-void blade_ball_update(u8 *object)
+void blade_ball_update(Moby *object)
 {
     PatrolVector target;
     PatrolVector point;
@@ -67,30 +68,30 @@ void blade_ball_update(u8 *object)
     float height;
     s32 i;
 
-    if (object[0x20] == 1 || object == 0 || object[0x20] == 0xFE || object[0x20] == 0xFD)
+    if (object->state == 1 || object == 0 || object->state == 0xFE || object->state == 0xFD)
         return;
-    state = *(u8 **)(object + 0x68);
+    state = object->pvars;
     blade_ball_update_common(object);
     if (*(u8 **)(state + 0x184)) {
         target.quad = *(TI128 *)(*(u8 **)(state + 0x184) + 0x10);
-        fast_arc_tan(*(float *)(*(u8 **)(state + 0x184) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x184) + 0x14) - *(float *)(object + 0x14));
+        fast_arc_tan(*(float *)(*(u8 **)(state + 0x184) + 0x10) - object->position[0], *(float *)(*(u8 **)(state + 0x184) + 0x14) - object->position[1]);
     } else {
         target.quad = *(TI128 *)&g_hero_state.pos;
-        fast_arc_tan(g_hero_state.pos.f[0] - *(float *)(object + 0x10), g_hero_state.pos.f[1] - *(float *)(object + 0x14));
+        fast_arc_tan(g_hero_state.pos.f[0] - object->position[0], g_hero_state.pos.f[1] - object->position[1]);
     }
-    range = vec_distance_xy(object + 0x10, &target);
-    if (object[0x20] == 1 || object == 0 || object[0x20] == 0xFE || object[0x20] == 0xFD)
+    range = vec_distance_xy(object->position, &target);
+    if (object->state == 1 || object == 0 || object->state == 0xFE || object->state == 0xFD)
         return;
-    if (object[0x95] == 4) {
-        qcopy(&point, object + 0x10);
+    if (object->behavior == 4) {
+        qcopy(&point, object->position);
         *(float *)(state + 0x108) -= *(float *)(state + 0x8C);
-        FastVecAdd(object + 0x10, object + 0x10, state + 0x100);
-        if (CollLine(&point, object + 0x10, 0, object, 0) ||
-            coll_test_point(object + 0x10, 4, object, 0.3f) || math_random_int_below(30) == 0) {
-            coll_sweep_from_object(object, object + 0x10, 0x10000, 0.5f, (float)(state[0x34] * 3), 1.0f, 0, 1, 0);
+        FastVecAdd(object->position, object->position, state + 0x100);
+        if (CollLine(&point, object->position, 0, object, 0) ||
+            coll_test_point(object->position, 4, object, 0.3f) || math_random_int_below(30) == 0) {
+            coll_sweep_from_object(object, object->position, 0x10000, 0.5f, (float)(state[0x34] * 3), 1.0f, 0, 1, 0);
             if (*(float *)(state + 0x20) > 0.0f) {
                 moby_set_state(object, 8, 3);
-                if (object[0x43]) anim_start_blended(object, 0, 0, 5);
+                if (object->next_seq) anim_start_blended(object, 0, 0, 5);
             } else {
                 moby_set_anim_type_three(object, 0, 1);
                 blade_ball_explode(object);
@@ -98,25 +99,25 @@ void blade_ball_update(u8 *object)
         }
     }
     ground = 0;
-    if (*(char **)(object + 0xB8))
-        ground = (u8 *)arena_get_camera_point(*(char **)(object + 0xB8));
-    switch (object[0x20]) {
+    if (object->parent)
+        ground = (u8 *)arena_get_camera_point(object->parent);
+    switch (object->state) {
     case 3:
         if (flag_set_first_pending(object)) {
             moby_set_controller_speed_limits(object, 0.016666668f, 0.33333334f, 0.001163553f, 0.10471977f);
-            object[0xBC] = 0;
+            object->unk_BC = 0;
         }
-        if (!object[0xBC] && (s32)*(u16 *)(object + 0x96) > *(s16 *)(state + 0x1BA))
-            object[0xBC] = 1;
-        else if (object[0xBC] == 1) {
-            if (coll_point_inside_record_volume(object + 0x10, arena_get_state_word(*(char **)(object + 0xB8))))
+        if (!object->unk_BC && (s32)object->state_time > *(s16 *)(state + 0x1BA))
+            object->unk_BC = 1;
+        else if (object->unk_BC == 1) {
+            if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
                 moby_set_state(object, 7, 3);
-            moby_l01_turn_toward_target((char *)object, arena_get_camera_point(*(char **)(object + 0xB8)));
+            moby_l01_turn_toward_target((char *)object, arena_get_camera_point(object->parent));
         }
         break;
     case 4:
-        if (*(u16 *)(object + 0x96) > 25) {
-            if (object[0x43]) anim_start_blended(object, 0, 0, 5);
+        if (object->state_time > 25) {
+            if (object->next_seq) anim_start_blended(object, 0, 0, 5);
             moby_set_state(object, 8, 3);
         }
         break;
@@ -130,9 +131,9 @@ void blade_ball_update(u8 *object)
                 float best;
                 moby_set_controller_speed_limits(object, 0.027777778f, 3.3333335f, 0.001163553f, 0.10471977f);
                 *(float *)(state + 0x188) = *(float *)(ground + 8) + math_random_float_range(1.0f, 3.0f);
-                best = vec_distance_xy(object + 0x10, cursor);
+                best = vec_distance_xy(object->position, cursor);
                 for (index = 0; index < *(s32 *)path - 1; index++) {
-                    float next = vec_distance_xy(object + 0x10, cursor);
+                    float next = vec_distance_xy(object->position, cursor);
                     if (next < best) { best = next; closest = index; }
                     cursor += 0x10;
                 }
@@ -141,16 +142,16 @@ void blade_ball_update(u8 *object)
             } else {
                 qcopy(&point, &((PatrolVector *)(path + 0x10))[*(s32 *)(state + 0x194)]);
                 point.f[2] = *(float *)(state + 0x188);
-                FastVecSub(&velocity, &point, object + 0x10);
+                FastVecSub(&velocity, &point, object->position);
                 vec_scale_to_length(&velocity, &velocity, *(float *)(state + 0x198));
-                FastVecAdd(object + 0x10, object + 0x10, &velocity);
+                FastVecAdd(object->position, object->position, &velocity);
                 if (*(s16 *)(state + 0x1B4)) {
-                    if (vec_distance_xy(object + 0x10, &point) < 2.0f)
+                    if (vec_distance_xy(object->position, &point) < 2.0f)
                         --*(s32 *)(state + 0x194);
                     if (*(s32 *)(state + 0x194) < 0)
                         *(s32 *)(state + 0x194) = *(s32 *)path - 1;
                 } else {
-                    if (vec_distance_xy(object + 0x10, &point) < 2.0f)
+                    if (vec_distance_xy(object->position, &point) < 2.0f)
                         ++*(s32 *)(state + 0x194);
                     if (*(s32 *)(state + 0x194) >= *(s32 *)path)
                         *(s32 *)(state + 0x194) = 0;
@@ -159,7 +160,7 @@ void blade_ball_update(u8 *object)
                     *(float *)(state + 0x198) -= 0.0025f;
                 func_002A677C(object);
                 moby_turn_toward_target_and_step((char *)object, point.f, *(float *)(state + 0x190));
-                math_step_value_toward_target((float *)(object + 0x18), (float *)(state + 0x108), *(float *)(state + 0x188), 0.0027777778f, 0.0027777778f, 0.16666667f);
+                math_step_value_toward_target(&object->position[2], (float *)(state + 0x108), *(float *)(state + 0x188), 0.0027777778f, 0.0027777778f, 0.16666667f);
             }
             if (*(s16 *)(state + 0x1B8)) moby_set_state(object, 8, 3);
         }
@@ -170,16 +171,16 @@ void blade_ball_update(u8 *object)
         if (range >= 1.7f)
             moby_turn_toward_target_and_step((char *)object, target.f, *(float *)(state + 0x190));
         height = *(float *)(ground + 8) + 0.7f;
-        math_step_value_toward_target((float *)(object + 0x18), (float *)(state + 0x108), height, 0.0027777778f, 0.0027777778f, 0.16666667f);
-        if (range < 1.7f && math_fabs(*(float *)(object + 0x18) - height) < 0.1f) {
-            *(u16 *)(object + 0x96) = 0;
+        math_step_value_toward_target(&object->position[2], (float *)(state + 0x108), height, 0.0027777778f, 0.0027777778f, 0.16666667f);
+        if (range < 1.7f && math_fabs(object->position[2] - height) < 0.1f) {
+            object->state_time = 0;
             moby_set_state(object, 10, -1);
         }
         break;
     case 9:
-        if (flag_set_first_pending(object) && object[0x43] != 2) anim_start_blended(object, 2, 0, 3);
-        if (object[0x60] & 2) {
-            if (object[0x43] != 3) anim_start_blended(object, 3, 0, 5);
+        if (flag_set_first_pending(object) && object->next_seq != 2) anim_start_blended(object, 2, 0, 3);
+        if (object->anim_flags & 2) {
+            if (object->next_seq != 3) anim_start_blended(object, 3, 0, 5);
             moby_set_state(object, 11, -1);
         }
         /* Emits nothing, but keeps a label here, so case 9's tail stays apart from case 12's. */
@@ -188,16 +189,16 @@ void blade_ball_update(u8 *object)
     case 11:
         if (flag_set_second_pending(object)) {
             moby_set_controller_speed_limits(object, 0.0011111111380159855f, 0.033333335f, 0.001163553f, 0.10471977f);
-            *(u16 *)(object + 0x96) = 0;
+            object->state_time = 0;
         }
-        *(float *)(object + 0x48) = 1.75f;
-        math_step_value_toward_target((float *)(object + 0x18), (float *)(state + 0x108), *(float *)(ground + 8) + 0.7f, 0.0027777778f, 0.0027777778f, 0.16666667f);
+        object->anim_speed = 1.75f;
+        math_step_value_toward_target(&object->position[2], (float *)(state + 0x108), *(float *)(ground + 8) + 0.7f, 0.0027777778f, 0.0027777778f, 0.16666667f);
         if (range >= 1.7f)
             moby_l01_turn_toward_target((char *)object, (char *)&target);
         else if (range < 1.7f) {
-            FastVecSub(&point, object + 0x10, &target);
+            FastVecSub(&point, object->position, &target);
             vec_scale_to_length(&point, &point, 2.0f);
-            FastVecAdd(&point, &point, object + 0x10);
+            FastVecAdd(&point, &point, object->position);
             moby_l01_turn_toward_target((char *)object, (char *)&point);
         }
         i = 0;
@@ -206,47 +207,47 @@ void blade_ball_update(u8 *object)
         } while (++i < 4);
         if (g_hero_state.contact == object) {
             moby_set_state(object, 12, -1);
-            if (object[0x43] != 4) anim_start_blended(object, 4, 0, 5);
-            *(float *)(object + 0x48) = 1.0f;
+            if (object->next_seq != 4) anim_start_blended(object, 4, 0, 5);
+            object->anim_speed = 1.0f;
         }
-        if (range > 4.0f && *(u16 *)(object + 0x96) > 120) {
-            if (object[0x43] != 5) anim_start_blended(object, 5, 0, 15);
+        if (range > 4.0f && object->state_time > 120) {
+            if (object->next_seq != 5) anim_start_blended(object, 5, 0, 15);
             moby_set_state(object, 4, -1);
-            *(float *)(object + 0x48) = 1.0f;
+            object->anim_speed = 1.0f;
         }
         break;
     case 12:
-        if (object[0x60] & 2) {
-            if (object[0x43]) anim_start_blended(object, 0, 0, 15);
+        if (object->anim_flags & 2) {
+            if (object->next_seq) anim_start_blended(object, 0, 0, 15);
             moby_set_state(object, 8, -1);
         }
         break;
     case 10:
-        if (*(u16 *)(object + 0x96) > 44) {
+        if (object->state_time > 44) {
             moby_set_state(object, 9, -1);
-            if (object[0x43] != 2) anim_start_blended(object, 2, 0, 2);
-            *(float *)(object + 0x48) = 1.0f;
+            if (object->next_seq != 2) anim_start_blended(object, 2, 0, 2);
+            object->anim_speed = 1.0f;
         }
         break;
     }
     *(float *)(state + 0x170) = math_move_angle_toward_target(*(float *)(state + 0x170), g_blade_ball_turn_rate_x * 0.00029088825f, 0.0625f);
     *(float *)(state + 0x174) = math_move_angle_toward_target(*(float *)(state + 0x174), g_blade_ball_turn_rate_y[0] * 0.00029088825f, 0.0625f);
     *(float *)(state + 0x178) = math_move_angle_toward_target(*(float *)(state + 0x178), g_blade_ball_turn_rate_z[0] * 0.00029088825f, 0.0625f);
-    *(float *)(object + 0xF0) = FastAddRotations(*(float *)(object + 0xF0), *(float *)(state + 0x170));
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), *(float *)(state + 0x174));
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), *(float *)(state + 0x178));
-    if (ground && *(float *)(object + 0x18) <= *(float *)(ground + 8) + 0.4f) {
-        if (!object[0x31]) {
+    object->rot[0] = FastAddRotations(object->rot[0], *(float *)(state + 0x170));
+    object->rot[1] = FastAddRotations(object->rot[1], *(float *)(state + 0x174));
+    object->rot[2] = FastAddRotations(object->rot[2], *(float *)(state + 0x178));
+    if (ground && object->position[2] <= *(float *)(ground + 8) + 0.4f) {
+        if (!object->in_view) {
             *(float *)(state + 0x108) = 0.016666668f;
-            *(float *)(object + 0x18) = *(float *)(ground + 8) + 0.3f;
-        } else if (coll_test_point(object + 0x10, 6, 0, 0.3f)) {
+            object->position[2] = *(float *)(ground + 8) + 0.3f;
+        } else if (coll_test_point(object->position, 6, 0, 0.3f)) {
             float size;
             s32 side;
             *(float *)(state + 0x108) = 0.016666668f;
-            *(float *)(object + 0x18) = *(float *)(ground + 8) + 0.3f;
-            point.f[0] = *(float *)(object + 0x10) + math_random_float_range(-0.01f, 0.01f);
-            point.f[1] = *(float *)(object + 0x14) + math_random_float_range(-0.01f, 0.01f);
-            point.f[2] = *(float *)(object + 0x18) - 0.3f;
+            object->position[2] = *(float *)(ground + 8) + 0.3f;
+            point.f[0] = object->position[0] + math_random_float_range(-0.01f, 0.01f);
+            point.f[1] = object->position[1] + math_random_float_range(-0.01f, 0.01f);
+            point.f[2] = object->position[2] - 0.3f;
             size = math_random_float_range(g_blade_ball_size_min, g_blade_ball_size_max);
             side = math_random_int_below(2);
             if (!side) side--;
@@ -260,6 +261,6 @@ void blade_ball_update(u8 *object)
         blade_ball_explode(object);
         *(s32 *)(state + 0xE0) = 0;
     }
-    coll_sweep_from_object(object, object + 0x10, 0x4000000, 0.8f, 1.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(object, object->position, 0x4000000, 0.8f, 1.0f, 1.0f, 0, 1, 0);
     blade_ball_update_hit_reaction(object);
 }

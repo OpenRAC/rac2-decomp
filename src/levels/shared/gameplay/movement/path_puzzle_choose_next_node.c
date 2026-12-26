@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float g_puzzle_node_directions[][4], g_path_puzzle_stick_axes[][4];
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float FastVecDot(void *, void *), fast_arc_tan(float,float), fast_subtract_rotations(float,float);
 /* Picks which node the puzzle moves to next from the nodes that are open, preferring the one that turns furthest around. */
-void path_puzzle_choose_next_node(u8 *moby) {
+void path_puzzle_choose_next_node(Moby *moby) {
  float v[4];
- u8 *vars=*(u8 **)(moby+0x68);
+ u8 *vars=moby->pvars;
  int count=0, i, j, best;
  u8 *list=vars+0x40;
  float x,y,angle,score;
@@ -14,7 +15,7 @@ void path_puzzle_choose_next_node(u8 *moby) {
  case 0: *(short *)(vars+0x52)=*(unsigned short *)(vars+0x50); break;
  case 1: *(short *)(vars+0x52)=vars[0x40];break;
  default: {
- matrix_mul_vec3(v,g_puzzle_node_directions[*(short *)(vars+0x52)],moby+0xC0);
+ matrix_mul_vec3(v,g_puzzle_node_directions[*(short *)(vars+0x52)],moby->rot_rows);
  score=-10.0f;
  x=FastVecDot(v,g_path_puzzle_stick_axes[0]);
  best=-1;
@@ -24,7 +25,7 @@ void path_puzzle_choose_next_node(u8 *moby) {
  if(*(vars+i+0x40)==*(short *)(vars+0x52))continue;
  if(*(vars+i+0x40)==255)break;
  {u8 *base=vars+0x40; u8 *entry=base+i; float delta;
- matrix_mul_vec3(v,g_puzzle_node_directions[*entry],moby+0xC0);
+ matrix_mul_vec3(v,g_puzzle_node_directions[*entry],moby->rot_rows);
  x=FastVecDot(v,g_path_puzzle_stick_axes[0]);
  y=FastVecDot(v,g_path_puzzle_stick_axes[1]);
  delta=fast_subtract_rotations(fast_arc_tan(x,y),angle);

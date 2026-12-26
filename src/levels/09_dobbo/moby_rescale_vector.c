@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* This file holds the bodies of L09_002F8BA0.c that address a global through
    $gp: the level's small-data area. It is compiled with -G8 (tools/build.py
@@ -19,14 +20,14 @@ extern void FastVecAdd(char *, char *, char *);
    coefficient, and the scaled vector is written back through both points. The
    sub-object itself is left alone. */
 void moby_rescale_vector(unsigned char *moby) {
-    unsigned char *self = moby;
-    unsigned char *point_a = *(unsigned char **)(self + 0x68);
+    Moby *self = moby;
+    unsigned char *point_a = self->pvars;
     unsigned char *point_b = point_a + 0x10;
     char buf[16];
     FastVecSub((f32 *)buf, (const f32 *)point_a, (const f32 *)point_b);
     FastVecScale(buf, buf, g_rescale_vector_factor);
     FastVecAdd((char *)point_b, (char *)point_b, buf);
-    FastVecAdd((char *)(self + 0x10), (char *)(self + 0x10), (char *)point_b);
+    FastVecAdd((char *)self->position, (char *)self->position, (char *)point_b);
 }
 
 /* The pulse table's entry count, reached as 0x21E8($gp). */
@@ -39,8 +40,8 @@ extern int FloatToInt(float);
    part (FloatToInt, so one step every other frame) to every live phase in the D_L09_002A27A0 table.
    A phase above 0x90 falls back by 0x80; the phase, folded back above 0x50, becomes the alpha byte of
    the matching D_L09_002A2658 colour. */
-void gfx_update_color_pulse_table(unsigned char *moby) {
-    unsigned char *state = *(unsigned char **)(moby + 0x68);
+void gfx_update_color_pulse_table(Moby *moby) {
+    unsigned char *state = moby->pvars;
     float *timer = (float *)(state + 0x384);
     float t = *timer + 0.5f;
     int step;
@@ -76,20 +77,20 @@ extern unsigned short *g_track_entry_table[];
    the object's group whose own word at +0x310 equals the object's. Nothing happens when the
    object's group byte (+0x21) or the word at +0x310 of its state is 0xFF. The state pointer is
    loaded ahead of the first test, as retail does. */
-void group_flag_peers(unsigned char *moby) {
+void group_flag_peers(Moby *moby) {
     unsigned char *state;
     unsigned short *track_entry;
     unsigned char *peer;
     unsigned char *peer_state;
 
-    state = *(unsigned char **)(moby + 0x68);
-    if (moby[0x21] == 0xFF)
+    state = moby->pvars;
+    if (moby->group == 0xFF)
         return;
     if (*(int *)(state + 0x310) == 0xFF)
         return;
-    for (track_entry = g_track_entry_table[moby[0x21]];
-         moby[0x21] != 0xFF && moby[0x21] <= g_max_l09_group_id && track_entry != 0 &&
-         ((track_entry != 0 && (short)track_entry[-1] >= 0) || track_entry == g_track_entry_table[moby[0x21]]);
+    for (track_entry = g_track_entry_table[moby->group];
+         moby->group != 0xFF && moby->group <= g_max_l09_group_id && track_entry != 0 &&
+         ((track_entry != 0 && (short)track_entry[-1] >= 0) || track_entry == g_track_entry_table[moby->group]);
          track_entry++) {
         peer = D_L09_001B285C_1[0] + ((*track_entry & 0x7FFF) << 8);
         if (peer == 0)
@@ -115,20 +116,20 @@ extern f32 math_fabs(f32);
    The frame holds five vectors: the two the body uses and three the retail
    frame leaves unused, which its 0x90 frame size records. */
 void moby_blend_pos_toward_target(unsigned char *moby, f32 blend) {
-    unsigned char *self = moby;
-    unsigned char *vars = *(unsigned char **)(self + 0x68);
+    Moby *self = moby;
+    unsigned char *vars = self->pvars;
     f32 v[4];
     f32 w[4];
     f32 x[4];
     f32 y[4];
     f32 z[4];
-    FastVecSub(v, (f32 *)(self + 0x10), (f32 *)(*(int *)(vars + 0x20) + 0x10));
+    FastVecSub(v, self->position, (f32 *)(*(int *)(vars + 0x20) + 0x10));
     matrix_from_basis_rows(w, (f32 *)(*(int *)(vars + 0x20) + 0xC0));
     transform_vector(v, v, w);
     v[1] = v[1] + (v[1] / math_fabs(v[1])) *
         (*(f32 *)(vars + 0x28) - math_fabs(v[1])) * blend;
     matrix_mul_vec3(v, v, (f32 *)(*(int *)(vars + 0x20) + 0xC0));
-    FastVecAdd((char *)(self + 0x10), (char *)v, (char *)(*(int *)(vars + 0x20) + 0x10));
-    *(f32 *)(self + 0x18) = *(f32 *)(self + 0x18) +
-        (*(f32 *)(*(int *)(vars + 0x20) + 0x18) + g_blend_target_height_offset - *(f32 *)(self + 0x18)) * blend;
+    FastVecAdd((char *)self->position, (char *)v, (char *)(*(int *)(vars + 0x20) + 0x10));
+    self->position[2] = self->position[2] +
+        (*(f32 *)(*(int *)(vars + 0x20) + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
 }

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float v[4]; } Vector;
 typedef struct {Vector position,angles;} PartialCameraPose;
@@ -24,15 +25,15 @@ extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void 
 extern void object_copy_vector_to_selected(void *),mat_get_euler_angles(float *,float *),cam_set_state_rotation(void *);
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 /* Lets the player fly the camera freely with the controller (Electrolyzer). It moves forward and back and turns the view smoothly. */
-void electrolyzer_update(unsigned char *object)
+void electrolyzer_update(Moby *object)
 {
     Vector position,angles;
     float matrix[12] __attribute__((aligned(16)));
     Vector movement,turn,cross,forward;
     float rotation[12] __attribute__((aligned(16)));
-    float *state=*(float **)(object+0x68);
+    float *state=object->pvars;
     float step,pitch,distance,projection;
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0:
         moby_set_state(object,1,-1);
         break;
@@ -41,7 +42,7 @@ void electrolyzer_update(unsigned char *object)
     case 2:
         if(g_pad_state.pressed&0x200) {cam_set_mode_state(0);hero_l00_set_move_state(0,1);moby_set_state(object,1,-1);}
         level_start_timed_object_once();
-        object[0x31]=0;*(unsigned short *)(object+0x34)|=1;
+        object->in_view=0;object->flags|=1;
         g_partial_camera_lock.active=1;
         ForceClaimNotice(6,0,1);
         qcopy(&position,&g_camera_l00_position.position);

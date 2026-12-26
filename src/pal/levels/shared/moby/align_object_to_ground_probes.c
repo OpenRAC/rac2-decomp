@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { int index[8]; } GroundProbeOrder;
 extern const GroundProbeOrder g_ground_probe_order;
 extern float g_ground_probe_offsets[8][4];
@@ -36,12 +37,12 @@ extern void multiply_matrix3x3(void *, void *, void *);
    third row (+0xE0) follows the mean normal of the kept points and eases
    the position (+0x10) toward their centre along D_L00_001B2B30. Without any
    hit it sets state 4 and a velocity along the first row. */
-void AlignObjectToGroundProbes_pal(char *object)
+void AlignObjectToGroundProbes_pal(Moby *object)
 {
     float (*probes)[4] = g_ground_probe_offsets;
     float edges[8][4];
     float offset[4], center[4], normal[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     GroundProbeOrder order = g_ground_probe_order;
     float a[4], b[4], c[4], axis[4], matrix[12];
     float target[4];
@@ -64,7 +65,7 @@ void AlignObjectToGroundProbes_pal(char *object)
         if (CollLine(probe, a, 18, object, 0)) {
             hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
-                object[0x20] = 9;
+                object->state = 9;
                 *(int *)(state + 0x20) = 8;
                 continue;
             }
@@ -86,7 +87,7 @@ void AlignObjectToGroundProbes_pal(char *object)
        table; together they give the order of the registers PRE creates, which
        is the order of the six spill slots at 0x158..0x16C. */
     {
-        char *moby = vehicle;
+        Moby *moby = vehicle;
         char *vars = state;
         float (*hits)[4] = points;
         int grounded = hit;
@@ -94,8 +95,8 @@ void AlignObjectToGroundProbes_pal(char *object)
         if (count) {
             inv = 1.0f / IntToFloat(count);
             for (i = 0; i < count; ++i) {
-                FastVecSub(a, hits[i], moby + 0x10);
-                FastVecSub(b, hits[i + 1 == count ? 0 : i + 1], moby + 0x10);
+                FastVecSub(a, hits[i], moby->position);
+                FastVecSub(b, hits[i + 1 == count ? 0 : i + 1], moby->position);
                 vec_scale_to_length(a, a, 1.0f);
                 vec_scale_to_length(b, b, 1.0f);
                 FastVecCross(edges[i], b, a);
@@ -104,25 +105,25 @@ void AlignObjectToGroundProbes_pal(char *object)
             }
             FastVecScale(normal, normal, inv);
             vec_scale_to_length(a, normal, 1.0f);
-            vec_scale_to_length(c, moby + 0xE0, 1.0f);
+            vec_scale_to_length(c, moby->rot_rows[2], 1.0f);
             vec_scale_to_length(b, a, 1.0f);
             FastVecCross(axis, c, b);
             angle = FastVecDot(c, b) * (g_angle_scale * 0.5f);
             FastVecScale(b, axis, FastSin(angle));
             b[3] = FastCos(angle);
             quaternion_to_rotation_basis(b, matrix);
-            multiply_matrix3x3(moby + 0xC0, matrix, moby + 0xC0);
+            multiply_matrix3x3(moby->rot_rows, matrix, moby->rot_rows);
             FastVecScale(center, center, inv);
-            FastVecSub(target, center, moby + 0x10);
+            FastVecSub(target, center, moby->position);
             FastVecScale(target, g_spider_bot_vector, FastVecDot(target, g_spider_bot_vector));
-            FastVecAdd(target, target, moby + 0x10);
-            lerp_vector(moby + 0x10, moby + 0x10, target, g_moby_lerp_factor);
+            FastVecAdd(target, target, moby->position);
+            lerp_vector(moby->position, moby->position, target, g_moby_lerp_factor);
         }
-        vec_scale_to_length(a, moby + 0xE0, 0.15f);
-        FastVecAdd(a, moby + 0x10, a);
+        vec_scale_to_length(a, moby->rot_rows[2], 0.15f);
+        FastVecAdd(a, moby->position, a);
         if (!grounded) {
-            moby[0x20] = 4;
-            vec_scale_to_length(vars, moby + 0xC0, *(float *)(vars + 0x18));
+            moby->state = 4;
+            vec_scale_to_length(vars, moby->rot_rows, *(float *)(vars + 0x18));
         }
     }
 }

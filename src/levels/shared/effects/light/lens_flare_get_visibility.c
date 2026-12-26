@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern volatile s32 g_screen_height;
 extern void ref_L00_00382BF0_00(void *, s32, s8 *);
@@ -35,14 +36,14 @@ extern f32 g_lens_flare_screen_visibility __attribute__((sda));
 extern s8 g_lens_flare_camera[];
 
 /* Returns how visible the sun is on screen, or -1 if it is off screen or hidden behind something. */
-f32 lens_flare_get_visibility(void *object) {
+f32 lens_flare_get_visibility(Moby *object) {
     s8 point[0x10];
     s32 screen_x;
     s32 screen_y;
     f32 depth;
     s32 vars;
 
-    vars = *(s32 *)((s8 *)object + 0x68);
+    vars = (s32)object->pvars;
     ref_L00_00382BF0_00(point, vars, g_lens_flare_camera);
     depth = ref_L00_00382BF0_01(point, g_lens_flare_camera + 0x230);
     ref_L00_00382BF0_02(vars, &screen_x, &screen_y);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 extern float g_charge_weapon_effect_table[4][32];
 extern float g_plasma_coil_beam_points[5][4];
@@ -22,7 +23,6 @@ extern void FastVecCross(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern int func_001163B0(void);
 extern void part_spawn_sparks(void *, int, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
 
 /* Transform the weapon's animated attachment points and draw its beam network. */
 /* Draws the Plasma Coil's lightning arcs and glows between its moving parts. */
@@ -30,12 +30,12 @@ void plasma_coil_draw_beams(void *object)
 {
     float points[5][4], attachments[5][4], matrix[4][4];
     float normal[4], side[4], endpoint[4], muzzle[4];
-    char *moby = object;
+    Moby *moby = object;
     char *state;
     int lookup, i;
     float *first;
     VU1_addGSregister(0x47, 0x53001ULL);
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     part_update_wave_offsets((int)moby, g_charge_weapon_effect_table[0], 4);
     lookup = 0;
     get_moby_joint_matrices(moby, 1, &lookup, matrix);

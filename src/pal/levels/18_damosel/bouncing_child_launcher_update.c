@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength_pal(void *, void *);
@@ -63,7 +64,7 @@ typedef struct {
  * 50 Hz and the fire delay goes through ((s32)(x) * 5 + 2) / 6. */
 void bouncing_child_launcher_update_pal(LauncherObject *obj) {
     LauncherState *vars = obj->state;
-    u8 *child;
+    Moby *child;
     float damage, z;
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
@@ -135,7 +136,7 @@ void bouncing_child_launcher_update_pal(LauncherObject *obj) {
                 FastVecAdd(position, position, obj->position);
                 protopet_launch_shot(child, position, velocity);
                 low = g_turret_fire_timer_min;
-                *(s32 *)(child + 0xB8) = (s32)obj;
+                *(s32 *)&child->parent = (s32)obj;
                 vars->fire_timer = ((s32)math_random_int_range(low, g_turret_fire_timer_max) * 5 + 2) / 6;
             }
         } else if (vars->fire_timer == -1) {

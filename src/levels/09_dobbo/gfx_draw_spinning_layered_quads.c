@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* gfx_draw_spinning_layered_quads: the RAC1 counterpart is draw_blarg_heavy_interceptor_spinning_beam
    (rac1-decomp, src/overlays/l14_oltanis/heavy_interceptor_and_turrets.c). Its corner table is a
@@ -15,7 +16,6 @@ extern float g_quad_l09_corner_table[4][4] __attribute__((sda)); /* quad corners
 extern char g_camera_l09_position[]; /* camera position */
 
 extern u64 GetEffectTextureDescriptor(int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float FastCos(float), FastSin(float);
 extern float fast_arc_tan(float, float), vec_length_xy(void *), FastAddRotations(float, float);
 extern void FastVecSub(void *, void *, void *), euler_rotation_basis(void *, void *);
@@ -25,8 +25,8 @@ extern void VU1_addGSregister(int, u64);
 
 /* Draws sixteen pairs of camera-facing quads offset along the object's spin direction, each pair
    larger and more transparent than the last, then advances the spin angle. */
-void gfx_draw_spinning_layered_quads(char *moby) {
-    char *pvars = *(char **)(moby + 0x68);
+void gfx_draw_spinning_layered_quads(Moby *moby) {
+    char *pvars = moby->pvars;
     float joint_frame[4][4];    /* as in RAC1, only rows 0 and 3 are used: the frame keeps rows 1 and 2 */
     DobboBeamQuad quad;
     float camera_mat[4][4];
@@ -127,7 +127,7 @@ typedef struct {
 
 /* Draws the camera-facing glow quad at the beam's tip, tinted red while the emitter is damaged
    (the RAC1 counterpart is draw_blarg_heavy_interceptor_camera_facing_glow). */
-void beam_draw_tip_glow(char *moby)
+void beam_draw_tip_glow(Moby *moby)
 {
     float mat[3][4];
     float pos[4];
@@ -135,7 +135,7 @@ void beam_draw_tip_glow(char *moby)
     DobboBeamQuad quad;
     float to_camera[4];
     float rot[4];
-    DobboBeamState *state = *(DobboBeamState **)(moby + 0x68);
+    DobboBeamState *state = moby->pvars;
     int i;
 
     qcopy(pos, state->glow_pos);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -19,16 +20,16 @@ void security_robot_deactivate(char *a0);
    0.02 and 0.06 and the object's flag bit 0x1000 (halfword +0x34) is also cleared.
    The moby's death path: clears the spawn flags, hands the last position to the scene
    manager, resets the 0x2B0 rig and leaves the object in its dead state. */
-void security_robot_kill_pal(char *object, int skip_anim, int deactivate_now)
+void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *rig;
     TI128 vector;
     float rig_scale;
 
     *(s32 *)(state + 0x20) = 0;
     if (*(s16 *)(state + 0x366) == 1)
-        arena_add_waiting_fighter(*(s32 *)(object + 0xB8), 0xD98);
+        arena_add_waiting_fighter((s32)object->parent, 0xD98);
     *(s16 *)(state + 0x366) = 0;
     *(s32 *)(state + 0x350) = 0;
     if (*(s32 *)(state + 0x354) != 0) {
@@ -47,8 +48,8 @@ void security_robot_kill_pal(char *object, int skip_anim, int deactivate_now)
         vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
         part_spawn_masked_debris_pal(object, 0x20, (char *)&vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    *(u16 *)(object + 0x34) &= ~0x1000;
-    *(s32 *)(object + 0x98) = 0;
+    object->flags &= ~0x1000;
+    object->collision = 0;
     if (skip_anim == 0)
         moby_set_anim_type_three_pal(object, 0, -1);
     if (deactivate_now == 0)

@@ -3,8 +3,8 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void gravity_get_up_direction(void *, void *, int);
-extern char *CreateMoby(int);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecCross(float *, float *, float *);
 extern void FastVecCross(float *, float *, float *);
@@ -15,27 +15,27 @@ extern void vec_scale_to_length(float *, float *, float);
 char *directed_shot_create_pal(char *pos, char *dir, float *damage) {
     char axis[16];
     char scaled[16];
-    char *shot;
+    Moby *shot;
     char *shot_vars;
     gravity_get_up_direction(pos, axis, 1);
     shot = CreateMoby(0x118E);
     if (shot) {
-        shot_vars = *(char **)(shot + 0x68);
+        shot_vars = shot->pvars;
         *(float *)(shot_vars + 0x1C) = *damage;
         *(int *)(shot_vars + 0x10) = 0x32;
-        *(u8 *)(shot + 0x30) = 0xFF;
-        *(u16 *)(shot + 0x32) = 0xFF;
-        *(u8 *)(shot + 0x20) = 0;
-        qcopy(shot + 0x10, pos);
+        shot->update_dist = 0xFF;
+        shot->draw_dist = 0xFF;
+        shot->state = 0;
+        qcopy(shot->position, pos);
         qcopy(shot_vars, dir);
         *(int *)(shot_vars + 0x18) = 0;
         *(int *)(shot_vars + 0x14) = 0;
         vec_scale_to_length((float *)scaled, (float *)dir, 1.0f);
-        qcopy(shot + 0xC0, scaled);
-        FastVecCross((float *)(shot + 0xD0), (float *)(shot + 0xC0), (float *)axis);
-        vec_scale_to_length((float *)(shot + 0xD0), (float *)(shot + 0xD0), 1.0f);
-        FastVecCross((float *)(shot + 0xE0), (float *)(shot + 0xD0), (float *)(shot + 0xC0));
-        *(float *)(shot + 0xCC) = *(float *)(shot + 0xDC) = *(float *)(shot + 0xEC) = 0.0f;
+        qcopy(shot->rot_rows, scaled);
+        FastVecCross(shot->rot_rows[1], shot->rot_rows, (float *)axis);
+        vec_scale_to_length(shot->rot_rows[1], shot->rot_rows[1], 1.0f);
+        FastVecCross(shot->rot_rows[2], shot->rot_rows[1], shot->rot_rows);
+        shot->rot_rows[0][3] = shot->rot_rows[1][3] = shot->rot_rows[2][3] = 0.0f;
     }
     return shot;
 }

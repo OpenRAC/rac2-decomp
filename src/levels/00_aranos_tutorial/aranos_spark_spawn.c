@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
@@ -211,7 +212,6 @@ typedef struct { char pad[0xC0]; float matrix[3][4]; } AranosMatrixView;
 extern AranosMoby *g_launch_moby_list[];
 extern int g_game_l00_mode __attribute__((sda));
 extern void moby_transform_joint_point(void *, int, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void mat_get_euler_angles(void *, void *);
 extern void func_002A10E8(void *);
@@ -264,7 +264,7 @@ void SnapMobyListToParent(AranosMoby *obj) {
 }
 
 /* Moves a falling projectile, bounces it off surfaces it hits and spawns hit effects when it lands. */
-void projectile_falling_update(unsigned char *obj) {
+void projectile_falling_update(Moby *obj) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -278,7 +278,7 @@ void projectile_falling_update(unsigned char *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = *(char **)(obj + 0x68), *position = (char *)obj + 0x10;
+    char *ctx = obj->pvars, *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -305,19 +305,19 @@ void projectile_falling_update(unsigned char *obj) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
-                *(float *)(obj + 0x10), *(float *)(obj + 0x14), 0.5f, -0.35f);
+                obj->position[0], obj->position[1], 0.5f, -0.35f);
             *(int *)(ctx + 0x14) = 1;
             vec_clear_128(ctx);
             *(float *)(ctx + 8) = -0.025000002f;
-            frame.position.f[0] = *(float *)(obj + 0x10);
-            frame.position.f[1] = *(float *)(obj + 0x14);
+            frame.position.f[0] = obj->position[0];
+            frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -349,34 +349,34 @@ void projectile_falling_update(unsigned char *obj) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &reread->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &reread->point);
                 reflect_vector(&frame.velocity, ctx, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &collision->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (obj[0xBC]) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
 
 /* Moves a bouncing projectile and passes each hit on to the impact code, using a different one after 20 bounces. */
-void projectile_bouncing_update(char *obj) {
+void projectile_bouncing_update(Moby *obj) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -389,8 +389,8 @@ void projectile_bouncing_update(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
     char *hit;
     Collision *collision;
 
@@ -413,7 +413,7 @@ void projectile_bouncing_update(char *obj) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -429,10 +429,10 @@ void projectile_bouncing_update(char *obj) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = obj + 0x10;
+                void *dest = obj->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -442,18 +442,18 @@ void projectile_bouncing_update(char *obj) {
             collision = &g_collision_result;
             if (collision->count <= 0)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (*(unsigned char *)(obj + 0xBC)) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
@@ -716,30 +716,30 @@ extern float math_random_signed_float_range(float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Slowly turns the object to random angles and pauses between turns. */
-void random_turner_update(char *obj) {
+void random_turner_update(Moby *obj) {
     char *ctx;
     float limit;
-    ctx = *(char **)(obj + 0x68);
-    if (*(unsigned char *)(obj + 0x20) == 0) {
+    ctx = obj->pvars;
+    if (obj->state == 0) {
         *(float *)(ctx + 8) = math_random_signed_float_range(5.0f, 15.0f);
-        *(unsigned char *)(obj + 0x20) = 1;
+        obj->state = 1;
         *(int *)(ctx + 0x0C) = math_random_int_range(0x3C, 0x78);
         limit = *(float *)(ctx + 8) * 0.017453294f;
-        if (*(float *)(obj + 0xF0) < limit) {
+        if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
             PlayMobySound(1, 0, obj);
         }
     }
-    if (*(unsigned char *)(obj + 0x20) != 1) return;
+    if (obj->state != 1) return;
     limit = *(float *)(ctx + 8) * 0.017453294f;
-    math_spring_float_to_goal((float *)(obj + 0xF0), (float *)ctx, limit,
+    math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
         0.0008726647356525064f, 0.0008726647356525064f, 0.004363324f);
-    euler_rotation_basis(obj + 0xC0, obj + 0xF0);
+    euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(ctx + 0x0C) != 0) {
-        *(unsigned char *)(obj + 0x20) = 0;
-    } else if (*(float *)(obj + 0xF0) == *(float *)(ctx + 8) * 0.017453294f) {
-        *(unsigned char *)(obj + 0x20) = 0;
+        obj->state = 0;
+    } else if (obj->rot[0] == *(float *)(ctx + 8) * 0.017453294f) {
+        obj->state = 0;
     }
 }
 

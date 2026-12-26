@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x,y,z,w; } V4;
 typedef struct { float position, height, reserved08[2], noise, reserved14[3]; } SurfaceSample;
 typedef struct { V4 position[4]; u32 color[4]; float uv[4][2]; } SurfacePacketView;
@@ -8,9 +9,9 @@ extern SurfaceSample g_surface_grid_samples[];
 
 /* Fill one vertex, color and a pair of perturbed repeating surface coordinates. */
 /* Fills in one corner of a surface square with its position, colour and wobbling texture coordinates. */
-void surface_grid_fill_vertex(char *object, SurfacePacketView *packet, int column, int row, int vertex)
+void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int column, int row, int vertex)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int cell = row * 8 + column;
     int k = *(int *)(state + 0x40) * 64 + cell;
     V4 *destination = &packet->position[vertex];

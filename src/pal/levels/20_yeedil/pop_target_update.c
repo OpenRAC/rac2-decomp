@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
 extern int g_hero_vehicle_mode;
 extern char *g_target_moby __attribute__((nosda));
 extern float g_pop_target_param_a __attribute__((sda));
@@ -34,14 +31,14 @@ typedef struct {
 } State;
 
 /* Update handler for moby class 4819: it sets itself up, waits quietly, and pops with an effect when the player targets it or comes close. */
-void pop_target_update_pal(char *moby) {
-    State *state = *(State **)(moby + 0x68);
+void pop_target_update_pal(Moby *moby) {
+    State *state = moby->pvars;
     int mode;
 
-    if (g_hero_vehicle_mode == 2 && *(u8 *)(moby + 0x20) != 1) {
+    if (g_hero_vehicle_mode == 2 && moby->state != 1) {
         moby_reset_to_idle(moby);
     }
-    mode = *(u8 *)(moby + 0x20);
+    mode = moby->state;
     switch (mode) {
     case 0:
         state->x20 = 1.0f;
@@ -61,8 +58,8 @@ void pop_target_update_pal(char *moby) {
         state->xAC = 1;
     }
     if (((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)
-         && 5.0f < math_fabs(*(float *)(moby + 0x18)
-                                 - coll_probe_ground_height_below(moby + 0x10, 0, 0.5f)))
+         && 5.0f < math_fabs(moby->position[2]
+                                 - coll_probe_ground_height_below(moby->position, 0, 0.5f)))
         || (state->xAC != 0 && fast_dec_word_timer(&state->xA8) != 0)) {
         moby_vanish_with_effect(moby);
     } else {

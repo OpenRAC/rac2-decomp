@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int CloudQuad __attribute__((mode(TI)));
 typedef union { struct { float x,y,z,w; } v; CloudQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
@@ -34,19 +35,19 @@ extern void *part_spawn_effect_record(void *, int, float);
    would hoist D_L10_0026CEA0's high half out of the list loop, which retail recomputes.
    The initial values of k, entry, prim, transform and case 0's i only size gcse's
    expression table (185 buckets), which orders the matrix pointers' registers as retail. */
-void cloud_sparkle_field_update_pal(char *object) {
+void cloud_sparkle_field_update_pal(Moby *object) {
     union {
         struct { float m[3][12]; CloudVec rotations[3]; } init;
         struct { CloudVec temp, visible, direction, position, offset; } update;
     } scratch;
     CloudVec points[18], temp;
-    char *st = *(char **)(object + 0x68);
+    char *st = object->pvars;
     int n, k = 0;
     unsigned short *entry = 0;
     char *prim = 0, *transform = 0;
     float angle_a,angle_b,cos_b,angle,weight;
     int color;
-    switch ((unsigned char)object[0x20]) {
+    switch ((unsigned char)(s8)object->state) {
     case 0: {
         int i = 0;
         int index = *(int *)st;
@@ -67,7 +68,7 @@ void cloud_sparkle_field_update_pal(char *object) {
         scratch.init.rotations[0].v.z=angle0;
         scratch.init.rotations[1].v.z=angle1;
         scratch.init.rotations[2].v.z=angle2;
-        object[0x30] = alpha;
+        object->update_dist = alpha;
         }
         euler_rotation_basis(scratch.init.m[0],scratch.init.rotations);
         euler_rotation_basis(scratch.init.m[1],scratch.init.rotations+1);
@@ -110,7 +111,7 @@ void cloud_sparkle_field_update_pal(char *object) {
             entry = next;
             }
         }
-        object[0x20]=1;
+        object->state=1;
         break;
     }
     case 1: {
@@ -132,7 +133,7 @@ void cloud_sparkle_field_update_pal(char *object) {
             scratch.update.direction.v.x=cos_b*FastCos(angle_a);
             scratch.update.direction.v.y=cos_b*FastSin(angle_a);
             scratch.update.direction.v.z=FastCos(angle_b);
-            vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,object+0x10);
+            vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,object->position);
             vec_scale_to_length(&scratch.update.position,&scratch.update.position,one);
             angle=1.57079637f-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
             if(angle>lower) {

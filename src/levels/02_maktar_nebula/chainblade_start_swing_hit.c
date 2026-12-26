@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003D5118 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -7,7 +7,6 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void moby_transform_joint_to_world(char *, int, void *);
 
 extern void moby_transform_joint_point(char *, int, void *);
 
@@ -24,8 +23,8 @@ extern float FastVecLength(void *);
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 
 /* Starts a blade swing hit along a joint towards the hero, stronger the closer the hero is. */
-void chainblade_start_swing_hit(char *self, int joint) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_start_swing_hit(Moby *self, int joint) {
+    char *state = self->pvars;
     float origin[4];
     float tip[4];
     float matrix[16];

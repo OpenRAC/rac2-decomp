@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int QuadWord __attribute__((mode(TI)));
-extern void *CreateMoby(int);
 extern float math_random_float_range(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
@@ -35,7 +35,8 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
     float *origin = origin_buf, *direction = direction_buf;
     SweepProbe probe;
     float start[4], scratch[4], random[4];
-    unsigned char *shot, *vars, *particle;
+    Moby *shot;
+    unsigned char *vars, *particle;
     int i, trail_index;
     unsigned short kind;
     float fade, alpha, numerator, denominator;
@@ -43,16 +44,16 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
     *(QuadWord *)direction = *(QuadWord *)velocity;
     shot = CreateMoby(0xABC /* moby class 2748 */);
     if (shot) {
-        vars = *(unsigned char **)(shot + 0x68);
+        vars = shot->pvars;
         *(void **)(vars + 0x18) = (void *)owner;
-        shot[0x30] = 0x7F;
-        *(short *)(shot + 0x32) = 0x7F;
-        shot[0x31] = 1;
-        *(long *)(shot + 0x38) = *(long *)(owner + 0x38);
-        *(float *)(shot + 0xF0) = 0;
-        *(float *)(shot + 0xF4) = -fast_arc_tan(vec_length_xy(direction), direction[2]);
-        *(float *)(shot + 0xF8) = fast_arc_tan(direction[0], direction[1]);
-        qcopy((shot + 0x10), origin);
+        shot->update_dist = 0x7F;
+        shot->draw_dist = 0x7F;
+        shot->in_view = 1;
+        shot->light = *(long *)(owner + 0x38);
+        shot->rot[0] = 0;
+        shot->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
+        shot->rot[2] = fast_arc_tan(direction[0], direction[1]);
+        qcopy(shot->position, origin);
         qcopy(vars, direction);
         *(int *)(vars + 0x10) = life;
         *(int *)(vars + 0x14) = life;
@@ -66,12 +67,12 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
         probe.v[3] = 5627.9248046875f;
         probe.mode = 1;
         probe.enabled = 1;
-        kind = *(unsigned short *)(shot + 0xAA);
+        kind = (u16)shot->oclass;
         *(QuadWord *)start = *(QuadWord *)(owner + 0x10);
         probe.kind = kind;
         start[2] = origin[2];
         if (CollLine(start, origin, 0, (void *)owner, &probe)) {
-            qcopy((shot + 0x10), g_spark_origin_quad);
+            qcopy(shot->position, g_spark_origin_quad);
             for (i = 4; i >= 0; i--) {
                 *(QuadWord *)random = 0;
                 random[0] = math_random_float_range(-1, 1);
@@ -82,7 +83,7 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
                 vec_scale_to_length((char *)scratch, (char *)scratch, FastVecLength(random) * 0.5f);
                 FastVecAdd(random, random, scratch);
                 vec_scale_to_length((char *)random, (char *)random, math_random_float_range(0.050000004f, 0.10000001f));
-                part_spawn_velocity_particle(shot + 0x10, random, 0x7F2F4F6F, math_random_int_range(10, 15), 15000);
+                part_spawn_velocity_particle(shot->position, random, 0x7F2F4F6F, math_random_int_range(10, 15), 15000);
             }
             moby_destroy_effects_with_burst(shot, 0);
             DeleteMoby(shot);
@@ -90,7 +91,7 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
         }
         SpawnJointFollowParticle(shot, 0x2F4F7F7F, *(int *)(vars + 0x10), -1, 100000);
         for (trail_index = 0; trail_index < 17; trail_index++) {
-            particle = part_spawn_random_effect_record(shot + 0x10, g_effect_default_params, 1, 0);
+            particle = part_spawn_random_effect_record(shot->position, g_effect_default_params, 1, 0);
             if (particle) {
                 *(float *)(particle + 0xC) = math_random_float_range(15000, 25000);
                 numerator = IntToFloat(trail_index);

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -56,11 +56,8 @@ extern float F391de845_FUN_00282E48(char *a, char *b);
 
 extern int snd_compute_falloff(void *curve, float distance, float near_distance, float far_distance);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
 extern u8 g_sound_state[];
 
@@ -358,7 +355,7 @@ s32 snd_find_free_voice(s32 id)
 /* func_002E5AD0 is defined in 002E5AD0.c. */
 
 /* Plays a numbered sound from the sound list of a moby and links the voice to that moby. */
-int PlayMobySound(int index, int flags, char *moby)
+int PlayMobySound(int index, int flags, Moby *moby)
 {
     int classData;
     int definitions;
@@ -367,7 +364,7 @@ int PlayMobySound(int index, int flags, char *moby)
 
     if (moby == 0)
         return -1;
-    classData = *(int *)(moby + 36);
+    classData = (int)moby->pclass;
     if (classData == 0)
         return -1;
     definitions = *(int *)(classData + 40);

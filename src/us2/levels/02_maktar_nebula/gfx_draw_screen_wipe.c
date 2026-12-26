@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
 
 extern u16 g_screen_wipe_height_step __attribute__((sda));
 extern s32 g_screen_wipe_band_color_start __attribute__((sda));
@@ -31,8 +27,8 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
    D_L02_001B1508 wider on each side and at most D_L02_001B1500 tall. Built with -g
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
-void gfx_draw_screen_wipe_us2(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void gfx_draw_screen_wipe_us2(Moby *moby) {
+    char *state = moby->pvars;
     s32 color;
     float ratio;
     float height;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -32,20 +33,20 @@ extern float FastAddRotations(float, float);
 extern void DeleteMoby(void *);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
-void trail_l03_projectile_update(char *moby)
+void trail_l03_projectile_update(Moby *moby)
 {
     float nextPosition[4], traceEnd[4], matrix[12], particlePosition[4], trailPosition[4], trailStep[4];
     int i, color;
 
-    char *vars = *(char **)(moby + 0x68);
-    switch (*(u8 *)(moby + 0x20)) {
+    char *vars = moby->pvars;
+    switch (moby->state) {
     case 0: {
         float value;
-        FastVecAdd(nextPosition, moby + 0x10, vars);
-        vec_scale_to_length(traceEnd, moby + 0xc0, g_trail_projectile_trace_length);
+        FastVecAdd(nextPosition, moby->position, vars);
+        vec_scale_to_length(traceEnd, moby->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(traceEnd, traceEnd, nextPosition);
         make_hit_descriptor(matrix, moby, 1, g_effect_descriptor_default, (float)*(int *)(vars + 0x38));
-        *(TI128 *)(trailPosition) = *(TI128 *)(moby + 0x10);
+        *(TI128 *)(trailPosition) = *(TI128 *)moby->position;
         FastVecScale(trailStep, vars, -0.2f);
         i = 4;
         do {
@@ -64,22 +65,22 @@ void trail_l03_projectile_update(char *moby)
             part_l00_spawn_spark_burst_3(g_hero_ground_collision.pos, 10, 1);
             moby_set_state(moby, 1, -1);
         }
-        *(TI128 *)(moby + 0x10) = *(TI128 *)(nextPosition);
+        *(TI128 *)moby->position = *(TI128 *)(nextPosition);
         if (fast_dec_word_timer(vars + 0x30)) DeleteMoby(moby);
         break;
     }
     case 1: {
-        void *rotation = moby + 0xf4;
+        void *rotation = &moby->rot[1];
         float value;
         value = fast_arc_tan(vec_length_xy(vars + 0x10), *(float *)(vars + 0x18));
         StepAngleTowardTarget(rotation, 0, value, 0.104719773f);
-        *(TI128 *)(moby + 0x10) = *(TI128 *)(vars + 0x20);
-        vec_scale_to_length(nextPosition, moby + 0xc0, -*(float *)(vars + 0x34));
-        FastVecAdd(moby + 0x10, moby + 0x10, nextPosition);
+        *(TI128 *)moby->position = *(TI128 *)(vars + 0x20);
+        vec_scale_to_length(nextPosition, moby->rot_rows, -*(float *)(vars + 0x34));
+        FastVecAdd(moby->position, moby->position, nextPosition);
         ApproachValue(vars + 0x34, 0.0f, 0.00500000035f);
         { float amount = *(float *)(vars + 0x34);
           value = amount*1.0471977f;
-          *(float *)(moby + 0xf0) = FastAddRotations(*(float *)(moby + 0xf0), value); }
+          moby->rot[0] = FastAddRotations(moby->rot[0], value); }
         if (*(float *)(vars + 0x34) <= 0.0f) {
             moby_set_state(moby, 2, -1);
             *(int *)(vars + 0x30) = 60;
@@ -92,6 +93,6 @@ void trail_l03_projectile_update(char *moby)
     }
     return;
 finish:
-    if (*(u8 *)(moby + 0x23) < 4) DeleteMoby(moby);
-    else *(u8 *)(moby + 0x23)-=4;
+    if (moby->alpha < 4) DeleteMoby(moby);
+    else moby->alpha-=4;
 }

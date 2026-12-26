@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L02_0041B204, the PAL copy of func_L02_004164A8: the same C, where the func_002A7470
    argument 7 becomes 6 and a child taken by func_00312B58 also has its flag bytes and its nibble
    in D_0019B4A8 cleared. */
 
-typedef unsigned char u8;
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 extern int moby_is_state_six(void *);
@@ -20,9 +19,9 @@ extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 
 /* Updates a lift that carries one object up, drops it and tracks its height. */
-void capture_lift_update_pal(u8 *object)
+void capture_lift_update_pal(Moby *object)
 {
-    CaptureState *state=*(CaptureState **)(object+0x68);
+    CaptureState *state=object->pvars;
     if (state->child && moby_is_state_six(state->child)) {
         unsigned short id;
         u8 *bits;
@@ -40,17 +39,17 @@ void capture_lift_update_pal(u8 *object)
         state->child=0;
         state->speed=0;
     }
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         state->child=0;
         state->speed=0;
         moby_set_state(object,1,-1);
-        if(object[0x43]) anim_start_blended(object,0,0,6);
+        if(object->next_seq) anim_start_blended(object,0,0,6);
         return;
     case 2:
         if (flag_set_first_pending(object)) {
-            if(object[0x43]!=1) anim_start_blended(object,1,0,6);
-            *(float *)(object+0x48)=1;
+            if(object->next_seq!=1) anim_start_blended(object,1,0,6);
+            object->anim_speed=1;
         }
         if (!state->child) {
             moby_set_state(object,4,-1);
@@ -58,11 +57,11 @@ void capture_lift_update_pal(u8 *object)
         }
         *(float *)(state->child+0x18)+=state->speed;
         *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
-        if (!(object[0x60]&2)) return;
+        if (!(object->anim_flags&2)) return;
         moby_set_state(object,3,-1);
         return;
     case 3:
-        if (flag_set_first_pending(object)) *(float *)(object+0x48)=0;
+        if (flag_set_first_pending(object)) object->anim_speed=0;
         if (!state->child) {
             moby_set_state(object,4,-1);
             return;
@@ -72,20 +71,20 @@ void capture_lift_update_pal(u8 *object)
             *(float *)(state->child+0x18)+=state->speed;
             *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
             *(int *)(data+0xAC)=2;
-            if (!(*(float *)(state->child+0x18)>*(float *)(object+0x18)+0.2f)) return;
+            if (!(*(float *)(state->child+0x18)>object->position[2]+0.2f)) return;
             *(int *)(data+0xAC)=8;
         }
         moby_set_state(object,4,-1);
         return;
     case 4:
         if (flag_set_first_pending(object)) {
-            if(object[0x43]!=2) anim_start_blended(object,2,0,6);
-            *(float *)(object+0x48)=1;
+            if(object->next_seq!=2) anim_start_blended(object,2,0,6);
+            object->anim_speed=1;
         }
-        if (!(object[0x60]&2)) return;
+        if (!(object->anim_flags&2)) return;
         if (state->child) state->height=*(float *)(state->child+0x18);
         moby_set_state(object,1,-1);
-        if(object[0x43]) anim_start_blended(object,0,0,6);
+        if(object->next_seq) anim_start_blended(object,0,0,6);
         return;
     case 1:
         if (!state->child) return;

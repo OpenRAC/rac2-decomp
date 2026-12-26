@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 extern f32 FastAddRotations(f32 a0, f32 a1);
 extern f32 math_fabs(f32 a0);
@@ -31,11 +32,11 @@ extern u8 g_item_l11_record_table[];
 /* Scales the state's vector by the level's factor, clamps its timer to the state's
    limit, and runs the two animation angles through the engine's wrap function. */
 void debris_l11_piece_update_pal(u8 *object) {
-    u8 *moby = object;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = object;
+    u8 *vars = moby->pvars;
     f32 vel_x, vel_y, fall, min_fall;
 
-    FastVecAdd((f32 *)(moby + 0x10), (f32 *)(moby + 0x10), (f32 *)vars);
+    FastVecAdd(moby->position, moby->position, (f32 *)vars);
     fall = *(f32 *)(vars + 0x8) - 0.006f;
     vel_x = *(f32 *)(vars + 0x0) * g_debris_velocity_scale;
     vel_y = *(f32 *)(vars + 0x4) * g_debris_velocity_scale;
@@ -45,22 +46,21 @@ void debris_l11_piece_update_pal(u8 *object) {
     *(f32 *)(vars + 0x4) = vel_y;
     if (fall < min_fall)
         *(f32 *)(vars + 0x8) = min_fall;
-    *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(vars + 0x28));
-    *(f32 *)(moby + 0xF0) = FastAddRotations(*(f32 *)(moby + 0xF0), *(f32 *)(vars + 0x2C) * (f32)*(s32 *)(vars + 0x24));
-    vel_x = math_fabs(*(f32 *)(moby + 0xF0));
+    moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(vars + 0x28));
+    moby->rot[0] = FastAddRotations(moby->rot[0], *(f32 *)(vars + 0x2C) * (f32)*(s32 *)(vars + 0x24));
+    vel_x = math_fabs(moby->rot[0]);
     if (vel_x > 0.78539824f)
         *(s32 *)(vars + 0x24) = -*(s32 *)(vars + 0x24);
     if (fast_dec_word_timer(vars + 0x1C) != 0) {
         DeleteMoby(moby);
-    } else if (moby[0x31] == 0) {
+    } else if (moby->in_view == 0) {
         DeleteMoby(moby);
     } else if (*(s32 *)(vars + 0x1C) < 0x19) {
-        if (fast_dec_byte_timer(moby + 0x23) != 0)
+        if (fast_dec_byte_timer(&moby->alpha) != 0)
             DeleteMoby(moby);
     }
 }
 
-extern void *CreateMoby(s32 classId);
 extern void func_002A0F48(void *moby);
 extern void hero_copy_field_to_moby(void *moby);
 typedef struct {

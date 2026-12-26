@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L18_0042D088, the PAL copy of func_L18_00428428: the same C, where rename-macro func_002ABBB8 becomes func_PAL_002AC718; rename func_002C27F0 becomes func_0026FEB8; rename func_0032C5E0 becomes func_0029FCC0; rename func_00336F00 becomes func_002A8C28; rename func_0033A400 becomes func_PAL_002AC718; rename func_002FB998 becomes func_00277F48; rename func_00308BD8 becomes func_00282F20; rename func_00308AD0 becomes func_00282E80. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
@@ -15,7 +16,6 @@ extern unsigned char g_shooter_class_data[];
    retail's adjacent lui/addiu pair. */
 extern unsigned char g_shooter_explosion_table[] MACRO_ADDR;
 extern void STUB_printf(void *, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern int enemy_get_kind_index(void *);
 /* Argument layout of RAC1's spawn_explosion, with one more integer. */
@@ -30,15 +30,15 @@ extern char *receiver_bot_spawn_streak_projectile(void *, void *, void *, int, i
    spawns an explosion there and sends a hit record to nearby objects; otherwise it
    launches a projectile along the facing, aimed at the target's height unless the
    byte at 0xBC is set (PAL: 50 Hz shot rates). */
-u8 *shooter_fire_shot_pal(unsigned char *moby, int side) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+u8 *shooter_fire_shot_pal(Moby *moby, int side) {
+    unsigned char *vars = moby->pvars;
     float range = g_shot_range_default;
     float speed = g_shot_speed_default;
     int mask;
     float pos[4] __attribute__((aligned(16)));
     struct { float vec[4]; void *owner; int flags; unsigned char a, b; unsigned short kind; float value; int one; } hit __attribute__((aligned(16)));
 
-    switch (*(short *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */: STUB_printf(g_shooter_class_data, 0xEC0); break;
     case MOBY_CLASS_RECEIVER_BOT: range = g_shot_range_receiver; speed = g_shot_speed_receiver; break;
     case 0xED4 /* moby class 3796 */:
@@ -46,7 +46,7 @@ u8 *shooter_fire_shot_pal(unsigned char *moby, int side) {
     }
     moby_transform_joint_to_world(moby, side + 2, pos);
     mask = 1;
-    if (!moby[0xBC])
+    if (!moby->unk_BC)
         mask = 0x10000;
     if (coll_sweep_from_object(moby, pos, mask, 1, 3, 0, 0.35f, (float)vars[0x34], g_shot_hit_height)) {
         hit.owner = moby;
@@ -58,13 +58,13 @@ u8 *shooter_fire_shot_pal(unsigned char *moby, int side) {
         hit.vec[3] = 5627.925f;
         hit.a = 2;
         hit.b = 3;
-        hit.kind = *(unsigned short *)(moby + 0xAA);
+        hit.kind = (u16)moby->oclass;
         SpawnExplosionEffects_pal(moby, g_shooter_explosion_table, pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
         coll_process_hit(pos, 16, moby, &hit, 1.0f);
     } else {
         speed *= 0.020000001f;
-        vec_scale_to_length(hit.vec, moby + 0xC0, speed);
-        if (!moby[0xBC]) {
+        vec_scale_to_length(hit.vec, moby->rot_rows, speed);
+        if (!moby->unk_BC) {
             float t = vec_distance_xy(pos, vars + 0x220) / speed;
             hit.vec[2] = (*(float *)(vars + 0x228) - pos[2]) / t;
         }

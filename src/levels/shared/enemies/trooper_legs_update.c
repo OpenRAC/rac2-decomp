@@ -3,6 +3,7 @@
  * scalars; the moby table word D_L09_001B285C is a MACRO_ADDR scalar (tied lui/lw) and
  * the table index is summed shift-first, as retail. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_trooper_debug_flag __attribute__((sda));
 extern int g_trooper_spawn_delay_min __attribute__((sda));
@@ -63,33 +64,33 @@ extern void enemy_choose_next_action(void *);
 extern int enemy_process_activation(void *);
 
 /* Update for the Megacorp Trooper Legs (moby class 3343). It picks what the trooper does next: walk, aim, shoot or die. */
-void trooper_legs_update(char *moby)
+void trooper_legs_update(Moby *moby)
 {
     char *pvars;
     int anim_id;
 
     if (g_trooper_debug_flag != 0)
         return;
-    if (moby_is_in_selected_zone(moby + 0x10) == 0)
+    if (moby_is_in_selected_zone(moby->position) == 0)
         return;
-    pvars = *(char **)(moby + 0x68);
+    pvars = moby->pvars;
     if (enemy_process_activation(moby) != 0)
         return;
     trooper_clear_value_self_torso(moby);
-    anim_id = *(u8 *)(moby + 0x95);
+    anim_id = moby->behavior;
     trooper_legs_update_frame(moby);
-    if (moby == 0 || *(u8 *)(moby + 0x20) == 0xFE || *(u8 *)(moby + 0x20) == 0xFD || anim_id == 0)
+    if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD || anim_id == 0)
         return;
 
     /* This first switch goes by the byte at +0x95; the second, further down, goes by the state
        at +0x20. */
-    switch (*(u8 *)(moby + 0x95)) {
+    switch (moby->behavior) {
     case 0:
-        STUB_printf(g_str_trooper_debug_anim, *(s16 *)(moby + 0xB2), *(s16 *)(moby + 0xAA));
+        STUB_printf(g_str_trooper_debug_anim, moby->uid, moby->oclass);
         break;
     case 1: {
         int linked_index;
-        *(float *)(pvars + 0x2EC) = *(float *)(moby + 0xF8);
+        *(float *)(pvars + 0x2EC) = moby->rot[2];
         linked_index = *(int *)(pvars + 0x4B0);
         if (linked_index == -1 || ((u8 *)((linked_index << 8) + g_moby_record_table))[0x20] == 0xFE
             || ((u8 *)((linked_index << 8) + g_moby_record_table))[0x20] == 0xFD) {
@@ -97,7 +98,7 @@ void trooper_legs_update(char *moby)
                 *(int *)(pvars + 0x2D8) = *(int *)(pvars + 0x2D4);
                 if ((*(u8 *)(pvars + 0x302) ^ 1) & 1) {
                     *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
-                    moby_set_state(moby, *(u8 *)(moby + 0x20), 2);
+                    moby_set_state(moby, moby->state, 2);
                 } else {
                     enemy_set_animation_state(moby, 0xC, 0, math_random_int_range(7, 0xC));
                     moby_set_state(moby, 8, 5);
@@ -111,13 +112,13 @@ void trooper_legs_update(char *moby)
             *(int *)(pvars + 0x2D8) = *(int *)(pvars + 0x2D4);
             if (*(int *)(pvars + 0x2B0) != -1) {
                 enemy_select_path(moby, *(int *)(pvars + 0x2B0), -1);
-                if (*(u8 *)(moby + 0x42) != 2)
+                if (moby->seq != 2)
                     enemy_set_animation_state(moby, 2, 0, 0);
                 moby_set_state(moby, 2, 3);
             } else {
                 enemy_select_path(moby, *(int *)(pvars + 0x2B8), -1);
                 enemy_set_animation_state(moby, 2, 0, 0xA);
-                *(float *)(moby + 0x48) = g_trooper_move_speed;
+                moby->anim_speed = g_trooper_move_speed;
                 moby_set_state(moby, 4, 3);
             }
             if (*(u8 *)(pvars + 0x302) & 2) {
@@ -126,30 +127,30 @@ void trooper_legs_update(char *moby)
             }
         }
     case 3:
-        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                                 *(float *)(*(char **)(pvars + 0x200) + 0x14) - *(float *)(moby + 0x14));
+        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - moby->position[0],
+                                                 *(float *)(*(char **)(pvars + 0x200) + 0x14) - moby->position[1]);
         if (*(int *)(pvars + 0x204) == 1)
             *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
         break;
     case 4:
-        *(float *)(pvars + 0x2EC) = *(float *)(moby + 0xF8);
+        *(float *)(pvars + 0x2EC) = moby->rot[2];
         if (*(int *)(pvars + 0x204) == 1 || *(s16 *)(pvars + 0x2E0) != 0) {
             enemy_select_path(moby, *(int *)(pvars + 0x2B8), -1);
             *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
             enemy_set_animation_state(moby, 2, 0, 0xA);
-            *(float *)(moby + 0x48) = g_trooper_move_speed;
+            moby->anim_speed = g_trooper_move_speed;
             moby_set_state(moby, 4, 3);
         }
         break;
     case 5:
-        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                                 *(float *)(*(char **)(pvars + 0x200) + 0x14) - *(float *)(moby + 0x14));
+        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - moby->position[0],
+                                                 *(float *)(*(char **)(pvars + 0x200) + 0x14) - moby->position[1]);
         if (*(u8 *)(pvars + 0x302) & 2) {
             enemy_set_animation_state(moby, func_001163B0() & 1, 0, math_random_int_range(10, 20));
             shared_counter_release(moby);
             *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
             *(s16 *)(pvars + 0x300) = 1;
-            moby_set_state(moby, *(u8 *)(moby + 0x20), 2);
+            moby_set_state(moby, moby->state, 2);
         }
         if (*(int *)(pvars + 0x204) != 1 && *(s16 *)(pvars + 0x2E0) == 0) {
             shared_counter_release(moby);
@@ -158,7 +159,7 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 6:
-        *(float *)(pvars + 0x2EC) = *(float *)(moby + 0xF8);
+        *(float *)(pvars + 0x2EC) = moby->rot[2];
         if (*(int *)(pvars + 0x204) == 1 || *(s16 *)(pvars + 0x2E0) != 0) {
             shared_counter_release(moby);
             *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
@@ -172,8 +173,8 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 7:
-        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                                 *(float *)(*(char **)(pvars + 0x200) + 0x14) - *(float *)(moby + 0x14));
+        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - moby->position[0],
+                                                 *(float *)(*(char **)(pvars + 0x200) + 0x14) - moby->position[1]);
         break;
     case 8:
         *(float *)(pvars + 0x2EC) = FastAddRotations(*(float *)(pvars + 0x2EC),
@@ -181,10 +182,10 @@ void trooper_legs_update(char *moby)
         break;
     case 9: {
         int action_flags;
-        *(float *)(pvars + 0x2EC) = *(float *)(moby + 0xF8);
+        *(float *)(pvars + 0x2EC) = moby->rot[2];
         action_flags = moby_dispatch_action_by_kind(moby, pvars + 0x50);
         if (*(float *)(pvars + 0x20) <= 0.0f
-            && (*(u8 *)(moby + 0x42) == 0xF || *(u8 *)(moby + 0x43) == 0xF
+            && (moby->seq == 0xF || moby->next_seq == 0xF
                 || (*(int *)(pvars + 0x2DC) != -1 && *(int *)(pvars + 0x2DC) == *(int *)(pvars + 0x2B0))))
             moby_set_state(moby, 0xF, -1);
         if (action_flags & 1) {
@@ -195,7 +196,7 @@ void trooper_legs_update(char *moby)
         } else if (action_flags & 2) {
             shared_counter_release(moby);
             *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
-            if (*(u8 *)(moby + 0x42) == 0xF || *(u8 *)(moby + 0x43) == 0xF
+            if (moby->seq == 0xF || moby->next_seq == 0xF
                 || (*(int *)(pvars + 0x2DC) != -1 && *(int *)(pvars + 0x2DC) == *(int *)(pvars + 0x2B0))
                 || *(int *)(pvars + 0x428) != 0) {
                 if (*(int *)(pvars + 0x428) != 2) {
@@ -220,16 +221,16 @@ void trooper_legs_update(char *moby)
     }
     }
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         break;
     case 1:
-        if (*(u8 *)(moby + 0x60) & 2)
+        if (moby->anim_flags & 2)
             enemy_set_animation_state(moby, 0xE, 0, math_random_int_range(7, 0xC));
         break;
     case 2:
         if ((*(char **)(pvars + 0x2F8) != 0 && (*(u8 *)(*(char **)(pvars + 0x2F8) + 0x60) & 2))
-            || (*(u8 *)(moby + 0x60) & 2)) {
+            || (moby->anim_flags & 2)) {
             enemy_set_animation_state(moby, 0xE, 0, math_random_int_range(7, 0xC));
             moby_set_state(moby, 3, -1);
         }
@@ -237,10 +238,10 @@ void trooper_legs_update(char *moby)
     case 4:
         if (*(int *)(pvars + 0x2DC) != -1) {
             char *path_point = g_path_l09_table[*(int *)(pvars + 0x2DC)] + *(s16 *)(pvars + 0x1C8) * 0x10;
-            moby_step_at_own_position_factor(moby, fast_arc_tan(*(float *)(path_point + 0x10) - *(float *)(moby + 0x10),
-                                              *(float *)(path_point + 0x14) - *(float *)(moby + 0x14)));
+            moby_step_at_own_position_factor(moby, fast_arc_tan(*(float *)(path_point + 0x10) - moby->position[0],
+                                              *(float *)(path_point + 0x14) - moby->position[1]));
         }
-        if (*(u8 *)(moby + 0x60) & 2) {
+        if (moby->anim_flags & 2) {
             if (*(int *)(pvars + 0x2DC) != -1)
                 enemy_set_animation_state(moby, 0xB, 0, math_random_int_range(7, 0xC));
             else
@@ -249,8 +250,8 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 5:
-        if (*(u8 *)(moby + 0x60) & 2) {
-            if (*(u8 *)(moby + 0x95) == 5) {
+        if (moby->anim_flags & 2) {
+            if (moby->behavior == 5) {
                 if (*(int *)(pvars + 0x2DC) != -1)
                     enemy_set_animation_state(moby, 0xB, 0, math_random_int_range(7, 0xC));
                 else
@@ -263,7 +264,7 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 3:
-        if (*(u8 *)(moby + 0x60) & 2)
+        if (moby->anim_flags & 2)
             enemy_set_animation_state(moby, 0xE, 0, math_random_int_range(7, 0xC));
         if (enemy_walk_to_next_path_point(moby, *(int *)(pvars + 0x2DC)) != 0) {
             if (*(int *)(pvars + 0x428) == 0) {
@@ -287,7 +288,7 @@ void trooper_legs_update(char *moby)
         int checked_sight;
         float target_distance;
         in_leash_range = 1;
-        target_distance = vec_distance_xy(moby + 0x10, *(char **)(pvars + 0x200) + 0x10);
+        target_distance = vec_distance_xy(moby->position, *(char **)(pvars + 0x200) + 0x10);
         if (!(target_distance <= *(float *)(pvars + 0x4BC)))
             in_leash_range = 0;
         in_attack_range = 1;
@@ -320,7 +321,7 @@ void trooper_legs_update(char *moby)
         break;
     }
     case 7:
-        if (*(u8 *)(moby + 0x60) & 2) {
+        if (moby->anim_flags & 2) {
             if (*(u8 *)(pvars + 0x30E) != 0) {
                 enemy_set_animation_state(moby, 4, 0, math_random_int_range(7, 0xC));
                 moby_set_state(moby, 4, 5);
@@ -331,10 +332,10 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 8: {
-        float target_heading = fast_arc_tan(*(float *)(pvars + 0x1F0) - *(float *)(moby + 0x10),
-                                *(float *)(pvars + 0x1F4) - *(float *)(moby + 0x14));
+        float target_heading = fast_arc_tan(*(float *)(pvars + 0x1F0) - moby->position[0],
+                                *(float *)(pvars + 0x1F4) - moby->position[1]);
         moby_step_at_own_position_factor(moby, target_heading);
-        if (FastDiffRots(target_heading, *(float *)(moby + 0xF8)) < 0.17453295f) {
+        if (FastDiffRots(target_heading, moby->rot[2]) < 0.17453295f) {
             enemy_set_animation_state(moby, 5, 0, math_random_int_range(7, 0xC));
             *(u8 *)(pvars + 0x30C) = 0;
             *(u8 *)(pvars + 0x30D) = 0;
@@ -348,7 +349,7 @@ void trooper_legs_update(char *moby)
         int under_limit;
         float target_distance;
         in_leash_range = 1;
-        target_distance = vec_distance_xy(moby + 0x10, *(char **)(pvars + 0x200) + 0x10);
+        target_distance = vec_distance_xy(moby->position, *(char **)(pvars + 0x200) + 0x10);
         if (!(target_distance <= *(float *)(pvars + 0x4BC)))
             in_leash_range = 0;
         in_attack_range = 1;
@@ -371,13 +372,13 @@ void trooper_legs_update(char *moby)
                 shared_counter_acquire(moby);
                 enemy_set_animation_state(moby, 8, 0, 7);
                 moby_set_state(moby, 0xA, -1);
-            } else if (*(u8 *)(moby + 0x60) & 2) {
+            } else if (moby->anim_flags & 2) {
                 enemy_set_animation_state(moby, 6, 0, math_random_int_range(7, 0xC));
             }
             if (checked_sight && !has_sight)
                 *(u8 *)(pvars + 0x30C) = ~*(u8 *)(pvars + 0x30C);
         } else {
-            if (*(u8 *)(moby + 0x60) & 2)
+            if (moby->anim_flags & 2)
                 enemy_set_animation_state(moby, 6, 0, math_random_int_range(7, 0xC));
             if (in_attack_range || (*(s16 *)(pvars + 0x2E6) == 0 && in_leash_range && under_limit)) {
                 enemy_set_animation_state(moby, 0xB, 0, math_random_int_range(7, 0xC));
@@ -387,7 +388,7 @@ void trooper_legs_update(char *moby)
         break;
     }
     case 10:
-        if (*(u8 *)(moby + 0x60) & 2) {
+        if (moby->anim_flags & 2) {
             if (*(u8 *)(pvars + 0x30D) != 0)
                 enemy_set_animation_state(moby, 0xA, 0, 0xA);
             else
@@ -397,10 +398,10 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 11:
-        if (g_trooper_frame_max < *(u16 *)(moby + 0x96))
+        if (g_trooper_frame_max < moby->state_time)
             trooper_fire_arm_shot(moby);
-        if ((g_trooper_frame_min < *(u16 *)(moby + 0x96)
-             && g_trooper_attack_range < vec_distance_xy(moby + 0x10, *(char **)(pvars + 0x200) + 0x10))
+        if ((g_trooper_frame_min < moby->state_time
+             && g_trooper_attack_range < vec_distance_xy(moby->position, *(char **)(pvars + 0x200) + 0x10))
             || *(char **)(pvars + 0x2F8) == 0) {
             *(s16 *)(pvars + 0x2E6) = math_random_int_range(g_trooper_timer_min, g_trooper_timer_max);
             shared_counter_release(moby);
@@ -414,7 +415,7 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 12:
-        if (*(u8 *)(moby + 0x60) & 2) {
+        if (moby->anim_flags & 2) {
             if (*(int *)(pvars + 0x2DC) != -1)
                 enemy_set_animation_state(moby, 0xB, 0, math_random_int_range(7, 0xC));
             else
@@ -423,9 +424,9 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 13:
-        if (*(u8 *)(moby + 0x60) & 2)
+        if (moby->anim_flags & 2)
             enemy_set_animation_state(moby, (func_001163B0() & 1) ? 0xA : 0x13, 0, math_random_int_range(0x19, 0x2D));
-        if (*(u8 *)(moby + 0x42) == 0xA || *(u8 *)(moby + 0x42) == 0x13)
+        if (moby->seq == 0xA || moby->seq == 0x13)
             trooper_fire_arm_shot(moby);
         break;
     case 14:
@@ -446,7 +447,7 @@ void trooper_legs_update(char *moby)
     trooper_attach_arm_parts(moby);
     trooper_rearm_spawn_timers(moby);
     trooper_copy_owner_value_self_torso(moby);
-    if (*(int *)(pvars + 0x1D8) != -1 && *(u8 *)(moby + 0x20) != 0 && *(u8 *)(moby + 0x20) < 0xE) {
+    if (*(int *)(pvars + 0x1D8) != -1 && moby->state != 0 && moby->state < 0xE) {
         TransferStateToNearestEligibleObject(moby);
         shared_counter_release(moby);
         moby_set_state(moby, 0xF, 0xA);

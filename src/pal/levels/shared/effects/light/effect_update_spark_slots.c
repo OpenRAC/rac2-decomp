@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int Rac2TI128 __attribute__((mode(TI)));
 typedef struct {
@@ -55,7 +55,7 @@ static inline Class *Class3BBB68At(int index)
    position towards it. When the approach timer expires and the target is still live, it
    sends one hit packet (func_002A8C00/func_002A8E20) and marks the record; when the life
    timer expires the record is released and the owner's count drops. */
-void effect_update_spark_slots_pal(char *owner)
+void effect_update_spark_slots_pal(Moby *owner)
 {
     float v[4];
     struct {
@@ -65,7 +65,7 @@ void effect_update_spark_slots_pal(char *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    char *ctx = *(char **)(owner + 0x68);
+    char *ctx = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -75,7 +75,7 @@ void effect_update_spark_slots_pal(char *owner)
         if (g_spark_slot_records[i].owner != owner)
             continue;
         slot = &g_spark_slot_records[i];
-        slot->start = *(Rac2TI128 *)(owner + 0x10);
+        slot->start = *(Rac2TI128 *)owner->position;
         if (slot->time) {
             slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0] * 100.0f);
             slot->ang0[1] = FastAddRotations(slot->ang0[1], slot->rate0[1] * 100.0f);
@@ -118,9 +118,9 @@ void effect_update_spark_slots_pal(char *owner)
             make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[0x1C])->f74);
             packet.kind = 1;
             packet.mode = 3;
-            packet.id = *(short *)(owner + 0xAA);
+            packet.id = owner->oclass;
             QueueMobyImpact(slot->target, &packet);
-            StartAttachedEffect_pal(slot->target, 0x3E, *(int *)(owner + 0xB8));
+            StartAttachedEffect_pal(slot->target, 0x3E, (int)owner->parent);
             PlayMobySound(1, 0, owner);
             vec_scale_to_length(v, v, -1.0f);
             part_l00_spawn_spark_burst_2_pal(&slot->pos, v, 9, 0xFF0000);

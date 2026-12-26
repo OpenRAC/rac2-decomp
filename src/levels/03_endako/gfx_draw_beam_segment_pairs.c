@@ -24,12 +24,13 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L03_0038AA20_00(s8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s8 g_beam_strand_points[];
 
 /* Draws four pairs of beam or ray segments for an object, one pair per step, using values from its private data. */
-void gfx_draw_beam_segment_pairs(s8 *moby) {
+void gfx_draw_beam_segment_pairs(Moby *moby) {
     s8 *vars;
     s32 i;
     s32 table_low;
@@ -37,7 +38,7 @@ void gfx_draw_beam_segment_pairs(s8 *moby) {
 
     i = 0;
     table_low = (s32)g_beam_strand_points;
-    vars = *(s8 **)(moby + 0x68);
+    vars = moby->pvars;
     table_high = table_low + 0x400;
     do {
         ref_L03_0038AA20_00(moby, ((*(s32 *)(vars + 0xDC) + i) << 8) + table_low, *(s32 *)(vars + 0x38), *(s32 *)(vars + 0x40), *(s32 *)(vars + 0x60), *(s32 *)(vars + 0x44), *(s32 *)(vars + 0x64), *(f32 *)(vars + 0x50), *(f32 *)(vars + 0x70), *(f32 *)(vars + 0x54), *(f32 *)(vars + 0x74), 0.89999997615814208984375f);

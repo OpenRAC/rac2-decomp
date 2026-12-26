@@ -1,9 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
 
-#include "include_asm.h"
 extern char *g_moby_instance_table;
 
 extern char g_sound_state[];
@@ -39,19 +40,19 @@ static __inline__ void clear_link(char *state)
 
 /* func_PAL_L16_003AD850, the PAL copy of func_L16_003AA108: the same C, with the 50 Hz scale on the two timers. */
 /* Advances the object's timed activation states and maintains its linked effect. */
-void lightning_l16_beam_update_pal(char *object)
+void lightning_l16_beam_update_pal(Moby *object)
 {
-    char *state = *(char **)(object + 104);
+    char *state = object->pvars;
     char *target;
     int index;
     char *record;
-    if (*(unsigned char *)(object + 32) != 0) {
-        if (*(unsigned char *)(object + 32) == 1) {
+    if (object->state != 0) {
+        if (object->state == 1) {
             target = g_moby_instance_table + *(int *)(state + 1576) * 256;
             if (target == 0 || *(unsigned char *)(target + 32) == 254 || *(unsigned char *)(target + 32) == 253) {
                 if (IsPointInCuboid((&((Hero *)g_hero_state)->c[128]), *(int *)(state + 1632))) {
                     clear_link(state);
-                    *(unsigned char *)(object + 32) = 2;
+                    object->state = 2;
                     goto active;
                 }
             }
@@ -64,11 +65,11 @@ void lightning_l16_beam_update_pal(char *object)
 active:
     if (g_beam_active_flag)
         return;
-    switch (*(unsigned char *)(object + 32)) {
+    switch (object->state) {
     case 0:
         start_vendor_beam_pulse_pal(object);
         *(short *)(state + 16) = (*(int *)(state + 12) * 5 + 2) / 6;
-        *(unsigned char *)(object + 32) = 1;
+        object->state = 1;
         *(float *)(state + 1572) = 2.5f;
         *(short *)(state + 8) = 1;
         *(short *)(state + 10) = 1;
@@ -78,7 +79,7 @@ active:
         break;
     case 2:
         if (FastDecTimer(state + 16)) {
-            *(unsigned char *)(object + 32) = 3;
+            object->state = 3;
             *(short *)(state + 16) = 100;
         }
         break;
@@ -92,7 +93,7 @@ active:
         }
         if (FastDecTimer(state + 16)) {
             if (*(short *)(state + 6))
-                *(unsigned char *)(object + 32) = 2;
+                object->state = 2;
             *(short *)(state + 16) = 0;
         } else if (*(short *)(state + 18) == 0) {
             start_vendor_beam_pulse_pal(object);

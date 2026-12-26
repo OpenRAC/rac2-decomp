@@ -22,6 +22,7 @@
  * Writing func_L11_00434F48 per arm makes the a0 load right but keeps bnel.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L11_00434580: a thrown projectile's per-frame update. Each frame it advances along its
    velocity and tests for a hit; frames below 25 always spawn the trail particles, frames 25-33
@@ -54,9 +55,9 @@ extern unsigned int g_thrown_projectile_spark_color_c __attribute__((sda));
 extern unsigned int g_thrown_projectile_spark_color_d __attribute__((sda));
 extern void projectile_run_trail_steps(char *);
 /* Moves a thrown projectile each frame, spawns its trail, and bursts into pieces when it hits something or runs out of time. */
-void thrown_l11_projectile_update(char *obj) {
+void thrown_l11_projectile_update(Moby *obj) {
     float vel[4]; char collision[48]; float pos[4],pos2[4];
-    char *vars=*(char **)(obj+0x68);
+    char *vars=obj->pvars;
     float scale=*(float *)(vars+0x3C);
     float *impact;
     *(float *)(vars+0x38)+=1;
@@ -66,7 +67,7 @@ void thrown_l11_projectile_update(char *obj) {
         vec_scale_to_length(vars+0x10,vars+0x20,*(float *)(vars+0x34));
         vec_scale_to_length(vel,vars+0x20,0.06666667f);
         make_hit_descriptor(collision,obj,0x10001,vel,scale);
-        *(unsigned short *)(collision+0x1A)=*(unsigned short *)(obj+0xAA);
+        *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
         FastVecAdd(vars+0x10,vars,vars+0x10);
         if(CollLine(vars,vars+0x10,0,obj,collision)) {
             impact=(float *)g_aim_position;
@@ -93,7 +94,7 @@ void thrown_l11_projectile_update(char *obj) {
             vec_scale_to_length(vars+0x10,vars+0x20,*(float *)(vars+0x34));
             vec_scale_to_length(vel,vars+0x20,0.06666667f);
             make_hit_descriptor(collision,obj,0x10001,vel,scale);
-            *(unsigned short *)(collision+0x1A)=*(unsigned short *)(obj+0xAA);
+            *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
             FastVecAdd(vars+0x10,vars,vars+0x10);
             if(CollLine(vars,vars+0x10,0,obj,collision)) {
                 impact=(float *)g_aim_position;

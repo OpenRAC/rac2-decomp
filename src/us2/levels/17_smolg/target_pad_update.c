@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L17_00420138, the USA v2.00 copy of func_L17_0041EAA8: the same C, where rename func_L13_002CEF00 becomes func_US2_L13_002CF1F8. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -209,9 +210,9 @@ typedef struct {
    not collected, save nibble still zero) it also hands its group to func_L00_00429020,
    counts the id in its save nibble and passes the linked record to func_L00_003294F0.
    With the player inside its cuboid in mode 0x82 it calls func_US2_L13_002CF1F8(6, 1). */
-void target_pad_update_us2(u8 *obj)
+void target_pad_update_us2(Moby *obj)
 {
-    L17PadVars *vars = *(L17PadVars **)(obj + 0x68);
+    L17PadVars *vars = obj->pvars;
     s32 shade, nibble;
     u16 id;
     u8 *counter;
@@ -222,17 +223,17 @@ void target_pad_update_us2(u8 *obj)
         shade = 128;
     else if (shade < 32)
         shade = 32;
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         if (flag_set_first_pending(obj))
-            *(u16 *)(obj + 0x34) |= 0x10;
+            obj->flags |= 0x10;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
         flag_set_first_pending(obj);
         if (g_hero_state.target == obj) {
             if (vars->group != -1) {
-                id = *(u16 *)(obj + 0xB2);
+                id = (u16)obj->uid;
                 if (!g_level_l17_save_state.collected[(s16)id]) {
                     nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
@@ -240,7 +241,7 @@ void target_pad_update_us2(u8 *obj)
                         u16 slot;
 
                         cam_lock_entry(vars->group);
-                        slot = *(u16 *)(obj + 0xB2);
+                        slot = (u16)obj->uid;
                         if (slot & 1) {
                             counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
                             if (((*counter >> 4) & 7) != 7)
@@ -257,12 +258,12 @@ void target_pad_update_us2(u8 *obj)
                 }
             }
             ForceClaimNotice(12, 0x1349, 1);
-            *(s32 *)(obj + 0x78) = (0x80 << 24) | (shade << 8);
+            obj->glow_color = (0x80 << 24) | (shade << 8);
             g_hero_state.status = 2;
             if (vars->speed != 0)
                 g_hero_state.speed = vars->speed;
         } else
-            *(s32 *)(obj + 0x78) = (0x80 << 24) | shade;
+            obj->glow_color = (0x80 << 24) | shade;
         break;
     }
     if (vars->cuboid >= 0 && IsPointInCuboid(g_hero_state.pos, vars->cuboid)

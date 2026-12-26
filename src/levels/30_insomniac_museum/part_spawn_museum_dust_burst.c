@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_museum_dust_start_a[] SDATA(D_L30_001B1820);
@@ -37,7 +38,7 @@ static __inline__ void vzero(float *v) {
    joins the velocity, scaled in z. Own unit for -g: its line label gives the pre-div.s
    nop pair. */
 /* Sprays a burst of dust particles outward from a point. */
-void part_spawn_museum_dust_burst(char *moby, void *position, int count,
+void part_spawn_museum_dust_burst(Moby *moby, void *position, int count,
                       float speed, float rise, float max_radius, float min_radius,
                       float size, float end_size)
 {
@@ -45,7 +46,7 @@ void part_spawn_museum_dust_burst(char *moby, void *position, int count,
     int start_color, end_color;
     int a, b, c;
     char *particle;
-    char *moby_velocity = *(char **)(moby + 0x68);
+    char *moby_velocity = moby->pvars;
 
     if (g_current_map_index == 21 || g_current_map_index == 30) {
         start_color = 0x30301010;
@@ -68,7 +69,7 @@ void part_spawn_museum_dust_burst(char *moby, void *position, int count,
             y *= math_random_float_range(min_radius, max_radius);
             offset[1] = y;
             offset[2] = 0;
-            matrix_mul_vec3(offset, offset, moby + 0xC0);
+            matrix_mul_vec3(offset, offset, moby->rot_rows);
             {
                 float range = speed * ((max_radius - FastVecLength(offset)) * 0.01666666753590107f) / max_radius;
                 vec_scale_to_length(velocity, offset, math_random_float_range(range / g_museum_dust_range_divisor[0], range));

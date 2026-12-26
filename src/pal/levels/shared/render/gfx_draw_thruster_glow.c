@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern short g_thruster_glow_enabled;
 extern void FastVecAdd(char *, char *, char *);
@@ -10,9 +11,9 @@ extern float FastAddRotations(float, float);
 extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
 
 /* Spins the thruster glow angles and draws three billboard sprites in front of the object, colored by whether the glow is on. */
-void gfx_draw_thruster_glow_pal(char *object)
+void gfx_draw_thruster_glow_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     TI128 v;
     char *up_axis;
     int color_a;
@@ -22,12 +23,12 @@ void gfx_draw_thruster_glow_pal(char *object)
     *(float *)(state + 0x64) = FastAddRotations(*(float *)(state + 0x64), -0.007f);
     *(float *)(state + 0x68) = FastAddRotations(*(float *)(state + 0x68), 0.007f);
     *(float *)(state + 0x6C) = FastAddRotations(*(float *)(state + 0x6C), *(float *)(state + 0x38) * 0.02f);
-    up_axis = object + 0xE0;
+    up_axis = object->rot_rows[2];
     qcopy(&v, up_axis);
     color_a = 0;
     vec_scale_to_length((char *)&v, (char *)&v, 0.05f);
     color_b = 0;
-    FastVecAdd((char *)&v, object + 0x10, (char *)&v);
+    FastVecAdd((char *)&v, object->position, (char *)&v);
     if (g_thruster_glow_enabled != 0) {
         *(int *)(state + 0xA0) = 6;
     } else {

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
@@ -22,9 +23,9 @@ typedef struct {
 extern TransitionPlayerState g_hero_state;
 
 /* Puts the hero beside the pad, facing away from it, with a fixed camera pose and the arrival animation, then moves the pad moby to its next state (PAL). */
-void hero_enter_from_pad_pal(unsigned char *moby) {
+void hero_enter_from_pad_pal(Moby *moby) {
     float spawn_pos[4], spawn_rot[4], camera_pos[4], camera_rot[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     spawn_pos[0] = FastCos(*(float *)(vars + 0x1C))*2.5f;
     spawn_pos[1] = FastSin(*(float *)(vars + 0x1C))*2.5f;
     spawn_pos[2] = 0;
@@ -47,14 +48,14 @@ void hero_enter_from_pad_pal(unsigned char *moby) {
     SetCamera5Pose(camera_pos, camera_rot, 1, 0, 0);
     object_copy_vector_to_selected(camera_pos);
     cam_set_state_rotation(camera_rot);
-    qcopy_nc(moby + 0x10, g_hero_state.pos);
-    qcopy_nc(moby + 0xF0, g_hero_state.rot);
-    if (moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 0);
+    qcopy_nc(moby->position, g_hero_state.pos);
+    qcopy_nc(moby->rot, g_hero_state.rot);
+    if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
     set_hero_animation_pal(0x7B, 0, 0.0f);
-    if (g_state_flag_c) *(unsigned short *)(moby + 0x34) |= 0x8000;
+    if (g_state_flag_c) moby->flags |= 0x8000;
     g_hero_state.flag = 1;
     g_camera_lock_flag = 1;
-    moby[0x20] = 2;
+    moby->state = 2;
     *(int *)(vars + 0x6C) = 50;
 }
 

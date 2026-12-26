@@ -7,6 +7,7 @@
  * locals and func_00300A00's bank-preserving argument order (x before colour) are allowed by
  * owner rulings (2026-11-08/09). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad[0x1a0];
@@ -68,7 +69,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Draws the button help lines at the bottom of the challenge menu. */
-void arena_draw_menu_help_prompts(u8 *object, int enabled)
+void arena_draw_menu_help_prompts(Moby *object, int enabled)
 {
     u8 *state;
     char *label;
@@ -80,7 +81,7 @@ void arena_draw_menu_help_prompts(u8 *object, int enabled)
     if (g_arena_menu_base == 0) return;
     gfx_append_draw_list_packet_c();
     entry = 0x8710;
-    state = *(u8 **)(object + 0x68);
+    state = object->pvars;
     half = 0.5f;
     label = (char *)table_find_by_id(g_arena_menu_base + entry, 0x49);
     x = (float)g_help_prompt_x;

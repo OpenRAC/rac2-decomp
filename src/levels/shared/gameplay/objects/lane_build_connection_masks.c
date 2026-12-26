@@ -23,12 +23,13 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *g_lane_path_table[];
 f32 ref_L22_003A3368_01(void *, void *);
 
 /* Works out which lanes touch each other at their ends and stores the result as bit masks on each lane. */
-void lane_build_connection_masks(void *obj) {
+void lane_build_connection_masks(Moby *obj) {
     s32 i;
     s32 j;
     s32 k;
@@ -41,7 +42,7 @@ void lane_build_connection_masks(void *obj) {
     f32 distances[4];
     f32 last_distance;
 
-    vars = *(s32 **)((s8 *)obj + 0x68);
+    vars = obj->pvars;
     lane_ids = vars + 0xA8;
     i = 0;
     do {

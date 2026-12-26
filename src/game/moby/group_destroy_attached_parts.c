@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* -G8 unit for func_00325DA0, which reads D_001B1688 and D_001B1B5C absolutely and
    D_001B1B78 through $gp (0031F210-g8.c declares D_001B1B5C sda). func_00325D30, its
@@ -15,10 +16,10 @@ void group_destroy_attached_parts(char *object, char *entries)
 {
     int count = 1;
     do {
-        char *child = *(char **)entries;
+        Moby *child = *(char **)entries;
         count--;
         entries += 4;
-        if (child != 0 && *(short *)(child + 0xAA) == 0xAA2 /* moby class 2722 */)
+        if (child != 0 && child->oclass == 0xAA2 /* moby class 2722 */)
             DeleteMoby(child);
     } while (count >= 0);
 }
@@ -34,7 +35,7 @@ extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
 void group_sync_counter(unsigned char *object, int *field)
 {
     unsigned short *p;
-    unsigned char *e;
+    Moby *e;
     int offset;
 
     if (*field != g_game_time) {
@@ -49,8 +50,8 @@ void group_sync_counter(unsigned char *object, int *field)
                 e = (unsigned char *)g_moby_pool_start + ((*p & 0x7FFF) << 8);
                 if (e == 0)
                     break;
-                if (*(short *)(e + 0xAA) == *(short *)(object + 0xAA))
-                    *(int *)(*(char **)(e + 0x68) + ((offset >> 2) << 2)) = g_game_time;
+                if (e->oclass == *(short *)(object + 0xAA))
+                    *(int *)(e->pvars + ((offset >> 2) << 2)) = g_game_time;
             }
         }
         gfx_register_overlay_draw_callback(group_draw_joint_glows, (char *)object);

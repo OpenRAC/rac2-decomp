@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
@@ -21,23 +22,23 @@ extern float g_death_piece_params_c[] SDATA(D_L09_001AF9D0);
 /* Death of a three-state object: it picks its animation, waits for the hit, then spawns the
    closing effects and retires itself. */
 /* Per-frame update that plays a death sequence in three steps and then removes the object. */
-void death_sequence_update(u8 *self)
+void death_sequence_update(Moby *self)
 {
     EffectVector v;
     u8 *effect;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
-        anim_start_immediate(self, 0, math_random_int_below(*(u8 *)(*(u8 **)(*(u8 **)(self + 0x24) + 0x48) + 0x10)));
+        anim_start_immediate(self, 0, math_random_int_below(*(u8 *)(*(u8 **)(self->pclass + 0x48) + 0x10)));
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (*(short *)(self + 0xAA) == 0x852 /* moby class 2130 */) {
+        if (self->oclass == 0x852 /* moby class 2130 */) {
             if (moby_get_hit(self, 0x4010000, 0)) {
                 PlayMobySound(0, 0, self);
                 moby_set_state(self, 2, -1);
             }
-            self[0xA8] = 0xFF;
+            self->hit_slot = 0xFF;
         }
         break;
     case 2:
@@ -45,10 +46,10 @@ void death_sequence_update(u8 *self)
         if (effect)
             part_explode_object_into_pieces(effect, g_death_piece_params_a, g_death_piece_params_b, g_death_piece_params_c, 0xFFFF, 0,
                               -1, 0x16, 0xFFFF, 0xFF, 0);
-        SpawnExplosion(self + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
         v.bits = 0;
         v.value[2] = 0.20000002f;
-        SpawnTintedEffects(self, self + 0x10, 0x14, 0, &v, 0x80804040, 0, 6.0f, 3.0f, 1.5f, 7.0f);
+        SpawnTintedEffects(self, self->position, 0x14, 0, &v, 0x80804040, 0, 6.0f, 3.0f, 1.5f, 7.0f);
         DeleteMoby(effect);
         DeleteMoby(self);
         break;

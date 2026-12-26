@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L00_004027F8, the level copy of func_US2_00330F90: the same C. Like
    that copy of func_00330150 it has no 24-byte copy of D_001B09B0, and it reads
@@ -48,23 +49,24 @@ extern int coll_process_triangles(void *, float);
    collapses them. moby's number follows the declarations before it, so the
    function's named scalars are what bring it to that pseudo; type and surface
    add no insn at gcse, which keeps the 87 buckets. */
-void moby_probe_surface_and_move_us2(char *object)
+void moby_probe_surface_and_move_us2(Moby *object)
 {
     float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int negative, hits, i, hit, last, type, surface;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;
     float step, span, quarter, x, y, z, nx, ny, nz;
     float down, unit, one, total;
-    char *other, *info;
+    Moby *other;
+    char *info;
 
     speed = math_fabs(*(float *)(state + 0x58));
     threshold = 0.0001f;
     if (speed < threshold) return;
     {
-        char *self;
+        Moby *self;
         char *moby = object;
 
         negative = 1;
@@ -77,22 +79,22 @@ void moby_probe_surface_and_move_us2(char *object)
         lift = g_ridden_vehicle_probe_lift;
         drop = -lift;
         vec_scale_to_length(base, g_vehicle_gravity_direction, drop);
-        FastVecAdd(base, base, self + 0x10);
+        FastVecAdd(base, base, self->position);
         if (!g_vehicle_probe_skip && coll_process_triangles(base, g_ridden_vehicle_probe_radius)) {
             FastVecSub(axis, g_coll_hit_point, base);
-            FastVecAdd(self + 0x10, axis, self + 0x10);
+            FastVecAdd(self->position, axis, self->position);
         }
         for (i = 0; i < 32; i++) {
             step = IntToFloat(i);
             last = 31;
             span = IntToFloat(last);
             angle = step / span;
-            vec_scale_to_length(axis, self + 0xD0, g_ridden_vehicle_probe_radius);
+            vec_scale_to_length(axis, self->rot_rows[1], g_ridden_vehicle_probe_radius);
             quarter = 1.57079637f;
             angle *= quarter;
             sine = FastSin(angle);
             if (!negative) sine = -sine;
-            FastVecScale(rotated, self + 0xE0, sine);
+            FastVecScale(rotated, self->rot_rows[2], sine);
             cosine = FastCos(angle);
             rotated[3] = cosine;
             x = rotated[0];
@@ -121,11 +123,11 @@ void moby_probe_surface_and_move_us2(char *object)
                 FastVecAdd(sum, sum, correction);
                 other = g_collision_hit.object;
                 if (other) {
-                    info = *(char **)(other + 0x24);
+                    info = other->pclass;
                     type = *(short *)(info + 0x46);
                     surface = 5;
                     if (type == surface) {
-                        self[0x20] = 9;
+                        self->state = 9;
                         *(int *)(state + 0x60) = 10;
                     }
                 }
@@ -134,7 +136,7 @@ void moby_probe_surface_and_move_us2(char *object)
         if (hits) {
             total = (float)hits;
             divide_vector_xyz(sum, sum, total);
-            FastVecAdd(self + 0x10, self + 0x10, sum);
+            FastVecAdd(self->position, self->position, sum);
         }
     }
 }

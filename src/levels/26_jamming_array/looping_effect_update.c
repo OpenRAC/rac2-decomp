@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     int a;
@@ -14,11 +15,11 @@ extern void moby_update_sway(char *, char *, int);
 
 /* Per-frame update for a moby that starts a looping effect when it spawns and then keeps it running. */
 void looping_effect_update(char *moby) {
-    char *obj = moby;
-    char *vars = *(char **)(obj + 0x68);
+    Moby *obj = moby;
+    char *vars = obj->pvars;
     Quad params;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         qzero_nc(&params);
         if (*(int *)(vars + 0x120) != 0)

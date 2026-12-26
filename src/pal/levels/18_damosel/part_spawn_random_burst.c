@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad00[8];
     char *kinds[2];
@@ -61,14 +62,14 @@ extern void water_init_object_pal(void *), water_update_controller_pal(void *), 
 extern void water_add_splash_entry(void *, float);
 
 /* Updates a ring of linked effects (moby class 3929) by calling the shared effect code for the current state. It does nothing while the hero is in a special mode. (PAL version) */
-void effect_ring_update_pal(u8 *moby) {
+void effect_ring_update_pal(Moby *moby) {
     u8 *vars;
     u8 *hero = g_hero_state.hero;
     int args[13], count;
     if (hero && *(short *)(hero + 0xAA) == 0x45 && hero[0x20] != 0xFE && hero[0x20] != 0xFD && g_hero_state.mode == 0x31) return;
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (!vars) return;
-    if (*(int *)(vars + 0x10) && moby[0x20] && *(int *)(vars + 0x28) != -1 && !coll_point_inside_region(g_camera_l18_position, *(int *)(vars + 0x28))) return;
+    if (*(int *)(vars + 0x10) && moby->state && *(int *)(vars + 0x28) != -1 && !coll_point_inside_region(g_camera_l18_position, *(int *)(vars + 0x28))) return;
     count = 1;
     if (*(int *)(vars + 0x18) != -1) count = (&g_ring_effect_count_table)[*(int *)(vars + 0x18)];
     count += *(int *)(vars+0x10);
@@ -85,7 +86,7 @@ void effect_ring_update_pal(u8 *moby) {
     args[10]=(int)moby;
     args[11]=(int)part_effect_callback;
     args[12]=(int)gfx_add_draw_callback_third;
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0: water_init_object_pal(args); water_add_splash_entry(moby, *(float *)(vars+0x2C));
     case 1: water_update_controller_pal(args); break;
     case 2: water_advance_controller_state(args); break;

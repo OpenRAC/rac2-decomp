@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 extern float g_beam_oscillator_table[4][32];
 extern float g_beam_network_attachment_points[5][4];
@@ -22,19 +23,18 @@ extern void FastVecCross(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern int func_001163B0(void);
 extern void part_l00_spawn_spark_spray(void *, int, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
 
 /* Transform the weapon's animated attachment points and draw its beam network. */
 void weapon_draw_beam_network(void *object)
 {
     float points[5][4], attachments[5][4], matrix[4][4];
     float normal[4], side[4], endpoint[4], muzzle[4];
-    char *moby = object;
+    Moby *moby = object;
     char *state = 0;
     int lookup, i;
     int attachment_count = 5, inner = 0x40, outer = 0x78, channel = 0x47, spark_count = 1;
     VU1_addGSregister(channel, 0x53001ULL);
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     beam_update_wobble_points((int)moby, g_beam_oscillator_table[0], 4);
     lookup = 0;
     get_moby_joint_matrices(moby, 1, &lookup, matrix);

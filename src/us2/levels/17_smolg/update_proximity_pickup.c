@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L17_004203E8, the USA v2.00 copy of func_L17_0041ED58: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_moby_l17_pool __attribute__((sda));
 
@@ -59,9 +60,9 @@ extern int subtitle_request_voice_line_us2(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
    that entity dies. */
-void UpdateProximityPickup_us2(unsigned char *moby)
+void UpdateProximityPickup_us2(Moby *moby)
 {
-    int *vars=*(int **)(moby+0x68);
+    int *vars=moby->pvars;
     unsigned short id;
     unsigned char *position;
     int n,sign,count;
@@ -69,16 +70,16 @@ void UpdateProximityPickup_us2(unsigned char *moby)
     float size,ang,speed,scale;
     float vel[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
-    if(moby[0x20]!=0) goto inactive;
-    id=*(unsigned short *)(moby+0xb2);
+    if(moby->state!=0) goto inactive;
+    id=(u16)moby->uid;
     if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
     {
         bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
         if(id&1) bits=(bits>>4)&7; else bits=bits&7;
         if(bits) goto remove_self;
-        position=moby+0x10;
+        position=moby->position;
         {
-            *(float *)(moby+0xf8)=FastAddRotations(*(float *)(moby+0xf8),0.087266474f);
+            moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
             n=1;
             do {
                 size=math_random_float_range(2.0f,5.0f);
@@ -98,7 +99,7 @@ void UpdateProximityPickup_us2(unsigned char *moby)
                 unsigned short pickup_id;
                 unsigned char *counter;
                 g_grulch_reachable_flag=1;
-                pickup_id=*(unsigned short *)(moby+0xb2);
+                pickup_id=(u16)moby->uid;
                 if(pickup_id&1) {
                     counter=(((short)pickup_id>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
                     if(((*counter>>4)&7)!=7)*counter+=16;
@@ -108,7 +109,7 @@ void UpdateProximityPickup_us2(unsigned char *moby)
                 }
                 if(*(int *)vars!=-1) {
                     ((unsigned short *)moby)[0x1a]|=1;
-                    moby[0x31]=0;
+                    moby->in_view=0;
                     moby_set_flag_bit(&entity_base_ptr[*vars],1);
                     moby_set_state(moby,1,-1);
                 } else goto remove_self;

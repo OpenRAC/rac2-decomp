@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-#include "moby_classes.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 extern s32 g_group_max_index[] __attribute__((sda));
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
@@ -56,10 +51,10 @@ typedef struct {
    Each branch writes its own triple; the y and z stores (re-reading 0xC0) come out as one tail
    through cross-jumping after reload, which is why z keeps its own register ($f2). The stores
    are struct fields so the sda loads are not ordered behind them. */
-void actor_update_helper_offsets_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void actor_update_helper_offsets_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    if (*(u8 *)(moby + 0x20) == 8) {
+    if (moby->state == 8) {
         Vec3 *cam_slot = *(Vec3 **)(vars + 0xC0);
 
         if (cam_slot == 0) {

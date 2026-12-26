@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern float g_projectile_speed __attribute__((sda));
 extern void FastVecAdd(void *a, void *b, void *c);
@@ -13,16 +14,16 @@ extern float g_object_direction_scale __attribute__((sda));
    field, and marks the object when it is. */
 void megaturret_update_fall_pal(void *obj)
 {
-    void *moby = obj;
-    void *position = (char *)moby + 0x10;
-    void *vars = *(void **)((char *)moby + 0x68);
+    Moby *moby = obj;
+    void *position = moby->position;
+    void *vars = moby->pvars;
     TI128 local;
 
     *(TI128 *)&local = *(TI128 *)position;
     FastVecAdd(position, position, vars);
     vec_add_object_direction_scaled(position, vars, g_object_direction_scale * 4.0000003e-05f);
     if (CollLine(&local, position, 0x10, moby, 0) != 0)
-        *(unsigned char *)((char *)moby + 0x20) = 8;
+        moby->state = 8;
 }
 
 

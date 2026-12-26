@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 #include "common.h"
@@ -85,7 +86,7 @@ extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
 /* Same body as func_L23_00428490, with this function's own callees. */
 extern void ref_L16_00414038_00(L23Quad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */
-void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, u8 *object) {
+void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, Moby *object) {
     L23Quad quad;
     float vrel[4] __attribute__((aligned(16)));
     float vaxis[4] __attribute__((aligned(16)));
@@ -105,7 +106,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     int i;
     int j;
 
-    vars = *(L23BeamVars **)(object + 0x68);
+    vars = object->pvars;
     ref_L16_00414038_00(&quad);
     gfx_init_quad_packet_state(&quad, g_beam_quads_main_texture, 1, 0x80);
     quad.rgba[1] = g_beam_quads_main_start_alpha << 24;
@@ -141,13 +142,13 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     if (vars->scroll >= 4.0f) {
         vars->scroll -= 4.0f;
     }
-    FastVecSub(rel, (float *)(object + 0x10), g_beam_quads_camera_position);
+    FastVecSub(rel, object->position, g_beam_quads_camera_position);
     vec_scale_to_length(axis, vars->dir, -g_beam_quads_main_length);
-    FastVecAdd(tip, (float *)(object + 0x10), axis);
+    FastVecAdd(tip, object->position, axis);
     FastVecCross(side, rel, axis);
     vec_scale_to_length(side, side, g_beam_quads_main_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_start_offset);
-    FastVecAdd(base, (float *)(object + 0x10), base);
+    FastVecAdd(base, object->position, base);
     FastVecAdd((float *)&quad.corner[0], base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd((float *)&quad.corner[2], tip, side);
@@ -199,7 +200,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     quad.rgba[2] = quad.rgba[3];
     vec_scale_to_length(side, side, g_beam_quads_layer1_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_start_offset);
-    FastVecAdd(base, (float *)(object + 0x10), base);
+    FastVecAdd(base, object->position, base);
     FastVecAdd((float *)&quad.corner[0], base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd(tip, base, axis);
@@ -219,7 +220,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     quad.rgba[2] = quad.rgba[3];
     vec_scale_to_length(side, side, g_beam_quads_layer2_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_layer23_start_offset);
-    FastVecAdd(base, (float *)(object + 0x10), base);
+    FastVecAdd(base, object->position, base);
     FastVecAdd((float *)&quad.corner[0], base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd(tip, base, axis);
@@ -239,7 +240,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     quad.rgba[2] = quad.rgba[3];
     vec_scale_to_length(side, side, g_beam_quads_layer3_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_layer23_start_offset);
-    FastVecAdd(base, (float *)(object + 0x10), base);
+    FastVecAdd(base, object->position, base);
     FastVecAdd((float *)&quad.corner[0], base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     FastVecAdd(tip, base, axis);
@@ -257,7 +258,7 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     quad.rgba[2] = quad.rgba[3];
     vec_scale_to_length(side, side, g_beam_quads_layer1_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_white_layer_start_offset);
-    FastVecAdd(base, (float *)(object + 0x10), base);
+    FastVecAdd(base, object->position, base);
     FastVecAdd((float *)&quad.corner[0], base, side);
     FastVecSub((float *)&quad.corner[1], base, side);
     vec_scale_to_length(axis, vars->dir, -0.6f);
@@ -267,6 +268,6 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     FastVecSub((float *)&quad.corner[3], tip, side);
     draw_world_quad(&quad, 0, 0);
 
-    gfx_draw_billboard_quad(object + 0x10, g_beam_quads_glow_texture, g_beam_quads_glow_color, 1, g_beam_quads_glow_size, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(object + 0x10, g_beam_quads_glow_texture, 0x80808080, 1, g_beam_quads_glow_size * 0.4f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(object->position, g_beam_quads_glow_texture, g_beam_quads_glow_color, 1, g_beam_quads_glow_size, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(object->position, g_beam_quads_glow_texture, 0x80808080, 1, g_beam_quads_glow_size * 0.4f, 0.08f, math_random_angle());
 }

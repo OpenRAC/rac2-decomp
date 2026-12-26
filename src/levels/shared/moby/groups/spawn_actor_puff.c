@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_puff_random_min __attribute__((sda));
 
@@ -25,25 +26,25 @@ extern void part_spawn_growing_puff(void *, void *, float, u32, s32, s32);
 /* Spawns a puff of effect at the object with a random speed and count. */
 void SpawnActorPuff(void *moby_arg)
 {
-    void *moby = moby_arg;
+    Moby *moby = moby_arg;
     void *vars;
     int local[2];
     float speed;
     float random_value;
     int count;
 
-    vars = *(void **)(moby + 0x68);
+    vars = moby->pvars;
     random_value = math_random_float_range(g_puff_random_min, g_puff_random_max);
     speed = random_value * 210000.0f;
     count = math_random_int_range(*(unsigned char *)(vars + 0x75), *(unsigned char *)(vars + 0x76));
-    if (*(short *)(moby + 0xAA) == 0xB5A /* moby class 2906 */) {
+    if (moby->oclass == 0xB5A /* moby class 2906 */) {
         local[0] = g_growing_puff_param_a;
         local[1] = g_growing_puff_param_b;
     } else {
         local[0] = g_puff_local_word0;
         local[1] = g_puff_local_word1;
     }
-    part_spawn_growing_puff(moby + 0x10, g_zero_l02_vector, speed, g_growing_puff_param_a, g_growing_puff_param_b, count);
+    part_spawn_growing_puff(moby->position, g_zero_l02_vector, speed, g_growing_puff_param_a, g_growing_puff_param_b, count);
 }
 
 

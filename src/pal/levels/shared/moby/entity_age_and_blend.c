@@ -1,26 +1,24 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef float f32;
 extern void FastVecAdd(u8 *, u8 *, u8 *);
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 extern f32 FastAddRotations(f32, f32);
 extern void DeleteMoby(u8 *);
 
 /* Same body as func_L03_0042B930, with this function's own callees. */
-void entity_l01_age_and_blend_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *owner = *(u8 **)(moby + 0x24);
+void entity_l01_age_and_blend_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
+    u8 *owner = moby->pclass;
 
-    *(f32 *)(moby + 0x2C) = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
+    moby->scale = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
     *(f32 *)(vars + 0x8) = *(f32 *)(vars + 0x8) - 0.006f;
-    FastVecAdd(moby + 0x10, moby + 0x10, vars);
-    FastVecAdd(moby + 0xF0, moby + 0xF0, vars + 0x10);
-    *(f32 *)(moby + 0xF0) = FastAddRotations(*(f32 *)(moby + 0xF0), *(f32 *)(vars + 0x10));
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), *(f32 *)(vars + 0x14));
-    *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(vars + 0x18));
-    moby[0xBC] = moby[0xBC] - 1;
-    if (moby[0xBC] == 0)
+    FastVecAdd(moby->position, moby->position, vars);
+    FastVecAdd(moby->rot, moby->rot, vars + 0x10);
+    moby->rot[0] = FastAddRotations(moby->rot[0], *(f32 *)(vars + 0x10));
+    moby->rot[1] = FastAddRotations(moby->rot[1], *(f32 *)(vars + 0x14));
+    moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(vars + 0x18));
+    moby->unk_BC = moby->unk_BC - 1;
+    if (moby->unk_BC == 0)
         DeleteMoby(moby);
 }

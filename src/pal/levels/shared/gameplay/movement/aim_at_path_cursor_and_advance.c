@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_path_zone_table[];
 extern f32 fast_arc_tan(f32 a, f32 b);
 extern int moby_step_controller_pal(char *a, char *b, f32 c);
@@ -12,8 +13,8 @@ extern int moby_step_controller_pal(char *a, char *b, f32 c);
    when the pass reports one of the 0x8F bits. */
 s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
 {
-    char *moby = moby_arg;
-    char *vars = *(char **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    char *vars = moby->pvars;
     char *zone_table = g_path_zone_table;
     s32 zone = *(s32 *)(zone_table + *(s32 *)(vars + 0x110) * 4);
     s32 point_offset = *(s32 *)(vars + 0x224) << 4;
@@ -29,8 +30,8 @@ s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
     src += 0x10;
     qcopy_nc(copy, src);
     point = (char *)zone + point_offset;
-    delta_x = *(f32 *)(point + 0x10) - *(f32 *)(moby + 0x10);
-    delta_y = *(f32 *)(point + 0x14) - *(f32 *)(moby + 0x14);
+    delta_x = *(f32 *)(point + 0x10) - moby->position[0];
+    delta_y = *(f32 *)(point + 0x14) - moby->position[1];
     angle = fast_arc_tan(delta_x, delta_y);
     if ((moby_step_controller_pal(moby, (char *)zone + ((*(s32 *)(vars + 0x224) << 4) + 0x10), angle) & 0x8F) != 0) {
         point_index = *(s32 *)(vars + 0x224);

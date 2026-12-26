@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0041E068, the PAL copy of func_L05_00419370: the same C, where both effect lifetimes are scaled for 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index;
 typedef struct { char pad[0x68]; char *state; char rest[0x94]; } EffectOwner;
@@ -19,10 +20,10 @@ extern int math_random_int_range(int, int);
 extern int FloatToInt(float);
 
 /* Updates the trail particles around the beam object and draws them as sprites (PAL: both effect lifetimes scaled for 50 Hz). */
-void UpdateBeamTrailParticles_pal(char *object)
+void UpdateBeamTrailParticles_pal(Moby *object)
 {
     float back_step[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *target_vars;
     char *axis;
     float step, size;
@@ -32,15 +33,15 @@ void UpdateBeamTrailParticles_pal(char *object)
     if (g_current_map_index == 5 || g_current_map_index == 25) {
         target_vars = ((EffectOwner *)((char *)g_feltzin_target_mobys + (*(int *)(state + 0xA4) << 8)))->state;
         if (g_current_map_index == 25 ||
-            (!coll_is_point_inside_unit_sphere(object + 0x10, *(int *)(target_vars + 4)) &&
-             !coll_is_point_inside_unit_sphere(object + 0x10, *(int *)(target_vars + 8)) &&
-             !coll_is_point_inside_unit_sphere(object + 0x10, *(int *)(target_vars + 12)) &&
-             !coll_is_point_inside_unit_sphere(object + 0x10, *(int *)(target_vars + 16)))) {
+            (!coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 4)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 8)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 12)) &&
+             !coll_is_point_inside_unit_sphere(object->position, *(int *)(target_vars + 16)))) {
             char *p;
             float *life;
             int i;
 
-            axis = object + 0xC0;
+            axis = object->rot_rows;
             p = state + 0xB0;
             life = (float *)(state + 0x1B0);
             for (i = 15; i >= 0; i--) {
@@ -50,7 +51,7 @@ void UpdateBeamTrailParticles_pal(char *object)
                     *(float *)(p + 4) += math_random_float_range(-0.2f, 0.2f);
                     *(float *)(p + 8) += math_random_float_range(-0.2f, 0.2f);
                     vec_scale_to_length(p, p, math_random_float_range(24.0f, 30.0f));
-                    FastVecAdd(p, p, object + 0x10);
+                    FastVecAdd(p, p, object->position);
                     *life = math_random_float_range(11.0f, 14.0f);
                 }
                 qcopy(back_step, axis);
@@ -70,7 +71,7 @@ void UpdateBeamTrailParticles_pal(char *object)
         float *life = (float *)(state + 0x1B0);
         int i;
 
-        axis = object + 0xC0;
+        axis = object->rot_rows;
         sprite_kind = 0x44;
         life_divisor = 6;
         state += 0xB0;
@@ -81,7 +82,7 @@ void UpdateBeamTrailParticles_pal(char *object)
                 *(float *)(state + 4) += math_random_float_range(-0.2f, 0.2f);
                 *(float *)(state + 8) += math_random_float_range(-0.2f, 0.2f);
                 vec_scale_to_length(state, state, math_random_float_range(15.0f, 30.0f));
-                FastVecAdd(state, state, object + 0x10);
+                FastVecAdd(state, state, object->position);
                 *life = math_random_float_range(10.0f, 30.0f);
             }
             qcopy(back_step, axis);

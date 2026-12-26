@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L09_004116E0, the USA v2.00 copy of func_L09_00410200: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The spawn ranges of the dust puffs, read through $gp. */
 extern int g_dust_life_min __attribute__((sda));
@@ -60,12 +61,12 @@ extern int game_is_either_mode_two(void);
    18 and moves on when bit 0x10 of D_00138324 is set and D_L00_001A8FB4 is 4; 2 waits for
    func_00288AA0 on D_L09_001BFC00; 3 and 4 finish it. The frame counter at +0x96 saturates.
    The vector clear is qzero_nc: retail clears through a register address. */
-void giant_clank_pad_update_us2(u8 *moby)
+void giant_clank_pad_update_us2(Moby *moby)
 {
     float pos[4];
     float vel[4];
     float world_pos[4];
-    int *vars = *(int **)(moby + 0x68);
+    int *vars = moby->pvars;
     float radius;
     float spin;
     float size;
@@ -79,7 +80,7 @@ void giant_clank_pad_update_us2(u8 *moby)
     pos[0] = FastCos(math_random_angle()) * radius;
     pos[1] = FastSin(math_random_angle()) * radius;
     pos[2] = 0.0f;
-    add_vectors(world_pos, pos, moby + 0x10);
+    add_vectors(world_pos, pos, moby->position);
     pos[2] -= g_dust_height_offset;
     qzero_nc(vel);
     vel[2] = math_random_float_range(g_dust_rise_speed_min, g_dust_rise_speed_max) * (1.0f / 60.0f);
@@ -92,7 +93,7 @@ void giant_clank_pad_update_us2(u8 *moby)
     part_spawn_ground_effect(pos, life, spin, size, tex, 2, dir, vel, 0,
                   -(math_random_float_range(g_dust_drag_min, g_dust_drag_max) * (1.0f / 3600.0f)));
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         vars[2] = -1;
@@ -140,9 +141,9 @@ void giant_clank_pad_update_us2(u8 *moby)
         int map_index;
 
         g_dobbo_setting_flags[2] = 0;
-        moby[0x31] = 1;
+        moby->in_view = 1;
         map_index = g_current_map_index;
-        *(u16 *)(moby + 0x34) &= ~1;
+        moby->flags &= ~1;
         if (map_index == 9) {
             g_game_flag_table[0x1D] = 1;
             g_game_flag_table[0x2D] = 1;
@@ -157,6 +158,6 @@ void giant_clank_pad_update_us2(u8 *moby)
     case 6:
         break;
     }
-    if (*(u16 *)(moby + 0x96) < 0xFFFF)
-        *(u16 *)(moby + 0x96) += 1;
+    if (moby->state_time < 0xFFFF)
+        moby->state_time += 1;
 }

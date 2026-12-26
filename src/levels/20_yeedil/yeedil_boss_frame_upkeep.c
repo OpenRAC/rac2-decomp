@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -33,9 +34,9 @@ extern float g_local_to_world_vec[] SDATA(D_L20_001B20B0);
 extern float g_yeedil_smoothed_value __attribute__((sda));
 
 /* Does the upkeep shared by every state of the big enemy. It updates the health display, camera and spawning, applies its tilt, ages it and moves it. */
-void yeedil_boss_frame_upkeep(char *moby) {
+void yeedil_boss_frame_upkeep(Moby *moby) {
     char *self = moby;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *linked_moby;
     char *dst;
     char *src;
@@ -43,7 +44,7 @@ void yeedil_boss_frame_upkeep(char *moby) {
     float tilt;
     unsigned short frames;
 
-    if (*(unsigned char *)(moby + 0x95) != 6) {
+    if (moby->behavior != 6) {
         hud_start_overlay(0xA, 0,
                          *(float *)(vars + 0x20)
                          / IntToFloat(*(short *)(vars + 0x24)));
@@ -72,25 +73,25 @@ void yeedil_boss_frame_upkeep(char *moby) {
     }
 copy:
     dst = vars + 0x17E0;
-    src = moby + 0x10;
+    src = moby->position;
     qcopy(dst, src);
     tilt = *(float *)(vars + 0x1800);
     if (tilt == 0.0f && *(float *)(vars + 0x1804) == 0.0f) {
         goto done;
     }
-    *(float *)(moby + 0xF0) = tilt;
-    *(float *)(moby + 0xF4) = *(float *)(vars + 0x1804);
-    matrix_mul_vec3(&before, g_local_to_world_vec, moby + 0xC0);
-    euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-    matrix_mul_vec3(&after, g_local_to_world_vec, moby + 0xC0);
+    moby->rot[0] = tilt;
+    moby->rot[1] = *(float *)(vars + 0x1804);
+    matrix_mul_vec3(&before, g_local_to_world_vec, moby->rot_rows);
+    euler_rotation_basis(moby->rot_rows, moby->rot);
+    matrix_mul_vec3(&after, g_local_to_world_vec, moby->rot_rows);
     FastVecSub(&delta, &after, &before);
     FastVecSub(src, src, &delta);
 done:
     moby_update_ground_check(moby);
-    frames = *(unsigned short *)(moby + 0x96);
-    moby[0xBD] = 2;
+    frames = moby->state_time;
+    moby->shadow_light = 2;
     if (frames <= 0xFFFE) {
-        *(unsigned short *)(moby + 0x96) = frames + 1;
+        moby->state_time = frames + 1;
     }
     value_set_and_smooth(moby, (float *)(vars + 0x250), g_yeedil_smoothed_value, 0, 1);
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_ship_thruster_spray_first_offset[4] __attribute__((sda));
 extern float g_ship_thruster_spray_second_offset[4] __attribute__((sda));
 extern float g_ship_thruster_first_spray_tether_pull __attribute__((sda));
@@ -18,7 +19,6 @@ typedef struct {
 } ParticleSettings;
 extern ParticleSettings g_ship_thruster_first_spray_settings __attribute__((sda)), g_ship_thruster_second_spray_settings_a __attribute__((sda)), g_ship_thruster_second_spray_settings_b __attribute__((sda));
 extern u8 g_camera_l22_position[];
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float FastVecLength(void *, void *), math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern void vec_scale_to_length(void *, void *, float), vec_add_random_offset(void *, float);
@@ -26,18 +26,18 @@ extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void 
 extern void * enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Sprays thruster particles (PAL copy of part_spray_thruster). Emit sprays from two transformed offsets, optionally mirrored about Y. */
-void part_spray_thruster_pal(u8 * obj, int index, int flip) {
+void part_spray_thruster_pal(Moby *obj, int index, int flip) {
     float joint_pos[4], basis_x[4], basis_y[4], basis_z[4], origin[4], dir[4], vel[4], pos[4], offset_a[4], offset_b[4], to_origin[4];
-    u8 * vars = *(u8 **)(obj + 0x68);
+    u8 * vars = obj->pvars;
     float intensity;
     int i;
 
     moby_transform_joint_to_world(obj, index, joint_pos);
-    qcopy(basis_x, obj + 0xC0);
-    qcopy(basis_y, obj + 0xD0);
-    qcopy(basis_z, obj + 0xE0);
+    qcopy(basis_x, obj->rot_rows);
+    qcopy(basis_y, obj->rot_rows[1]);
+    qcopy(basis_z, obj->rot_rows[2]);
     qcopy(origin, joint_pos);
-    qcopy(dir, obj + 0xE0);
+    qcopy(dir, obj->rot_rows[2]);
     intensity = FastVecLength(vars + 0x1B0, basis_x);
     {
         float jitter = math_random_float_range(0.0f, 0.1f);

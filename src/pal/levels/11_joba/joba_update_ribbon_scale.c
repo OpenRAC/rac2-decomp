@@ -1,6 +1,7 @@
 /* func_PAL_L11_0044BC30, the PAL copy of func_L11_004461E8: the same C, where 0.01666666753590107f
    becomes 0.020000001f. */
 #include "common.h"
+#include "structs/moby.h"
 
 #define S16(p,o) (*(short *)((p)+(o)))
 #define I32(p,o) (*(int *)((p)+(o)))
@@ -23,9 +24,9 @@ extern void vec_scale_to_length(void *,void *,float);
 extern float math_random_float_range(float,float);
 /* Animates the ribbon: grows or shrinks its scale toward the target and rescales its path
    points and rotation rows (PAL: 50 Hz phase speed). */
-void joba_update_ribbon_scale_pal(u8 *object)
+void joba_update_ribbon_scale_pal(Moby *object)
 {
-    u8 *state = *(u8 **)(object+0x68);
+    u8 *state = object->pvars;
     float previous = SCALE(state);
     float vector[4] __attribute__((aligned(16)));
     switch (S16(state,0x1fa)) {

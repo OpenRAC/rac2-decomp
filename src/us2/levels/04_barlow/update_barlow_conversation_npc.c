@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; f32 f[4]; } BarlowVector;
 extern u8 g_request_l04_queue[];
@@ -49,15 +50,15 @@ extern void DeleteMoby(void *);
 
 /* Advances the conversation states and turns the two manipulators toward the
  * hero or a periodically chosen idle target. */
-void UpdateBarlowConversationNpc_us2(u8 *moby) {
+void UpdateBarlowConversationNpc_us2(Moby *moby) {
     BarlowVector target, origin, delta;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     unsigned int state;
     f32 rate, heading, yaw, pitch;
     f32 blend = 0.3f;
     int look;
     moby_reset_matching_effects(moby);
-    state = moby[0x20];
+    state = moby->state;
     switch (state) {
     case 0:
     if (g_level_event_flag_3) {
@@ -80,13 +81,13 @@ void UpdateBarlowConversationNpc_us2(u8 *moby) {
     case 2:
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
-        moby[0x31] = 0;
-        *(u16 *)(moby + 0x34) |= 1;
+        moby->in_view = 0;
+        moby->flags |= 1;
     }
     if (!game_is_either_mode_two()) {
         g_cutscene_flags[1] = 0;
-        moby[0x31] = 1;
-        *(u16 *)(moby + 0x34) &= ~1;
+        moby->in_view = 1;
+        moby->flags &= ~1;
         level_set_flag();
         moby_set_state(moby, 3, -1);
     }
@@ -106,18 +107,18 @@ void UpdateBarlowConversationNpc_us2(u8 *moby) {
     case 4:
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
-        moby[0x31] = 0;
-        *(u16 *)(moby + 0x34) |= 1;
+        moby->in_view = 0;
+        moby->flags |= 1;
     }
     if (!game_is_either_mode_two()) {
         g_cutscene_flags[1] = 0;
-        moby[0x31] = 1;
-        *(u16 *)(moby + 0x34) &= ~1;
+        moby->in_view = 1;
+        moby->flags &= ~1;
         moby_mark_flag_and_append_to_list(5);
         help_unlock_entry(0x30);
         snd_play_indexed_us2(5);
-        if (moby[0xB0] != 0xFF) {
-            int channel = moby[0xB0];
+        if (moby->mission != 0xFF) {
+            int channel = moby->mission;
             if (!(g_moby_group_flags[channel + g_current_map_index * 16] & 0x80))
                 moby_mark_table_entry_flagged(channel);
             level_capture_checkpoint_state(&((Hero *)g_hero_state)->q[0x80 / 16], &((Hero *)g_hero_state)->q[0x90 / 16]);
@@ -129,19 +130,19 @@ void UpdateBarlowConversationNpc_us2(u8 *moby) {
     }
     }
 stateDone:
-    if (moby[0x20] != 0) {
-        if (moby[0x43] == 0 && fast_dec_word_timer((int *)(vars + 0x11C))) {
+    if (moby->state != 0) {
+        if (moby->next_seq == 0 && fast_dec_word_timer((int *)(vars + 0x11C))) {
             *(int *)(vars + 0x11C) = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
-        } else if ((moby[0x60] & 2) && moby[0x43] != 0) {
+        } else if ((moby->anim_flags & 2) && moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 10);
         }
     }
     rate = 0.02f;
     look = 0;
-    if (moby[0x43] == 0) {
+    if (moby->next_seq == 0) {
         look = 1;
-        if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
-            FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - *(f32 *)(moby + 0x10), ((Hero *)g_hero_state)->f[0xE4 / 4] - *(f32 *)(moby + 0x14))) < 1.5707964897155762f) {
+        if (vec_distance_xy(moby->position, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
+            FastDiffRots(moby->rot[2], fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - moby->position[0], ((Hero *)g_hero_state)->f[0xE4 / 4] - moby->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(&((Hero *)g_hero_state)->f[0x110 / 4]) > 0.01f)
                 *(int *)(vars + 0x114) = 120;
             else
@@ -152,10 +153,10 @@ stateDone:
         }
         if (fast_dec_word_timer((int *)(vars + 0x118))) {
             *(int *)(vars + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
-            heading = FastAddRotations(*(f32 *)(moby + 0xF8), math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
+            heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
             vec_build_spherical_offset(vars + 0x100, 6.0f, heading, pitch);
-            FastVecAdd(vars + 0x100, vars + 0x100, moby + 0x10);
+            FastVecAdd(vars + 0x100, vars + 0x100, moby->position);
         }
         if (*(int *)(vars + 0x114)) {
             qcopy(&target, &((Hero *)g_hero_state)->q[0xE0 / 16]);
@@ -165,10 +166,10 @@ stateDone:
         }
     }
     if (look) {
-        qcopy(&origin, (moby + 0x10));
+        qcopy(&origin, moby->position);
         origin.f[2] += 2.0f;
         FastVecSub(&delta, &target, &origin);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), *(f32 *)(moby + 0xF8));
+        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         if (yaw > 1.5707964897155762f)
             yaw = 1.5707964897155762f;

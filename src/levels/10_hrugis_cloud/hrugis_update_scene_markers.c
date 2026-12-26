@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct Scene {
     u8 pad00[0x30];
@@ -53,8 +54,8 @@ void hrugis_update_scene_markers(void) {
         g_scene_marker_state.target = g_scene_target_data;
         target = 0;
         for (i = 0; i < g_scene_marker_state.count; i++) {
-            u8 *candidate = g_scene_marker_state.objects[i];
-            if (*(s16 *)(candidate + 0xAA) == 0xD54 /* moby class 3412 */) {
+            Moby *candidate = g_scene_marker_state.objects[i];
+            if (candidate->oclass == 0xD54 /* moby class 3412 */) {
                 target = candidate;
                 break;
             }

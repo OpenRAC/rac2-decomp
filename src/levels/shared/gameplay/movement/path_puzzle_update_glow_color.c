@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern u32 g_path_puzzle_glow_color_a __attribute__((sda));
 
@@ -26,13 +27,13 @@ extern int ref_L01_0031BC68_00(int, int, f32);
 /* Eases the record's own rate by the shared factor and hands the state the
    shared lookup asks for. */
 /* Updates the glow colour of the puzzle ball. */
-void path_puzzle_update_glow_color(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void path_puzzle_update_glow_color(Moby *moby) {
+    u8 *vars = moby->pvars;
     u32 colors[2];
     f32 ease_step;
     f32 blend;
 
-    if (moby[0x20] == 5 || *(short *)(vars + 0x6A) == 0) {
+    if (moby->state == 5 || *(short *)(vars + 0x6A) == 0) {
         colors[0] = g_path_puzzle_glow_color_a;
         colors[1] = g_path_puzzle_glow_color_b;
         ease_step = g_path_puzzle_glow_ease_rate_a * 0.00029088825f;
@@ -47,5 +48,5 @@ void path_puzzle_update_glow_color(u8 *moby) {
     }
     blend = FastAddRotations(*(f32 *)(vars + 0x78), ease_step);
     *(f32 *)(vars + 0x78) = blend;
-    *(u32 *)(moby + 0x78) = ref_L01_0031BC68_00(colors[0], colors[1], blend);
+    moby->glow_color = ref_L01_0031BC68_00(colors[0], colors[1], blend);
 }

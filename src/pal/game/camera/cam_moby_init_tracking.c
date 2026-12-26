@@ -2,18 +2,19 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern int moby_get_joint_matrix(void *, void *, int, int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_get_joint_midpoint(void *, int, void *);
 
-void cam_moby_init_tracking_pal(char *obj, int mode, int index, void *a, void *b, unsigned char tag, float angle) {
+void cam_moby_init_tracking_pal(Moby *obj, int mode, int index, void *a, void *b, unsigned char tag, float angle) {
     char *p;
     float local[4];
-    *(int *)(obj+0x98) = 0;
-    *(unsigned short *)(obj+0x34)|=0x100;
-    p = *(char **)(obj+0x68);
+    obj->collision = 0;
+    obj->flags|=0x100;
+    p = obj->pvars;
     qcopy(p, a);
     qcopy(p+0x10, b);
     *(float *)(p+0x38) = 0.45f;
@@ -31,22 +32,22 @@ void cam_moby_init_tracking_pal(char *obj, int mode, int index, void *a, void *b
     switch (mode) {
         case 2:
         *(short *)(p+0x36) = index;
-        *(short *)(obj+0x7c) = (1<<index)|0x8000;
+        obj->parts_left = (1<<index)|0x8000;
         p[0x58] = moby_get_joint_matrix(obj, p+0x20, *(int *)(p+0x30), index);
-        FastVecSub(p+0x20, p+0x20, obj+0x10);
+        FastVecSub(p+0x20, p+0x20, obj->position);
         vec_transform_by_object_or_given(obj, p+0x20, p+0x20, 0);
         break;
         case 0: case 3:
         FastVecScale(p+0x20, obj, 0.0009765625f);
-        *(float *)(p+0x2c) = *(float *)(obj+0xc)*0.0009765625f;
-        FastVecSub(p+0x20, p+0x20, obj+0x10);
+        *(float *)(p+0x2c) = obj->bsphere[3]*0.0009765625f;
+        FastVecSub(p+0x20, p+0x20, obj->position);
         vec_transform_by_object_or_given(obj, p+0x20, p+0x20, 0);
         break;
         case 1:
         *(short *)(p+0x36) = index;
-        *(short *)(obj+0x7c) = (mode<<index)|0x8000;
+        obj->parts_left = (mode<<index)|0x8000;
         moby_get_joint_midpoint(obj, index, local);
-        FastVecSub(p+0x20, local, obj+0x10);
+        FastVecSub(p+0x20, local, obj->position);
         vec_transform_by_object_or_given(obj, p+0x20, p+0x20, 0);
         break;
     }
@@ -67,7 +68,7 @@ extern unsigned int Fdb046c5d_FUN_00274768(void *, int, void *);
 extern int Fdb046c5d_FUN_002E5F00(int, void *);
 extern char Fdb046c5d_D_001BAFC0[];
 
-int target_seeker_update_pal(char *obj)
+int target_seeker_update_pal(Moby *obj)
 {
     float buf[4];
     float out[4];
@@ -78,7 +79,7 @@ int target_seeker_update_pal(char *obj)
     int sound_id;
     int target_slot;
 
-    p = *(char **)(obj + 104);
+    p = obj->pvars;
     k = *(unsigned char *)(p + 92);
     if (k >= 3)
         return 1;
@@ -96,7 +97,7 @@ int target_seeker_update_pal(char *obj)
     Fdb046c5d_FUN_00282F20(1.0f, seeker_pos, seeker_pos);
     Fdb046c5d_FUN_00282DD8(buf, seeker_pos, p);
     Fdb046c5d_FUN_00274A88(obj, p + 16, buf);
-    Fdb046c5d_FUN_002AFFD8(obj + 16, out, 1);
+    Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
     r = Fdb046c5d_FUN_00274BA8(p, seeker_pos, out, *(float *)(p + 56), *(float *)(p + 60));
     if (r == 0) {
         if (*(unsigned char *)(p + 94) != 255 && *(unsigned char *)(p + 92) == 0)

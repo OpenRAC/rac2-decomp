@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vec;
@@ -9,7 +9,7 @@ extern void FastVecScale(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, float, float, int, int, int);
 
 /* Per frame for the twin trail effect: starts it, then spawns two following particle trails at fixed offsets on the object, scaled by its progress (PAL: same as v1.01). */
-void twin_trail_effect_update_pal(char *self)
+void twin_trail_effect_update_pal(Moby *self)
 {
     Vec offset_a;
     Vec offset_b;
@@ -19,19 +19,19 @@ void twin_trail_effect_update_pal(char *self)
     float lifetime_scale;
     float angle;
 
-    if (*(unsigned char *)(self + 0x20) == 0) {
-        *(int *)(self + 0x78) = 0x150000FF;
+    if (self->state == 0) {
+        self->glow_color = 0x150000FF;
         moby_set_state(self, 1, -1);
     }
-    if (*(unsigned char *)(self + 0x20) != 1) {
+    if (self->state != 1) {
         return;
     }
-    vars = *(char **)(self + 0x24);
-    scale = *(float *)(self + 0x2C) / *(float *)(vars + 0x24);
+    vars = self->pclass;
+    scale = self->scale / *(float *)(vars + 0x24);
     lifetime_scale = 243600.0f;
     fade_step = 0.1f;
-    angle = FastAddRotations(*(float *)(self + 0xF4), 0.062831864f);
-    *(float *)(self + 0xF4) = angle;
+    angle = FastAddRotations(self->rot[1], 0.062831864f);
+    self->rot[1] = angle;
 
     offset_a.q = 0;
     offset_a.f[1] = 0.5378739833831787f;

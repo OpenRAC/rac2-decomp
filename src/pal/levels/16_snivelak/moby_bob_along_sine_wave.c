@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L16_004164B8, the PAL copy of func_L16_00411368: the same C, where rename func_L16_00412F48 becomes func_PAL_L16_004180B0. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
 extern void RequestVoiceLine(u8 *, s32);
@@ -55,20 +56,20 @@ void group_wake_members(u8 *arg0);
 /* func_L16_004110D0 is compiled from L16_004110D0-g8.c. */
 
 /* Moves the object up and down along a sine wave around its target height, then emits the fire burst. */
-void moby_bob_along_sine_wave_pal(u8 *moby)
+void moby_bob_along_sine_wave_pal(Moby *moby)
 {
-    u8 *self;
+    Moby *self;
     u8 *state;
     float bob_height;
     float period = 1e+02f;
 
     self = moby;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     bob_height = 10.0f;
-    if (self[0x20] == 0xD || self[0x20] == 0xF || self[0x20] == 0xE || self[0x20] == 0x11)
+    if (self->state == 0xD || self->state == 0xF || self->state == 0xE || self->state == 0x11)
         bob_height = 25.0f;
     bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(1e+02f)) / period * 6.2831855f - 3.1415927f);
-    math_step_value_toward_target(self + 0x18, state + 0x268, *(float *)(state + 0x264) + bob_height,
+    math_step_value_toward_target(&self->position[2], state + 0x268, *(float *)(state + 0x264) + bob_height,
                   0.012f, 0.004f, 0.20000002f);
     snivelak_emit_fire_burst_pal(self);
 }

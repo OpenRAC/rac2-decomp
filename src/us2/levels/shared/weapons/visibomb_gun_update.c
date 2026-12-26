@@ -3,6 +3,7 @@
 /* func_US2_L00_00390CB4, the v2.00 copy of func_L00_0038F8B8: the same C with one test added
  * after the level 111/98 gate, on g_hero_scalar_transition_value. */
 #include "common.h"
+#include "structs/moby.h"
 /* Partial resident view: only fields observed by the launch gate are named. */
 typedef struct { char pad00[0xA8]; u16 launches; char padAA[2]; u32 best_time, mask; } LaunchStats;
 typedef struct {
@@ -28,14 +29,14 @@ extern void anim_start_blended(void *, int, int, int), level_start_timed_object_
 extern char *visibomb_create_missile(char *, char *, float, float);
 extern int PlayMobySound(int, int, char *);
 /* Starts the tether when the shared input and movement gates permit it. */
-void visibomb_gun_update_us2(char *actor) {
+void visibomb_gun_update_us2(Moby *actor) {
     int *state;
     int ready;
     float point[4];
     float heading, pitch;
     u32 now;
     if (!actor) return;
-    state = *(int **)(actor + 0x68);
+    state = actor->pvars;
     ready = 1;
     fast_dec_word_timer(state);
     if (g_hero_state.level == 29) { if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0; }
@@ -49,14 +50,14 @@ void visibomb_gun_update_us2(char *actor) {
     pitch = 0.0f;
     heading = g_hero_state.heading;
     if (g_hero_state.platform == 1 || g_hero_state.special) {
-        pitch = fast_arc_tan(vec_length_xy(actor + 0xD0), *(float *)(actor + 0xD8));
+        pitch = fast_arc_tan(vec_length_xy(actor->rot_rows[1]), actor->rot_rows[1][2]);
         vec_build_spherical_offset(point, 0.6f, heading, -pitch);
-        FastVecAdd(point, point, actor + 0x10);
+        FastVecAdd(point, point, actor->position);
     } else {
         vec_build_spherical_offset(point, 0.6f, heading, -pitch);
-        FastVecAdd(point, point, actor + 0x10);
+        FastVecAdd(point, point, actor->position);
     }
-    if (*(u8 *)(actor + 0x43) != 3) anim_start_blended(actor, 3, 0, 0);
+    if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 0);
     level_start_timed_object_once();
     *(char **)(state + 1) = visibomb_create_missile(actor, (char *)point, heading, pitch);
     if (g_statistics_table.launches < 0xFFFF) g_statistics_table.launches++;
@@ -69,6 +70,6 @@ void visibomb_gun_update_us2(char *actor) {
 denied:
     if (g_pad_state.buttons & g_hero_state.buttons) PlayMobySound(0, 0, actor);
 finish:
-    if ((*(u8 *)(actor + 0x60) & 2) && *(u8 *)(actor + 0x43) != 1) anim_start_blended(actor, 1, 0, 0);
-    *(u16 *)(actor + 0x34) |= 4;
+    if ((actor->anim_flags & 2) && actor->next_seq != 1) anim_start_blended(actor, 1, 0, 0);
+    actor->flags |= 4;
 }

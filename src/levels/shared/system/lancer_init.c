@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float g_lancer_horizontal_arc __attribute__((section(".data")));
 extern float g_lancer_range __attribute__((section(".data")));
 extern float g_lancer_vertical_arc __attribute__((section(".data")));
@@ -10,9 +11,9 @@ extern char *level_get_slot_body(int, int);
 extern char *mem_round_up_to_16(int);
 
 /* Sets up a new Lancer-class (or similar) object: clears its state, picks its sound table and sets the turn rates. */
-void lancer_init(char *object)
+void lancer_init(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int local[4];
     int value, i;
     int index;
@@ -30,22 +31,22 @@ void lancer_init(char *object)
     *(int *)(state + 44) = 0;
     *(int *)(state + 48) = 0;
     *(int *)(state + 60) = -1;
-    if (*(short *)(object + 0xAA) == MOBY_CLASS_LANCER)
+    if (object->oclass == MOBY_CLASS_LANCER)
         *(int *)(state + 52) = g_lancer_state_int;
     else
         *(int *)(state + 52) = g_other_weapon_state_int;
-    *(unsigned int *)(object + 0x78) = 0xFF0020FF;
+    object->glow_color = 0xFF0020FF;
     index = AcquireEntitySlot(object, 0, local);
     *(short *)(state + 18) = index;
     if (local[0] == 0) {
-        table = (int *)level_get_slot_body(*(short *)(object + 0xAA), (short)index);
+        table = (int *)level_get_slot_body(object->oclass, (short)index);
         value = mem_round_up_to_16((int)(table + 16));
         for (i = 0; i < 16; i++) {
             table[i] = value;
             value += 640;
         }
     }
-    kind = *(short *)(object + 0xAA);
+    kind = object->oclass;
     g_lancer_horizontal_arc = 0.104719766f;
     range = 30.0f;
     if (kind == MOBY_CLASS_LANCER) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_moby_list_start __attribute__((sda));
 
@@ -25,12 +26,12 @@ extern int fast_dec_word_timer(void *);
    becomes func_PAL_00289730, the 0x438 and 0x2A30 frame counts become 0x384 and 0x2328, and
    D_001A7390 is scaled to 50 Hz wherever it is read. Plays subtitle lines, each gated on its
    record in the subtitle history (the record index is the second argument of the call). */
-void todano_subtitle_triggers_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void todano_subtitle_triggers_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 255;
+        moby->update_dist = 255;
         *(int *)(vars + 0x10) = -1;
         moby_set_state(moby, 1, -1);
         break;

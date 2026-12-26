@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L08_0032F898 sits in its own unit: it needs common.h's quadword helpers, which the
    parent file L08_002D90C8.c does not include. */
@@ -45,17 +46,17 @@ int SelectNearestListedMoby(char *center, char *out_data, int plane_list_index, 
         }
     }
     for (i = 1; i <= g_active_moby_indices[0]; i++) {
-        char *object = g_moby_array[0] + (g_active_moby_indices[i] << 8);
-        if (object && (*(short *)(object + 0xAA) == MOBY_CLASS_DECOY || *(short *)(object + 0xAA) == 0x76C /* moby class 1900 */ ||
-                       *(short *)(object + 0xAA) == MOBY_CLASS_DARK_SHEEP) &&
-            *(unsigned char *)(object + 0x20) != 0xFE && *(unsigned char *)(object + 0x20) != 0xFD &&
-            *(unsigned char *)(object + 0x20) == 3) {
-            float distance = vec_distance_xy(center + 0x10, object + 0x10);
+        Moby *object = g_moby_array[0] + (g_active_moby_indices[i] << 8);
+        if (object && (object->oclass == MOBY_CLASS_DECOY || object->oclass == 0x76C /* moby class 1900 */ ||
+                       object->oclass == MOBY_CLASS_DARK_SHEEP) &&
+            object->state != 0xFE && object->state != 0xFD &&
+            object->state == 3) {
+            float distance = vec_distance_xy(center + 0x10, object->position);
             int valid = 1;
             if (minimum <= distance)
                 valid = 0;
             else if (!(distance < limit)) {
-                if (!func_L08_0032E920(object + 0x10, plane_list_index, corner_box_index, face_box_index, edge_box_index))
+                if (!func_L08_0032E920(object->position, plane_list_index, corner_box_index, face_box_index, edge_box_index))
                     valid = 0;
             }
             if (valid) {

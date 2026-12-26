@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -51,21 +52,21 @@ extern s32 g_enemy_damage_accum[];
 /* Applies damage to the enemy, adds to a score counter, and removes the enemy when it runs
    out of health. */
 void joba_enemy_apply_damage(u8 *moby_arg) {
-    u8 *moby = moby_arg;
+    Moby *moby = moby_arg;
     u8 *vars;
     u8 *attacker;
     u8 *hit_info;
     u32 table_offset;
     f32 damage;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         return;
     }
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     attacker = moby_get_hit(moby, 0x10000, 0);
     damage = moby_update_aim_target_strength(moby, attacker);
     if (attacker != 0) {
-        if (*(u8 *)(moby + 0x20) >= 3) {
+        if (moby->state >= 3) {
             *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) - damage;
             /* The index is a byte offset into the table: keeping it in a variable leaves
                the constant out of the symbol's address, as the retail has it. */
@@ -81,9 +82,9 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
             }
         }
     }
-    *(u8 *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     part_spawn_damage_debris(moby, vars + 0x50, vars + 0x20);
-    if (*(u8 *)(moby + 0x20) >= 2 && *(u8 *)(vars + 0x2E) == 2) {
+    if (moby->state >= 2 && *(u8 *)(vars + 0x2E) == 2) {
         *(s32 *)(vars + 0x20) = 0;
         joba_enemy_reset(moby);
     }
@@ -97,14 +98,14 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
 /* Once the enemy has no pending counters, picks its next state (6 or 7) with a random
    roll. */
 void joba_enemy_choose_attack_state(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    s32 vars = *(s32 *)(moby + 0x68);
+    Moby *moby = moby_arg;
+    s32 vars = (s32)moby->pvars;
     if (*(u16 *)(vars + 0x278) >= 2)
         return;
     if (*(u16 *)(vars + 0x27A) >= 2)
         return;
     if (math_random_int_below(g_joba_attack_random_range) != 0
-        && arena_get_fighter_count(*(s32 *)(moby + 0xB8)) < g_joba_max_fighter_count) {
+        && arena_get_fighter_count((s32)moby->parent) < g_joba_max_fighter_count) {
         moby_set_state(moby, 7, -1);
     } else {
         moby_set_state(moby, 6, -1);
@@ -141,8 +142,8 @@ extern u8 g_hero_state[];
    its angle to the shared origin and the class call its identifier names. */
 /* Puts three child objects in place and turns each one toward the player. */
 void joba_place_child_mobys(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     u8 *part;
     u8 *hero;
     f32 local_point[4];
@@ -153,8 +154,8 @@ void joba_place_child_mobys(u8 *moby_arg) {
     local_point[1] = -9.0f;
     local_point[2] = -3.0f;
     local_point[3] = 0.0f;
-    matrix_mul_vec3(local_point, local_point, moby + 0xC0);
-    FastVecAdd(local_point, local_point, moby + 0x10);
+    matrix_mul_vec3(local_point, local_point, moby->rot_rows);
+    FastVecAdd(local_point, local_point, moby->position);
 
     if (*(u8 **)(vars + 0x10) != 0) {
         *(f32 *)(*(u8 **)(vars + 0x10) + 0x10) = local_point[0] - 2.0f;

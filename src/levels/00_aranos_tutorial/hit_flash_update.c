@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int EffectQuad10 __attribute__((mode(TI)));
 extern void moby_set_state(void *,int,int),DeleteMoby(void *);
@@ -10,11 +11,11 @@ extern char g_hit_flash_piece_table_b[8] SDATA(D_L00_001B1368);
 extern char g_hit_flash_piece_table_a[8] SDATA(D_L00_001B1360);
 extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,int,int);
 /* Spawns a small flash effect where the object hits something, then removes itself. */
-void hit_l00_flash_update(unsigned char *object) {
+void hit_l00_flash_update(Moby *object) {
     float minimum[4],maximum[4],size[4];
-    int *state=*(int **)(object+0x68);
+    int *state=object->pvars;
     char *hit;
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0: moby_set_state(object,1,-1);break;
     case 1:
         hit=moby_get_hit(object,0x04010000,0);
@@ -29,7 +30,7 @@ void hit_l00_flash_update(unsigned char *object) {
             part_explode_object_into_pieces(object,minimum,g_hit_flash_piece_table_b,g_hit_flash_piece_table_a,65535,0,g_hit_flash_piece_param,8,65535,255,0);
             moby_set_state(object,2,-1);
         }
-        object[0xa8]=255;break;
+        object->hit_slot=255;break;
     case 2: DeleteMoby(object);break;
     }
 }

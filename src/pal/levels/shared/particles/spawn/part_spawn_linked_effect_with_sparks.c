@@ -1,6 +1,7 @@
 /* func_PAL_L00_004033A8, the PAL copy of func_L00_003FEAC8: the same C with the 30-frame lifetime
    becomes 25; the callees are PAL's func_PAL_L00_00403480 and func_PAL_L00_003AD088. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad00[0x70];
@@ -24,9 +25,9 @@ extern char *ref_L00_003FEAC8_03(void *pos, void *direction, void *owner, float 
 
 /* Sparks along direction from pos, then spawns an object there, stores it in the owner's
    slot and links it back to the owner. */
-void part_spawn_linked_effect_with_sparks_pal(char *obj, char *pos, void *direction, int slot)
+void part_spawn_linked_effect_with_sparks_pal(Moby *obj, char *pos, void *direction, int slot)
 {
-    SpawnSlots *slots = *(SpawnSlots **)(obj + 0x68);
+    SpawnSlots *slots = obj->pvars;
     float dir[4] __attribute__((aligned(16)));
     float scale;
     TableEntry *entry;

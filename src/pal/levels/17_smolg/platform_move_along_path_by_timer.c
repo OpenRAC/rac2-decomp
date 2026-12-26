@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L17_003CB570, the PAL copy of func_L17_003C7498: the same C, where the 60 Hz duration becomes (d * 300 + 2) / 6. */
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_position[];
 extern char *g_linked_moby_base;
 extern float g_platform_path_reach_dist __attribute__((sda));
@@ -14,15 +15,15 @@ extern void func_002EEF40(void *, void *, float);
 extern void func_002EEEB8(void *, void *, void *);
 /* Places a platform along its path from its timer: the timer sets how far along the path it is,
    eased with a cosine, and while the player stands on a linked object it holds the timer back. */
-void platform_move_along_path_by_timer_pal(char *self, int *path, float duration) {
-    char *data = *(char **)(self + 0x68);
+void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration) {
+    char *data = self->pvars;
     float weight, part, phase;
     int index;
     float delta[4];
     if (*(int *)(data + 0xCC) != -1 && *(int *)(data + 0xAC) == 1 &&
         func_003221C8(g_hero_position, *(int *)(data + 0xCC)) &&
-        *(float *)(g_hero_position + 8) <= *(float *)(self + 0x18) + 0.05f &&
-        func_002EF0B0(self + 0x10, g_linked_moby_base + *(int *)(data + 0xCC) * 128 + 0x30) <= g_platform_path_reach_dist) {
+        *(float *)(g_hero_position + 8) <= self->position[2] + 0.05f &&
+        func_002EF0B0(self->position, g_linked_moby_base + *(int *)(data + 0xCC) * 128 + 0x30) <= g_platform_path_reach_dist) {
         *(float *)(data + 0x9C) -= 1.0f;
         goto done;
     }
@@ -31,11 +32,11 @@ void platform_move_along_path_by_timer_pal(char *self, int *path, float duration
     index = func_002F00C0(func_002F00B0(path[0] - 1) * weight);
     part = func_002F00B0(path[0] - 1) * weight - func_002F00B0(index);
     if (index == path[0] - 1) {
-        qcopy(self + 0x10, (char *)path + index * 16 + 0x10);
+        qcopy(self->position, (char *)path + index * 16 + 0x10);
     } else {
         func_002EEEE8(delta, (char *)path + (index * 16 + 0x20), (char *)path + (index * 16 + 0x10));
         func_002EEF40(delta, delta, part);
-        func_002EEEB8(self + 0x10, delta, (char *)path + (index * 16 + 0x10));
+        func_002EEEB8(self->position, delta, (char *)path + (index * 16 + 0x10));
     }
 done:;
 }

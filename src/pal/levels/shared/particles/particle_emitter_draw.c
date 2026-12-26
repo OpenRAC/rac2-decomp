@@ -1,5 +1,6 @@
 /* func_PAL_L04_003C7600, the PAL copy of func_L04_003C4050: the same C, where wrap D_L04_0023D540[i] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* DrawEmitterParticles, the render callback that func_L04_003C3BA0
  * (L04-particle-emitter-g8.c) registers. It builds a basis facing the camera and its
@@ -53,13 +54,13 @@ static inline void TransformVertex(RPoint *v, EVec *m)
     transform_vector(v, v, m);
 }
 /* Draws the emitter particles: a camera-facing basis and its mirror, a quad or box face per particle, then the emitter's own box (PAL: 50 Hz scroll rate). */
-void particle_l04_emitter_draw_pal(char *moby) {
+void particle_l04_emitter_draw_pal(Moby *moby) {
     EVec position,up,basis[4],other[4];
     struct {
         RPoint vertices[4];
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
     } packet;
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     char *matrix=g_linked_record_table+EI(vars,4)*128;
     u32 alpha=(u32)EB(vars,0x5C)<<24;
     u32 rgb=(EB(vars,0x5F)<<16)|(EB(vars,0x5E)<<8)|EB(vars,0x5D);
@@ -67,7 +68,7 @@ void particle_l04_emitter_draw_pal(char *moby) {
     int i,j,k,index,opacity;
     RPoint *vertex;
     float speed,size,age;
-    qcopy(&position,moby+0x10);
+    qcopy(&position,moby->position);
     up.q=0;
     position.f[3]=1.0f; up.f[2]=1.0f;
     FastVecSub(&basis[0],g_camera_l04_position,&position);

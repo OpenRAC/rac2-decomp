@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -7,7 +8,6 @@ extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
 extern u8 g_hero_l23_state_block[];
 
-extern void *CreateMoby(s32);
 extern float math_random_signed_float_range(float, float);
 extern s32 fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
@@ -27,7 +27,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
     TI128 sphere;
     TI128 from_hero;
     s32 i;
-    u8 *moby;
+    Moby *moby;
     u8 *pvars;
     float angle;
 
@@ -49,17 +49,17 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
     g_slot_effect_in_use[i] = 1;
     moby = CreateMoby(0x11DF /* moby class 4575 */);
     if (moby != 0) {
-        pvars = *(u8 **)(moby + 0x68);
-        moby[0x30] = 0xFF;
-        *(s16 *)(moby + 0x32) = 0xFF;
-        moby[0x20] = 0;
+        pvars = moby->pvars;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->state = 0;
         *(s32 *)(pvars + 0x3C) = i;
-        qcopy(moby + 0x10, pos);
-        *(float *)(moby + 0x1C) = 1.0f;
-        qcopy(moby + 0xC0, parent + 0xC0);
-        qcopy(moby + 0xD0, parent + 0xD0);
-        qcopy(moby + 0xE0, parent + 0xE0);
-        *(float *)(moby + 0xCC) = *(float *)(moby + 0xDC) = *(float *)(moby + 0xEC) = 0.0f;
+        qcopy(moby->position, pos);
+        moby->position[3] = 1.0f;
+        qcopy(moby->rot_rows, parent + 0xC0);
+        qcopy(moby->rot_rows[1], parent + 0xD0);
+        qcopy(moby->rot_rows[2], parent + 0xE0);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         *(s32 *)(pvars + 0x20) = a3;
         *(s32 *)(pvars + 0x24) = a4;
         *(s32 *)(pvars + 0x28) = a5;
@@ -76,7 +76,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
         *(s32 *)(pvars + 0x38) = a11;
         *(s32 *)(pvars + 0x18) = aim_check;
         *(float *)(pvars + 0x44) = math_random_signed_float_range(65.0f, 80.0f);
-        qcopy(&sphere, moby + 0x10);
+        qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             *(s16 *)(pvars + 4) = 0x19;
@@ -88,7 +88,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
                 *(float *)(hero_block + 0x160) = 0.075f;
             }
             if (*(s32 *)(pvars + 0x18) != 0) {
-                FastVecSub(&from_hero, moby + 0x10, g_hero_l23_state_block + 0x140);
+                FastVecSub(&from_hero, moby->position, g_hero_l23_state_block + 0x140);
                 vec_scale_to_length(&from_hero, &from_hero, 1.0f);
                 angle = FastArcSin(FastVecDot(&from_hero, g_hero_l23_state_block + 0x370));
                 if (1.5707964f - angle < 0.45378566f) {

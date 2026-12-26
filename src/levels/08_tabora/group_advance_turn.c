@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef float f32;
 
 /* Level 08 data.  tools/build.py binds D_L08_XXXXXXXX at its address in level 08, and the
    `sda` declaration is what makes cc1 emit the one-instruction form the assembler can turn
@@ -21,13 +15,13 @@ extern void func_328A38(s32 a, s32 b);
 /* Walks the 0x68 context's two counters: one stamps the record's byte 0x20D and the other
    gives the modulus the first is folded by, or zero when it is not positive. */
 /* Passes the turn to the next member of the creature's group. */
-void group_advance_turn(char *moby) {
+void group_advance_turn(Moby *moby) {
     char *vars;
     s32 groupSize;
-    if (*(u8 *)(moby + 0x21) == 0xFF) {
+    if (moby->group == 0xFF) {
         return;
     }
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     if (*(u8 *)(vars + 0x20D) == *(s32 *)(*(char **)(vars + 0x1F8))) {
         *(s32 *)(*(char **)(vars + 0x1F8)) = *(u8 *)(vars + 0x20D) + 1;
     }
@@ -47,11 +41,11 @@ void group_advance_turn(char *moby) {
 
 
 /* Stops the sounds this creature is playing and marks it as finished. */
-void creature_release_sounds(char *moby) {
+void creature_release_sounds(Moby *moby) {
     char *vars;
-    vars = *(char **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x21) != 0xFF) {
-        func_328A38(*(u8 *)(moby + 0x21), 1);
+    vars = moby->pvars;
+    if (moby->group != 0xFF) {
+        func_328A38(moby->group, 1);
     }
     if (*(s32 *)(vars + 0x224) != -1) {
         func_328A38(*(s32 *)(vars + 0x224), 1);
@@ -59,7 +53,7 @@ void creature_release_sounds(char *moby) {
     if (*(s32 *)(vars + 0x228) != -1) {
         func_328A38(*(s32 *)(vars + 0x224), 1);
     }
-    *(u8 *)(moby + 0xBC) = 1;
+    moby->unk_BC = 1;
 }
 
 /* Returns 1 when the moby with this handle is missing or gone, otherwise 0. */
@@ -114,8 +108,8 @@ extern void UpdateTaboraSwingTarget(char *);
 
 /* The swing angle is folded into the moby's frame and the subobject is ticked. */
 /* Picks a random spot around the creature (kept away from the hero), then picks its final target point. */
-void creature_pick_random_target(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void creature_pick_random_target(Moby *moby) {
+    char *vars = moby->pvars;
     f32 local[4];
     f32 minAngle = -3.1415927f;
     f32 maxAngle = 3.1415927f;
@@ -149,13 +143,13 @@ extern int *g_path_list_table[];
    model's matrix, is scaled, and is folded into the model; when the actor names a part,
    the part's table entry replaces it, and the model's own length ends up in the radius. */
 /* Works out the spot the creature aims at, bent around its leader when close, and shifts it by the path points. */
-void creature_compute_aim_point(char *moby) {
+void creature_compute_aim_point(Moby *moby) {
     f32 offset[4];
     f32 ownOffset[4];
     f32 sideways[4];
     f32 bend[4];
     char *self = moby;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     s32 idx;
 
     idx = *(s32 *)(vars + 0x1E8);
@@ -197,7 +191,7 @@ void creature_compute_aim_point(char *moby) {
 /* Halves the size of the linked effect when it belongs to one of four certain kinds of moby. */
 void moby_halve_linked_scale(char *moby) {
     char *link;
-    char *target;
+    Moby *target;
     s16 classId;
     link = func_32A170((s32)moby, -1, 1);
     if (link == 0) {
@@ -207,7 +201,7 @@ void moby_halve_linked_scale(char *moby) {
     if (target == 0) {
         return;
     }
-    classId = *(s16 *)(target + 0xAA);
+    classId = target->oclass;
     if (classId == 0xA66 /* moby class 2662 */ || classId == 0xA82 /* moby class 2690 */ ||
         classId == 0xCBB /* moby class 3259 */ || classId == 0xCF3 /* moby class 3315 */) {
         *(f32 *)(link + 0x2C) = *(f32 *)(link + 0x2C) * 0.5f;
@@ -223,12 +217,12 @@ extern char g_hero_position[];
 /* The record's whole per-frame pass: the sibling step, the aim vector copied out of the
    sub-object, the shared sprite pass, then the dispatch the shared tag call returns. */
 /* Runs the creature's body each frame and reacts to hits: pushes it back, and cleans up on death. */
-void creature_update_hit_reaction(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void creature_update_hit_reaction(Moby *moby) {
+    char *vars = moby->pvars;
     int hitResult;
 
     moby_update_ground_probe(moby);
-    *(f32 *)(moby + 0x2C) = *(f32 *)(*(char **)(moby + 0x24) + 0x24);
+    moby->scale = *(f32 *)(moby->pclass + 0x24);
     moby_halve_linked_scale(moby);
     hitResult = moby_apply_damage_to_object(moby, vars + 0x50, 0);
     if (hitResult == 0) {
@@ -237,7 +231,7 @@ void creature_update_hit_reaction(char *moby) {
     if (hitResult == 1) {
         float push[4];
 
-        FastVecSub(push, moby + 0x10, g_hero_position);
+        FastVecSub(push, moby->position, g_hero_position);
         vec_scale_to_length(vars + 0x1A0, push, 0.16666667f);
     } else {
         if (hitResult == 4) {

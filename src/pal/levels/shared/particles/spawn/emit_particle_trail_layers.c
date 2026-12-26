@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_below(int);
@@ -11,21 +12,21 @@ extern SceneMaterialPrefix g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
 
 /* Emit the two layers of a short particle trail. */
-void EmitParticleTrailLayers_pal(char *moby)
+void EmitParticleTrailLayers_pal(Moby *moby)
 {
     float point[3], offset[3], step[3], jitter[3];
-    float *state = (float *)(*(char **)(moby + 0x68) + 0x14);
+    float *state = (float *)(moby->pvars + 0x14);
     float size = 0.175f;
     int i;
     point[0] = state[0];
     point[1] = state[1];
     point[2] = state[2];
     point[3] = 0.0f;
-    FastVecScale(offset, moby + 0xD0, -0.1f);
+    FastVecScale(offset, moby->rot_rows[1], -0.1f);
     FastVecAdd(point, point, offset);
-    FastVecScale(step, moby + 0xE0, 0.15f);
+    FastVecScale(step, moby->rot_rows[2], 0.15f);
     FastVecAdd(point, point, step);
-    FastVecScale(step, moby + 0xE0, -0.03333333507f);
+    FastVecScale(step, moby->rot_rows[2], -0.03333333507f);
     for (i = 8; i >= 0; i--) {
         char *particle;
         int rotation;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_platform_move_frames __attribute__((sda));
 extern float g_platform_move_distance __attribute__((sda));
@@ -14,24 +15,24 @@ extern void part_spawn_trail_particles(u8 *);
 
 /* Slides the object out and back by a fixed step each frame, moving a linked object
    with it, and sprays particles while it moves out. */
-void sliding_l18_platform_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+void sliding_l18_platform_update(Moby *moby) {
+    u8 *vars = moby->pvars;
+    switch (moby->state) {
     case 0:
-        qcopy_nc(vars, moby + 0x10);
-        vec_scale_to_length(vars + 0x10, moby + 0xC0, g_platform_move_distance / g_platform_move_frames);
+        qcopy_nc(vars, moby->position);
+        vec_scale_to_length(vars + 0x10, moby->rot_rows, g_platform_move_distance / g_platform_move_frames);
         moby_set_state(moby, 1, -1);
         *(int *)(vars + 0x20) = 0;
         break;
     case 1: {
         if (*(int *)(vars + 0x20) >= 2) {
-            FastVecSub(moby + 0x10, moby + 0x10, vars + 0x10);
+            FastVecSub(moby->position, moby->position, vars + 0x10);
             FastVecAdd(g_moby_l18_table[0] + (*(int *)(vars + 0x24) << 8) + 0x10,
                          g_moby_l18_table[0] + (*(int *)(vars + 0x24) << 8) + 0x10,
                          vars + 0x10);
             --*(int *)(vars + 0x20);
         } else if (*(int *)(vars + 0x20) > 0) {
-            qcopy_nc(moby + 0x10, vars);
+            qcopy_nc(moby->position, vars);
             qcopy_nc((u8 *)((*(int *)(vars + 0x24) << 8) +
                            (int)g_moby_l18_table[0] + 0x10), vars);
             --*(int *)(vars + 0x20);
@@ -42,7 +43,7 @@ void sliding_l18_platform_update(u8 *moby) {
         if (flag_set_first_pending(moby))
             snd_play_from_class_bank(0, 0, moby, 0x1152);
         if (*(int *)(vars + 0x20) < g_platform_move_frames) {
-            FastVecAdd(moby + 0x10, moby + 0x10, vars + 0x10);
+            FastVecAdd(moby->position, moby->position, vars + 0x10);
             FastVecSub(g_moby_l18_table[0] + (*(int *)(vars + 0x24) << 8) + 0x10,
                          g_moby_l18_table[0] + (*(int *)(vars + 0x24) << 8) + 0x10,
                          vars + 0x10);
@@ -50,10 +51,10 @@ void sliding_l18_platform_update(u8 *moby) {
         }
         if (*(int *)(vars + 0x28))
             part_spawn_trail_particles(moby);
-        if (g_platform_wait_frames < *(u16 *)(moby + 0x96))
+        if (g_platform_wait_frames < moby->state_time)
             moby_set_state(moby, 1, -1);
         break;
     }
-    if (*(u16 *)(moby + 0x96) <= 0xFFFEu)
-        ++*(u16 *)(moby + 0x96);
+    if (moby->state_time <= 0xFFFEu)
+        ++moby->state_time;
 }

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L15_0043BF88, the PAL copy of func_L15_00436298: the same C, where scale func_002A7820(0x14, 0x3C). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Measured prefixes with integer/float views of the same game records. */
 extern float FastSin(float);
@@ -27,7 +28,6 @@ extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern s32 PlayMobySound(s32 a, s32 b, void *c);
 extern s32 math_random_int_below(s32 a);
 extern f32 math_random_float_range(f32 a, f32 b);
-extern void moby_transform_joint_to_world(void *obj, s32 a, void *out);
 extern s32 FloatToInt(f32 a);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
@@ -37,7 +37,6 @@ typedef struct GornEffectCamera {
     float position[4];
 } GornEffectCamera;
 extern GornEffectCamera g_hero_l15_state_floats;
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
 extern int math_random_int_range(int, int);
@@ -58,12 +57,12 @@ extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, flo
    must exist and be ready, and the mover's own counter must be idle.  The two
    shots take the slots after the counter, and the counter wraps at three. */
 void gorn_ship_fire_double_shot_pal(char *object) {
-    char *moby = object;
+    Moby *moby = object;
     char *vars;
     char *motion;
     int burst_index;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     motion = (char *)moby_get_motion_data(object);
     if (motion == 0) {
         return;

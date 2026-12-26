@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003D6F08, the PAL copy of func_L00_003D2ED0: the same C, where scale D_L00_001B021C; scale D_L00_001B020C. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x, y, z, w; } EffectVector;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
@@ -28,7 +29,7 @@ extern void draw_world_quad(void *, void *, int);
 extern void VU1_addGSregister(int, int);
 extern void gfx_draw_colored_rectangle(int, int,int, int, unsigned int);
 /* Update four effect strips, then draw the active radial ring and fading quad. */
-void RenderRadialRingAndQuad_pal(char *object)
+void RenderRadialRingAndQuad_pal(Moby *object)
 {
     char render[0x90];
     EffectVector position, axis, direction;
@@ -37,7 +38,7 @@ void RenderRadialRingAndQuad_pal(char *object)
     int i, remaining;
     short *indices = g_lightning_arc_alphas;
     char *records = g_lightning_arc_points;
-    char *context = *(char **)(object + 0x68);
+    char *context = object->pvars;
     float fade;
     float radius, spread;
     for (remaining = 3; remaining >= 0; indices++, records += 0x50, remaining--)

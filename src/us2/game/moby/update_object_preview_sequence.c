@@ -1,5 +1,6 @@
 /* func_US2_003002E0, the USA v2.00 copy of func_002FF450: the same C, where rename func_00288508 becomes func_US2_00288F30. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The object preview's sequencer (func_US2_003002E0), in a unit of its own: it is
    built with -g, whose line label before each division keeps the two padding
@@ -82,7 +83,8 @@ extern int request_begin_slot(int, int, int, int, int);
    fade, release it and hand control back. */
 void UpdateObjectPreviewSequence_us2(void)
 {
-    char *object, *current;
+    Moby *object;
+    char *current;
     float angle, sine, tangent, zero;
 
     switch (g_object_preview_state.state) {
@@ -105,15 +107,15 @@ void UpdateObjectPreviewSequence_us2(void)
             g_object_preview_state.state = 1;
             g_object_preview_state.frames = g_preview_start_frames_a;
             g_object_preview_state.s0E = 0;
-            qcopy(object + 0xF0, g_active_camera.rotation);
+            qcopy(object->rot, g_active_camera.rotation);
             if (g_object_preview_state.spin)
-                *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), -1.5707964897155762f);
+                object->rot[1] = FastAddRotations(object->rot[1], -1.5707964897155762f);
             angle = 0.5621705651283264f;
             sine = FastSin(angle);
             tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;
             UpdateViewContext();
-            *(unsigned short *)(object + 0x34) &= ~0x41;
+            object->flags &= ~0x41;
         } else {
             gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);
         }

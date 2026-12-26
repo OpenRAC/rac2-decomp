@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -92,7 +93,7 @@ extern void *part_spawn_gravity_fade(void *, void *, s32, s32, s32, s32, s32, fl
 
 /* Per-frame update of a homing shot. It steers toward its target, leaves a spark trail,
    and blows up when it hits something or flies out of the level. */
-void homing_l23_shot_update(u8 *obj) {
+void homing_l23_shot_update(Moby *obj) {
     float up[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float mtx[12] __attribute__((aligned(16)));
@@ -104,50 +105,50 @@ void homing_l23_shot_update(u8 *obj) {
     L23Rec rec;
     u8 *vars;
     u8 *hit;
-    u8 *other;
+    Moby *other;
     float quat_len;
     float spark_size;
     s32 color_rand;
     s32 hit_boss;
     u16 other_class;
 
-    *(u16 *)(obj + 0x34) &= 0xFFBE;
-    vars = *(u8 **)(obj + 0x68);
-    gravity_get_up_direction(obj + 0x10, up, 0);
+    obj->flags &= 0xFFBE;
+    vars = obj->pvars;
+    gravity_get_up_direction(obj->position, up, 0);
     ApproachValue((float *)(vars + 0x1C), 2.3333335f, 0.055555556f);
-    vec_scale_to_length(vel, obj + 0xC0, *(float *)(vars + 0x1C));
+    vec_scale_to_length(vel, obj->rot_rows, *(float *)(vars + 0x1C));
     vec_scale_to_length(axis, up, 1.0f);
-    FastVecCross(quat, obj + 0xE0, axis);
+    FastVecCross(quat, obj->rot_rows[2], axis);
     FastVecScale(quat, quat, g_homing_l23_shot_quat_scale * 0.5f);
     quat_len = FastVecLength(quat);
     quat[3] = -square_root(1.0f - quat_len * quat_len);
     quaternion_to_rotation_basis(quat, mtx);
-    multiply_matrix3x3(obj + 0xC0, mtx, obj + 0xC0);
+    multiply_matrix3x3(obj->rot_rows, mtx, obj->rot_rows);
     if (*(u8 **)(vars + 0x18) != 0) {
         if (vars[0x28] != 0) {
             FastVecScale(vec_c, *(u8 **)(vars + 0x18) + 0xE0, g_homing_shot_vec_scale);
             FastVecAdd(vec_b, *(u8 **)(vars + 0x18) + 0x10, vec_c);
-            vec_turn_toward_target(obj + 0x10, obj + 0xC0, vec_b, vars + 0x20, up, vec_a,
+            vec_turn_toward_target(obj->position, obj->rot_rows, vec_b, vars + 0x20, up, vec_a,
                               g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_d);
-            vec_scale_to_length(obj + 0xC0, obj + 0xC0, 1.0f);
-            FastVecScale(vel, obj + 0xC0, *(float *)(vars + 0x1C));
+            vec_scale_to_length(obj->rot_rows, obj->rot_rows, 1.0f);
+            FastVecScale(vel, obj->rot_rows, *(float *)(vars + 0x1C));
         } else if (vars[0x29] != 0) {
             if (*(s32 *)(vars + 0x14) < 0x91) {
-                FastVecSub(vec_a, obj + 0x10, *(u8 **)(vars + 0x2C));
+                FastVecSub(vec_a, obj->position, *(u8 **)(vars + 0x2C));
                 if (FastVecDot(vec_a, vel) < 0.0f) {
-                    vec_turn_toward_target(obj + 0x10, obj + 0xC0, *(u8 **)(vars + 0x2C), vars + 0x20, up, vec_b,
+                    vec_turn_toward_target(obj->position, obj->rot_rows, *(u8 **)(vars + 0x2C), vars + 0x20, up, vec_b,
                                       g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_c);
-                    vec_scale_to_length(obj + 0xC0, obj + 0xC0, 1.0f);
-                    FastVecScale(vel, obj + 0xC0, *(float *)(vars + 0x1C));
+                    vec_scale_to_length(obj->rot_rows, obj->rot_rows, 1.0f);
+                    FastVecScale(vel, obj->rot_rows, *(float *)(vars + 0x1C));
                 }
             }
         } else {
             FastVecScale(vel, vars + 0x30, *(float *)(vars + 0x1C));
             vec_scale_to_length(vec_a, vel, 1.0f);
-            qcopy(obj + 0xC0, vec_a);
+            qcopy(obj->rot_rows, vec_a);
         }
     }
-    qcopy(vec_b, obj + 0x10);
+    qcopy(vec_b, obj->position);
     FastVecScale(vec_c, vel, 0.7f);
     spark_size = math_random_float_range(0.1f, 0.3f);
     color_rand = math_random_int_below(0xFF);
@@ -155,9 +156,9 @@ void homing_l23_shot_update(u8 *obj) {
     FastVecAdd(vec_a, vec_a, vec_b);
     part_spawn_gravity_fade(vec_a, g_zero_l23_vec, 0xF, 0x808080, color_rand, 0x20, 0, spark_size * 210000.0f, spark_size * 42000.0f, 0.0f, 0);
     FastVecAdd(vec_b, vec_b, vec_c);
-    qcopy(vec_a, obj + 0x10);
-    FastVecAdd(obj + 0x10, obj + 0x10, vel);
-    if (*(float *)(obj + 0x10) < 0.0f || *(float *)(obj + 0x14) < 0.0f || *(float *)(obj + 0x18) < 0.0f) {
+    qcopy(vec_a, obj->position);
+    FastVecAdd(obj->position, obj->position, vel);
+    if (obj->position[0] < 0.0f || obj->position[1] < 0.0f || obj->position[2] < 0.0f) {
         DeleteMoby(obj);
         return;
     }
@@ -167,22 +168,22 @@ void homing_l23_shot_update(u8 *obj) {
     rec.f20 = 0;
     rec.b18 = 3;
     rec.b19 = 3;
-    rec.h1A = *(u16 *)(obj + 0xAA);
-    if (obj[0xBC] == 0 && CollLine(vec_a, obj + 0x10, 0x10, *(s32 *)(vars + 0x10), &rec) != 0) {
+    rec.h1A = (u16)obj->oclass;
+    if (obj->unk_BC == 0 && CollLine(vec_a, obj->position, 0x10, *(s32 *)(vars + 0x10), &rec) != 0) {
         hit = g_last_ray_hit.f18;
         if (hit != 0) {
-            if (hit != *(u8 **)(obj + 0xB8)) {
-                obj[0xBC] = 2;
-                qcopy(obj + 0x10, &g_last_ray_hit.f20);
+            if (hit != obj->parent) {
+                obj->unk_BC = 2;
+                qcopy(obj->position, &g_last_ray_hit.f20);
             }
         } else if (g_last_ray_hit.f1C > 0) {
-            obj[0xBC] = 1;
-            qcopy(obj + 0x10, &g_last_ray_hit.f20);
+            obj->unk_BC = 1;
+            qcopy(obj->position, &g_last_ray_hit.f20);
         }
         hit_boss = 0;
         other = g_last_ray_hit.f18;
         if (other != 0) {
-            other_class = *(u16 *)(other + 0xAA);
+            other_class = (u16)other->oclass;
             if (other_class == 0xF7E /* moby class 3966 */ || other_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)other_class == 0x120F /* moby class 4623 */) {
                 PlayMobySound(2, 0, obj);
                 hit_boss = 1;
@@ -195,10 +196,10 @@ void homing_l23_shot_update(u8 *obj) {
         DeleteMoby(obj);
         return;
     }
-    if (obj[0xBC] != 0) {
+    if (obj->unk_BC != 0) {
         SpawnExplosionEffects(obj, g_zero_l23_vec, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
                       0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
-        coll_process_hit(obj + 0x10, 0, *(s32 *)(vars + 0x10), &rec, 2.0f);
+        coll_process_hit(obj->position, 0, *(s32 *)(vars + 0x10), &rec, 2.0f);
         DeleteMoby(obj);
     }
 }

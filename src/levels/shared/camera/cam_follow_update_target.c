@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
@@ -22,7 +23,7 @@ extern void vec_transform_or_copy(void *, void *);
 
 /* Camera follow step for a target object: aims at a point offset from the target and
    adjusts the orbit by the hero's distance; returns 0 on the easing path, else 1. */
-int cam_follow_update_target(char *self, char *target)
+int cam_follow_update_target(char *self, Moby *target)
 {
     V4 offset, pos;
     char *cam = *(char **)(self + 0x70);
@@ -36,9 +37,9 @@ int cam_follow_update_target(char *self, char *target)
         offset.q = 0;
         offset.f[0] = g_cam_target_offset[0];
         offset.f[2] = 0.12f;
-        info = *(char **)(target + 0x68);
-        matrix_mul_vec3(&offset, &offset, target + 0xC0);
-        FastVecAdd(&pos, target + 0x10, &offset);
+        info = target->pvars;
+        matrix_mul_vec3(&offset, &offset, target->rot_rows);
+        FastVecAdd(&pos, target->position, &offset);
         if (*(int *)(info + 0x10) == -1) {
             vec_copy5_blend_first(orbit, self + 0x50, 0.0f);
             orbit[2] = 6.0f;
@@ -71,10 +72,10 @@ int cam_follow_update_target(char *self, char *target)
             vec_transform_or_copy(cam + 0x80, cam + 0x80);
             return 0;
         }
-        *(float *)(cam + 0xAC) = *(float *)(target + 0xF0) * 0.5f;
-        *(float *)(cam + 0x20) += (*(float *)(target + 0xF4) - *(float *)(cam + 0x20)) * 0.05f;
+        *(float *)(cam + 0xAC) = target->rot[0] * 0.5f;
+        *(float *)(cam + 0x20) += (target->rot[1] - *(float *)(cam + 0x20)) * 0.05f;
         qcopy(cam + 0x80, &pos);
-        qcopy(cam + 0xC0, target + 0xF0);
+        qcopy(cam + 0xC0, target->rot);
     }
     return 1;
 }

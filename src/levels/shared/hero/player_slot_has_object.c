@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef signed short s16;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 
 /* The resident global is an array here on purpose: with a scalar declaration
@@ -35,8 +30,8 @@ s32 player_slot_has_object(u32 owner) {
 }
 
 /* Says whether the ship is lined up well enough with its target to carry on. */
-s32 space_ship_is_aligned_with_target(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+s32 space_ship_is_aligned_with_target(Moby *moby) {
+    u8 *pvars = moby->pvars;
     f32 angle_error;
     if (*(f32 *)(pvars + 0x3DC) < g_space_ship_threshold) return 1;
     angle_error = math_fabs(*(f32 *)(pvars + 0x414) - *(f32 *)(pvars + 0x410));
@@ -75,7 +70,7 @@ void player_slot_clear_object(u32 owner)
 {
     u32 hero_moby = g_hero_moby[0];
     int *slot;
-    char *object;
+    Moby *object;
 
     if (owner == hero_moby) {
         slot = &g_player_slot_object_hero;
@@ -93,14 +88,14 @@ void player_slot_clear_object(u32 owner)
     object = (char *)*slot;
     if (object == 0)
         return;
-    if (*(short *)(object + 0xAA) != 0x5F3 /* moby class 1523 */) {
+    if (object->oclass != 0x5F3 /* moby class 1523 */) {
         *slot = 0;
         return;
     }
-    if (*(unsigned char *)(object + 0x20) != 0)
+    if (object->state != 0)
         return;
     {
-        char *pvars = *(char **)(object + 0x68);
+        char *pvars = object->pvars;
         int light_index;
 
         g_charged_shot_active = 0;
@@ -139,11 +134,11 @@ extern f32 g_sway_speed_degrees __attribute__((sda));
 extern f32 g_sway_start_amplitude __attribute__((sda));
 
 /* Starts a swaying motion by choosing a random side and setting the speed and size of the sway. */
-void sway_start(u8 *moby) {
-    SwayVars *pvars = *(SwayVars **)(moby + 0x68);
+void sway_start(Moby *moby) {
+    SwayVars *pvars = moby->pvars;
     f32 to_point[4];
 
-    FastVecSub(to_point, g_sway_heading_target_pos, moby + 0x10);
+    FastVecSub(to_point, g_sway_heading_target_pos, moby->position);
     vec_transform_by_object_or_given(moby, to_point, to_point, 0);
     pvars->heading = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
     pvars->heading = FastAddRotations(pvars->heading, fast_arc_tan(to_point[0], to_point[1]));
@@ -168,15 +163,15 @@ extern float g_sway_amplitude_decay_rate __attribute__((sda));
  * the object, otherwise the controller's values are scaled and written back.
  */
 /* Moves the object in a sway that gets smaller over time, and stops it when it reaches zero. */
-void sway_update_decaying(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void sway_update_decaying(Moby *moby) {
+    u8 *pvars = moby->pvars;
     f32 offset[4];
     f32 wave, amplitude, offset_x, offset_y, decay_rate, phase;
 
     if (*(f32 *)(pvars + 0xBC) == 0.0f) {
         if (*(f32 *)(pvars + 0xC0) == 0.0f)
             return;
-        *(TI128 *)(moby + 0xE0) = *(TI128 *)pvars;
+        *(TI128 *)moby->rot_rows[2] = *(TI128 *)pvars;
         *(f32 *)(pvars + 0xC0) = 0.0f;
         return;
     }
@@ -190,16 +185,15 @@ void sway_update_decaying(u8 *moby) {
     offset_y = offset_y * amplitude;
     offset[1] = offset_y;
     offset[2] = 0.0f;
-    matrix_mul_vec3(offset, offset, moby + 0xC0);
+    matrix_mul_vec3(offset, offset, moby->rot_rows);
     offset[3] = 0.0f;
-    FastVecAdd(moby + 0xE0, offset, pvars);
+    FastVecAdd(moby->rot_rows[2], offset, pvars);
     phase = FastAddRotations(*(f32 *)(pvars + 0xC4), *(f32 *)(pvars + 0xC0));
     decay_rate = g_sway_amplitude_decay_rate;
     *(f32 *)(pvars + 0xC4) = phase;
     ApproachValue((f32 *)(pvars + 0xBC), 0.0f, decay_rate * (1.0f / 60.0f));
 }
 
-typedef unsigned short u16;
 
 extern void gravity_get_up_direction(void *, void *, int);
 
@@ -241,8 +235,8 @@ extern u8 *g_toggle_link_table_a;
    +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
    bits (a list index below zero means no list). */
 /* Switches linked objects on when the player comes near and off again when the player moves away. */
-void moby_toggle_linked_by_distance(u8 *moby) {
-    u8 *pvars = *(u8 **)(moby + 0x68);
+void moby_toggle_linked_by_distance(Moby *moby) {
+    u8 *pvars = moby->pvars;
     f32 view_dir[4];
     f32 distance;
     f32 threshold;
@@ -251,7 +245,7 @@ void moby_toggle_linked_by_distance(u8 *moby) {
     u8 *record;
 
     gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
-    distance = FastVecDot(moby + 0xE0, view_dir);
+    distance = FastVecDot(moby->rot_rows[2], view_dir);
     blend = IntToFloat(*(s16 *)(pvars + 0x14)) * 0.071428575f;
     if (g_hero_l22_mode_state == 4)
         threshold = math_lerp_float(g_linked_toggle_near_b, g_linked_toggle_far_b, blend);

@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 
 /* The allocator, the two vector helpers and the int-to-float helper the retail calls;
    each sits at another address in the other levels, so the level's own copies are named
    here with the address they have in level 00. */
-extern void *CreateMoby(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float IntToFloat(int);
@@ -25,7 +25,7 @@ extern void ref_L00_003FCA40_02(void);
 char *large_spark_trail_create(char *origin, char *direction, Quadword *position, int owner)
 {
     Quadword local;
-    char *object;
+    Moby *object;
     char *position_ptr;
     int *vars;
     char *velocity;
@@ -34,14 +34,14 @@ char *large_spark_trail_create(char *origin, char *direction, Quadword *position
 
     object = (char *)CreateMoby(0xD9C /* moby class 3484 */);
     if (object != 0) {
-        *(unsigned char *)(object + 0x30) = 0xFF;
-        vars = *(int **)(object + 0x68);
-        *(unsigned short *)(object + 0x32) = 0xFF;
-        *(unsigned char *)(object + 0x31) = 1;
-        *(unsigned short *)(object + 0x34) |= 0x41;
-        *(unsigned char *)(object + 0x20) = 0;
+        object->update_dist = 0xFF;
+        vars = object->pvars;
+        object->draw_dist = 0xFF;
+        object->in_view = 1;
+        object->flags |= 0x41;
+        object->state = 0;
         velocity = (char *)vars + 0x20;
-        position_ptr = object + 0x10;
+        position_ptr = object->position;
         vec_scale_to_length(velocity, direction, 0.33333334f);
         *(Quadword *)position_ptr = *position;
         vec_scale_to_length(&local, velocity, -0.25f);

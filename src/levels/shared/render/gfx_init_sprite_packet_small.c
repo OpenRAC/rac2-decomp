@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -332,7 +332,7 @@ typedef struct {
    two-layer ribbon. Removes the rocket if its trail data is gone. */
 void rocket_draw_trail(void *moby)
 {
-    unsigned char *self = moby;
+    Moby *self = moby;
     unsigned char *vars;
     int trail_data;
     int color;
@@ -342,7 +342,7 @@ void rocket_draw_trail(void *moby)
     unsigned int inner_color;
     unsigned int outer_color;
 
-    vars = *(unsigned char **)(self + 0x68);
+    vars = self->pvars;
     trail_data = level_get_slot_body(*(int *)(vars + 0x50), *(int *)(vars + 0x3C));
     if (trail_data == 0) {
         table_clear_entry_flag(*(int *)(vars + 0x6C));

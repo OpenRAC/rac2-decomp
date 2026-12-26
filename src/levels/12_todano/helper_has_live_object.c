@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad0[0x110];
@@ -54,7 +55,7 @@ extern void func_002A0F48(void *);
 extern void vec_scale_to_length(f32 *, void *, f32);
 
 
-extern void helper_push_objects(u8 *);
+extern void helper_push_objects(Moby *);
 
 extern void func_326F10(void *, void *, s32, s32);
 
@@ -68,16 +69,16 @@ extern void moby_copy_color(void *, void *);
 /* Returns 1 as soon as one of the two bound sub-objects carries a live state word. */
 s32 helper_has_live_object(u8 *moby)
 {
-    u8 *moby_copy = moby;
+    Moby *moby_copy = moby;
     u8 *vars;
     u8 **slot;
     s32 i;
 
     if (moby_copy == 0)
         return 0;
-    if (*(s16 *)(moby_copy + 0xAA) != 0xFAE /* moby class 4014 */)
+    if (moby_copy->oclass != 0xFAE /* moby class 4014 */)
         return 0;
-    vars = *(u8 **)(moby_copy + 0x68);
+    vars = moby_copy->pvars;
     helper_push_objects(moby_copy);
     slot = (u8 **)(vars + 8);
     for (i = 0; i < 2; i++, slot++) {
@@ -92,9 +93,9 @@ s32 helper_has_live_object(u8 *moby)
 /* --- func_L12_0041A698 (52 B) ------------------------------------------------------ */
 
 /* Tells whether the object has reached the last point of its path. */
-s32 path_is_at_last_point(u8 *self)
+s32 path_is_at_last_point(Moby *self)
 {
-    Tab698 *vars = *(Tab698 **)(self + 0x68);
+    Tab698 *vars = self->pvars;
 
     return (vars->f220 ^ (u32)(*g_path_zone_table[vars->f110] - 1)) < 1;
 }
@@ -115,16 +116,16 @@ f32 slow_spinning_update(Obj390 *self)
 /* --- func_L12_0041BDA8 (68 B) ------------------------------------------------------ */
 
 /* Clears the state word of the object's two helper objects. */
-void helper_clear_states(u8 *moby)
+void helper_clear_states(Moby *moby)
 {
     s32 i;
     u8 **slot;
 
     if (moby == 0)
         return;
-    if (*(s16 *)(moby + 0xAA) != 0xFAE /* moby class 4014 */)
+    if (moby->oclass != 0xFAE /* moby class 4014 */)
         return;
-    slot = (u8 **)(*(u8 **)(moby + 0x68) + 8);
+    slot = (u8 **)(moby->pvars + 8);
     for (i = 1; i >= 0; i--, slot++) {
         if (*slot != 0)
             *(u32 *)(*slot + 0x98) = 0;
@@ -190,21 +191,21 @@ void guard_reattach_helpers(Ent49B8 *guard)
 /* func_L12_00419D68 is matched in its own unit, L12_00419D68.c. */
 
 /* Puts the object back at its saved spot, switches it to state 2 and starts animation 8. */
-void moby_reset_to_saved_position(u8 *self)
+void moby_reset_to_saved_position(Moby *self)
 {
-    u8 *dst = self + 0x10;
-    u8 *vars = *(u8 **)(self + 0x68);
+    u8 *dst = self->position;
+    u8 *vars = self->pvars;
     void *class_def;
 
     qcopy(dst, vars + 0x210);
-    *(f32 *)(self + 0xF8) = *(f32 *)(vars + 0x21C);
+    self->rot[2] = *(f32 *)(vars + 0x21C);
     *(u32 *)(vars + 0x224) = 0;
-    *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) & 0xFFBE) | 0x1000;
-    class_def = *(void **)(self + 0x24);
-    *(u32 *)(self + 0x98) = *(u32 *)((u8 *)class_def + 0x10);
-    moby_fuse_linked_objects(self, dst, self + 0xF0, 0, 0);
+    self->flags = (self->flags & 0xFFBE) | 0x1000;
+    class_def = self->pclass;
+    self->collision = *(u32 *)((u8 *)class_def + 0x10);
+    moby_fuse_linked_objects(self, dst, self->rot, 0, 0);
     moby_set_state(self, 2, -1);
-    if (*(u8 *)(self + 0x43) != 8)
+    if (self->next_seq != 8)
         anim_start_blended(self, 8, 0, 1);
 }
 
@@ -218,9 +219,9 @@ void moby_reset_to_saved_position(u8 *self)
 
 /* Pushes each of the object's two helper objects along a little and updates their size every
    frame. */
-void helper_push_objects(u8 *self)
+void helper_push_objects(Moby *self)
 {
-    u8 *vars = *(u8 **)(self + 0x68);
+    u8 *vars = self->pvars;
     u8 **slot = (u8 **)(vars + 8);
     s32 i;
 

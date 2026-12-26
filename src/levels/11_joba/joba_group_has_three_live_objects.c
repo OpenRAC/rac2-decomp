@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Bodies of L11_004465F8.c whose globals the compiler reaches through $gp (-G8). */
 
@@ -56,17 +57,17 @@ extern u8 *g_moby_l11_table __attribute__((sda));
 
 /* Returns 1 when the object's group (byte 0x21) holds at least three live Joba security robots
    whose byte at 0x95 is 6 and whose attack mark (pvars + 0x366) is set. */
-s32 joba_group_has_three_live_objects(u8 *moby)
+s32 joba_group_has_three_live_objects(Moby *moby)
 {
     u8 *moby_table;
     u8 *id_list;
     u16 *id_ptr;
-    u8 *member;
+    Moby *member;
     s32 count;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return 0;
-    id_list = g_group_id_lists[moby[0x21]];
+    id_list = g_group_id_lists[moby->group];
     if (id_list == 0)
         return 0;
     id_ptr = (u16 *)id_list;
@@ -74,8 +75,8 @@ s32 joba_group_has_three_live_objects(u8 *moby)
     count = 0;
     for (;;) {
         member = moby_table + (*id_ptr & 0x7FFF) * 256;
-        if (member != 0 && member[0x20] != 0xFE && member[0x20] != 0xFD && *(s16 *)(member + 0xAA) == 0xD98 /* moby class 3480 */
-            && member[0x95] == 6 && *(s16 *)(*(char **)(member + 0x68) + 0x366) == 1) {
+        if (member != 0 && member->state != 0xFE && member->state != 0xFD && member->oclass == 0xD98 /* moby class 3480 */
+            && member->behavior == 6 && *(s16 *)(member->pvars + 0x366) == 1) {
             count++;
             if (count >= 3)
                 return 1;
@@ -98,9 +99,9 @@ extern s32 g_scene_effect_param_b;
 
 /* hands the object's 0x270 and 0x370 tables, its 0x4B0/0x4B4/0x4B8 words and the level's
    own 0x1B1C50/0x1B1C54 state to the scene manager */
-void joba_submit_scene_effect_params(char *moby)
+void joba_submit_scene_effect_params(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     func_2FD7E8(&g_scene_effect_param_bytes, 4, vars + 0x270, vars + 0x370,
                 *(s32 *)(vars + 0x4B4), *(s32 *)(vars + 0x4B0),
@@ -333,7 +334,6 @@ void turret_enemy_update(JobObject *object)
 
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void flamethrower_robot_deactivate(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
@@ -343,24 +343,24 @@ extern s32 weapon_select_aim_target(void *, s32, s32, s32, float, float);
    turn rate of 15 to 40 degrees, the 0.5/0.4 constant set) and runs its setup; then it sets the
    proximity flag, rebuilds the frame at state + 0x290 and, from stage 3 on, runs its hit, death
    and tracking checks. */
-void turret_enemy_update_b(char *object)
+void turret_enemy_update_b(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *aim;
     char *hit;
-    char *source;
+    Moby *source;
     float matrix[16];
     float turnRate;
     s16 kind;
 
-    if (*(u8 *)(object + 0x20) == 0) {
+    if (object->state == 0) {
         *(char **)(state + 0x18) = state + 0x100;
         turnRate = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
         *(f32 *)(state + 0x2C8) = turnRate;
         if (math_random_int_below(2) == 1)
-            *(u16 *)(object + 0x34) |= 0x8000;
+            object->flags |= 0x8000;
         *(u8 *)(state + 0x48) = FloatToInt(15.0f);
         *(u8 *)(state + 0x4A) = FloatToInt(12.0f);
         *(u8 *)(state + 0x60) = 0xB;
@@ -377,14 +377,14 @@ void turret_enemy_update_b(char *object)
         *(u8 *)(state + 0x28) = 3;
         flamethrower_robot_deactivate(object);
     }
-    if (*(s16 *)(state + 0x2D8) == 0 && *(u8 *)(object + 0x20) != 0xC && g_enemy_ai_frozen == 0) {
-        *(u16 *)(object + 0x34) |= 0x400;
-        if (*(u8 *)(object + 0x31) != 0 && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
+    if (*(s16 *)(state + 0x2D8) == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
+        object->flags |= 0x400;
+        if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
-            *(u8 *)(object + 0x6F) = 0x16;
+            object->shadow_range = 0x16;
         }
     } else {
-        *(u16 *)(object + 0x34) &= 0xFBFF;
+        object->flags &= 0xFBFF;
     }
     aim = state + 0x290;
     moby_transform_joint_to_world(object, 1, state + 0x270);
@@ -395,12 +395,12 @@ void turret_enemy_update_b(char *object)
     *(f32 *)(state + 0x290) = 0.25f;
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
-    if (*(u8 *)(object + 0x20) >= 3) {
+    if (object->state >= 3) {
         hit = (char *)moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
             source = *(char **)(hit + 0x20);
-            if (source != 0 && *(u8 *)(object + 0x31) == 0) {
-                kind = *(s16 *)(source + 0xAA);
+            if (source != 0 && object->in_view == 0) {
+                kind = source->oclass;
                 if (kind == 0xA03 /* moby class 2563 */ || kind == 0xB89 /* moby class 2953 */)
                     *(s32 *)(hit + 0x2C) = 0;
             }
@@ -411,15 +411,15 @@ void turret_enemy_update_b(char *object)
         }
         if (*(s16 *)(state + 0x2D8) != 0) {
             char *pos;
-            matrix_from_basis_rows(state + 0x230, object + 0xC0);
-            pos = object + 0x10;
+            matrix_from_basis_rows(state + 0x230, object->rot_rows);
+            pos = object->position;
             gravity_get_up_direction(pos, state + 0x260, 0);
-            if (arena_is_point_in_inner_zone(*(s32 *)(object + 0xB8), pos) == 0) {
+            if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
                 *(s32 *)(state + 0x20) = 0;
                 moby_set_state(object, 0xC, 4);
             }
         }
-        if (*(u8 *)(object + 0x20) >= 2 && *(u8 *)(state + 0x2E) == 2)
+        if (object->state >= 2 && *(u8 *)(state + 0x2E) == 2)
             flamethrower_robot_deactivate(object);
         *(s16 *)(state + 0x2D0) = weapon_select_aim_target(object, *(s32 *)(state + 0x2CC), 0, 0, 100.0f, 100.0f);
         *(s32 *)(state + 0x2C4) = *(s32 *)(state + 0x220);

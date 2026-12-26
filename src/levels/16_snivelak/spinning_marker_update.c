@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
@@ -28,13 +29,13 @@ extern float g_marker_spin_speed __attribute__((sda));
 extern float g_marker_l16_rise_speed __attribute__((sda));
 extern float g_marker_drift_rate __attribute__((sda));
 /* Runs a glowing marker that spins and pulses, and reports when the player or a shot touches it. */
-void spinning_marker_update(char *object)
+void spinning_marker_update(Moby *object)
 {
     MarkerWorkspace local;
-    float *state=*(float **)(object+0x68);
+    float *state=object->pvars;
     float value;
     int i;
-    switch (*(unsigned char *)(object+0x20)) { case 1: goto active; case 0: break; case 2: default: goto common; }
+    switch (object->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
 
         state[0]=1.0f;
         state[8]=math_random_angle();
@@ -42,10 +43,10 @@ void spinning_marker_update(char *object)
         state[1]=0.0f;
         state[0]=1.0f;
         for(i=3;i>=0;i--) state[i+4]=1.0f;
-        *(unsigned char *)(object+0x30)=0xff;
+        object->update_dist=0xff;
         moby_set_state((unsigned char *)object,1,-1);
-        object[0x31]=0;
-        *(unsigned short *)(object+0x34)|=1;
+        object->in_view=0;
+        object->flags|=1;
     goto common;
 active:
     if (g_current_map_index==16) {
@@ -55,7 +56,7 @@ active:
         FastVecAdd(&local.position,&local.position,&local.offset);
         if (coll_test_point(&local.position,0,H->ptr[2212],0.5f)!=0 && g_aim_target_moby!=0 && g_aim_target_moby==object) {
             make_hit_descriptor((char *)&local.request,(int)object,1,100.0f,&g_particle_template);
-            local.request.id=*(unsigned short *)(object+0xaa);
+            local.request.id=(u16)object->oclass;
             hero_record_play_counters();
         }
         if (H->ptr[207]!=0 && H->ptr[207]==object && H->i[208]!=0) {
@@ -65,7 +66,7 @@ active:
             ((float *)&local.direction)[3]=1.0f;
             vec_scale_to_length(&local.direction,&local.direction,10.0f);
             make_hit_descriptor((char *)&local.request,(int)object,1,10.0f,(Quad16 *)&local.direction);
-            local.request.id=*(unsigned short *)(object+0xaa);
+            local.request.id=(u16)object->oclass;
             hero_record_play_counters();
         }
     }

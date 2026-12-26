@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_0042A018 is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
@@ -109,7 +110,7 @@ extern void draw_world_quad(void *, void *, s32);
 /* updates the spin state at +0x68 and draws 72 quads of four corners each (corner positions from
    one table, uv from another; the colour and two GS words sit in the packet), the packet's matrix
    being the object's rotation rows turned about the spin angle */
-void gfx_draw_spinning_star_quads(u8 *moby) {
+void gfx_draw_spinning_star_quads(Moby *moby) {
     L23Spin *pvars;
     L23Quad quad;
     TI16 m[4];
@@ -130,10 +131,10 @@ void gfx_draw_spinning_star_quads(u8 *moby) {
     float *uvx0;
 
     if (D_L23_001B1484_2 != 0) {
-        pvars = *(L23Spin **)(moby + 0x68);
+        pvars = moby->pvars;
         g_star_quad_scale = g_mothership_scale_factor * 1.1f;
         pvars->turn = FastAddRotations(pvars->turn, (float)g_spinning_quad_turn_speed * 0.00029088825f);
-        f = FastSin((float)(*(u16 *)(moby + 0x96) % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
+        f = FastSin((float)(moby->state_time % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
         pvars->alpha = (s32)(f * g_spinning_quad_alpha_scale);
         pvars->alpha += g_spinning_quad_alpha_base;
         alpha_blend = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);

@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
-typedef unsigned char u8;
-typedef int s32;
 extern u8 g_sound_state[];
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
@@ -25,27 +23,27 @@ extern void DeleteMoby(void *);
 extern void offset_moby_class_point_pairs(unsigned char *, int, int);
 
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself (PAL). */
-void level_marker_update_fading_pal(u8 *moby)
+void level_marker_update_fading_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float scale = 9.77f;
     int flags;
     int step;
-    if (*(short *)(moby + 0xaa) == 0x1204)
+    if (moby->oclass == 0x1204)
         scale = 6.2f;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         *(int *)(vars + 0x14) = -1;
-        moby[0x23] = 0x50;
-        moby[0x20] = 1;
-        *(unsigned short *)(moby + 0x34) |= 0xb0c;
-        vec_scale_to_length(moby + 0xc0, moby + 0xc0, *(float *)(vars + 0xc) / scale);
-        vec_scale_to_length(moby + 0xd0, moby + 0xd0, 0.8f);
-        *(float *)(moby + 0xc) *= *(float *)(vars + 0xc) / scale;
+        moby->alpha = 0x50;
+        moby->state = 1;
+        moby->flags |= 0xb0c;
+        vec_scale_to_length(moby->rot_rows, moby->rot_rows, *(float *)(vars + 0xc) / scale);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 0.8f);
+        moby->bsphere[3] *= *(float *)(vars + 0xc) / scale;
         *(short *)(vars + 0xa) = -1;
         *(float *)(vars + 4) = 1.0f;
         set_moby_color(moby, 0x80, 0x80, 0x80);
-        if (moby[0xb0] != 0xff && (g_moby_group_flags[moby[0xb0] + g_current_map_index * 16] & 0x80))
+        if (moby->mission != 0xff && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))
             moby_set_state(moby, 3, -1);
         break;
     case 1: {
@@ -75,7 +73,7 @@ void level_marker_update_fading_pal(u8 *moby)
         }
     active:
         *(float *)(vars + 4) = 1.0f;
-        moby[0x20] = 2;
+        moby->state = 2;
         break; }
     case 2: {
         int index = *(int *)(vars + 0x14);
@@ -87,19 +85,19 @@ void level_marker_update_fading_pal(u8 *moby)
         *(float *)(vars + 4) -= 0.060000002f;
         *(int *)(vars + 0x14) = -1;
         if (*(float *)(vars + 4) < 0.0f)
-            moby[0x20] = 3;
+            moby->state = 3;
         else
-            moby[0x23] = FloatToInt(*(float *)(vars + 4) * 80.0f);
+            moby->alpha = FloatToInt(*(float *)(vars + 4) * 80.0f);
         break; }
     case 3:
         if (*(short *)(vars + 0xa) != -1) {
             gfx_free_point_light(*(short *)(vars + 0xa));
             *(short *)(vars + 0xa) = -1;
         }
-        g_marker_slot_table.slot[*(short *)(moby + 0xb2)] = moby[0xb0] + 2;
-        if (moby[0xb0] == 0xff || (!(*(g_level_marker_flags + moby[0xb0]) & 0x80) &&
-                (g_moby_group_flags[moby[0xb0] + g_current_map_index * 16] & 0x80)))
-            g_trigger_active_table.slot[*(short *)(moby + 0xb2)] = moby[0xb0] + 2;
+        g_marker_slot_table.slot[moby->uid] = moby->mission + 2;
+        if (moby->mission == 0xff || (!(*(g_level_marker_flags + moby->mission) & 0x80) &&
+                (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)))
+            g_trigger_active_table.slot[moby->uid] = moby->mission + 2;
         DeleteMoby(moby);
         return;
     }
@@ -112,5 +110,5 @@ void level_marker_update_fading_pal(u8 *moby)
         *(short *)(vars + 8) += 0x1000;
         step = 0x1010;
     }
-    offset_moby_class_point_pairs(*(u8 **)(moby + 0x24), step, 0);
+    offset_moby_class_point_pairs(moby->pclass, step, 0);
 }

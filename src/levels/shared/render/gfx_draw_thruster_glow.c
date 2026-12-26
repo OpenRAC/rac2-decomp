@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 extern short g_thruster_glow_enabled;
@@ -9,9 +10,9 @@ extern float FastAddRotations(float, float);
 extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
 
 /* Draws glowing sprites at the back of the object. Their colour changes while a timer runs. */
-void gfx_draw_thruster_glow(char *object)
+void gfx_draw_thruster_glow(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     TI128 offset;
     char *source;
     int color_a;
@@ -21,12 +22,12 @@ void gfx_draw_thruster_glow(char *object)
     *(float *)(vars + 0x64) = FastAddRotations(*(float *)(vars + 0x64), -0.007f);
     *(float *)(vars + 0x68) = FastAddRotations(*(float *)(vars + 0x68), 0.007f);
     *(float *)(vars + 0x6C) = FastAddRotations(*(float *)(vars + 0x6C), *(float *)(vars + 0x38) * 0.02f);
-    source = object + 0xE0;
+    source = object->rot_rows[2];
     qcopy(&offset, source);
     color_a = 0;
     vec_scale_to_length((char *)&offset, (char *)&offset, 0.05f);
     color_b = 0;
-    FastVecAdd((char *)&offset, object + 0x10, (char *)&offset);
+    FastVecAdd((char *)&offset, object->position, (char *)&offset);
     if (g_thruster_glow_enabled != 0) {
         *(int *)(vars + 0xA0) = 7;
     } else {

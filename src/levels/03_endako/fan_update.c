@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -9,22 +10,22 @@ extern s32  func_31B9F0(s32 a0);
 extern f32  func_2F0000(f32 a0, f32 a1);
 
 /* Gives a spinning object a random turn speed and direction when it starts, then keeps turning it at that rate. */
-void fan_l03_update(char *moby)
+void fan_l03_update(Moby *moby)
 {
-    if (*(u8 *)(moby + 0x31) == 0) {
+    if (moby->in_view == 0) {
         return;
     }
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0xBC) = (u8)func_31BA30(5, 10);
+        moby->unk_BC = (u8)func_31BA30(5, 10);
         if (func_31B9F0(2) != 0) {
-            *(u8 *)(moby + 0xBC) += 15;
+            moby->unk_BC += 15;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        *(f32 *)(moby + 0xF8) = func_2F0000(*(f32 *)(moby + 0xF8),
-            g_fan_rotation_rate * 0.000290888245f * (f32)(*(u8 *)(moby + 0xBC) - 15));
+        moby->rot[2] = func_2F0000(moby->rot[2],
+            g_fan_rotation_rate * 0.000290888245f * (f32)(moby->unk_BC - 15));
         break;
     }
 }
@@ -47,14 +48,14 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
    its draw callback with the object as argument (AddDrawCallback in rac1-decomp) */
 /* Slowly scrolls the texture of an object so it looks like moving water or energy. */
-void UpdateThreeScrollOffsets(char *moby)
+void UpdateThreeScrollOffsets(Moby *moby)
 {
-    s32 state = *(u8 *)(moby + 0x20);
-    char *vars = *(char **)(moby + 0x68);
+    s32 state = moby->state;
+    char *vars = moby->pvars;
 
     switch (state) {
     case 0:
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         func_31B920(moby, 1, -1);
         *(s32 *)(vars + 0xC) = 1;
         break;
@@ -128,20 +129,20 @@ extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 /* Swings an object around a pivot until it reaches an end stop, bounces back with less force each time, and plays a sound on each hit. */
 void ant_bridge_update(char *moby)
 {
-    char *self = moby;
-    char *vars = *(char **)(self + 0x68);
+    Moby *self = moby;
+    char *vars = self->pvars;
     char buf[0x40];
     char *offset;
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         if (*(s32 *)(vars + 0x70) != -1) {
             moby_set_state(self, 2, -1);
             offset = vars + 0x60;
-            FastVecSub(offset, g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10, self + 0x10);
+            FastVecSub(offset, g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10, self->position);
             *(s32 *)(vars + 0x7C) = -1;
             *(s32 *)(vars + 0x78) = 0;
-            matrix_from_basis_rows(buf, self + 0xC0);
+            matrix_from_basis_rows(buf, self->rot_rows);
             matrix_mul_vec3(offset, offset, buf);
         } else {
             moby_set_state(self, 1, -1);
@@ -157,7 +158,7 @@ void ant_bridge_update(char *moby)
         if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0) {
             *(s32 *)(vars + 0x7C) = PlayMobySound(0, 4, self);
         }
-        moby_set_state_in_list(*(u8 *)(self + 0x21), 4);
+        moby_set_state_in_list(self->group, 4);
         moby_set_state(self, 3, -1);
         break;
     }
@@ -168,9 +169,9 @@ void ant_bridge_update(char *moby)
         f32 rate;
 
         *(f32 *)(vars + 0x74) = *(f32 *)(vars + 0x74)
-            + (*(f32 *)(self + 0xF4) / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
-        angle = *(f32 *)(self + 0xF4) + *(f32 *)(vars + 0x74);
-        *(f32 *)(self + 0xF4) = angle;
+            + (self->rot[1] / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
+        angle = self->rot[1] + *(f32 *)(vars + 0x74);
+        self->rot[1] = angle;
         if (1.69646013f < angle) {
             if (*(s32 *)(vars + 0x78) < 5) {
                 if (*(s32 *)(vars + 0x7C) != -1) {
@@ -183,7 +184,7 @@ void ant_bridge_update(char *moby)
                 PlayMobySound(1, 0, self);
                 (*(s32 *)(vars + 0x78))++;
             }
-            *(f32 *)(self + 0xF4) = 1.69646013f;
+            self->rot[1] = 1.69646013f;
             rate = *(f32 *)(vars + 0x74);
             if (0.00058177649f < rate) {
                 *(f32 *)(vars + 0x74) = rate * -0.5f;
@@ -193,8 +194,8 @@ void ant_bridge_update(char *moby)
             }
         }
         anchor_pos = g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10;
-        matrix_mul_vec3(anchor_pos, vars + 0x60, self + 0xC0);
-        FastVecAdd(anchor_pos, anchor_pos, self + 0x10);
+        matrix_mul_vec3(anchor_pos, vars + 0x60, self->rot_rows);
+        FastVecAdd(anchor_pos, anchor_pos, self->position);
         break;
     }
     case 4: {
@@ -204,11 +205,11 @@ void ant_bridge_update(char *moby)
 
         limit = g_ant_bridge_angle_limit * 3.14159274f;
         *(f32 *)(vars + 0x74) = *(f32 *)(vars + 0x74)
-            + (*(f32 *)(self + 0xF4) / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
-        angle = *(f32 *)(self + 0xF4) + *(f32 *)(vars + 0x74);
-        *(f32 *)(self + 0xF4) = angle;
+            + (self->rot[1] / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
+        angle = self->rot[1] + *(f32 *)(vars + 0x74);
+        self->rot[1] = angle;
         if (limit < angle) {
-            *(f32 *)(self + 0xF4) = limit;
+            self->rot[1] = limit;
             rate = *(f32 *)(vars + 0x74);
             if (0.00058177649f < rate) {
                 *(f32 *)(vars + 0x74) = rate * -0.5f;
@@ -227,13 +228,13 @@ void ant_bridge_update(char *moby)
 /* Sets up the level's shared record when it starts and later resets all its values to unused. */
 void shared_record_reset_update(char *moby)
 {
-    char *self = moby;
+    Moby *self = moby;
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         g_camera_override_slot = cam_alloc_override_slot(4);
         moby_set_state(self, 1, -1);
-        *(u8 *)(self + 0x30) = 0xFF;
+        self->update_dist = 0xFF;
         break;
     case 1: {
         u32 pending = g_shared_record_pending;
@@ -295,9 +296,9 @@ extern void cam_set_state_rotation(char *a0);
 extern void cam_set_mode_state(s32 a0);
 
 /* Takes over the camera while the hero is inside a trigger area, easing it toward a set view, and gives it back when the hero leaves. */
-void camera_trigger_area_update(char *moby)
+void camera_trigger_area_update(Moby *moby)
 {
-    L03_22C8State *vars = *(L03_22C8State **)(moby + 0x68);
+    L03_22C8State *vars = moby->pvars;
     f32 target_pos[4] __attribute__((aligned(16)));
     f32 target_angles[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
@@ -309,7 +310,7 @@ void camera_trigger_area_update(char *moby)
     if (g_camera_trigger_active != 0) {
         return;
     }
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         if (vars->index == -1) {

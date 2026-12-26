@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef signed int s32;
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
 extern void DeleteMoby(void *moby);
@@ -54,19 +51,19 @@ extern u8 g_barlow_l04_path_points_b_2[];
 
 /* Starts the object's encounter state and, once it is running, hands the level's
    camera table the object's slot and asks the frame helpers to update it. */
-void barlow_encounter_trigger_update_pal(u8 *moby) {
-    u32 *link = *(u32 **)(moby + 0x68);
+void barlow_encounter_trigger_update_pal(Moby *moby) {
+    u32 *link = moby->pvars;
 
-    if (moby[0x20] == 0) {
-        if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80) {
+    if (moby->state == 0) {
+        if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
             DeleteMoby(moby);
             return;
         }
-        moby[0x20] = 1;
+        moby->state = 1;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (*link << 8)))) {
-            moby_mark_table_entry_flagged(moby[0xB0]);
+            moby_mark_table_entry_flagged(moby->mission);
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
             game_set_slowdown_factor();
@@ -93,10 +90,10 @@ extern u8 g_str_linked_groups_debug_b[];
    call shape); with the item owned and that byte set, hands the object to
    func_0029F338. Later, once func_002ACBC8 accepts the hero position (D_00189EA0) for
    the object's volume and the item is still owned, sets the byte and does the same. */
-void barlow_item_pickup_trigger_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void barlow_item_pickup_trigger_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *record;
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
             record = g_linked_record_table[0] + (*(s32 *)(vars + 4) << 7);
             hero_reset_position_and_direction_pal(record + 0x30, record + 0x70, 0, 1);
@@ -104,11 +101,11 @@ void barlow_item_pickup_trigger_update_pal(u8 *moby) {
             DeleteMoby(moby);
             return;
         } else {
-            moby[0x20] = 1;
+            moby->state = 1;
         }
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         if (IsPointInCuboid(g_hero_position, *(void **)vars) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;

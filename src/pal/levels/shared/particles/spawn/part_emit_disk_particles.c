@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L08_003CA1C8, the PAL copy of func_L08_003C67B8: the same C, where 1/60 becomes 1/50, the
  * three func_00283CF0 arguments take the 50 Hz scale, and the acceleration address sits in a local set
@@ -26,12 +27,12 @@ extern int FloatToInt(float);
 extern unsigned char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Emit two-ended particles from a transformed disk around the object. */
-void part_emit_disk_particles_pal(char *object, void *position, int count,
+void part_emit_disk_particles_pal(Moby *object, void *position, int count,
                       float speed, float rise, float outer_radius, float inner_radius,
                       float start_scale, float end_scale)
 {
     struct { ParticleVector offset, velocity, acceleration, inherited; } frame;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int start_color = g_disk_particle_start_color;
     int end_color = g_disk_particle_end_color;
     int n;
@@ -53,7 +54,7 @@ void part_emit_disk_particles_pal(char *object, void *position, int count,
         component *= math_random_float_range(inner_radius, outer_radius);
         frame.offset.f[1] = component;
         frame.offset.f[2] = 0.0f;
-        matrix_mul_vec3(&frame.offset, &frame.offset, object + 0xC0);
+        matrix_mul_vec3(&frame.offset, &frame.offset, object->rot_rows);
         length = FastVecLength(&frame.offset);
         magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,

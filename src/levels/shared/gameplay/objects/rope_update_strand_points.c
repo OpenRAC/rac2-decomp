@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } RopeVector;
@@ -43,10 +44,10 @@ extern float fast_arc_tan(float, float);
 
 
 /* Updates the four rope strands: it copies or builds their points, then adds wobble and sway for drawing. */
-void rope_update_strand_points(u8 *object)
+void rope_update_strand_points(Moby *object)
 {
     RopeVector toward, relative, blended, tangent, radial, jitter;
-    RopeState *state = *(RopeState **)(object + 0x68);
+    RopeState *state = object->pvars;
     int row, column;
     float segmentLength, vertical, phase, angle, magnitude;
 

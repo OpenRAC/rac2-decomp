@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_barrel_entry_groups[];
 extern void level_init_pending_slot(u8 *, char *);
@@ -11,15 +12,15 @@ extern s32 cam_moby_update(u8 *);
 extern void DeleteMoby(void *);
 
 /* Runs a short effect that starts up, lingers, then fades out and removes itself. */
-void fading_effect_update(u8 *obj)
+void fading_effect_update(Moby *obj)
 {
-    u8 *p = *(u8 **)(obj + 0x68);
+    u8 *p = obj->pvars;
     char *tbl;
     s32 n;
     s32 index;
     s32 k;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         index = *(s16 *)(p + 0x36);
         n = 0x150;
@@ -37,17 +38,17 @@ void fading_effect_update(u8 *obj)
         n = cam_moby_update(obj);
         if (n != 0) {
             moby_set_state(obj, 2, -1);
-            *(u16 *)(obj + 0x34) |= 0x2800;
+            obj->flags |= 0x2800;
         }
         break;
     case 2:
         cam_moby_update(obj);
         tbl = &g_barrel_entry_groups[*(s16 *)(p + 0x36) * 0x150];
         level_release_slot_list(tbl);
-        if (obj[0x23] < 2) {
+        if (obj->alpha < 2) {
             DeleteMoby(obj);
         } else {
-            obj[0x23] -= 2;
+            obj->alpha -= 2;
         }
         break;
     }

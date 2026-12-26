@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; s32 w[4]; } V4;
 extern s32 g_tail_marks_particle_first __attribute__((sda));
@@ -13,7 +14,7 @@ extern float math_random_float_range(float, float);
 extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, s32);
 
 /* Spawns three trail marks at the object's tail. */
-void part_l10_spawn_tail_trail_marks_pal(char *moby)
+void part_l10_spawn_tail_trail_marks_pal(Moby *moby)
 {
     V4 dir, drift, tail, mark1, mark2, mark3, alt;
     float scale;
@@ -24,15 +25,15 @@ void part_l10_spawn_tail_trail_marks_pal(char *moby)
     dir.f[3] = 1.0f;
     drift.q = 0;
     scale = 0.5f;
-    if (*(u8 *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         alt.q = 0;
         alt.f[0] = -0.15f;
         alt.f[2] = 0.06f;
         alt.f[3] = 1.0f;
         qcopy(&dir, &alt);
     }
-    matrix_mul_vec3(&tail, &dir, moby + 0xC0);
-    FastVecAdd(&tail, &tail, moby + 0x10);
+    matrix_mul_vec3(&tail, &dir, moby->rot_rows);
+    FastVecAdd(&tail, &tail, moby->position);
     tail.w[3] = 0;
     qcopy(&mark1, &tail);
     qcopy(&mark2, &tail);

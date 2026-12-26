@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int ProjectileQuadword __attribute__((mode(TI)));
 typedef struct {
     u8 reserved00[0x18];
@@ -37,7 +38,7 @@ extern void multiply_matrix3x3(void *, void *, void *);
 extern int fast_dec_word_timer(int *);
 
 /* Update handler for moby class 4846, a flying projectile: it moves, bounces off walls, falls and spins, and is removed when it hits something or its time runs out. */
-void yeedil_projectile_update_pal(u8 *moby)
+void yeedil_projectile_update_pal(Moby *moby)
 {
     float rate;
     float previous[4] __attribute__((aligned(16)));
@@ -46,27 +47,27 @@ void yeedil_projectile_update_pal(u8 *moby)
     float basis[12] __attribute__((aligned(16)));
     float quaternion[4] __attribute__((aligned(16)));
     float spin[12] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     int collided;
     if (g_hero_vehicle_mode == 2) { DeleteMoby(moby); return; }
-    if (moby[0x20] != 1) return;
-    qcopy(previous, (float *)(moby + 0x10));
+    if (moby->state != 1) return;
+    qcopy(previous, moby->position);
     collided = 0;
-    FastVecAdd((float *)(moby + 0x10), (float *)(moby + 0x10), state);
-    if (FastVecLength(state) > g_yeedil_projectile_radius * 0.1f && CollLine(previous, (float *)(moby + 0x10), 2, moby, 0)) {
+    FastVecAdd(moby->position, moby->position, state);
+    if (FastVecLength(state) > g_yeedil_projectile_radius * 0.1f && CollLine(previous, moby->position, 2, moby, 0)) {
         collided = 1;
-        vec_scale_to_length((float *)(moby + 0x10), g_collision_contact.normal, 0.01f);
-        FastVecAdd((float *)(moby + 0x10), (float *)(moby + 0x10), g_collision_contact.correction);
+        vec_scale_to_length(moby->position, g_collision_contact.normal, 0.01f);
+        FastVecAdd(moby->position, moby->position, g_collision_contact.correction);
     }
-    if (coll_test_point((float *)(moby + 0x10), 0, moby, g_yeedil_projectile_radius * 0.1f)) {
+    if (coll_test_point(moby->position, 0, moby, g_yeedil_projectile_radius * 0.1f)) {
         collided = 1;
         if (g_collision_contact.polygon < 0 &&
-            (g_collision_contact.object != *(u8 **)(moby + 0xb8) || !*(int *)(state + 0x20)) &&
-            *(short *)(g_collision_contact.object + 0xaa) != *(short *)(moby + 0xaa)) {
+            (g_collision_contact.object != moby->parent || !*(int *)(state + 0x20)) &&
+            *(short *)(g_collision_contact.object + 0xaa) != moby->oclass) {
             projectile_explode_pal((char *)moby, (char *)(g_collision_contact.object == g_hero_moby ? 0x10001 : 0x10000));
             return;
         }
-        qcopy((float *)(moby + 0x10), g_collision_contact.point);
+        qcopy(moby->position, g_collision_contact.point);
     }
     if (collided) *(float *)(state + 8) = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.020000001f;
     else *(float *)(state + 8) -= *(float *)(state + 0x10);
@@ -78,13 +79,13 @@ void yeedil_projectile_update_pal(u8 *moby)
     *(ProjectileQuadword *)angles = *(ProjectileQuadword *)rotation;
     euler_rotation_basis(basis, angles);
     matrix_mul_vec3(state, state, basis);
-    if (moby[0x31]) {
+    if (moby->in_view) {
         part_queue_ground_shadow((char *)moby, g_yeedil_projectile_shadow_size);
         set_vector_unit_z(rotation);
         FastVecCross(quaternion, rotation, state);
         vec_set_direction_with_complement(quaternion, quaternion, 0.031415932f);
         quaternion_to_rotation_basis(quaternion, spin);
-        multiply_matrix3x3(moby + 0xc0, spin, moby + 0xc0);
+        multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }
     fast_dec_word_timer((int *)(state + 0x20));
     if (fast_dec_word_timer((int *)(state + 0x18))) projectile_explode_pal((char *)moby, 0);

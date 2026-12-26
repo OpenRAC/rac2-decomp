@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(u8 *a, s32 b, s32 c);
 extern f32 g_ship_second_phase_pos __attribute__((sda));
@@ -27,7 +28,7 @@ extern void moby_build_matrix(u8 *a);
 
 /* Starts the second phase of the object: its two position vectors, the shared timer record, the
    effect call and the camera-facing vector, then raises bit 2 of every record of the group. */
-void ship_start_second_phase_pal(u8 *moby, s32 group)
+void ship_start_second_phase_pal(Moby *moby, s32 group)
 {
     f32 camera_rotation[4];
     f32 hero_pos[4];
@@ -38,11 +39,11 @@ void ship_start_second_phase_pal(u8 *moby, s32 group)
     f32 *origin;
 
     moby_set_state(moby, 5, -1);
-    qcopy(moby + 0x10, &g_ship_second_phase_pos);
-    qcopy(moby + 0xF0, &g_ship_second_phase_hero_pos);
-    *(u16 *)(moby + 0x34) &= 0xFFFD;
+    qcopy(moby->position, &g_ship_second_phase_pos);
+    qcopy(moby->rot, &g_ship_second_phase_hero_pos);
+    moby->flags &= 0xFFFD;
     func_002A0F48(moby);
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     g_music_state[9] = (*(s32 *)(vars + 0xD4) & 0x3FFF) + 3000;
     g_music_state[10] = 0;
     math_approach_target_with_braking(vars + 0x11C, 400.0f - g_ship_second_phase_pos, 5.0f,

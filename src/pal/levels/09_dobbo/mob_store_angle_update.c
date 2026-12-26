@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_current_map_index __attribute__((sda));
 extern void math_store_angle_update_result(void *, s32, s32, s32, float);
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
@@ -14,9 +15,9 @@ extern u8 g_request_l08_queue[];
 
 /* One resident word, two states, and a 16-byte table entry: hands the entry to
    func_L00_00326048 with an alpha of 0x3D7A35E0. */
-void mob_store_angle_update_pal(u8 *moby)
+void mob_store_angle_update_pal(Moby *moby)
 {
-    s32 link = *(s32 *)(moby + 0x68);
+    s32 link = (s32)moby->pvars;
 
     if (link == 0)
         return;

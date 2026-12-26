@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { float u, v; } UV;
@@ -39,19 +40,19 @@ extern int g_rotor_color_table_c[] SDATA(D_L03_001B0108);
 extern TI128 g_rotor_quad_corners[] SDATA(D_L03_001B0120);
 
 /* Draws the spinning rotor obj as stacked flat rings, using its spin, wobble and fade values. */
-void rotor_draw(char *obj)
+void rotor_draw(Moby *obj)
 {
     Packet quad;
     float rotation[12];
     float world_matrix[16];
     float angle[4];
-    float *state = *(float **)(obj + 0x68);
+    float *state = obj->pvars;
     float blend, intensity;
 
-    copy_matrix_rotation(world_matrix, obj + 0xC0);
+    copy_matrix_rotation(world_matrix, obj->rot_rows);
     if (state[0] != 1.0f)
         func_L03_002EFB60(world_matrix, world_matrix, state[0]);
-    qcopy(&world_matrix[12], obj + 0x10);
+    qcopy(&world_matrix[12], obj->position);
     world_matrix[15] = 1.0f;
     blend = FastSin(state[1]) * 0.5f + 0.5f;
     intensity = FastSin(state[4]) * 0.5f + 0.5f;

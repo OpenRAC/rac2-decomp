@@ -9,6 +9,7 @@
  * gcse and leave the final code unchanged (cprop folds them).
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef int BurstQuad __attribute__((mode(TI)));
 typedef union { BurstQuad q; float f[4]; } BurstVector;
 typedef struct { BurstQuad q[5]; } BurstTemplate __attribute__((aligned(16)));
@@ -47,9 +48,9 @@ extern void *moby_spawn_template_effect(void *, void *, int, void *);
 extern void DeleteMoby(void *);
 
 /* Makes the big burst when a shot lands: flying shards, splash, glowing sparks, sound and camera shake. Then removes the object (PAL: 50 Hz timings). */
-void part_l00_spawn_impact_burst_pal(char *object, BurstVector *velocity, BurstVector *normal)
+void part_l00_spawn_impact_burst_pal(Moby *object, BurstVector *velocity, BurstVector *normal)
 {
-    int *data = *(int **)(object + 0x68);
+    int *data = object->pvars;
     BurstTemplate tmpl;
     BurstVector delta, projected, shard, random, drift, point;
     float scale, distance, height, ground;
@@ -62,7 +63,7 @@ void part_l00_spawn_impact_burst_pal(char *object, BurstVector *velocity, BurstV
     tmpl = g_particle_packet_template;
     scale = 1.0f + IntToFloat(((BurstWeapon *)(g_item_slot_to_record[12] * 224 + (int)g_weapon_l00_table))->enabled != 0);
     FastVecScale(velocity, velocity, scale);
-    FastVecSub(&delta, g_camera_l00_position, object + 0x10);
+    FastVecSub(&delta, g_camera_l00_position, object->position);
     distance = FastVecLength(&delta);
     pa = object;
     pb = object;
@@ -195,6 +196,6 @@ void part_l00_spawn_impact_burst_pal(char *object, BurstVector *velocity, BurstV
     }
     g_camera_l00_state.duration = 21;
     g_camera_l00_state.timer = 0;
-    moby_spawn_template_effect(&tmpl, object + 0x10, 0, 0);
+    moby_spawn_template_effect(&tmpl, object->position, 0, 0);
     DeleteMoby(object);
 }

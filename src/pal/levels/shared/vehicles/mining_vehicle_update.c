@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L08_00423EA0, the PAL copy of func_L08_0041EBF8: the same hover-vehicle update, where
    the per-frame float steps and timers are scaled for 50 Hz. D_L08_001B1B64 is read as a word here,
@@ -266,7 +267,6 @@ extern void mat_get_euler_angles(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern s32 coll_process_triangles(void *, float);
 extern s32 coll_test_point(void *, s32, void *, float);
 extern float FastVecDot(void *, void *);
@@ -312,11 +312,12 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
     if (fast_dec_byte_timer(&vars->hit_cooldown))
         vars->last_hit = 0;
     if (moby->state) {
-        u8 *hit, *target;
+        u8 *hit;
+        Moby *target;
         moby->pos[2] = vars->last_z;
         hit = moby_get_hit(moby, 1, 0);
         if (hit && (target = *(u8 **)(hit + 0x20))) {
-            s32 kind = *(s16 *)(target + 0xaa);
+            s32 kind = target->oclass;
             if (kind != MOBY_CLASS_MINING_VEHICLE && kind != 0x942 && kind != MOBY_CLASS_MUTANT_SANDFLY &&
                 (target != vars->last_hit || !vars->hit_cooldown)) {
                 vars->flash_rgb[0] = 0xd2;

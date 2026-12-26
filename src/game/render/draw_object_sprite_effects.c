@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern float IntToFloat(int);
 extern float FastCos(float);
 extern int FloatToInt(float);
@@ -12,14 +13,14 @@ extern void DrawAndReleaseObjectParticles(char *);
 extern char g_spark_records[];
 
 /* Draws the glow, sparkle and particle effects of the object. */
-void DrawObjectSpriteEffects(char *obj)
+void DrawObjectSpriteEffects(Moby *obj)
 {
     char *data;
     float fadeRatio;
     char *pos;
 
-    data = *(char **)(obj + 0x68);
-    if ((unsigned char)(*(unsigned char *)(obj + 0x20) - 2) < 2) {
+    data = obj->pvars;
+    if ((unsigned char)(obj->state - 2) < 2) {
         pos = data + 0x30;
         fadeRatio = IntToFloat(*(int *)(data + 0x44)) / IntToFloat(0x14);
         gfx_draw_facing_sprite(pos, 0x204080, *(int *)(data + 0x58),
@@ -27,8 +28,8 @@ void DrawObjectSpriteEffects(char *obj)
                        data + 0x20, 0.0f);
     }
     DrawParticleGlows(obj);
-    gfx_draw_facing_sprite_near_cam(obj + 0x10, 0x7F7F7F, math_random_int_range(0x20, 0x40), 0.125f, 0.0f, 0xB, 2, 0.3f);
-    gfx_draw_facing_sprite_near_cam(obj + 0x10, 0x103080, math_random_int_range(0x20, 0x40), 0.225f, 0.0f, 0xB, 2, 0.31f);
+    gfx_draw_facing_sprite_near_cam(obj->position, 0x7F7F7F, math_random_int_range(0x20, 0x40), 0.125f, 0.0f, 0xB, 2, 0.3f);
+    gfx_draw_facing_sprite_near_cam(obj->position, 0x103080, math_random_int_range(0x20, 0x40), 0.225f, 0.0f, 0xB, 2, 0.31f);
     DrawAndReleaseObjectParticles(obj);
 }
 

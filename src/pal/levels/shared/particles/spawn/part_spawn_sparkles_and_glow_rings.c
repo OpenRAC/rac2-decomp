@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void vec_random_direction(void *, float, float);
 extern int math_random_int_below(int);
@@ -34,12 +35,12 @@ extern int g_sparkle_fade_sprite __attribute__((sda));
 /* func_PAL_L01_003D2C38, the PAL copy of func_L01_003CEB00: the same C, where 1/60 becomes 1/50 and the
    ring phase takes the 50 Hz scale, so its range 255 becomes 212. */
 /* Spawns sparkles and four pulsing rings between the moby and camera. */
-void part_spawn_sparkles_and_glow_rings_pal(char *moby)
+void part_spawn_sparkles_and_glow_rings_pal(Moby *moby)
 {
     float pos[4], velocity[4], jitter[4], dir[4], step[4];
     int i, color, random_value;
     int alpha;
-    qcopy(pos, moby + 0x10);
+    qcopy(pos, moby->position);
     if (math_random_int_below(4) == 0) {
         vec_random_direction(velocity, g_sparkle_l01_speed_min * 0.020000001f, g_sparkle_l01_speed_max * 0.020000001f);
         alpha = g_sparkle_l01_life;
@@ -71,7 +72,7 @@ void part_spawn_sparkles_and_glow_rings_pal(char *moby)
         final_alpha = ring_alpha;
         t = IntToFloat(i);
         part_spawn_fading(dir, color, final_alpha, g_sparkle_fade_sprite, g_sparkle_fade_param, 2, 0,
-          (g_sparkle_scale_base + t * g_sparkle_scale_growth) * (*(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24)));
+          (g_sparkle_scale_base + t * g_sparkle_scale_growth) * (moby->scale / *(float *)(moby->pclass + 0x24)));
         FastVecAdd(dir, dir, step);
     }
 }

@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
-typedef unsigned int u32;
 typedef int TI128 __attribute__((mode(TI)));
 
 /* The resident word the hero's key is read from; an array so the load keeps the
@@ -38,12 +33,11 @@ extern s32 g_hero_flag_a;
 
 extern s16 gfx_add_point_light(TI128 *, s32, float, float);
 
-extern u8 *CreateMoby(s32);
 
 /* Allocates the object, records it in the word its key selects and fills its fields and the
  * level block; the caller's record is copied in when the level word is set. */
 u8 *keyed_object_create(u8 *hero, TI128 *position) {
-    u8 *obj;
+    Moby *obj;
     u8 *payload;
     s32 *slot;
 
@@ -53,13 +47,13 @@ u8 *keyed_object_create(u8 *hero, TI128 *position) {
         slot = &g_charged_shot_moby_player;
     }
     if (obj != 0 && *slot == 0) {
-        *(u8 *)(obj + 0x30) = 0xFF;
-        *(s16 *)(obj + 0x32) = 0xFF;
-        *(u8 *)(obj + 0x31) = 1;
-        *(u8 **)(obj + 0xB8) = hero;
-        *(u8 *)(obj + 0x20) = 0;
-        payload = *(u8 **)(obj + 0x68);
-        *(TI128 *)(obj + 0x10) = *position;
+        obj->update_dist = 0xFF;
+        obj->draw_dist = 0xFF;
+        obj->in_view = 1;
+        obj->parent = hero;
+        obj->state = 0;
+        payload = obj->pvars;
+        *(TI128 *)obj->position = *position;
         *slot = (s32)obj;
         g_keyed_object_color_init[0] = 0xFF;
         g_keyed_object_color_default[0] = 0x00FFFFFF;
@@ -71,10 +65,10 @@ u8 *keyed_object_create(u8 *hero, TI128 *position) {
         *(s16 *)(payload + 0x2C) = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_flag_a != 0) {
-        *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 0x100;
-        *(TI128 *)(obj + 0xC0) = *(TI128 *)(hero + 0xC0);
-        *(TI128 *)(obj + 0xD0) = *(TI128 *)(hero + 0xD0);
-        *(TI128 *)(obj + 0xE0) = *(TI128 *)(hero + 0xE0);
+        obj->flags = obj->flags | 0x100;
+        *(TI128 *)obj->rot_rows = *(TI128 *)(hero + 0xC0);
+        *(TI128 *)obj->rot_rows[1] = *(TI128 *)(hero + 0xD0);
+        *(TI128 *)obj->rot_rows[2] = *(TI128 *)(hero + 0xE0);
     }
     return obj;
 }

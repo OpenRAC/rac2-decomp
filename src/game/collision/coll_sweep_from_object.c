@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
@@ -27,15 +28,15 @@ extern int coll_process_hit(void *, float, int, char *, void *);
    at a quarter, from its position) and a sweep through func_00277F48. */
 int coll_sweep_from_object(void *owner, void *start, s32 queryMode, s32 first, s32 second, s32 mode,
                   f32 radius, f32 distance, f32 scale) {
-    char *object = owner;
+    Moby *object = owner;
     Vector direction;
     CollisionQuery query;
-    if (*(u16 *)(object + 0x34) & 0x100) {
-        vec_scale_to_length(&direction, object + 0xE0, 0.25f);
-        FastVecAdd(&direction, &direction, object + 0xC0);
+    if (object->flags & 0x100) {
+        vec_scale_to_length(&direction, object->rot_rows[2], 0.25f);
+        FastVecAdd(&direction, &direction, object->rot_rows);
     } else {
-        direction.f[0] = FastCos(*(float *)(object + 0xF8));
-        direction.f[1] = FastSin(*(float *)(object + 0xF8));
+        direction.f[0] = FastCos(object->rot[2]);
+        direction.f[1] = FastSin(object->rot[2]);
         direction.f[2] = 1.0f;
     }
     FastVecScale(&direction, &direction, scale);
@@ -43,6 +44,6 @@ int coll_sweep_from_object(void *owner, void *start, s32 queryMode, s32 first, s
     make_hit_descriptor((char *)&query, (int)object, queryMode, distance, (Quad16 *)&direction);
     query.first = first;
     query.second = second;
-    query.objectId = *(u16 *)(object + 0xAA);
+    query.objectId = (u16)object->oclass;
     return coll_process_hit(start, radius, mode, object, &query);
 }

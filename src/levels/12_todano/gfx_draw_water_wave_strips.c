@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Q12 __attribute__((mode(TI)));
 typedef struct { float x, y; } UV12;
 extern int g_water_wave_texture_id __attribute__((sda));
@@ -13,14 +14,14 @@ extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, int, int);
 
 /* Draws the two water-wave strips using the wave offsets kept by the wave moby. */
-void gfx_draw_water_wave_strips(char *obj) {
+void gfx_draw_water_wave_strips(Moby *obj) {
     struct {
         Q12 vertices[4];
         int colors[4];
         UV12 uv[4];
         char pad[0x20];
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
+    char *ctx = obj->pvars;
     int i, j;
     /* Keep the first pass's table bases live across packet initialization. */
     Q12 *vertices = g_water_wave_matrix;

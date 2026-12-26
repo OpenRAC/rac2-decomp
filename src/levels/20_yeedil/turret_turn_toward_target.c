@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed int s32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_path_movement_seconds __attribute__((sda));
@@ -60,7 +56,6 @@ extern float math_approach_target_with_direction_mode(char *a, char *b, int c, f
 
 extern float ApproachValue(float *, float, float);
 
-extern void *CreateMoby(int);
 
 extern void moby_init_child_from_parent(u8 *, u8 *);
 
@@ -77,11 +72,11 @@ extern void moby_local_to_world_point(char *arg0, char *arg1);
 extern char g_camera_l20_position[] __attribute__((nosda));
 
 /* Turns the turret to face its target and eases its yaw and pitch toward the aimed angles. */
-void turret_turn_toward_target(char *moby) {
-    char *state = *(char **)(moby + 0x68);
-    char *angles = moby + 0xF8;
-    float delta_x = *(float *)(state + 0x140) - *(float *)(moby + 0x10);
-    float delta_y = *(float *)(state + 0x144) - *(float *)(moby + 0x14);
+void turret_turn_toward_target(Moby *moby) {
+    char *state = moby->pvars;
+    char *angles = &moby->rot[2];
+    float delta_x = *(float *)(state + 0x140) - moby->position[0];
+    float delta_y = *(float *)(state + 0x144) - moby->position[1];
     float small_step = g_turret_small_turn_step * 4.84813745e-06f;
     float turn_step = g_turret_turn_step * 0.000290888245f;
     float heading;
@@ -89,23 +84,23 @@ void turret_turn_toward_target(char *moby) {
     heading = fast_arc_tan(delta_x, delta_y);
     math_approach_target_with_direction_mode(angles, state + 0x1A4, 0, heading, small_step, small_step, turn_step);
     turn_step = turn_step * 4.0f;
-    ApproachValue(moby + 0x0F0, *(float *)(state + 0x1A8), turn_step);
+    ApproachValue(moby->rot, *(float *)(state + 0x1A8), turn_step);
     *(float *)(state + 0x1A8) = 0.0f;
-    ApproachValue(moby + 0x0F4, *(float *)(state + 0x1AC), turn_step);
+    ApproachValue(&moby->rot[1], *(float *)(state + 0x1AC), turn_step);
     *(float *)(state + 0x1AC) = 0.0f;
 }
 
 /* Makes the object vanish with an impact effect and puts it back into its resting state. */
-void moby_vanish_with_effect(char *moby) {
+void moby_vanish_with_effect(Moby *moby) {
     TI128 offset;
 
-    FastVecSub(&offset, g_camera_l20_position, moby + 0x10);
+    FastVecSub(&offset, g_camera_l20_position, moby->position);
     vec_scale_to_length(&offset, &offset, 1.0f);
-    part_spawn_blast_effect_moby(moby, moby + 0x10, &offset, *(float *)(moby + 0x18) - 0.5f);
-    coll_sweep_from_object(moby, moby + 0x10, 0x10000, 0, 6.0f, g_vanish_sweep_radius, 2.0f,
+    part_spawn_blast_effect_moby(moby, moby->position, &offset, moby->position[2] - 0.5f);
+    coll_sweep_from_object(moby, moby->position, 0x10000, 0, 6.0f, g_vanish_sweep_radius, 2.0f,
                   1, 0);
-    *(int *)(moby + 0x98) = 0;
-    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby_set_state(moby, 1, -1);
 }
 
@@ -113,10 +108,6 @@ void moby_vanish_with_effect(char *moby) {
 
 /* func_L20_00449BB0 is defined in L20_00449BB0-g8.c. */
 
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 /* The moby fields func_L20_00449FD0 sets.  Written as casts of byte offsets, these four
    accesses let the scheduler put the $gp scale load after the pVars load; as struct

@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00425568 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-typedef unsigned char u8;
 
-typedef int s32;
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -26,7 +24,7 @@ extern void math_compute_curve_control_point(u8 *obj, float *dst, TI16 *src1, TI
    pairs; and the sample is stored once after the if/else, which leaves the `b` slot empty. */
 /* Builds the curved path a trail follows from the object to its target, stored as five
    points. */
-void trail_build_curve_points(u8 *obj) {
+void trail_build_curve_points(Moby *obj) {
     TI16 loc[5];
     TI16 va;
     TI16 vb;
@@ -41,20 +39,20 @@ void trail_build_curve_points(u8 *obj) {
     s32 next;
 
     i = 0;
-    vars = *(u8 **)(obj + 0x68);
+    vars = obj->pvars;
     out = &loc[3];
     do {
-        FastVecSub((float *)&loc[0], *(float **)(vars + 0x20), (float *)(obj + 0x10));
+        FastVecSub((float *)&loc[0], *(float **)(vars + 0x20), obj->position);
         next = i + 1;
         j = 0;
         p = (TI16 *)(vars + 0x30);
         spread = FastVecLength((float *)&loc[0]) * *(float *)(vars + 0x1C);
-        vb = *(TI16 *)(obj + 0x10);
+        vb = *(TI16 *)obj->position;
         va = **(TI16 **)(vars + 0x20);
         loc[4] = vb;
         loc[3] = va;
         math_compute_curve_control_point(obj, (float *)&loc[1], &loc[3], &loc[4], spread);
-        vc = *(TI16 *)(obj + 0x10);
+        vc = *(TI16 *)obj->position;
         loc[3] = vc;
         vd = **(TI16 **)(vars + 0x20);
         loc[4] = vd;
@@ -65,7 +63,7 @@ void trail_build_curve_points(u8 *obj) {
             if (j == 4) {
                 *out = **(TI16 **)(vars + 0x20);
             } else {
-                math_l00_interpolate_cubic_vector(out, (float *)(obj + 0x10), *(float **)(vars + 0x20), &loc[1], &loc[2], f);
+                math_l00_interpolate_cubic_vector(out, obj->position, *(float **)(vars + 0x20), &loc[1], &loc[2], f);
             }
             *p = *out;
             j++;

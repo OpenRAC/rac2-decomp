@@ -11,6 +11,7 @@
    lui/addiu pairs; D_L23_001B3850 is MACRO_ADDR so each use rematerializes its address. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 
 extern float g_mothership_aim_dot __attribute__((sda));
@@ -38,11 +39,11 @@ extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, fl
 extern void mothership_turn_joints(char *, float, float);
 
 /* Fires the encounter weapon when it is ready: spawns the burst or the explosion shot and plays its sound. Returns 1 if the object was handled. */
-int mothership_fire_weapon(char *moby, char *target_pos) {
-    char *state = *(char **)(moby + 0x68);
+int mothership_fire_weapon(Moby *moby, char *target_pos) {
+    char *state = moby->pvars;
     float tmp;
     float vec[4];
-    int kind = *(unsigned char *)(moby + 0x20);
+    int kind = moby->state;
 
     if (kind != 0xF) {
         if (kind == 0x10 || kind == 0xC) {
@@ -51,7 +52,7 @@ int mothership_fire_weapon(char *moby, char *target_pos) {
         } else
             return 0;
     } else {
-        if ((*(unsigned short *)(moby + 0x96) & 3) != 2)
+        if ((moby->state_time & 3) != 2)
             return 1;
         do {
             vec_scale_to_length((char *)vec, g_mothership_aim_direction, *(short *)(state + 0x33A) * 0.016666668f);
@@ -64,9 +65,9 @@ int mothership_fire_weapon(char *moby, char *target_pos) {
     if (!(g_mothership_aim_dot >= g_mothership_fire_threshold))
         return 1;
     mothership_turn_joints(moby, 2.0f, 2.0f);
-    if (*(unsigned char *)(moby + 0x20) == 0x10) {
+    if (moby->state == 0x10) {
         int m = *(short *)(state + 0x336);
-        if ((*(unsigned short *)(moby + 0x96) & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
+        if ((moby->state_time & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
             return 1;
         FastVecSub((char *)vec, target_pos, g_mothership_shot_origin);
         vec_scale_to_length((char *)vec, (char *)vec, *(short *)(state + 0x33C) * 0.016666668f);
@@ -75,7 +76,7 @@ int mothership_fire_weapon(char *moby, char *target_pos) {
         snd_start_in_slot(0x1A, 0, 0);
     } else {
         int m = *(short *)(state + 0x334);
-        if ((*(unsigned short *)(moby + 0x96) & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
+        if ((moby->state_time & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
             return 1;
         FastVecSub((char *)vec, target_pos, g_mothership_aim_direction);
         vec_scale_to_length((char *)vec, (char *)vec, *(short *)(state + 0x33A) * 0.016666668f);

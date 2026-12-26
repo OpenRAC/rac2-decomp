@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad128 __attribute__((mode(TI)));
 
-extern char *CreateMoby(int);
 extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern char *moby_get_private_value_0(char *);
@@ -53,10 +53,11 @@ extern float g_shot_trail_scroll_offset __attribute__((sda));
 extern unsigned int g_shot_trail_slot_index __attribute__((sda));
 
 /* Spawn object 0xC89 at origin, aimed along the owner, at target or along the hero. */
-char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
+char *SpawnAimedShot(Quad128 *origin, Moby *owner, char *target)
 {
     Quad128 normal, position;
-    char *object, *collision, *hero;
+    Moby *object;
+    char *collision, *hero;
     ShotState *state;
     float speed;
     int count, ownerIndex, ownerKind;
@@ -64,17 +65,17 @@ char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
     object = CreateMoby(0xC89 /* moby class 3209 */);
     if (object) {
         ((unsigned char *)object)[0x30] = 255;
-        *(short *)(object + 0x34) = 0x100;
-        *(short *)(object + 0x32) = 255;
-        object[0x31] = 1;
-        *(char **)(object + 0xB8) = owner;
-        object[0x20] = 0;
-        state = *(ShotState **)(object + 0x68);
+        object->flags = 0x100;
+        object->draw_dist = 255;
+        object->in_view = 1;
+        object->parent = owner;
+        object->state = 0;
+        state = object->pvars;
         speed = (g_weapon_l00_table + ((unsigned char *)g_projectile_weapon_info)[0x16])->speed * 0.016666668f;
         hero = g_hero_state;
         if (*(short *)(hero + 0x24EC) == 1) {
-            vec_scale_to_length(state->velocity, owner + 0xD0, -speed);
-            *(Quad128 *)(object + 0x10) = *origin;
+            vec_scale_to_length(state->velocity, owner->rot_rows[1], -speed);
+            *(Quad128 *)object->position = *origin;
         } else {
             if (target) {
                 char *point = target + 0x10;
@@ -93,14 +94,14 @@ char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
             } else {
                 vec_scale_to_length(state->velocity, hero + 0x760, speed);
             }
-            *(Quad128 *)(object + 0x10) = *origin;
+            *(Quad128 *)object->position = *origin;
         }
         state->speed = speed;
         count = FloatToInt(30.0f / speed) + 1;
         state->count = count;
         state->step = 1.0f / IntToFloat(count);
-        *(float *)(object + 0x2C) = *(float *)(*(char **)(object + 0x24) + 0x24) * g_shot_l00_speed_scale;
-        object[0x20] = 0;
+        object->scale = *(float *)(object->pclass + 0x24) * g_shot_l00_speed_scale;
+        object->state = 0;
         state->target = target;
         if (target) {
             collision = moby_get_private_value_0(target);
@@ -108,9 +109,9 @@ char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
                 *(unsigned short *)(collision + 0x1E) |= 0x80;
         }
         state->fade = 1;
-        ownerIndex = *(short *)(*(char **)(owner + 0x68) + 0x12);
+        ownerIndex = *(short *)(owner->pvars + 0x12);
         state->ownerIndex = ownerIndex;
-        ownerKind = *(short *)(owner + 0xAA);
+        ownerKind = owner->oclass;
         state->ownerKind = ownerKind;
         if (!save_is_record_value(ownerKind, ownerIndex)) {
             DeleteMoby(object);
@@ -124,10 +125,10 @@ char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
         g_shot_trail_slot_index++;
         if ((int)g_shot_trail_slot_index > 15)
             g_shot_trail_slot_index = 0;
-        position = *(Quad128 *)(object + 0x10);
-        *(Quad128 *)(object + 0x10) = g_hero_position;
+        position = *(Quad128 *)object->position;
+        *(Quad128 *)object->position = g_hero_position;
         state->handle = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
-        *(Quad128 *)(object + 0x10) = position;
+        *(Quad128 *)object->position = position;
         ref_L00_0041EB38_00(shot_update_and_draw_trail, object);
         func_002A0F48(object);
     }

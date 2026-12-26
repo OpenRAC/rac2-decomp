@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L07_003F8CB0, the PAL copy of func_L07_003F4578: the same C, where the step scale
    0.0166667f becomes 0.020000001f, `size` takes the 50 Hz scale and the particle call is
@@ -63,12 +64,12 @@ extern f32 g_ring_edge_param_a __attribute__((sda));
 extern f32 g_ring_edge_param_b;
 
 /* Sample a closed ring, perform its collision passes, then emit its particles. */
-void UpdateCollisionRing_pal(u8 *moby)
+void UpdateCollisionRing_pal(Moby *moby)
 {
     Frame frame;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     f32 *step_out;
-    u8 *position = moby + 0x10;
+    u8 *position = moby->position;
     s32 i, j, k, segment, next, size, count;
     u32 color0, color1, color;
     f32 angle, life, step;
@@ -80,7 +81,7 @@ void UpdateCollisionRing_pal(u8 *moby)
         frame.points[i].f[2] = 0.0f;
         if (*(u8 **)(vars + 0x20) != 0)
             matrix_mul_vec3(&frame.points[i], &frame.points[i], *(u8 **)(vars + 0x20) + 0xC0);
-        FastVecAdd(&frame.points[i], &frame.points[i], moby + 0x10);
+        FastVecAdd(&frame.points[i], &frame.points[i], moby->position);
         frame.points[i].f[3] = g_ring_edge_param_a;
     }
     qcopy(&frame.points[32], &frame.points[0]);
@@ -88,7 +89,7 @@ void UpdateCollisionRing_pal(u8 *moby)
         make_hit_descriptor(&frame.work.query, moby, 1, g_default_hit_direction, *(f32 *)(vars + 0x34));
         frame.work.query.type = 0;
         frame.work.query.count = 1;
-        frame.work.query.classId = *(u16 *)(moby + 0xAA);
+        frame.work.query.classId = (u16)moby->oclass;
         CollLine(&frame.points[j], &frame.points[j + 1], 9, moby, &frame.work.query);
     }
     color0 = FastTweenColor(g_ring_color_a & 0xFFFFFF, g_ring_color_a, *(f32 *)(vars + 0x28));

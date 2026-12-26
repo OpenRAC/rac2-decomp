@@ -4,6 +4,7 @@
  * retail has it; with L14_003F4F98.c's plain flags the same C is 160 bytes.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The entity bank: `sda` makes its load one macro instruction, which the assembler expands to
    retail's lui/lw pair on one register. */
@@ -14,15 +15,15 @@ extern unsigned short *g_group_entity_lists[];
    last id flagged by bit 15) is active (state byte +0x20 not negative) and its class (+0xAA)
    is not 0xF91, else 0.  Only group 0xFF with no list returns 0 before the walk: retail
    walks the list of any other group without testing it for null. */
-int actor_group_has_active_non_tourist(unsigned char *self)
+int actor_group_has_active_non_tourist(Moby *self)
 {
     unsigned short *p;
     unsigned char *base;
     unsigned char *e;
 
-    if (self[0x21] == 0xFF && g_group_entity_lists[self[0x21]] == 0)
+    if (self->group == 0xFF && g_group_entity_lists[self->group] == 0)
         return 0;
-    p = g_group_entity_lists[self[0x21]];
+    p = g_group_entity_lists[self->group];
     base = g_moby_l14_pool;
     for (;;) {
         e = base + ((*p & 0x7FFF) << 8);

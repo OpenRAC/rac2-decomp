@@ -1,6 +1,7 @@
 /* func_PAL_L16_002B30E8, the PAL copy of func_L16_002B3250: the same C, where rename func_L00_0037E5F0 becomes func_PAL_L00_00381328; rename func_L16_002C0BC8 becomes func_PAL_L16_002C0CB0; rename func_L00_002A4EF8 becomes func_PAL_L00_002A4D58. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -79,7 +80,7 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     TI16 push;
     PlayerContactEntry *entry;
-    u8 *moby;
+    Moby *moby;
     u8 *hit_moby;
     s32 launch_flag;
 
@@ -97,10 +98,10 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.f2290;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_contact_reaction_table[moby[0xA8]];
+    entry = &g_contact_reaction_table[moby->hit_slot];
     if (entry->f38 != moby) {
         return 0;
     }

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Level 23 globals the retail code reaches through $gp. */
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -125,8 +125,8 @@ int mothership_is_attack_state(void) {
 
 /* Stores one in the state at +0x68, after the measured shared call. */
 /* Marks the boss as held and plays its sound the first time. */
-void mothership_mark_held(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void mothership_mark_held(Moby *moby) {
+    char *vars = moby->pvars;
 
     if (g_boss_part_was_active == 0 && g_mothership_boss_moby != 0)
         PlayMobySound(0x10, 0, g_mothership_boss_moby);
@@ -135,7 +135,7 @@ void mothership_mark_held(char *moby) {
 
 /* Clears the measured slot of the four state pointers and of the argument state. */
 /* Turns off the extra object flags on all the boss parts so they stop reacting. */
-void mothership_disable_part_flags(char *moby) {
+void mothership_disable_part_flags(Moby *moby) {
     char *state = *(char **)(g_mothership_boss_moby + 0x68);
     int *slot;
     int i;
@@ -152,7 +152,7 @@ void mothership_disable_part_flags(char *moby) {
             *(int *)(*slot + 0x98) = 0;
         slot++;
     }
-    *(int *)(moby + 0x98) = 0;
+    moby->collision = 0;
 }
 
 extern int g_mothership_beam_light __attribute__((sda));
@@ -224,7 +224,7 @@ void mothership_set_timer_value(float value) { g_boss_timer_value = value; }
 
 /* Copies the measured word of every live slot into the object the argument names. */
 /* Gives all the boss parts their normal object flags back. */
-void mothership_restore_part_flags(char *moby) {
+void mothership_restore_part_flags(Moby *moby) {
     char *state = *(char **)(g_mothership_boss_moby + 0x68);
     char *slot;
     char **p;
@@ -242,7 +242,7 @@ void mothership_restore_part_flags(char *moby) {
             *(int *)(*p + 0x98) = *(int *)(*(char **)(*p + 0x24) + 0x10);
         p++;
     }
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->collision = *(int *)(moby->pclass + 0x10);
 }
 
 /* Releases the three measured handles of the level state. */
@@ -383,8 +383,8 @@ extern float math_fabs(float);
 /* Springs the first measure toward its target at the three scaled global rates, and latches
  * it once it is within a tenth of the target. */
 /* Eases a boss value toward its target, and stops once it is close enough. */
-void mothership_ease_value_to_target(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void mothership_ease_value_to_target(Moby *moby) {
+    char *vars = moby->pvars;
 
     if (*(int *)(vars + 0x5DC) != 0)
         return;

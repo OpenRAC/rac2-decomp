@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_object_group_count[] __attribute__((sda));
 extern u8 *g_moby_record_base[] __attribute__((sda));
 extern u16 *g_entity_id_lists[];
@@ -21,21 +22,21 @@ extern s32 FastTweenColor(s32, s32, float);
    0.05235988f encodes one ulp less, and the stores of the fresh state block and of the entity's
    flags go in the order below, which is the order retail has them in. */
 /* Fades a group of objects between two colours in a pulsing wave (PAL). */
-void object_group_pulse_colors_pal(u8 *moby)
+void object_group_pulse_colors_pal(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u16 *cursor;
-    u8 *member;
+    Moby *member;
     u8 *member_vars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (GROUP >= g_object_group_count[0] || g_entity_id_lists[GROUP] == 0 || GROUP == -1) {
             DeleteMoby(moby);
         } else {
             *(f32 *)(state + 4) = -0.062831864f;
             *(f32 *)(state + 8) = *(f32 *)(state + 8) * 0.017453294f;
-            moby[0x30] = 0xFF;
+            moby->update_dist = 0xFF;
             for (cursor = g_entity_id_lists[GROUP];
                  (GROUP & 0xFF) != 0xFF && GROUP <= g_object_group_count[0] && cursor != 0 &&
                  ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[GROUP]);
@@ -43,15 +44,15 @@ void object_group_pulse_colors_pal(u8 *moby)
                 member = g_moby_record_base[0] + ((*cursor & 0x7FFF) << 8);
                 if (member == 0)
                     break;
-                *(u16 *)(member + 0x34) |= 0x10;
-                member_vars = *(u8 **)(member + 0x68);
+                member->flags |= 0x10;
+                member_vars = member->pvars;
                 *(s32 *)(member_vars + 4) = 0x80A0A0A0;
                 *(s32 *)(member_vars + 8) = 0x80000000;
                 *(f32 *)(member_vars + 0xC) = FastNormalizeAngle((f32)(*(s32 *)member_vars * 30) * 0.017453294f);
-                *(u16 *)(member + 0x32) = 0x1FF;
-                member[0x30] = 0xFF;
+                member->draw_dist = 0x1FF;
+                member->update_dist = 0xFF;
             }
-            moby[0x20] = 1;
+            moby->state = 1;
         }
         break;
     case 1:
@@ -62,9 +63,9 @@ void object_group_pulse_colors_pal(u8 *moby)
             member = g_moby_record_base[0] + ((*cursor & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            member_vars = *(u8 **)(member + 0x68);
+            member_vars = member->pvars;
             *(f32 *)(member_vars + 0xC) = FastAddRotations(*(f32 *)(member_vars + 0xC), *(f32 *)(state + 4));
-            *(s32 *)(member + 0x78) =
+            member->glow_color =
                 FastTweenColor(*(s32 *)(member_vars + 4), *(s32 *)(member_vars + 8),
                               FastSin(*(f32 *)(member_vars + 0xC)) * 0.5f + 0.5f);
         }

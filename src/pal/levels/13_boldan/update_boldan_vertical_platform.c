@@ -4,6 +4,7 @@
  * State 1 checks the automatic height transitions after handling its trigger.
  */
 #include "common.h"
+#include "structs/moby.h"
 #define I(p, o) (*(int *)((u8 *)(p)+(o)))
 #define P(p, o) (*(u8 **)((u8 *)(p)+(o)))
 #define F(p, o) (*(float *)((u8 *)(p)+(o)))
@@ -26,7 +27,7 @@ extern int PlayMobySound(int,int,void *);
 extern float math_step_value_toward_target(float *,float *,float,float,float,float);
 extern void FastVecSub(void *,void *,void *);
 extern void mat_combine_and_store(void *,void *,void *,void *);
-void UpdateBoldanVerticalPlatform_pal(u8 *moby) {
+void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
     u8 *vars=P(moby,0x68);
     u8 old_pos[16] __attribute__((aligned(16)));
     u8 old_rot[16] __attribute__((aligned(16)));
@@ -36,18 +37,18 @@ void UpdateBoldanVerticalPlatform_pal(u8 *moby) {
     int tick_phase;
     float phase;
     if(g_hero_state.mode==0x82) return;
-    qcopy_nc(old_pos,moby+0x10);
-    qcopy_nc(old_rot,moby+0xF0);
-    switch(moby[0x20]) {
+    qcopy_nc(old_pos,moby->position);
+    qcopy_nc(old_rot,moby->rot);
+    switch(moby->state) {
     case 0:
-        moby[0x30]=255;
+        moby->update_dist=255;
         I(vars,0x7C)=I(vars,0x78);
         I(vars,0x5C)|=1;
-        qcopy_nc(vars+0x90,moby+0x10);
+        qcopy_nc(vars+0x90,moby->position);
         qcopy_nc(vars+0x80,vars+0x90);
         F(vars,0x88)=F(vars,0x98)-F(vars,0x68);
         I(vars,0x60)=(((int)(I(vars,0x74)) * 5 + 2) / 6);
-        moby[0x20]=1;
+        moby->state=1;
         I(vars,0xB0)=-1;
         I(vars,0x64)=0;
         break;
@@ -87,11 +88,11 @@ void UpdateBoldanVerticalPlatform_pal(u8 *moby) {
             voice_index=I(vars,0xB0);
             if(voice_index!=-1) { u8 *sound=g_sound_state+voice_index*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(voice_index); }
             I(vars,0xB0)=-1;
-            if(!hero_is_current_selected_id(moby)) moby[0x20]=1;
-        } else if(!coll_test_point(moby+0x10,1,moby,2.8f) ||
+            if(!hero_is_current_selected_id(moby)) moby->state=1;
+        } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
             (F(moby,0x18)<=g_hero_state.height || (g_hero_state.platform!=0 && g_hero_state.platform==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
             { u8 *sound=g_sound_state+I(vars,0xB0)*0x70; if(P(sound,0x88)!=moby || !sound[0x74]) I(vars,0xB0)=PlayMobySound(0,4,moby); }
-            math_step_value_toward_target((float *)(moby+0x18),(float *)(vars+0x64),F(vars,0x88),0.0028000001f,0.0024f,0.120000005f);
+            math_step_value_toward_target(&moby->position[2],(float *)(vars+0x64),F(vars,0x88),0.0028000001f,0.0024f,0.120000005f);
         } else {
             voice_index=I(vars,0xB0);
             if(voice_index!=-1) { u8 *sound=g_sound_state+voice_index*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(voice_index); }
@@ -99,13 +100,13 @@ void UpdateBoldanVerticalPlatform_pal(u8 *moby) {
         }
         break;
     case 3:
-        math_step_value_toward_target((float *)(moby+0x18),(float *)(vars+0x64),F(vars,0x98),0.0028000001f,0.0024f,0.120000005f);
+        math_step_value_toward_target(&moby->position[2],(float *)(vars+0x64),F(vars,0x98),0.0028000001f,0.0024f,0.120000005f);
         if(F(moby,0x18)>=F(vars,0x98)) {
             if(I(vars,0xBC)) { cam_end_override(P(vars,0xB8)); I(vars,0xBC)=0; }
             voice_index=I(vars,0xB0);
             if(voice_index!=-1) { u8 *sound=g_sound_state+voice_index*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(voice_index); }
             I(vars,0xB0)=-1;
-            if(!hero_is_current_selected_id(moby)) { I(vars,0x60)=(((int)(I(vars,0x74)) * 5 + 2) / 6); --I(vars,0x78); moby[0x20]=1; }
+            if(!hero_is_current_selected_id(moby)) { I(vars,0x60)=(((int)(I(vars,0x74)) * 5 + 2) / 6); --I(vars,0x78); moby->state=1; }
         } else {
             { u8 *sound=g_sound_state+I(vars,0xB0)*0x70; if(P(sound,0x88)!=moby || !sound[0x74]) I(vars,0xB0)=PlayMobySound(0,4,moby); }
         }
@@ -122,6 +123,6 @@ void UpdateBoldanVerticalPlatform_pal(u8 *moby) {
     fade=(int)(phase*255.0f);
     color=(fade<<8)|0x7F000000;
     I(moby,0x78)=(fade<<16)|color|fade;
-    FastVecSub(delta,moby+0x10,old_pos);
-    mat_combine_and_store(vars+0x20,delta,old_rot,moby+0xF0);
+    FastVecSub(delta,moby->position,old_pos);
+    mat_combine_and_store(vars+0x20,delta,old_rot,moby->rot);
 }

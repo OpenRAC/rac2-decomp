@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L20_004497B8, the PAL copy of func_L20_00443D58: the same C, where rename func_L20_00443B60 becomes func_PAL_L20_004495C0; rename func_L20_00449FD0 becomes func_PAL_L20_0044FC48; scale func_002A7820(0x12C, 0x258). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L20_0043F318 defined in L20_0043F318-g8.c. */
 
@@ -71,8 +72,8 @@ extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *)
 extern char *yeedil_projectile_spawn_pal(char *, char *, char *, float, int, float);
 
 /* Fires a new projectile along the enemy aim with a random lifetime. (PAL: 50 Hz timings) */
-char *enemy_fire_projectile_along_aim_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
+    char *state = moby->pvars;
     TI128 position;
     TI128 velocity;
     float aim_angle;

@@ -13,6 +13,7 @@
  * reaches the timer test in retail.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 prefix[0x80]; float position[4];
@@ -69,15 +70,15 @@ extern void blast_call_helper_no_args(void *);
 #define I(p,n) (*(int *)((p)+(n)))
 /* Endako help voice: on start, sets up the area objects; each frame, plays the right help line
    when the hero is in one of the trigger boxes, with the timing limits scaled for 50 Hz. */
-void endako_help_voice_update_pal(u8 *entity) {
-    u8 *state = *(u8 **)(entity+0x68);
-    int mode = entity[0x20];
+void endako_help_voice_update_pal(Moby *entity) {
+    u8 *state = entity->pvars;
+    int mode = entity->state;
     u16 *id_list;
     u8 *record;
     union { float f[4]; unsigned int q __attribute__((mode(TI))); } point;
     switch (mode) {
     case 0:
-        entity[0x30] = 0xFF;
+        entity->update_dist = 0xFF;
         I(state,0x74) = 0;
         if (g_player_bolts.map_data_set) {
             if (!g_game_flag_table.bytes[0xD]) {

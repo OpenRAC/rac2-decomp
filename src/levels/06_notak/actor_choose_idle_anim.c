@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern short *g_group_l06_id_lists[];
 extern char *g_moby_l06_table[] __attribute__((sda));
@@ -51,7 +52,7 @@ extern void func_3661E0(char *, int, float);
 extern void func_350388(char *);
 extern void func_32D650(char *, char *, float);
 /* Throws out a set of small debris particles around the object, one for each bit set in the mask. */
-extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
+extern void part_spawn_debris_mask(Moby *, int, void *, int, float, float, float, float);
 extern void func_32D5F8(char *, char *, char *);
 extern void func_365030(char *, char *, char *, int);
 extern float func_32DC80(float, float);
@@ -72,7 +73,7 @@ extern char *func_31B0D0(char *, int, int, int, float, float, char *, char *, ch
                          int);
 extern char g_effect_vector[];
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
-extern void object_start_tumble(char *);
+extern void object_start_tumble(Moby *);
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(float *, float *, float *);
@@ -88,15 +89,15 @@ extern int ComputeRegionRouteHeading(char *, int, float *, char *, int, char *, 
 
 
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn. */
-void actor_choose_idle_anim(char *moby)
+void actor_choose_idle_anim(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     if (*(int *)(vars + 0x5A0) == 1) {
         if (*(int *)(vars + 0x23C) == -1) {
             if (func_32D238(vars + 0x25C)) {
                 func_35A550(moby, 7, 2);
-                if (*(unsigned char *)(moby + 0x43) != 0x13) {
+                if (moby->next_seq != 0x13) {
                     func_35A270(moby, 0x13, 0, 20);
                 }
                 vars[0x48] = func_32E728(20.0f);
@@ -104,7 +105,7 @@ void actor_choose_idle_anim(char *moby)
             }
         } else {
             func_35A550(moby, 8, 2);
-            if (*(unsigned char *)(moby + 0x43) != 0x12) {
+            if (moby->next_seq != 0x12) {
                 func_35A270(moby, 0x12, 0, 20);
             }
             vars[0x48] = func_32E728(20.0f);
@@ -114,13 +115,13 @@ void actor_choose_idle_anim(char *moby)
         *(short *)(vars + 0x492) = 0;
         func_35A550(moby, 7, 2);
         if (!func_35A620(2)) {
-            if (*(unsigned char *)(moby + 0x43) != 0x11) {
+            if (moby->next_seq != 0x11) {
                 func_35A270(moby, 0x11, 0, 20);
             }
             vars[0x48] = func_32E728(20.0f);
             vars[0x4A] = func_32E728(24.0f);
         } else {
-            if (*(unsigned char *)(moby + 0x43) != 0x13) {
+            if (moby->next_seq != 0x13) {
                 func_35A270(moby, 0x13, 0, 20);
             }
             vars[0x48] = func_32E728(20.0f);
@@ -128,7 +129,7 @@ void actor_choose_idle_anim(char *moby)
         }
     } else if (*(short *)(vars + 0x492) == 0 && func_32D238(vars + 0x25C)) {
         func_35A550(moby, 9, 2);
-        if (*(unsigned char *)(moby + 0x43) != 0x12) {
+        if (moby->next_seq != 0x12) {
             func_35A270(moby, 0x12, 0, 20);
         }
         vars[0x48] = func_32E728(20.0f);
@@ -139,30 +140,30 @@ void actor_choose_idle_anim(char *moby)
 /* Moves the moby by the velocity at the start of its pvars and tints it according to the
    machine's hit counter. When the machine hit flag is set, it also rescales that velocity, adds
    upward speed, switches the moby to the fade-out update, shrinks it to 75% and darkens it. */
-void object_start_tumble(char *moby)
+void object_start_tumble(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int red;
 
-    func_32D5C8(moby + 0x10, moby + 0x10, vars);
+    func_32D5C8(moby->position, moby->position, vars);
     red = func_32E728((float)g_machine_hit_counter * 1.5f);
     func_352000(moby, red, func_32E728((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
     if (g_machine_hit_flag != 0) {
         func_32D8A8(vars, vars, 0.11666667461395264f);
         *(float *)(vars + 0x8) = *(float *)(vars + 0x8) + 0.18333333730697632f;
-        *(unsigned int *)(moby + 0x64) = (unsigned int)func_L06_003DDCA8;
-        *(float *)(moby + 0x2C) = *(float *)(moby + 0x2C) * 0.75f;
+        *(unsigned int *)&moby->update = (unsigned int)func_L06_003DDCA8;
+        moby->scale = moby->scale * 0.75f;
         func_352000(moby, 0x10, 0x10, 0x10);
     }
 }
 
 /* Turns the head toward the hero, within a limited left-right and up-down range. */
-void actor_aim_head_at_hero(char *moby)
+void actor_aim_head_at_hero(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float to_hero[3];
 
-    func_32D5F8((char *)to_hero, g_gate_trigger_vec, moby + 0x10);
+    func_32D5F8((char *)to_hero, g_gate_trigger_vec, moby->position);
     func_365030(moby, (char *)to_hero, (char *)to_hero, 0);
     *(float *)(vars + 0x2C0) = func_32DC80(to_hero[0], to_hero[1]);
     if (*(float *)(vars + 0x2C0) > 0.78539825f) {
@@ -179,13 +180,13 @@ void actor_aim_head_at_hero(char *moby)
 }
 
 /* A breakable object: waits to be hit, then bursts into particles and disappears. */
-void breakable_l06_object_update(unsigned char *moby)
+void breakable_l06_object_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        moby->flags |= 0x800;
         func_35A550((char *)moby, 1, -1);
         break;
     case 1:
@@ -194,12 +195,12 @@ void breakable_l06_object_update(unsigned char *moby)
                 func_35A550((char *)moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         char offset[16];
 
-        func_32D650(offset, (char *)(moby + 0xD0), -0.033333335f);
+        func_32D650(offset, (char *)moby->rot_rows[1], -0.033333335f);
         part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         func_3A0948(0, 0, (char *)moby);
         func_3661E0((char *)moby, 1, 0.0f);
@@ -210,13 +211,13 @@ void breakable_l06_object_update(unsigned char *moby)
 }
 
 /* Same breakable object behaviour as func_L06_00457AD0, used by another object type. */
-void breakable_object_alt_update(unsigned char *moby)
+void breakable_object_alt_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        moby->flags |= 0x800;
         func_35A550((char *)moby, 1, -1);
         break;
     case 1:
@@ -225,12 +226,12 @@ void breakable_object_alt_update(unsigned char *moby)
                 func_35A550((char *)moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         char offset[16];
 
-        func_32D650(offset, (char *)(moby + 0xD0), -0.033333335f);
+        func_32D650(offset, (char *)moby->rot_rows[1], -0.033333335f);
         part_spawn_debris_mask((char *)moby, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         func_3A0948(0, 0, (char *)moby);
         func_3661E0((char *)moby, 1, 0.0f);
@@ -241,10 +242,10 @@ void breakable_object_alt_update(unsigned char *moby)
 }
 
 /* Switches on the linked object, if this object has one. */
-void trigger_linked_object(char *moby)
+void trigger_linked_object(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x21) != 0xFF)
-        func_35B810(*(unsigned char *)(moby + 0x21), 1);
+    if (moby->group != 0xFF)
+        func_35B810(moby->group, 1);
 }
 
 /* func_L06_0041DED8 is defined in L06_0041DED8-update.c. */
@@ -275,16 +276,16 @@ extern void DeleteMoby(void *);
 #define I(o) (((int *)v)[(o) / 4])
 #define F(o) (((float *)v)[(o) / 4])
 
-void actor_init_and_check_hits(u8 *moby)
+void actor_init_and_check_hits(Moby *moby)
 {
-    u8 *v = *(u8 **)(moby + 0x68);
+    u8 *v = moby->pvars;
     int hit_result;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
         STUB_printf(g_str_actor_hit_debug, I(0x480));
-        qcopy(v + 0x460, moby + 0x10);
-        F(0x46C) = *(float *)(moby + 0xF8);
+        qcopy(v + 0x460, moby->position);
+        F(0x46C) = moby->rot[2];
         B(0x70) = 15;
         I(0xA8) = 3;
         B(0x71) = 12;
@@ -318,20 +319,20 @@ void actor_init_and_check_hits(u8 *moby)
         I(0x5A0) = H(0x490);
         qzero_nc(v + 0x5B0);
         moby_set_state(moby, 1, 0);
-        if (moby[0x43] != 1)
+        if (moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 0);
         B(0x48) = FloatToInt(20.0f);
         B(0x4A) = FloatToInt(8.0f);
         if (H(0x492) != 0) {
-            if (moby[0x43] != 3)
+            if (moby->next_seq != 3)
                 anim_start_blended(moby, 3, 0, 0);
             B(0x48) = FloatToInt(20.0f);
             B(0x4A) = FloatToInt(24.0f);
         }
     }
-    if (moby[0x31] != 0 && fast_vec_dist(moby + 0x10, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 0x16;
+        moby->shadow_range = 0x16;
     }
     hit_result = moby_apply_damage_to_object(moby, v + 0x60, 0);
     if (hit_result != 0) {
@@ -342,13 +343,13 @@ void actor_init_and_check_hits(u8 *moby)
             F(0xF4) = 0.837758183f;
         }
         actor_alert_group(moby);
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
     }
     I(0x228) = weapon_select_aim_target(moby, I(0x220), F(0x240), 10.0f, 0, 0);
     I(0x22C) = weapon_select_aim_target(moby, I(0x224), F(0x244), 10.0f, 0, 0);
-    if (*(float *)(moby + 0x18) < 48.0f) {
+    if (moby->position[2] < 48.0f) {
         SetDeathBits(moby, 0, 3);
-        part_spawn_explosion_with_sparks(moby, moby + 0x10, -1, 1.0f, 13.0f);
+        part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
         DeleteMoby(moby);
     }
 }
@@ -360,9 +361,9 @@ void actor_init_and_check_hits(u8 *moby)
 
 /* Turns the actor toward its target and keeps the two angles it stores at +0x470 and
    +0x474 of its state; returns 1 when the actor's state changed. */
-int actor_steer_toward_goal(char *moby, char *goal, float default_yaw, float speed_scale, float slow_distance, float turn_rate)
+int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float speed_scale, float slow_distance, float turn_rate)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float to_goal[4];
     float step[4];
     float next_pos[4];
@@ -372,7 +373,7 @@ int actor_steer_toward_goal(char *moby, char *goal, float default_yaw, float spe
     float accel_step;
     int changed = 0;
 
-    FastVecSub(to_goal, (float *)goal, (float *)(moby + 0x10));
+    FastVecSub(to_goal, (float *)goal, moby->position);
     to_goal[2] = 0.0f;
     distance = FastVecLength(to_goal);
     accel_step = speed_scale * 0.0008333333535119891f;
@@ -380,29 +381,29 @@ int actor_steer_toward_goal(char *moby, char *goal, float default_yaw, float spe
         int path_count = *(int *)(vars + 0x480);
 
         desired_yaw = 0.0f;
-        ComputeRegionRouteHeading(moby + 0x10, (int)goal, &desired_yaw, vars + 0x260, path_count, vars + 0x488,
+        ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, vars + 0x260, path_count, vars + 0x488,
                           vars + 0x48C, turn_rate, 0.5f);
-        math_approach_target_with_direction_mode(moby + 0xF8, desired_yaw, 0.0037815470714122057f,
+        math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, 0.0037815470714122057f,
                       0.0037815470714122057f, 0.29670602083206177f, vars + 0x474, 0);
-        if (FastDiffRots(*(float *)(moby + 0xF8), desired_yaw) < 1.3089970350265503f) {
+        if (FastDiffRots(moby->rot[2], desired_yaw) < 1.3089970350265503f) {
             math_step_value_toward_target(&d, vars + 0x470, distance, accel_step, accel_step, speed_scale * 0.01666666753590107f);
         } else {
             *(float *)(vars + 0x470) = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(moby + 0xF8, default_yaw, 0.0037815470714122057f,
+        math_approach_target_with_direction_mode(&moby->rot[2], default_yaw, 0.0037815470714122057f,
                       0.0037815470714122057f, 0.29670602083206177f, vars + 0x474, 0);
         ApproachValue((float *)(vars + 0x470), 0.0f, accel_step);
         if (*(float *)(vars + 0x470) == 0.0f) {
-            if (FastDiffRots(*(float *)(moby + 0xF8), default_yaw) < 0.0872664749622345f) {
+            if (FastDiffRots(moby->rot[2], default_yaw) < 0.0872664749622345f) {
                 *(float *)(vars + 0x474) = 0.0f;
                 changed = 1;
             }
         }
     }
-    vec_scale_to_length(step, (float *)(moby + 0xC0), *(float *)(vars + 0x470));
-    FastVecAdd(next_pos, step, (float *)(moby + 0x10));
-    if (moby_move_over_ground(moby, moby + 0x10, (char *)next_pos, 0, 0.8999999761581421f, 1.0f, 0.5f,
+    vec_scale_to_length(step, moby->rot_rows, *(float *)(vars + 0x470));
+    FastVecAdd(next_pos, step, moby->position);
+    if (moby_move_over_ground(moby, moby->position, (char *)next_pos, 0, 0.8999999761581421f, 1.0f, 0.5f,
                      0.7853982448577881f) == 0) {
         *(int *)(vars + 0x5A8) = *(int *)(vars + 0x5A8) + 1;
     }
@@ -464,22 +465,22 @@ void part_spawn_colored_burst(float *pos, int count) {
 /* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Counts down the actor's timers and puffs out a few dust particles each frame. */
-void actor_tick_timers_spawn_dust(unsigned char *moby)
+void actor_tick_timers_spawn_dust(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float velocity[4], position[4];
     int count;
     unsigned char *first, *particle;
     gfx_update_color_fade(moby, vars + 0x50);
-    if (moby[0xBC]) {
-        moby[0xBC] = 0;
+    if (moby->unk_BC) {
+        moby->unk_BC = 0;
         if (*(int *)(vars + 0x248) < 300)
             *(int *)(vars + 0x248) = math_random_int_range(480, 600);
     }
     if (fast_dec_word_timer(vars + 0x24C) && *(int *)(vars + 0x204) != 2)
         fast_dec_word_timer(vars + 0x248);
     fast_dec_word_timer(vars + 0x240);
-    if (*(unsigned short *)(moby + 0x96) < 65534) ++*(unsigned short *)(moby + 0x96);
+    if (moby->state_time < 65534) ++moby->state_time;
     if (fast_dec_word_timer(vars + 0x250)) *(float *)(vars + 0x290) = *(float *)(vars + 0x298);
     velocity[0] = 0;
     velocity[2] = -0.05f;
@@ -487,7 +488,7 @@ void actor_tick_timers_spawn_dust(unsigned char *moby)
     velocity[1] = 0;
     count = math_random_int_below(16);
     if (math_random_int_below(2)) count = -count;
-    qcopy(position, moby + 0x10);
+    qcopy(position, moby->position);
     position[2] -= 0.2f;
     first = SpawnSpinningSparkParticle((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
     if (first) {
@@ -539,54 +540,54 @@ void actor_tick_timers_spawn_dust(unsigned char *moby)
 void five_state_mechanism_update(char *moby)
 {
     static void *cases[5] = {&&state_init, &&state_wait_trigger, &&state_first_anim, &&state_wait_timer, &&state_last_anim};
-    char *obj = moby;
+    Moby *obj = moby;
     char *vars;
     unsigned int step;
 
-    step = *(unsigned char *)(obj + 0x20);
-    vars = *(char **)(obj + 0x68);
+    step = obj->state;
+    vars = obj->pvars;
     if (step < 5)
         goto *D_L06_002E1F00[step];
     goto done;
 state_init:
-    *(unsigned char *)(obj + 0x20) = 1;
+    obj->state = 1;
     *(int *)vars = 0x5DC;
     goto done;
 state_wait_trigger:
-    if (*(unsigned char *)(obj + 0xBC) == 0)
+    if (obj->unk_BC == 0)
         goto done;
-    *(unsigned char *)(obj + 0x20) = 2;
-    if (*(unsigned char *)(obj + 0x43) != 1)
+    obj->state = 2;
+    if (obj->next_seq != 1)
         func_35A270(obj, 1, 0, 0);
-    *(int *)(obj + 0x98) = 0;
+    obj->collision = 0;
     goto done;
 state_first_anim:
-    if ((*(unsigned char *)(obj + 0x60) & 2) == 0)
+    if ((obj->anim_flags & 2) == 0)
         goto done;
-    *(unsigned char *)(obj + 0x20) = 3;
-    if (*(unsigned char *)(obj + 0x43) == 2)
+    obj->state = 3;
+    if (obj->next_seq == 2)
         goto done;
     func_35A270(obj, 2, 0, 0);
     goto done;
 state_wait_timer:
     if (func_32D238(vars) == 0)
         goto done;
-    *(unsigned char *)(obj + 0x20) = 4;
-    if (*(unsigned char *)(obj + 0x43) == 3)
+    obj->state = 4;
+    if (obj->next_seq == 3)
         goto done;
     func_35A270(obj, 3, 0, 0);
     goto done;
 state_last_anim:
-    if ((*(unsigned char *)(obj + 0x60) & 2) == 0)
+    if ((obj->anim_flags & 2) == 0)
         goto done;
-    *(unsigned char *)(obj + 0x20) = 1;
-    if (*(unsigned char *)(obj + 0x43) == 0)
+    obj->state = 1;
+    if (obj->next_seq == 0)
         goto restore;
     func_35A270(obj, 0, 0, 0);
 restore:
-    *(int *)(obj + 0x98) = *(int *)(*(int *)(obj + 0x24) + 0x10);
+    obj->collision = *(int *)((int)obj->pclass + 0x10);
     *(int *)vars = 0x5DC;
-    func_35B810(*(unsigned char *)(obj + 0x21), 0);
+    func_35B810(obj->group, 0);
     goto done;
 done:
     return;
@@ -600,9 +601,9 @@ done:
 /* func_L06_00443A38 is defined in L06_0041DED8-g8.c. */
 
 /* Starts or stops the actor's glow effect. */
-int actor_set_glow_effect(char *moby, int unused, int mode)
+int actor_set_glow_effect(Moby *moby, int unused, int mode)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int result;
 
     if (mode == 0) {
@@ -614,16 +615,16 @@ int actor_set_glow_effect(char *moby, int unused, int mode)
 }
 
 /* Counts down the actor's timers, ages it by one frame and updates its effects. */
-void actor_tick_timers_effects(char *moby)
+void actor_tick_timers_effects(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     unsigned int age;
 
     func_32D268(vars + 0x310);
     func_32D268(vars + 0x312);
-    age = *(unsigned short *)(moby + 0x96);
+    age = moby->state_time;
     if (age <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) = age + 1;
+        moby->state_time = age + 1;
     func_366160(moby, vars + 0x260, 2.5f, 0, 1);
 }
 
@@ -633,13 +634,13 @@ void actor_tick_timers_effects(char *moby)
 
 /* The same re-arm, with two probe addresses and two flags. */
 /* When the hero reaches the object's trigger, switches on both gate flags and moves the object to its next state. */
-void gate_trigger_two_flags_update(char *moby)
+void gate_trigger_two_flags_update(Moby *moby)
 {
     int handle;
 
-    if (*(unsigned char *)(moby + 0x20) != 0)
+    if (moby->state != 0)
         return;
-    handle = *(int *)(*(int *)(moby + 0x68));
+    handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
     if (func_360F58(g_gate_trigger_vec, handle) == 0)
@@ -653,13 +654,13 @@ void gate_trigger_two_flags_update(char *moby)
 
 /* Re-arms the object when the shared probe accepts its live handle. */
 /* When the hero reaches the object's trigger, sets the first gate flag and moves the object to its next state. */
-void gate_trigger_flag_a_update(char *moby)
+void gate_trigger_flag_a_update(Moby *moby)
 {
     int handle;
 
-    if (*(unsigned char *)(moby + 0x20) != 0)
+    if (moby->state != 0)
         return;
-    handle = *(int *)(*(int *)(moby + 0x68));
+    handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
     if (func_360F58(g_gate_trigger_vec, handle) == 0)
@@ -671,13 +672,13 @@ void gate_trigger_flag_a_update(char *moby)
 
 /* The same re-arm, with the level's second probe address. */
 /* When the hero reaches the object's trigger, sets the second gate flag and moves the object to its next state. */
-void gate_trigger_flag_b_update(char *moby)
+void gate_trigger_flag_b_update(Moby *moby)
 {
     int handle;
 
-    if (*(unsigned char *)(moby + 0x20) != 0)
+    if (moby->state != 0)
         return;
-    handle = *(int *)(*(int *)(moby + 0x68));
+    handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
     if (func_360F58(g_gate_trigger_vec, handle) == 0)
@@ -689,13 +690,13 @@ void gate_trigger_flag_b_update(char *moby)
 
 /* The same re-arm, gated on the shared live-object probe. */
 /* When the hero reaches the object's trigger and the level check passes, sets the third gate flag and moves on. */
-void gate_trigger_flag_c_update(char *moby)
+void gate_trigger_flag_c_update(Moby *moby)
 {
     int handle;
 
-    if (*(unsigned char *)(moby + 0x20) != 0)
+    if (moby->state != 0)
         return;
-    handle = *(int *)(*(int *)(moby + 0x68));
+    handle = *(int *)((int)moby->pvars);
     if (handle == -1)
         return;
     if (func_360F58(g_gate_trigger_vec, handle) == 0)
@@ -739,7 +740,7 @@ extern char *cam_moby_create(char *, int, int, int, char *, char *,
 /* Throws debris particles from the object, one for each of the low 15 bits set in mask. Each
    flies in a random horizontal direction with a random upward speed (the speed ranges are in
    units per second), plus the velocity in offset. */
-void part_spawn_debris_mask(char *object, int mask, void *offset, int color,
+void part_spawn_debris_mask(Moby *object, int mask, void *offset, int color,
                       float speed_min, float speed_max,
                       float vertical_min, float vertical_max)
 {
@@ -761,8 +762,8 @@ void part_spawn_debris_mask(char *object, int mask, void *offset, int color,
         FastVecAdd(velocity, velocity, offset);
         life = math_random_float_range(90.0f, 270.0f);
         size = math_random_float_range(10.0f, 20.0f);
-        particle = cam_moby_create(object, 2, *(short *)(object + 0xAA), i,
-                                object + 0x10, object + 0xF0, velocity, shade,
+        particle = cam_moby_create(object, 2, object->oclass, i,
+                                object->position, object->rot, velocity, shade,
                                 life, size);
         if (particle)
             *(unsigned short *)(particle + 0x34) |= 0x10;
@@ -770,18 +771,18 @@ void part_spawn_debris_mask(char *object, int mask, void *offset, int color,
 }
 
 /* When hit, wakes up the actors in its linked groups and then removes itself. */
-void wake_actors_trigger_update(unsigned char *moby)
+void wake_actors_trigger_update(Moby *moby)
 {
     char *vars;
     char *hit_moby;
     short *id_list, *id_cursor;
-    char *actor;
+    Moby *actor;
     char *actor_vars;
-    if (moby[0x20] == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        moby[0x20] = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     hit_moby = (char *)func_35CBA0((char *)moby, 0x10000, 0);
     if (hit_moby && *(short *)(*(char **)(hit_moby + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         if (*(int *)vars == 255) { func_458138((char *)moby); return; }
@@ -792,18 +793,18 @@ void wake_actors_trigger_update(unsigned char *moby)
                 id_cursor = id_list;
                 do {
                     actor = g_moby_l06_table[0] + ((*id_cursor & 0x7FFF) << 8);
-                    if (*(signed char *)(actor + 0x20) >= 0 && *(short *)(actor + 0xAA) == 0xBBA /* moby class 3002 */) {
-                        actor_vars = *(char **)(actor + 0x68);
+                    if ((signed char)actor->state >= 0 && actor->oclass == 0xBBA /* moby class 3002 */) {
+                        actor_vars = actor->pvars;
                         if (*(float *)(actor_vars + 0x20) > 0.0f) {
                             *(float *)(actor_vars + 0x5A4) = func_35A780();
                             qcopy(actor_vars + 0x5B0, actor_vars + 0x460);
                             *(short *)(actor_vars + 0x24C) = 0x10E;
-                            actor[0x20] = 4;
+                            actor->state = 4;
                             func_35A270(actor, 6, 0, 10);
                             *(int *)(actor_vars + 0x5A0) = 0;
                             *(short *)(actor_vars + 0x492) = 0;
-                            actor[0x20] = 5;
-                            actor[0x95] = 1;
+                            actor->state = 5;
+                            actor->behavior = 1;
                         }
                     }
                 } while (*id_cursor++ >= 0);
@@ -819,19 +820,19 @@ void wake_actors_trigger_update(unsigned char *moby)
             id_cursor = id_list;
             do {
                 actor = g_moby_l06_table[0] + ((*id_cursor & 0x7FFF) << 8);
-                if (*(signed char *)(actor + 0x20) >= 0 && *(short *)(actor + 0xAA) == 0xBBA /* moby class 3002 */) {
-                    actor_vars = *(char **)(actor + 0x68);
+                if ((signed char)actor->state >= 0 && actor->oclass == 0xBBA /* moby class 3002 */) {
+                    actor_vars = actor->pvars;
                     *(float *)(actor_vars + 0x5A4) = func_35A780();
                     qcopy(actor_vars + 0x5B0, actor_vars + 0x460);
                     *(short *)(actor_vars + 0x24C) = 0x10E;
-                    actor[0x20] = 4;
+                    actor->state = 4;
                     func_35A270(actor, 6, 0, 10);
-                    actor[0x20] = 5;
-                    actor[0x95] = 1;
+                    actor->state = 5;
+                    actor->behavior = 1;
                 }
             } while (*id_cursor++ >= 0);
         }
         func_458138((char *)moby);
     }
-    moby[0xA8] = 255;
+    moby->hit_slot = 255;
 }

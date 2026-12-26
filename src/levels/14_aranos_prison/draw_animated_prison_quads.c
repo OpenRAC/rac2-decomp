@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned int end[4]; int timer[4]; float angle[4]; } PrisonVisualState;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
@@ -28,13 +29,13 @@ extern float math_random_float_range(float, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 
 /* Draws the pulse effect: a glowing center quad, two fading rotating quads and the sparks. */
-void DrawAnimatedPrisonQuads(char *self)
+void DrawAnimatedPrisonQuads(Moby *self)
 {
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     int i;
     unsigned int color;
     float t, scale, angle;
-    gfx_draw_rotated_billboard(self + 0x10, *(int *)(state+0xb8), *(int *)(state+0xc0), 1,
+    gfx_draw_rotated_billboard(self->position, *(int *)(state+0xb8), *(int *)(state+0xc0), 1,
         *(float *)(state+0xbc) * *(float *)(state+0x80), *(float *)(state+0x80)*0.5f, 0.0f);
     for (i=0; i<2; i++) {
         if (fast_dec_word_timer(state+0x50+i*4))
@@ -50,10 +51,10 @@ void DrawAnimatedPrisonQuads(char *self)
         }
         scale = *(float *)(state+0x80) * *(float *)(state+0x18);
         angle = math_wrap_angle_full_turn(t * (((PrisonVisualState *)state)->angle[i] * 6.2831855f));
-        gfx_draw_rotated_billboard(self+0x10, *(int *)(state+0x1c), color, 1, scale, *(float *)(state+0x80)*0.5f, angle + -3.1415927f);
+        gfx_draw_rotated_billboard(self->position, *(int *)(state+0x1c), color, 1, scale, *(float *)(state+0x80)*0.5f, angle + -3.1415927f);
     }
     *(float *)state = FastAddRotations(*(float *)state, 0.007f);
-    gfx_draw_rotated_billboard(self+0x10, *(int *)(state+4), *(int *)(state+12), 1,
+    gfx_draw_rotated_billboard(self->position, *(int *)(state+4), *(int *)(state+12), 1,
         *(float *)(state+8)* *(float *)(state+0x80), *(float *)(state+0x80)*0.5f, *(float *)state);
     part_draw_spark_quads(self);
 }
@@ -61,10 +62,10 @@ void DrawAnimatedPrisonQuads(char *self)
 /* Draws 32 small spark quads that drift away from the object and fade out. */
 void part_draw_spark_quads(void *owner)
 {
-    char *object = owner;
+    Moby *object = owner;
     PrisonQuad q;
     float right[4], rotated[4], delta[4], axis[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i, j, color, corners = 4, reg = 0x47, mode = 5, alpha = 128;
     unsigned long testOn = 0x53001, testOff = 0x5360B;
     float scale;
@@ -76,7 +77,7 @@ void part_draw_spark_quads(void *owner)
     q.mode=mode;
     q.uv[0][0]=0; q.uv[0][1]=0; q.uv[1][0]=0; q.uv[1][1]=1;
     q.uv[2][0]=1; q.uv[2][1]=0; q.uv[3][0]=1; q.uv[3][1]=1;
-    FastVecSub(right,g_tether_l14_origin_vec,object+16);
+    FastVecSub(right,g_tether_l14_origin_vec,object->position);
     vec_scale_to_length(right,right,*(float *)(state+0x80)*0.5f);
     vec_scale_to_length(axis,g_hero_state_block,-1.0f);
     for (i = 0; i < 32; i++) {
@@ -90,7 +91,7 @@ void part_draw_spark_quads(void *owner)
         if (scale>1.0f) scale=1.0f;
         VU1_addGSregister(reg,testOn);
         for (j = 0; j < corners; j++) {
-            qcopy(q.pos[j],object+16);
+            qcopy(q.pos[j],object->position);
             if (j>=2) FastVecAdd(q.pos[j],q.pos[j],delta);
             else FastVecSub(q.pos[j],q.pos[j],delta);
             if (!(j&1)) {

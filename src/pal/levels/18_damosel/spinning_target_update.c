@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern float FastAddRotations(float, float);
 extern int g_color_effect_freed_flag;
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
@@ -24,14 +25,14 @@ extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
 
 /* Spinning target: plays its hum, turns, takes damage from hits with a flash and spins on until it is destroyed (PAL: 50 Hz speeds). */
-void spinning_target_update_pal(u8 *obj) {
+void spinning_target_update_pal(Moby *obj) {
     u8 *state;
     u8 *hit_flash;
     float damage;
 
     if (g_color_effect_freed_flag != 0) return;
-    state = *(u8 **)(obj + 0x68);
-    switch (*(u8 *)(obj + 0x20)) {
+    state = obj->pvars;
+    switch (obj->state) {
     case 0:
         *(short *)(state + 0x24) = 0x12;
         *(float *)(state + 0x20) = 18.0f;
@@ -42,7 +43,7 @@ void spinning_target_update_pal(u8 *obj) {
             *(s32 *)(state + 0x68) = PlayMobySound(0, 4, obj);
         }
         hit_flash = state + 0x50;
-        *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8),
+        obj->rot[2] = FastAddRotations(obj->rot[2],
                                                *(float *)(state + 0x64) * 0.0003490659f);
         damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
         if (damage > 0.0f) {
@@ -53,7 +54,7 @@ void spinning_target_update_pal(u8 *obj) {
             *(float *)(state + 0x20) = *(float *)(state + 0x20) - damage;
         }
         gfx_update_color_fade_pal(obj, hit_flash);
-        *(u8 *)(obj + 0xA8) = 0xFF;
+        obj->hit_slot = 0xFF;
         return;
     }
 }

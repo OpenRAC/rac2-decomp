@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_current_map_index MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern u8 g_level_progress_flags[];
@@ -41,18 +42,18 @@ extern void cam_set_mode_state(int);
 typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
 /* Updates a spinning collectible: bobs and spins in place, sparkles, and when the hero touches it, records it as taken and saves (PAL). */
-void spinning_collectible_update_pal(u8 *actor)
+void spinning_collectible_update_pal(Moby *actor)
 {
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
     int i;
     u8 *hero;
-    switch (actor[0x20]) {
+    switch (actor->state) {
     case 0:
         if (((Fields *)state)->i[0] == -1 || g_level_progress_flags[((Fields *)state)->i[0] + (D_001A79F0_gp << 2)] != 0) {
             DeleteMoby(actor);
             return;
         }
-        qcopy(state + 0x10, actor + 0x10);
+        qcopy(state + 0x10, actor->position);
         ((Fields *)state)->f[0x1C / 4] = ((Fields *)actor)->f[0xF8 / 4];
         ((Fields *)actor)->f[0xF0 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xF4 / 4] = math_random_angle();
@@ -63,11 +64,11 @@ void spinning_collectible_update_pal(u8 *actor)
         ((Fields *)state)->f[0x60 / 4] = g_collectible_spin_z * 0.0003490659f;
         if (((Fields *)actor)->h[0x32 / 2] < 64)
             ((Fields *)actor)->h[0x32 / 2] = 64;
-        actor[0x20] = 1;
+        actor->state = 1;
         moby_init_randomized_vars_pal(actor);
         return;
     case 1:
-        ((Fields *)actor)->f[0x2C / 4] = *(float *)(*(char **)(actor + 0x24) + 0x24) * g_collectible_speed_scale;
+        ((Fields *)actor)->f[0x2C / 4] = *(float *)(actor->pclass + 0x24) * g_collectible_speed_scale;
         ((Fields *)actor)->f[0x18 / 4] = ((Fields *)state)->f[0x18 / 4] + g_collectible_bob_base +
                                   g_collectible_bob_amplitude * FastSin(((Fields *)actor)->f[0xFC / 4]);
         ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * 0.0003490659f);
@@ -77,7 +78,7 @@ void spinning_collectible_update_pal(u8 *actor)
         gold_bolt_glow_rings_update_pal(actor);
         if (math_random_int_below(g_collectible_sparkle_chance) == 0)
             part_spawn_sparkle_drift_pal(actor);
-        if (fast_vec_dist(g_pickup_first_moby + 0x10, actor + 0x10) < 1.5f) {
+        if (fast_vec_dist(g_pickup_first_moby + 0x10, actor->position) < 1.5f) {
             g_collectible_spin_timer = 150;
             value_set_entry_by_index_pal(0x124B, -1);
             g_level_progress_flags[((Fields *)state)->i[0] + (g_current_map_index << 2)] = 1;
@@ -90,16 +91,16 @@ void spinning_collectible_update_pal(u8 *actor)
     case 2:
         g_collectible_flags[1] = 1;
         cam_blend_moby_update(actor);
-        qcopy(actor + 0x10, g_hero_position);
-        qcopy(actor + 0xF0, g_hero_position + 0x10);
-        if (actor[0x42] == 1) {
+        qcopy(actor->position, g_hero_position);
+        qcopy(actor->rot, g_hero_position + 0x10);
+        if (actor->seq == 1) {
             gold_bolt_update_pal(actor);
             if (math_random_int_below(10) == 0)
                 part_spawn_sparkle_drift_pal(actor);
-            if (actor[0x60] & 2) {
-                if (actor[0x43] != 0)
+            if (actor->anim_flags & 2) {
+                if (actor->next_seq != 0)
                     anim_start_blended_pal(actor, 0, 0, 0);
-                actor[0x31] = 0;
+                actor->in_view = 0;
                 ((Fields *)actor)->uh[0x34 / 2] |= 1;
                 for (i = 3; i >= 0; i--)
                     part_spawn_sparkle_drift_pal(actor);
@@ -108,7 +109,7 @@ void spinning_collectible_update_pal(u8 *actor)
         hero = g_hero_state;
         if (*(int *)(hero + 0xC28) & 2)
             set_hero_animation_pal(0, 0, 25.0f);
-        if (actor[0x42] == 0 && fast_dec_word_timer(state + 0x6C) != 0) {
+        if (actor->seq == 0 && fast_dec_word_timer(state + 0x6C) != 0) {
             g_collectible_spin_timer = 150;
             value_set_entry_by_index_pal(0x1234, -1);
             g_level_progress_flags[((Fields *)state)->i[0] + (g_current_map_index << 2)] = 1;

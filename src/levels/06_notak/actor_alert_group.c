@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_moby_l06_table __attribute__((sda));
 
@@ -42,25 +43,25 @@ typedef struct {
 } Context;
 
 /* Marks every actor in the object's group as alerted. */
-void actor_alert_group(u8 *moby)
+void actor_alert_group(Moby *moby)
 {
     char *moby_base;
     u8 *id_cursor;
     u8 *id_list;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    id_list = g_group_l06_id_lists[moby[0x21]];
+    id_list = g_group_l06_id_lists[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
     moby_base = g_moby_l06_table;
     for (;;) {
-        char *other = moby_base + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *other = moby_base + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
 
-        if (*(signed char *)(other + 0x20) >= 0) {
-            if (*(short *)(other + 0xAA) == 0xBBA /* moby class 3002 */) {
-                *(int *)(*(char **)(other + 0x68) + 0x258) = 1;
+        if ((signed char)other->state >= 0) {
+            if (other->oclass == 0xBBA /* moby class 3002 */) {
+                *(int *)(other->pvars + 0x258) = 1;
             }
         }
         if (*(short *)id_cursor < 0)
@@ -82,7 +83,7 @@ extern float math_random_angle(void);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
 /* Alerts the actors in the object's group and tells its marker objects to light up. */
-extern void actor_alert_group_and_markers(u8 *);
+extern void actor_alert_group_and_markers(Moby *);
 extern void moby_l06_explode_and_remove(char *);
 extern void SetDeathBits(void *, int, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
@@ -98,21 +99,21 @@ extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 #define I(o) (((int *)v)[(o) / 4])
 #define F(o) (((float *)v)[(o) / 4])
 
-void notak_enemy_update(u8 *moby)
+void notak_enemy_update(Moby *moby)
 {
-    u8 *v = *(u8 **)(moby + 0x68);
+    u8 *v = moby->pvars;
     int hit_result;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         char *path_record;
 
-        if (g_moby_l06_group_count < moby[0x21]) {
+        if (g_moby_l06_group_count < moby->group) {
             STUB_printf(g_str_notak_debug_a);
             STUB_printf(g_str_notak_debug_b);
             raise_kernel_trap();
         }
-        moby[0x30] = 0x40;
-        qcopy(v + 0x2E0, moby + 0x10);
+        moby->update_dist = 0x40;
+        qcopy(v + 0x2E0, moby->position);
         F(0x324) = 1.0f;
         B(0x48) = FloatToInt(15.0f);
         B(0x4A) = FloatToInt(4.8f);
@@ -144,20 +145,20 @@ void notak_enemy_update(u8 *moby)
             I(0x13C) = **(int **)(path_record + 0x3C);
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
-            *(int *)(moby + 0x98) = 0;
-            *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+            moby->collision = 0;
+            moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby_set_state((char *)moby, 9, 4);
-            if (moby[0x43] != 10)
+            if (moby->next_seq != 10)
                 anim_start_blended((char *)moby, 10, 0, 0);
         } else {
             moby_set_state((char *)moby, 1, 0);
-            if (moby[0x43] != 0)
+            if (moby->next_seq != 0)
                 anim_start_blended((char *)moby, 0, 0, 0);
         }
     }
-    if (moby[0x31] != 0 && fast_vec_dist(moby + 0x10, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 0x16;
+        moby->shadow_range = 0x16;
     }
     hit_result = moby_apply_damage_to_object((char *)moby, (char *)(v + 0x50), 0);
     if (hit_result != 0) {
@@ -165,11 +166,11 @@ void notak_enemy_update(u8 *moby)
         if (hit_result >= 4)
             moby_l06_explode_and_remove((char *)moby);
     }
-    if (*(float *)(moby + 0x18) < 48.0f) {
+    if (moby->position[2] < 48.0f) {
         SetDeathBits(moby, 0, 3);
-        part_spawn_explosion_with_sparks(moby, moby + 0x10, -1, 1.0f, 13.0f);
+        part_spawn_explosion_with_sparks(moby, moby->position, -1, 1.0f, 13.0f);
         DeleteMoby(moby);
-    } else if (moby[0x95] != 3 && moby[0x95] != 4) {
+    } else if (moby->behavior != 3 && moby->behavior != 4) {
         H(0x314) = weapon_select_aim_target(moby, I(0x210), 16.0f, 0.0f, 0, 0);
     }
 }
@@ -181,30 +182,30 @@ void notak_enemy_update(u8 *moby)
 
 /* Walks the moby's group and sets the alert flag on every live enemy of class 3002 and the
    light-up flag on every live marker of class 3504. Does nothing if the moby has no group. */
-void actor_alert_group_and_markers(u8 *moby)
+void actor_alert_group_and_markers(Moby *moby)
 {
     char *moby_base;
     u8 *id_cursor;
     u8 *id_list;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    id_list = g_group_l06_id_lists[moby[0x21]];
+    id_list = g_group_l06_id_lists[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
     moby_base = g_moby_l06_table;
     for (;;) {
-        char *other = moby_base + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *other = moby_base + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
 
-        if (*(signed char *)(other + 0x20) >= 0) {
-            if (*(short *)(other + 0xAA) == 0xDB0 /* moby class 3504 */) {
-                *(short *)(*(int *)(other + 0x68) + 0x316) = 1;
+        if ((signed char)other->state >= 0) {
+            if (other->oclass == 0xDB0 /* moby class 3504 */) {
+                *(short *)((int)other->pvars + 0x316) = 1;
             }
         }
-        if (*(signed char *)(other + 0x20) >= 0) {
-            if (*(short *)(other + 0xAA) == 0xBBA /* moby class 3002 */) {
-                *(int *)(*(char **)(other + 0x68) + 0x258) = 1;
+        if ((signed char)other->state >= 0) {
+            if (other->oclass == 0xBBA /* moby class 3002 */) {
+                *(int *)(other->pvars + 0x258) = 1;
             }
         }
         if (*(short *)id_cursor < 0)
@@ -369,15 +370,15 @@ extern void moby_init_between_points(u8 *, void *, void *);
    each gets a fresh object, scaled and blended against the owner's own axes. `axes` is the
    scratch area func_32DE28 fills; its first vector is the one the objects are given. */
 /* Spins a ring of eight objects around the owner by turning its three angles each frame. */
-void object_ring_spin_update(char *moby)
+void object_ring_spin_update(Moby *moby)
 {
     float axes[12];
     float v0[4];
     float v1[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *point_ptr = vars + 0xA0;
     char *obj_ptr = vars + 0x80;
-    char *center = moby + 0x10;
+    char *center = moby->position;
     float step = 0.000290888245f;
     float one = 1.0f;
     float two = 2.0f;
@@ -402,14 +403,14 @@ void object_ring_spin_update(char *moby)
 }
 
 /* Sets up the path follower the first time, then handles its hits and keeps its turning in step. */
-int follower_init_and_check_hits(unsigned char *moby)
+int follower_init_and_check_hits(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int hit_result, old_mode;
-    if (moby[0x20] == 0) {
-        if ((g_moby_group_flags[moby[0xB0] + (g_current_map_index << 4)] & 0x80) && *(int *)(vars + 0x33C)) return 1;
+    if (moby->state == 0) {
+        if ((g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) && *(int *)(vars + 0x33C)) return 1;
         *(int *)(vars + 0x2AC) = 0;
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        moby->flags |= 0x800;
         *(int *)(vars + 0x254) = -1;
         *(int *)(vars + 0xA8) = 3;
         vars[0x70] = 7; vars[0x71] = 5; vars[0x72] = 6; vars[0x76] = 6; vars[0x77] = 6;
@@ -428,15 +429,15 @@ int follower_init_and_check_hits(unsigned char *moby)
         qzero(vars + 0x230);
         qcopy(vars + 0x220, g_path_list[*(int *)(vars + 0x274)] + 0x10);
         moby_set_state((char *)moby, 1, 0);
-        if (moby[0x43] != 1) anim_start_blended((char *)moby, 1, 0, 0);
-        moby[0x30] = 0x80; *(short *)(moby + 0x32) = 0x80;
+        if (moby->next_seq != 1) anim_start_blended((char *)moby, 1, 0, 0);
+        moby->update_dist = 0x80; moby->draw_dist = 0x80;
         path_l01_compute_segment_lengths(g_path_list[*(int *)(vars + 0x274)]);
         path_l01_compute_segment_lengths(g_path_list[*(int *)(vars + 0x270)]);
         FastMemSet(vars + 0x2B0, 0, 0x80);
     }
     *(int *)(vars + 0x258) = actor_choose_path_goal((char *)moby);
-    *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24);
-    old_mode = moby[0x95];
+    moby->scale = *(float *)(moby->pclass + 0x24);
+    old_mode = moby->behavior;
     hit_result = moby_apply_damage_to_object((char *)moby, vars + 0x60, 0);
     if (hit_result) {
         trigger_linked_object((char *)moby);
@@ -444,14 +445,14 @@ int follower_init_and_check_hits(unsigned char *moby)
         if (old_mode == 1) *(int *)(vars + 0x24C) = math_random_int_range(300, 360);
         if ((unsigned int)(hit_result - 4) < 2) moby_set_state((char *)moby, 8, -1);
     }
-    if (*(unsigned short *)(vars + 0x98) & 3) *(int *)(moby + 0x98) = 0;
+    if (*(unsigned short *)(vars + 0x98) & 3) moby->collision = 0;
     math_update_wrapped_angle_offset((char *)moby, vars + 0x280, vars + 0x284, .3f, .02327106148f, -1);
     moby_scale_owner_words_by_angles((char *)moby, vars + 0x288, vars + 0x28C, .1047197655f, .005235988647f, .006108653265982866f);
     return 0;
 }
 
 /* Runs a group of effect objects for the owner: sets them up, updates each step and hides them when the hero is too close. */
-void effect_group_update(unsigned char *moby)
+void effect_group_update(Moby *moby)
 {
     char *vars;
     Context context;
@@ -459,7 +460,7 @@ void effect_group_update(unsigned char *moby)
     int count, id, allowed;
     unsigned char *player = g_hero_state.player;
     if (player && *(short *)(player + 0xAA) == 0x45 /* moby class 69 */ && player[0x20] != 254 && player[0x20] != 253 && g_hero_state.mode == 49) return;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     if (!vars) return;
     count = 1;
     if (*(int *)(vars + 0x18) != -1) count = g_effect_group_counts[*(int *)(vars + 0x18)];
@@ -482,14 +483,14 @@ void effect_group_update(unsigned char *moby)
         }
         *(int *)(vars + 0x38) = -1;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         water_init_object(&context);
         water_add_splash_entry((char *)moby, *(float *)(vars + 0x34));
         if (*(int *)(vars + 0x28) != -1) {
             int alpha = 255;
 
-            moby[0x30] = alpha;
+            moby->update_dist = alpha;
         }
         /* fall through */
     case 1:
@@ -497,8 +498,8 @@ void effect_group_update(unsigned char *moby)
         break;
     case 2:
         water_advance_controller_state(&context);
-        if (math_fabs(*(float *)(moby + 0x18) - *(float *)(vars + 0x2C)) <= 2 && *(int *)(vars + 0x18) != -1)
-            math_step_value_toward_target((char *)moby + 0x18, vars + 0x30, *(float *)(vars + 0x2C), .0016666667070239782f, .0016666667070239782f, .10000000894f);
+        if (math_fabs(moby->position[2] - *(float *)(vars + 0x2C)) <= 2 && *(int *)(vars + 0x18) != -1)
+            math_step_value_toward_target(&moby->position[2], vars + 0x30, *(float *)(vars + 0x2C), .0016666667070239782f, .0016666667070239782f, .10000000894f);
         break;
     }
     water_update_ripple_patches(&context);

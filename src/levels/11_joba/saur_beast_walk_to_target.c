@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void gfx_update_color_fade(u8 *a0, void *a1);
 
@@ -14,7 +15,6 @@ extern void *g_group_id_lists[];
 
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 
-extern void moby_transform_joint_to_world(u32 a0, s32 a1, f32 *a2);
 
 extern f32 FastCos(f32 a0);
 
@@ -45,37 +45,37 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 
 /* Same body as func_L04_00450D50, with this function's own callees. */
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has arrived or has been stuck too long. */
-int saur_beast_walk_to_target(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
+int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frameSpeed = 0.0f;
-    u8 *data = *(u8 **)(object + 0x68);
+    u8 *data = object->pvars;
     int done = 0;
     f32 distance, acceleration;
-    FastVecSub(delta, target, object + 0x10);
+    FastVecSub(delta, target, object->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
     acceleration = speed * 0.0008333333535119891f;
     if (stopDistance < distance) {
         int collision = *(int *)(data + 0x520);
         angle = 0.0f;
-        ComputeRegionRouteHeading(object + 0x10, target, &angle, data + 0x320, collision, data + 0x530, data + 0x534, margin, 0.4f);
-        math_approach_target_with_direction_mode(object + 0xF8, angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, data + 0x27C, 0);
-        if (FastDiffRots(*(f32 *)(object + 0xF8), angle) < 0.523598849773407f) {
+        ComputeRegionRouteHeading(object->position, target, &angle, data + 0x320, collision, data + 0x530, data + 0x534, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, data + 0x27C, 0);
+        if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
             math_step_value_toward_target(&frameSpeed, data + 0x538, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
             *(f32 *)(data + 0x538) = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(object + 0xF8, desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, data + 0x27C, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, data + 0x27C, 0);
         ApproachValue((f32 *)(data + 0x538), 0.0f, acceleration);
-        if (*(f32 *)(data + 0x538) == 0.0f && FastDiffRots(*(f32 *)(object + 0xF8), desiredHeading) < 0.0872664749622345f) {
+        if (*(f32 *)(data + 0x538) == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
             *(f32 *)(data + 0x27C) = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object + 0xC0, *(f32 *)(data + 0x538));
-    FastVecAdd(destination, displacement, object + 0x10);
-    if (!moby_move_over_ground(object, object + 0x10, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
+    vec_scale_to_length(displacement, object->rot_rows, *(f32 *)(data + 0x538));
+    FastVecAdd(destination, displacement, object->position);
+    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
         *(int *)(data + 0x53C) += 1;
     if (*(int *)(data + 0x53C) >= 30) {
         *(int *)(data + 0x53C) = 0;
@@ -87,14 +87,14 @@ int saur_beast_walk_to_target(u8 *object, void *target, f32 desiredHeading, f32 
 /* Same preparation as func_L11_00431D50 with the class setup on 0x260 and a two-stage
    animation seeded on 0x2A0. */
 /* Prepares the object for its next action and starts a short two-part animation. */
-void saur_beast_prepare_two_stage_anim(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void saur_beast_prepare_two_stage_anim(Moby *moby) {
+    u8 *vars = moby->pvars;
 
     gfx_update_color_fade(moby, vars + 0x50);
     FastDecTimer(vars + 0x260);
     FastDecTimer(vars + 0x26);
-    if (*(u16 *)(moby + 0x96) <= 0xFFFE)
-        (*(u16 *)(moby + 0x96))++;
+    if (moby->state_time <= 0xFFFE)
+        (moby->state_time)++;
     moby_update_eased_node(moby, vars + 0x2A0, 0.03f, 0.3f, 4);
     value_set_and_smooth(moby, vars + 0x2A0, 3.5f, 4, 1);
 }
@@ -103,7 +103,7 @@ void saur_beast_prepare_two_stage_anim(u8 *moby) {
 void MarkGroupClassCF5CF6Members(u8 *object) {
     void *list;
     u16 *id_ptr;
-    u8 *record;
+    Moby *record;
     u8 *owner;
     u8 *base;
 
@@ -117,13 +117,13 @@ void MarkGroupClassCF5CF6Members(u8 *object) {
     id_ptr = list;
     do {
         record = base + ((*id_ptr & 0x7FFF) << 8);
-        if (*(s8 *)(record + 0x20) >= 0 && *(s16 *)(record + 0xAA) == 0xCF6 /* moby class 3318 */) {
-            owner = *(u8 **)(record + 0x68);
+        if ((s8)record->state >= 0 && record->oclass == 0xCF6 /* moby class 3318 */) {
+            owner = record->pvars;
             *(u16 *)(owner + 0x266) = 1;
             (*(u32 *)(owner + 0x560))++;
         }
-        if (*(s8 *)(record + 0x20) >= 0 && *(s16 *)(record + 0xAA) == MOBY_CLASS_JOBA_TRIBESMAN) {
-            owner = *(u8 **)(record + 0x68);
+        if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
+            owner = record->pvars;
             *(u16 *)(owner + 0x266) = 1;
             (*(u32 *)(owner + 0x560))++;
             if (*(f32 *)(object + 0x20) <= 0.0f)
@@ -176,13 +176,13 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
 
 /* Applies the class setup to this object and its owner, or to this object alone when they
    are the same. */
-void anim_play_on_self_and_owner(u8 *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
+    u8 *vars = moby->pvars;
 
     if (*(u32 *)(vars + 0x27C) != 0) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
         anim_start_blended(*(u8 **)(vars + 0x27C), owner_anim, anim_arg2, anim_arg3);
-    } else if (moby[0x43] != self_anim) {
+    } else if (moby->next_seq != self_anim) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
     }
 }
@@ -191,14 +191,14 @@ void anim_play_on_self_and_owner(u8 *moby, u32 self_anim, u32 owner_anim, u32 an
 /* func_L11_00431860 lives in L11_00431860-g8.c. */
 
 /* Runs the class setup on the sub-record, unmarks two state halfwords and steps the timer. */
-void saur_beast_step_timer_clear_flags(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void saur_beast_step_timer_clear_flags(Moby *moby) {
+    u8 *vars = moby->pvars;
 
     gfx_update_color_fade(moby, vars + 0x50);
     FastDecTimer(vars + 0x270);
     FastDecTimer(vars + 0x272);
-    if (*(u16 *)(moby + 0x96) <= 0xFFFE)
-        (*(u16 *)(moby + 0x96))++;
+    if (moby->state_time <= 0xFFFE)
+        (moby->state_time)++;
 }
 
 /* func_L11_00431DB0 lives in L11_00425F10-g8.c (it reaches D_L11_001B359C
@@ -207,19 +207,19 @@ void saur_beast_step_timer_clear_flags(u8 *moby) {
 /* Builds the object's follow vector from the renderer's position, offsets its height and
    hands it to the two transform helpers. */
 void saur_beast_draw_beam(u8 *moby) {
-    u8 *self = moby;
-    u8 *vars = *(u8 **)(self + 0x68);
-    u8 *owner = *(u8 **)(vars + 0x27C);
+    Moby *self = moby;
+    u8 *vars = self->pvars;
+    Moby *owner = *(u8 **)(vars + 0x27C);
     u8 *owner_vars;
     f32 follow_pos[3];
     f32 offset[3];
 
     if (owner == 0)
         return;
-    owner_vars = *(u8 **)(owner + 0x68);
+    owner_vars = owner->pvars;
     moby_transform_joint_to_world(*(u32 *)(owner_vars + 0x278), 0, follow_pos);
-    offset[0] = FastCos(*(f32 *)(self + 0xF8)) * 0.1f;
-    offset[1] = FastSin(*(f32 *)(self + 0xF8)) * 0.1f;
+    offset[0] = FastCos(self->rot[2]) * 0.1f;
+    offset[1] = FastSin(self->rot[2]) * 0.1f;
     offset[2] = 0.0f;
     FastVecAdd(follow_pos, follow_pos, offset);
     follow_pos[2] = follow_pos[2] - 0.05f;

@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef unsigned int u32;
 typedef struct {
     TI128 position[4];
     u32 color[4];
@@ -29,10 +28,10 @@ extern void draw_world_quad(void *, void *, int);
 extern char g_beam_between_points_view_position[];
 
 /* Fills an effect packet (texture 14, corners from the state block's two reference points) and draws it. */
-void gfx_draw_beam_between_points(char *moby)
+void gfx_draw_beam_between_points(Moby *moby)
 {
     Frame work;
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     char *start_point;
     char *end_point;
 

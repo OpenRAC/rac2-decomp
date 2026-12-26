@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -6,7 +7,6 @@ extern float vec_distance_xy(void *, void *);
 extern int FloatToInt(float);
 extern int PlayMobySound(int, int, void *);
 extern void moby_set_state(void *, int, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void snd_stop_voice(int);
 extern void moby_set_flag_bit(void *, int);
 extern void moby_mark_table_entry_flagged(int);
@@ -27,10 +27,10 @@ extern unsigned char *D_L14_001B259C_1[] __attribute__((sda));
 extern unsigned char g_glow_marker_flag NOT_SDA;
 
 /* Pulses a glowing marker with a looping sound. When the player reaches it, the sound stops and the linked objects are triggered. */
-void glow_marker_update(unsigned char *object)
+void glow_marker_update(Moby *object)
 {
     float pos[4];
-    unsigned char *state = *(unsigned char **)(object + 0x68), *entry, *sound_slot;
+    unsigned char *state = object->pvars, *entry, *sound_slot;
     int glow, sound_id;
     float distance;
 
@@ -43,11 +43,11 @@ void glow_marker_update(unsigned char *object)
     else if (glow < 32)
         glow = 32;
 
-    if (object[0x20] == 0) {
-        *(unsigned short *)(object + 0x34) |= 16;
+    if (object->state == 0) {
+        object->flags |= 16;
         moby_set_state(object, 1, -1);
         *(int *)(state + 0x14) = -1;
-    } else if (object[0x20] == 1) {
+    } else if (object->state == 1) {
         sound_slot = g_sound_state + *(int *)(state + 0x14) * 112;
         if (*(void **)(sound_slot + 0x88) != object || !sound_slot[0x74])
             *(int *)(state + 0x14) = PlayMobySound(1, 4, object);
@@ -76,13 +76,13 @@ void glow_marker_update(unsigned char *object)
             }
             moby_mark_table_entry_flagged(*(int *)(state + 0x10));
         }
-        *(unsigned int *)(object + 0x78) = glow | (int)0x80000000;
-    } else if (object[0x20] == 2) {
+        object->glow_color = glow | (int)0x80000000;
+    } else if (object->state == 2) {
         if (!*(int *)(state + 0xC))
             *(int *)(state + 0xC) = 1;
         {
             unsigned int green = (glow << 8) | 0x80000000;
-            *(unsigned int *)(object + 0x78) = (glow << 16) | green;
+            object->glow_color = (glow << 16) | green;
         }
     }
 }

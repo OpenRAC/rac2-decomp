@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { u8 pad[0x88]; float z; u8 pad2[0x2b0]; int object; int state; } EHero;
 extern EHero g_hero_state;
@@ -22,21 +23,21 @@ typedef struct { u8 pad[0x60]; TI128 pos; TI128 rot; int index; float duration; 
 typedef struct { u8 pad[0xf0]; float rx, ry, rz; } EMob;
 /* Moves a platform back and forth between two spots when the hero stands on it,
    playing a sound while it moves. */
-void moving_platform_update(u8 *moby)
+void moving_platform_update(Moby *moby)
 {
     TI128 old_pos, old_rot, delta;
-    EPlatform *platform = *(EPlatform **)(moby+0x68);
+    EPlatform *platform = moby->pvars;
     float dist_to_start,dist_to_end,blend;
-    qcopy(&old_pos,moby+0x10);
-    qcopy(&old_rot,moby+0xf0);
-    switch(moby[0x20]) {
+    qcopy(&old_pos,moby->position);
+    qcopy(&old_rot,moby->rot);
+    switch(moby->state) {
     case 0:
         platform->sound=-1;
-        qcopy(&platform->pos,moby+0x10);
-        qcopy(&platform->rot,moby+0xf0);
+        qcopy(&platform->pos,moby->position);
+        qcopy(&platform->rot,moby->rot);
         if(E_F((u8 *)platform,0x68)<E_F(g_collision_box_table+platform->index*128,0x38)) platform->side=0; else platform->side=1;
         platform->progress=0;
-        moby[0xbc]=0;
+        moby->unk_BC=0;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -44,29 +45,29 @@ void moving_platform_update(u8 *moby)
         dist_to_end=math_fabs(E_F(g_collision_box_table+platform->index*128,0x38)-g_hero_state.z);
         if (((!platform->trigger || FloatToInt(platform->progress)==platform->side) && g_hero_state.object==(int)moby && g_hero_state.state!=0) ||
             (platform->progress<0.1f && dist_to_end<dist_to_start) || (platform->progress>0.9f && dist_to_start<dist_to_end)) {
-            moby[0xbc]^=1;
+            moby->unk_BC^=1;
             moby_set_state(moby,2,-1);
         }
         break;
     case 2:
         if(((ESound *)(g_sound_state+platform->sound*0x70))->object!=(int)moby || !((ESound *)(g_sound_state+platform->sound*0x70))->active)
             platform->sound=PlayMobySound(0,4,moby);
-        if(moby[0xbc]) platform->progress+=1.0f/platform->duration;
+        if(moby->unk_BC) platform->progress+=1.0f/platform->duration;
         else platform->progress-=1.0f/platform->duration;
         if(platform->progress>1.0f) platform->progress=1.0f;
         else if(platform->progress<0.0f) platform->progress=0.0f;
         blend=(1.0f-FastCos(platform->progress*3.141592741f))*0.5f;
         FastVecSub(&delta,g_collision_box_table+platform->index*128+0x30,&platform->pos);
         FastVecScale(&delta,&delta,blend);
-        FastVecAdd(moby+0x10,&platform->pos,&delta);
+        FastVecAdd(moby->position,&platform->pos,&delta);
         ((EMob*)moby)->rz=math_move_angle_toward_target(E_F((u8 *)platform,0x78),E_F(g_collision_box_table+platform->index*128,0x78),blend);
         ((EMob*)moby)->ry=math_move_angle_toward_target(E_F((u8 *)platform,0x74),E_F(g_collision_box_table+platform->index*128,0x74),blend);
         ((EMob*)moby)->rx=math_move_angle_toward_target(E_F(platform,0x70),E_F(g_collision_box_table+platform->index*128,0x70),blend);
-        if(moby[0xbc] ? platform->progress>=1.0f : platform->progress<=0.0f) {
+        if(moby->unk_BC ? platform->progress>=1.0f : platform->progress<=0.0f) {
             int i=platform->sound;
             if(i!=-1 && ((ESound *)(g_sound_state+i*0x70))->object==(int)moby && ((ESound *)(g_sound_state+i*0x70))->active) snd_stop_voice(i);
             platform->sound=-1;
-            if(*(short *)(moby+0xaa)!=0xd49 /* moby class 3401 */) PlayMobySound(1,0,moby);
+            if(moby->oclass!=0xd49 /* moby class 3401 */) PlayMobySound(1,0,moby);
             moby_set_state(moby,3,-1);
         }
         break;
@@ -74,9 +75,9 @@ void moving_platform_update(u8 *moby)
         if(g_hero_state.object!=(int)moby) moby_set_state(moby,1,-1);
         break;
     }
-    if(moby[0x20]<4) {
-        FastVecSub(&delta,moby+0x10,&old_pos);
-        mat_combine_and_store((u8 *)platform+0x20,&delta,&old_rot,moby+0xf0);
+    if(moby->state<4) {
+        FastVecSub(&delta,moby->position,&old_pos);
+        mat_combine_and_store((u8 *)platform+0x20,&delta,&old_rot,moby->rot);
     }
 }
 

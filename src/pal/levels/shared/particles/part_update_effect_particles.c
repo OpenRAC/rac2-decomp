@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad[0x60];
     u8 * particles[8];
@@ -31,14 +32,14 @@ extern int fast_bsphere_check(void *, float);
 extern u8 * part_spawn_bluish_fade(void *, int, int, int);
 
 /* Update existing particles and maintain eight persistent effect slots. */
-void part_update_effect_particles_pal(u8 * obj) {
+void part_update_effect_particles_pal(Moby *obj) {
     float p[4], tmp[4], point[4], origin[4], zero[4];
-    Controller * ctl = *(Controller **)(obj + 0x68);
+    Controller * ctl = obj->pvars;
     int i, count;
     float distance;
     u8 **slot;
 
-    if (obj[0x20] == 0) {
+    if (obj->state == 0) {
         int j;
         for (j = 0; j < 8; j++) {
             u8 * v = ctl->particles[j];
@@ -51,16 +52,16 @@ void part_update_effect_particles_pal(u8 * obj) {
     }
     if (g_effect_owner_moby == obj)
         part_rotate_anchor_table();
-    qcopy(p, obj + 0x10);
-    FastVecScale(tmp, obj + 0xE0, g_anchor_ring_center_up_offset);
+    qcopy(p, obj->position);
+    FastVecScale(tmp, obj->rot_rows[2], g_anchor_ring_center_up_offset);
     FastVecAdd(p, p, tmp);
     p[3] = 1.0f;
     if (fast_bsphere_check(p, 64.0f) < 0)
         return;
     gfx_add_draw_callback_first(gfx_draw_pulsing_ring, obj);
-    if (obj[0x20])
+    if (obj->state)
         return;
-    distance = vec_distance_xy(obj + 0x10, g_camera_l22_position);
+    distance = vec_distance_xy(obj->position, g_camera_l22_position);
     if (distance > 30.0f)
         count = 2;
     else if (distance > 10.0f)
@@ -73,16 +74,16 @@ void part_update_effect_particles_pal(u8 * obj) {
         v = part_spawn_bluish_fade(point, count, 2, 0);
         if (v) {
             u8 * s = v + 0x20;
-            qcopy(origin, obj + 0x10);
+            qcopy(origin, obj->position);
             qzero_nc(zero);
             FastVecAdd(point, point, zero);
             *(float *)(s + 0x10) = *(float *)(v + 0x10)-origin[0];
             *(float *)(s + 0x14) = *(float *)(v + 0x14)-origin[1];
             *(float *)(s + 0x18) = *(float *)(v + 0x18)-origin[2];
-            if (obj[0x20] == 0)
+            if (obj->state == 0)
                 *(u8 **)(s + 4) = obj;
             else
-                *(u8 **)(s + 4) = *(u8 **)(obj + 0xB8);
+                *(u8 **)(s + 4) = obj->parent;
             ((ParticleHeader *)v)->colour = g_anchor_particle_colour;
             ((ParticleHeader *)v)->size = g_anchor_trail_particle_size;
         }

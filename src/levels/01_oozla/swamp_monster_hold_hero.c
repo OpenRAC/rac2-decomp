@@ -1,16 +1,16 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_state[], g_str_swamp_monster_hold_debug[];
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern void set_hero_animation(int, int, float);
 extern s32 SetHeroMoveState(int, int);
 extern void STUB_printf(const char *, ...);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 
 /* Holds the player in the monster's grip, pulling him to the monster's hand and stopping him moving. */
-void swamp_monster_hold_hero(char *moby)
+void swamp_monster_hold_hero(Moby *moby)
 {
     char *hero = g_hero_state;
     struct SwampMonsterGripPoint {
@@ -23,7 +23,7 @@ void swamp_monster_hold_hero(char *moby)
 
     if (*(int *)(hero + 0x2294) != 0x6F) {
         saved_flag = *(unsigned char *)(hero + 0x22B5) != 0;
-        *(int *)(moby + 0x98) = 0;
+        moby->collision = 0;
         SetHeroMoveState(0x6F, 1);
         set_hero_animation(10, 0, 10.0f);
         STUB_printf(g_str_swamp_monster_hold_debug, g_oozla_intro_stage[0]);

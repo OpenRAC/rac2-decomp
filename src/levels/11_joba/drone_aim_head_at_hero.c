@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { f32 x, y, z; } V3;
 typedef struct { f32 x, y, z, w; } V4;
@@ -46,7 +47,7 @@ extern void ref_L11_0043A810_13(void *, void *);
 extern void ref_L11_0043A810_14(s32, void *, f32);
 
 /* Turns the drone's head to aim at the hero, with a small left-right sway while it fires. */
-void drone_aim_head_at_hero(void *moby) {
+void drone_aim_head_at_hero(Moby *moby) {
     Fr fr;
     s8 *vars;
     s8 *aim_target;
@@ -54,7 +55,7 @@ void drone_aim_head_at_hero(void *moby) {
     f32 pitch, heading_to_hero, turned_heading, smoothed_heading, sway_step, new_sway, sway_limit, sway;
     s16 sway_direction;
 
-    vars = *(s8 **)((s8 *)moby + 0x68);
+    vars = moby->pvars;
     ref_L11_0043A810_12(moby, 3, fr.b00);
     aim_target = vars + 0x50;
     ref_L11_0043A810_06(&fr.v10.x, (s32)aim_target, fr.b00);
@@ -72,7 +73,7 @@ void drone_aim_head_at_hero(void *moby) {
     ref_L11_0043A810_05(&fr.v20);
     heading_to_hero = ref_L11_0043A810_08(fr.v10.x, fr.v10.y);
     fr.v20.z = heading_to_hero;
-    turned_heading = ref_L11_0043A810_10(heading_to_hero, *(f32 *)(moby + 0xF8));
+    turned_heading = ref_L11_0043A810_10(heading_to_hero, moby->rot[2]);
     fr.v20.z = turned_heading;
     smoothed_heading = ref_L11_0043A810_11(turned_heading);
     fr.v20.z = smoothed_heading;

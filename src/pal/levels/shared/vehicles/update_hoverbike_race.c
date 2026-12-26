@@ -3,6 +3,7 @@
 /* func_PAL_L04_0041E49C, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
@@ -145,7 +146,7 @@ typedef struct { u8 b[0x80]; } NodeRec;
 
 /* The hoverbike race controller of Barlow and Joba: spawns the bikes and the course, waits for
    the hero to mount, runs the countdown, the race and the finish, and puts everything back. */
-void update_hoverbike_race_pal(u8 *self)
+void update_hoverbike_race_pal(Moby *self)
 {
     Vector a;
     Vector b;
@@ -157,9 +158,9 @@ void update_hoverbike_race_pal(u8 *self)
     int id;
     float d;
 
-    if (self[0x31] != 0 && fast_vec_dist(self + 0x10, g_camera_l04_position) < 24.0f) {
+    if (self->in_view != 0 && fast_vec_dist(self->position, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(self);
-        self[0x6F] = 22;
+        self->shadow_range = 22;
     }
     if ((g_game_mode_alt == 2 || g_game_l04_mode == 2) && g_race_mode_started_flag == 0 && g_current_map_index != 11) {
         H(self, 0x34) = (H(self, 0x34) | 0x41) & ~0x1000;
@@ -172,7 +173,7 @@ void update_hoverbike_race_pal(u8 *self)
         I(self, 0x98) = I(P(self, 0x24), 0x10);
         g_race_mode_started_flag = 0;
     }
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         I(s, 0x748) = -1;
         I(s, 0x74C) = -1;
@@ -188,9 +189,9 @@ void update_hoverbike_race_pal(u8 *self)
         set_identity_rotation_rows(g_route_frame_delta);
         g_race_controller = self;
         barlow_init_animation_paths();
-        self[0x30] = 0x40;
+        self->update_dist = 0x40;
         H(self, 0x32) = 0x40;
-        self[0x20] = 1;
+        self->state = 1;
         race_recompute_branch_route_links(self);
         H(self, 0x34) |= 0x400;
         if (g_arena_state_flag == 3) {
@@ -275,7 +276,7 @@ void update_hoverbike_race_pal(u8 *self)
                 }
             }
         }
-        d = fast_vec_dist(g_hero_state + 0x80, self + 0x10);
+        d = fast_vec_dist(g_hero_state + 0x80, self->position);
         if (g_race_voice_busy_flag == 0) {
             if (!flag || !(d < 5.5f) || g_game_tick_counter < 4) {
                 return;
@@ -313,7 +314,7 @@ void update_hoverbike_race_pal(u8 *self)
                 if (I(s, 0x19C) != -1) {
                     level_capture_checkpoint_state(NODE(I(s, 0x19C)) + 0x30, NODE(I(s, 0x19C)) + 0x70);
                 } else {
-                    level_capture_checkpoint_state(self + 0x10, self + 0xF0);
+                    level_capture_checkpoint_state(self->position, self->rot);
                 }
                 FadeToBlack(0xd);
                 hero_reset_position_and_direction_pal(NODE(I(s, 0x198)) + 0x30, NODE(I(s, 0x198)) + 0x70, 0x31, 1);
@@ -354,16 +355,16 @@ void update_hoverbike_race_pal(u8 *self)
                 }
             }
         }
-        self[0x20] = 2;
+        self->state = 2;
         if (g_race_voice_pending != 0) {
-            self[0xBC] = 2;
+            self->unk_BC = 2;
         } else {
             level_store_value_pair_pal(0, race_draw_results_panel);
-            self[0xBC] = 0;
+            self->unk_BC = 0;
         }
         g_race_voice_busy_flag = 0;
         I(s, 0x394) = 125;
-        self[0x30] = 0xFF;
+        self->update_dist = 0xFF;
         level_release_matching_resource(4);
         g_hero_state[0x22B5] = 1;
         I(P(g_hero_state, 0x2290), 0x98) = 0;
@@ -394,11 +395,11 @@ void update_hoverbike_race_pal(u8 *self)
             H(self, 0x34) &= ~0x41;
             racer_release_link_state(self, s);
             I(s, 0x320) = -1;
-            self[0x20] = 4;
+            self->state = 4;
             g_race_end_request = 0;
             return;
         }
-        switch (self[0xBC]) {
+        switch (self->unk_BC) {
         case 0:
             g_level_l04_event_flag = 0;
             UpdateRaceSelectionMenu(self, s);
@@ -408,7 +409,7 @@ void update_hoverbike_race_pal(u8 *self)
             hoverbike_update_rider_entry_state_pal(self, s);
             if (*(u8 *)&g_pad_held_flags != 0) {
                 snd_play_from_global_bank(4, 0, 0);
-                self[0xBC] = 3;
+                self->unk_BC = 3;
             }
             return;
         case 2:
@@ -441,17 +442,17 @@ void update_hoverbike_race_pal(u8 *self)
             g_hero_state[0x22B5] = 1;
             I(P(g_hero_state, 0x2290), 0x98) = 0;
             if (g_race_voice_pending != 0) {
-                self[0xBC] = 1;
+                self->unk_BC = 1;
                 H(self, 0x96) = 100;
                 g_race_voice_pending = 0;
                 return;
             }
-            self[0xBC] = 3;
+            self->unk_BC = 3;
         case 3:
             g_race_mode_active_flag = 0;
             racer_activate_linked(self);
             part_refresh_active_records(self);
-            self[0xBC] = 4;
+            self->unk_BC = 4;
         case 4:
             hoverbike_update_rider_entry_state_pal(self, s);
             if (I(s, 0x394) < 100 && g_race_warning_stage == 0) {
@@ -472,7 +473,7 @@ void update_hoverbike_race_pal(u8 *self)
                 return;
             }
             PlayMobySound(0xE, 0, self);
-            self[0xBC] = 5;
+            self->unk_BC = 5;
             if (g_pad_pressed_flags & 0x40) {
                 g_race_l04_state_flag_c_2 = 0;
             } else {
@@ -492,7 +493,7 @@ void update_hoverbike_race_pal(u8 *self)
             gfx_add_draw_callback_third(racer_draw_glow_effects, self);
             if (F(self, 0x18) < F(s, 0x26C) || racer_is_in_jump_window(I(s, 0x314), I(s, 0x318), F(self, 0x18)) != 0) {
                 racer_release_sound_handles(self, s);
-                self[0xBC] = 6;
+                self->unk_BC = 6;
                 H(self, 0x96) = 1;
             }
             if (g_race_voice_state == 0) {
@@ -582,8 +583,8 @@ void update_hoverbike_race_pal(u8 *self)
                     H(g_race_bike_child_moby, 0x34) &= ~0x41;
                 }
             }
-            self[0xBC] = 5;
-            self[0x30] = 0xFF;
+            self->unk_BC = 5;
+            self->update_dist = 0xFF;
             H(self, 0x34) |= 0x400;
             return;
         }
@@ -625,7 +626,7 @@ void update_hoverbike_race_pal(u8 *self)
         snd_Pump();
         D_L04_001A8ED0_flags[5] = 0;
         racer_release_link_state(self, s);
-        self[0x20] = 4;
+        self->state = 4;
         script_queue_keyed_request(I(s, 0x488), -1);
         return;
     case 4:
@@ -677,7 +678,7 @@ void update_hoverbike_race_pal(u8 *self)
                 }
                 Q(self, 0x10) = Q(s, 0x2D0);
                 Q(self, 0xF0) = Q(s, 0x2E0);
-                self[0x20] = 1;
+                self->state = 1;
                 F(self, 0x2C) = F(P(self, 0x24), 0x24);
                 load_scene_chunk_pal(0, path);
                 {

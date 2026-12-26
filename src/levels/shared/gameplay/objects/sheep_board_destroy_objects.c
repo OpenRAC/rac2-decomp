@@ -1,14 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void *g_sheep_board_tiles[24];
 
 extern void DeleteMoby(void *arg);
 
 /* Removes the two Synthenoids and the 24 sheep that the board created. */
-void sheep_board_destroy_objects(char *owner)
+void sheep_board_destroy_objects(Moby *owner)
 {
-    void **slot = (void **)(*(char **)(owner + 0x68) + 0x48);
+    void **slot = (void **)(owner->pvars + 0x48);
     int remaining = 1;
     do {
         int object = (int)*slot;

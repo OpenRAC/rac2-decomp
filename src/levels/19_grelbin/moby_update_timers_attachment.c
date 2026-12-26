@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_attachment_timer_param __attribute__((sda));
 
@@ -10,13 +11,13 @@ extern void func_3238E0(void *, void *, int, int, float);
 /* Ticks two timers in the object's data, counts up its age, and refreshes its attached effect. */
 void moby_update_timers_attachment(char *moby)
 {
-    char *moby_ptr = moby;
-    int vars_addr = *(int *)(moby_ptr + 0x68);
+    Moby *moby_ptr = moby;
+    int vars_addr = (int)moby_ptr->pvars;
 
     func_2EB590(vars_addr + 0x230);
     func_2EB590(vars_addr + 0x234);
-    if (*(unsigned short *)(moby_ptr + 0x96) < 0xFFFF) {
-        *(unsigned short *)(moby_ptr + 0x96) += 1;
+    if (moby_ptr->state_time < 0xFFFF) {
+        moby_ptr->state_time += 1;
     }
     func_3238E0(moby_ptr, vars_addr + 0x2A0, 1, 1, g_attachment_timer_param);
 }
@@ -47,16 +48,16 @@ extern void func_356928(char *a0, char *a1);
 extern void func_309FB8(s32 a0, s32 a1);
 
 /* Per-frame update for a warp trigger (class 4711). When triggered it fades the screen and moves the hero to a linked spot. */
-void warp_trigger_update(char *moby)
+void warp_trigger_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     u8 id;
 
     func_4239B8(moby);
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         if (g_warp_trigger_flags[0] != 0) {
             func_30DFE8(moby);
         } else {
@@ -78,8 +79,8 @@ void warp_trigger_update(char *moby)
     case 2:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode == 2) {
-            *(u8 *)(moby + 0x31) = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (func_36E868() == 0) {
             g_glow_state_flags[1] = 0;
@@ -87,10 +88,10 @@ void warp_trigger_update(char *moby)
             func_321BB0(0x14);
             func_2BBFD8(g_linked_object_table[0] + (*(s32 *)(vars + 0x120) << 7) + 0x30,
                         g_linked_object_table[0] + (*(s32 *)(vars + 0x120) << 7) + 0x70, 0, 1);
-            *(u16 *)(moby + 0x34) &= 0xFFFE;
-            *(u8 *)(moby + 0x31) = 1;
-            if (*(u8 *)(moby + 0xB0) != 0xFF) {
-                id = *(u8 *)(moby + 0xB0);
+            moby->flags &= 0xFFFE;
+            moby->in_view = 1;
+            if (moby->mission != 0xFF) {
+                id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     func_30FC48(id);
                 func_356928(g_hero_position, g_hero_position + 0x10);
@@ -137,34 +138,34 @@ extern int text_sum_subtitle_lengths(void);
 extern void value_set_entry_by_index(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. */
-void UpdateHomingCollectible(u8 *object)
+void UpdateHomingCollectible(Moby *object)
 {
     float direction[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(object + 0x68);
+    u8 *vars = object->pvars;
     float distance, movement, threshold;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x23] = 0x80;
-        *(u32 *)(object + 0x78) = 0xFFAAAAAA;
-        *(u16 *)(object + 0x34) |= 0x800;
-        object[0x20] = 1;
-        if (object[0x43]) anim_start_blended(object, 0, 0, 0);
+        object->alpha = 0x80;
+        object->glow_color = 0xFFAAAAAA;
+        object->flags |= 0x800;
+        object->state = 1;
+        if (object->next_seq) anim_start_blended(object, 0, 0, 0);
         break;
     case 1:
-        if (vec_distance_xy(object + 0x10, g_hero_position) < g_warp_trigger_radius &&
-            math_fabs(*(float *)(object + 0x18) - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
+        if (vec_distance_xy(object->position, g_hero_position) < g_warp_trigger_radius &&
+            math_fabs(object->position[2] - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
             *(float *)vars = g_warp_trigger_reset_value;
-            if (object[0x43] != 1) anim_start_blended(object, 1, 0, 20);
-            *(float *)(object + 0x48) = *(float *)vars + *(float *)vars;
-            object[0x20] = 2;
+            if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
+            object->anim_speed = *(float *)vars + *(float *)vars;
+            object->state = 2;
         }
-        if (object[0x31]) EmitGrelbinGlowSprites(object);
+        if (object->in_view) EmitGrelbinGlowSprites(object);
         break;
     case 2:
-        if (object[0x43] != 1) anim_start_blended(object, 1, 0, 20);
+        if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
         *(float *)vars += (1.0f - *(float *)vars) * g_warp_trigger_blend_rate;
-        *(float *)(object + 0x48) = *(float *)vars + *(float *)vars;
-        FastVecSub(direction, g_hero_position, object + 0x10);
+        object->anim_speed = *(float *)vars + *(float *)vars;
+        FastVecSub(direction, g_hero_position, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
@@ -175,11 +176,11 @@ void UpdateHomingCollectible(u8 *object)
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
-        FastVecAdd(object + 0x10, object + 0x10, direction);
-        if (*(float *)(object + 0x2C) > 0.1f || distance < threshold || distance < movement)
-            *(float *)(object + 0x2C) -= g_warp_trigger_lift_rate * *(float *)(*(u8 **)(object + 0x24) + 0x24);
+        FastVecAdd(object->position, object->position, direction);
+        if (object->scale > 0.1f || distance < threshold || distance < movement)
+            object->scale -= g_warp_trigger_lift_rate * *(float *)(object->pclass + 0x24);
         if ((distance < movement &&
-             *(float *)(object + 0x2C) < *(float *)(*(u8 **)(object + 0x24) + 0x24) * 0.01f) ||
+             object->scale < *(float *)(object->pclass + 0x24) * 0.01f) ||
             g_hero_state.mode == 0x14 || g_hero_state.mode == 0x19 ||
             g_hero_state.state == 0x39 || g_hero_state.state == 0x6F) {
             if (*(u8 **)(vars + 4)) {

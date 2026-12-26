@@ -3,6 +3,7 @@
    per-frame float rates and the puff's life range at 50 Hz, and the particle's
    life scaled as it is passed. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -43,11 +44,11 @@ static inline void pickSegmentAlpha(int *alpha)
 /* Spawns particles at steps of a tenth of a unit along the segment from a to b,
    each with a random size, drift, life and one of two alphas; one time in four
    it also spawns a slow puff at the object. */
-void part_spawn_spark_trail_between_points_pal(char *moby, Vec *from_point, Vec *to_point)
+void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec *from_point, Vec *to_point)
 {
     Vec start, end, vel, point, step, extra;
     Vec *from = &start, *to = &end;
-    char *vars = *(char **)(moby + 104), *particle, *effect_defs;
+    char *vars = moby->pvars, *particle, *effect_defs;
     float length, scale, speed, drift;
     int count, alpha, life, n;
 
@@ -84,7 +85,7 @@ void part_spawn_spark_trail_between_points_pal(char *moby, Vec *from_point, Vec 
         vec_add_random_offset(&extra, 0.020000001f);
         extra.f[2] += 0.030000001f;
         life = math_random_int_range(25, 37);
-        puff = part_spawn_spark_pal(moby + 16, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
+        puff = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
         if (puff) {
             *(float *)(puff + 44) = 0.0024f;
             puff[2] = **(unsigned char **)(g_part_tex_l00_by_type + 212);

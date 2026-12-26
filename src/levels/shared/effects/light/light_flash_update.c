@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad0[0x760];
@@ -32,7 +33,7 @@ extern int FastDecTimer(void *);
    released. Each branch keeps its own reciprocal, which is what lets 1.0f share the
    reciprocal's register. */
 /* Shows a short flash of light near the object that quickly brightens and then fades away. */
-void light_flash_update(char *object, void *origin)
+void light_flash_update(Moby *object, void *origin)
 {
     float position[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -43,7 +44,7 @@ void light_flash_update(char *object, void *origin)
     int disabled = g_hero_state.mode == 3;
     float red, green, blue;
 
-    state = *(FlashState **)(object + 0x68);
+    state = object->pvars;
     if (!disabled && state->timer > 0) {
         if (state->timer >= 13) {
             float inverse = 1.0f / IntToFloat(3);
@@ -57,7 +58,7 @@ void light_flash_update(char *object, void *origin)
             blue = IntToFloat(state->timer) * (inverse * 0.5f);
         }
         if (g_hero_state.alternate) {
-            FastVecScale(direction, object + 0xd0, -1.0f);
+            FastVecScale(direction, object->rot_rows[1], -1.0f);
             qcopy(position, origin);
             axis = direction;
         } else {

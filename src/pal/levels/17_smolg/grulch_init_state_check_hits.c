@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int FloatToInt(f32);
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
@@ -127,21 +128,21 @@ extern s32 PlayMobySound(s32, s32, void *);
 
 /* Sets the state record up on the first update (the tuning block in field order), then
    handles damage and keeps a target, falling back to D_0018C0B0 when the record has none. */
-void grulch_init_state_check_hits_pal(u8 *obj)
+void grulch_init_state_check_hits_pal(Moby *obj)
 {
-    L17Vars *vars = *(L17Vars **)(obj + 0x68);
+    L17Vars *vars = obj->pvars;
     u8 *hit;
     u8 *target;
     int result;
 
-    obj[0x23] = 128;
-    if (obj[0x20] == 0) {
-        float ground = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-        float radius = F(*(u8 **)(obj + 0x24), 0x24);
+    obj->alpha = 128;
+    if (obj->state == 0) {
+        float ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+        float radius = F(obj->pclass, 0x24);
 
         F(obj, 0x18) = ground;
         F(obj, 0x2C) = radius;
-        qzero_nc(obj + 0xF0);
+        qzero_nc(obj->rot);
         if (vars->i428 != -1) {
             F(obj, 0x18) = F((u8 *)g_moby_l17_pool + vars->i428 * 256, 0x18) + 1.4f;
             H(obj, 0x34) |= 0x41;
@@ -178,7 +179,7 @@ void grulch_init_state_check_hits_pal(u8 *obj)
         vars->t140.f04 = g_grulch_frame_scalar;
         vars->t140.f24 = vars->f40C * (0.020000001f);
         if (vars->v3D0.f[3] != 12439.4f) {
-            vars->v3D0.q = *(Quad *)(obj + 0x10);
+            vars->v3D0.q = *(Quad *)obj->position;
             vars->v3D0.f[3] = 12439.4f;
         }
         qcopy_nc(&vars->v110, &vars->v3D0);
@@ -193,18 +194,18 @@ void grulch_init_state_check_hits_pal(u8 *obj)
         vars->p310 = g_grulch_init_bytes;
         vars->f430 = (float)vars->b34;
         moby_set_state(obj, 1, 0);
-        if (obj[0x43])
+        if (obj->next_seq)
             anim_start_blended_pal(obj, 0, 0, 0);
         vars->i450 = vars->i428;
     }
-    if (obj[0x31] && fast_vec_dist(obj + 0x10, g_tether_origin_pos) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_tether_origin_pos) < 24.0f) {
         moby_update_ground_check(obj);
-        obj[0x6F] = 22;
+        obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
-        obj[0x20] = 9;
-        obj[0xBC] = 4;
+        obj->state = 9;
+        obj->unk_BC = 4;
     }
     result = moby_apply_damage_to_object_pal(obj, vars->ai, 0);
     if (result) {

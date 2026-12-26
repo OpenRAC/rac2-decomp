@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_level_group_index;
 extern void *tv_screen_find_nearest(float, float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -22,7 +23,7 @@ extern State g_ship_trail_state;
 void ship_build_trail_slices_pal(void)
 {
     int index;
-    void *obj;
+    Moby *obj;
     float scale;
     char *vertex;
     char *constants;
@@ -37,13 +38,13 @@ void ship_build_trail_slices_pal(void)
         index = 1;
     if (index != -1 && obj != 0) {
         if (g_ship_trail_state.entries[index] != 0) {
-            char *position = obj + 0x10;
-            char *matrix = obj + 0xC0;
+            char *position = obj->position;
+            char *matrix = obj->rot_rows;
             g_ship_trail_state.mesh = (int)g_ship_trail_mesh;
             vertex = (char *)g_ship_trail_mesh + 0x20;
             constants = (char *)&g_ship_trail_constants;
             i = 3;
-            scale = *(float *)(obj + 0x2C) / *(float *)(*(int *)(obj + 0x24) + 0x24);
+            scale = obj->scale / *(float *)((int)obj->pclass + 0x24);
             for (; i >= 0; i--) {
                 matrix_mul_vec3(vertex, constants, matrix);
                 FastVecScale(vertex, vertex, scale);

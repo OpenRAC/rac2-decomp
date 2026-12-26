@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 
@@ -19,8 +20,8 @@ extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles the entity's death: stops its sound, spawns an explosion and flying pickups, then
    respawns it with one life fewer or removes it. */
-void entity_handle_death_or_respawn(u8 *obj) {
-    u8 *vars = *(u8 **)(obj + 0x68);
+void entity_handle_death_or_respawn(Moby *obj) {
+    u8 *vars = obj->pvars;
     int slot;
     u8 *rec;
     u8 *pos;
@@ -42,7 +43,7 @@ void entity_handle_death_or_respawn(u8 *obj) {
     }
     *(s32 *)(vars + 0x264) = -1;
     PlayMobySound(0, 0, obj);
-    pos = obj + 0x10;
+    pos = obj->position;
     burst_pos.q = 0;
     burst_pos.f[2] = 0.5f;
     FastVecAdd(&burst_pos, &burst_pos, pos);
@@ -60,8 +61,8 @@ void entity_handle_death_or_respawn(u8 *obj) {
     *(u16 *)(vars + 0x21A) = lives_left;
     if ((s16)lives_left != -1) {
         *(s16 *)(vars + 0x88) = 0;
-        *(s32 *)(obj + 0x98) = 0;
-        *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
+        obj->collision = 0;
+        obj->flags = (obj->flags | 0x41) & 0xEFFF;
         moby_set_state(obj, 8, 4);
         vars[0x2E] = 1;
         *(f32 *)(vars + 0x20) = *(s16 *)(vars + 0x24);

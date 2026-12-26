@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Four position vectors, colours and UV pairs, followed by GS register words. */
 typedef struct {
@@ -41,18 +42,18 @@ extern void vec_scale_to_length(void *, void *, float);
  * Keep the diameter live before testing the camera side. The first two passes
  * retain their source position pointer between that test and sign selection.
  */
-void DrawLayeredDoorQuads(u8 *moby)
+void DrawLayeredDoorQuads(Moby *moby)
 {
     float view_dir[4] __attribute__((aligned(16)));
     float from_hero[4] __attribute__((aligned(16)));
-    float radius = *(float *)(moby + 0x2C) * 8.0f / *(float *)(*(u8 **)(moby + 0x24) + 0x24);
+    float radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
     float width = radius + radius;
-    float quad_z = *(float *)(moby + 0x18) + g_flare_z_offset;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    float quad_z = moby->position[2] + g_flare_z_offset;
+    u8 *vars = moby->pvars;
     float side_sign;
     int i, j;
     {
-        int is_below = *(float *)(moby + 0x18) < g_hero_l08_extra_state.position[2];
+        int is_below = moby->position[2] < g_hero_l08_extra_state.position[2];
         side_sign = is_below ? -1.0f : 1.0f;
     }
 
@@ -69,13 +70,13 @@ void DrawLayeredDoorQuads(u8 *moby)
         wave = IntToFloat(g_frame_l08_counter) * g_flare_time_scale;
         wave = math_wrap_angle_to_pi(wave);
         wave = FastSin(wave);
-        y = *(float *)(moby + 0x14) - radius + wave * g_flare_y_scale;
+        y = moby->position[1] - radius + wave * g_flare_y_scale;
         g_effect_quad_packets_c[0].p[0][1] = y;
         g_effect_quad_packets_c[0].p[1][1] = y;
         y2 = y + g_flare_quad_size;
         g_effect_quad_packets_c[0].p[3][1] = y2;
         g_effect_quad_packets_c[0].p[2][1] = y2;
-        x = *(float *)(moby + 0x10) - radius + wave * g_flare_x_scale;
+        x = moby->position[0] - radius + wave * g_flare_x_scale;
         g_effect_quad_packets_c[0].p[2][0] = g_effect_quad_packets_c[0].p[0][0] = x;
         g_effect_quad_packets_c[0].p[1][0] = g_effect_quad_packets_c[0].p[3][0] = x + g_flare_quad_size;
         gfx_world_to_screen_unit(g_effect_quad_packets_c[0].p[0], g_effect_quad_packets_c[0].uv + 2, g_effect_quad_packets_c[0].uv + 3);
@@ -113,12 +114,12 @@ void DrawLayeredDoorQuads(u8 *moby)
     for (i = 0; i < g_flare_quad_count; i++) {
         u8 *position;
         moby = g_moby_pointer_table[i];
-        radius = *(float *)(moby + 0x2C) * 8.0f / *(float *)(*(u8 **)(moby + 0x24) + 0x24);
-        quad_z = *(float *)(moby + 0x18) + g_flare_z_offset;
-        vars = *(u8 **)(moby + 0x68);
+        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        quad_z = moby->position[2] + g_flare_z_offset;
+        vars = moby->pvars;
         {
-            int is_below = *(float *)(moby + 0x18) < g_hero_l08_extra_state.position[2];
-            position = moby + 0x10;
+            int is_below = moby->position[2] < g_hero_l08_extra_state.position[2];
+            position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
         qcopy(g_effect_quad_packets_a[0].p[0], position);
@@ -138,12 +139,12 @@ void DrawLayeredDoorQuads(u8 *moby)
     for (i = 0; i < g_flare_quad_count; i++) {
         u8 *position;
         moby = g_moby_pointer_table[i];
-        radius = *(float *)(moby + 0x2C) * 8.0f / *(float *)(*(u8 **)(moby + 0x24) + 0x24);
-        quad_z = *(float *)(moby + 0x18) + g_flare_z_offset;
-        vars = *(u8 **)(moby + 0x68);
+        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        quad_z = moby->position[2] + g_flare_z_offset;
+        vars = moby->pvars;
         {
-            int is_below = *(float *)(moby + 0x18) < g_hero_l08_extra_state.position[2];
-            position = moby + 0x10;
+            int is_below = moby->position[2] < g_hero_l08_extra_state.position[2];
+            position = moby->position;
             side_sign = is_below ? -1.0f : 1.0f;
         }
         qcopy(g_effect_quad_packets_a[0].p[0], position);
@@ -161,10 +162,10 @@ void DrawLayeredDoorQuads(u8 *moby)
     }
     for (i = 0; i < g_flare_quad_count; i++) {
         moby = g_moby_pointer_table[i];
-        radius = *(float *)(moby + 0x2C) * 8.0f / *(float *)(*(u8 **)(moby + 0x24) + 0x24);
-        quad_z = *(float *)(moby + 0x18) + g_flare_z_offset;
-        vars = *(u8 **)(moby + 0x68);
-        qcopy(g_effect_quad_packets_a[0].p[0], (moby + 0x10));
+        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        quad_z = moby->position[2] + g_flare_z_offset;
+        vars = moby->pvars;
+        qcopy(g_effect_quad_packets_a[0].p[0], moby->position);
         g_effect_quad_packets_a[0].p[0][2] = quad_z;
         qcopy(g_effect_quad_packets_a[0].p[1], g_effect_quad_packets_a[0].p[0]);
         qcopy(g_effect_quad_packets_a[0].p[2], g_effect_quad_packets_a[0].p[0]);
@@ -181,9 +182,9 @@ void DrawLayeredDoorQuads(u8 *moby)
         return;
     for (i = 0; i < g_flare_quad_count; i++) {
         moby = g_moby_pointer_table[i];
-        radius = *(float *)(moby + 0x2C) * 8.0f / *(float *)(*(u8 **)(moby + 0x24) + 0x24);
-        quad_z = *(float *)(moby + 0x18) + g_flare_z_offset;
-        qcopy(g_effect_quad_packets_b[0].p[0], (moby + 0x10));
+        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        quad_z = moby->position[2] + g_flare_z_offset;
+        qcopy(g_effect_quad_packets_b[0].p[0], moby->position);
         g_effect_quad_packets_b[0].p[0][2] = quad_z;
         qcopy(g_effect_quad_packets_b[0].p[1], g_effect_quad_packets_b[0].p[0]);
         qcopy(g_effect_quad_packets_b[0].p[2], g_effect_quad_packets_b[0].p[0]);

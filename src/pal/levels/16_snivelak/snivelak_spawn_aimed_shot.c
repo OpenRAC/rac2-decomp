@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
-extern u8 *CreateMoby(s32);
 extern void euler_rotation_basis(void *, void *);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
@@ -20,7 +20,7 @@ extern u8 g_particle_template[] __attribute__((sda));
    hands it to its owner and starts two particle bursts on it. */
 u8 *snivelak_spawn_aimed_shot_pal(float speed, u8 *owner, float *velocity, TI128 *position)
 {
-    u8 *obj;
+    Moby *obj;
     u8 *state;
     u8 *pos;
     u8 *rotation;
@@ -29,30 +29,30 @@ u8 *snivelak_spawn_aimed_shot_pal(float speed, u8 *owner, float *velocity, TI128
     float angle;
     obj = CreateMoby(0xEBD);
     if (obj) {
-        obj[0x30] = 255;
-        *(u16 *)(obj + 0x32) = 255;
-        obj[0x31] = 1;
-        obj[0x20] = 0;
-        *(s64 *)(obj + 0x38) = *(s64 *)(owner + 0x38);
-        pos = obj + 0x10;
+        obj->update_dist = 255;
+        obj->draw_dist = 255;
+        obj->in_view = 1;
+        obj->state = 0;
+        obj->light = *(s64 *)(owner + 0x38);
+        pos = obj->position;
         qcopy(pos, position);
-        state = *(u8 **)(obj + 0x68);
+        state = obj->pvars;
         qcopy(state, velocity);
         *(u8 **)(state + 0x10) = owner;
         *(float *)(state + 0x14) = speed;
         *(float *)(state + 0x20) = 0.15f;
-        *(u16 *)(obj + 0x34) |= 0x208;
-        rotation = obj + 0xC0;
-        axis = obj + 0xD0;
-        *(float *)(obj + 0xF8) = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707965f);
-        *(float *)(obj + 0xF0) = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
+        obj->flags |= 0x208;
+        rotation = obj->rot_rows;
+        axis = obj->rot_rows[1];
+        obj->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707965f);
+        obj->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();
-        math_apply_axis_rotation_to_quat(obj + 0xE0, obj + 0xE0, axis, angle);
+        math_apply_axis_rotation_to_quat(obj->rot_rows[2], obj->rot_rows[2], axis, angle);
         math_apply_axis_rotation_to_quat(rotation, rotation, axis, angle);
-        euler_rotation_basis(rotation, obj + 0xF0);
-        obj[0x23] = 128;
-        *(float *)(obj + 0x2C) = g_snivelak_shot_scale;
-        *(u16 *)(obj + 0x34) |= 0x100;
+        euler_rotation_basis(rotation, obj->rot);
+        obj->alpha = 128;
+        obj->scale = g_snivelak_shot_scale;
+        obj->flags |= 0x100;
         *(s32 *)(state + 0x24) = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(pos, 12, g_snivelak_glow_texture_a, 0, 10, g_particle_template, scale * 0.3f, scale, 0.0f, 0);

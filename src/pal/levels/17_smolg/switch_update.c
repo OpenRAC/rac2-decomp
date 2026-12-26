@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L17_004266C8, the PAL copy of func_L17_00420E08: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -227,22 +228,22 @@ typedef struct { u8 header[0x10]; f32 x, y, z, w; } L17PathPoint;
    targets it in state 0 or, with the trigger set, the flag becomes set. Activating sets
    the lit colour, plays sound 0 (from state 1 only) and clears the w of every point of
    its path that equals the marker. */
-void switch_l17_update_pal(u8 *obj)
+void switch_l17_update_pal(Moby *obj)
 {
-    L17SwitchVars *vars = *(L17SwitchVars **)(obj + 0x68);
+    L17SwitchVars *vars = obj->pvars;
     s32 shade;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0: {
         s32 level;
 
         vars->phase = math_random_angle();
         level = g_current_map_index;
-        *(f32 *)(obj + 0x18) -= 0.35f;
-        if (g_moby_group_flags[obj[0xB0] + level * 16] & 0x80) {
-            obj[0xBC] = 2;
-            *(u32 *)(obj + 0x78) = 0x80208020;
-            obj[0x20] = 2;
+        obj->position[2] -= 0.35f;
+        if (g_moby_group_flags[obj->mission + level * 16] & 0x80) {
+            obj->unk_BC = 2;
+            obj->glow_color = 0x80208020;
+            obj->state = 2;
             if (vars->path != -1) {
                 s32 i;
 
@@ -252,7 +253,7 @@ void switch_l17_update_pal(u8 *obj)
                 }
             }
         } else
-            obj[0x20] = 1;
+            obj->state = 1;
         break;
     }
     case 1:
@@ -265,13 +266,13 @@ void switch_l17_update_pal(u8 *obj)
         {
             u32 green = (shade << 8) | (0x80 << 24);
 
-            *(u32 *)(obj + 0x78) = ((shade << 16) | green) | shade;
+            obj->glow_color = ((shade << 16) | green) | shade;
         }
         if ((g_hero_state.target == obj && !g_hero_state.state)
-            || (vars->trigger && (g_moby_group_flags[obj[0xB0] + g_current_map_index * 16] & 0x80))) {
-            obj[0x20] = 2;
-            obj[0xBC] = 1;
-            *(u32 *)(obj + 0x78) = 0x80208020;
+            || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
+            obj->state = 2;
+            obj->unk_BC = 1;
+            obj->glow_color = 0x80208020;
             PlayMobySound(0, 0, obj);
             if (vars->path != -1) {
                 s32 i;

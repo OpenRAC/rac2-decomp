@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_004183F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -23,7 +23,6 @@ extern volatile int g_selected_moby;
 
 extern char *g_mothership_crowd_mobys[];
 
-extern void moby_transform_joint_to_world(char *, int, char *);
 
 extern void moby_transform_joint_point(char *, int, char *);
 
@@ -42,8 +41,8 @@ extern void moby_select_play_anim(char *);
 extern void mothership_fire_gun_at_target(char *);
 
 /* Updates the gun: follows its joint, ends the shot when the timer runs out, and picks the nearest visible target to fire at. */
-void mothership_update_gun_pick_target(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_update_gun_pick_target(Moby *moby) {
+    char *state = moby->pvars;
     float backOffset[4];
     float jointPos[4];
     float jointMatrix[16];
@@ -60,7 +59,7 @@ void mothership_update_gun_pick_target(char *moby) {
     if (*(int *)(state + 0x59C) != 0) {
         moby_transform_joint_to_world(moby, *(int *)(state + 0x594) + 0x1E, (char *)jointPos);
         g_gun_joint_position = *(TI128 *)jointPos;
-        FastVecScale(g_gun_aim_offset, moby + 0xE0, g_gun_direction_scale);
+        FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
         FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, *(char **)(state + 0x59C) + 0x10);
         moby_transform_joint_point(moby, *(int *)(state + 0x594) + 0x1E, (char *)jointMatrix);
         FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
@@ -94,9 +93,9 @@ void mothership_update_gun_pick_target(char *moby) {
     bestDist = 3000.0f;
     if (g_selected_moby == 0) {
         for (j = 0; j < 25; j++) {
-            char *obj = g_mothership_crowd_mobys[j];
+            Moby *obj = g_mothership_crowd_mobys[j];
 
-            visible = !(*(unsigned short *)(obj + 0x34) & 1);
+            visible = !(obj->flags & 1);
             if (visible && weapon_get_targetable_point(obj, &dist) != 0) {
                 if (best == 0) {
                     best = obj;

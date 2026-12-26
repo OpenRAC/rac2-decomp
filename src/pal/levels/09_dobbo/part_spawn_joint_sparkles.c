@@ -1,12 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern float IntToFloat(int moby);
 extern int fast_bsphere_check(float *moby, float f12);
 extern float math_random_float_range(float lo, float hi);
-extern void moby_transform_joint_to_world(char *moby, int a1, float *a2);
 extern char *part_spawn_scaling(float *moby, float *a1, int a2, int a3, int t0, int t1, int t2, int t3);
 extern int FloatToInt(float pos);
 
@@ -15,7 +15,7 @@ extern int FloatToInt(float pos);
 /* func_L09_003FEAE8 is defined in L09_003FEAE8-g8.velocity. */
 
 /* Spawns red and white sparkle particles that float up from two joints of the object (PAL: 50 Hz speed). */
-void part_spawn_joint_sparkles_pal(char *moby) {
+void part_spawn_joint_sparkles_pal(Moby *moby) {
     EffectVector pos;
     EffectVector joint_pos;
     EffectVector velocity;
@@ -24,9 +24,9 @@ void part_spawn_joint_sparkles_pal(char *moby) {
     int j;
     char *part;
 
-    qcopy(pos.value, moby + 0x10);
+    qcopy(pos.value, moby->position);
     pos.value[3] = 6.0f;
-    if (fast_bsphere_check(pos.value, IntToFloat(*(s16 *)(moby + 0x32))) == -1)
+    if (fast_bsphere_check(pos.value, IntToFloat(moby->draw_dist)) == -1)
         return;
     for (i = 12; i < 14; i++) {
         spawn_vel.bits = 0;
@@ -40,10 +40,10 @@ void part_spawn_joint_sparkles_pal(char *moby) {
             else
                 part = part_spawn_scaling(joint_pos.value, velocity.value, 0x77FF0060, 0x00FF0000, 0x11, 300, -100, 1);
             if (part)
-                part[9] = ((*(s16 *)(moby + 0x32) >> 5) << 4) + FloatToInt(0.0f);
+                part[9] = ((moby->draw_dist >> 5) << 4) + FloatToInt(0.0f);
             part = part_spawn_scaling(joint_pos.value, velocity.value, 0x77FFFFFF, 0x00FF0000, 0xA, 100, -100, 1);
             if (part)
-                part[9] = ((*(s16 *)(moby + 0x32) >> 5) << 4) + FloatToInt(0.0f);
+                part[9] = ((moby->draw_dist >> 5) << 4) + FloatToInt(0.0f);
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #include "include_asm.h"
 
@@ -81,20 +82,20 @@ extern void part_queue_ground_shadow(void *, float);
 /* Resolve motion and contacts, select a nearby target, and apply the object's
  * impact response. The query and impact layouts reflect their measured fields. */
 /* Updates the shot with moby class 3790: it flies, bounces off walls, bends toward a nearby enemy and blows up on impact. */
-void UpdateBouncingBlastProjectile(char *object)
+void UpdateBouncingBlastProjectile(Moby *object)
 {
     CollisionVector direction, previous;
     CollisionShape shape[1];
     CollisionQuery query;
     CollisionWorkspace workspace;
-    char *state = *(char **)(object + 0x68);
-    char *position = object + 0x10;
+    char *state = object->pvars;
+    char *position = object->position;
     int contacts, contact_kind, triggered;
     float range, fade;
 
     gravity_get_up_direction(position, (char *)&direction, 1);
     vec_transform_or_copy(position, position);
-    if (*(unsigned char *)(object + 0x20) == 0) {
+    if (object->state == 0) {
         float sweep_radius, min_facing;
 
         qcopy(&previous, position);
@@ -124,9 +125,9 @@ void UpdateBouncingBlastProjectile(char *object)
         contact_kind = weapon_get_group(query.surface);
         qcopy(position, &query.position);
         qcopy(state, &query.velocity);
-        vec_rotate_by_quaternion(object + 0xC0, object + 0xC0, state + 0x10);
-        vec_rotate_by_quaternion(object + 0xD0, object + 0xD0, state + 0x10);
-        vec_rotate_by_quaternion(object + 0xE0, object + 0xE0, state + 0x10);
+        vec_rotate_by_quaternion(object->rot_rows, object->rot_rows, state + 0x10);
+        vec_rotate_by_quaternion(object->rot_rows[1], object->rot_rows[1], state + 0x10);
+        vec_rotate_by_quaternion(object->rot_rows[2], object->rot_rows[2], state + 0x10);
         if (contacts > 0) {
             int count, i, best;
             count = coll_process_hit(position, 7.0f, 1, g_hero_moby, 0);
@@ -142,7 +143,7 @@ void UpdateBouncingBlastProjectile(char *object)
                     if (description != 0 && !(*(float *)description <= 0.0f) && target != 0 &&
                         *(char **)(target + 0x24) != 0 &&
                         *(short *)(*(char **)(target + 0x24) + 0x46) == 5) {
-                        float distance = fast_vec_dist(target + 0x10, object + 0x10);
+                        float distance = fast_vec_dist(target + 0x10, object->position);
                         if (distance < closest) {
                             closest = distance;
                             best = i;
@@ -165,7 +166,7 @@ void UpdateBouncingBlastProjectile(char *object)
                     FastVecSub(&workspace.math.delta, state, &workspace.math.work);
                     length = FastVecLength(&workspace.math.delta);
                     if (length != 0.0f) {
-                        FastVecSub(&workspace.math.difference, &workspace.math.point, object + 0x10);
+                        FastVecSub(&workspace.math.difference, &workspace.math.point, object->position);
                         projection = FastVecDot(&workspace.math.difference, &direction);
                         FastVecScale(&workspace.math.projection, &direction, projection);
                         FastVecSub(&workspace.math.perpendicular, &workspace.math.difference, &workspace.math.projection);
@@ -199,7 +200,7 @@ void UpdateBouncingBlastProjectile(char *object)
         workspace.impact.kind = 3;
         workspace.impact.force.f[3] = 5627.9248046875f;
         workspace.impact.enabled = 1;
-        workspace.impact.object_class = *(short *)(object + 0xAA);
+        workspace.impact.object_class = object->oclass;
         range = *(int *)(state + 0x24) != 0 ? 8.0f : 2.0f;
         if (FastDecTimer(state + 0x20) != 0 ||
             (contacts > 0 && (unsigned int)(contact_kind - 1) <= 1)) {
@@ -207,7 +208,7 @@ void UpdateBouncingBlastProjectile(char *object)
         } else {
             if (*(short *)(state + 0x22) == 0) {
                 int count, i;
-                count = coll_process_hit(object + 0x10, range, 1, g_hero_moby, 0);
+                count = coll_process_hit(object->position, range, 1, g_hero_moby, 0);
                 for (i = 0; i < count; i++) {
                     char *target = g_area_hit_targets[i];
                     char *description = moby_get_private_value_0(target);
@@ -218,9 +219,9 @@ void UpdateBouncingBlastProjectile(char *object)
                         triggered = 1;
                         if (special == 0) {
                             if (*(int *)(state + 0x24) != 0)
-                                StartAttachedEffect(target, 0x4C, *(void **)(object + 0xB8));
+                                StartAttachedEffect(target, 0x4C, object->parent);
                             else
-                                StartAttachedEffect(target, 0x25, *(void **)(object + 0xB8));
+                                StartAttachedEffect(target, 0x25, object->parent);
                         }
                         break;
                     }
@@ -237,7 +238,7 @@ void UpdateBouncingBlastProjectile(char *object)
             blast_range = 0.6f;
             if (*(int *)(state + 0x24) != 0)
                 blast_range = 2.4f;
-            SpawnExplosion(object + 0x10, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
+            SpawnExplosion(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
                           blast_range, 20.0f);
             table_clear_entry_flag(*(int *)(state + 0x28));
             DeleteMoby(object);

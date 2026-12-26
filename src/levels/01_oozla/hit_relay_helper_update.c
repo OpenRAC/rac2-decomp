@@ -1,11 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int TI128 __attribute__((mode(TI)));
 
 extern void DeleteMoby(void *);
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 extern void *moby_get_hit(void *, int, int);
 
@@ -43,20 +43,20 @@ extern int fast_dec_word_timer();
 /* func_L01_003A6280 is defined in L01_003A6280-helper-g8.c. */
 
 /* Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. */
-void hit_relay_helper_update(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
-    u8 *parent = *(u8 **)(vars + 0x50);
+void hit_relay_helper_update(Moby *object) {
+    u8 *vars = object->pvars;
+    Moby *parent = *(u8 **)(vars + 0x50);
     Params hit;
     void *result;
 
-    if (parent == 0 || *(s16 *)(parent + 0xAA) != *(s32 *)(vars + 0x54) ||
-        parent[0x20] == 0xFE || parent[0x20] == 0xFD) {
+    if (parent == 0 || parent->oclass != *(s32 *)(vars + 0x54) ||
+        parent->state == 0xFE || parent->state == 0xFD) {
         DeleteMoby(object);
         return;
     }
     {
         if (*(s32 *)(vars + 0x5C) != -1) {
-            moby_transform_joint_to_world(*(u32 *)(vars + 0x50), *(s32 *)(vars + 0x5C), object + 0x10);
+            moby_transform_joint_to_world(*(u32 *)(vars + 0x50), *(s32 *)(vars + 0x5C), object->position);
         }
         result = moby_get_hit(object, -1, 0);
         if (result != 0) {
@@ -70,7 +70,7 @@ void hit_relay_helper_update(u8 *object) {
             hit.f20 = *(u32 *)((u8 *)result + 0x30);
             QueueMobyImpact(*(u32 *)(vars + 0x50), &hit);
         }
-        object[0xA8] = 0xFF;
+        object->hit_slot = 0xFF;
     }
 }
 
@@ -108,7 +108,7 @@ extern void *g_contact_moby_list[];
 void swamp_beast_collect_nearby(void *object, void **list, int *found) {
     int i;
     int hit_count;
-    void *other;
+    Moby *other;
 
     memset(list, 0, 4);
     *found = 0;
@@ -119,9 +119,9 @@ void swamp_beast_collect_nearby(void *object, void **list, int *found) {
         other = g_contact_moby_list[i];
         if (other == 0)
             continue;
-        if (*(s16 *)((u8 *)other + 0xAA) != 0xA26 /* moby class 2598 */)
+        if (other->oclass != 0xA26 /* moby class 2598 */)
             continue;
-        *(u32 *)((u8 *)other + 0x9C) = 1;
+        other->ray_collision = 1;
         *(u8 *)((u8 *)g_contact_moby_list[i] + 0xBC) = 1;
         list[*found] = g_contact_moby_list[i];
         *found = *found + 1;
@@ -148,10 +148,10 @@ void swamp_beast_clear_collected_marks(char **list, int *count) {
    -ffast-math (the retail's min.s), which is a per-file flag. */
 
 /* Gives back this creature's place in its group, if it had taken one. */
-void swamp_beast_release_group_slot(u8 *object) {
-    char *vars = *(char **)(object + 0x68);
+void swamp_beast_release_group_slot(Moby *object) {
+    char *vars = object->pvars;
 
-    if (object[0x21] != 0xFF) {
+    if (object->group != 0xFF) {
         if (*(int *)(vars + 0x340) != 0) {
             fast_dec_word_timer(*(int **)(vars + 0x33C));
         }
@@ -160,11 +160,11 @@ void swamp_beast_release_group_slot(u8 *object) {
 }
 
 /* Takes a place in the creature's group if it has none yet, and counts it. Always returns 1. */
-int swamp_beast_claim_group_slot(u8 *object) {
-    char *vars = *(char **)(object + 0x68);
+int swamp_beast_claim_group_slot(Moby *object) {
+    char *vars = object->pvars;
     int result = 1;
 
-    if (object[0x21] != 0xFF) {
+    if (object->group != 0xFF) {
         if (*(int *)(vars + 0x340) == 0) {
             int *group_count = *(int **)(vars + 0x33C);
             *group_count = *group_count + 1;
@@ -187,7 +187,7 @@ extern void *part_l01_spawn_glow(void *, int, int, float, float, int);
 extern void value_set_and_smooth(u8 *, u8 *, s32, s32, f32);
 
 /* Throws a number of small particles around the object at the given height. A height of -1 means use the height of what it stands on. */
-void part_spawn_surface_particles(char *object, int count, float height)
+void part_spawn_surface_particles(Moby *object, int count, float height)
 {
     float position[4];
     float angle, radius, first, second;
@@ -195,13 +195,13 @@ void part_spawn_surface_particles(char *object, int count, float height)
     int life, left;
 
     if (height == -1.0f) {
-        state = *(char **)(object + 0x68);
+        state = object->pvars;
         if (*(int *)(state + 0x1E8) != -1 || *(int *)(state + 0x198) != 0)
             return;
         height = *(float *)(state + 0x1A0) + 0.015f;
     }
     if (height == 0.0f)
-        height = coll_probe_ground_height_below(object + 0x10, 0, 0.5f) + 0.025f;
+        height = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.025f;
     for (left = 0; left < count; left++) {
         angle = math_random_angle();
         radius = math_random_float_range(0.0f, 0.8f);
@@ -211,7 +211,7 @@ void part_spawn_surface_particles(char *object, int count, float height)
         position[0] = FastCos(angle) * radius;
         position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
-        FastVecAdd(position, position, object + 0x10);
+        FastVecAdd(position, position, object->position);
         position[2] = height;
         part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
     }
@@ -220,8 +220,8 @@ void part_spawn_surface_particles(char *object, int count, float height)
 /* Clears the measured 0x350 word when it is set, then draws the new duration
    if the old one is still short. */
 /* Runs the creature's timers each frame and picks a new random wait when the old one is short. */
-void swamp_beast_update_timers(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void swamp_beast_update_timers(Moby *object) {
+    u8 *vars = object->pvars;
     u16 flags;
 
     if (*(u32 *)(vars + 0x350) != 0) {
@@ -232,9 +232,9 @@ void swamp_beast_update_timers(u8 *object) {
     }
     if (*(u32 *)(vars + 0x244) != 1)
         fast_dec_word_timer(vars + 0x330);
-    flags = *(u16 *)(object + 0x96);
+    flags = object->state_time;
     if (flags < 65534)
-        *(u16 *)(object + 0x96) = flags + 1;
+        object->state_time = flags + 1;
     fast_dec_word_timer(vars + 0x32C);
     fast_dec_word_timer(vars + 0x334);
     value_set_and_smooth(object, vars + 0x250, 6, 1, 4.0f);
@@ -251,8 +251,8 @@ extern float vec_distance_xy(void *, void *);
    func_00282E80 rates highest against D_00189EA0 to OUT (its rating at +0xC), then stores
    func_002A89A8's value for it at +0x8. A position is the 16-byte record at +0x30 of the
    index's 0x80-byte entry in the D_L01_001B264C table. */
-void swamp_beast_find_best_patrol_position(u8 *object, u8 *result) {
-    s32 *index_list = (s32 *)(*(u8 **)(object + 0x68) + 0x310);
+void swamp_beast_find_best_patrol_position(Moby *object, u8 *result) {
+    s32 *index_list = (s32 *)(object->pvars + 0x310);
     u8 pos[16] __attribute__((aligned(16)));
     s32 count = 4;
     f32 rating;

@@ -1,5 +1,6 @@
 /* func_PAL_L00_003AD088, the PAL copy of func_L00_003A98E8: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L00_003A9798 becomes func_PAL_L00_003ACF38. */
 #include "common.h"
+#include "structs/moby.h"
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -44,7 +45,6 @@ typedef struct {
     ProjectileVector normal;
 } ProjectileCollision;
 
-extern char *CreateMoby(int);
 extern float math_random_angle(void);
 extern float math_random_signed_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -77,22 +77,22 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
     ProjectilePoint step;
     ProjectilePoint forward;
     ProjectilePoint projected;
-    char *moby = CreateMoby(0x5D8);
+    Moby *moby = CreateMoby(0x5D8);
     char *hit;
     ProjectileVars *vars;
     float along;
 
     if (moby != 0) {
-        *(unsigned char *)(moby + 0x20) = 0;
-        *(unsigned char *)(moby + 0x30) = 255;
-        *(short *)(moby + 0x32) = 255;
-        *(unsigned char *)(moby + 0x31) = 1;
-        vars = *(ProjectileVars **)(moby + 0x68);
-        *(float *)(moby + 0xF8) = math_random_angle();
-        *(float *)(moby + 0xF4) = math_random_angle();
-        *(float *)(moby + 0xF0) = math_random_angle();
-        *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * 0.5f;
-        qcopy(moby + 0x10, position);
+        moby->state = 0;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        vars = moby->pvars;
+        moby->rot[2] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[0] = math_random_angle();
+        moby->scale = *(float *)(moby->pclass + 0x24) * 0.5f;
+        qcopy(moby->position, position);
         vec_scale_to_length(vars, velocity, speed);
         qcopy(&vars->backup, vars);
 
@@ -120,12 +120,12 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
                 || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
-                qcopy(moby + 0x10, &ref_L00_003A98E8_0.point);
+                qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, 0.040000003f);
                 SpawnExplosionEffects_pal(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
-                projectile_damage_nearby_on_hit_pal(moby, vars, moby + 0x10, 0);
+                projectile_damage_nearby_on_hit_pal(moby, vars, moby->position, 0);
                 DeleteMoby(moby);
                 return 0;
             }
@@ -133,7 +133,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
 
         vars->effect = part_alloc_effect_slot(moby, 0, 1, 1, 1);
         if (ref_L00_003A98E8_1) {
-            gravity_get_up_direction(moby + 0x10, forward, 1);
+            gravity_get_up_direction(moby->position, forward, 1);
             along = FastVecDot(forward, vars);
             FastVecScale(projected, forward, along);
             FastVecSub(vars, vars, projected);

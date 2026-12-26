@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_US2_L00_0037F858, the v2.00 copy of func_L00_0037E418: the same C, with five more calls. */
 extern unsigned int D_L00_001B26B4_1;
 extern int g_fade_level[] __attribute__((sda));
@@ -36,7 +38,7 @@ void level_init_object_tables_us2(void)
     int i;
     int empty;
     union { int q __attribute__((mode(TI))); float f[4]; } position;
-    unsigned char *object;
+    Moby *object;
     g_active_tether_object = 0;
     entry = g_object_table_area;
     do {
@@ -74,8 +76,8 @@ void level_init_object_tables_us2(void)
     position.f[2] = 5.0f;
     object = moby_place_fixed_id_object(&position);
     g_object_table_ptrs[0] = object;
-    *(int *)(object + 0x98) = 0;
-    *(unsigned short *)(object + 0x34) |= 2;
+    object->collision = 0;
+    object->flags |= 2;
     g_fade_level[0] = 0;
     D_L00_001B26B4_1 = 0;
     CollectClass135FObjects();

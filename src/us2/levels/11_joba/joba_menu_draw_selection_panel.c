@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L11_004455E0: the Joba copy of func_US2_L02_003FF808 (src/us2/levels/02_maktar_nebula/
  * L02_003FF808-g8.c), v2.00's menu panel, with this level's data (named as in v1.01's
@@ -104,11 +105,11 @@ static __inline__ int hud_coord1(float value, float scale, float half)
 
 /* Draws the Joba menu's selection panel: the challenge title, its best score and count, and the previous and next hints. (USA v2.00) */
 /* Draws the Joba menu's selection panel: the challenge title, its best score and count, and the previous and next hints. (USA v2.00) */
-void joba_menu_draw_selection_panel_us2(unsigned char *object) {
+void joba_menu_draw_selection_panel_us2(Moby *object) {
     unsigned char box[32]; char buffer[64];
     unsigned char *state; char *text,*unit,*str; int *x5,*x7,*x8; int i,value,y2,y3,y4,y5,y6,y7,y8,bx,by,bh; u64 c1,c2,c3,c4,c5,c6,c7,c8; float half,h;
     joba_menu_draw_help_prompts(object,1);
-    state=*(unsigned char **)(object+0x68);
+    state=object->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_title_text_id(SEL)));
     bx=hud_coord((float)g_selection_panel_x, g_hud_label_y_param, 0.5f);
     by=hud_coord((float)g_selection_panel_y, g_hud_label_y_param, 0.5f);

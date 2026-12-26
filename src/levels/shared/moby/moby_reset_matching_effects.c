@@ -1,15 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-#include "include_asm.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed char s8;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -73,7 +65,7 @@ extern L04Base004 g_conversation_entry_list;
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */
 /* Same body as func_L04_00439870, with this function's own callees. */
-void moby_reset_matching_effects(u8 *moby) {
+void moby_reset_matching_effects(Moby *moby) {
     u32 *elem;
     s32 i;
 
@@ -81,7 +73,7 @@ void moby_reset_matching_effects(u8 *moby) {
         if (g_unlocked_item_flags != 0) {
             for (i = 0; i < g_conversation_entry_list.count; i++) {
                 elem = g_conversation_entry_list.entries[i];
-                if (*(s16 *)((u8 *)elem + 0xAA) == *(s16 *)(moby + 0xAA)) {
+                if (*(s16 *)((u8 *)elem + 0xAA) == moby->oclass) {
                     if (g_effect_reset_byte_b == 0) {
                         func_3325E0(elem, 0, &g_effect_reset_byte_a);
                         g_effect_scale_x = 2.75f;

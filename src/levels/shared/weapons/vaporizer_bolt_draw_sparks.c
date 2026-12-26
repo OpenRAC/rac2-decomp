@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; struct { float x, y, z, w; } f; } Vector;
 typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
@@ -37,11 +38,11 @@ extern void draw_world_quad(void *, void *, int);
 
 /* Draws every active spark sprite of the bolt. Each one fades, changes size and colour, and is
    turned to face the camera. */
-void vaporizer_bolt_draw_sparks(char *object)
+void vaporizer_bolt_draw_sparks(Moby *object)
 {
     Packet packet;
     Vector up, matrix[4], point, rotated;
-    char *context = *(char **)(object + 0x68);
+    char *context = object->pvars;
     char *base, *table;
     Particle *particle;
     float alpha, sizeX, t, width, height, pulseX, pulseY, phaseCos, phaseSin, rotationCos, rotationSin, blend;

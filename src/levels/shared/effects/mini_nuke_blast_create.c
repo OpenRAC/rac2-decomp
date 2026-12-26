@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -6,7 +8,6 @@ typedef struct {
     char pad[0x20];
 } Local51C0;
 
-extern char *CreateMoby(int);
 extern void euler_rotation_basis(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -25,8 +26,8 @@ extern char g_hero_moby[];
 char *mini_nuke_blast_create(TI128 *position, TI128 *direction)
 {
     Local51C0 local;
-    char *blast = CreateMoby(0xC06 /* moby class 3078 */);
-    char *data = *(char **)(blast + 0x68);
+    Moby *blast = CreateMoby(0xC06 /* moby class 3078 */);
+    char *data = blast->pvars;
     char *basis;
     char *axis;
     char *point;
@@ -35,15 +36,15 @@ char *mini_nuke_blast_create(TI128 *position, TI128 *direction)
 
     if (blast != 0) {
         header = 0xFF;
-        *(short *)(blast + 0x32) = header;
-        *(char *)(blast + 0x30) = header;
-        *(unsigned short *)(blast + 0x34) |= 0x100;
-        *(char *)(blast + 0x20) = 0;
-        point = blast + 0x10;
+        blast->draw_dist = header;
+        blast->update_dist = header;
+        blast->flags |= 0x100;
+        blast->state = 0;
+        point = blast->position;
         *(TI128 *)point = *position;
         *(TI128 *)data = *direction;
-        basis = blast + 0xC0;
-        axis = blast + 0xE0;
+        basis = blast->rot_rows;
+        axis = blast->rot_rows[2];
         euler_rotation_basis(basis, *(char **)g_hero_moby + 0xF0);
         gravity_get_up_direction(point, &local.v2, 1);
         vec_scale_to_length(&local.v2, &local.v2, 1.0f);

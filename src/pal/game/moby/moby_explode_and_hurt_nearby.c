@@ -7,6 +7,7 @@
  * normalize result is dead. Its own -G8 unit (default -O2 -G8 -ffunction-sections).
  */
 #include "common.h"
+#include "structs/moby.h"
 extern void vec_scale_to_length(void *, void *, float);
 typedef int Quadword __attribute__((mode(TI)));
 
@@ -118,11 +119,11 @@ void moby_explode_and_hurt_nearby_pal(char *object)
         char **list = g_nearby_mobys;
         k = count;
         do {
-            char *moby = *list;
-            if (*(short *)(*(char **)(moby + 0x24) + 0x46) == 5
-                || (*(unsigned short *)(moby + 0x34) & 0x4000)) {
+            Moby *moby = *list;
+            if (*(short *)(moby->pclass + 0x46) == 5
+                || (moby->flags & 0x4000)) {
                 float radius;
-                FastVecSub(direction, moby + 0x10, object + 0x10);
+                FastVecSub(direction, moby->position, object + 0x10);
                 vec_scale_to_length(direction, direction, 1.0f);
                 vec_scale_to_length(hit.vector, hit.vector, 1.0f);
                 radius = 10.0f;
@@ -134,7 +135,7 @@ void moby_explode_and_hurt_nearby_pal(char *object)
                 hit.source = 3;
                 hit.flag = 1;
                 hit.type = 5;
-                hit.oclass = *(short *)(moby + 0xAA);
+                hit.oclass = moby->oclass;
                 QueueMobyImpact(moby, &hit);
             }
             list++;

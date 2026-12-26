@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void SetDeathBits_pal(void *, int, int);
 extern void snd_stop_voice(int);
@@ -18,8 +19,8 @@ extern u8 g_hero_position[];
 extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles a group member being killed: stops its sound, spawns an explosion and debris, and either respawns it or removes it (PAL: 50 Hz timings). */
-void entity_handle_death_or_respawn_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void entity_handle_death_or_respawn_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     int slot;
     u8 *sound_slot;
     u8 *moby_pos;
@@ -41,7 +42,7 @@ void entity_handle_death_or_respawn_pal(u8 *moby) {
     }
     *(s32 *)(vars + 0x264) = -1;
     PlayMobySound(0, 0, moby);
-    moby_pos = moby + 0x10;
+    moby_pos = moby->position;
     explosion_pos.q = 0;
     explosion_pos.f[2] = 0.5f;
     FastVecAdd(&explosion_pos, &explosion_pos, moby_pos);
@@ -59,8 +60,8 @@ void entity_handle_death_or_respawn_pal(u8 *moby) {
     *(u16 *)(vars + 0x21A) = count;
     if ((s16)count != -1) {
         *(s16 *)(vars + 0x88) = 0;
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 8, 4);
         vars[0x2E] = 1;
         *(f32 *)(vars + 0x20) = *(s16 *)(vars + 0x24);
@@ -84,19 +85,19 @@ extern float g_particle_pair_scale_range[] __attribute__((sda));
 extern int g_particle_pair_kind __attribute__((sda));
 
 /* Emit two particles at opposite local offsets, including platform motion. */
-void entity_spawn_particle_pair_pal(char *moby)
+void entity_spawn_particle_pair_pal(Moby *moby)
 {
     float carry_delta[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int side;
 
     qzero_nc(angles);
     if (*(void **)(vars + 0x260)) {
-        moby_transform_point_and_rotation_by_parent(moby, *(void **)(vars + 0x260), moby + 0x10, angles, carry_delta, angles);
-        FastVecSub(carry_delta, carry_delta, moby + 0x10);
+        moby_transform_point_and_rotation_by_parent(moby, *(void **)(vars + 0x260), moby->position, angles, carry_delta, angles);
+        FastVecSub(carry_delta, carry_delta, moby->position);
     } else {
         qzero_nc(carry_delta);
     }
@@ -112,9 +113,9 @@ void entity_spawn_particle_pair_pal(char *moby)
                       g_particle_pair_lift_speed[0] * (0.020000001f));
         FastVecAdd(velocity, velocity, carry_delta);
         life = ((s32)(math_random_int_range(g_particle_pair_value_range[0], g_particle_pair_value_range[1])) * 5 + 2) / 6;
-        matrix_mul_vec3(position, position, moby + 0xC0);
+        matrix_mul_vec3(position, position, moby->rot_rows);
         life = (unsigned char)life;
-        FastVecAdd(position, position, moby + 0x10);
+        FastVecAdd(position, position, moby->position);
         scale = math_random_float_range(g_particle_pair_scale_range[0], g_particle_pair_scale_range[1]);
         random_byte = math_random_int_below(255);
         part_spawn_hero_relative(position, velocity, g_particle_pair_kind, scale, life, (unsigned char)random_byte, 0);

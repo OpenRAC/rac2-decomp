@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float g_actor_cycle_timer_rate __attribute__((sda));
 
@@ -67,8 +65,8 @@ extern Hero g_hero_state;
    The flag is a plain extern int: the assembler decides each access at its use, a gp-relative one
    inside a delay slot and the absolute lui/lw pair elsewhere, as retail has them. */
 /* Checks whether the hero is above or below a set height and turns the actor area flags on or off. */
-void hero_update_height_zone_flags(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void hero_update_height_zone_flags(Moby *moby) {
+    char *state = moby->pvars;
     float distance;
 
     if (g_hero_state.f88 < 420.0f && *(float *)(state + 0x98) >= 420.0f) {
@@ -117,12 +115,6 @@ extern char *g_arena_challenge_table_2[] __attribute__((sda));
 /* Whether the pair of table entries the object names still agree with its own four words. */
 /* func_L02_003FCBF0 is defined in L02_003FCBF0-g8.c. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
@@ -191,8 +183,8 @@ extern void teleporter_bind_captured_object(char *, char *, f32, f32);
     }
 
 /* Tells nearby enemies from two groups to attack, a few at a time. */
-void arena_command_group_attacks(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void arena_command_group_attacks(Moby *moby) {
+    char *state = moby->pvars;
     char *rec = *(char **)(g_arena_challenge_table_2[*(s16 *)(state + 0x120)] + 4)
                 + *(s16 *)(state + 0x122) * 0x14;
     char *buf[16];
@@ -218,8 +210,8 @@ extern char g_hero_position[];
    func_L02_003D77B8 both return non-zero goes into the slot; if the slot is still empty, the
    first one with func_L02_003D77B8 non-zero that is more than 30.0 away from D_00189EA0. */
 /* Picks a nearby entity for this actor to watch and stores it in a free slot. */
-void actor_pick_watched_entity(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void actor_pick_watched_entity(Moby *moby) {
+    char *state = moby->pvars;
     char *rec = *(char **)(g_arena_challenge_table_2[*(s16 *)(state + 0x120)] + 4) + *(s16 *)(state + 0x122) * 0x14;
     char *at = state + GROUP(0xD8) * 4;
     char *slot = *(char **)(at + 0xA8);
@@ -315,8 +307,8 @@ extern int MemcardSave(int, int);
    D_001395B8 is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
 /* Starts a scene, adds up the score, and counts how often it was shown. */
-void scene_start_count_views(char *moby, int sceneKind) {
-    char *state = *(char **)(moby + 0x68);
+void scene_start_count_views(Moby *moby, int sceneKind) {
+    char *state = moby->pvars;
     int savedWord;
     char *hero;
     int score;
@@ -416,9 +408,9 @@ extern s32 arena_start_announcer_message(char *, s32);
    state's half-word at 0x1F4 (0x200) is set, and 0x13 (0x19) when that float is not above zero,
    unless the half-word at 0x1F6 (0x202) is set.  A positive pick is handed to func_L02_00400650. */
 /* Chooses which message the actor says about the entity it is watching (Chainblade or Brawler Legs). */
-void actor_pick_watched_message(char *moby) {
-    char *state = *(char **)(moby + 0x68);
-    char *target = *(char **)(state + 0xD0);
+void actor_pick_watched_message(Moby *moby) {
+    char *state = moby->pvars;
+    Moby *target = *(char **)(state + 0xD0);
     char *chainbladeVars;
     char *brawlerVars;
     char *flagAddr;
@@ -427,9 +419,9 @@ void actor_pick_watched_message(char *moby) {
     if (target == 0)
         return;
     msg = -1;
-    switch (*(s16 *)(target + 0xAA)) {
+    switch (target->oclass) {
     case 0x9F8: /* Chainblade */
-        chainbladeVars = *(char **)(target + 0x68);
+        chainbladeVars = target->pvars;
         if ((float)g_request_enabled_flag <= 0.0f) {
             msg = math_random_int_below(2) + 0x10;
             flagAddr = state + msg * 2;
@@ -446,7 +438,7 @@ void actor_pick_watched_message(char *moby) {
         }
         break;
     case 0xA44: /* B2 Brawler Legs */
-        brawlerVars = *(char **)(target + 0x68);
+        brawlerVars = target->pvars;
         if ((float)g_request_enabled_flag <= 0.0f) {
             msg = math_random_int_below(2) + 0x16;
             flagAddr = state + msg * 2;
@@ -496,8 +488,8 @@ extern void gfx_add_draw_callback_first(void *, void *);
    D_001395B8[0x3C].  Otherwise, when func_L00_0032EF10(0x10, 0x3C, 0) holds, func_L02_003FCA80
    runs; if neither test holds the callback func_L02_003FF6E8 is registered for the object. */
 /* Handles the menu input that picks the next usable entry, or hands off to other actions. */
-void menu_select_next_usable(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void menu_select_next_usable(Moby *moby) {
+    char *state = moby->pvars;
     s32 i;
     Record *record;
 
@@ -559,9 +551,9 @@ extern s32 fast_dec_word_timer(void *);
    the ids 0x23/0x24 each have a variable of their own, as retail rebuilds the address from its
    high half and loads each id next to its store. */
 /* Picks a random idle message for the actor to say, from the ones not yet played. */
-void actor_pick_idle_message(char *moby, s32 countStep, float floatStep, float threshold) {
-    char *state = *(char **)(moby + 0x68);
-    char *msgSystem = g_music_state;
+void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float threshold) {
+    char *state = moby->pvars;
+    Moby *msgSystem = g_music_state;
     char *hero;
     char *hero2;
     s32 id23;
@@ -574,9 +566,9 @@ void actor_pick_idle_message(char *moby, s32 countStep, float floatStep, float t
     s32 count;
     float acc;
 
-    if (*(s32 *)(msgSystem + 0x68) != 0)
+    if ((s32)msgSystem->pvars != 0)
         return;
-    if (*(s32 *)(msgSystem + 0x24) != -1)
+    if ((s32)msgSystem->pclass != -1)
         return;
     if (*(s32 *)(state + 0xE4) != 0)
         return;
@@ -657,10 +649,10 @@ typedef struct {
    through cross-jumping after reload, which is why z keeps its own register ($f2). The stores
    are struct fields so the sda loads are not ordered behind them. */
 /* Creates or updates the helper object, with settings based on the watched entity, and removes it in other states. */
-void actor_update_helper_offsets(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void actor_update_helper_offsets(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    if (*(u8 *)(moby + 0x20) == 8) {
+    if (moby->state == 8) {
         Vec3 *obj = *(Vec3 **)(vars + 0xC0);
 
         if (obj == 0) {

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
 extern s32 IsPointInCuboid(void *point, s32 index);
@@ -17,17 +18,17 @@ extern s32 FloatToInt(float);
 extern u8 *g_orbiting_effect_type_table;
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound (USA v2.00 copy). */
-void two_step_hero_trigger_update_us2(u8 *entity) {
+void two_step_hero_trigger_update_us2(Moby *entity) {
     u8 *state;
     u32 substate;
     u8 mode;
 
-    state = *(u8 **)(entity + 0x68);
-    if (entity[0x20] == 0) {
-        entity[0x30] = 0xFF;
+    state = entity->pvars;
+    if (entity->state == 0) {
+        entity->update_dist = 0xFF;
         *(u16 *)(state + 0xE) = 0x28;
         *(u16 *)(state + 0xC) = 0;
-        entity[0x20] = 1;
+        entity->state = 1;
     }
     if (g_two_step_trigger_flag != 0)
         goto after;
@@ -36,7 +37,7 @@ void two_step_hero_trigger_update_us2(u8 *entity) {
             subtitle_request_voice_line_us2(0xA27, 0x7E);
     }
 after:
-    mode = entity[0x20];
+    mode = entity->state;
     if (mode != 1)
         goto end;
     substate = *(u32 *)(state + 0x8);

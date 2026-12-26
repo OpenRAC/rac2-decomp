@@ -8,6 +8,7 @@
  * unreduced; locals holding the bounds are strength-reduced.  The scene timer is read before the
  * table address so that the hoisted state address comes first. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -64,21 +65,22 @@ void UpdateDamoselTimedExplosions(void)
 {
     float position[4] __attribute__((aligned(16)));
     int i, j, k, timer;
-    unsigned char *object, *state;
+    Moby *object;
+    unsigned char *state;
     SceneMoby *moby;
     ExplosionSpot *spot;
 
     anim_start_startup_animations();
     for (i = 0; i < g_scene_movables_state.count; i++) {
         object = g_scene_movables_state.objects[i];
-        if (object && *(short *)(object + 0xAA) == 0xE29 /* moby class 3625 */) {
-            *(unsigned short *)(object + 0x34) |= 0x800;
+        if (object && object->oclass == 0xE29 /* moby class 3625 */) {
+            object->flags |= 0x800;
         }
-        if (*(short *)(object + 0xAA) == 0xD54 /* moby class 3412 */) {
+        if (object->oclass == 0xD54 /* moby class 3412 */) {
             UpdateEquipmentPieces(object);
         }
-        if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS) {
-            state = *(unsigned char **)(object + 0x68);
+        if (object && object->oclass == MOBY_CLASS_TV_SCREENS) {
+            state = object->pvars;
             if (state) {
                 math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
             }

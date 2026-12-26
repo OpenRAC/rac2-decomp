@@ -3,6 +3,7 @@
    0.020000001f. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *level_get_slot_body(int a0, int a1);
 
@@ -32,9 +33,9 @@ typedef struct {
    rates come from level tuning values, then func_L00_003F5870 lays out its offset and
    the entry's joint count advances. The record offset is computed once and added to the
    reloaded chain pointer at every store, as retail's addu order shows. */
-void vaporizer_add_chain_joint_pal(char *object, char *position)
+void vaporizer_add_chain_joint_pal(Moby *object, char *position)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char **table = (char **)level_get_slot_body(0xc04, *(short *)(state + 0x1a));
     short index = *(short *)(state + 0x20);
     char **entry;

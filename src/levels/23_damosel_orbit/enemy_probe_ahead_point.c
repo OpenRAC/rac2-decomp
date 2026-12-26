@@ -1,6 +1,7 @@
 #include "names.h"
 /* Casts the ray ahead of the object and, on a hit, places the follow point against the surface. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -24,9 +25,9 @@ extern int CollLine(void *, void *, int, int, int);
 #define F(i, k) (((float *)&loc[i])[k])
 
 /* Fires a ray ahead of the enemy; on a hit it picks a new point to move toward next to the wall and returns 1. */
-int enemy_probe_ahead_point(char *moby) {
+int enemy_probe_ahead_point(Moby *moby) {
     TI128 loc[8];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int value;
     TI128 *hit_info;
     TI128 *hit_normal;
@@ -42,10 +43,10 @@ int enemy_probe_ahead_point(char *moby) {
     F(2, 1) = (float)value * 0.4285714626f + -1.5f;
     F(2, 2) = *(float *)(vars + 0x54) + *(float *)(vars + 0x50);
     loc[1] = loc[2];
-    FastVecScale(&loc[0], moby + 0xE0, F(0, 2));
-    FastVecAdd(&loc[0], &loc[0], moby + 0x10);
-    matrix_mul_vec3(&loc[1], &loc[1], moby + 0xC0);
-    FastVecAdd(&loc[1], &loc[1], moby + 0x10);
+    FastVecScale(&loc[0], moby->rot_rows[2], F(0, 2));
+    FastVecAdd(&loc[0], &loc[0], moby->position);
+    matrix_mul_vec3(&loc[1], &loc[1], moby->rot_rows);
+    FastVecAdd(&loc[1], &loc[1], moby->position);
     if (CollLine(&loc[0], &loc[1], 0x12, 0, 0) != 0) {
     hit_info = &g_coll_line_hit_point_2[2];
     hit_normal = &loc[2];
@@ -63,7 +64,7 @@ int enemy_probe_ahead_point(char *moby) {
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
     follow_point = (TI128 *)(vars + 0x2D0);
-    FastVecAdd(follow_point, moby + 0x10, &loc[6]);
+    FastVecAdd(follow_point, moby->position, &loc[6]);
     clamped_point = &loc[7];
     FastVecSub(clamped_point, follow_point, g_camera_position);
     vec_scale_to_length(clamped_point, clamped_point, g_mothership_surface_radius);

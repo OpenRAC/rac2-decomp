@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
@@ -10,10 +10,10 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(char *);
 
 /* A rotating trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
-void spinning_trigger_burst_update_pal(char *moby)
+void spinning_trigger_burst_update_pal(Moby *moby)
 {
-    int state = *(unsigned char *)(moby + 0x20);
-    char *vars = *(char **)(moby + 0x68);
+    int state = moby->state;
+    char *vars = moby->pvars;
     float vec[4];
     char *effect_slot;
     char *hit_moby;
@@ -33,7 +33,7 @@ void spinning_trigger_burst_update_pal(char *moby)
             }
             moby_set_state(moby, 2, -1);
         }
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         *(TI128 *)vec = 0;

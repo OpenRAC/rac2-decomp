@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
@@ -50,10 +51,10 @@ extern void moby_draw_attached_effect(void *);
 typedef struct { char *target; int pad04; float timer; s16 delay; s16 repeat; } BeamState;
 
 /* Updates the Hoverbomb Gun moby: handles the button press, the delay and the repeat timer, and keeps the projectile target. */
-void hoverbomb_gun_update(unsigned char *object) {
+void hoverbomb_gun_update(Moby *object) {
     float origin[4];
     AimEntry *entry;
-    BeamState *state = *(BeamState **)(object + 0x68);
+    BeamState *state = object->pvars;
     char *member;
     u32 color;
     int allowed;
@@ -62,33 +63,33 @@ void hoverbomb_gun_update(unsigned char *object) {
     moby_init_vars_once(object);
     if (H->i[2213] == 1) hero_l00_set_move_state(29, 1);
     if (H->ptr[1300] != 0) H->ptr[766] = H->ptr[1300];
-    if (object[0x42] == object[0x43] && (object[0x60] & 2))
+    if (object->seq == object->next_seq && (object->anim_flags & 2))
         anim_start_blended_with_flags(object, 1, 0, 10, 0);
     if (state->repeat != 0 && FastDecTimer(&state->repeat)) cancel_hero_item_animation();
-    matrix_mul_vec3(origin, g_hoverbomb_gun_offset, object + 0xC0);
-    FastVecAdd(origin, origin, object + 0x10);
+    matrix_mul_vec3(origin, g_hoverbomb_gun_offset, object->rot_rows);
+    FastVecAdd(origin, origin, object->position);
     fast_dec_float_timer(&state->timer);
     allowed = 1;
     if (H->i[2213] == 29) {
         if (!fast_dec_word_timer(&H->i[2381])) allowed = 0;
         else {
-            if (state->timer > 0.0f || !get_ammo(-1) || object[0x20] != 1)
+            if (state->timer > 0.0f || !get_ammo(-1) || object->state != 1)
                 color = 0x600000FF;
             else color = 0x600FFF0F;
             hud_add_moby_marker(1.0f, 0.0f, 90.0f, object, color, 0, 31, -1, 4);
         }
     } else H->i[2381] = 40;
-    phase = (u8)object[0x20];
+    phase = (u8)object->state;
     if (phase == 1) {
         if (g_game_l00_mode != 0 || state->timer != 0.0f || H->b[8892] != 0 ||
-            (u8)object[0x42] > 1 || !(PAD->u[104] & H->u[1164]) || H->i[1168] < 23 || !allowed) return;
+            (u8)object->seq > 1 || !(PAD->u[104] & H->u[1164]) || H->i[1168] < 23 || !allowed) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
             g_hoverbomb_fire_held = phase;
             anim_start_blended_with_flags(object, 2, 4, 2, 0);
             PlayMobySound(0, 0, object);
             start_equipped_item_animation();
-            object[0x20] = 2;
+            object->state = 2;
             state->delay = g_hoverbomb_fire_delay;
             state->repeat = g_hoverbomb_fire_repeat;
         } else if ((PAD->u[105] & H->u[1164]) || g_hoverbomb_fire_held == 1) {
@@ -100,13 +101,13 @@ void hoverbomb_gun_update(unsigned char *object) {
     } else if (phase == 2) {
         if (!FastDecTimer(&state->delay)) return;
         moby_fire_shot(object, origin);
-        object[0x20] = 3;
+        object->state = 3;
     } else {
         member = state->target;
         if ((member == 0 || *(s16 *)(member + 0xAA) != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member[0x20] == 0xFE ||
              (u8)member[0x20] == 0xFD) && !(PAD->u[104] & H->u[1164])) {
             state->target = 0;
-            object[0x20] = 1;
+            object->state = 1;
         }
     }
 }

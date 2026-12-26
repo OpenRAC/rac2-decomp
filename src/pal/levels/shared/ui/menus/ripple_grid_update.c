@@ -1,5 +1,6 @@
 /* func_PAL_L06_003E93C8, the PAL copy of func_L06_003E5D30: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) L06GridVector;
 typedef struct {
     L06GridVector point[4][30][20];
@@ -22,12 +23,12 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 
 /* Updates the ripple grid: four groups of twenty-by-ten wave points that are started in turn, spread out and fade (PAL: 50 Hz timings). */
-void ripple_grid_update_pal(u8 *moby)
+void ripple_grid_update_pal(Moby *moby)
 {
-    L06Grid *grid = *(L06Grid **)(moby + 0x68);
+    L06Grid *grid = moby->pvars;
     L06GridVector random_dirs[20][10];
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (g_current_map_index == 10 && g_screen_mode_flag[0] == 1) {
             DeleteMoby(moby);
@@ -45,7 +46,7 @@ void ripple_grid_update_pal(u8 *moby)
                 grid->timer[3][i] = delay + 34;
             }
         }
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1: {
         int group, col, row;

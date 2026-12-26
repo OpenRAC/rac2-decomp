@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 extern char g_hero_state[];
@@ -92,7 +92,6 @@ void level_update_glow_objects_pal(char *arg0)
 
 
 extern char D_00189E20_4D98[];
-extern char *CreateMoby(int);
 extern void part_spawn_effect_from_record(char *);
 extern void update_hero_item_mobys(char *);
 
@@ -101,22 +100,22 @@ extern void update_hero_item_mobys(char *);
    the two level entry points on the argument. */
 void level_spawn_glow_object_pal(char *arg0) {
     char *base = D_00189E20_4D98;
-    char *node;
+    Moby *node;
 
     *(int *)(base + 0x12E8) = 0x2F;
     if (*(int *)(base + 0x12C0) == 0) {
         node = CreateMoby(0x50A);
         if (node != 0) {
-            *(unsigned short *)(node + 0x32) = 0x20;
-            *(unsigned short *)(node + 0x34) =
-                *(unsigned short *)(node + 0x34) | 2;
-            *(unsigned char *)(node + 0x31) = 1;
-            *(unsigned long *)(node + 0x38) = 0x20202000000000UL;
-            *(int *)(node + 0x64) = 0;
-            if (*(unsigned char *)(*(int *)(node + 0x24) + 6) != 0)
-                *(unsigned char *)(node + 0x63) = 0x10;
-            *(unsigned short *)(node + 0x34) =
-                *(unsigned short *)(node + 0x34) | 0x800;
+            node->draw_dist = 0x20;
+            node->flags =
+                node->flags | 2;
+            node->in_view = 1;
+            node->light = 0x20202000000000UL;
+            *(int *)&node->update = 0;
+            if (*(unsigned char *)((int)node->pclass + 6) != 0)
+                node->metal_dist = 0x10;
+            node->flags =
+                node->flags | 0x800;
             *(int *)(base + 0x12C0) = (int)node;
             *(int *)(base + 0x12E4) = 2;
         }

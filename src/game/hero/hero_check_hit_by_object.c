@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern long long GetEffectTextureDescriptor(char *p);
 
@@ -142,43 +143,43 @@ extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 
 /* Checks the player and records in the owner whether he can be hurt; if he can, raises his hit counter. */
-void hero_check_hit_by_object(char *self)
+void hero_check_hit_by_object(Moby *self)
 {
-    unsigned char *player = g_hit_result[0];
-    char *vars = *(char **)(self + 0x68);
+    Moby *player = g_hit_result[0];
+    char *vars = self->pvars;
     unsigned char *player_vars;
     char *game_state;
     if (player == 0)
         return;
-    if (*(short *)(*(char **)(player + 0x24) + 0x46) != 18)
+    if (*(short *)(player->pclass + 0x46) != 18)
         return;
-    player_vars = *(unsigned char **)(player + 0x68);
+    player_vars = player->pvars;
     if (player_vars != 0) {
         if (*(short *)(player_vars + 0x16) == 0) {
             if (player_vars[0x14] != 0) {
-                player[0xBC] += 2;
-                if (player[0xBC] >= 25) {
+                player->unk_BC += 2;
+                if (player->unk_BC >= 25) {
                     game_state = g_music_state;
                     if (*(short *)(game_state + 0x72) == 3 && *(short *)(game_state + 0x6C) < 6000)
                         snd_resume_music_stream();
                 }
-                if (player[0x21] != 255)
-                    moby_set_byte_on_group(player[0x21], player[0xBC]);
+                if (player->group != 255)
+                    moby_set_byte_on_group(player->group, player->unk_BC);
             }
             *(int *)(vars + 0x54) = 0;
         } else {
             *(int *)(vars + 0x54) = 1;
         }
     } else {
-        STUB_printf(g_str_hero_hit_by_object_debug, *(short *)(player + 0xAA));
+        STUB_printf(g_str_hero_hit_by_object_debug, player->oclass);
     }
 }
 
 /* Claims a free spark record for the owner and gives it a random direction. */
-void part_claim_spark_record(char *self)
+void part_claim_spark_record(Moby *self)
 {
     char *record = g_spark_records;
-    int *vars = *(int **)(self + 0x68);
+    int *vars = self->pvars;
     int i;
 
     for (i = 0; i < 100; i++) {
@@ -198,19 +199,19 @@ void part_claim_spark_record(char *self)
 }
 
 /* Moves the owner's spark records around it and frees each one after it has turned a full circle. */
-void part_update_orbiting_sparks(char *owner)
+void part_update_orbiting_sparks(Moby *owner)
 {
     int table_addr = (int)g_spark_records;
     char *spark_pos = (char *)(table_addr + 0x10);
     char *spark_aux = (char *)(table_addr + 0x20);
     int left = 99;
     char *spark_base = (char *)table_addr;
-    char *vars = *(char **)(owner + 0x68);
+    char *vars = owner->pvars;
     do {
         if (*(char **)(spark_pos + 0x24) == owner) {
-            matrix_mul_vec3(spark_pos, spark_base, owner + 0xC0);
+            matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
             vec_scale_to_length((float *)spark_aux, (float *)spark_pos, 1.0f);
-            FastVecAdd(spark_pos, spark_pos, owner + 0x10);
+            FastVecAdd(spark_pos, spark_pos, owner->position);
             *(float *)(spark_pos + 0x20) += 0.6283186078071594f;
             if (*(float *)(spark_pos + 0x20) >= 6.2831854820251465f) {
                 *(int *)(spark_pos + 0x24) = 0;
@@ -347,10 +348,10 @@ extern void FastVecScale(void *, void *, float);
 extern int fast_dec_word_timer(void *);
 
 /* Updates the owner's particles: their color fades, they spin and drift, and each is freed when its time is up. */
-void part_update_object_particles(void *owner) {
+void part_update_object_particles(Moby *owner) {
     F328Particle *particles = g_object_particles;
     F328Particle *particle;
-    F328Owner *vars = *(F328Owner **)((char *)owner + 0x68);
+    F328Owner *vars = owner->pvars;
     int i;
     float time_ratio;
     float half_value = 0.5f;
@@ -458,11 +459,11 @@ extern void RippleDisturb(int, int, int, float, float, float, float);
 extern int stub_empty_30(void);
 
 /* Checks whether the player is under the falling object and, if so, hurts him or locks on to him. */
-void hero_check_under_falling_object(char *self)
+void hero_check_under_falling_object(Moby *self)
 {
     unsigned char *hero_slot = g_hit_result[0];
-    char *vars = *(char **)(self + 0x68);
-    unsigned char *player;
+    char *vars = self->pvars;
+    Moby *player;
     unsigned char *player_vars;
     char *player_vars2;
     float aux_vec[4];
@@ -478,32 +479,32 @@ void hero_check_under_falling_object(char *self)
     player = hero_slot;
     if (lock_mode == 2)
         player = *(unsigned char **)(vars + 0x48);
-    if (*(short *)(*(char **)(player + 0x24) + 0x46) == 18) {
-        player_vars = *(unsigned char **)(player + 0x68);
+    if (*(short *)(player->pclass + 0x46) == 18) {
+        player_vars = player->pvars;
         if (player_vars != 0) {
             if (*(short *)(player_vars + 0x16) == 0) {
                 *(int *)&ground_vec[0] = 0;
                 if (lock_mode != 2)
-                    SampleSurfaceHeightMap(ground_vec, aux_vec, *(float *)(self + 0x10), *(float *)(self + 0x14), *(float *)(self + 0x18));
+                    SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
                     SampleSurfaceHeightMap(ground_vec, aux_vec, *(float *)(vars + 0x20), *(float *)(vars + 0x24), *(float *)(vars + 0x28));
-                player_vars2 = *(char **)(player + 0x68);
-                if (*(float *)(self + 0x18) > ground_vec[0] && *(float *)(player_vars2 + 0xC) == 0.0f) {
+                player_vars2 = player->pvars;
+                if (self->position[2] > ground_vec[0] && *(float *)(player_vars2 + 0xC) == 0.0f) {
                     *(unsigned char **)(vars + 0x48) = player;
                     *(int *)(vars + 0x38) = 2;
                     return;
                 }
                 if (player_vars[0x14] == 0) {
-                    RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, *(float *)(self + 0x10), *(float *)(self + 0x14), 0.5f, -0.03f);
+                    RippleDisturb(g_surface_height_tiles[0], g_surface_box_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
-                        player[0xBC] += 1;
-                        if (player[0xBC] >= 25) {
+                        player->unk_BC += 1;
+                        if (player->unk_BC >= 25) {
                             game_state = g_music_state;
                             if (*(short *)(game_state + 0x72) == 3 && *(short *)(game_state + 0x6C) < 6000)
                                 snd_resume_music_stream();
                         }
-                        if (player[0x21] != 255)
-                            moby_set_byte_on_group(player[0x21], player[0xBC]);
+                        if (player->group != 255)
+                            moby_set_byte_on_group(player->group, player->unk_BC);
                     }
                 }
                 *(int *)(vars + 0x44) = 0;
@@ -511,7 +512,7 @@ void hero_check_under_falling_object(char *self)
                 *(int *)(vars + 0x44) = 1;
             }
         } else {
-            STUB_printf(g_str_hero_under_falling_debug, *(short *)(player + 0xAA));
+            STUB_printf(g_str_hero_under_falling_debug, player->oclass);
         }
         *(int *)(vars + 0x38) = 1;
     } else {

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_oozla_intro_stage __attribute__((sda));
 
@@ -45,7 +45,7 @@ extern State g_ship_trail_state;
 void ship_build_trail_slices(void)
 {
     int entry_index;
-    void *moby;
+    Moby *moby;
     float scale;
     char *point;
     char *local_point;
@@ -60,13 +60,13 @@ void ship_build_trail_slices(void)
         entry_index = 1;
     if (entry_index != -1 && moby != 0) {
         if (g_ship_trail_state.entries[entry_index] != 0) {
-            char *position = moby + 0x10;
-            char *matrix = moby + 0xC0;
+            char *position = moby->position;
+            char *matrix = moby->rot_rows;
             g_ship_trail_state.mesh = (int)g_ship_trail_mesh;
             point = (char *)g_ship_trail_mesh + 0x20;
             local_point = (char *)&g_ship_trail_constants;
             i = 3;
-            scale = *(float *)(moby + 0x2C) / *(float *)(*(int *)(moby + 0x24) + 0x24);
+            scale = moby->scale / *(float *)((int)moby->pclass + 0x24);
             for (; i >= 0; i--) {
                 matrix_mul_vec3(point, local_point, matrix);
                 FastVecScale(point, point, scale);

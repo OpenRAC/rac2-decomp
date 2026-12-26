@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct Ctl { int f0, f4, f8, fC; } Ctl;
 extern int g_space_ship_max_health[] MACRO_ADDR;
@@ -9,12 +10,12 @@ extern float fast_vec_dist(void *, void *);
 extern float gravity_get_center_distance(void *);
 
 /* Looks for the nearest spawned pickup that the ship needs and is close enough. Copies its position to the output and returns 1 if found. */
-int pickup_find_nearest_needed(char *obj, Quadword *out) {
+int pickup_find_nearest_needed(Moby *obj, Quadword *out) {
     int count = g_space_ship_max_health[0];
     Ctl *ctl = g_space_ship_pickup_slots[0];
     int flags = 0, found = 0, i, bit;
     float best;
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     if (ctl->f8 <= 2) flags |= 2;
     if (ctl->fC <= 0) flags |= 2;
     if (*(float *)(state + 0x20) < (float)(count - count / 6)) flags |= 1;
@@ -25,7 +26,7 @@ int pickup_find_nearest_needed(char *obj, Quadword *out) {
             char **slot = g_pickup_slot_table[i];
             for (n = 49; n >= 0; n--, slot++) {
                 if (*slot) {
-                    float dist = fast_vec_dist(*slot + 0x10, obj + 0x10);
+                    float dist = fast_vec_dist(*slot + 0x10, obj->position);
                     if (dist < best && gravity_get_center_distance(*slot + 0x10) - g_planet_radius < 3.0f) {
                         qcopy_nc(out, *slot + 0x10);
                         best = dist;

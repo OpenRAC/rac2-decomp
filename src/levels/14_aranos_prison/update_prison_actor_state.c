@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int flag_set_first_pending(void *);
 extern int math_random_int_below(int);
@@ -23,17 +24,17 @@ extern int g_enemy_random_chance_range __attribute__((sda));
 extern char g_hero_position[];
 
 /* Updates the actor's animation, movement phases and hit response. */
-void UpdatePrisonActorState(char *self)
+void UpdatePrisonActorState(Moby *self)
 {
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     float target[4];
     unsigned long flags;
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         break;
     case 1:
         if (flag_set_first_pending(self)) {
-            if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 1)
+            if (self->next_seq != math_random_int_below(2) + 1)
                 anim_start_blended(self, math_random_int_below(2) + 1, 0, 10);
         }
         break;
@@ -44,7 +45,7 @@ void UpdatePrisonActorState(char *self)
             moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
                 a * 0.01666666753590107f, (b + b) * 4.848137450608192e-06f,
                 b * 0.0002908882452175021f);
-            if (*(unsigned char *)(self + 0x43) != math_random_int_below(4) + 6)
+            if (self->next_seq != math_random_int_below(4) + 6)
                 anim_start_blended(self, math_random_int_below(4) + 6, 0, 10);
             *(short *)(state + 0x770) = 0;
         } else if (path_advance(self, state + 0x700, *(int *)(state + 0x730), state + 0x770, 0, 2.0f)) {
@@ -53,70 +54,70 @@ void UpdatePrisonActorState(char *self)
         break;
     case 2:
         if (flag_set_first_pending(self)) {
-            if (*(unsigned char *)(self + 0x43) != 1)
+            if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 10);
-            *(unsigned char *)(self + 0xBC) = 0;
-            *(unsigned short *)(self + 0x96) = math_random_int_below(g_enemy_random_timer_max >> 1);
+            self->unk_BC = 0;
+            self->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
         } else {
             qcopy_nc(target, (void *)((*(int *)(state + 0x748) << 8) + (unsigned int)g_moby_l14_pool + 0x10));
             target[2] += 0.3f;
             actor_aim_at_target(self, g_moby_l14_pool + (*(int *)(state + 0x748) << 8) + 0x10);
-            if (*(unsigned char *)(self + 0xBC) == 0 && *(unsigned short *)(self + 0x96) > g_enemy_random_timer_max) {
-                *(unsigned short *)(self + 0x96) = math_random_int_below(g_enemy_random_timer_max >> 1);
-                if (math_random_int_below(5) != 0 && *(unsigned char *)(self + 0x43) != 5)
+            if (self->unk_BC == 0 && self->state_time > g_enemy_random_timer_max) {
+                self->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
+                if (math_random_int_below(5) != 0 && self->next_seq != 5)
                     anim_start_blended(self, 5, 0, 10);
             }
-            if (*(unsigned char *)(self + 0xBC) == 1 && (*(unsigned char *)(self + 0x60) & 2))
+            if (self->unk_BC == 1 && (self->anim_flags & 2))
                 moby_set_state(self, 2, -1);
         }
         break;
     case 4:
         if (flag_set_first_pending(self)) {
-            switch (*(unsigned char *)(self + 0xBC) = math_random_int_below(2)) {
+            switch (self->unk_BC = math_random_int_below(2)) {
             case 0:
-                if (*(unsigned char *)(self + 0x43) != 4)
+                if (self->next_seq != 4)
                     anim_start_blended(self, 4, 0, 10);
                 break;
             case 1:
-                if (*(unsigned char *)(self + 0x43) != 3)
+                if (self->next_seq != 3)
                     anim_start_blended(self, 3, 0, 10);
                 break;
             }
         }
         if (*(int *)(state + 0x764) != -1)
             actor_aim_at_target(self, g_platform_projection_table + (*(int *)(state + 0x764) << 7) + 0x30);
-        if (*(unsigned char *)(self + 0x60) & 2)
+        if (self->anim_flags & 2)
             moby_set_state(self, 5, 2);
         break;
     case 5:
         if (flag_set_first_pending(self)) {
-            *(unsigned char *)(self + 0xBC) = 0;
-            if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 10)
+            self->unk_BC = 0;
+            if (self->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(self, math_random_int_below(2) + 10, 0, 10);
         } else {
-            if (*(unsigned char *)(self + 0xBC) == 0 && (*(unsigned char *)(self + 0x60) & 2)) {
+            if (self->unk_BC == 0 && (self->anim_flags & 2)) {
                 if (*(int *)(state + 0x734) != -1) {
                     float a, b;
-                    *(unsigned char *)(self + 0xBC) = 1;
+                    self->unk_BC = 1;
                     a = *(float *)(state + 0x728);
                     b = *(float *)(state + 0x72C);
                     moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
                         a * 0.01666666753590107f, (b + b) * 4.848137450608192e-06f,
                         b * 0.0002908882452175021f);
-                    if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 14)
+                    if (self->next_seq != math_random_int_below(2) + 14)
                         anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
-                    *(short *)(state + 0x770) = path_measure_moby_against_entry(self + 0x10, *(int *)(state + 0x734), 0.0f);
+                    *(short *)(state + 0x770) = path_measure_moby_against_entry(self->position, *(int *)(state + 0x734), 0.0f);
                 } else {
-                    *(unsigned char *)(self + 0xBC) = 2;
+                    self->unk_BC = 2;
                 }
-            } else if (*(unsigned char *)(self + 0xBC) == 1) {
+            } else if (self->unk_BC == 1) {
                 path_advance(self, state + 0x700, *(int *)(state + 0x734), state + 0x770, *(short *)(state + 0x77C), 1.0f);
-                if (*(unsigned short *)(self + 0x96) % g_enemy_random_timer_period == 0 && math_random_int_below(g_enemy_random_chance_range) == 0) {
-                    *(unsigned char *)(self + 0xBC) = 2;
-                    if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 12)
+                if (self->state_time % g_enemy_random_timer_period == 0 && math_random_int_below(g_enemy_random_chance_range) == 0) {
+                    self->unk_BC = 2;
+                    if (self->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(self, math_random_int_below(2) + 12, 0, 10);
                 }
-            } else if (*(unsigned char *)(self + 0xBC) == 2 && (*(unsigned char *)(self + 0x60) & 2)) {
+            } else if (self->unk_BC == 2 && (self->anim_flags & 2)) {
                 if (actor_group_has_active_non_tourist(self))
                     moby_set_state(self, 5, -1);
                 else
@@ -126,51 +127,51 @@ void UpdatePrisonActorState(char *self)
         break;
     case 6:
         if (flag_set_first_pending(self)) {
-            *(unsigned char *)(self + 0xBC) = 0;
-            if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 10)
+            self->unk_BC = 0;
+            if (self->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(self, math_random_int_below(2) + 10, 0, 10);
         } else {
-            if (*(unsigned char *)(self + 0xBC) == 0 && (*(unsigned char *)(self + 0x60) & 2)) {
+            if (self->unk_BC == 0 && (self->anim_flags & 2)) {
                 float a, b;
-                *(unsigned char *)(self + 0xBC) = 1;
+                self->unk_BC = 1;
                 a = *(float *)(state + 0x728);
                 b = *(float *)(state + 0x72C);
                 moby_set_controller_speed_limits(self, (a + a) * 0.00027777778450399637f,
                     a * 0.01666666753590107f, (b + b) * 4.848137450608192e-06f,
                     b * 0.0002908882452175021f);
-                if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 14)
+                if (self->next_seq != math_random_int_below(2) + 14)
                     anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
-            } else if (*(unsigned char *)(self + 0xBC) == 1) {
+            } else if (self->unk_BC == 1) {
                 qcopy(state + 0x700, g_hero_position);
-                if (vec_distance_xy(self + 0x10, state + 0x700) < *(float *)(state + 0x74C) && *(unsigned char *)(self + 0x31)) {
-                    *(unsigned char *)(self + 0xBC) = 2;
-                    if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 12)
+                if (vec_distance_xy(self->position, state + 0x700) < *(float *)(state + 0x74C) && self->in_view) {
+                    self->unk_BC = 2;
+                    if (self->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(self, math_random_int_below(2) + 12, 0, 10);
                 }
-            } else if (*(unsigned char *)(self + 0xBC) == 2 && (*(unsigned char *)(self + 0x60) & 2)) {
+            } else if (self->unk_BC == 2 && (self->anim_flags & 2)) {
                 moby_set_state(self, 6, -1);
             }
         }
         break;
     case 7:
         if (flag_set_first_pending(self)) {
-            if (*(unsigned char *)(self + 0x43) != math_random_int_below(2) + 14)
+            if (self->next_seq != math_random_int_below(2) + 14)
                 anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
         }
-        ComputeRegionRouteHeading(self + 0x10, state + 0x710, state + 0x768, state + 0x200,
+        ComputeRegionRouteHeading(self->position, state + 0x710, state + 0x768, state + 0x200,
             *(int *)(state + 0x750), state + 0x75C, state + 0x760, 0.0f, 0.4f);
         qcopy(state + 0x700, state + 0x710);
         *(short *)(state + 0x77A) = 1;
-        if (vec_distance_xy(self + 0x10, state + 0x710) < 0.2f)
+        if (vec_distance_xy(self->position, state + 0x710) < 0.2f)
             moby_set_state(self, 1, 1);
         break;
     case 8:
         flags = moby_dispatch_action_by_kind(self, state + 0x60);
-        if ((*(unsigned char *)(self + 0x42) == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
+        if ((self->seq == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
             SetDeathBits(self, 0, 3);
             DeleteMoby(self);
         } else if ((flags & 2UL) == 2UL) {
-            moby_set_state(self, *(unsigned char *)(self + 0x94), 2);
+            moby_set_state(self, self->prev_state, 2);
         }
         break;
     }

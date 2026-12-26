@@ -2,6 +2,7 @@
  * the $gp-relative state needs -G8, and retail clears the stack vector at 0($sp)
  * with a materialised por zero (-frac2-zero-ti-por). */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
 typedef int PathQuad __attribute__((mode(TI)));
 typedef union { PathQuad q; float f[4]; } PathVector;
@@ -17,7 +18,6 @@ extern unsigned char g_level_progress_flags[];
 extern void music_Unpause(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag(char *, int);
 extern char **level_get_object_list(void);
 extern int level_get_saved_value(void), level_get_saved_value_b(void *), fast_dec_word_timer(int *);
-extern char *CreateMoby(int), *level_find_object_by_class_id(int);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void gorn_finish_challenge_stage_us2(void *, int), ResetGornStageCounters(void *);
@@ -41,10 +41,10 @@ extern int g_gorn_path_waiting_flag __attribute__((sda));
 extern int D_L15_001B3698_1 __attribute__((sda));
 /* Gorn path-marker course stage (USA v2.00): spawns the path markers one after another and
    scores each as the hero or camera passes it, restarting after too many misses. */
-void gorn_path_course_update_us2(char *moby)
+void gorn_path_course_update_us2(Moby *moby)
 {
     PathVector up, camera, from_hero, from_camera;
-    char *vars = *(char **)(moby + 0x68), *marker, *hero_moby;
+    char *vars = moby->pvars, *marker, *hero_moby;
     PathRoute *path;
     char **list;
     float hero_dot, camera_dot;

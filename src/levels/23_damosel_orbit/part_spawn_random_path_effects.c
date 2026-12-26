@@ -1,5 +1,6 @@
 /* func_L23_0041CA58: the level-22 routine func_L22_003A36A0 without its second probe loop. Its `% 3` result is unused, as in L22: retail keeps only the zero-divisor guard. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,13 +23,13 @@ extern int math_random_int_below(int);
 extern void *memset(void *, int, unsigned int);
 
 /* Picks seven random points along the paths and spawns an effect at each of them. */
-void part_spawn_random_path_effects(char *obj) {
+void part_spawn_random_path_effects(Moby *obj) {
     int cumulative[47];
     int selected[7];
     struct {
         TI128 point, low, normal;
     } v;
-    State *st = *(State **)(obj + 0x68);
+    State *st = obj->pvars;
     int total = 0, i, j, next, unused, chosen, duplicate;
 
     part_reset_effect_pools(obj);

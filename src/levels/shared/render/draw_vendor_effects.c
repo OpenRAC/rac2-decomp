@@ -11,6 +11,7 @@
  * as retail has it.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float v[4][4];
@@ -39,9 +40,9 @@ extern void draw_world_quad(void *, int, int);
 
 /* Draw callback of the light-beam moby: draws four quads of the beam with scrolling texture
    coordinates, then a glow quad that grows and fades with a repeating phase. */
-void DrawVendorEffects(char *moby)
+void DrawVendorEffects(Moby *moby)
 {
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     BeamQuad beam_quad;
     long prim_tag[4];
     float corner_points[4][4];
@@ -78,18 +79,18 @@ void DrawVendorEffects(char *moby)
         matrix_mul_vec3(q2, g_beam_corner_vertices[g_quad_vertex_index_c[k][0]], mtx);
         matrix_mul_vec3(q3, g_beam_corner_vertices[g_quad_vertex_index_d[k][0]], mtx);
 
-        beam_quad.v[0][0] = *(float *)(moby + 0x10) + corner_points[0][0] * *(float *)(pvars + 0x90);
-        beam_quad.v[0][1] = *(float *)(moby + 0x14) + corner_points[0][1] * *(float *)(pvars + 0x90);
-        beam_quad.v[0][2] = *(float *)(moby + 0x18) + corner_points[0][2] - 1.0f;
-        beam_quad.v[1][0] = *(float *)(moby + 0x10) + corner_points[1][0] * *(float *)(pvars + 0x90);
-        beam_quad.v[1][1] = *(float *)(moby + 0x14) + corner_points[1][1] * *(float *)(pvars + 0x90);
-        beam_quad.v[1][2] = *(float *)(moby + 0x18) + corner_points[1][2] - 1.0f;
-        beam_quad.v[2][0] = *(float *)(moby + 0x10) + corner_points[2][0] * *(float *)(pvars + 0x90);
-        beam_quad.v[2][1] = *(float *)(moby + 0x14) + corner_points[2][1] * *(float *)(pvars + 0x90);
-        beam_quad.v[2][2] = *(float *)(moby + 0x18) + corner_points[2][2] - 1.0f;
-        beam_quad.v[3][0] = *(float *)(moby + 0x10) + corner_points[3][0] * *(float *)(pvars + 0x90);
-        beam_quad.v[3][1] = *(float *)(moby + 0x14) + corner_points[3][1] * *(float *)(pvars + 0x90);
-        beam_quad.v[3][2] = *(float *)(moby + 0x18) + corner_points[3][2] - 1.0f;
+        beam_quad.v[0][0] = moby->position[0] + corner_points[0][0] * *(float *)(pvars + 0x90);
+        beam_quad.v[0][1] = moby->position[1] + corner_points[0][1] * *(float *)(pvars + 0x90);
+        beam_quad.v[0][2] = moby->position[2] + corner_points[0][2] - 1.0f;
+        beam_quad.v[1][0] = moby->position[0] + corner_points[1][0] * *(float *)(pvars + 0x90);
+        beam_quad.v[1][1] = moby->position[1] + corner_points[1][1] * *(float *)(pvars + 0x90);
+        beam_quad.v[1][2] = moby->position[2] + corner_points[1][2] - 1.0f;
+        beam_quad.v[2][0] = moby->position[0] + corner_points[2][0] * *(float *)(pvars + 0x90);
+        beam_quad.v[2][1] = moby->position[1] + corner_points[2][1] * *(float *)(pvars + 0x90);
+        beam_quad.v[2][2] = moby->position[2] + corner_points[2][2] - 1.0f;
+        beam_quad.v[3][0] = moby->position[0] + corner_points[3][0] * *(float *)(pvars + 0x90);
+        beam_quad.v[3][1] = moby->position[1] + corner_points[3][1] * *(float *)(pvars + 0x90);
+        beam_quad.v[3][2] = moby->position[2] + corner_points[3][2] - 1.0f;
 
         vertex0 = g_quad_vertex_index_a[k][0];
         vertex1 = g_quad_vertex_index_b[k][0];
@@ -184,18 +185,18 @@ void DrawVendorEffects(char *moby)
     }
 
     glow_color = ((int)((1.0f - g_glow_phase) * 128.0f) << 24) | 0x808080;
-    beam_quad.v[0][0] = *(float *)(moby + 0x10) + corner_points[0][0];
-    beam_quad.v[0][1] = *(float *)(moby + 0x14) + corner_points[0][1];
-    beam_quad.v[0][2] = *(float *)(moby + 0x18) + corner_points[0][2] - 1.0f;
-    beam_quad.v[1][0] = *(float *)(moby + 0x10) + corner_points[1][0];
-    beam_quad.v[1][1] = *(float *)(moby + 0x14) + corner_points[1][1];
-    beam_quad.v[1][2] = *(float *)(moby + 0x18) + corner_points[1][2] - 1.0f;
-    beam_quad.v[2][0] = *(float *)(moby + 0x10) + corner_points[2][0];
-    beam_quad.v[2][1] = *(float *)(moby + 0x14) + corner_points[2][1];
-    beam_quad.v[2][2] = *(float *)(moby + 0x18) + corner_points[2][2] - 1.0f;
-    beam_quad.v[3][0] = *(float *)(moby + 0x10) + corner_points[3][0];
-    beam_quad.v[3][1] = *(float *)(moby + 0x14) + corner_points[3][1];
-    beam_quad.v[3][2] = *(float *)(moby + 0x18) + corner_points[3][2] - 1.0f;
+    beam_quad.v[0][0] = moby->position[0] + corner_points[0][0];
+    beam_quad.v[0][1] = moby->position[1] + corner_points[0][1];
+    beam_quad.v[0][2] = moby->position[2] + corner_points[0][2] - 1.0f;
+    beam_quad.v[1][0] = moby->position[0] + corner_points[1][0];
+    beam_quad.v[1][1] = moby->position[1] + corner_points[1][1];
+    beam_quad.v[1][2] = moby->position[2] + corner_points[1][2] - 1.0f;
+    beam_quad.v[2][0] = moby->position[0] + corner_points[2][0];
+    beam_quad.v[2][1] = moby->position[1] + corner_points[2][1];
+    beam_quad.v[2][2] = moby->position[2] + corner_points[2][2] - 1.0f;
+    beam_quad.v[3][0] = moby->position[0] + corner_points[3][0];
+    beam_quad.v[3][1] = moby->position[1] + corner_points[3][1];
+    beam_quad.v[3][2] = moby->position[2] + corner_points[3][2] - 1.0f;
     beam_quad.col[0] = glow_color;
     beam_quad.col[1] = glow_color;
     beam_quad.col[2] = glow_color;

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int EffectVectorWord __attribute__((mode(TI)));
 typedef union { float v[4]; EffectVectorWord word; } EffectVector;
 typedef struct {
@@ -52,7 +53,7 @@ typedef struct {
 
 /* Draw three bands of the emitter's camera-facing ribbon. */
 
-void gfx_draw_ribbon_effect(char *moby) {
+void gfx_draw_ribbon_effect(Moby *moby) {
     EffectVector endpoint;
     EffectVector origin;
     EffectPacket packet;
@@ -60,7 +61,7 @@ void gfx_draw_ribbon_effect(char *moby) {
     EffectVector segment;
     EffectVector midpoint;
     EffectVector normal;
-    RibbonState *pvars = *(RibbonState **)(moby + 0x68);
+    RibbonState *pvars = moby->pvars;
     char *position;
     float fade;
     float alpha;
@@ -73,7 +74,7 @@ void gfx_draw_ribbon_effect(char *moby) {
     endpoint.v[1] = stored_end[1];
     endpoint.v[2] = stored_end[2];
     endpoint.v[3] = 0.0f;
-    origin.word = *(EffectVectorWord *)(moby + 0x10);
+    origin.word = *(EffectVectorWord *)moby->position;
     fade = IntToFloat(pvars->timer) * pvars->rate;
     fade = FastSin(fade * 3.1415927f);
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);

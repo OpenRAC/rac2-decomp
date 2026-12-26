@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
 extern float g_projectile_hit_radius_alt __attribute__((sda));
@@ -28,7 +29,7 @@ typedef struct {
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
    object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
-void projectile_l05_impact_spawn_pal(char *object, char *state, float *pos)
+void projectile_l05_impact_spawn_pal(Moby *object, char *state, float *pos)
 {
     ImpactParams params;
     ImpactVector origin, direction;
@@ -50,14 +51,14 @@ void projectile_l05_impact_spawn_pal(char *object, char *state, float *pos)
     params.pos.f[3] = 5627.925f;
     params.type = 3;
     params.subtype = 2;
-    params.id = *(unsigned short *)(object + 0xAA);
+    params.id = (u16)object->oclass;
     coll_process_hit(pos, *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, *(char **)(state + 0x20), &params);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
         count = 20.0f;
         speed = 3.0f;
         spread = 2.0f;
-        qcopy(&origin, object + 0x10);
+        qcopy(&origin, object->position);
         for (i = 0; (float)i < count; i++) {
             pos[0] = origin.f[0] + math_random_signed_float_range(0.0f, spread);
             pos[1] = origin.f[1] + math_random_signed_float_range(0.0f, spread);
@@ -85,7 +86,6 @@ typedef int TI128 __attribute__((mode(TI)));
 extern float g_limited_blast_count __attribute__((sda));
 extern s32 g_blast_slot_used[5] MACRO_ADDR;
 extern u8 g_camera_l05_state[];
-extern void *CreateMoby(s32);
 extern s32 fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -101,7 +101,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
     TI128 sphere;
     TI128 dir;
     s32 i;
-    u8 *moby;
+    Moby *moby;
     u8 *vars;
     float angle;
 
@@ -123,17 +123,17 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
     g_blast_slot_used[i] = 1;
     moby = CreateMoby(0x1193);
     if (moby != 0) {
-        vars = *(u8 **)(moby + 0x68);
-        moby[0x30] = 0xFF;
-        *(s16 *)(moby + 0x32) = 0xFF;
-        moby[0x20] = 0;
+        vars = moby->pvars;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->state = 0;
         *(s32 *)(vars + 0x3C) = i;
-        qcopy(moby + 0x10, pos);
-        *(float *)(moby + 0x1C) = 1.0f;
-        qcopy(moby + 0xC0, parent + 0xC0);
-        qcopy(moby + 0xD0, parent + 0xD0);
-        qcopy(moby + 0xE0, parent + 0xE0);
-        *(float *)(moby + 0xCC) = *(float *)(moby + 0xDC) = *(float *)(moby + 0xEC) = 0.0f;
+        qcopy(moby->position, pos);
+        moby->position[3] = 1.0f;
+        qcopy(moby->rot_rows, parent + 0xC0);
+        qcopy(moby->rot_rows[1], parent + 0xD0);
+        qcopy(moby->rot_rows[2], parent + 0xE0);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         *(s32 *)(vars + 0x20) = vars_20;
         *(s32 *)(vars + 0x24) = vars_24;
         *(s32 *)(vars + 0x28) = vars_28;
@@ -150,7 +150,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
         *(s32 *)(vars + 0x38) = vars_38;
         *(s32 *)(vars + 0x18) = vars_18;
         *(float *)(vars + 0x44) = math_random_signed_float_range(65.0f, 80.0f);
-        qcopy(&sphere, moby + 0x10);
+        qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             *(s16 *)(vars + 4) = 0x15;
@@ -162,7 +162,7 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
                 *(float *)(ref + 0x160) = 0.075f;
             }
             if (*(s32 *)(vars + 0x18) != 0) {
-                FastVecSub(&dir, moby + 0x10, g_camera_l05_state + 0x140);
+                FastVecSub(&dir, moby->position, g_camera_l05_state + 0x140);
                 vec_scale_to_length(&dir, &dir, 1.0f);
                 angle = FastArcSin(FastVecDot(&dir, g_camera_l05_state + 0x370));
                 if (1.5707964f - angle < 0.45378566f) {
@@ -192,13 +192,13 @@ extern void glow_l05_ring_draw_2_pal(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
-void glow_l05_ring_update_2_pal(char *object)
+void glow_l05_ring_update_2_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float distance;
 
     if (g_glow_ring_draw_target_moby != 0) {
-        char *pos = object + 0x10;
+        char *pos = object->position;
         char *aim;
         float scaled;
         float capped;
@@ -209,12 +209,12 @@ void glow_l05_ring_update_2_pal(char *object)
                           0.012800001f, 0.0048f, 1.2800001f);
         } else {
             if (distance < 6e+01f) {
-                aim = *(char **)(object + 0x24);
+                aim = object->pclass;
                 scaled = *(float *)(aim + 0x24) * 0.022222222f * distance;
-                *(float *)(object + 0x2C) = scaled;
+                object->scale = scaled;
                 capped = *(float *)(aim + 0x24) * 0.3f;
                 if (capped > scaled)
-                    *(float *)(object + 0x2C) = capped;
+                    object->scale = capped;
                 vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
                               0.008f, 0.0024f, 0.6f);
             }
@@ -227,6 +227,6 @@ void glow_l05_ring_update_2_pal(char *object)
             return;
         }
     }
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.04f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
     glow_l05_ring_draw_2_pal(object);
 }

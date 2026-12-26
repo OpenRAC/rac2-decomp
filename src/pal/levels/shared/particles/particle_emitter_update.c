@@ -1,6 +1,7 @@
 /* func_PAL_L04_003C7130, the PAL copy of func_L04_003C3BA0: the same C, where 0.00416667f becomes
  * 0.005f, 0.0166667f becomes 0.02f, and the random value stored at particle+0xA is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Initializes an emitter and its two slot ranges, then spawns nearby particles
  * and registers its render callback on subsequent updates. */
@@ -39,9 +40,9 @@ extern void part_init_simple(void *,int);
 extern u32 math_add_to_running_total(u32);
 typedef struct { short first,count; int matrix; char pad08[0x40]; float radius; } EmitterView;
 /* Runs a particle emitter: sets up its particles on the first update, then spawns sparks near the player and registers the render callback (PAL: 50 Hz timings). */
-void particle_l04_emitter_update_pal(char *moby) {
+void particle_l04_emitter_update_pal(Moby *moby) {
     EVec bound, velocity, position;
-    char *vars = *(char **)(moby+0x68), *matrix;
+    char *vars = moby->pvars, *matrix;
     int i,end,color,kind;
     float size,link_radius;
     char *particle,*data;
@@ -78,7 +79,7 @@ void particle_l04_emitter_update_pal(char *moby) {
         qcopy(&bound,matrix+0x30);
         bound.f[2]+=9.0f; bound.f[3]=10.0f;
         if (fast_bsphere_check(&bound,g_spark_bound_radius)<0) return;
-        if (EH(vars,0x42) && vec_distance_xy(g_camera_l04_position,moby+0x10)<128.0f) {
+        if (EH(vars,0x42) && vec_distance_xy(g_camera_l04_position,moby->position)<128.0f) {
             for(j=0;j<g_spark_particle_count;j++) {
                 velocity.f[0]=math_random_signed_float_range(0.0f,1.0f);
                 velocity.f[1]=math_random_signed_float_range(0.0f,1.0f);

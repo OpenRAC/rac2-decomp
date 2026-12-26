@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void vec_set_length_xy(void *, void *, float);
@@ -23,7 +25,7 @@ struct S {
 void shot_damage_around(char *moby, char *vars, char *position) {
     struct S hit;
     char *shot = vars;
-    char *owner = moby;
+    Moby *owner = moby;
     char *center = position;
 
     hit.f14 = 0x10000;
@@ -36,6 +38,6 @@ void shot_damage_around(char *moby, char *vars, char *position) {
     hit.fC = 5627.925f;
     hit.b18 = 3;
     hit.b19 = 2;
-    hit.h1A = *(unsigned short *)(owner + 0xAA);
+    hit.h1A = (u16)owner->oclass;
     coll_process_hit(center, 1, g_collision_hero_owner, &hit, *(float *)(shot + 0x30));
 }

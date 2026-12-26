@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 extern int g_vram_zbuffer_address;
@@ -18,11 +19,11 @@ extern int g_fading_moby_count;
 extern void FastMemZero16(char *buf, int size);
 
 /* Draws a white screen flash over the whole screen, using the blast's current brightness. */
-void blast_draw_screen_flash(char *object)
+void blast_draw_screen_flash(Moby *object)
 {
     char *s1;
 
-    s1 = *(char **)(object + 0x68);
+    s1 = object->pvars;
     if (*(int *)(s1 + 0x24) != 0) {
         VU1_addGSregister(0x4E, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (*(int *)(s1 + 0x24) << 24) | 0xFFFFFF);
@@ -65,14 +66,14 @@ extern void ref_L00_003E5978_00(void *, void *, int);
    state's size (doubled on the first two axes, a quarter on the third), turned by the object's
    matrix, moved to its position and offset by the vector the helper leaves in matrix[3], which
    is halved at every corner. */
-void blast_draw_ring_mesh_large(char *object)
+void blast_draw_ring_mesh_large(Moby *object)
 {
     QuadVector vertices[4];
     int colors[4];
     float uv[4][2];
     unsigned long long registers[4];
     QuadVector matrix[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int quad, corner;
     float *first_u, *first_v;
 
@@ -90,7 +91,7 @@ void blast_draw_ring_mesh_large(char *object)
     matrix[1][1] = *(float *)(state + 0x10) * 2.0f;
     matrix[2][2] = *(float *)(state + 0x10) * 0.25f;
     colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (*(int *)(state + 0x24) << 24);
-    ref_L00_003E5710_00(object + 0x10, matrix[3], 1);
+    ref_L00_003E5710_00(object->position, matrix[3], 1);
     first_u = &uv[0][0];
     first_v = &uv[0][1];
     quad = 0;
@@ -107,8 +108,8 @@ void blast_draw_ring_mesh_large(char *object)
             *u = g_blast_ring_uvs[texel][0];
             *v = g_blast_ring_uvs[texel][1];
             matrix_mul_vec3(vertices[corner], vertices[corner], matrix);
-            matrix_mul_vec3(vertices[corner], vertices[corner], object + 0xC0);
-            FastVecAdd(vertices[corner], vertices[corner], object + 0x10);
+            matrix_mul_vec3(vertices[corner], vertices[corner], object->rot_rows);
+            FastVecAdd(vertices[corner], vertices[corner], object->position);
             vec_scale_to_length(matrix[3], matrix[3], 0.5f);
             FastVecAdd(vertices[corner], vertices[corner], matrix[3]);
             u += 2;
@@ -121,14 +122,14 @@ void blast_draw_ring_mesh_large(char *object)
 /* The same mesh at the state's size (an eighth on the third axis); the position pointer is
    taken again for every quad. */
 /* Draws a smaller copy of the blast mesh, a flatter shell at the blast's size. */
-void blast_draw_ring_mesh_small(char *object)
+void blast_draw_ring_mesh_small(Moby *object)
 {
     QuadVector vertices[4];
     int colors[4];
     float uv[4][2];
     unsigned long long registers[4];
     QuadVector matrix[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int quad, corner;
     char *position;
     float *first_u, *first_v;
@@ -147,14 +148,14 @@ void blast_draw_ring_mesh_small(char *object)
     matrix[1][1] = *(float *)(state + 0x10) * 1.0f;
     matrix[2][2] = *(float *)(state + 0x10) * 0.125f;
     colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (*(int *)(state + 0x24) << 24);
-    ref_L00_003E5978_00(object + 0x10, matrix[3], 1);
+    ref_L00_003E5978_00(object->position, matrix[3], 1);
     first_u = &uv[0][0];
     first_v = &uv[0][1];
     quad = 0;
     do {
         float *u, *v;
 
-        position = object + 0x10;
+        position = object->position;
         v = first_v;
         u = first_u;
         for (corner = 0; corner < 4; corner++) {
@@ -165,7 +166,7 @@ void blast_draw_ring_mesh_small(char *object)
             *u = g_blast_ring_uvs[texel][0];
             *v = g_blast_ring_uvs[texel][1];
             matrix_mul_vec3(vertices[corner], vertices[corner], matrix);
-            matrix_mul_vec3(vertices[corner], vertices[corner], object + 0xC0);
+            matrix_mul_vec3(vertices[corner], vertices[corner], object->rot_rows);
             FastVecAdd(vertices[corner], vertices[corner], position);
             vec_scale_to_length(matrix[3], matrix[3], 0.5f);
             FastVecAdd(vertices[corner], vertices[corner], matrix[3]);
@@ -220,28 +221,28 @@ extern void ref_L00_003E4BF0_00(void (*)(void *),void *);
 extern void mini_nuke_blast_draw(void *);
 typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 /* Updates the Mini-Nuke blast: it grows, hurts everything inside its radius, shakes the camera, then fades out and removes itself. */
-void mini_nuke_blast_update(char *object)
+void mini_nuke_blast_update(Moby *object)
 {
     BlastVector center, offset, query, direction;
     struct { BlastVector point; char pad[8]; unsigned char type, flags; short id; int unused; int active; } hit;
     int allocation;
     int *timer;
-    State4BF0 *data = *(State4BF0 **)(object+0x68);
+    State4BF0 *data = object->pvars;
     float scale;
-    if (*(unsigned char *)(object+0x20) && !save_is_record_value(*(short *)(object+0xAA),data->handle)) goto destroy;
-    vec_transform_or_copy(object+0x10,object+0x10);
-    switch (*(unsigned char *)(object+0x20)) {
+    if (object->state && !save_is_record_value(object->oclass,data->handle)) goto destroy;
+    vec_transform_or_copy(object->position,object->position);
+    switch (object->state) {
     case 0: {
         int i;
         char *mem;
-        *(unsigned char *)(object+0x20)=1;
+        object->state=1;
         data->phase=0;
         data->timer=20;
         data->rate=2.0f/3.0f;
         data->alpha=127;
         data->count=111;
         data->handle=AcquireEntitySlot(object,0,&allocation);
-        mem=level_get_slot_body(*(short *)(object+0xAA),data->handle);
+        mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_effect_records=mem;
         g_blast_l00_pool=(char *)mem_align_size_16((int)(mem+0x50));
         g_blast_l00_ripple_particles[0]=(int *)mem_align_size_16((int)(g_blast_l00_pool+0xA000));
@@ -250,12 +251,12 @@ void mini_nuke_blast_update(char *object)
         { char *p = g_blast_l00_pool+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
         *(int *)(D_L00_001B2B50_1+0x30)=0;
-        qcopy(center,object+0x10);
-        gravity_get_up_direction(object+0x10,offset,1);
-        FastVecAdd(center,object+0x10,offset);
+        qcopy(center,object->position);
+        gravity_get_up_direction(object->position,offset,1);
+        FastVecAdd(center,object->position,offset);
         part_spawn_explosion_with_sparks(object,center,-1,2.0f,20.0f);
-        blast_init_effect_record(object,20,object+0x10,data,1.0f/6.0f);
-        part_spawn_blast_sparks(object,object+0x10);
+        blast_init_effect_record(object,20,object->position,data,1.0f/6.0f);
+        part_spawn_blast_sparks(object,object->position);
         qcopy(query,center);
         query[3]=2.0f;
         if(fast_bsphere_check(query,100.0f)!=-1) {
@@ -273,10 +274,10 @@ void mini_nuke_blast_update(char *object)
         timer=&data->timer;
         scale=1.0f-IntToFloat(*timer)/IntToFloat(20);
         scale*=8.0f;
-        count=coll_process_hit(object+0x10,0,object,0,scale+0.001f);
+        count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
             if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero_state.target && *(short *)(g_area_hit_targets[i]+0xAA)!=MOBY_CLASS_MINI_NUKE) {
-                FastVecSub(direction,g_area_hit_targets[i]+0x10,object+0x10);
+                FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
                 make_hit_descriptor(((Weapon4BF0 *)((unsigned int)g_weapon_l00_table + g_item_slot_to_record[0x2A] * sizeof(Weapon4BF0)))->damage,&hit,object,0x830000,direction);
@@ -285,11 +286,11 @@ void mini_nuke_blast_update(char *object)
                 hit.point[3]=5627.925f;
                 hit.id=*(short *)(g_area_hit_targets[i]+0xAA);
                 QueueMobyImpact(g_area_hit_targets[i],&hit);
-                StartAttachedEffect(g_area_hit_targets[i],71,*(int *)(object+0xB8));
+                StartAttachedEffect(g_area_hit_targets[i],71,(int)object->parent);
             }
         }
         if(fast_dec_word_timer(timer)) {
-            *(unsigned char *)(object+0x20)=2;
+            object->state=2;
             data->timer=40;
         }
         break;
@@ -297,10 +298,10 @@ void mini_nuke_blast_update(char *object)
     case 2:
         data->phase+=data->rate;
         scale=IntToFloat(data->timer)*0.025f;
-        if(data->timer==20) part_spawn_blast_sparks(object,object+0x10);
+        if(data->timer==20) part_spawn_blast_sparks(object,object->position);
         if(fast_dec_word_timer(&data->timer)) {
             if(data->alpha) --data->alpha;
-            else { data->alpha=0; *(unsigned char *)(object+0x20)=6; }
+            else { data->alpha=0; object->state=6; }
         } else data->alpha=FloatToInt(IntToFloat(127)*scale);
         break;
     case 6:

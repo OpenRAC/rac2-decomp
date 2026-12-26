@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int FastTweenColor(int a, int b, float c);
 extern int g_moby_l14_pool __attribute__((sda));
@@ -13,16 +13,16 @@ extern float FastSin(float a);
 extern int FastTweenColor(int a, int b, float c);
 
 /* Steps the owner's state block, then blends the two colours its state asks for. */
-void pulsing_tint_update_pal(char *moby)
+void pulsing_tint_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int bright_color = 0x808C8C8C;
     int dark_color = 0x80282828;
     int link_index;
     float phase;
     int blended;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (hero_is_current_selected_id(moby) != 0) {
             link_index = *(int *)(vars + 0);
@@ -43,5 +43,5 @@ void pulsing_tint_update_pal(char *moby)
     phase = FastAddRotations(*(float *)(vars + 4), 0.12915438f);
     *(float *)(vars + 4) = phase;
     blended = FastTweenColor(bright_color, dark_color, FastSin(phase) * 0.5f + 0.5f);
-    *(int *)(moby + 0x78) = FastTweenColor(*(int *)(moby + 0x78), blended, 0.18f);
+    moby->glow_color = FastTweenColor(moby->glow_color, blended, 0.18f);
 }

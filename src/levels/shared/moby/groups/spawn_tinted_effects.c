@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI __attribute__((mode(TI)));
 typedef union { TI q; float f[4]; } Vector;
@@ -18,7 +19,8 @@ void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
                        float radius, float speed, float low_scale, float high_scale)
 {
     Vector velocity, position, rotation, random_rotation;
-    char *effect, *payload;
+    Moby *effect;
+    char *payload;
     int kind, variant;
     int red, green, blue, alpha_or_tinted;
     u32 packed_tint;
@@ -41,14 +43,14 @@ void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
         effect = cam_moby_create(owner, kind, 0x43e /* moby class 1086 */, variant, &position, &rotation, &velocity,
                                0xff, 180.0f, life);
         if (effect != 0) {
-            *(void (**)(char *))(effect + 0x64) = glow_fade_update;
+            *(void (**)(char *))&effect->update = glow_fade_update;
             red = color & 0xff;
             alpha_or_tinted = (unsigned int)color >> 24;
-            *(float *)(effect + 0x2c) = *(float *)(*(char **)(effect + 0x24) + 0x24)
+            effect->scale = *(float *)(effect->pclass + 0x24)
                                         * math_random_float_range(low_scale, high_scale);
             blue = (color >> 16) & 0xff;
             green = (color >> 8) & 0xff;
-            payload = *(char **)(effect + 0x68);
+            payload = effect->pvars;
             set_moby_color(effect, red, green, blue);
             ((unsigned char *)effect)[0x23] = alpha_or_tinted;
             /* The top byte of the packed color becomes 1 for a tinted color and 0 for a gray

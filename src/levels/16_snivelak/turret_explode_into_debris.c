@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 
 /* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
 
@@ -22,7 +16,7 @@ extern void func_003140C0(char *, f32, f32);
 extern char g_turret_debris_vectors[];
 
 /* lays the object's ten measurement points out along a ring and asks the engine to arm them */
-void turret_explode_into_debris(char *moby) {
+void turret_explode_into_debris(Moby *moby) {
     char buf0[0x10];
     char buf1[0x10];
     f32 speed;
@@ -30,23 +24,23 @@ void turret_explode_into_debris(char *moby) {
     s16 classId;
     s32 i;
 
-    func_002E74B8(buf0, g_turret_debris_vectors, moby + 0x10);
+    func_002E74B8(buf0, g_turret_debris_vectors, moby->position);
     func_002E7788(buf0, buf0, 1.0f);
-    func_003E9FF0(moby, moby + 0x10, buf0, 0.0f);
+    func_003E9FF0(moby, moby->position, buf0, 0.0f);
     func_00357288(0, 0, moby);
     for (i = 0; i < 5; i++) {
         func_003140C0(buf1, 0.0833333358168602f, 0.25f);
         *(f32 *)(buf1 + 8) = func_002E73F8(*(f32 *)(buf1 + 8));
-        classId = *(s16 *)(moby + 0xAA);
+        classId = moby->oclass;
         speed = func_00313F98(90.0f, 180.0f);
         size = func_00313F38(10.0f, 20.0f);
-        func_002D4CC8(moby, 2, classId, i, moby + 0x10, moby + 0xF0, buf1, 0xFF, speed, size);
+        func_002D4CC8(moby, 2, classId, i, moby->position, moby->rot, buf1, 0xFF, speed, size);
     }
 }
 
 /* the horizontal speed the object carries in its data block */
-f32 turret_get_horizontal_speed(char *moby) {
-    return *(f32 *)(*(char **)(moby + 0x68) + 0x78);
+f32 turret_get_horizontal_speed(Moby *moby) {
+    return *(f32 *)(moby->pvars + 0x78);
 }
 
 /* func_L16_00416EC8 uses its dedicated quadword-copy and G16 profile. */
@@ -56,8 +50,8 @@ f32 turret_get_horizontal_speed(char *moby) {
 /* func_L16_00417210 is defined in L16_00417210-g8.c. */
 
 /* the model index the object's data block points at */
-s32 turret_get_model_index(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+s32 turret_get_model_index(Moby *moby) {
+    char *vars = moby->pvars;
     return *(s32 *)(vars + 0x60);
 }
 
@@ -87,10 +81,10 @@ extern void gfx_submit_subobject_angle_scale(char *);
 extern void moby_set_state(char *, s32, s32);
 
 /* Controls the timed rotation cycle and restores the original settings. */
-void rotation_cycle_update(char *self) {
-    char *vars = *(char **)(self + 0x68);
+void rotation_cycle_update(Moby *self) {
+    char *vars = self->pvars;
     f32 firstTime, secondTime, savedAngle;
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         *(s32 *)(vars + 0) = 0;
         *(s32 *)(vars + 4) = 0;
@@ -98,21 +92,21 @@ void rotation_cycle_update(char *self) {
         *(s32 *)(vars + 12) = 0;
         *(s32 *)(vars + 16) = 0;
         firstTime = *(f32 *)(vars + 20);
-        savedAngle = *(f32 *)(self + 0xF0);
+        savedAngle = self->rot[0];
         secondTime = *(f32 *)(vars + 24);
         *(f32 *)(vars + 40) = savedAngle;
-        *(s32 *)(vars + 36) = *(u8 *)(self + 0xBC);
+        *(s32 *)(vars + 36) = self->unk_BC;
         *(f32 *)(vars + 32) = secondTime;
         *(f32 *)(vars + 28) = firstTime;
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (*(u8 *)(self + 0xBC))
+        if (self->unk_BC)
             moby_set_state(self, 4, -1);
         break;
     case 4:
         if (*(s32 *)(vars + 16) < 180) {
-            *(f32 *)(self + 0xF0) = FastAddRotations(*(f32 *)(self + 0xF0), 0.0872664749622345f);
+            self->rot[0] = FastAddRotations(self->rot[0], 0.0872664749622345f);
             *(s32 *)(vars + 16) += 5;
         } else moby_set_state(self, 2, -1);
         break;
@@ -125,14 +119,14 @@ void rotation_cycle_update(char *self) {
         break;
     case 5:
         if (*(s32 *)(vars + 16) > 0) {
-            *(f32 *)(self + 0xF0) = fast_subtract_rotations(*(f32 *)(self + 0xF0), 0.0872664749622345f);
+            self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
             *(s32 *)(vars + 16) -= 5;
         } else {
-            *(u8 *)(self + 0xBC) = *(u8 *)(vars + 36);
+            self->unk_BC = *(u8 *)(vars + 36);
             *(f32 *)(vars + 20) = *(f32 *)(vars + 28);
             *(f32 *)(vars + 24) = *(f32 *)(vars + 32);
             firstTime = *(f32 *)(vars + 40);
-            *(f32 *)(self + 0xF0) = firstTime;
+            self->rot[0] = firstTime;
             moby_set_state(self, 1, -1);
         }
         break;
@@ -159,14 +153,14 @@ extern s32 func_003320E0(char *, char *, u32, u32, f32, u32, u32);
 extern s32 func_002E8648(f32);
 
 /* spawns the level's score pickup effect for this object */
-void part_spawn_score_particle(char *moby) {
+void part_spawn_score_particle(Moby *moby) {
     char buf[0x10];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *particle;
     s32 color;
     s32 alpha;
 
-    func_002E74B8(buf, moby + 0x10, vars);
+    func_002E74B8(buf, moby->position, vars);
     color = func_00313EE0(3, 7) & 0xFF;
     alpha = func_00313EA0(0xFF) & 0xFF;
     particle = (char *)func_003320E0(buf, vars, 0x60006080, color, 2.5f, alpha, 0);

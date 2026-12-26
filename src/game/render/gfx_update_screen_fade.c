@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_0032B190 in its own -g unit: the second fade's division carries the
    statement-boundary padding. */
@@ -19,18 +19,18 @@ extern unsigned long g_screen_fade_texture_desc[] __attribute__((sda));
 /* Per-frame screen fade of the object: while it is in state 2 (and stays there
    after func_0032C2E8) the white overlay fades in over 60 frames, otherwise it
    fades out after frame 105 over 15 frames. */
-void gfx_update_screen_fade(unsigned char *object)
+void gfx_update_screen_fade(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     unsigned char state;
     float t;
     int v;
 
     g_screen_fade_texture_desc[0] = GetEffectTextureDescriptor(-1);
-    state = object[0x20];
+    state = object->state;
     if (state == 2) {
         DrawQuadFaces(object);
-        if (object[0x20] == state) {
+        if (object->state == state) {
             t = IntToFloat(*(int *)(vars + 4)) / IntToFloat(0x3C);
             v = FloatToInt(math_square(1.0f - t) * 128.0f);
             gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (v << 24) | 0xFFFFFF);

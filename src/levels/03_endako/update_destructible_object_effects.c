@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* Local vector transfers retain all four components. */
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -22,14 +23,14 @@ extern void DeleteMoby(void *);
 typedef struct { int enabled; void *handle; int timer; } DestructionState;
 
 /* Waits for a hit, then explodes with a burst of sparks and debris. */
-void UpdateDestructibleObjectEffects(u8 *moby) {
-    DestructionState *vars=*(DestructionState **)(moby+0x68);
+void UpdateDestructibleObjectEffects(Moby *moby) {
+    DestructionState *vars=moby->pvars;
     Vec effect_offset, offset_min_start,offset_max_start,offset_min_end,offset_max_end,velocity_min_start,velocity_max_start,velocity_min_end,velocity_max_end,offset_min,offset_max,velocity_min,velocity_max;
     effect_offset.q=0; effect_offset.f[2]=-8.0f;
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0:
-        FastVecScale(&effect_offset,&effect_offset,*(float *)(moby+0x2c));
-        vars->handle=part_spawn_object_following_effect(&effect_offset,moby,0x40202080,*(float *)(moby+0x2c)*4200000.0f,-1,1,1.5f,-1,0,-1);
+        FastVecScale(&effect_offset,&effect_offset,moby->scale);
+        vars->handle=part_spawn_object_following_effect(&effect_offset,moby,0x40202080,moby->scale*4200000.0f,-1,1,1.5f,-1,0,-1);
         moby_set_state(moby,1,-1);
         if (vars->enabled) g_arc_effect_count--;
         break;
@@ -37,14 +38,14 @@ void UpdateDestructibleObjectEffects(u8 *moby) {
         if(moby_get_hit(moby,0x4010000,0) && !vars->enabled) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
-        moby[0xa8]=255;
+        moby->hit_slot=255;
         break;
     case 2: {
         int flag_bit = g_explode_skip_flag;
         part_explode_object_into_pieces(moby,g_explode_piece_lifetimes,g_explode_piece_spin,g_explode_piece_speeds,63,0,flag_bit,0,65535,255,0);
         PlayMobySound(0,0,moby);
-        SpawnExplosion(moby+0x10,0,25,20,20,20,45,1,0.75f,20.0f,1,1,0,0);
-        { u16 *flags=(u16 *)(moby+0x34);
+        SpawnExplosion(moby->position,0,25,20,20,20,45,1,0.75f,20.0f,1,1,0,0);
+        { u16 *flags=(u16 *)&moby->flags;
           *flags |= 0x41;
           vars->timer=30; }
         moby_l00_spawn_child(moby,0xf40,0);

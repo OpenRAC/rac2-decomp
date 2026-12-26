@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -126,7 +127,7 @@ int coll_check_move_to_point(char *moby, void *destination)
 
 /* Moves a shot, checks what it hits, and when it hits something it bounces or explodes
    with sparks. */
-void shot_update_with_sparks(unsigned char *moby) {
+void shot_update_with_sparks(Moby *moby) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -140,7 +141,7 @@ void shot_update_with_sparks(unsigned char *moby) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = *(char **)(moby + 0x68), *position = (char *)moby + 0x10;
+    char *vars = moby->pvars, *position = moby->position;
     int i, lifetime;
     float angle, speed;
 
@@ -167,19 +168,19 @@ void shot_update_with_sparks(unsigned char *moby) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(moby + 0xAA);
+    frame.packet.class_id = (u16)moby->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_shot_ripple_x, g_shot_ripple_y, 1,
-                *(float *)(moby + 0x10), *(float *)(moby + 0x14), 0.5f, -0.35f);
+                moby->position[0], moby->position[1], 0.5f, -0.35f);
             *(int *)(vars + 0x14) = 1;
             vec_clear_128(vars);
             *(float *)(vars + 8) = -0.025000002f;
-            frame.position.f[0] = *(float *)(moby + 0x10);
-            frame.position.f[1] = *(float *)(moby + 0x14);
+            frame.position.f[0] = moby->position[0];
+            frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_collision_l11_result.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -211,27 +212,27 @@ void shot_update_with_sparks(unsigned char *moby) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_shot_l11_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                     goto finish;
-                moby[0xBC] = 1;
-                qcopy(moby + 0x10, &reread->point);
+                moby->unk_BC = 1;
+                qcopy(moby->position, &reread->point);
                 reflect_vector(&frame.velocity, vars, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                moby[0xBC] = 1;
-                qcopy(moby + 0x10, &collision->point);
+                moby->unk_BC = 1;
+                qcopy(moby->position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(vars + 0x18)) {
-        moby[0xBC] = 1;
+        moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
-    if (moby[0xBC]) {
+    if (moby->unk_BC) {
         table_clear_entry_flag(*(int *)(vars + 0x1C));
         part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
@@ -239,7 +240,7 @@ finish:
 
 /* Moves a shot and checks what it hits; on a hit it picks a small or big explosion based
    on its age. */
-void shot_update_explode(char *moby) {
+void shot_update_explode(Moby *moby) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -252,8 +253,8 @@ void shot_update_explode(char *moby) {
             int enabled;
         } packet;
     } frame;
-    char *vars = *(char **)(moby + 0x68);
-    char *position = moby + 0x10;
+    char *vars = moby->pvars;
+    char *position = moby->position;
     char *hit;
     Collision *collision;
 
@@ -276,7 +277,7 @@ void shot_update_explode(char *moby) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(moby + 0xAA);
+    frame.packet.class_id = (u16)moby->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(vars + 0x14))++;
@@ -292,10 +293,10 @@ void shot_update_explode(char *moby) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_shot_l11_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                 goto finish;
-            moby[0xBC] = 1;
+            moby->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = moby + 0x10;
+                void *dest = moby->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -305,18 +306,18 @@ void shot_update_explode(char *moby) {
             collision = &g_collision_l11_result;
             if (collision->count <= 0)
                 goto finish;
-            moby[0xBC] = 1;
+            moby->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, vars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(vars + 0x18)) {
-        moby[0xBC] = 1;
+        moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
-    if (*(unsigned char *)(moby + 0xBC)) {
+    if (moby->unk_BC) {
         table_clear_entry_flag(*(int *)(vars + 0x1C));
         if (*(int *)(vars + 0x14) < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);

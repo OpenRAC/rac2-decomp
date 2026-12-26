@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef float f32;
-typedef unsigned char u8;
-typedef int s32;
-typedef short s16;
-typedef unsigned short u16;
 extern s32 point_in_path_xy(f32 *point, f32 *vertices, s32 count);
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
@@ -42,8 +37,8 @@ extern u8 g_music_state[];
 /* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
    halfword at +0xAA); then runs the test once more on the entity D_00189E20 holds at +0x2290. */
-void arena_update_fighters_inside_pal(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_update_fighters_inside_pal(Moby *object) {
+    u8 *state = object->pvars;
     u16 *cursor;
     u8 *entry;
     u8 *player;
@@ -113,8 +108,8 @@ extern void script_queue_keyed_request(void *, void *);
 
 /* Restarts the actor's state machine, releases the level's helper objects and hands
    the state's slots to the two level handlers. */
-void arena_reset_encounter_pal(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void arena_reset_encounter_pal(Moby *obj) {
+    u8 *state = obj->pvars;
     f32 buf[4];
 
     arena_queue_voice_line(obj, 0x20);

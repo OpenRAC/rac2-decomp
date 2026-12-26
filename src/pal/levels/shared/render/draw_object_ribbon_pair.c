@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L11_00472280, the PAL copy of func_L11_0046C118: the same C, where wrap D_L11_001B2604 (({e}) * 1.2f). */
 
 /* Level 11's own data: the addresses are the ones in level 11, and every other
@@ -23,9 +25,9 @@ extern void DrawScrollingRibbonWithHaloAlpha(int a0, int a1, int a2, int a3, flo
 
 /* Clamps the level's timer and hands two table entries to the level's helper:
  * the first at the table's head, the second one record further on. */
-void draw_object_ribbon_pair_pal(char *moby)
+void draw_object_ribbon_pair_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float scroll;
 
     scroll = g_trail_l11_uv_scroll - ((g_trail_scroll_step) * 1.2f);

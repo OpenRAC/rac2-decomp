@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void swamp_monster_apply_damage_pal(u8 *);
 extern void swamp_monster_release_timers(u8 *);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -26,95 +27,95 @@ extern void DeleteMoby(void *);
 
 /* Steps the owner state, moving along its path and releasing expired objects.
  * Separate unit for the jump table and small-data entity-base access. */
-void swamp_monster_eye_update_pal(u8 *moby)
+void swamp_monster_eye_update_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     float pull[4] __attribute__((aligned(16)));
     float angle;
     swamp_monster_apply_damage_pal(moby);
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 0:
         swamp_monster_init_linked_body_part(moby);
         break;
     case 1:
-        if (moby[0x60] & 2) {
-            if (moby[0x42] != 2 && !math_random_int_below(15)) {
-                if (moby[0x43] != 2) anim_start_blended_pal(moby,2,0,10);
-            } else if (moby[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
+        if (moby->anim_flags & 2) {
+            if (moby->seq != 2 && !math_random_int_below(15)) {
+                if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,10);
+            } else if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         }
         if (*(int *)(vars+0xBC)) {
             script_queue_keyed_request(*(int *)(vars+0xD0),*(int *)(vars+0xD8));
-            if (moby[0x43]!=1) anim_start_blended_pal(moby,1,0,10);
+            if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,0,5);
         }
         break;
     case 2:
         if (!math_random_int_below(5)) swamp_monster_spawn_splash_pal(moby,3,10,1);
-        if (moby[0x60] & 2) {
-            *(u16 *)(moby+0x34) &= 0xEFFF;
-            if (moby[0x43]) anim_start_blended_pal(moby,0,0,10);
-            *(float *)(moby+0x48)=0.0f;
+        if (moby->anim_flags & 2) {
+            moby->flags &= 0xEFFF;
+            if (moby->next_seq) anim_start_blended_pal(moby,0,0,10);
+            moby->anim_speed=0.0f;
             moby_set_state(moby,0,4);
         }
         break;
     case 3:
         if (!math_random_int_below(5)) swamp_monster_spawn_splash_pal(moby,3,10,1);
-        if (moby[0x60] & 2) {
-            *(u16 *)(moby+0x34) |= 0x1000;
-            if (moby[0x43]!=1) anim_start_blended_pal(moby,1,0,10);
+        if (moby->anim_flags & 2) {
+            moby->flags |= 0x1000;
+            if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,0,5);
         }
         break;
     case 4:
         if (*(int *)(vars+0xBC)>0) {
-            *(float *)(moby+0x48)=1.0f;
-            if (moby[0x43]) anim_start_blended_pal(moby,0,0,10);
+            moby->anim_speed=1.0f;
+            if (moby->next_seq) anim_start_blended_pal(moby,0,0,10);
             moby_set_state(moby,0,3);
         }
         break;
     case 5:
-        if (moby[0x60] & 2) {
-            if (moby[0x42] != 2 && !math_random_int_below(15)) {
-                if (moby[0x43] != 2) anim_start_blended_pal(moby,2,0,10);
-            } else if (moby[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
+        if (moby->anim_flags & 2) {
+            if (moby->seq != 2 && !math_random_int_below(15)) {
+                if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,10);
+            } else if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         }
         {
             if (!*(int *)(vars+0xBC)) qcopy(vars+0x70,vars+0x60);
-            FastVecSub(offset,vars+0x70,moby+0x10);
+            FastVecSub(offset,vars+0x70,moby->position);
             clamp_vector_length(offset,offset,0.060000002f);
-            FastVecAdd(moby+0x10,moby+0x10,offset);
-            angle=fast_arc_tan(*(float *)(vars+0x80)-*(float *)(moby+0x10),*(float *)(vars+0x84)-*(float *)(moby+0x14));
+            FastVecAdd(moby->position,moby->position,offset);
+            angle=fast_arc_tan(*(float *)(vars+0x80)-moby->position[0],*(float *)(vars+0x84)-moby->position[1]);
             MobySpringTurn(moby,vars+0xB8,angle,0.0016755164f,0.1f,0.12566373f);
             if (!*(int *)(vars+0xBC)) {
                 script_queue_keyed_request(*(int *)(vars+0xD4),*(int *)(vars+0xDC));
-                *(u16 *)(moby+0x34) &= 0xEFFF;
-                if (moby[0x43] != 3) anim_start_blended_pal(moby,3,0,20);
+                moby->flags &= 0xEFFF;
+                if (moby->next_seq != 3) anim_start_blended_pal(moby,3,0,20);
                 moby_set_state(moby,0,2);
             }
         }
         break;
     case 6:
-        FastVecAdd(offset,moby+0x10,vars+0x90);
+        FastVecAdd(offset,moby->position,vars+0x90);
         if (point_in_path_xy(offset,g_path_l01_table[*(int *)(vars+0xA8)]+0x10,*(int *)g_path_l01_table[*(int *)(vars+0xA8)]))
-            qcopy(moby+0x10,offset);
+            qcopy(moby->position,offset);
         else {
-            math_closest_point_on_polygon_edge(moby+0x10,offset,g_path_l01_table[*(int *)(vars+0xA8)]+0x10,*(int *)g_path_l01_table[*(int *)(vars+0xA8)]);
-            FastVecSub(pull,vars+0x60,moby+0x10);
+            math_closest_point_on_polygon_edge(moby->position,offset,g_path_l01_table[*(int *)(vars+0xA8)]+0x10,*(int *)g_path_l01_table[*(int *)(vars+0xA8)]);
+            FastVecSub(pull,vars+0x60,moby->position);
             vec_scale_to_length(pull,pull,0.040000003f);
-            FastVecAdd(moby+0x10,moby+0x10,pull);
+            FastVecAdd(moby->position,moby->position,pull);
         }
         angle=FastVecLength(vars+0x90)-0.0044f;
         if (angle<0.0f) angle=0.0f;
         vec_scale_to_length(vars+0x90,vars+0x90,angle);
         if (*(float *)(vars+0x20)<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash_pal(moby,3,10,1);
-        if (moby[0x60]&2) {
+        if (moby->anim_flags&2) {
             if (*(float *)(vars+0x20)<=0.0f) {
-                *(u16 *)(moby+0x34) &= 0xEFFF;
+                moby->flags &= 0xEFFF;
                 moby_set_state(moby,0,7);
             } else {
-                *(u16 *)(moby+0x34) |= 0x1000;
-                if (moby[0x43]!=1) anim_start_blended_pal(moby,1,0,10);
+                moby->flags |= 0x1000;
+                if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
                 moby_set_state(moby,0,5);
             }
         }

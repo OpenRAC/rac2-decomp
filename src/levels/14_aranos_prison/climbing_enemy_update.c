@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #define W(p, o) (*(int *)((char *)(p) + (o)))
 #define B(p, o) (*(u8 *)((char *)(p) + (o)))
@@ -31,7 +32,6 @@ extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern int moby_step_at_own_position(void *);
 extern void moby_l14_set_state_value(void *, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void actor_update_walk_motion(void *);
 
 extern float g_climbing_enemy_rate_a __attribute__((sda));
@@ -48,9 +48,9 @@ extern char *g_climbing_enemy_moby_list[];
 #define D_00189EA0 (HERO->position)
 
 /* Updates the prison enemy that walks, climbs up and down to ledges and attacks the player, and is removed when destroyed. */
-void climbing_enemy_update(char *self)
+void climbing_enemy_update(Moby *self)
 {
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int result, i;
     float angle, anim_time;
     union {
@@ -114,12 +114,12 @@ void climbing_enemy_update(char *self)
             if (W(vars, 0x2B8) == -1)
                 break;
             if (W(vars, 0x31C) && HERO->position[2] + 2.0f < F(self, 0x18) &&
-                vec_distance_xy(self + 0x10, g_hero_position) < 16.0f) {
+                vec_distance_xy(self->position, g_hero_position) < 16.0f) {
                 moby_set_state(self, 2, -1);
                 break;
             }
             if (!W(vars, 0x31C) && F(self, 0x18) < HERO->position[2] - 2.0f &&
-                vec_distance_xy(self + 0x10, g_hero_position) < 8.0f)
+                vec_distance_xy(self->position, g_hero_position) < 8.0f)
                 moby_set_state(self, 3, -1);
         } else {
             angle = fast_arc_tan(HERO->position[0] - F(self, 0x10),

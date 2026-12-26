@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct Hero {
  char pad0[0x88]; float z;
  char pad8c[0xC]; float yaw;
@@ -36,7 +37,9 @@ void cam_swingshot_update_pal(char *moby)
  char unit[16] __attribute__((aligned(16)));
  float axis[4] __attribute__((aligned(16)));
  char *vars=*(char **)(moby+0x70),*cfg=vars+0xA0,*part=vars+0x40,*angle=vars+0xB8;
- char *swing_moby,*best,*candidate,*turn;
+ char *swing_moby,*best;
+ Moby *candidate;
+ char *turn;
  float height,dist,v,score,closest;
  short *list;
  if(g_hero_state_aim_view.swing && g_hero_state_aim_view.state==0x2B) {
@@ -58,8 +61,8 @@ void cam_swingshot_update_pal(char *moby)
    list=g_turn_state_table[*(unsigned char *)(swing_moby+0x21)];
    if(list) do {
     candidate=g_moby_array_base+(*list&0x7FFF)*0x100;
-    if(candidate!=swing_moby && (*(short *)(candidate+0xAA)==0x323 || *(short *)(candidate+0xAA)==0x2F6)) {
-     FastVecSub(diff,candidate+0x10,swing_moby+0x10);
+    if(candidate!=swing_moby && (candidate->oclass==0x323 || candidate->oclass==0x2F6)) {
+     FastVecSub(diff,candidate->position,swing_moby+0x10);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero_state_aim_view.yaw);
      axis[1]=FastSin(g_hero_state_aim_view.yaw);axis[2]=0.0f;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -20,7 +20,6 @@ typedef struct {
     int cooldown;
 } LaunchHero;
 extern LaunchHero g_hero_state;
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
@@ -45,9 +44,9 @@ extern void bomb_glove_draw_projectile_pal(AnalysisOwner *);
 /* func_L00_003973E8 is defined in L00_003973E8-g8.c. */
 
 /* Selects an aim target before advancing the projectile launcher state. */
-void UpdateAimedProjectileLauncher_pal(char *actor)
+void UpdateAimedProjectileLauncher_pal(Moby *actor)
 {
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     char position[16];
     QuerySettings settings;
     char direction[16];
@@ -56,7 +55,7 @@ void UpdateAimedProjectileLauncher_pal(char *actor)
     int ready;
     moby_transform_joint_to_world(actor, 0, position);
     settings = g_fin_query_settings;
-    target = SelectBestTargetInCone(actor + 0x10, g_hero_state.aimAxis, &found_count, 0, 0, 0,
+    target = SelectBestTargetInCone(actor->position, g_hero_state.aimAxis, &found_count, 0, 0, 0,
                           0.3926991f, 0.7853982f, 11.1f, 0.0f, 0.0f, 0, &settings);
     CalculateAimedLaunchVelocity(direction, position, target, 1.5f, g_hero_state.level == 29 ? 11.0f : 10.0f, 0.20000002f, 0.0044f, 0);
     ready = 1;
@@ -65,15 +64,15 @@ void UpdateAimedProjectileLauncher_pal(char *actor)
         if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0;
     }
     else g_hero_state.cooldown = 33;
-    switch (*(unsigned char *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
-        *(unsigned char *)(actor + 0x20) = 1;
+        actor->state = 1;
         *(int *)(state + 0x24) = 0;
     case 1:
         if ((g_pad_state.held & g_hero_state.buttons) == 0 || g_hero_state.busy || g_hero_state.resource < 19 || !ready) break;
         if (weapon_spend_ammo(-1, 1)) {
             start_equipped_item_animation_pal();
-            *(unsigned char *)(actor + 0x20) = 2;
+            actor->state = 2;
             *(int *)(state + 0x20) = 17;
             break;
         }
@@ -83,11 +82,11 @@ void UpdateAimedProjectileLauncher_pal(char *actor)
         if (!fast_dec_word_timer((int *)(state + 0x20))) break;
         *(char **)(part_l00_spawn_spinning_debris_pal(position, direction) + 0xB8) = actor;
         cancel_hero_item_animation_pal();
-        *(unsigned char *)(actor + 0x20) = 3;
+        actor->state = 3;
         *(int *)(state + 0x20) = 8;
         break;
     case 3:
-        if (fast_dec_word_timer((int *)(state + 0x20))) *(unsigned char *)(actor + 0x20) = 1;
+        if (fast_dec_word_timer((int *)(state + 0x20))) actor->state = 1;
         break;
     }
     ref_L00_00397E60_00(bomb_glove_draw_projectile_pal, actor);

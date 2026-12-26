@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
@@ -8,19 +9,19 @@ extern void moby_set_flag_bit(u8 *, s32);
 extern void moby_draw_marker_sprite(u8 *);
 
 /* Waits until the objects linked to this one are gone, then frees its helpers, records progress for the level and finishes. */
-void linked_l03_door_update(u8 *object)
+void linked_l03_door_update(Moby *object)
 {
-    u8 *vars = *(u8 **)(object + 0x68);
+    u8 *vars = object->pvars;
     u8 *other;
     s32 index;
     s32 state;
     if (*(s32 *)(vars + 0x14) != 0)
-        *(s32 *)(object + 0x98) = 0;
-    state = object[0x20];
+        object->collision = 0;
+    state = object->state;
     switch (state) {
     case 0:
         if (*(s32 *)(vars + 0x14) != 0)
-            *(u16 *)(object + 0x34) |= 0x41;
+            object->flags |= 0x41;
         if (*(s32 *)(vars + 8) == -1 || *(s32 *)(vars + 0xC) == -1)
             moby_set_state(object, 2, -1);
         else
@@ -62,6 +63,6 @@ owner_finished:
         moby_set_state(object, 4, -1);
         break;
     }
-    if (*(s32 *)(vars + 0x10) != 0 && object[0x31] != 0)
+    if (*(s32 *)(vars + 0x10) != 0 && object->in_view != 0)
         moby_draw_marker_sprite(object);
 }

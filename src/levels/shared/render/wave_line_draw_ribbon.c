@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_00413358 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
@@ -34,14 +35,14 @@ extern float IntToFloat(int value);
 extern float cubic_hermite_scalar(float a, float b, float c, float d, float t);
 
 /* Draws a two-layer ribbon through count points, one quad per segment. */
-void wave_line_draw_ribbon(char *object, Vec *points, int alpha, int alpha2, int count)
+void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int count)
 {
     QuadPacket outer, inner;
     Vec size, size2, dir;
     Frame frame;
     Vec first, second;
     Frame segment;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
     float progress, width;
 
@@ -80,13 +81,13 @@ void wave_line_draw_ribbon(char *object, Vec *points, int alpha, int alpha2, int
     size2.f[3] = 1;
     size2.f[2] = g_wave_ribbon_width_start * g_wave_ribbon_outline_scale;
 
-    FastVecSub(&dir, state + 0x30, object + 0x10);
+    FastVecSub(&dir, state + 0x30, object->position);
     vec_scale_to_length(&dir, &dir, 1);
     qcopy(&frame.row[0], &dir);
-    FastVecCross(&frame.row[1], &frame.row[0], object + 0xe0);
+    FastVecCross(&frame.row[1], &frame.row[0], object->rot_rows[2]);
     vec_scale_to_length(&frame.row[1], &frame.row[1], 1);
     FastVecCross(&frame.row[2], &frame.row[1], &frame.row[0]);
-    qcopy(&frame.pos, object + 0x10);
+    qcopy(&frame.pos, object->position);
 
     qcopy(&outer.v[0], &size);
     FastVecScale(&outer.v[1], &outer.v[0], -1);
@@ -246,11 +247,11 @@ extern char *part_spawn_ground_effect(void *position, int size, int color, int m
  * wave from their phases, registers the draw callback, and bursts into particles at the end.
  * third and frame stay locals of the burst loop, and size starts at zero there, for the sake of
  * loop.c: frame leaves the loop after third and the colour stays inside it. */
-void UpdateWaveLineEffect(char *object)
+void UpdateWaveLineEffect(Moby *object)
 {
     BoltHit scratch;
-    BoltState *state = *(BoltState **)(object + 0x68);
-    float distance = fast_vec_dist(object + 0x10, &state->pos);
+    BoltState *state = object->pvars;
+    float distance = fast_vec_dist(object->position, &state->pos);
     float burst, ratio, spacing, step, burst_speed, yaw, pitch;
     float point10, amp10, point19, phase19, wave19, amp19, rate19;
     int i, sign, line_idx, wave_idx;
@@ -261,12 +262,12 @@ void UpdateWaveLineEffect(char *object)
             scratch.packet.enabled = 1;
             scratch.packet.owner = object;
             scratch.packet.scale = ((HitRecord *)(g_wave_line_weapon_index[0] * sizeof(HitRecord) + (int)g_weapon_l00_table))->scale;
-            FastVecSub(&scratch, &state->pos, object + 0x10);
+            FastVecSub(&scratch, &state->pos, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
             scratch.vector.f[3] = 5627.925f;
             scratch.packet.kind = 3;
             scratch.packet.mode = 2;
-            scratch.packet.id = *(unsigned short *)(object + 0xAA);
+            scratch.packet.id = (u16)object->oclass;
             QueueMobyImpact(state->target, &scratch);
         }
     }

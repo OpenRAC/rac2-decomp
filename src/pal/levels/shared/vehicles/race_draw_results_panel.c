@@ -12,6 +12,7 @@
    is in 50 Hz frames (/50, /3000, /5); and both time-row texts use func_0027FB40, the first at
    center + 50. */
 #include "common.h"
+#include "structs/moby.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
@@ -112,8 +113,8 @@ static __inline__ int hud_coord1(float value, float scale, float half, int activ
 int race_draw_results_panel_pal(void)
 {
     char buffer[128];
-    unsigned char *moby = g_race_controller;
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    Moby *moby = g_race_controller;
+    unsigned char *vars = moby->pvars;
     int center = (int)((float)g_screen_width * 0.5f);
     float angle = 0.56217057f, tangent;
     unsigned int tint;
@@ -153,7 +154,7 @@ int race_draw_results_panel_pal(void)
     if (!(*(int *)(input + 0x1a0) & 0x8000)) tint = count;
     icon = table_find_by_id(g_popup_resource_table+0x8710,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
-    if (moby[0x20] != 3) {
+    if (moby->state != 3) {
         float projection_angle = *(float *)(vars+0x28c)*0.008726647f;
         float sine = FastSin(projection_angle);
         g_water_camera[44] = sine / FastCos(projection_angle);

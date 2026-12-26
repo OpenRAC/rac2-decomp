@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int L06_7270TI __attribute__((mode(TI)));
 
@@ -11,10 +12,10 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(void *);
 
 /* A trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
-void rotating_trigger_burst_update(unsigned char *obj)
+void rotating_trigger_burst_update(Moby *obj)
 {
-    int *vars = *(int **)(obj + 0x68);
-    int state_id = obj[0x20];
+    int *vars = obj->pvars;
+    int state_id = obj->state;
     float offset[4] __attribute__((aligned(16)));
     unsigned char *hit;
     unsigned char *hit_moby;
@@ -34,7 +35,7 @@ void rotating_trigger_burst_update(unsigned char *obj)
             }
             moby_set_state(obj, 2, -1);
         }
-        obj[0xA8] = 0xFF;
+        obj->hit_slot = 0xFF;
         break;
     case 2:
         *(L06_7270TI *)offset = 0;
@@ -43,7 +44,7 @@ void rotating_trigger_burst_update(unsigned char *obj)
         } else {
             offset[0] = 0.16666667f;
         }
-        matrix_mul_vec3(offset, offset, obj + 0xC0);
+        matrix_mul_vec3(offset, offset, obj->rot_rows);
         part_spawn_masked_debris((char *)obj, 7, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)obj);
         DeleteMoby(obj);

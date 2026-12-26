@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L01_003D2EF0, the PAL copy of func_L01_003CEDA0: the same C, where the turn rate takes
    6/5, the subtitle timer's 180 frames and each read of the frame counter take the 5/6 scale. */
@@ -30,23 +31,23 @@ extern void cam_lock_entry(int);
 extern int subtitle_request_voice_line(int, int);
 
 /* Cutscene trigger. When the hero walks into its zone it plays a movie, runs the level event and removes itself (PAL: 50 Hz timings). */
-void cutscene_trigger_update_pal(u8 *moby)
+void cutscene_trigger_update_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68), *anchor;
+    u8 *vars = moby->pvars, *anchor;
     int screen_mode;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (g_swamp_cutscene_flag) {
             DeleteMoby(moby);
             break;
         }
-        *(float *)(moby + 0x18) += 0.75f;
-        *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 1.5f;
+        moby->position[2] += 0.75f;
+        moby->scale = *(float *)(moby->pclass + 0x24) * 1.5f;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), 0.094247796f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], 0.094247796f);
         if (IsPointInCuboid(g_hero_position, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
@@ -54,15 +55,15 @@ void cutscene_trigger_update_pal(u8 *moby)
                 moby_set_state(moby, 2, -1);
             }
         }
-        if (moby[0x31])
+        if (moby->in_view)
             part_spawn_sparkles_and_glow_rings_pal(moby);
         break;
     case 2:
         screen_mode = g_hero_l01_control_mode;
-        (*(u16 *)(moby + 0x96))++;
+        (moby->state_time)++;
         if (screen_mode == 2) {
-            moby[0x31] = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;

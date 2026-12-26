@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char g_camera_eye_state[];
 extern int math_random_int_below(int);
@@ -20,7 +20,7 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void *part_spawn_hero_relative(void *, void *, void *, int, int, int, float);
 
 /* Spawns two sparkle effects at the object, using a random spin and a color chosen by its flag (PAL: 50 Hz timings). */
-void part_spawn_sparkles_pal(unsigned char *object)
+void part_spawn_sparkles_pal(Moby *object)
 {
     char first[16];
     char second[16];
@@ -31,8 +31,8 @@ void part_spawn_sparkles_pal(unsigned char *object)
     unsigned char kind;
     unsigned char random_seed;
 
-    state = *(unsigned char **)(object + 0x68);
-    FastVecSub(first, g_camera_eye_state, object + 0x10);
+    state = object->pvars;
+    FastVecSub(first, g_camera_eye_state, object->position);
     basis = g_hero_state_block;
     FastVecScale(second, basis,
                   math_random_float_range(g_sparkle_time_min * 0.020000001f,
@@ -42,9 +42,9 @@ void part_spawn_sparkles_pal(unsigned char *object)
     effect = state[0x57] != 0 ? g_sparkle_other_color : g_sparkle_default_color;
     kind = g_sparkle_life;
     random_seed = (unsigned char)math_random_int_below(255);
-    part_spawn_hero_relative(object + 0x10, third, effect, kind, random_seed, 1, g_sparkle_scale);
+    part_spawn_hero_relative(object->position, third, effect, kind, random_seed, 1, g_sparkle_scale);
 
     kind = g_sparkle_life;
     random_seed = (unsigned char)math_random_int_below(255);
-    part_spawn_hero_relative(object + 0x10, third, g_sparkle_effect_third, kind, random_seed, 1, g_sparkle_scale_third);
+    part_spawn_hero_relative(object->position, third, g_sparkle_effect_third, kind, random_seed, 1, g_sparkle_scale_third);
 }

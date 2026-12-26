@@ -445,6 +445,7 @@ int moby_aim_move_record_at_target(char *moby, char *target_position, float hori
 
 
 #include "common.h"
+#include "structs/moby.h"
 
 typedef union { TI128 q; float f[4]; } MotionVector;
 extern float moby_measure_step_angle(char *, TI128 *, char *);
@@ -657,26 +658,26 @@ extern void lamp_draw_all_glows(void *arg0);
    past 89 or the resident word is 0x74. State 0 runs func_L02_0038BD00; state 1 switches the
    whole group off (+0x31 cleared, bit 0 of +0x34 set) when the record test passes, then runs
    func_L02_0038C998 and queues func_L02_0038DA00; state 2 switches the group back on. */
-void lamp_controller_update(unsigned char *controller) {
-    unsigned char *vars = *(unsigned char **)(controller + 0x68);
+void lamp_controller_update(Moby *controller) {
+    unsigned char *vars = controller->pvars;
 
     if (g_current_map_index == 13) {
         if (89.0f < g_hero_state.f88 || g_hero_state.f2294 == 0x74) {
-            controller[0x30] = 0xFF;
-            *(unsigned short *)(controller + 0x34) = (*(unsigned short *)(controller + 0x34) | 0x41) & 0xEFFF;
-            *(int *)(controller + 0x98) = 0;
+            controller->update_dist = 0xFF;
+            controller->flags = (controller->flags | 0x41) & 0xEFFF;
+            controller->collision = 0;
             return;
         }
-        *(unsigned short *)(controller + 0x34) = (*(unsigned short *)(controller + 0x34) & 0xFFBE) | 0x1000;
-        *(int *)(controller + 0x98) = *(int *)(*(char **)(controller + 0x24) + 0x10);
+        controller->flags = (controller->flags & 0xFFBE) | 0x1000;
+        controller->collision = *(int *)(controller->pclass + 0x10);
     }
-    if (*(unsigned short *)(controller + 0x34) & 2)
+    if (controller->flags & 2)
         return;
     if (g_arena_l02_active_flag != 0)
         return;
-    switch (controller[0x20]) {
+    switch (controller->state) {
     case 0:
-        InitRailGroupMembers(controller, controller[0x21]);
+        InitRailGroupMembers(controller, controller->group);
         break;
     case 1:
         /* each walk has its own idPtr and entity: retail gives the two walks different registers */
@@ -684,9 +685,9 @@ void lamp_controller_update(unsigned char *controller) {
             unsigned short *idPtr;
             unsigned char *entity;
 
-            idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-            while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+            idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+            while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
                 entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
                 if (entity == 0)
                     break;
@@ -705,9 +706,9 @@ void lamp_controller_update(unsigned char *controller) {
             unsigned short *idPtr;
             unsigned char *entity;
 
-            idPtr = (unsigned short *)g_entity_group_lists[controller[0x21]];
-            while (controller[0x21] != 0xFF && controller[0x21] <= g_group_max_index && idPtr != 0 &&
-                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller[0x21]])) {
+            idPtr = (unsigned short *)g_entity_group_lists[controller->group];
+            while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
+                   ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_entity_group_lists[controller->group])) {
                 entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
                 if (entity == 0)
                     break;
@@ -731,16 +732,16 @@ extern int FastDecTimer(void *p);
 extern int FastTweenColor(int a0, int a1, float f12);
 
 /* Toggle the lamp and hand the new state to the colour routine. */
-void blinking_lamp_update(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void blinking_lamp_update(Moby *moby) {
+    char *vars = moby->pvars;
 
-    if (*(short *)(moby + 0xAA) != 0x9B0 /* moby class 2480 */)
+    if (moby->oclass != 0x9B0 /* moby class 2480 */)
         return;
     if (FastDecTimer(vars + 0x74) != 0) {
         *(unsigned short *)(vars + 0x74) = 0x32;
         *(unsigned int *)(vars + 0x8C) = (*(unsigned int *)(vars + 0x8C) == 0);
     }
-    *(int *)(moby + 0x78) = FastTweenColor(*(int *)(moby + 0x78),
+    moby->glow_color = FastTweenColor(moby->glow_color,
         *(unsigned int *)(vars + 0x8C) != 0 ? 0x50787878 : 0x50141414, 0.15f);
 }
 
@@ -778,7 +779,7 @@ extern int level_is_resident_flag_clear(void);
    call. */
 void lamp_draw_group_glows_a(unsigned char *controller) {
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
     float bounds[4];
     int animate;
@@ -792,13 +793,13 @@ void lamp_draw_group_glows_a(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x9B0 /* moby class 2480 */ &&
-                entity[0x20] == 1) {
+                (entity->flags & 1) == 0 && entity->oclass == 0x9B0 /* moby class 2480 */ &&
+                entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
                     if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -818,7 +819,7 @@ void lamp_draw_group_glows_a(unsigned char *controller) {
 void scenery_ship_draw_group_glows(unsigned char *controller) {
     float bounds[4];
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
     int animate;
 
@@ -831,13 +832,13 @@ void scenery_ship_draw_group_glows(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == MOBY_CLASS_SCENERY_SHIP &&
-                entity[0x20] == 1) {
+                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_SCENERY_SHIP &&
+                entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
                     if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -855,7 +856,7 @@ void scenery_ship_draw_group_glows(unsigned char *controller) {
 void lamp_draw_group_glows_b(unsigned char *controller) {
     float bounds[4];
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
     int animate;
 
@@ -868,13 +869,13 @@ void lamp_draw_group_glows_b(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == 0xB15 /* moby class 2837 */ &&
-                entity[0x20] == 1) {
+                !(entity->flags & 1) && entity->oclass == 0xB15 /* moby class 2837 */ &&
+                entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
                     if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -892,7 +893,7 @@ void lamp_draw_group_glows_b(unsigned char *controller) {
    (0x40066667, one above 2.1f). */
 void lamp_draw_group_glows_c(unsigned char *controller) {
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
     float bounds[4];
     int animate;
@@ -906,13 +907,13 @@ void lamp_draw_group_glows_c(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x134B /* moby class 4939 */ &&
-                entity[0x20] == 1) {
+                (entity->flags & 1) == 0 && entity->oclass == 0x134B /* moby class 4939 */ &&
+                entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
                     if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -932,7 +933,7 @@ void lamp_draw_group_glows_c(unsigned char *controller) {
 void part_draw_group_glows_a(unsigned char *controller) {
     float bounds[4];
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
 
     if (controller[0x21] == 0xFF)
@@ -943,13 +944,13 @@ void part_draw_group_glows_a(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == 0x127D /* moby class 4733 */ &&
-                entity[0x20] == 1) {
+                !(entity->flags & 1) && entity->oclass == 0x127D /* moby class 4733 */ &&
+                entity->state == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
                     *(float *)(vars + 0x1C) += 8.0f;
@@ -966,7 +967,7 @@ void part_draw_group_glows_a(unsigned char *controller) {
 void part_draw_group_glows_b(unsigned char *controller) {
     float bounds[4];
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
 
     if (controller[0x21] == 0xFF)
@@ -977,13 +978,13 @@ void part_draw_group_glows_b(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == 0x128B /* moby class 4747 */ &&
-                entity[0x20] == 1) {
+                !(entity->flags & 1) && entity->oclass == 0x128B /* moby class 4747 */ &&
+                entity->state == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
                     *(float *)(vars + 0x1C) += 8.0f;
@@ -999,7 +1000,7 @@ void part_draw_group_glows_b(unsigned char *controller) {
    and two effect calls follow, the second one at +0xC0 with both scales times 1.5. */
 void part_draw_group_glows_double(unsigned char *controller) {
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
     float bounds[4];
     float scaleA;
@@ -1013,13 +1014,13 @@ void part_draw_group_glows_double(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x1290 /* moby class 4752 */ &&
-                entity[0x20] == 1) {
+                (entity->flags & 1) == 0 && entity->oclass == 0x1290 /* moby class 4752 */ &&
+                entity->state == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
                 if (*(float *)(vars + 0x1C) <= -8.0f)
                     *(float *)(vars + 0x1C) += 8.0f;
@@ -1038,7 +1039,7 @@ void part_draw_group_glows_double(unsigned char *controller) {
    field itself and the second is seven times it. */
 void part_draw_group_glows_c(unsigned char *controller) {
     unsigned short *idPtr;
-    unsigned char *entity;
+    Moby *entity;
     char *vars;
     float bounds[4];
     int animate;
@@ -1052,13 +1053,13 @@ void part_draw_group_glows_c(unsigned char *controller) {
         entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
-        if (entity[0x31] != 0) {
+        vars = entity->pvars;
+        if (entity->in_view != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
-                (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x1340 /* moby class 4928 */ &&
-                entity[0x20] == 1) {
+                (entity->flags & 1) == 0 && entity->oclass == 0x1340 /* moby class 4928 */ &&
+                entity->state == 1) {
                 if (animate != 0) {
                     *(float *)(vars + 0x1C) -= 0.1f;
                     if (*(float *)(vars + 0x1C) <= -8.0f)
@@ -1073,35 +1074,35 @@ void part_draw_group_glows_c(unsigned char *controller) {
 }
 
 /* Raise the byte field to eight when it is below. */
-void moby_raise_state_to_eight(unsigned char *moby) {
-    if (moby[0x20] < 8) {
-        moby[0x20] = 8;
+void moby_raise_state_to_eight(Moby *moby) {
+    if (moby->state < 8) {
+        moby->state = 8;
     }
 }
 
 /* Raise the byte field to eight when it is below. */
-void moby_raise_state_to_eight_copy(unsigned char *moby) {
-    if (moby[0x20] < 8) {
-        moby[0x20] = 8;
+void moby_raise_state_to_eight_copy(Moby *moby) {
+    if (moby->state < 8) {
+        moby->state = 8;
     }
 }
 
-extern void moby_release_slots_retire(char *arg0);
+extern void moby_release_slots_retire(Moby *arg0);
 
 /* Puts the object into its final state and lets go of the child object it holds. */
-void moby_finish_release_child(char *moby) {
+void moby_finish_release_child(Moby *moby) {
     unsigned char *vars;
-    unsigned char *child;
+    Moby *child;
 
-    moby[0x20] = 6;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
-    *(int *)(moby + 0x98) = 0;
-    vars = *(unsigned char **)(moby + 0x68);
+    moby->state = 6;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    vars = moby->pvars;
     vars[0xC8] = 1;
     vars[0xC9] = 0xFF;
     child = *(unsigned char **)(vars + 0xFC);
     if (child != 0) {
-        if (*(short *)(child + 0xAA) == 0x326 /* moby class 806 */) {
+        if (child->oclass == 0x326 /* moby class 806 */) {
             moby_release_slots_retire(child);
             *(unsigned char **)(vars + 0xFC) = 0;
         } else {
@@ -1115,22 +1116,22 @@ void moby_finish_release_child(char *moby) {
 extern u8 *moby_spawn_linked_child(void *, int);
 
 /* Sets up a crate object and attaches the child object for its class. */
-void nanotech_crate_init(char *moby) {
+void nanotech_crate_init(Moby *moby) {
     char *vars;
     short classId;
 
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    vars = *(char **)(moby + 0x68);
-    *(unsigned int *)(moby + 0x98) = *(unsigned int *)(*(unsigned int *)(moby + 0x24) + 0x10);
-    moby[0x20] = 1;
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    vars = moby->pvars;
+    moby->collision = *(unsigned int *)((unsigned int)moby->pclass + 0x10);
+    moby->state = 1;
     *(unsigned int *)(vars + 0x100) = 0;
-    classId = *(short *)(moby + 0xAA);
+    classId = moby->oclass;
     if (classId == MOBY_CLASS_NANOTECH_CRATE) {
         *(unsigned int *)(vars + 0xFC) = moby_spawn_linked_child(moby, 0);
     } else if (classId == MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
         *(unsigned int *)(vars + 0xFC) = moby_spawn_linked_child(moby, 1);
     }
-    moby[0x7F] = 0;
+    moby->unk_7F = 0;
 }
 
 /* func_L02_003A8770 is defined in L02_002B5F50-quad.c. */
@@ -1140,11 +1141,11 @@ extern void DeleteMoby(void *e);
 extern void *g_retiring_moby __attribute__((sda));
 
 /* Release the eight slots behind the entity, then retire it. */
-void moby_release_slots_retire(char *moby) {
+void moby_release_slots_retire(Moby *moby) {
     void **slot;
     int i;
 
-    slot = (void **)(*(char **)(moby + 0x68) + 0x30);
+    slot = (void **)(moby->pvars + 0x30);
     for (i = 7; i >= 0; i--) {
         if (slot[0] != 0) {
             part_kill(slot[0]);
@@ -1153,7 +1154,7 @@ void moby_release_slots_retire(char *moby) {
         slot++;
     }
     if (g_retiring_moby == moby)
-        moby[0x20] = 4;
+        moby->state = 4;
     else
         DeleteMoby(moby);
 }

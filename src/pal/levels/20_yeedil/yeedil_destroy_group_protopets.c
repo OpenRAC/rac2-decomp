@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u16 *g_group_l20_id_lists[];
 extern u8 *g_group_l20_member_table[] __attribute__((sda));
 extern int g_group_count __attribute__((sda));
@@ -14,15 +15,15 @@ extern void protopet_end_action(u8 *, int);
    its doubled p test leaves the exit test at the bottom, so retail's `b test` entry and the
    %hi copy in its delay slot come out (see func_L02_003EB138).  The entity bank is an `sda`
    array of unknown size, which gives retail's absolute lui/lw load in this -G8 unit. */
-void yeedil_destroy_group_protopets_pal(u8 *self) {
+void yeedil_destroy_group_protopets_pal(Moby *self) {
     u16 *entry;
     u8 *member;
 
-    if (self[0x21] == 0xFF)
+    if (self->group == 0xFF)
         return;
-    for (entry = g_group_l20_id_lists[self[0x21]];
-         self[0x21] != 0xFF && self[0x21] <= g_group_count && entry != 0 &&
-         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_group_l20_id_lists[self[0x21]]);
+    for (entry = g_group_l20_id_lists[self->group];
+         self->group != 0xFF && self->group <= g_group_count && entry != 0 &&
+         ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_group_l20_id_lists[self->group]);
          entry++) {
         member = g_group_l20_member_table[0] + ((*entry & 0x7FFF) << 8);
         if (member == 0)

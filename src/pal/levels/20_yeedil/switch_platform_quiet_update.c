@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(int, int, int);
 extern int flag_set_first_pending(char *);
 extern int flag_is_third_pending_set(char *);
@@ -15,19 +16,19 @@ extern unsigned char g_moby_group_flags[];
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
 /* Updates a platform that rises when a switch is pressed, like the one above but silent. (PAL) */
-void switch_platform_quiet_update_pal(char *moby) {
+void switch_platform_quiet_update_pal(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
     char *state;
     unsigned char sel;
 
-    sel = *(unsigned char *)(moby + 0x20);
-    state = *(char **)(moby + 0x68);
+    sel = moby->state;
+    state = moby->pvars;
     if (sel >= 5) {
         goto end;
     }
     goto *jtbl_002B5980[sel];
 c0:
-    *(float *)(state + 0x10) = *(float *)(moby + 0x10);
+    *(float *)(state + 0x10) = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -40,7 +41,7 @@ c2:
     if (flag_set_first_pending(moby) != 0) {
         *(int *)(state + 0x14) = 0;
     }
-    math_step_value_toward_target(moby + 0x10, state + 0x14,
+    math_step_value_toward_target(moby->position, state + 0x14,
                   *(float *)(state + 0x10) - *(float *)(state + 0x0),
                   *(float *)(state + 0x8), *(float *)(state + 0x8),
                   *(float *)(state + 0xC));
@@ -55,7 +56,7 @@ c4:
     if (flag_set_first_pending(moby) != 0) {
         *(int *)(state + 0x14) = 0;
     }
-    math_step_value_toward_target(moby + 0x10, state + 0x14, *(float *)(state + 0x10),
+    math_step_value_toward_target(moby->position, state + 0x14, *(float *)(state + 0x10),
                   *(float *)(state + 0x8), *(float *)(state + 0x8),
                   *(float *)(state + 0xC));
     goto out;

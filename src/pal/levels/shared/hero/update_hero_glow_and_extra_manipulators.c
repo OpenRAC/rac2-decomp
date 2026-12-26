@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector __attribute__((mode(TI)));
 typedef struct {
     unsigned char type, attached, pad2, absolute;
@@ -41,7 +42,7 @@ extern void FastVecScale(void *, void *, float);
  */
 void UpdateHeroGlowAndExtraManipulators_pal(void) {
     unsigned char *hero, *g, *g2;
-    unsigned char *object;
+    Moby *object;
     int alpha, k, amp_int, red, blue, green, g_wave, r_wave, b_wave, period;
     float normalized, wave, amplitude;
     if (g_state_flag_b)
@@ -57,7 +58,7 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
     }
     if (object == 0) return;
     g = (unsigned char *)&g_hero_state;
-    *(unsigned short *)(object + 0x34) |= 0x10;
+    object->flags |= 0x10;
     alpha = 128;
     green = 136;
     blue = 56;
@@ -95,11 +96,11 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
         int color = (alpha << 24) | (red << 16);
         color |= green << 8;
         color |= blue;
-        *(int *)(object + 0x78) = color;
+        object->glow_color = color;
     }
     g2 = (unsigned char *)&g_hero_state;
     if (g2[0x22B4] != 0 || *(int *)(g2 + 0x2294) == 124) return;
-    if (FastDecTimer((short *)(g2 + 0x118C)) && object[0x43] == 1) {
+    if (FastDecTimer((short *)(g2 + 0x118C)) && object->next_seq == 1) {
         *(short *)(g2 + 0x118C) = math_random_int_range(42, 167);
         *(short *)(g2 + 0x118E) = 1;
     }
@@ -121,7 +122,7 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
                 qcopy(&g_hero_state.effects[i].quat, &g_hero_effect_quat_table[i]);
                 qcopy(&g_hero_state.effects[i].scale, scale);
                 qcopy(&g_hero_state.effects[i].translation, &g_hero_effect_translation_table[i]);
-                FastVecScale(&g_hero_state.effects[i].translation, &g_hero_state.effects[i].translation, *(float *)(object + 0x2C));
+                FastVecScale(&g_hero_state.effects[i].translation, &g_hero_state.effects[i].translation, object->scale);
             }
         }
         for (j = 0; j < 4; j++)

@@ -9,6 +9,7 @@
  * locals, the nonempty do-while(0) groups and func_00300A00's bank-preserving argument order are
  * allowed by owner rulings (2026-11-08/09). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u16 w[12];
@@ -170,7 +171,7 @@ static __inline__ int hud_coord(float value, float scale, float half)
 }
 
 /* Draws the heads-up display during a challenge: the time left or the score, the wave number and the boss health bar. */
-void DrawMaktarChallengeHud(u8 *moby)
+void DrawMaktarChallengeHud(Moby *moby)
 {
     char buf[0x40];
     Rect score_window;
@@ -203,7 +204,7 @@ void DrawMaktarChallengeHud(u8 *moby)
     gfx_append_draw_list_packet_c();
     one = 1;
     half = 0.5f;
-    data = *(u8 **)(moby + 0x68);
+    data = moby->pvars;
     x = hud_coord((f32)g_hud_panel_d_pos_x, g_hud_label_scale, half);
     y = hud_coord((f32)g_hud_panel_d_pos_y[0], g_hud_label_scale, half);
     h = hud_coord((f32)g_hud_panel_d_height, g_hud_label_scale, half);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(char *, char *, char *);
 extern void make_hit_descriptor(char *, int, int, void *, float);
@@ -15,9 +16,9 @@ extern void DeleteMoby(int);
 extern char g_spark_position[];
 
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. (PAL version) */
-void projectile_l20_update_pal(char *moby) {
-    char *position = moby + 0x10;
-    char *vars = *(char **)(moby + 0x68);
+void projectile_l20_update_pal(Moby *moby) {
+    char *position = moby->position;
+    char *vars = moby->pvars;
     char *velocity;
     char buf[0x30];
 
@@ -25,7 +26,7 @@ void projectile_l20_update_pal(char *moby) {
     velocity = vars + 0x10;
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(buf, (int)moby, 0x10001, velocity, *(float *)(vars + 0x2C));
-    if (CollLine(vars, position, 0, *(int *)(moby + 0xB8), buf) != 0
+    if (CollLine(vars, position, 0, (int)moby->parent, buf) != 0
         || fast_dec_word_timer(vars + 0x20) != 0) {
         part_l20_spawn_spark_burst_pal(g_spark_position, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
@@ -36,19 +37,18 @@ void projectile_l20_update_pal(char *moby) {
     }
 }
 
-extern char *CreateMoby(int);
 
 /* Spawns an object of type 0x12F2 and fills its position and its sub-record vector. */
 /* Creates a Yeedil shot at a position with a direction and a size, owned by another object. (PAL version) */
 char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, float radius) {
     char *vars;
-    char *shot = CreateMoby(0x12F2);
+    Moby *shot = CreateMoby(0x12F2);
 
     if (shot != 0) {
-        *(int *)(shot + 0xB8) = (int)moby;
-        *(TI128 *)(shot + 0x10) = *(TI128 *)position;
-        vars = *(char **)(shot + 0x68);
-        *(unsigned char *)(shot + 0x30) = 0xFF;
+        *(int *)&shot->parent = (int)moby;
+        *(TI128 *)shot->position = *(TI128 *)position;
+        vars = shot->pvars;
+        shot->update_dist = 0xFF;
         *(TI128 *)(vars + 0x10) = *(TI128 *)direction;
         *(float *)(vars + 0x2C) = radius;
         *(int *)(vars + 0x20) = 0xFA;

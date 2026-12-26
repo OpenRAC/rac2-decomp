@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int GornQuad __attribute__((mode(TI)));
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
@@ -47,7 +48,7 @@ extern int math_random_int_below(int);
 
 /* Clears the arena's 128 records of 0x60 bytes, then walks the entry's two-byte id list and puts
    every object back at its saved position, on the first point of its path. */
-void gorn_ships_reset_pal(u8 *self) {
+void gorn_ships_reset_pal(Moby *self) {
     GornSlot *slots;
     int i;
     u16 *list;
@@ -62,7 +63,7 @@ void gorn_ships_reset_pal(u8 *self) {
     for (i = 0; i < 128; i++) {
         slots[i].active = 0;
     }
-    list = g_moby_list_address_table[self[0x21]];
+    list = g_moby_list_address_table[self->group];
     if (list == 0)
         return;
     cursor = list;
@@ -75,8 +76,8 @@ void gorn_ships_reset_pal(u8 *self) {
         set_identity_rotation_rows(g_moby_base[0][id].rotation);
         *(int *)(state + 0x27C) = 0;
         vec_clear_128(state + 0x400);
-        self[0x23] = 0x7F;
-        *(u16 *)(self + 0x34) &= 0xFFF7;
+        self->alpha = 0x7F;
+        self->flags &= 0xFFF7;
         g_moby_base[0][id].state = 1;
         path = (GornPath *)g_path_l15_table[*(int *)(state + 0x448)];
         *(int *)(state + 0x44C) = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -79,7 +80,7 @@ extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
 
 /* Draws a fading glowing beam with scrolling texture and a bright spot at its end. */
-void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, u8 *obj) {
+void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {
     L23Quad q;
     float vrel[4];
     float vaxis[4];
@@ -101,7 +102,7 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     int i;
     int j;
 
-    vars = *(L23BeamVars **)(obj + 0x68);
+    vars = obj->pvars;
     fade_value = vars->fade;
     g_fading_beam_fade_alpha = fade_value * 4;
     if (g_fading_beam_fade_alpha != 0) {
@@ -112,7 +113,7 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     g_beam_fade_value = fade_value;
     g_beam_fade_value_copy = fade_value;
     effect_init_transform_record(&q);
-    pos = obj + 0x10;
+    pos = obj->position;
     gfx_init_quad_packet_state(&q, g_fading_beam_quad_texture_a, 1, 0x80);
     q.rgba[1] = (u32)g_fading_beam_fade_alpha << 24;
     q.rgba[1] |= (u32)g_fading_beam_rgba_a_blue << 16;

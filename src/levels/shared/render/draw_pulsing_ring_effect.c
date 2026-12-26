@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003E2150 needs -g (its two division pads) besides -G8: config/cflags.txt. */
 
@@ -43,15 +44,15 @@ extern char g_pulsing_ring_glow_vertices[] SDATA(ref_L02_003E2150_11);     /* 00
 
 /* Draws a pulsing ring around the object: two quads turned 32 times, a ring of quads
    raised by a sine bob and turned ref_05 times, then three passes of two glow quads. */
-void DrawPulsingRingEffect(char *obj) {
+void DrawPulsingRingEffect(Moby *obj) {
     struct RingPacket packets[3];
     float rotate[12], first[16], angles[4], second[16];
-    char *data = *(char **)(obj + 0x68);
+    char *data = obj->pvars;
     u32 color;
     int i, j;
 
-    copy_matrix_rotation(first, obj + 0xC0);
-    qcopy(first + 12, obj + 0x10);
+    copy_matrix_rotation(first, obj->rot_rows);
+    qcopy(first + 12, obj->position);
     *(Quadword *)angles = 0;
     first[15] = 1.0f;
     angles[2] = 0.1963495463f;
@@ -61,8 +62,8 @@ void DrawPulsingRingEffect(char *obj) {
     FillQuadPacket(&packets[1], 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices + 0x40, 1);
     gfx_transform_and_draw_entries(&packets[0], 2, rotate, 32, first);
 
-    copy_matrix_rotation(second, obj + 0xC0);
-    qcopy(second + 12, obj + 0x10);
+    copy_matrix_rotation(second, obj->rot_rows);
+    qcopy(second + 12, obj->position);
     second[15] = 1.0f;
     second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(*(float *)(data + 0x1C));
     angles[2] = 6.283185482f / g_pulsing_ring_band_segment_count;

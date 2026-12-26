@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A unit of its own so that the call to func_L02_003D2488 goes through its symbol: USA v2.00
    has that function as assembly at an address of its own, and a call within one object can
@@ -31,13 +32,13 @@ extern void armed_enemy_drop_held_and_reset(char *, int, int);
    stores come out in an order of the scheduler's own (the statement order below is the
    measured one), and 0.017453294f, 1.5707965f and 0.52359885f are retail's bits. */
 /* Sets up the armed enemy on its first frame, then each frame checks for hits, plays the death animation when its health runs out and runs its partner logic. */
-void armed_enemy_update(char *self) {
-    char *state = *(char **)(self + 0x68);
+void armed_enemy_update(Moby *self) {
+    char *state = self->pvars;
     float ang;
     float dir;
     char *found_target;
 
-    if (*(unsigned char *)(self + 0x20) == 0) {
+    if (self->state == 0) {
         *(char **)(state + 0x18) = state + 0x100;
         *(unsigned char *)(state + 0x48) = FloatToInt(15.0f);
         *(unsigned char *)(state + 0x4A) = FloatToInt(16.0f);
@@ -70,16 +71,16 @@ void armed_enemy_update(char *self) {
         *(unsigned char *)(state + 0x29) = 1;
         *(float *)(state + 0x30) = 0.75f;
         if (math_random_int_below(2) == 0)
-            *(unsigned short *)(self + 0x34) |= 0x8000;
+            self->flags |= 0x8000;
         *(int *)(state + 0x2E4) = 0;
         enemy_release_effect_record(self);
     }
-    if (*(unsigned char *)(self + 0x31) != 0) {
-        if (fast_vec_dist(self + 0x10, &g_camera_l02_position) < 24.0f) {
+    if (self->in_view != 0) {
+        if (fast_vec_dist(self->position, &g_camera_l02_position) < 24.0f) {
             moby_update_ground_check(self);
-            *(unsigned char *)(self + 0x6F) = 0x16;
+            self->shadow_range = 0x16;
         }
-        if (*(unsigned char *)(self + 0x31) != 0 && *(unsigned char *)(self + 0x20) >= 3) {
+        if (self->in_view != 0 && self->state >= 3) {
             *(float *)(state + 0xFC) = 1.0f;
             found_target = moby_get_hit(self, 0x10000, 1);
             if (found_target != 0) {
@@ -89,7 +90,7 @@ void armed_enemy_update(char *self) {
                     moby_apply_damage_to_object(self, state + 0x50, 1);
                     *(unsigned char *)(state + 0x60) = 0x14;
                     if (*(int *)(state + 0x2E4) != 0 && *(short *)(state + 0x2F4) == 0 &&
-                        *(unsigned char *)(self + 0x31) != 0) {
+                        self->in_view != 0) {
                         part_spawn_dust_pairs(*(char **)(state + 0x2E4) + 0x10, 2);
                         *(short *)(state + 0x2F4) = 0x3C;
                     }
@@ -99,12 +100,12 @@ void armed_enemy_update(char *self) {
             } else {
                 moby_apply_damage_to_object(self, state + 0x50, 0);
             }
-            if (*(float *)(state + 0x20) <= 0.0f && *(unsigned char *)(self + 0x20) != 0x15) {
+            if (*(float *)(state + 0x20) <= 0.0f && self->state != 0x15) {
                 moby_set_state(self, 0x15, 7);
-                if (*(unsigned char *)(self + 0x43) != 0x10)
+                if (self->next_seq != 0x10)
                     anim_start_blended(self, 0x10, 0, 0);
             }
-            if (*(unsigned char *)(self + 0x20) >= 2 && *(unsigned char *)(state + 0x2E) == 2)
+            if (self->state >= 2 && *(unsigned char *)(state + 0x2E) == 2)
                 armed_enemy_drop_held_and_reset(self, 1, 1);
             armed_enemy_find_partner(self);
         }

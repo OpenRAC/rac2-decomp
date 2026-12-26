@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
 extern s32 g_active_emitter_count __attribute__((sda));
@@ -17,9 +18,9 @@ extern void DeleteMoby(char *moby);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
-void emitter_update_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
-    u8 state = *(u8 *)(moby + 0x20);
+void emitter_update_pal(Moby *moby) {
+    char *vars = moby->pvars;
+    u8 state = moby->state;
     char *effect_slot;
     s32 target_id;
     u8 target_state;
@@ -34,7 +35,7 @@ void emitter_update_pal(char *moby) {
             moby_set_state(moby, 2, -1);
             return;
         }
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         target_id = *(s32 *)(vars + 4);
         if (target_id > 0) {
             char *target = (char *)(g_moby_array + (target_id << 8));
@@ -49,7 +50,7 @@ void emitter_update_pal(char *moby) {
         }
         return;
     case 2:
-        if (*(u8 *)(moby + 0x31) != 0 && g_emitter_spawn_fraction < 0.9f &&
+        if (moby->in_view != 0 && g_emitter_spawn_fraction < 0.9f &&
             g_active_emitter_count < 10) {
             part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 15, g_str_effect_name, 3.0f, 6.0f, 0xFF);
         } else {
@@ -62,10 +63,10 @@ void emitter_update_pal(char *moby) {
     case 3:
         if (flag_set_first_pending(moby) != 0) {
             s32 count;
-            *(u8 *)(moby + 0x31) = 0;
+            moby->in_view = 0;
             count = g_active_emitter_count;
-            *(u16 *)(moby + 0x34) |= 1;
-            *(s32 *)(moby + 0x98) = 0;
+            moby->flags |= 1;
+            moby->collision = 0;
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x64;
         }
@@ -83,9 +84,9 @@ extern void SpawnExplosionEffects_pal(char *,float,float,float,float,float,float
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
-void emitter_burst_update_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
-    u8 state = *(u8 *)(moby + 0x20);
+void emitter_burst_update_pal(Moby *moby) {
+    char *vars = moby->pvars;
+    u8 state = moby->state;
     char *effect_slot;
     s32 target_id;
     u8 target_state;
@@ -101,7 +102,7 @@ void emitter_burst_update_pal(char *moby) {
             moby_set_state(moby, 2, -1);
             return;
         }
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         target_id = *(s32 *)(vars + 4);
         if (target_id > 0) {
             char *target = (char *)(g_moby_array + (target_id << 8));
@@ -118,9 +119,9 @@ void emitter_burst_update_pal(char *moby) {
     case 2:
         { float v[4];
         vec_local_offset_to_world(moby,v,0.0f,0.0f,3.0f);
-        if (*(u8 *)(moby + 0x31) != 0 && g_emitter_spawn_fraction < 0.9f &&
+        if (moby->in_view != 0 && g_emitter_spawn_fraction < 0.9f &&
             g_active_emitter_count < 10) {
-            SpawnExplosionEffects_pal(moby,0.0f,0.0f,1.0f,0.5f,9.0f,*(float *)(moby+0x2C)*1.3f,15.0f,
+            SpawnExplosionEffects_pal(moby,0.0f,0.0f,1.0f,0.5f,9.0f,moby->scale*1.3f,15.0f,
                          g_str_effect_name,v,10,3,16,-1,0,1,-1,0,0);
             part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 15, g_str_effect_name, 3.0f, 6.0f, 0xFF);
         } else {
@@ -133,10 +134,10 @@ void emitter_burst_update_pal(char *moby) {
     case 3:
         if (flag_set_first_pending(moby) != 0) {
             s32 count;
-            *(u8 *)(moby + 0x31) = 0;
+            moby->in_view = 0;
             count = g_active_emitter_count;
-            *(u16 *)(moby + 0x34) |= 1;
-            *(s32 *)(moby + 0x98) = 0;
+            moby->flags |= 1;
+            moby->collision = 0;
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x64;
         }
@@ -152,9 +153,9 @@ void emitter_burst_update_pal(char *moby) {
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
-void emitter_alt_update_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
-    u8 state = *(u8 *)(moby + 0x20);
+void emitter_alt_update_pal(Moby *moby) {
+    char *vars = moby->pvars;
+    u8 state = moby->state;
     char *effect_slot;
     s32 target_id;
     u8 target_state;
@@ -169,7 +170,7 @@ void emitter_alt_update_pal(char *moby) {
             moby_set_state(moby, 2, -1);
             return;
         }
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         target_id = *(s32 *)(vars + 4);
         if (target_id > 0) {
             char *target = (char *)(g_moby_array + (target_id << 8));
@@ -184,7 +185,7 @@ void emitter_alt_update_pal(char *moby) {
         }
         return;
     case 2:
-        if (*(u8 *)(moby + 0x31) != 0 && g_emitter_spawn_fraction < 0.9f &&
+        if (moby->in_view != 0 && g_emitter_spawn_fraction < 0.9f &&
             g_active_emitter_count < 10) {
             part_spawn_masked_debris_pal(moby, 3.0f, 6.0f, 15, g_str_effect_name, 3.0f, 6.0f, 0xFF);
         } else {
@@ -197,10 +198,10 @@ void emitter_alt_update_pal(char *moby) {
     case 3:
         if (flag_set_first_pending(moby) != 0) {
             s32 count;
-            *(u8 *)(moby + 0x31) = 0;
+            moby->in_view = 0;
             count = g_active_emitter_count;
-            *(u16 *)(moby + 0x34) |= 1;
-            *(s32 *)(moby + 0x98) = 0;
+            moby->flags |= 1;
+            moby->collision = 0;
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x64;
         }

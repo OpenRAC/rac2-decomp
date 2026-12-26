@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_moby_array __attribute__((sda));
 
@@ -22,7 +23,6 @@ extern int g_seesaw_ring_size_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int math_random_int_below(int);
 extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
@@ -92,7 +92,7 @@ extern void water_update_ripple_patches(L08SpawnBlock *);
    is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 /* Water object: runs the shared spawn routines that make the water splash and ripple effects. */
-void water_update(char *owner)
+void water_update(Moby *owner)
 {
     L08SpawnBlock spawn_block;
     char *world = g_hero_state;
@@ -104,7 +104,7 @@ void water_update(char *owner)
         *(unsigned char *)(hero + 0x20) != 0xFE && *(unsigned char *)(hero + 0x20) != 0xFD &&
         *(int *)(world + 0x2294) == 0x31)
         return;
-    vars = *(char **)(owner + 0x68);
+    vars = owner->pvars;
     if (vars == 0)
         return;
     spawn_count = 1;
@@ -124,7 +124,7 @@ void water_update(char *owner)
     spawn_block.owner = owner;
     spawn_block.callback = water_start_effect;
     spawn_block.callback2 = gfx_add_draw_callback_first;
-    switch (*(unsigned char *)(owner + 0x20)) {
+    switch (owner->state) {
     case 0:
         water_init_object(&spawn_block);
         water_add_splash_entry(owner, *(float *)(vars + 0x28));
@@ -155,7 +155,7 @@ int seesaw_is_linked_switched_on(int moby_index) {
    ring's colour follows the frame counter, and its byte argument (the ring angle in RAC1)
    is the counter's low byte, doubled and/or inverted by the ring index. */
 /* Spawns sparks and draws four glowing rings around the object that pulse with the frame counter. */
-void SpawnParticlesAndDrawGlowRings(char *moby)
+void SpawnParticlesAndDrawGlowRings(Moby *moby)
 {
     TI128 joint_pos, spark_velocity, velocity_step, ring_pos, ring_step;
     int spark_index;
@@ -194,7 +194,7 @@ void SpawnParticlesAndDrawGlowRings(char *moby)
             angle_byte = 0xFF - angle_byte;
         part_spawn_fading(&ring_pos, ring_color, angle_byte, g_seesaw_ring_size_param, g_seesaw_ring_fade_param, 2, 0,
                       (IntToFloat(ring_index) + size)
-                          * (*(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24)));
+                          * (moby->scale / *(float *)(moby->pclass + 0x24)));
         FastVecAdd(&ring_pos, &ring_pos, &ring_step);
     }
 }

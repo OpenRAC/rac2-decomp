@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_cloud_puff_index __attribute__((sda));
 
@@ -61,11 +62,11 @@ extern u8 g_cloud_puff_table[];
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
    either closes the D_L10_001B1444 sequence (with D_L10_001B1390 raised around the
    func_0029B3E0 call, which returns an int) or restarts state 0 through func_L10_00423DC8. */
-void mission_first_update(char *object)
+void mission_first_update(Moby *object)
 {
     char **moby_list;
     int result;
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     char *target_moby;
     int i;
     if (!g_mission_initialized) {

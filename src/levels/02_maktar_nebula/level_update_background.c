@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void gfx_resident_table_reset(void);
 
@@ -57,8 +57,8 @@ void level_update_background(void) {
 }
 
 /* Flags the actor's target when its record is on screen, and refreshes it afterwards. */
-void grab_target_update_highlight(char *self) {
-    char *state = *(char **)(self + 0x68);
+void grab_target_update_highlight(Moby *self) {
+    char *state = self->pvars;
     float offset[4];
 
     if (*(int *)(state + 0xDC) == 0) {
@@ -86,21 +86,21 @@ extern unsigned char *g_moby_l02_pool;
 
 /* Answers 1 when the object's group holds an armed 0x9CA entity (class byte 6, state word
    +0x2F6 == 1) that is not being freed (state byte 0xFE or 0xFD). */
-int armed_enemy_has_partner_in_group(unsigned char *self) {
+int armed_enemy_has_partner_in_group(Moby *self) {
     unsigned short *groupList;
     unsigned short *entry;
-    unsigned char *entity;
+    Moby *entity;
 
-    if (self[0x21] == 0xFF)
+    if (self->group == 0xFF)
         return 0;
-    groupList = g_entity_group_lists[self[0x21]];
+    groupList = g_entity_group_lists[self->group];
     if (groupList == 0)
         return 0;
     entry = groupList;
     do {
         entity = g_moby_l02_pool + ((*entry & 0x7FFF) << 8);
-        if (entity != 0 && entity[0x20] != 0xFE && entity[0x20] != 0xFD && *(short *)(entity + 0xAA) == 0x9CA /* moby class 2506 */ &&
-            entity[0x95] == 6 && *(short *)(*(unsigned char **)(entity + 0x68) + 0x2F6) == 1)
+        if (entity != 0 && entity->state != 0xFE && entity->state != 0xFD && entity->oclass == 0x9CA /* moby class 2506 */ &&
+            entity->behavior == 6 && *(short *)(entity->pvars + 0x2F6) == 1)
             return 1;
     } while (*(short *)entry++ >= 0);
     return 0;
@@ -120,15 +120,15 @@ extern float vec_distance_xy(void *, void *);
    one, which gives retail's `b` to that store); a `goto` to the shared store instead leaves
    `state` one reference short, and global.c then gives `self` the lower saved register. The
    two early stores are in the reverse of retail's order (the scheduler swaps them). */
-void armed_enemy_find_partner(char *self) {
-    char *state = *(char **)(self + 0x68);
-    unsigned char *partner;
+void armed_enemy_find_partner(Moby *self) {
+    char *state = self->pvars;
+    Moby *partner;
     unsigned short *entry;
-    unsigned char *entity;
+    Moby *entity;
     unsigned char *nearestEntity;
     float nearestDist;
 
-    if (*(unsigned char *)(self + 0x20) < 4) {
+    if (self->state < 4) {
         *(short *)(state + 0x2F6) = 0;
         *(int *)(state + 0x2E0) = 0;
         return;
@@ -137,7 +137,7 @@ void armed_enemy_find_partner(char *self) {
         *(short *)(state + 0x2FA) =
             weapon_select_aim_target(self, *(int *)(state + 0x2F0), 100.0f, 100.0f, 0, 0);
         *(int *)(state + 0x2E0) = *(int *)(state + 0x200);
-    } else if (arena_take_enemy_quota(*(int *)(self + 0xB8), *(short *)(self + 0xAA)) != 0) {
+    } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != 0) {
         *(short *)(state + 0x2F6) = 1;
         *(short *)(state + 0x2FA) =
             weapon_select_aim_target(self, *(int *)(state + 0x2F0), 100.0f, 100.0f, 0, 0);
@@ -146,11 +146,11 @@ void armed_enemy_find_partner(char *self) {
         char *partnerState;
 
         partner = *(unsigned char **)(state + 0x2E0);
-        partnerState = *(char **)(partner + 0x68);
-        if (partner[0x20] != 0xFE) {
-            if (partner[0x20] != 0xFD) {
-                if (partner[0x95] != 0) {
-                    if (partner[0x95] != 1 && *(short *)(partnerState + 0x2F6) == 2 &&
+        partnerState = partner->pvars;
+        if (partner->state != 0xFE) {
+            if (partner->state != 0xFD) {
+                if (partner->behavior != 0) {
+                    if (partner->behavior != 1 && *(short *)(partnerState + 0x2F6) == 2 &&
                         *(char **)(partnerState + 0x2E0) == self) {
                         *(short *)(state + 0x2FA) = 2;
                         *(short *)(partnerState + 0x2FA) = 2;
@@ -164,22 +164,22 @@ void armed_enemy_find_partner(char *self) {
     } else {
         nearestDist = 1000.0f;
         nearestEntity = 0;
-        for (entry = g_entity_group_lists[*(unsigned char *)(self + 0x21)];
-             *(unsigned char *)(self + 0x21) != 0xFF &&
-             *(unsigned char *)(self + 0x21) <= g_group_max_index && entry != 0 &&
+        for (entry = g_entity_group_lists[self->group];
+             self->group != 0xFF &&
+             self->group <= g_group_max_index && entry != 0 &&
              ((entry != 0 && (short)entry[-1] >= 0) ||
-              entry == g_entity_group_lists[*(unsigned char *)(self + 0x21)]);
+              entry == g_entity_group_lists[self->group]);
              entry++) {
             entity = g_moby_l02_pool + ((*entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (entity[0x20] != 0xFE) {
-                if (entity[0x20] != 0xFD && entity != (unsigned char *)self && entity[0x20] >= 3 &&
-                    *(short *)(entity + 0xAA) == 0x9CA /* moby class 2506 */ &&
-                    *(short *)(*(char **)(entity + 0x68) + 0x2F6) == 0) {
-                    if (vec_distance_xy(self + 0x10, entity + 0x10) < nearestDist) {
+            if (entity->state != 0xFE) {
+                if (entity->state != 0xFD && entity != (unsigned char *)self && entity->state >= 3 &&
+                    entity->oclass == 0x9CA /* moby class 2506 */ &&
+                    *(short *)(entity->pvars + 0x2F6) == 0) {
+                    if (vec_distance_xy(self->position, entity->position) < nearestDist) {
                         nearestEntity = entity;
-                        nearestDist = vec_distance_xy(self + 0x10, entity + 0x10);
+                        nearestDist = vec_distance_xy(self->position, entity->position);
                     }
                 }
             }

@@ -9,6 +9,7 @@
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero_state;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
@@ -45,12 +46,12 @@ extern float coll_probe_ground_height_below(void *,int,float);
 #define AI_B(p,n) (*(unsigned char *)((char *)(p)+(n)))
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. (PAL: 50 Hz timings) */
-void sheep_update_pal(char *object)
+void sheep_update_pal(Moby *object)
 {
     float dest[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
     union { float matrix[16]; struct { float vector[4]; float far[4]; float near[4]; } v; } work __attribute__((aligned(16)));
-    char *state = *(char **)(object+0x68);
+    char *state = object->pvars;
     float roll;
     float angle;
     char *position;
@@ -58,11 +59,11 @@ void sheep_update_pal(char *object)
     int hit;
 
     if (AI_B(object,0x20) && g_active_tether_object) {
-        copy_matrix_rotation(work.matrix,object+0xc0);
+        copy_matrix_rotation(work.matrix,object->rot_rows);
         mat_get_euler_angles(work.matrix,dest);
-        moby_transform_point_and_rotation_by_parent(object,g_active_tether_object,object+0x10,dest,object+0x10,temp);
-        euler_rotation_basis(object+0xc0,temp);
-        qcopy(object+0xf0,temp);
+        moby_transform_point_and_rotation_by_parent(object,g_active_tether_object,object->position,dest,object->position,temp);
+        euler_rotation_basis(object->rot_rows,temp);
+        qcopy(object->rot,temp);
     }
     if (moby_get_hit(object,0x4010000,0)) explosion_effect_update_pal(object);
     fast_arc_tan(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
@@ -78,7 +79,7 @@ void sheep_update_pal(char *object)
             if (roll>=20 && roll<50) anim_start_blended_pal(object,4,0,8);
             if (roll>=50 && roll<100) anim_start_blended_pal(object,1,0,8);
         }
-        if (vec_distance_xy(object+0x10,g_hero_state.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(object->position,g_hero_state.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,2,0,8);
             AI_F(object,0x48)=0.75f;
@@ -112,7 +113,7 @@ void sheep_update_pal(char *object)
             anim_start_blended_pal(object,2,0,8);
             AI_F(object,0x48)=0.75f;
         }
-        position=object+0x10;
+        position=object->position;
         if (vec_distance_xy(position,g_hero_state.pos)<2) {
             moby_set_state(object,2,-1);
             AI_F(object,0x48)=0.1f;
@@ -124,7 +125,7 @@ void sheep_update_pal(char *object)
         }
         angle=FastAddRotations(AI_F(object,0xf8),math_random_float_range(-30,30)*0.017453294f);
         MobySpringTurn(angle,object,state+0x58,0.00020943955f,0.00062831864f,0.015707966f);
-        vec_scale_to_length(temp,object+0xc0,0.0050000004f);
+        vec_scale_to_length(temp,object->rot_rows,0.0050000004f);
         FastVecAdd(dest,position,temp);
         saved=work.matrix;
         qcopy_nc(saved,position);
@@ -136,11 +137,11 @@ void sheep_update_pal(char *object)
         }
         break;
     case 2:
-        position=object+0x10;
+        position=object->position;
         if (vec_distance_xy(position,g_hero_state.pos)<2) {
             angle=FastAddRotations(AI_F(object,0xf8),math_random_float_range(-30,30)*0.017453294f);
             MobySpringTurn(angle,object,state+0x58,0.00020943955f,0.00062831864f,0.015707966f);
-            vec_scale_to_length(temp,object+0xc0,0.0050000004f);
+            vec_scale_to_length(temp,object->rot_rows,0.0050000004f);
             FastVecAdd(dest,position,temp);
             saved=work.matrix;
             qcopy_nc(saved,position);
@@ -158,11 +159,11 @@ void sheep_update_pal(char *object)
     case 4:
         moby_forward_position_call(object,work.matrix,0);
         vec_scale_to_length(work.matrix,work.matrix,4);
-        FastVecAdd(work.v.far,object+0x10,work.matrix);
+        FastVecAdd(work.v.far,object->position,work.matrix);
         vec_scale_to_length(work.matrix,work.matrix,-1);
-        FastVecAdd(work.v.near,object+0x10,work.matrix);
+        FastVecAdd(work.v.near,object->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,object,0)) {
-            if (g_collision_result.surface!=g_hero_state.surface) qcopy(object+0x10,g_collision_result.point);
+            if (g_collision_result.surface!=g_hero_state.surface) qcopy(object->position,g_collision_result.point);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_action_blocked_flag) {explosion_effect_update_pal(object);return;}
@@ -172,7 +173,7 @@ void sheep_update_pal(char *object)
         break;
     }
     if (!g_hero_action_blocked_flag && !g_hero_locked_flag) {
-        qcopy(work.matrix,object+0x10);
+        qcopy(work.matrix,object->position);
         work.matrix[2]+=0.5f;
         AI_F(object,0x18)=coll_probe_ground_height_below(work.matrix,0,0.5f);
     }

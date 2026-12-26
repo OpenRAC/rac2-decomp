@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
 extern float math_step_value_toward_target(float *,float,float *,float,float,float);
@@ -24,10 +25,10 @@ extern float g_cam_blend_end_offset[4] MACRO_ADDR;
 
 /* Blends the camera smoothly from its start view to the target view over time and applies the
  * result (PAL: 50 Hz rates). */
-void BlendCameraPose_pal(char *object)
+void BlendCameraPose_pal(Moby *object)
 {
     BlendWorkspace local;
-    char *vars=*(char **)(object+0x68);
+    char *vars=object->pvars;
     float start_angle,end_angle,start_length,end_length,start_height,end_height,angle,length;
     float *position;
     if (*(int *)(vars+4)==-1) return;

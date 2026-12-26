@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Prefix view of the effect-position field; not a complete global layout. */
 typedef struct { char pad[0xB0]; float effect_position[4]; } EffectPositionView;
@@ -14,8 +15,8 @@ extern void set_scale_matrix(char *, float);
 extern void moby_set_state(u8 *, s32, s32);
 
 /* Updates this actor: sets up a fixed point and its camera on the first frame, then runs its per-frame checks. */
-void camera_point_actor_update(char *moby) {
-    switch (*(u8 *)(moby + 0x20)) {
+void camera_point_actor_update(Moby *moby) {
+    switch (moby->state) {
     case 0: {
         EffectPositionView *hero_block = &g_hero_state;
 
@@ -28,7 +29,7 @@ void camera_point_actor_update(char *moby) {
         source = hero_block->effect_position;
         dest = g_arena_anchor_pos;
         qcopy(dest, source);
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         actor_collect_matching_indices(moby);
         set_scale_matrix(g_actor_shared_state + 0x40, 1.0f);
         moby_set_state(moby, 1, -1);

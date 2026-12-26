@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 #define I32(p,o) (*(int *)((p)+(o)))
 #define F32(p,o) (*(float *)((p)+(o)))
@@ -39,15 +40,15 @@ extern void DrawWaterSheet(void *);
  * draw callback func_L01_003BAFB8. The `1.0f < x || x < 1.0f` tests are as written in RAC1.
  */
 /* Updates the Oozla water sheet. It scrolls the wave layers, sets the water height and queues the water to be drawn. */
-void UpdateWaterSheet(u8 *moby)
+void UpdateWaterSheet(Moby *moby)
 {
-    u8 *state=*(u8 **)(moby+0x68);
+    u8 *state=moby->pvars;
     float delta[4] __attribute__((aligned(16))),scaled[4] __attribute__((aligned(16)));
     int i,blocked,id;
     int *regions;
     float rate,divisor;
-    if(moby[0x20]==0) {
-        moby[0x20]=1; moby[0x30]=255;
+    if(moby->state==0) {
+        moby->state=1; moby->update_dist=255;
         I32(state,0)=0x80103030; I32(state,4)=0x800c1006;
         I32(state,0xc)=0x50106060; I32(state,0x10)=0x106060;
         F32(state,0x28)=224.0f;

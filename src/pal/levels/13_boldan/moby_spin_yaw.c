@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef float f32;
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
-typedef unsigned short u16;
-typedef unsigned int u32;
 extern f32 FastAddRotations(f32, f32);
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
@@ -24,32 +18,32 @@ extern u8 g_game_flag_table[];
 extern u8 g_str_rising_platform_sound[];
 
 /* Spins the moby around its yaw by 1.2 degrees each frame. */
-void moby_spin_yaw_pal(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.020943955f);
+void moby_spin_yaw_pal(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
 
 /* Spins the moby around its yaw by 1.2 degrees each frame (alternate copy). */
-void moby_spin_yaw_alt_pal(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.020943955f);
+void moby_spin_yaw_alt_pal(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
 
 /* Spins the moby around its yaw by 2 degrees each frame. */
-void moby_spin_yaw_fast_pal(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.03490659f);
+void moby_spin_yaw_fast_pal(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.03490659f);
 }
 
 
 /* Spins the moby around its yaw by 1.2 degrees each frame (slow copy). */
-void moby_spin_yaw_slow_pal(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.020943955f);
+void moby_spin_yaw_slow_pal(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
 
 /* Spins the moby around its yaw by 1.2 degrees each frame (small copy). */
-void moby_spin_yaw_small_pal(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.020943955f);
+void moby_spin_yaw_small_pal(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
 
@@ -65,20 +59,20 @@ extern void value_set_entry_by_index_pal(s32 moby, s32 a1);
 extern int subtitle_request_voice_line_pal(s32 moby, s32 a1);
 
 /* func_PAL_L13_003EC9C0, the PAL copy of func_L13_003E8850: the same C, where the frame counter is scaled to 50 Hz and 0x69780 becomes 0x57E40. */
-void trigger_hint_update_pal(u8 *self)
+void trigger_hint_update_pal(Moby *self)
 {
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     s16 h;
     u8 *hero;
     u8 *timers;
     u8 *counters;
 
-    if (self[0x20] == 0) {
-        self[0x30] = 0xFF;
+    if (self->state == 0) {
+        self->update_dist = 0xFF;
         *(s16 *)(state + 0xC) = 0;
-        self[0x20] = 1;
+        self->state = 1;
     }
-    if (self[0x20] != 1)
+    if (self->state != 1)
         return;
     h = *(s16 *)(state + 0xE);
     switch (h) {

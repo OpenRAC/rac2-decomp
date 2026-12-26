@@ -1,13 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 extern int math_random_int_below(int);
 
 /* func_PAL_L05_003D1160, the PAL copy of func_L05_003CD4C0: the same C, where the alpha steps take PAL's 50 Hz scale. */
-void moby_init_private_vars_pal(char *object)
+void moby_init_private_vars_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float *f = (float *)state;
     int *w;
     int i;
@@ -44,15 +44,15 @@ extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float)
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow sprites of a pickup: four fading sprites trailing behind it (PAL: 50 Hz timings). */
-void pickup_draw_glow_sprites_pal(unsigned char *moby)
+void pickup_draw_glow_sprites_pal(Moby *moby)
 {
-    GlowState *st = *(GlowState **)(moby + 0x68);
+    GlowState *st = moby->pvars;
     float m[4];
     float q[4];
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)(moby + 0x10);
+    *(Quadword *)src = *(Quadword *)moby->position;
     src[2] += 0.25f;
     FastVecSub(m, g_pickup_glow_away_point, src);
     vec_scale_to_length(m, m, -0.3f);

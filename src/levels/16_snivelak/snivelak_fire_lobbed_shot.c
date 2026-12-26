@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float V4_F411d00[4] __attribute__((aligned(16)));
 
@@ -19,15 +20,15 @@ extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, 
 extern char *part_spawn_spinning_fragment(s32, void *, void *, s32, float, float);
 
 /* Fires the object's spark: builds a short ray from its frame, tilts it by the resident angle and hands it to the effect spawner. */
-void snivelak_fire_lobbed_shot(char *moby)
+void snivelak_fire_lobbed_shot(Moby *moby)
 {
     V4_F411d00 offset, start, goal, velocity;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float rate, angle;
 
     vec_random_direction(offset, 0.0f, 1.0f);
-    matrix_mul_vec3(start, &g_snivelak_lobbed_shot_offset, moby + 0xC0);
-    FastVecAdd(start, start, moby + 0x10);
+    matrix_mul_vec3(start, &g_snivelak_lobbed_shot_offset, moby->rot_rows);
+    FastVecAdd(start, start, moby->position);
     FastVecAdd(start, start, offset);
     FastVecScale(goal, offset, 3.0f);
     goal[2] = 0.0f;

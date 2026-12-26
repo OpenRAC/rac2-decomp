@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern void mat_get_euler_angles(void *, void *);
@@ -17,13 +16,6 @@ extern int math_random_int_below(int);
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
 extern void DeleteMoby(void *);
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed char s8;
-typedef signed short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef float f32;
 
 struct L12Settings {
     u8 pad[0x7C];
@@ -159,48 +151,48 @@ void group_release_attack_slot(s32 moby) {
 
 /* Turns two of the object's flags on or off, and sets its colour/direction bytes, from the settings given by a trigger. */
 void trigger_apply_settings_to_object(int index, struct L12Settings *settings, int enable) {
-    u8 *obj = (u8 *)(g_moby_list_start + (index << 8));
+    Moby *obj = (u8 *)(g_moby_list_start + (index << 8));
 
     if (!obj)
         return;
     if (enable) {
         if (settings->x > 0)
-            *(u16 *)(obj + 0x34) &= ~2;
+            obj->flags &= ~2;
         else if (settings->x < 0)
-            *(u16 *)(obj + 0x34) |= 2;
-        if (settings->y > 0 && (!obj || !*(u8 **)(obj + 0x24) ||
-            *(s16 *)(*(u8 **)(obj + 0x24) + 0x46) != 18)) {
-            obj[0x31] = 1;
-            *(u16 *)(obj + 0x34) &= ~1;
-        } else if (settings->y < 0 && (!obj || !*(u8 **)(obj + 0x24) ||
-                   *(s16 *)(*(u8 **)(obj + 0x24) + 0x46) != 18)) {
-            obj[0x31] = 0;
-            *(u16 *)(obj + 0x34) |= 1;
+            obj->flags |= 2;
+        if (settings->y > 0 && (!obj || !obj->pclass ||
+            *(s16 *)(obj->pclass + 0x46) != 18)) {
+            obj->in_view = 1;
+            obj->flags &= ~1;
+        } else if (settings->y < 0 && (!obj || !obj->pclass ||
+                   *(s16 *)(obj->pclass + 0x46) != 18)) {
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
-        if (settings->w > 0 && *(u8 **)(obj + 0x24))
-            *(int *)(obj + 0x98) = *(int *)(*(u8 **)(obj + 0x24) + 0x10);
-        else if (settings->w < 0 && *(u8 **)(obj + 0x24))
-            *(int *)(obj + 0x98) = 0;
+        if (settings->w > 0 && obj->pclass)
+            obj->collision = *(int *)(obj->pclass + 0x10);
+        else if (settings->w < 0 && obj->pclass)
+            obj->collision = 0;
     } else {
-        if (settings->x > 0 && (!*(u8 **)(obj + 0x24) ||
-            *(s16 *)(*(u8 **)(obj + 0x24) + 0x46) != 18))
-            *(u16 *)(obj + 0x34) |= 2;
-        else if (settings->x < 0 && (!obj || !*(u8 **)(obj + 0x24) ||
-                 *(s16 *)(*(u8 **)(obj + 0x24) + 0x46) != 18))
-            *(u16 *)(obj + 0x34) &= ~2;
-        if (settings->y > 0 && (!obj || !*(u8 **)(obj + 0x24) ||
-            *(s16 *)(*(u8 **)(obj + 0x24) + 0x46) != 18)) {
-            obj[0x31] = 0;
-            *(u16 *)(obj + 0x34) |= 1;
-        } else if (settings->y < 0 && (!obj || !*(u8 **)(obj + 0x24) ||
-                   *(s16 *)(*(u8 **)(obj + 0x24) + 0x46) != 18)) {
-            obj[0x31] = 1;
-            *(u16 *)(obj + 0x34) &= ~1;
+        if (settings->x > 0 && (!obj->pclass ||
+            *(s16 *)(obj->pclass + 0x46) != 18))
+            obj->flags |= 2;
+        else if (settings->x < 0 && (!obj || !obj->pclass ||
+                 *(s16 *)(obj->pclass + 0x46) != 18))
+            obj->flags &= ~2;
+        if (settings->y > 0 && (!obj || !obj->pclass ||
+            *(s16 *)(obj->pclass + 0x46) != 18)) {
+            obj->in_view = 0;
+            obj->flags |= 1;
+        } else if (settings->y < 0 && (!obj || !obj->pclass ||
+                   *(s16 *)(obj->pclass + 0x46) != 18)) {
+            obj->in_view = 1;
+            obj->flags &= ~1;
         }
         if (settings->w > 0)
-            *(int *)(obj + 0x98) = 0;
+            obj->collision = 0;
         else if (settings->w < 0)
-            *(int *)(obj + 0x98) = *(int *)(*(u8 **)(obj + 0x24) + 0x10);
+            obj->collision = *(int *)(obj->pclass + 0x10);
     }
 }
 
@@ -303,21 +295,21 @@ void hopping_enemy_alert_group(s32 moby) {
 }
 
 /* Plays the death blast of the hopping enemy: sound, sparks and a puff of smoke, then removes it. */
-void hopping_enemy_play_death_blast(char *obj) {
+void hopping_enemy_play_death_blast(Moby *obj) {
     char pos[16];
     union { TI128 q; float f[4]; } offset;
     char dir[16];
     int color;
-    if (*(short *)(*(char **)(obj + 0x68) + 0x358))
-        mat_get_euler_angles(obj + 0xC0, obj + 0xF0);
+    if (*(short *)(obj->pvars + 0x358))
+        mat_get_euler_angles(obj->rot_rows, obj->rot);
     SetDeathBits(obj, 0, 3);
     PlayMobySound(1, 0, obj);
     offset.q = 0;
     offset.f[2] = 0.75f;
-    matrix_mul_vec3(pos, &offset, obj + 0xC0);
-    FastVecAdd(pos, pos, obj + 0x10);
+    matrix_mul_vec3(pos, &offset, obj->rot_rows);
+    FastVecAdd(pos, pos, obj->position);
     part_spawn_explosion_with_sparks(obj, pos, -1, 0.3330000042915344f, 0.0f);
-    FastVecSub(dir, obj + 0x10, g_hero_position);
+    FastVecSub(dir, obj->position, g_hero_position);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, 0.10000000894069672f);
     color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;

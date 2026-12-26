@@ -2,6 +2,7 @@
  * The local snapshots remain complete 16-byte vectors in the stack workspace.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -32,9 +33,9 @@ extern unsigned char *g_tie_matrix_table __attribute__((sda));
 
 /* Goes through a list of lit points near the object, keeps the ones in view, and works out
    each colour from how much the point faces the camera. Then it sends them all to be drawn. */
-void gfx_draw_lit_group_points(char *obj)
+void gfx_draw_lit_group_points(Moby *obj)
 {
-    unsigned char *vars = *(unsigned char **)(obj + 0x68);
+    unsigned char *vars = obj->pvars;
     char buf0[0x460] __attribute__((aligned(16)));
     char buf1[0x120] __attribute__((aligned(16)));
     char pos[16] __attribute__((aligned(16)));

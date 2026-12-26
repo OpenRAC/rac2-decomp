@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { int bolts; int counter; u8 suffix[0x38]; } PlayerStatBlock;
 extern PlayerStatBlock g_player_bolts __attribute__((sda));
 extern int g_homing_pickup_target __attribute__((sda));
@@ -18,29 +19,29 @@ extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
 
 /* Flies the object at the cached class-0xFBF moby. On arrival it plays a sound, bumps the
    player-stat counter and deletes itself; until then it keeps turning. */
-void UpdateHomingPickup_pal(char *object)
+void UpdateHomingPickup_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float distance;
 
     if (g_homing_pickup_target != 0) {
-        distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object + 0x10);
+        distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
 
         if (g_current_map_index[0] == 0x14) {
-            vec_spring_to_target(object + 0x10, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (distance < 6e+01f) {
-            float *class_data = *(float **)(object + 0x24);
+            float *class_data = object->pclass;
             float new_scale = class_data[9] * 0.02222222276031971f * distance;
 
-            *(float *)(object + 0x2C) = new_scale;
+            object->scale = new_scale;
             {
                 float cap = class_data[9] * 0.3f;
 
                 if (new_scale < cap)
-                    *(float *)(object + 0x2C) = cap;
+                    object->scale = cap;
             }
-            vec_spring_to_target(object + 0x10, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
                          0.008f, 0.0024f, 0.6f);
         }
         if (distance < 0.5f) {
@@ -57,6 +58,6 @@ void UpdateHomingPickup_pal(char *object)
         }
     }
     glow_ring_draw_pulsing_sprites_pal(object);
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.03f);
-    *(float *)(object + 0xF0) = FastAddRotations(*(float *)(object + 0xF0), 0.01f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.03f);
+    object->rot[0] = FastAddRotations(object->rot[0], 0.01f);
 }

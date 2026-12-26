@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
 typedef struct {
@@ -71,88 +72,88 @@ extern void DeleteMoby(void *);
 extern void func_002A10E8(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone. */
-void swingshot_hook_update(unsigned char *hook)
+void swingshot_hook_update(Moby *hook)
 {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
-    unsigned char *swingshot;
+    Moby *swingshot;
     unsigned char *hook_vars;
     int state;
 
     if (hook == 0)
         return;
-    hook_vars = *(unsigned char **)(hook + 0x68);
+    hook_vars = hook->pvars;
     if (hook_vars == 0)
         return;
     swingshot = *(unsigned char **)hook_vars;
-    if (swingshot == 0 || *(short *)(swingshot + 0xAA) != MOBY_CLASS_SWINGSHOT || swingshot[0x20] == 0xFE ||
-        swingshot[0x20] == 0xFD || *(unsigned char **)(*(unsigned char **)(swingshot + 0x68) + 0x14) != hook)
+    if (swingshot == 0 || swingshot->oclass != MOBY_CLASS_SWINGSHOT || swingshot->state == 0xFE ||
+        swingshot->state == 0xFD || *(unsigned char **)(swingshot->pvars + 0x14) != hook)
         goto destroy;
-    if ((*(unsigned short *)(swingshot + 0x34) & 1) || g_swingshot_peer_flag != 0)
-        *(unsigned short *)(hook + 0x34) |= 0x41;
+    if ((swingshot->flags & 1) || g_swingshot_peer_flag != 0)
+        hook->flags |= 0x41;
     else
-        *(unsigned short *)(hook + 0x34) &= 0xFFBE;
-    state = hook[0x20];
+        hook->flags &= 0xFFBE;
+    state = hook->state;
     if ((unsigned int)state < 8)
         goto *D_L00_002A27F0[state];
     goto activate_one;
 c0:
-    if (hook[0x60] & 2) {
-        if (hook[0x43] != 1)
+    if (hook->anim_flags & 2) {
+        if (hook->next_seq != 1)
             anim_start_blended(hook, 1, 0, 10);
-        hook[0x20] = 1;
-        *(float *)(hook + 0x48) = 1.0f;
+        hook->state = 1;
+        hook->anim_speed = 1.0f;
     }
     goto finish;
 c1:
     if ((*(unsigned char **)hook_vars)[0x20] == 2) {
-        if (hook[0x43] != 3)
+        if (hook->next_seq != 3)
             anim_start_blended(hook, 3, 0, 10);
-        hook[0x20] = 3;
-        *(float *)(hook + 0x48) = 1.0f;
+        hook->state = 3;
+        hook->anim_speed = 1.0f;
     } else if ((*(unsigned char **)hook_vars)[0x20] == 8) {
-        if (hook[0x43] != 2)
+        if (hook->next_seq != 2)
             anim_start_blended(hook, 2, 0, 10);
-        hook[0x20] = 2;
-        *(float *)(hook + 0x48) = 1.0f;
+        hook->state = 2;
+        hook->anim_speed = 1.0f;
     }
     goto finish;
 c2:
-    if (!(hook[0x60] & 2))
+    if (!(hook->anim_flags & 2))
         goto finish;
 destroy:
     DeleteMoby(hook);
     return;
 c3:
-    if (hook[0x60] & 2) {
-        if (hook[0x43] != 4)
+    if (hook->anim_flags & 2) {
+        if (hook->next_seq != 4)
             anim_start_blended(hook, 4, 0, 10);
-        hook[0x20] = 4;
+        hook->state = 4;
     }
     goto finish;
 c4:
     if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 3) < 3) {
-        if (hook[0x43] != 5)
+        if (hook->next_seq != 5)
             anim_start_blended(hook, 5, 0, 10);
-        hook[0x20] = 5;
+        hook->state = 5;
     }
     goto finish;
 c5:
-    if (hook[0x60] & 2)
-        *(float *)(hook + 0x48) = 0.0f;
+    if (hook->anim_flags & 2)
+        hook->anim_speed = 0.0f;
     if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 6) < 2) {
-        *(float *)(hook + 0x48) = 1.0f;
-        if (hook[0x43] != 7)
+        hook->anim_speed = 1.0f;
+        if (hook->next_seq != 7)
             anim_start_blended(hook, 7, 0, 10);
-        hook[0x20] = 7;
+        hook->state = 7;
     }
     goto finish;
 c7:
-    if (!(hook[0x60] & 2))
+    if (!(hook->anim_flags & 2))
         goto finish;
 activate_one:
-    if (hook[0x43] != 1)
+    if (hook->next_seq != 1)
         anim_start_blended(hook, 1, 0, 10);
-    hook[0x20] = 1;
+    hook->state = 1;
 c6:
 finish:
     func_002A10E8(hook);
@@ -167,24 +168,24 @@ extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void DeleteMoby(void *);
 
 /* Waits to be hit or set off at random, then fades out and removes itself. */
-void moby_fade_out_update(unsigned char *moby)
+void moby_fade_out_update(Moby *moby)
 {
     if (g_turret_target_moby != 0)
         moby_carry_with_surface((char *)moby, g_turret_target_moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (cam_moby_update(moby) != 0 ||
             (g_tick_time_scale[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
             moby_set_state(moby, 1, -1);
-            *(unsigned short *)(moby + 0x34) |= 0x2800;
+            moby->flags |= 0x2800;
         }
         break;
     case 1:
         cam_moby_update(moby);
-        if (moby[0x23] < 2)
+        if (moby->alpha < 2)
             DeleteMoby(moby);
         else
-            moby[0x23] -= 2;
+            moby->alpha -= 2;
         break;
     }
 }

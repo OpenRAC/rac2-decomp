@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
@@ -141,15 +142,15 @@ static inline void prisonHelp(int msg, int idx)
 
 /* Drives the prison's help prompts: links the target moby, plays the hints at the trigger zones
    and records which help messages were already shown. */
-void help_prompt_update(char *obj)
+void help_prompt_update(Moby *obj)
 {
-    PrisonHelpState *st = *(PrisonHelpState **)(obj + 0x68);
+    PrisonHelpState *st = obj->pvars;
     float vel[4] __attribute__((aligned(16)));
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
-        *(short *)(obj + 0x96) = 0;
-        *(unsigned char *)(obj + 0x30) = 0xFF;
+        obj->state_time = 0;
+        obj->update_dist = 0xFF;
         if (st->target >= 0)
             st->moby = D_L14_001B259C_direct + (st->target << 8);
         else
@@ -268,14 +269,14 @@ typedef struct {
    clears) bit 7 of the link between them in both nodes' four link bytes. The links of node 0
    serve as the base for both scans, and both scans read the two ids from their stack slots. */
 void path_set_link_blocked_flag(int index, void *first, void *second, int clear) {
-    unsigned char *self = g_moby_l14_pool + index * 256;
-    PrisonGraphState *state = *(PrisonGraphState **)(self + 0x68);
+    Moby *self = g_moby_l14_pool + index * 256;
+    PrisonGraphState *state = self->pvars;
     int id0, id1;
     int i;
     unsigned char *links;
     unsigned char *entry;
 
-    if (!self[0x20])
+    if (!self->state)
         route_init_pool_record(self);
     id0 = id1 = -1;
     if (path_find_route_node_containing_point(first, state->nodes, state->count, &id0)) {
@@ -327,9 +328,9 @@ extern void func_423B30();
 extern void func_423BD8();
 
 /* Sets the actor up on its first frame, then updates it and its animations every frame. */
-void space_l14_tourist_update(char *self)
+void space_l14_tourist_update(Moby *self)
 {
-    if (*(unsigned char *)(self + 0x20) == 0) {
+    if (self->state == 0) {
         func_423000(self);
     } else {
         func_423240(self);
@@ -355,14 +356,14 @@ extern int moby_turn_toward_target_and_step(char *object, char *bone, float fact
 extern void *jtbl_002AA360[];
 
 /* Dispatches on the owner's animation step and plays the matching bone animation. */
-void actor_play_bone_anim(char *object)
+void actor_play_bone_anim(Moby *object)
 {
     static void * volatile tab[] = { &&cA, &&cC };
     char *state;
     unsigned int sel;
 
-    sel = *(unsigned char *)(object + 0x42) - 1;
-    state = *(char **)(object + 0x68);
+    sel = object->seq - 1;
+    state = object->pvars;
     if (sel < 19) {
         goto *jtbl_002AA360[sel];
     }
@@ -396,27 +397,27 @@ extern float func_802F5DF8(char *a0, void *a1);
 extern void func_803240F8(char *a0);
 
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
-void actor_restart_anim(char *self)
+void actor_restart_anim(Moby *self)
 {
     char *vars;
     float fade_limit;
     float fade_speed;
 
-    vars = *(char **)(self + 0x68);
+    vars = self->pvars;
     fade_speed = 0.03f;
     fade_limit = 0.3f;
     func_80326928(self, vars + 0x50);
     func_8032AA20(self, vars + 0x680, 1, fade_speed, fade_limit);
     func_8032AA20(self, vars + 0x600, 0, fade_speed, fade_limit);
-    if (*(unsigned short *)(self + 0x96) <= 0xFFFE)
-        *(unsigned short *)(self + 0x96) = *(unsigned short *)(self + 0x96) + 1;
+    if (self->state_time <= 0xFFFE)
+        self->state_time = self->state_time + 1;
     *(unsigned short *)(vars + 0x776) = 0;
     *(unsigned short *)(vars + 0x778) = 0;
     *(unsigned short *)(vars + 0x77A) = 0;
-    if (*(unsigned char *)(self + 0x31) != 0) {
-        if (func_802F5DF8(self + 0x10, g_tether_l14_origin_vec) < 24.0f) {
+    if (self->in_view != 0) {
+        if (func_802F5DF8(self->position, g_tether_l14_origin_vec) < 24.0f) {
             func_803240F8(self);
-            *(unsigned char *)(self + 0x6F) = 0x16;
+            self->shadow_range = 0x16;
         }
     }
 }
@@ -427,13 +428,13 @@ extern float func_2F62F0(float a, float b);
 extern float func_2F5DB0(float *p);
 
 /* Turns the actor to face a target point and works out how far to tilt its head. */
-void actor_aim_at_target(char *self, int target_pos)
+void actor_aim_at_target(Moby *self, int target_pos)
 {
     float to_target[4];
     char *vars;
     float angle;
 
-    vars = *(char **)(self + 0x68);
+    vars = self->pvars;
     *(unsigned short *)(vars + 0x776) = 1;
     func_318ED0(self, 2, to_target);
     func_2F5C68(to_target, target_pos, to_target);
@@ -524,19 +525,19 @@ extern s32 hero_l00_set_move_state(int, int);
 extern int fast_dec_word_timer(void *);
 extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void snd_queue_level_jingle(char *);
+extern void snd_queue_level_jingle(Moby *);
 
 /* Runs the prison lift scene: waits for the player, rides the lift, shows the guard and panel text, switches the music and opens the door. */
-void lift_scene_update(unsigned char *moby) {
-    PrisonLiftState *state = *(PrisonLiftState **)(moby + 0x68);
+void lift_scene_update(Moby *moby) {
+    PrisonLiftState *state = moby->pvars;
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
     unsigned char *panel = g_moby_l14_pool + state->panel * 256;
     unsigned char *guard = g_moby_l14_pool + state->guard * 256;
     PrisonQword pos;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         state->fadeLength = 0x7D;
         if (g_moby_group_flags[state->text5C + g_current_map_index * 16] & 0x80) {
             if (IsPointInCuboid(g_hero_position, state->enterTrigger)) {
@@ -595,7 +596,7 @@ void lift_scene_update(unsigned char *moby) {
         if (guard_is_defeated(guard)) {
             g_lift_scene_flag = 1;
             moby_mark_table_entry_flagged(state->text54);
-            level_capture_checkpoint_state(moby + 0xF0, moby + 0xF0);
+            level_capture_checkpoint_state(moby->rot, moby->rot);
             state->nextState = 3;
             moby_set_state(moby, 6, -1);
         }
@@ -603,7 +604,7 @@ void lift_scene_update(unsigned char *moby) {
     case 3:
         if (flag_set_first_pending(moby)) {
             hero_reset_carried_objects(0);
-            hero_reset_position_and_direction(moby + 0x10, moby + 0xF0, 0, 1);
+            hero_reset_position_and_direction(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
             *(int *)(g_hero_state + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)
@@ -701,12 +702,12 @@ extern void func_385CB8(unsigned int reg, unsigned long value);
 extern void func_2EF6D8(int, int, int, int, int);
 
 /* Queues the level jingle for the owner with the volume its state block asks for. */
-void snd_queue_level_jingle(char *self)
+void snd_queue_level_jingle(Moby *self)
 {
     char *vars;
     int fade_color;
 
-    vars = *(char **)(self + 0x68);
+    vars = self->pvars;
     fade_color = ((int)((1.0f - *(float *)(vars + 0x68)) * 128.0f)) << 24;
     func_385CB8(0x42, 9);
     func_2EF6D8(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
@@ -729,25 +730,25 @@ extern unsigned char *D_L14_001B259C_1 __attribute__((sda));
 
 /* Walks the moby id list of this moby's group (the last entry has the top bit set) and sets the
    u16 at pvars +0x316 on every live member of class 4395, probably to alert those guards. */
-void group_marker_alert_guards(unsigned char *self)
+void group_marker_alert_guards(Moby *self)
 {
     unsigned char *moby_pool;
     unsigned char *list_bytes;
     unsigned short *id_cursor;
-    char *member;
+    Moby *member;
 
-    if (self[0x21] == 0xFF)
+    if (self->group == 0xFF)
         return;
-    list_bytes = g_group_entity_lists[self[0x21]];
+    list_bytes = g_group_entity_lists[self->group];
     if (list_bytes == 0)
         return;
     id_cursor = (unsigned short *)list_bytes;
     moby_pool = D_L14_001B259C_1;
     for (;;) {
         member = (char *)(moby_pool + ((*id_cursor & 0x7FFF) << 8));
-        if ((signed char)member[0x20] >= 0) {
-            if (*(signed short *)(member + 0xAA) == 0x112B /* moby class 4395 */) {
-                *(unsigned short *)(*(unsigned int *)(member + 0x68) + 0x316) = 1;
+        if ((signed char)(s8)member->state >= 0) {
+            if (*(signed short *)&member->oclass == 0x112B /* moby class 4395 */) {
+                *(unsigned short *)((unsigned int)member->pvars + 0x316) = 1;
             }
         }
         if ((signed short)*id_cursor < 0)
@@ -765,17 +766,17 @@ void group_marker_alert_guards(unsigned char *self)
 /* func_L14_004295D0 is defined in L14_004295D0-g8.c (it reaches data through $gp). */
 
 /* Keeps the actor's walking animation in step with how far it moved this frame. */
-void actor_update_walk_motion(unsigned char *self) {
-    unsigned char *state = *(unsigned char **)(self + 0x68);
+void actor_update_walk_motion(Moby *self) {
+    unsigned char *state = self->pvars;
     float delta[4] __attribute__((aligned(16)));
     fast_dec_word_timer(state + 0x30c);
     fast_dec_word_timer(state + 0x310);
-    if (*(unsigned short *)(self + 0x96) < 65535)
-        ++*(unsigned short *)(self + 0x96);
+    if (self->state_time < 65535)
+        ++self->state_time;
     group_sync_counter(self, state + 0x308);
-    FastVecSub(delta, self + 0x10, state + 0x2d0);
-    qcopy(state + 0x2d0, self + 0x10);
-    if (self[0x95] == 1) {
+    FastVecSub(delta, self->position, state + 0x2d0);
+    qcopy(state + 0x2d0, self->position);
+    if (self->behavior == 1) {
         *(float *)(state + 0x2fc) = FastAddRotations(*(float *)(state + 0x2fc), 0.2094395459f);
         enemy_attach_turn_child_parts(self, state + 0x300, 1, delta, *(float *)(state + 0x2fc));
     } else {
@@ -799,16 +800,16 @@ extern float func_80123298(long long a);
 extern void func_80321F58(char *a0, int a1, int a2);
 
 /* Fills the owner's screen slot with the width the display state reports. */
-void hud_init_display_width_value(char *self)
+void hud_init_display_width_value(Moby *self)
 {
     char *vars;
     void *operand;
     long long result;
 
-    vars = *(char **)(self + 0x68);
-    if (*(unsigned char *)(self + 0x20) != 0)
+    vars = self->pvars;
+    if (self->state != 0)
         return;
-    operand = func_801234F0(*(float *)(self + 0xC));
+    operand = func_801234F0(self->bsphere[3]);
     result = func_80131430(0x4000000000000000LL);
     result = func_80122B00(result, 0x4090000000000000LL);
     result = func_80122DA8(operand, result);
@@ -1077,10 +1078,10 @@ extern char g_sound_state[];
 extern void gfx_draw_scrolling_surface_quad(void *);
 
 /* Plays a looping ambient sound with random pauses and draws the moby's surface every frame. */
-void ambient_sound_surface_update(char *object)
+void ambient_sound_surface_update(Moby *object)
 {
-    int *vars = *(int **)(object + 0x68);
-    switch ((unsigned char)object[0x20]) {
+    int *vars = object->pvars;
+    switch ((unsigned char)(s8)object->state) {
     case 0:
         vars[10] += 63;
         vars[11] += 63;

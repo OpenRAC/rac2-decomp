@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char *moby_get_hit(char *, int, int);
 extern int fast_dec_word_timer(int *);
 extern int PlayMobySound(int, int, char *);
@@ -11,9 +12,9 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern void gfx_update_color_fade_pal(char *, char *);
 
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out (PAL copy). */
-void moby_apply_hit_damage_game_pal(char *object)
+void moby_apply_hit_damage_game_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *hit = moby_get_hit(object, 0x30001, 0);
     float direction[4];
 
@@ -38,7 +39,7 @@ void moby_apply_hit_damage_game_pal(char *object)
             vec_add_random_offset(direction, 0.6f);
             SpawnExplosionEffects_pal(object, direction, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            object[0x20] = 6;
+            object->state = 6;
         }
     }
     ((unsigned char *)object)[0xA8] = 0xFF;

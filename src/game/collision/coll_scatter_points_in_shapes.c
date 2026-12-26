@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } MmiPoint;
 extern void FastVecAdd(void *, void *, void *);
@@ -22,7 +23,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
  * The float argument precedes the integer arguments in source, as in RAC1;
  * each register bank retains its own argument order in the EE ABI.
  */
-int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoint *output, int mask)
+int coll_scatter_points_in_shapes(float density, Moby *object, int limit, MmiPoint *output, int mask)
 {
     float volumes[20];
     char *shapes[20];
@@ -32,7 +33,7 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
     int count, index, last, n, i, kind;
     float value;
     {
-        char *shape = *(char **)(*(char **)(object + 0x24) + 0x10);
+        char *shape = *(char **)(object->pclass + 0x10);
         if (shape == 0) return 0;
         if (*(short *)(shape + 2))
             func_002A3110(object, *(short *)(shape + 2), 0);
@@ -57,14 +58,14 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
                         float radius;
                         if (kind < 2) {
                             qcopy_nc(&center, shape + 16);
-                            scale_vector(&center, &center, *(float *)(object + 0x2C) * (1.0f / 1024.0f));
+                            scale_vector(&center, &center, object->scale * (1.0f / 1024.0f));
                             radius = center.w;
                         } else {
                             qcopy_nc(&center, (void *)(0x70000000 + (*(int *)(data) << 4)));
                             qcopy_nc(&random, shape + 16);
                             FastVecAdd(&center, &center, &random);
-                            FastVecScale(&center, &center, *(float *)(object + 0x2C) * (1.0f / 1024.0f));
-                            radius = *(float *)(object + 0x2C);
+                            FastVecScale(&center, &center, object->scale * (1.0f / 1024.0f));
+                            radius = object->scale;
                             radius = *(float *)(data + 8) * radius * (1.0f / 1024.0f);
                         }
                         volumes[count] = radius * (radius * 4.188790321350098f) * radius;
@@ -73,22 +74,22 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
                     case 3: {
                         float radius, height, scaled_height;
                         qcopy_nc(&center, shape + 16);
-                        FastVecScale(&center, &center, *(float *)(object + 0x2C));
-                        radius = center.w * *(float *)(object + 0x2C);
+                        FastVecScale(&center, &center, object->scale);
+                        radius = center.w * object->scale;
                         radius *= 1.0f / 1024.0f;
                         height = *(float *)(data);
                         scaled_height = height * (1.0f / 1024.0f);
-                        height = scaled_height * *(float *)(object + 0x2C);
+                        height = scaled_height * object->scale;
                         volumes[count] = radius * (radius * 4.187743186950684f) * radius + radius * (radius * 1.5707963705062866f) * height;
                         break;
                     }
                     case 4: {
                         float radius, height;
-                        func_00129148(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), *(float *)(object + 0x2C) * (1.0f / 1024.0f));
-                        func_00129148(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), *(float *)(object + 0x2C) * (1.0f / 1024.0f));
+                        func_00129148(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale * (1.0f / 1024.0f));
+                        func_00129148(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale * (1.0f / 1024.0f));
                         FastVecSub(&delta, &center, &random);
                         radius = FastVecLength(&delta);
-                        height = *(float *)(data + 8) * *(float *)(object + 0x2C) * (1.0f / 1024.0f);
+                        height = *(float *)(data + 8) * object->scale * (1.0f / 1024.0f);
                         volumes[count] = height * (height * 1.5707963705062866f) * radius;
                         break;
                     }
@@ -119,14 +120,14 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
             float radius, negative;
             if (kind < 2) {
                 qcopy_nc(&center, shape + 16);
-                FastVecScale(&center, &center, *(float *)(object + 0x2C));
-                radius = center.w * *(float *)(object + 0x2C);
+                FastVecScale(&center, &center, object->scale);
+                radius = center.w * object->scale;
             } else {
                 qcopy_nc(&center, (void *)(0x70000000 + (*(int *)(shape + 4) << 4)));
                 qcopy_nc(&random, shape + 16);
                 FastVecAdd(&center, &center, &random);
-                FastVecScale(&center, &center, *(float *)(object + 0x2C));
-                radius = *(float *)(shape + 12) * *(float *)(object + 0x2C);
+                FastVecScale(&center, &center, object->scale);
+                radius = *(float *)(shape + 12) * object->scale;
             }
             radius = radius * (1.0f / 1024.0f);
             divide_vector_xyz(&center, &center, 1024.0f);
@@ -137,8 +138,8 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
                 random.z = math_random_float_range(negative, radius);
                 if (FastVecLength(&random) <= radius) {
                     FastVecAdd(&random, &random, &center);
-                    matrix_mul_vec3(&random, &random, object + 0xC0);
-                    FastVecAdd(&output[i], &random, object + 0x10);
+                    matrix_mul_vec3(&random, &random, object->rot_rows);
+                    FastVecAdd(&output[i], &random, object->position);
                     break;
                 }
             }
@@ -147,9 +148,9 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
         case 3: {
             float radius, height, a, b, angle;
             qcopy_nc(&center, shape + 16);
-            FastVecScale(&center, &center, *(float *)(object + 0x2C));
-            radius = center.w * *(float *)(object + 0x2C);
-            height = *(float *)(shape + 4) * *(float *)(object + 0x2C);
+            FastVecScale(&center, &center, object->scale);
+            radius = center.w * object->scale;
+            height = *(float *)(shape + 4) * object->scale;
             divide_vector_xyz(&center, &center, 1024.0f);
             radius *= 1.0f / 1024.0f;
             height *= 1.0f / 1024.0f;
@@ -159,21 +160,21 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
             random.x = FastCos(angle) * a;
             random.y = FastSin(angle) * a;
             random.z = b;
-            FastVecAdd(&random, &random, object + 0x10);
+            FastVecAdd(&random, &random, object->position);
             FastVecAdd(&output[i], &center, &random);
             break;
         }
         case 4: {
             float radius, negative;
             char *data = shape + 4;
-            func_00129148(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), *(float *)(object + 0x2C));
-            func_00129148(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), *(float *)(object + 0x2C));
+            func_00129148(&center, (void *)(0x70000000 + (*(short *)(data) << 4)), object->scale);
+            func_00129148(&random, (void *)(0x70000000 + (*(short *)(data + 2) << 4)), object->scale);
             FastVecSub(&delta, &random, &center);
             value = math_random_float_range(0.0f, 1.0f);
             FastVecScale(&delta, &delta, value);
             FastVecAdd(&point, &delta, &center);
             divide_vector_xyz(&point, &point, 1024.0f);
-            radius = *(float *)(shape + 12) * *(float *)(object + 0x2C);
+            radius = *(float *)(shape + 12) * object->scale;
             radius *= 1.0f / 1024.0f;
             negative = -radius;
             do {
@@ -182,8 +183,8 @@ int coll_scatter_points_in_shapes(float density, char *object, int limit, MmiPoi
                 jitter.z = math_random_float_range(negative, radius);
             } while (!(FastVecLength(&jitter) <= radius));
             FastVecAdd(&jitter, &jitter, &point);
-            matrix_mul_vec3(&jitter, &jitter, object + 0xC0);
-            FastVecAdd(&output[i], &jitter, object + 0x10);
+            matrix_mul_vec3(&jitter, &jitter, object->rot_rows);
+            FastVecAdd(&output[i], &jitter, object->position);
             break;
         }
         }

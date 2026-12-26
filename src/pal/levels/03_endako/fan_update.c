@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern void moby_set_state(char *moby, s32 a1, s32 a2);
 extern s32  math_random_int_range(s32 moby, s32 a1);
@@ -25,22 +26,22 @@ extern f32  FastVecLength(f32 *moby);
 extern f32 math_approach_target_with_direction_mode(char *moby, f32 *a1, f32 a3, f32 a4, f32 a5, f32 a6, s32 a2);
 
 /* Spins a fan at a random speed set when it starts. (PAL) */
-void fan_l03_update_pal(char *moby)
+void fan_l03_update_pal(Moby *moby)
 {
-    if (*(u8 *)(moby + 0x31) == 0) {
+    if (moby->in_view == 0) {
         return;
     }
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0xBC) = (u8)math_random_int_range(5, 10);
+        moby->unk_BC = (u8)math_random_int_range(5, 10);
         if (math_random_int_below(2) != 0) {
-            *(u8 *)(moby + 0xBC) += 15;
+            moby->unk_BC += 15;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8),
-            g_fan_rotation_rate * 0.0003490659f * (f32)(*(u8 *)(moby + 0xBC) - 15));
+        moby->rot[2] = FastAddRotations(moby->rot[2],
+            g_fan_rotation_rate * 0.0003490659f * (f32)(moby->unk_BC - 15));
         break;
     }
 }

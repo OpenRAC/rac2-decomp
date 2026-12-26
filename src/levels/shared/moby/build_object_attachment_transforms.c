@@ -1,5 +1,6 @@
 /* Build object-relative transforms for grouped instances and optional joint attachments. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { float f[4]; Quadword q; } B1320Vec;
 extern void matrix_from_basis_rows(void *, void *);
@@ -34,7 +35,7 @@ typedef struct {
    and a negative period never. */
 void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int capacity,
                      int moby_group, int tie_group, int shrub_group,
-                     int period, char *attachment)
+                     int period, Moby *attachment)
 {
     char joints[40][64] __attribute__((aligned(16)));
     char inverse[48] __attribute__((aligned(16)));
@@ -47,12 +48,12 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
     }
     joint_count = 0;
     if (attachment) {
-        char *joint_header = *(char **)(*(char **)(attachment + 0x24) + 0x1C);
+        char *joint_header = *(char **)(attachment->pclass + 0x1C);
         if (joint_header) joint_count = *(int *)joint_header;
         if (!joint_count || joint_count > 40) return;
         for (i = 0; i < joint_count; ++i) moby_transform_joint_point(attachment, i, joints[i]);
-        attachment[0x31] = 0;
-        *(unsigned short *)(attachment + 0x34) |= 1;
+        attachment->in_view = 0;
+        attachment->flags |= 1;
     }
     euler_rotation_basis(work.matrix, object + 0xF0);
     matrix_from_basis_rows(transpose, work.matrix);
@@ -60,7 +61,7 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
     qcopy(work.matrix, object + 0x10);
     count = 0;
     if (moby_group != -1 && moby_group < g_moby_l00_group_count && g_turn_state_table[moby_group]) {
-        char *moby_item;
+        Moby *moby_item;
         short *moby_ids = g_turn_state_table[moby_group];
         do {
             int id = *moby_ids & 0x7FFF;
@@ -73,16 +74,16 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
             if (attachment) {
                 entries[count].attachment = attachment;
                 if (entries[count].joint == 255) {
-                    work.vectors[1].q = *(Quadword *)(moby_item + 0x10);
-                    work.vectors[2].q = *(Quadword *)(moby_item + 0xC0);
+                    work.vectors[1].q = *(Quadword *)moby_item->position;
+                    work.vectors[2].q = *(Quadword *)moby_item->rot_rows;
                     entries[count].joint = coll_find_closest_joint_record(attachment, joints, joint_count, &work.vectors[1], &work.vectors[2], work.matrix, inverse);
                 }
             }
-            FastVecSub(entries[count].position, moby_item + 0x10, work.matrix);
+            FastVecSub(entries[count].position, moby_item->position, work.matrix);
             matrix_mul_vec3((char *)entries[count].position, (char *)entries[count].position, inverse);
-            if (!*(int *)(moby_item + 0x24)) euler_rotation_basis(moby_item + 0xC0, moby_item + 0xF0);
-            multiply_matrix3x3(&entries[count], inverse, moby_item + 0xC0);
-            *(unsigned short *)(moby_item + 0x34) |= 0x104;
+            if (!(int)moby_item->pclass) euler_rotation_basis(moby_item->rot_rows, moby_item->rot);
+            multiply_matrix3x3(&entries[count], inverse, moby_item->rot_rows);
+            moby_item->flags |= 0x104;
             ++count;
         } while (*moby_ids++ >= 0);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L09_0040FD68: the PAL copy of func_L09_0040AC48 (src/levels/09_dobbo/sliding_door_update.c),
    a Dobbo door, with its rates and timings for 50 Hz: the 1/3600 rate is 0.0004, the 240-frame
@@ -23,28 +24,28 @@ extern float g_door_slide_accel __attribute__((sda));
 extern char g_sound_state[];
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again (PAL: 50 Hz timings). */
-void sliding_l09_door_update_pal(char *obj) {
-    char *data = *(char **)(obj+0x68);
+void sliding_l09_door_update_pal(Moby *obj) {
+    char *data = obj->pvars;
     int next, next4, sound, ticks;
     float speed, accel, speed4, accel4;
     char *entry;
-    switch (*(unsigned char *)(obj+0x20)) {
+    switch (obj->state) {
     case 0:
-        *(int *)(obj+0x98) = 0;
-        *(unsigned short *)(obj+0x34) = (*(unsigned short *)(obj+0x34) | 0x2141) & 0xEFFF;
+        obj->collision = 0;
+        obj->flags = (obj->flags | 0x2141) & 0xEFFF;
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (*(unsigned char *)(obj+0xBC)) moby_set_state(obj,2,-1);
+        if (obj->unk_BC) moby_set_state(obj,2,-1);
         else {
-            *(int *)(obj+0x98) = 0;
-            *(unsigned short *)(obj+0x34) = (*(unsigned short *)(obj+0x34) | 0x41) & 0xEFFF;
+            obj->collision = 0;
+            obj->flags = (obj->flags | 0x41) & 0xEFFF;
         }
         break;
     case 2:
         if (flag_set_first_pending(obj)) {
-            *(unsigned short *)(obj+0x34) = (*(unsigned short *)(obj+0x34) & 0xFFBE) | 0x1000;
-            *(int *)(obj+0x98) = *(int *)(*(char **)(obj+0x24)+0x10);
+            obj->flags = (obj->flags & 0xFFBE) | 0x1000;
+            obj->collision = *(int *)(obj->pclass+0x10);
             door_init_slide_motion(obj);
             *(int *)(data+0x1C) = PlayMobySound(0,4,obj);
         }
@@ -63,8 +64,8 @@ void sliding_l09_door_update_pal(char *obj) {
         {
             int t;
 
-            ticks = *(unsigned short *)(obj+0x96);
-            *(unsigned short *)(obj+0x96) = ticks + 1;
+            ticks = obj->state_time;
+            obj->state_time = ticks + 1;
             t = ticks;
             if ((float)t > ((*(float *)(data+0x20)+*(float *)(data+0x24))*300.0f + 2.0f)*0.16666667f)
                 moby_set_state(obj,4,-1);
@@ -81,9 +82,9 @@ void sliding_l09_door_update_pal(char *obj) {
             math_step_value_toward_target(&((DobboDoorMotion *)data)->value[*(int *)(data+0x14)],(float *)(data+8)+next4,0.2f,speed4,accel4,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[*(int *)(data+0x14)] <= 0.2f) {
-            obj[0xBC] = 0;
-            *(int *)(obj+0x98) = 0;
-            *(unsigned short *)(obj+0x34) = (*(unsigned short *)(obj+0x34) | 0x41) & 0xEFFF;
+            obj->unk_BC = 0;
+            obj->collision = 0;
+            obj->flags = (obj->flags | 0x41) & 0xEFFF;
             moby_set_state(obj,1,-1);
             sound = *(int *)(data+0x1C);
             if (sound != -1) {

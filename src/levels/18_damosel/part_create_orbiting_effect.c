@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line(s32 key, s32 selection);
@@ -101,17 +102,17 @@ void part_update_orbiting_effect(char *effect)
 }
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound. */
-void two_step_hero_trigger_update(u8 *moby) {
+void two_step_hero_trigger_update(Moby *moby) {
     u8 *vars;
     u32 step;
     u8 state_byte;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0xFF;
+    vars = moby->pvars;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
         *(u16 *)(vars + 0xE) = 0x28;
         *(u16 *)(vars + 0xC) = 0;
-        moby[0x20] = 1;
+        moby->state = 1;
     }
     if (g_two_step_trigger_flag != 0)
         goto after;
@@ -120,7 +121,7 @@ void two_step_hero_trigger_update(u8 *moby) {
             subtitle_request_voice_line(0xA27, 0x7E);
     }
 after:
-    state_byte = moby[0x20];
+    state_byte = moby->state;
     if (state_byte != 1)
         goto end;
     step = *(u32 *)(vars + 0x8);
@@ -178,8 +179,8 @@ extern void protopet_reset_to_start_anim(u8 *);
 extern void moby_set_state(u8 *, int, int);
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. */
-void robot_init(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void robot_init(Moby *object) {
+    u8 *vars = object->pvars;
     float turn_degrees, turn_speed;
 
     vars[0x70] = 9;
@@ -215,7 +216,7 @@ void robot_init(u8 *object) {
             *(int *)(vars + 0x71C), vars + 0x200, 0x20);
     *(short *)(vars + 0x76C) = math_random_int_below(2);
     *(float *)(vars + 0x72C) = math_random_float_range(5.0f, 7.0f);
-    *(u16 *)(object + 0x7C) |= 1 << math_random_int_below(6);
+    object->parts_left |= 1 << math_random_int_below(6);
     switch (*(short *)(vars + 0x764)) {
     case 1:
         protopet_reset_to_start_anim(object);
@@ -227,9 +228,9 @@ void robot_init(u8 *object) {
 }
 
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. */
-void robot_handle_hits(char *moby)
+void robot_handle_hits(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hit_info = moby_get_hit(moby, 0x10000, 1);
     int old_anim;
     float world_pos[4] __attribute__((aligned(16)));
@@ -238,16 +239,16 @@ void robot_handle_hits(char *moby)
     if (hit_info && *(char **)(hit_info + 0x20)) {
         int hit_class = *(short *)(*(char **)(hit_info + 0x20) + 0xAA);
         if (hit_class == MOBY_CLASS_PROTOPET) {
-            if (*(unsigned char *)(moby + 0x31)) *(float *)(hit_info + 0x2C) = 4.0f;
+            if (moby->in_view) *(float *)(hit_info + 0x2C) = 4.0f;
             else *(float *)(hit_info + 0x2C) = 0;
         } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E /* moby class 3998 */) *(float *)(hit_info + 0x2C) = 0;
     }
-    old_anim = *(unsigned char *)(moby + 0x94);
+    old_anim = moby->prev_state;
     moby_apply_damage_to_object(moby, vars + 0x60, 0);
-    if (*(unsigned char *)(moby + 0x20) == 9 &&
-        (*(unsigned char *)(moby + 0x94) == 9 || *(unsigned char *)(moby + 0x94) == 4 || *(unsigned char *)(moby + 0x94) == 3))
-        *(unsigned char *)(moby + 0x94) = old_anim;
-    if (*(float *)(moby + 0x18) < 90.0f) {
+    if (moby->state == 9 &&
+        (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
+        moby->prev_state = old_anim;
+    if (moby->position[2] < 90.0f) {
         SetDeathBits(moby, 0, 3);
         DeleteMoby(moby);
         return;
@@ -255,7 +256,7 @@ void robot_handle_hits(char *moby)
     *(u128 *)offset = 0;
     offset[2] = *(float *)(vars + 0x114) + *(float *)(vars + 0x110);
     *(u128 *)offset_temp = *(u128 *)offset;
-    FastVecAdd(world_pos, moby + 0x10, offset_temp);
+    FastVecAdd(world_pos, moby->position, offset_temp);
     coll_sweep_from_object(moby, world_pos, *(float *)(vars + 0x110) + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
-    if (*(unsigned char *)(moby + 0x20) >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
+    if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

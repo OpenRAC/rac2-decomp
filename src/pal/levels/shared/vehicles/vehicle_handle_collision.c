@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L08_003D1A30, the PAL copy of func_L08_003CDB78: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L08_002D2ED8 becomes func_PAL_L08_002D3078; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002D2168 becomes func_PAL_L00_002D2668. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int ContactQuad __attribute__((mode(TI)));
 typedef union { ContactQuad q; float f[4]; } ContactVector;
 typedef struct { char pad[0x2290]; void *collision; char gap[0x24CC-0x2294]; int contact; } ContactHero;
@@ -16,7 +17,6 @@ extern float g_vehicle_collision_x MACRO_ADDR, g_vehicle_collision_y MACRO_ADDR;
 extern int g_current_map_index;
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,int,float,void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern int CollLine(void *,void *,int,void *,void *);
 extern float fast_vec_dist(void *,void *);
 extern void FastVecSub(void *,void *,void *),reflect_vector(void *,void *,void *);
@@ -28,17 +28,17 @@ extern void anim_start_blended_pal(void *,int,int,int),moby_set_state(void *,int
 extern void moby_place_at_stored_transform(void *),set_hero_animation_pal(int,int,float);
 
 /* Resolve the movement probes and update the D_L08_001BFF60 response. */
-int vehicle_handle_collision_pal(char *object, void *previous)
+int vehicle_handle_collision_pal(Moby *object, void *previous)
 {
     ContactVector temporary, point;
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     int hit,index,result;
     float whole,part,drop;
     ContactHero *hero=&g_hero_state;
 
-    vec_scale_to_length(&temporary,object+0xC0,g_vehicle_bounce_scale_b);
-    FastVecAdd(&point,&temporary,object+0x10);
-    vec_scale_to_length(&temporary,object+0xE0,g_vehicle_bounce_scale_a);
+    vec_scale_to_length(&temporary,object->rot_rows,g_vehicle_bounce_scale_b);
+    FastVecAdd(&point,&temporary,object->position);
+    vec_scale_to_length(&temporary,object->rot_rows[2],g_vehicle_bounce_scale_a);
     FastVecAdd(&point,&point,&temporary);
     hit=coll_test_point(&point,0,g_vehicle_collision_probe_z,hero->collision);
     if (!hit) {
@@ -74,7 +74,7 @@ int vehicle_handle_collision_pal(char *object, void *previous)
             g_vehicle_collision_y=g_vehicle_saved_y;
             *(int *)(state+0x50)=0;
             hero_l08_set_move_state_pal(0,1);
-            if (*(unsigned char *)(object+0x43)) anim_start_blended_pal(object,0,0,10);
+            if (object->next_seq) anim_start_blended_pal(object,0,0,10);
             index=*(int *)(state+0x6C);
             if (index>0) {
                 qcopy(state,&g_moby_array[index].position);
@@ -88,12 +88,12 @@ int vehicle_handle_collision_pal(char *object, void *previous)
             FastVecScale(state+0x20,state+0x20,g_vehicle_collision_velocity_scale);
             drop=g_vehicle_fall_speed*0.00040000002f;
             *(float *)(state+0x28)-=drop;
-            if (*(unsigned char *)(object+0x20)!=9) {
+            if (object->state!=9) {
                 if (*(float *)(state+0x28)>0.0f) *(float *)(state+0x28)=-drop;
                 set_hero_animation_pal(0x80,0,12.0f);
                 moby_set_state(object,9,-1);
             }
-            FastVecAdd(object+0x10,object+0x10,state+0x20);
+            FastVecAdd(object->position,object->position,state+0x20);
         }
     }
     return hit;

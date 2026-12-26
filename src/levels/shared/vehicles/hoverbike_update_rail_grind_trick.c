@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
@@ -39,7 +40,7 @@ extern unsigned char *homing_rocket_spawn(unsigned char *, float *, unsigned cha
 /* The rail-grind trick on Barlow's hoverbike tracks: arms after a jump onto a rail, reads the
    stick for the trick direction, spins and leans the bike, and draws the trick ring whose
    colour climbs with the combo. */
-void hoverbike_update_rail_grind_trick(u8 *self, u8 *s)
+void hoverbike_update_rail_grind_trick(Moby *self, u8 *s)
 {
     Vector offset;
     Vector delta;
@@ -81,7 +82,7 @@ void hoverbike_update_rail_grind_trick(u8 *self, u8 *s)
     if (I(0x724) != 1) {
         return;
     }
-    FastVecSub(delta, self + 0x10, P(0x730) + 0x10);
+    FastVecSub(delta, self->position, P(0x730) + 0x10);
     height = F(0x310) - *(float *)(*(u8 **)(P(0x730) + 0x68) + 0x11C);
     if (I(0x728) < 5
         && (height < 0.1f || FastVecDot(delta, delta) > 500.0f || math_fabs(F(0x6A4)) > 0.55f)) {
@@ -189,15 +190,15 @@ void hoverbike_update_rail_grind_trick(u8 *self, u8 *s)
         } else {
             offset[1] += 2.0f;
         }
-        matrix_mul_vec3(point, rest.f, self + 0xC0);
-        FastVecAdd(point, point, self + 0x10);
-        yaw = fast_arc_tan(*(float *)(self + 0x10) - point[0], *(float *)(self + 0x14) - point[1]);
-        pitch = -fast_arc_tan(vec_distance_xy(point, self + 0x10), *(float *)(self + 0x18) - point[2]);
+        matrix_mul_vec3(point, rest.f, self->rot_rows);
+        FastVecAdd(point, point, self->position);
+        yaw = fast_arc_tan(self->position[0] - point[0], self->position[1] - point[1]);
+        pitch = -fast_arc_tan(vec_distance_xy(point, self->position), self->position[2] - point[2]);
         homing_rocket_spawn(P(0x730), point, self, yaw, pitch, 0.0f, yaw, pitch);
         I(0x724) = 2;
     }
     FastVecScale(offset, g_hoverbike_trick_offset_vec, F(0x6A4));
-    FastVecAdd(offset, offset, self + 0x10);
+    FastVecAdd(offset, offset, self->position);
     level_clear_leftover_flag(self);
     {
         int combo = I(0x728);

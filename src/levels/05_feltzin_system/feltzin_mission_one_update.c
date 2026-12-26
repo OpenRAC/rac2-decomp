@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
 
@@ -31,12 +32,12 @@ extern void UpdateFeltzinMissionReward(char *, int);
 
 /* Controls the first Feltzin mission: on the first frame it sets up the scene and points the
    nearby objects at a target, later it moves the camera and hands over to the reward code. */
-void feltzin_mission_one_update(char *actor)
+void feltzin_mission_one_update(Moby *actor)
 {
     Vector point;
     Vector second_point;
     Vector camera_target;
-    char *vars = *(char **)(actor + 0x68);
+    char *vars = actor->pvars;
     char **objects;
     int count;
     int object_count;
@@ -79,7 +80,7 @@ void feltzin_mission_one_update(char *actor)
         point.q = 0;
         second_point.q = 0;
         camera_target.q = 0;
-        actor[0x20] = 3;
+        actor->state = 3;
         point.f[0] = 593.5f;
         point.f[1] = 599.0f;
         point.f[2] = 566.0f;

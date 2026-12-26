@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(float *, float *, float *);
@@ -13,12 +13,12 @@ extern float MobySpringTurn(void *, float, float, float, float, void *);
 extern char g_effect_target_records[];
 
 /* Steps the follower's weight toward its goal and blends the state vectors; returns 1 on arrival. */
-int actor_move_toward_goal_pal(char *object, float accel, float max_speed, float turn_yaw, float damping)
+int actor_move_toward_goal_pal(Moby *object, float accel, float max_speed, float turn_yaw, float damping)
 {
     char *record;
     float distance;
     float speed_now;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int done = 0;
     float top_speed = max_speed * 0.020000001f;
     float stop_ratio;
@@ -26,7 +26,7 @@ int actor_move_toward_goal_pal(char *object, float accel, float max_speed, float
     float to_goal[4];
     float accel_step = accel * 0.00040000002f;
 
-    FastVecSub(to_goal, (float *)(state + 0x220), (float *)(object + 0x10));
+    FastVecSub(to_goal, (float *)(state + 0x220), object->position);
     distance = FastVecLength(to_goal);
     speed_now = FastVecLength((float *)(state + 0x230));
     record = g_effect_target_records + *(int *)(state + 0x254) * 0x70;

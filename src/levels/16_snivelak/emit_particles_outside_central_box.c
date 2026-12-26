@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L16_003F5708 has a unit of its own: retail reads the particle colours and lifetime bounds
    through bare absolute `lui $r ; lw $r,%lo($r)` pairs that never sit in a delay slot, yet builds
@@ -39,7 +39,7 @@ extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, i
 /* Emits randomly positioned particles outside the central rectangle, each with colours blended
    at random between two pairs, a random size from the table and random lifetimes. */
 /* Spawns coloured particles around the object, skipping a box in the middle. */
-void EmitParticlesOutsideCentralBox(char *object)
+void EmitParticlesOutsideCentralBox(Moby *object)
 {
     float position[4];
     float random[4];
@@ -58,10 +58,10 @@ void EmitParticlesOutsideCentralBox(char *object)
         *(Quadword *)position = *(Quadword *)random;
         if (math_fabs(position[0]) < 9.0f && math_fabs(position[2]) < 25.0f)
             continue;
-        scale = *(float *)(object + 44) / *(float *)(*(char **)(object + 36) + 36);
+        scale = object->scale / *(float *)(object->pclass + 36);
         FastVecScale(position, position, scale);
-        matrix_mul_vec3(position, position, object + 192);
-        FastVecAdd(position, position, object + 16);
+        matrix_mul_vec3(position, position, object->rot_rows);
+        FastVecAdd(position, position, object->position);
         blend = math_random_float_range(0.0f, 1.0f);
         first = FastTweenColor(g_burst_color_a_start, g_burst_color_a_end[0], blend);
         blend = math_random_float_range(0.0f, 1.0f);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern int g_space_ship_tilt_value __attribute__((sda));
 extern char g_hero_position[];
@@ -18,10 +19,10 @@ extern int FastDecTimer(short *);
 extern void FastVecSub(void *, void *, void *);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. (PAL: 50 Hz timings) */
-void space_ship_tilt_attached_part_pal(char *obj) {
+void space_ship_tilt_attached_part_pal(Moby *obj) {
     TI128 offset[1], basis[3], roll_a[1], dir[1], basis2[3], dir2[1];
     float zero_a, zero_b;
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     float heading;
     float rate_a;
     float rate_b;

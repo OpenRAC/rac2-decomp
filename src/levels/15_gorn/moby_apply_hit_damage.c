@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
@@ -43,7 +44,7 @@ extern void moby_reset_action_state(char *a0);
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */
-int moby_l15_apply_hit_damage(char *obj, int flag)
+int moby_l15_apply_hit_damage(Moby *obj, int flag)
 {
     char *attached_part;
     float *health_ptr;
@@ -53,8 +54,8 @@ int moby_l15_apply_hit_damage(char *obj, int flag)
     int ret = 0;
 
     hit_info = moby_get_hit(obj, 0x230000, 0);
-    *(unsigned char *)(obj + 0xA8) = 0xFF;
-    vars = *(char **)(obj + 0x68);
+    obj->hit_slot = 0xFF;
+    vars = obj->pvars;
     attached_part = *(char **)(vars + 0x10);
     health_ptr = *(float **)(vars + 0x0);
     if (attached_part != 0) {
@@ -66,7 +67,7 @@ int moby_l15_apply_hit_damage(char *obj, int flag)
             gfx_start_color_fade(obj, attached_part);
         }
         *health_ptr = *health_ptr - *(float *)(hit_info + 0x2C);
-        class_id = *(short *)(obj + 0xAA);
+        class_id = obj->oclass;
         if (class_id != 0xB73 /* moby class 2931 */) {
             if (class_id == 0x1211 /* moby class 4625 */) {
                 snd_play_from_class_bank(5, 0, obj, 0x1211);
@@ -76,7 +77,7 @@ int moby_l15_apply_hit_damage(char *obj, int flag)
         }
         if (*health_ptr <= 0.0f) {
             *health_ptr = 0.0f;
-            part_spawn_shockwave_burst(obj + 0x10, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
+            part_spawn_shockwave_burst(obj->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
             if (g_challenge_completed_a == 0) {
                 space_drop_random_bonus(obj, 1, 0xF);
             } else {

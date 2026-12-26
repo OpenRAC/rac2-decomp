@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -33,13 +34,13 @@ extern int coll_test_point(void *, int, void *, float);
    The ref is the player's change-action function, which returns s32 in both levels (L08 at
    func_US2_L08_002D31F8, L19 at func_US2_L19_002C4708). */
 /* Ends a vehicle ride: resets the hero state and puts the hero back at a safe spot beside the vehicle (v2.00 copy). */
-void vehicle_end_ride_us2(u8 *moby)
+void vehicle_end_ride_us2(Moby *moby)
 {
     u8 *vars;
     u8 *hero;
     L08Scratch scratch;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     script_queue_keyed_request(*(void **)(vars + 0x198), *(void **)(vars + 0x1A0));
     level_set_game_state_pair_us2(0, 0, 1);
     hero = g_hero_state;
@@ -59,8 +60,8 @@ void vehicle_end_ride_us2(u8 *moby)
     scratch.s.scale = 0.0f;
     vec_scale_to_length((char *)&scratch, (char *)&scratch, 2.5f);
     scratch.s.scale = 0.7f;
-    FastVecAdd((char *)&scratch, (char *)(moby + 0x10), (char *)&scratch);
-    *(u32 *)(moby + 0x98) = 0;
+    FastVecAdd((char *)&scratch, (char *)moby->position, (char *)&scratch);
+    moby->collision = 0;
     if (CollLine(hero + 0x80, (char *)&scratch, 2, (void *)*(u32 *)(hero + 0x2290), 0) != 0) {
         qcopy(&scratch, &g_collision_l08_hit_point);
         if (coll_test_point((char *)&scratch, 2, (void *)*(u32 *)(hero + 0x2290), 0.4f) != 0) {
@@ -68,6 +69,6 @@ void vehicle_end_ride_us2(u8 *moby)
         }
     }
     qcopy(g_hero_position, &scratch);
-    *(u32 *)(moby + 0x98) = *(u32 *)((u8 *)*(u32 **)(moby + 0x24) + 0x10);
+    moby->collision = *(u32 *)((u8 *)moby->pclass + 0x10);
     *(u32 *)((u8 *)*(u32 **)(g_hero_position + 0x2210) + 0x9C) = 0;
 }

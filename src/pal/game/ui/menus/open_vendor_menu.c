@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_002F90E8, the PAL copy of func_002F8178: the same C, where 0x112A880 becomes 0xE4E1C0
    and func_0026F720 becomes func_0026F728. */
@@ -65,7 +66,6 @@ extern int g_current_game_mode;
 extern struct { int w, h; } g_screen_width;
 extern char g_load_entry_index[], g_preview_camera_matrix[];
 extern void FastMemSet(void *, int, int);
-extern char *CreateMoby(int);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_clear_128(void *);
 extern void func_002A0F48(void *);
@@ -91,7 +91,7 @@ extern void object_copy_vector_to_selected(void *);
 extern void cam_set_state_rotation(void *);
 extern void cam_update_state_pal(void);
 
-void OpenVendorMenu_pal(char *moby)
+void OpenVendorMenu_pal(Moby *moby)
 {
     int mode, vendor_type, visible, count;
     float vec[4];
@@ -105,17 +105,17 @@ void OpenVendorMenu_pal(char *moby)
     if ((unsigned)moby < 4) {
         g_vendor_menu_state.restore = 1;
         moby = CreateMoby(11);
-        *(short *)(moby + 0x32) = 64;
+        moby->draw_dist = 64;
         if (g_display_mode_flag) qcopy(vec, g_shop_moby_offset_b);
         else qcopy(vec, g_shop_moby_offset_a);
         vec[2] = -vec[2];
-        FastVecAdd(moby + 0x10, g_camera_eye_state, vec);
-        vec_clear_128(moby + 0xF0);
-        *(float *)(moby + 0xF8) = 3.1415927f;
+        FastVecAdd(moby->position, g_camera_eye_state, vec);
+        vec_clear_128(moby->rot);
+        moby->rot[2] = 3.1415927f;
         func_002A0F48(moby);
         g_vendor_menu_state.restore = 1;
         g_vendor_menu_state.field744 = 0;
-        moby[0x20] = 3;
+        moby->state = 3;
         if (mode == 0) {
             g_vendor_menu_state.field744 = 0;
             g_vendor_menu_state.mode = 0;
@@ -130,9 +130,9 @@ void OpenVendorMenu_pal(char *moby)
         } else {
             g_vendor_menu_state.mode = 3;
         }
-    } else if (*(short *)(moby + 0xAA) == 11) {
+    } else if (moby->oclass == 11) {
         g_vendor_menu_state.field744 = 0;
-        vendor_type = *(int *)(*(char **)(moby + 0x68) + 0x94);
+        vendor_type = *(int *)(moby->pvars + 0x94);
         if (vendor_type == 0) {
             g_vendor_menu_state.mode = 0;
         } else if (vendor_type == 1) {
@@ -146,10 +146,10 @@ void OpenVendorMenu_pal(char *moby)
             g_vendor_menu_state.field744 = 1;
             g_vendor_menu_state.mode = 0;
         }
-    } else if (*(short *)(moby + 0xAA) == 0x1309) {
+    } else if (moby->oclass == 0x1309) {
         g_vendor_menu_state.moby = moby;
         g_vendor_menu_state.mode = 2;
-    } else if (*(short *)(moby + 0xAA) == 0xDDC) {
+    } else if (moby->oclass == 0xDDC) {
         g_vendor_menu_state.moby = moby;
         g_vendor_menu_state.mode = 1;
         shop_run_menu_input_pal();

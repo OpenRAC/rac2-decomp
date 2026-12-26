@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
@@ -8,9 +9,9 @@ extern float g_rotor_timer_step __attribute__((sda));
 
 /* Bleeds the ten rotation timers the level keeps beside its state: each armed
    entry loses a sixtieth of the shared rate and clamps at zero, disarming. */
-void rotor_tick_timers(char *obj)
+void rotor_tick_timers(Moby *obj)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     int i;
 
     for (i = 0; i < 10; i++) {
@@ -37,9 +38,9 @@ extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
 
 /* Re-aims the object: resets the measured state, draws a random angle and
    clears the two rotation slots of the state. */
-void rotor_reaim_random_spin(char *obj)
+void rotor_reaim_random_spin(Moby *obj)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     float spin_angle;
     float spin_rate;
 
@@ -47,12 +48,12 @@ void rotor_reaim_random_spin(char *obj)
     *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
     *(short *)(state + 0x1A8) = 0;
     *(unsigned char *)(state + 0x18A) = 0;
-    *(unsigned char *)(obj + 0x31) = 1;
-    *(unsigned short *)(obj + 0x34) &= 0xFFFE;
-    *(int *)(obj + 0x98) = *(int *)(*(int *)(obj + 0x24) + 0x10);
-    *(unsigned short *)(obj + 0x34) = (*(unsigned short *)(obj + 0x34) | 0x1000) & 0xFFB9;
-    *(unsigned char *)(obj + 0x7F) = 0;
-    if (*(unsigned char *)(obj + 0x43) != 1)
+    obj->in_view = 1;
+    obj->flags &= 0xFFFE;
+    obj->collision = *(int *)((int)obj->pclass + 0x10);
+    obj->flags = (obj->flags | 0x1000) & 0xFFB9;
+    obj->unk_7F = 0;
+    if (obj->next_seq != 1)
         anim_start_blended(obj, 1, 0, 0);
     spin_angle = math_random_float_range(10.0f, 30.0f) * 0.017453294f;
     if (math_random_int_below(2) != 0)
@@ -93,9 +94,9 @@ extern void InitializeRandomizedObjectMotion(void *a0, void *a1, float f0, float
    jitters the result by a random sixtieth and hands it to the level's own helper.
    The table base is read afresh for each of the three groups, which is how retail
    keeps it in the caller-saved registers. */
-void rotor_aim_at_entry(char *obj, int index, int flag)
+void rotor_aim_at_entry(Moby *obj, int index, int flag)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     char *base1;
     char *base2;
     char *base3;
@@ -106,10 +107,10 @@ void rotor_aim_at_entry(char *obj, int index, int flag)
     int random_value;
     int record;
 
-    entry = arena_get_center_point(*(char **)(obj + 0xB8));
+    entry = arena_get_center_point(obj->parent);
 
     base1 = g_moby_l11_table;
-    FastVecSub(aim_vec, entry, ((char *)(base1 + (*(int *)(*(char **)(obj + 0x68) + offset + 0x330) << 8))) + 0x10);
+    FastVecSub(aim_vec, entry, ((char *)(base1 + (*(int *)(obj->pvars + offset + 0x330) << 8))) + 0x10);
     random_value = math_random_int_below(10) + 15;
     vec_scale_to_length(aim_vec, aim_vec, (float)random_value * (1.0f / 60.0f));
     vec_add_random_offset(aim_vec, 1.0f / 60.0f);
@@ -123,18 +124,18 @@ void rotor_aim_at_entry(char *obj, int index, int flag)
         falloff = 0.0f;
 
     base2 = g_moby_l11_table;
-    InitializeRandomizedObjectMotion(((char *)(base2 + (*(int *)(*(char **)(obj + 0x68) + offset + 0x330) << 8))), aim_vec, g_rotor_aim_motion_speed * (1.0f / 3600.0f), falloff);
+    InitializeRandomizedObjectMotion(((char *)(base2 + (*(int *)(obj->pvars + offset + 0x330) << 8))), aim_vec, g_rotor_aim_motion_speed * (1.0f / 3600.0f), falloff);
 
     base3 = g_moby_l11_table;
     /* The record's field at 0xB8 takes the object's own handle. */
-    *(int *)((char *)((*(int *)(*(char **)(obj + 0x68) + offset + 0x330) << 8) + (int)base3)
-            + 0xB8) = *(int *)(obj + 0xB8);
-    record = (int)((char *)(base3 + (*(int *)(*(char **)(obj + 0x68) + offset + 0x330) << 8)));
+    *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
+            + 0xB8) = (int)obj->parent;
+    record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
     *(int *)(state + 0x364) = record;
     if (flag != 0)
-        arena_set_boss_owner(*(char **)(obj + 0xB8), record);
+        arena_set_boss_owner(obj->parent, record);
     else
-        arena_set_boss_owner(*(char **)(obj + 0xB8), 0);
+        arena_set_boss_owner(obj->parent, 0);
 
     *(unsigned char *)(state + index + 0x380) = 1;
 }
@@ -173,14 +174,14 @@ extern float g_joba_beam_stage_uv_v[] __attribute__((sda));
 /* Draws the first stage of the beam between the state's two end points: each
    side is pulled a tenth of the way toward the level's anchor, then the four
    corners are crossed out from the span and submitted as one textured quad. */
-void joba_draw_beam_first_stage(char *obj, void *q)
+void joba_draw_beam_first_stage(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
     char *vars;
     int i;
 
     quad_frame.saved = *(TI128 *)q;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub(quad_frame.c, vars, vars + 0x10);
     FastVecSub(quad_frame.a, vars, g_camera_l11_position);
     FastVecSub(quad_frame.b, vars + 0x10, g_camera_l11_position);
@@ -213,14 +214,14 @@ extern int g_joba_beam_second_stage_color __attribute__((sda));
 
 /* The second stage: the same quad pulled a twentieth of the way in, drawn
    once with its own texture and then again with the additive overlay. */
-void joba_draw_beam_second_stage(char *obj, void *q)
+void joba_draw_beam_second_stage(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
     char *vars;
     int i;
 
     quad_frame.saved = *(TI128 *)q;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub(quad_frame.c, vars, vars + 0x10);
     FastVecSub(quad_frame.a, vars, g_camera_l11_position);
     FastVecSub(quad_frame.b, vars + 0x10, g_camera_l11_position);

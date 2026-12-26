@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_sound_state[];
 typedef struct { char pad[0x33c]; char *object; int active; } Player10608;
 extern Player10608 g_hero_state;
@@ -31,18 +32,18 @@ typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } Sound
 #define SOUND_SLOT(i) ((SoundSlot *)SLOT(i))
 
 /* Moves to the selected waypoint while ridden, then returns to its starting position. */
-void UpdateReturningWaypointMover_pal(char *object)
+void UpdateReturningWaypointMover_pal(Moby *object)
 {
     float old_position[4] __attribute__((aligned(16)));
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     char *slot;
-    char *state = *(char **)(object + 0x68);
-    qcopy(old_position, object + 0x10);
-    qcopy(old_rotation, object + 0xf0);
+    char *state = object->pvars;
+    qcopy(old_position, object->position);
+    qcopy(old_rotation, object->rot);
     switch (BYTE(object,0x20)) {
     case 0:
-        *(Quad *)(state+0x80) = *(Quad *)(object+0x10);
+        *(Quad *)(state+0x80) = *(Quad *)object->position;
         FLOAT(state,0x64) *= 0.020000001f;
         FLOAT(object,0x2c) *= 1.75f;
         if (WORD(state,0x60) == -1)
@@ -77,10 +78,10 @@ void UpdateReturningWaypointMover_pal(char *object)
         slot = SLOT(WORD(state,0x6c));
         if (*(char **)(slot+0x88) != object || !BYTE(slot,0x74))
             WORD(state,0x6c) = PlayMobySound(0,4,object);
-        FastVecSub(delta,g_dobbo_point_table+WORD(state,0x60)*0x80+0x30,object+0x10);
+        FastVecSub(delta,g_dobbo_point_table+WORD(state,0x60)*0x80+0x30,object->position);
         vec_scale_to_length(delta,delta,FLOAT(state,0x64));
-        FastVecAdd(object+0x10,object+0x10,delta);
-        if (fast_vec_dist(object+0x10,g_dobbo_point_table+WORD(state,0x60)*0x80+0x30)<=0.88f)
+        FastVecAdd(object->position,object->position,delta);
+        if (fast_vec_dist(object->position,g_dobbo_point_table+WORD(state,0x60)*0x80+0x30)<=0.88f)
             moby_set_state(object,3,-1);
         break;
     case 3:
@@ -106,20 +107,20 @@ void UpdateReturningWaypointMover_pal(char *object)
             }
             WORD(state,0x6c) = -1;
         }
-        if (coll_test_point(object+0x10,0x10,object,g_hit_test_radius) && g_collision_hit_object)
+        if (coll_test_point(object->position,0x10,object,g_hit_test_radius) && g_collision_hit_object)
             break;
         if (SOUND_SLOT(WORD(state,0x6c))->owner != object || !SOUND_SLOT(WORD(state,0x6c))->active)
             WORD(state,0x6c) = PlayMobySound(0,4,object);
-        FastVecSub(delta,state+0x80,object+0x10);
+        FastVecSub(delta,state+0x80,object->position);
         vec_scale_to_length(delta,delta,FLOAT(state,0x64));
-        FastVecAdd(object+0x10,object+0x10,delta);
-        if (fast_vec_dist(object+0x10,state+0x80)<=0.88f)
+        FastVecAdd(object->position,object->position,delta);
+        if (fast_vec_dist(object->position,state+0x80)<=0.88f)
             moby_set_state(object,1,-1);
         break;
     }
     }
     parts_turn_to_target_angles_pal(object);
     part_spawn_below_object_pal(object);
-    FastVecSub(delta,object+0x10,old_position);
-    mat_combine_and_store(state+0x20,delta,old_rotation,object+0xf0);
+    FastVecSub(delta,object->position,old_position);
+    mat_combine_and_store(state+0x20,delta,old_rotation,object->rot);
 }

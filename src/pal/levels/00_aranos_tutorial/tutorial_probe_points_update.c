@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad0[0x30];
     int state;
@@ -53,9 +54,9 @@ void tutorial_probe_points_update_pal(void) {
 
         probe_moby = 0;
         for (i = 0; i < g_tutorial_probe_context.count; i++) {
-            char *object = g_tutorial_probe_context.objects[i];
+            Moby *object = g_tutorial_probe_context.objects[i];
 
-            if (*(short *)(object + 0xAA) == 0xD54) {
+            if (object->oclass == 0xD54) {
                 probe_moby = object;
                 break;
             }

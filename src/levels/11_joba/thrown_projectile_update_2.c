@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -20,30 +21,30 @@ extern char *g_hit_l11_result NOT_SDA;
 extern int g_hero_current_state NOT_SDA;
 
 /* Updates a thrown projectile moby: it flies forward leaving a particle trail, then explodes on hitting something, running out of range, or when the level changes. Moby class 3707. */
-void thrown_l11_projectile_update_2(char *moby)
+void thrown_l11_projectile_update_2(Moby *moby)
 {
     float next[4], velocity[4], zero[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *target;
     float spread_a, spread_b;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(float *)(moby + 0xF0) = FastAddRotations(*(float *)(moby + 0xF0), *(float *)(vars + 0x20) * 0.7f);
-        *(float *)(moby + 0xF4) = FastAddRotations(*(float *)(moby + 0xF4), *(float *)(vars + 0x20) * 0.5f);
-        *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), *(float *)(vars + 0x20));
-        FastVecAdd(next, moby + 0x10, vars);
+        moby->rot[0] = FastAddRotations(moby->rot[0], *(float *)(vars + 0x20) * 0.7f);
+        moby->rot[1] = FastAddRotations(moby->rot[1], *(float *)(vars + 0x20) * 0.5f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], *(float *)(vars + 0x20));
+        FastVecAdd(next, moby->position, vars);
         if (coll_test_point(next, 0, moby, g_projectile_coll_radius) &&
             g_hit_l11_result && g_hit_l11_result != *(char **)(vars + 0x10)) {
             moby_set_state(moby, 1, -1);
             return;
         }
-        qcopy(moby + 0x10, next);
+        qcopy(moby->position, next);
         FastVecScale(velocity, vars, -0.5f);
         vec_clear_128(zero);
         spread_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         spread_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby + 0x10, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, spread_a, spread_b, 0.0f, 0);
-        if (*(float *)(vars + 0x24) < *(float *)(moby + 0x18) && *(float *)(vars + 0x24) > 0.0f)
+        part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, spread_a, spread_b, 0.0f, 0);
+        if (*(float *)(vars + 0x24) < moby->position[2] && *(float *)(vars + 0x24) > 0.0f)
             moby_set_state(moby, 2, -1);
         target = moby_get_hit(moby, 0x10000, 0);
         if (target) {
@@ -53,12 +54,12 @@ void thrown_l11_projectile_update_2(char *moby)
         if (g_hero_current_state == 111) moby_set_state(moby, 2, -1);
         break;
     case 1:
-        coll_sweep_from_object(moby, moby + 0x10, 3.0f, 0x10001, *(float *)(vars + 0x18), 1.0f, 0, 1, 0);
-        SpawnExplosion(moby + 0x10, 1, 2, 2, 5, 10, 2, 1, 3.0f, 0.0f, 0, 1, 0, 0);
+        coll_sweep_from_object(moby, moby->position, 3.0f, 0x10001, *(float *)(vars + 0x18), 1.0f, 0, 1, 0);
+        SpawnExplosion(moby->position, 1, 2, 2, 5, 10, 2, 1, 3.0f, 0.0f, 0, 1, 0, 0);
         DeleteMoby(moby);
         return;
     case 2:
-        SpawnExplosion(moby + 0x10, 0, 10, 2, 10, 5, 2, 1, 2.0f, 0.0f, 0, 1, 0, 0);
+        SpawnExplosion(moby->position, 0, 10, 2, 10, 5, 2, 1, 2.0f, 0.0f, 0, 1, 0, 0);
         DeleteMoby(moby);
         return;
     }

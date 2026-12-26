@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern u8 g_hero_position[];
 extern void FastVecSub(void *,void *,void *);
@@ -30,7 +31,6 @@ extern int math_random_int_range(int,int);
 extern void math_random_planar_offset(void *,float);
 extern float math_random_float_range(float,float);
 extern float coll_probe_ground_height_below(void *,int,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern void vec_add_random_offset(void *,float);
 extern float weapon_compute_shot_launch_speed(void *,void *,int,float,float);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
@@ -39,20 +39,20 @@ extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,f
 typedef struct { u8 pad[0x120]; float speed; int path,object; u16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;
 /* Updates a Spawner (moby class 3098): it fires off child objects (each aimed at a target or
    random spot) while it has some left, and removes itself when destroyed. */
-void spawner_l08_update(u8 *moby)
+void spawner_l08_update(Moby *moby)
 {
     void *found_child;
     struct { TI128 target, direction, velocity, step; } frame;
-    u8 *vars=*(u8 **)(moby+0x68);
+    u8 *vars=moby->pvars;
     int index;
 
     void *path_arg,*target_pos;
     int path_flag,target_id;
     destructible_update(moby,vars);
-    if(moby[0x31] && fast_vec_dist(moby+0x10,g_hero_position_vec)<24.0f) {
-        moby_update_ground_check(moby);moby[0x6f]=0x16;
+    if(moby->in_view && fast_vec_dist(moby->position,g_hero_position_vec)<24.0f) {
+        moby_update_ground_check(moby);moby->shadow_range=0x16;
     }
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0:
         if(g_frame_l08_counter) {
             int i;
@@ -60,7 +60,7 @@ void spawner_l08_update(u8 *moby)
             for(i=0;i<2;i++) {
                 while(!GetFirstMobyInGroup(&found_child,((FVars *)vars)->children[i],0,0)) DeleteMoby(found_child);
             }
-            moby[0x20]=1;
+            moby->state=1;
         }
         vars[0x29]=1;
         break;
@@ -79,16 +79,16 @@ void spawner_l08_update(u8 *moby)
         if(E_I(vars,0x104)==2) break;
         index=list_count_entries(moby,vars);
         if(vars[0x130]>vars[0x131] && index!=-1) {
-            moby[0x20]=2;
-            if(moby[0x43]!=1) anim_start_blended(moby,1,0,10);
+            moby->state=2;
+            if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }
         break;
     case 2: {
         u8 *chosen_target;
         float speed;
-        if(moby[0x60]&2) {
-            moby[0x20]=1;
-            if(moby[0x43]) anim_start_blended(moby,0,0,10);
+        if(moby->anim_flags&2) {
+            moby->state=1;
+            if(moby->next_seq) anim_start_blended(moby,0,0,10);
             break;
         }
         if(moby_get_anim_value(moby)!=12.0f) break;
@@ -105,11 +105,11 @@ void spawner_l08_update(u8 *moby)
                 }
             }
             if(!chosen_target) {
-                FastVecSub(&frame.target,vars+0xc0,(moby+0x10));
+                FastVecSub(&frame.target,vars+0xc0,moby->position);
                 FastVecScale(&frame.target,&frame.target,0.5f);
                 if(E_F(vars,0x120)>3.0f) clamp_vector_length(&frame.target,&frame.target,3.0f);
                 if(FastVecLength(&frame.target)<3.0f) vec_scale_to_length(&frame.target,&frame.target,3.0f);
-                FastVecAdd(&frame.target,&frame.target,(moby+0x10));
+                FastVecAdd(&frame.target,&frame.target,moby->position);
             } else qcopy(&frame.target,chosen_target+0x30);
         } else {
             int start_slot=math_random_int_range(0,3);
@@ -124,7 +124,7 @@ void spawner_l08_update(u8 *moby)
             if(!chosen_target) {
                 float radius=E_F(vars,0x120);if(radius<3.0f) radius=3.0f;
                 math_random_planar_offset(&frame.target,radius);
-                FastVecAdd(&frame.target,&frame.target,(moby+0x10));
+                FastVecAdd(&frame.target,&frame.target,moby->position);
             } else qcopy(&frame.target,chosen_target+0x30);
         }
         if(chosen_target) {
@@ -135,7 +135,7 @@ void spawner_l08_update(u8 *moby)
         }
         {float height=coll_probe_ground_height_below(&frame.target,0,0.5f);
         if(height!=0.0f) E_F(&frame.target,8)=height;}
-        FastVecSub(&frame.direction,&frame.target,(moby+0x10));
+        FastVecSub(&frame.direction,&frame.target,moby->position);
         speed=FastVecLength(&frame.direction)/g_spawner_speed_divisor<0.08000000566f ? FastVecLength(&frame.direction)/g_spawner_speed_divisor : 0.08000000566f;
         vec_scale_to_length(&frame.direction,&frame.direction,speed);
         moby_transform_joint_to_world(moby,0,&frame.velocity);
@@ -150,9 +150,9 @@ void spawner_l08_update(u8 *moby)
     }
     case 3:
         mine_fall(moby,vars+0x60);
-        if(moby[0x60]&2) {
-            moby[0x20]=1;
-            if(moby[0x43]) anim_start_blended(moby,0,0,20);
+        if(moby->anim_flags&2) {
+            moby->state=1;
+            if(moby->next_seq) anim_start_blended(moby,0,0,20);
         }
         break;
     case 4:

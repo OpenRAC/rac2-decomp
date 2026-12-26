@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 extern u8 g_save_baseline_count;
 extern u8 g_smooth_value_flag __attribute__((sda));
 extern void moby_update_eased_node(void *a0, void *a1, int a2, float f12, float f13);
@@ -53,7 +52,7 @@ extern char *cam_moby_create_pal(char *self, int a1, int a2, int a3, char *p4, c
                     float *buf, int b3, float fa, float fb);
 
 /* Walks selected mask bits, evaluates three stored curve components, optionally transforms the vector, and dispatches one object operation per selected bit. */
-void part_spawn_masked_debris_pal(char *self, int mask, float *origin,
+void part_spawn_masked_debris_pal(Moby *self, int mask, float *origin,
                                         unsigned char flags,
                                         float speed_min, float speed_max, float lift_min, float lift_max)
 {
@@ -75,11 +74,11 @@ void part_spawn_masked_debris_pal(char *self, int mask, float *origin,
         buf[2] = 0.0f;
         buf[2] = math_random_float_range(lift_min, lift_max) * (0.020000001f);
         if (D_L00_001A8FF0_1 != 0)
-            matrix_mul_vec3(buf, buf, self + 192);
+            matrix_mul_vec3(buf, buf, self->rot_rows);
         FastVecAdd(buf, buf, origin);
         fa = math_random_float_range(90.0f, 270.0f);
         fb = math_random_float_range(10.0f, 20.0f);
-        cam_moby_create_pal(self, 2, *(short *)(self + 170), i, self + 16, self + 240,
+        cam_moby_create_pal(self, 2, self->oclass, i, self->position, self->rot,
                 buf, flags, fa, fb);
     }
 }

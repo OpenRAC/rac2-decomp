@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void vec_random_direction(char *, float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -10,13 +11,13 @@ extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* Drops the item the robot holds: spawns a debris effect at it (when visible), marks it spawned
    and clears the held-item pointer (PAL copy of security_robot_destroy_held_item). */
-void security_robot_destroy_held_item_pal(char *self, TI128 *pos) {
-    char *state = *(char **)(self + 0x68);
+void security_robot_destroy_held_item_pal(Moby *self, TI128 *pos) {
+    char *state = self->pvars;
     float copy[4];
     float vec[4];
 
     *(TI128 *)copy = *pos;
-    if (*(unsigned char *)(self + 0x31) != 0) {
+    if (self->in_view != 0) {
         vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
         FastVecAdd(vec, vec, g_zero_l02_vector);
         part_spawn_flying_fragment_pal(self, 0x9D8, *(char **)(state + 0x354) + 0x10, *(char **)(state + 0x354) + 0xF0,
@@ -43,8 +44,8 @@ extern u8 *g_moby_l11_table __attribute__((sda));
 
 /* Resets the security robot to a fresh active state: health, speed limits, animation and
    state, its held item and debris colours (PAL copy of security_robot_init). */
-void security_robot_init_pal(char *object, int mode, int active) {
-    char *state = *(char **)(object + 0x68);
+void security_robot_init_pal(Moby *object, int mode, int active) {
+    char *state = object->pvars;
     int colors[4];
     int green, blue;
 
@@ -56,21 +57,21 @@ void security_robot_init_pal(char *object, int mode, int active) {
                   0.005026549f, 0.5026549f);
     *(u8 *)(state + 0x6A) = 0;
     *(u8 *)(state + 0x2E) = 1;
-    *(u8 *)(object + 0x7F) = 0;
-    *(u16 *)(object + 0x34) = (*(u16 *)(object + 0x34) | 0x1000) & 0xFFB9;
-    *(int *)(object + 0x98) = *(int *)(*(char **)(object + 0x24) + 0x10);
+    object->unk_7F = 0;
+    object->flags = (object->flags | 0x1000) & 0xFFB9;
+    object->collision = *(int *)(object->pclass + 0x10);
     if (*(short *)(state + 0x36E) != 0) {
         moby_set_state(object, 4, 2);
-        *(u16 *)(object + 0x34) |= 0x100;
+        object->flags |= 0x100;
         anim_start_blended_pal(object, 0, 0, 0);
         func_PAL_002A0F68(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
-        if (*(u8 *)(object + 0x43) != 0)
+        if (object->next_seq != 0)
             anim_start_blended_pal(object, 0, 0, 8);
         moby_set_state(object, 3, 1);
-        *(u8 *)(object + 0x31) = 1;
-        *(u16 *)(object + 0x34) &= 0xFEFE;
+        object->in_view = 1;
+        object->flags &= 0xFEFE;
     }
     security_robot_spawn_held_item(object);
     *(short *)(state + 0x36C) = mode;

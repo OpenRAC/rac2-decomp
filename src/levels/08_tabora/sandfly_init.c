@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct Ent Ent;
 typedef int V4 __attribute__((mode(TI)));
 typedef struct {
@@ -77,24 +78,24 @@ extern void moby_set_state(void *, int, int);
 extern void sandfly_pick_random_target(Ent *);
 
 /* Sets up a new Mutant Sandfly: its health, sizes, timers and start position, and its first state. */
-void sandfly_init(u8 *object)
+void sandfly_init(Moby *object)
 {
-    InitState1348 *state = *(InitState1348 **)(object + 0x68);
+    InitState1348 *state = object->pvars;
     float position[4], radius;
     state->f48 = FloatToInt(15.0f);
     state->f4A = FloatToInt(3.2f);
     state->f29 = 1;
     if (!g_frame_l08_counter[0]) **(int **)((char *)state+0x1CC)=0;
-    qcopy((char *)state+0x150,object+0x10);
+    qcopy((char *)state+0x150,object->position);
     vehicle_compute_height_limits((Ent *)object);
-    *(float *)(object+0x18)=state->f1B0;
-    qcopy((char *)state+0x150,object+0x10);
-    state->f188=object[0x30];
-    *(V4 *)position=*(V4 *)(object+0x10);
+    object->position[2]=state->f1B0;
+    qcopy((char *)state+0x150,object->position);
+    state->f188=object->update_dist;
+    *(V4 *)position=*(V4 *)object->position;
     radius=coll_point_depth_in_volumes(position,state->f190,state->f198,state->f194,-1);
-    if(radius>0) object[0x30]=FloatToInt(radius+2.0f);
-    state->f188=state->f189=object[0x30];
-    *(V4 *)position=*(V4 *)(object+0x10);
+    if(radius>0) object->update_dist=FloatToInt(radius+2.0f);
+    state->f188=state->f189=object->update_dist;
+    *(V4 *)position=*(V4 *)object->position;
     radius=coll_point_depth_in_volumes(position,state->f19C,state->f1A4,state->f1A0,-1);
     if(radius>0) state->f188=FloatToInt(radius+2.0f);
     if(state->f1A8!=-1) path_l01_compute_segment_lengths(g_path_list_table[state->f1A8]);
@@ -109,30 +110,30 @@ void sandfly_init(u8 *object)
     state->f84=0;
     state->fBC=1; state->fBD=3; state->fBE=1; state->fBF=3; state->fC2=1; state->fC3=3; state->fC6=1; state->fC4=0;
     state->f1BE=0; state->f28=0; state->f30=0;
-    qcopy((char *)state+0x160,object+0x10);
+    qcopy((char *)state+0x160,object->position);
     state->f1C0=0;
     switch((unsigned char)state->f18A) {
     case 0:
-        *(float *)(object+0x18)=state->f1B0-1.7f;
-        qcopy((char *)state+0x150,object+0x10); qzero_nc((char *)state+0x170);
-        *(unsigned short *)(object+0x34)&=0xEFFF;
-        if((unsigned char)object[0x43]!=1) anim_start_blended(object,1,0,3);
-        object[0x31]=0; *(unsigned short *)(object+0x34)|=1;
+        object->position[2]=state->f1B0-1.7f;
+        qcopy((char *)state+0x150,object->position); qzero_nc((char *)state+0x170);
+        object->flags&=0xEFFF;
+        if((unsigned char)object->next_seq!=1) anim_start_blended(object,1,0,3);
+        object->in_view=0; object->flags|=1;
         moby_set_state(object,1,-1); break;
     case 1:
-        *(float *)(object+0x18)=state->f1B0+2.7f;
-        qcopy((char *)state+0x150,object+0x10); qzero_nc((char *)state+0x170);
+        object->position[2]=state->f1B0+2.7f;
+        qcopy((char *)state+0x150,object->position); qzero_nc((char *)state+0x170);
         sandfly_pick_random_target((Ent *)object);
-        *(unsigned short *)(object+0x34)|=0x1000;
-        if((unsigned char)object[0x43]!=1) anim_start_blended(object,1,0,3);
+        object->flags|=0x1000;
+        if((unsigned char)object->next_seq!=1) anim_start_blended(object,1,0,3);
         moby_set_state(object,6,0); break;
     case 2:
         qcopy((char *)state+0x170,(char *)state+0xD0);
-        func_2F9DF0(object+0x10,object+0x10,(char *)state+0x170);
-        qcopy((char *)state+0x150,object+0x10);
-        if((unsigned char)object[0x43]!=5) anim_start_blended(object,5,0,3);
-        object[0x31]=1;
-        *(unsigned short *)(object+0x34)=(*(unsigned short *)(object+0x34)|0x1000)&0xFFFE;
+        func_2F9DF0(object->position,object->position,(char *)state+0x170);
+        qcopy((char *)state+0x150,object->position);
+        if((unsigned char)object->next_seq!=5) anim_start_blended(object,5,0,3);
+        object->in_view=1;
+        object->flags=(object->flags|0x1000)&0xFFFE;
         moby_set_state(object,4,-1); break;
     }
     state->f15C=func_3278F0(0,1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
 extern RewardSlot g_reward_slot_table[];
@@ -17,12 +18,12 @@ extern int g_cloud_reward_dropped __attribute__((sda));
 
 /* Select an available reward kind, update the per-kind and total spawn counts,
  * and optionally roll an additional reward using the current level chance. */
-void cloud_drop_reward(char *object, int bonus)
+void cloud_drop_reward(Moby *object, int bonus)
 {
     int slot;
     int chance;
 
-    if (math_random_int_below(*(int *)(*(char **)(object + 0x68) + 0x14)) == 0 || !g_cloud_reward_dropped) {
+    if (math_random_int_below(*(int *)(object->pvars + 0x14)) == 0 || !g_cloud_reward_dropped) {
         slot = math_random_int_below(48);
         g_cloud_reward_dropped = 1;
         switch (slot) {

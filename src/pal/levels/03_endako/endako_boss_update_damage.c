@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     u8 pad00[0x20];
@@ -69,24 +70,24 @@ extern float g_endako_boss_damage_scale __attribute__((sda));
 
 /* Endako boss damage update: sets the boss up on its first frame (health by difficulty, path
    points), then takes hits, sheds armour pieces as health drops and dies at zero. */
-void endako_boss_update_damage_pal(u8 *entity) {
-    DamageState *state = *(DamageState **)(entity + 0x68);
+void endako_boss_update_damage_pal(Moby *entity) {
+    DamageState *state = entity->pvars;
     u8 *hit, *effect;
     EntityPath *path;
     int index, count, part, i, bit;
     float amount;
     union { Quad q; float f[4]; } local;
 
-    if (entity[0x20] == 0) {
+    if (entity->state == 0) {
         state->timer48 = FloatToInt(30);
         state->timer4A = FloatToInt(32);
         state->hit_mode = 1;
         moby_set_flag_bit(g_moby_record_base[0] + (state->start_record << 8), 1);
-        if (g_moby_group_flags[(entity[0xB0] & 0x7F) + (g_current_map_index[0] << 4)] & 0x80) {
+        if (g_moby_group_flags[(entity->mission & 0x7F) + (g_current_map_index[0] << 4)] & 0x80) {
             DeleteMoby(entity);
             return;
         }
-        state->difficulty = level_get_difficulty_scaled(entity[0xB0]);
+        state->difficulty = level_get_difficulty_scaled(entity->mission);
         switch (state->difficulty) {
         case 2:
             state->max_health = FloatToInt(state->max_health * 0.9f);
@@ -97,17 +98,17 @@ void endako_boss_update_damage_pal(u8 *entity) {
         }
         state->target = -1;
         state->health = state->max_health;
-        *(u16 *)(entity + 0x7C) = 0x3F;
-        entity[0x30] = 255;
-        *(u16 *)(entity + 0x32) += 0x40;
+        entity->parts_left = 0x3F;
+        entity->update_dist = 255;
+        (u16)entity->draw_dist += 0x40;
         state->mode28 = 3;
         state->threshold = state->health * 0.75f;
-        qcopy(&state->home, entity + 0x10);
-        qcopy(&state->start, entity + 0x10);
-        *(int *)(entity + 0x98) = 0;
-        *(u16 *)(entity + 0x34) = (*(u16 *)(entity + 0x34) | 0x41) & 0xEFFF;
+        qcopy(&state->home, entity->position);
+        qcopy(&state->start, entity->position);
+        entity->collision = 0;
+        entity->flags = (entity->flags | 0x41) & 0xEFFF;
         moby_set_state(entity, 1, 0);
-        if (entity[0x43]) {
+        if (entity->next_seq) {
             anim_start_blended_pal(entity, 0, 0, 0);
         }
         state->flag30B = 1;
@@ -125,7 +126,7 @@ void endako_boss_update_damage_pal(u8 *entity) {
         moby_set_flag_bit(g_moby_record_base[0] + (state->spawn_record << 8), 1);
         endako_boss_process_group(entity);
     }
-    *(float *)(entity + 0x2C) = *(float *)(*(u8 **)(entity + 0x24) + 0x24) * g_endako_boss_damage_scale;
+    entity->scale = *(float *)(entity->pclass + 0x24) * g_endako_boss_damage_scale;
 
     hit = moby_get_hit(entity, 0x10000, 0);
     if (hit && *(u8 **)(hit + 0x20) && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x9DF) {
@@ -136,13 +137,13 @@ void endako_boss_update_damage_pal(u8 *entity) {
         state->timer77 = 150;
         PlayMobySound(1, 0, entity);
         gfx_start_color_fade_pal(entity, state->hit70);
-        if (entity[0x95]) {
+        if (entity->behavior) {
             if (state->hit_mode == 2) {
                 state->health = 0;
             } else {
                 ApproachValue(&state->health, 0, amount);
             }
-            if (state->health == 0 && entity[0x20] != 14 && entity[0x20] != 15) {
+            if (state->health == 0 && entity->state != 14 && entity->state != 15) {
                 moby_set_state(entity, 14, 1);
             } else if (state->threshold > 0 && state->health < state->threshold) {
                 for (part = 0; part < 2; part++) {
@@ -154,25 +155,25 @@ void endako_boss_update_damage_pal(u8 *entity) {
                     if (part) {
                         local.f[1] = -0.14000002f;
                     }
-                    matrix_mul_vec3(&local, &local, entity + 0xC0);
-                    effect = cam_moby_create_pal(entity, 1, *(s16 *)(entity + 0xAA), i, entity + 0x10,
-                                           entity + 0xF0, &local, 255, 30, 15);
+                    matrix_mul_vec3(&local, &local, entity->rot_rows);
+                    effect = cam_moby_create_pal(entity, 1, entity->oclass, i, entity->position,
+                                           entity->rot, &local, 255, 30, 15);
                     *(void **)(effect + 0x64) = moby_fade_out_update_pal;
-                    *(u16 *)(entity + 0x7C) &= ~bit;
+                    entity->parts_left &= ~bit;
                 }
                 state->stage++;
                 moby_set_state(entity, 13, 6);
                 state->threshold = (FloatToInt(state->health * 4 / state->max_health) * state->max_health) * 0.25f;
             }
-        } else if (entity[0x20] == 2) {
+        } else if (entity->state == 2) {
             moby_set_state(entity, 3, -1);
             state->route_index = *state->route - 1;
         }
     }
-    if ((unsigned)(entity[0x20] - 6) < 8) {
+    if ((unsigned)(entity->state - 6) < 8) {
         weapon_select_aim_target(entity, -1, 0, 0, 16, 8);
     }
     state->hit_mode = 1;
     endako_boss_play_voice_lines_pal(entity);
-    entity[0xA8] = 255;
+    entity->hit_slot = 255;
 }

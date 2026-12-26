@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float HitVector[4] __attribute__((aligned(16)));
 typedef struct {
@@ -24,7 +25,7 @@ extern void func_2EE178(void *,void *,float);
 extern void func_2EE3D0(void *,void *,float);
 
 /* Applies direct and area hits, then emits the weapon impact effects. */
-void seeker_apply_projectile_hit(char *moby, void *direction, void *position)
+void seeker_apply_projectile_hit(Moby *moby, void *direction, void *position)
 {
     struct {
         HitVector dir;
@@ -50,14 +51,14 @@ void seeker_apply_projectile_hit(char *moby, void *direction, void *position)
     hit.dir[3] = 5627.925f;
     hit.type = 3;
     hit.mode = 2;
-    hit.id = *(unsigned short *)(moby + 0xAA);
+    hit.id = (u16)moby->oclass;
     if (target) {
         QueueMobyImpact(target, &hit);
         if (((WeaponDamageClass *)(
         g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].mode)
-            weapon_start_health_drain(target, 0x43, *(char **)(moby + 0xB8));
+            weapon_start_health_drain(target, 0x43, moby->parent);
         else
-            weapon_start_health_drain(target, 0x18, *(char **)(moby + 0xB8));
+            weapon_start_health_drain(target, 0x18, moby->parent);
     }
     hit.damage = ((WeaponDamageClass *)(
         g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].area;
@@ -65,14 +66,14 @@ void seeker_apply_projectile_hit(char *moby, void *direction, void *position)
     if (((WeaponDamageClass *)(
         g_item_slot_to_record[0x18] * 0xE0 + (unsigned int)ref_L00_003AB388_0))[0].mode) {
         for (i = 0; i < count; i++)
-            weapon_start_health_drain(ref_L00_003AB388_2[i], 0x43, *(char **)(moby + 0xB8));
+            weapon_start_health_drain(ref_L00_003AB388_2[i], 0x43, moby->parent);
     } else {
         for (i = 0; i < count; i++)
-            weapon_start_health_drain(ref_L00_003AB388_2[i], 0x18, *(char **)(moby + 0xB8));
+            weapon_start_health_drain(ref_L00_003AB388_2[i], 0x18, moby->parent);
     }
-    func_3251D0(moby + 0x10, forward, 1);
+    func_3251D0(moby->position, forward, 1);
     func_2EE178(forward, forward, -1.0f);
     PlayMobySound(2, 0, moby);
-    SpawnExplosion(moby + 0x10, 0.75f, 20.0f, 1, 0, 1, 0, 0x14, 0x2D,
+    SpawnExplosion(moby->position, 0.75f, 20.0f, 1, 0, 1, 0, 0x14, 0x2D,
                   1, 0, 1, 0, g_active_tether_object);
 }

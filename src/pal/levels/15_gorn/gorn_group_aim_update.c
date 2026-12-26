@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern float FastSin(float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
@@ -41,9 +42,9 @@ extern void euler_rotation_basis(void *, void *);
    (two more saved registers); written at their use after the walk, as below, they stay in the
    loop.  The sign test is a store followed by a conditional store, which gives retail's
    `bc1f` with the first store in its slot and lets the constant 1 be shared by both stores. */
-void gorn_group_aim_update_pal(unsigned char *moby)
+void gorn_group_aim_update_pal(Moby *moby)
 {
-    unsigned char *state = *(unsigned char **)(moby + 0x68);
+    unsigned char *state = moby->pvars;
     unsigned short *group_ptr;
     unsigned short *record_ptr;
     unsigned char *record;
@@ -54,7 +55,7 @@ void gorn_group_aim_update_pal(unsigned char *moby)
     float dist;
     float spin_b;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         best_group = -1;
         best_dist = 9999.0f;
@@ -65,7 +66,7 @@ void gorn_group_aim_update_pal(unsigned char *moby)
                 record = g_gorn_group_record_base[0] + ((*group_ptr & 0x7FFF) << 6);
                 if (record == 0)
                     break;
-                dist = vec_distance_xy(record + 0x30, moby + 0x10);
+                dist = vec_distance_xy(record + 0x30, moby->position);
                 if (dist < best_dist) {
                     best_dist = dist;
                     best_group = i;
@@ -81,7 +82,7 @@ void gorn_group_aim_update_pal(unsigned char *moby)
         *(float *)(state + 0xC) = FastSin(*(float *)(state + 0x1C)) * *(float *)(state + 0x28);
         math_update_wrapped_angle_offset(moby, state + 0x1C, state + 0xC, *(float *)(state + 0x28),
                       *(float *)(state + 0x2C) * 0.0003490659f, -1.0f);
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         BuildObjectAttachmentTransforms(moby, state + 0x40, 20, *(int *)(state + 4), *(int *)state,
                           *(int *)(state + 8), 7, 0);
         if (state[0x8A] == 0) {
@@ -101,14 +102,14 @@ void gorn_group_aim_update_pal(unsigned char *moby)
                 level_set_record_payload_by_key(state + 0x40, 1, (short)*record_ptr, state + 0x6A0);
         }
         state[0x8D] = 1;
-        *(unsigned short *)(moby + 0x34) |= 0x104;
-        euler_rotation_basis(moby + 0xC0, moby + 0xF0);
+        moby->flags |= 0x104;
+        euler_rotation_basis(moby->rot_rows, moby->rot);
         *(float *)(state + 0x38) = math_random_signed_float_range(27.0f, 52.0f) * 0.0003490659f;
         spin_b = math_random_signed_float_range(25.0f, 37.0f) * 0.0003490659f;
         *(float *)(state + 0x3C) = spin_b;
         if (0.0f <= *(float *)(state + 0x38) * spin_b)
             *(float *)(state + 0x3C) = -spin_b;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
         math_update_wrapped_angle_offset(moby, state + 0x1C, state + 0xC, *(float *)(state + 0x28),

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The -G8 sibling of L03_003F09C0.c: with -G8 the level globals are re-materialised at each use, as in retail. */
 
@@ -17,11 +18,11 @@ extern void func_002EC510(u8 *obj, u8 *pos, u8 *vel, s32 a3, s32 t0);
 
 /* Every 64th tick: when one of the 56 tracked entries is below a tenth of its limit, wakes the
    objects listed for the state that are in range. */
-void endako_wake_objects_low_counters(u8 *self)
+void endako_wake_objects_low_counters(Moby *self)
 {
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     s32 low = 0;
-    u8 *obj;
+    Moby *obj;
     u8 *pos;
     s16 *list;
     s32 i;
@@ -42,11 +43,11 @@ void endako_wake_objects_low_counters(u8 *self)
         if (list != 0) {
             do {
                 obj = g_moby_record_base + (((u16)*list & 0x7FFF) << 8);
-                if (moby_is_state_six(obj) != 0 && *(s32 *)(*(u8 **)(obj + 0x68) + 0x100) >= 0x3D) {
-                    pos = obj + 0x10;
+                if (moby_is_state_six(obj) != 0 && *(s32 *)(obj->pvars + 0x100) >= 0x3D) {
+                    pos = obj->position;
                     if (func_002EF158(g_hero_position, pos) > 3.0f) {
                         nanotech_crate_init(obj);
-                        func_002EC510(obj, pos, obj + 0xF0, 0, 0);
+                        func_002EC510(obj, pos, obj->rot, 0, 0);
                     }
                 }
             } while (*list++ >= 0);

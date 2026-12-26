@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Level 11's own data: the addresses are the ones in level 11, and every other
  * level that holds this function reads its own copy of them. */
@@ -23,9 +23,9 @@ extern void DrawScrollingRibbonWithHaloAlpha(int moby, int a1, int a2, int a3, f
 
 /* Clamps the level's timer and hands two table entries to the level's helper:
  * the first at the table's head, the second one record further on. */
-void DrawObjectRibbonPair(char *moby)
+void DrawObjectRibbonPair(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float scroll;
 
     scroll = g_trail_l11_uv_scroll - g_trail_scroll_step;

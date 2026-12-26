@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int moby_is_first_state(char *);
 extern unsigned int moby_get_targeted_flag(char *);
@@ -13,9 +14,9 @@ extern int g_group_count __attribute__((sda));
    skipping those func_00312B58 accepts), or 0.  The loop is the group-iteration form used
    by func_00325DA0. */
 /* Chooses a target for the enemy. It keeps its current one if that is still good, otherwise the nearest valid object of its group within 200 units. */
-char *yeedil_boss_find_group_target(char *object)
+char *yeedil_boss_find_group_target(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *candidate = g_group_l20_member_table + (*(int *)(state + 0x238) << 8);
     char *best;
     unsigned short *p;
@@ -35,7 +36,7 @@ char *yeedil_boss_find_group_target(char *object)
         if (e == 0)
             break;
         if (!moby_is_state_six(e)) {
-            float distance = vec_distance_xy(e + 0x10, object + 0x10);
+            float distance = vec_distance_xy(e + 0x10, object->position);
             if (distance < closest) {
                 closest = distance;
                 best = e;

@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -43,7 +44,7 @@ extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves a shot, checks what it hits, and when it hits something it bounces or explodes with
    sparks; over water it makes a splash (PAL). */
-void shot_update_with_sparks_pal(unsigned char *obj) {
+void shot_update_with_sparks_pal(Moby *obj) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -57,7 +58,7 @@ void shot_update_with_sparks_pal(unsigned char *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = *(char **)(obj + 0x68), *position = (char *)obj + 0x10;
+    char *ctx = obj->pvars, *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -84,19 +85,19 @@ void shot_update_with_sparks_pal(unsigned char *obj) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
-                *(float *)(obj + 0x10), *(float *)(obj + 0x14), 0.5f, -0.35f);
+                obj->position[0], obj->position[1], 0.5f, -0.35f);
             *(int *)(ctx + 0x14) = 1;
             vec_clear_128(ctx);
             *(float *)(ctx + 8) = -0.030000001f;
-            frame.position.f[0] = *(float *)(obj + 0x10);
-            frame.position.f[1] = *(float *)(obj + 0x14);
+            frame.position.f[0] = obj->position[0];
+            frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -128,27 +129,27 @@ void shot_update_with_sparks_pal(unsigned char *obj) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &reread->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &reread->point);
                 reflect_vector(&frame.velocity, ctx, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &collision->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (obj[0xBC]) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
     }
@@ -163,7 +164,7 @@ extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a shot and checks what it hits; on a hit it picks a small or big explosion based on
    its age (PAL). */
-void shot_update_explode_pal(char *obj) {
+void shot_update_explode_pal(Moby *obj) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -176,8 +177,8 @@ void shot_update_explode_pal(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
     char *hit;
     Collision *collision;
 
@@ -200,7 +201,7 @@ void shot_update_explode_pal(char *obj) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -216,10 +217,10 @@ void shot_update_explode_pal(char *obj) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = obj + 0x10;
+                void *dest = obj->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -229,18 +230,18 @@ void shot_update_explode_pal(char *obj) {
             collision = &g_collision_result;
             if (collision->count <= 0)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (*(unsigned char *)(obj + 0xBC)) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);

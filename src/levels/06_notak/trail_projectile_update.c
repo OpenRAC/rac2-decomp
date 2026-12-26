@@ -7,6 +7,7 @@
  * Owner standard of 12 November 2026 for the switches.
  */
 #include "common.h"
+#include "structs/moby.h"
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
 extern char g_trail_vertex_buffer[];
@@ -50,10 +51,10 @@ extern void gfx_add_draw_callback_third(void *, void *);
 extern void projectile_draw_trails(char *);
 
 /* Updates a flying projectile: it moves, leaves a twisting trail and bursts when it hits something. */
-void trail_l06_projectile_update(char *moby) {
+void trail_l06_projectile_update(Moby *moby) {
     float pos[4];
     typedef union { NotakQuad q; float f[4]; } Vec;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hit;
     float *impact_point;
     char *sound_record;
@@ -66,25 +67,25 @@ void trail_l06_projectile_update(char *moby) {
     float spark_size;
     int i;
     int state_fading = 1;
-    int state = *(unsigned char *)(moby + 0x20);
+    int state = moby->state;
     {
     if (state == 0) goto c0;
     if (state == state_fading) goto c1;
     goto def;
     c0: {
         char collision[112];
-        *(float *)(moby + 0xF0) = FastAddRotations(*(float *)(moby + 0xF0), 0.104719773f);
-        FastVecAdd(pos, moby + 0x10, vars);
+        moby->rot[0] = FastAddRotations(moby->rot[0], 0.104719773f);
+        FastVecAdd(pos, moby->position, vars);
         make_hit_descriptor(collision, moby, 1, vars, *(float *)(vars + 0x40));
-        *(unsigned short *)(collision + 0x1A) = *(unsigned short *)(moby + 0xAA);
-        if (CollLine(moby + 0x10, pos, 0, moby, collision) ||
-            func_0031EBF8(0.3f, moby + 0x10, 0, moby) || fast_dec_word_timer(vars + 0x38)) {
+        *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
+        if (CollLine(moby->position, pos, 0, moby, collision) ||
+            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer(vars + 0x38)) {
             hit = g_collision_l06_result.hit;
             if (hit) {
                 if (hit == *(char **)(vars + 0x3C)) goto update_position;
                 if (*(short *)(hit + 0xAA) != 0x4E /* moby class 78 */)
-                    coll_sweep_from_object(moby, moby + 0x10, 0x10001, 0, 1, 0, 0.5f, *(float *)(vars + 0x40), 1.0f);
-                impact_point = (float *)(moby + 0x10);
+                    coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 0.5f, *(float *)(vars + 0x40), 1.0f);
+                impact_point = moby->position;
             } else {
                 impact_point = g_collision_l06_result.point;
             }
@@ -99,7 +100,7 @@ void trail_l06_projectile_update(char *moby) {
             return;
         }
     update_position:
-        qcopy(moby + 0x10, pos);
+        qcopy(moby->position, pos);
         goto def;
     }
     c1: {
@@ -124,7 +125,7 @@ void trail_l06_projectile_update(char *moby) {
     }
     }
 def:
-    qcopy(pos, moby + 0x10);
+    qcopy(pos, moby->position);
     {
         free_trail = 0;
         if (g_trail_active_timers[free_trail]) goto scanned;
@@ -160,8 +161,8 @@ def:
         spark_size = math_random_float_range(0.2f, 0.9f);
         spin_sign = math_random_int_below(2);
         if (!spin_sign) spin_sign--;
-        part_spawn_ground_effect(moby + 0x10, 2, spark_size * 0.1f, spark_size, 0x7F7F2020, 0, spin_sign, g_effect_vector, 0, 0);
-        part_spawn_ground_effect(moby + 0x10, 2, spark_size * 0.07f, spark_size * 0.7f, 0x7F7F7F7F, 1, -spin_sign, g_effect_vector, 0, 0);
+        part_spawn_ground_effect(moby->position, 2, spark_size * 0.1f, spark_size, 0x7F7F2020, 0, spin_sign, g_effect_vector, 0, 0);
+        part_spawn_ground_effect(moby->position, 2, spark_size * 0.07f, spark_size * 0.7f, 0x7F7F7F7F, 1, -spin_sign, g_effect_vector, 0, 0);
     }
     if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x4C)))
         *(int *)(vars + 0x4C) = snd_play_from_class_bank(7, 4, moby, *(short *)(*(char **)(vars + 0x3C) + 0xAA));

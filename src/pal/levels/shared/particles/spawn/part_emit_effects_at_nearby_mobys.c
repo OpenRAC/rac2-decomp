@@ -1,16 +1,17 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_state[];
 extern char *g_area_hit_targets[];
 extern int PlayMobySound(int index, int mode, void *object);
 extern void hero_apply_mode_transform_reversed(void *dst, void *src, float scale);
 extern void part_l00_spawn_spark_pairs_pal(void *position, int count);
 /* Type id of an object's data record, or 0 when the object or record is missing. */
-static __inline__ int object_type(char *object)
+static __inline__ int object_type(Moby *object)
 {
     char *data;
-    return object != 0 && (data = *(char **)(object + 0x24)) != 0
+    return object != 0 && (data = object->pclass) != 0
         ? *(short *)(data + 0x46) : 0;
 }
 

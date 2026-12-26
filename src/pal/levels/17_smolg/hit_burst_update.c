@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 extern void moby_set_state(void *, s32, s32);
@@ -63,13 +64,13 @@ extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, void *);
 
 /* Steers toward the linked object and maintains its movement sound. */
-void follower_l17_update_pal(char *obj)
+void follower_l17_update_pal(Moby *obj)
 {
     float stage[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
     float dir[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
 
     if (!B(obj, 0x20)) {
         I(state, 0xA0) = -1;
@@ -80,16 +81,16 @@ void follower_l17_update_pal(char *obj)
     stage[0] = FastCos(F(obj, 0xF8)) * (0.080000006f);
     stage[1] = FastSin(F(obj, 0xF8)) * (0.080000006f);
     stage[2] = 0;
-    mat_combine_and_store(state + 0x50, stage, obj + 0xF0, obj + 0xF0);
+    mat_combine_and_store(state + 0x50, stage, obj->rot, obj->rot);
 
     if (I(state, 0x90) == -1 ||
         !moby_get_private_value_2(g_moby_l17_pool + (I(state, 0x90) << 8))) {
         F(state, 0x9C) = F(state, 0x98) * (0.020000001f);
     } else {
         moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (I(state, 0x90) << 8),
-                      obj + 0x10, obj + 0xF0, target, dir);
+                      obj->position, obj->rot, target, dir);
         target[2] = 0;
-        FastVecSub(delta, target, obj + 0x10);
+        FastVecSub(delta, target, obj->position);
         *(Quad *)target = *(Quad *)delta;
         dir[0] = FastCos(F(obj, 0xF8));
         dir[1] = FastSin(F(obj, 0xF8));
@@ -99,7 +100,7 @@ void follower_l17_update_pal(char *obj)
     stage[0] = FastCos(F(obj, 0xF8)) * F(state, 0x9C);
     stage[1] = FastSin(F(obj, 0xF8)) * F(state, 0x9C);
     stage[2] = 0;
-    mat_combine_and_store(state + 0x50, stage, obj + 0xF0, obj + 0xF0);
+    mat_combine_and_store(state + 0x50, stage, obj->rot, obj->rot);
     F(obj, 0x48) = F(state, 0x9C) * 12.499999f;
 
     if (math_fabs(F(obj, 0x48)) < 0.1f) {

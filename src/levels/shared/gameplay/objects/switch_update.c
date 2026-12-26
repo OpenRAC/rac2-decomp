@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int s128 __attribute__((mode(TI)));
 
@@ -9,7 +10,7 @@ extern void ref_L06_00444D00_03(void *, void *, s32, s32);
 extern void ref_L06_00444D00_04(s32, void *, s32);
 
 /* Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. */
-void switch_l06_update(char *object)
+void switch_l06_update(Moby *object)
 {
     char *state;
     s128 test_point;
@@ -20,13 +21,13 @@ void switch_l06_update(char *object)
     s32 *second_list;
     s32 mode;
 
-    state = *(char **)(object + 0x68);
-    *(u8 *)(object + 0x30) = 0xFF;
+    state = object->pvars;
+    object->update_dist = 0xFF;
     if (state[0x7E])
         qcopy(&test_point, ref_L06_00444D00_00);
     else
         qcopy(&test_point, ref_L06_00444D00_01);
-    mode = *(u8 *)(object + 0x95);
+    mode = object->behavior;
     if (mode == 0) {
         for (i = 0; ; i++) {
             if (i >= 4) goto done;
@@ -41,12 +42,12 @@ set:
         is_on = 0;
     }
 done:
-    if ((is_on && !*(u8 *)(object + 0xBC)) ||
-        (!is_on && *(u8 *)(object + 0xBC)) ||
-        !*(u8 *)(object + 0x20)) {
-        if (is_on) *(u8 *)(object + 0xBC) = 1;
-        else *(u8 *)(object + 0xBC) = 0;
-        *(u8 *)(object + 0x20) = *(u8 *)(object + 0xBC) + 1;
+    if ((is_on && !object->unk_BC) ||
+        (!is_on && object->unk_BC) ||
+        !object->state) {
+        if (is_on) object->unk_BC = 1;
+        else object->unk_BC = 0;
+        object->state = object->unk_BC + 1;
         second_list = (s32 *)(state + 0x44);
         for (j = 0; j < 13; j++) {
             if (((s32 *)(state + 0x10))[j] != -1)

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Q __attribute__((mode(TI)));
 typedef union {
     Q q;
@@ -49,11 +50,11 @@ extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_advance_frame_counter(char *);
 
 /* Runs the small Yeedil enemy each frame (moby class 4510). It circles the hero, chases, shoots when lined up, and falls over when it is hurt. (PAL: 50 Hz timings) */
-void yeedil_small_enemy_update_pal(char *obj) {
+void yeedil_small_enemy_update_pal(Moby *obj) {
     Vector v;
     Q matrix[3];
     float length;
-    char *st = *(char **)(obj + 0x68);
+    char *st = obj->pvars;
     int hit;
 
     yeedil_small_enemy_init_damage_pal(obj);
@@ -61,7 +62,7 @@ void yeedil_small_enemy_update_pal(char *obj) {
         if (g_level_l20_progress_stage[0] >= 5) DeleteMoby(obj);
         return;
     }
-    switch (*(u8 *)(obj + 0x95)) {
+    switch (obj->behavior) {
     case 0:
         break;
     case 1:
@@ -76,15 +77,15 @@ void yeedil_small_enemy_update_pal(char *obj) {
         } else if (hit & 2) moby_set_state(obj, 3, 1);
         break;
     }
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 2: {
         float distance;
         if (flag_set_first_pending(obj)) {
-            if (*(u8 *)(obj + 0x43) != 2) anim_start_blended_pal(obj, 2, 0, 17);
+            if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 17);
             *(float *)(st + 0x78) = g_yeedil_small_speed_a * 0.020000001f;
             *(float *)(st + 0x288) = 1.0471977f;
         }
-        distance = vec_distance_xy(obj + 0x10, g_hero_position);
+        distance = vec_distance_xy(obj->position, g_hero_position);
         if (distance < g_yeedil_small_near_distance) *(float *)(st + 0x288) = 2.0943954f;
         else if (g_yeedil_small_far_distance < distance) *(float *)(st + 0x288) = 1.0471977f;
         if (*(int *)(st + 0xD0) == 50) {
@@ -100,7 +101,7 @@ void yeedil_small_enemy_update_pal(char *obj) {
     }
     case 3:
         if (flag_set_first_pending(obj)) {
-            if (*(u8 *)(obj + 0x43) != 2) anim_start_blended_pal(obj, 2, 0, 8);
+            if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 8);
             *(float *)(st + 0x78) = g_yeedil_small_speed_b * 0.020000001f;
         }
         moby_turn_toward_target_and_step_pal(obj, g_hero_position, 0.0f);
@@ -109,10 +110,10 @@ void yeedil_small_enemy_update_pal(char *obj) {
     case 4: {
         float distance;
         if (flag_set_first_pending(obj)) {
-            if (*(u8 *)(obj + 0x43) != 4) anim_start_blended_pal(obj, 4, (int)g_yeedil_small_blend_frames, 8);
+            if (obj->next_seq != 4) anim_start_blended_pal(obj, 4, (int)g_yeedil_small_blend_frames, 8);
         }
         distance = moby_get_anim_value(obj);
-        if (*(u8 *)(obj + 0x42) == *(u8 *)(obj + 0x43) && distance >= 9.0f && distance <= 17.0f) {
+        if (obj->seq == obj->next_seq && distance >= 9.0f && distance <= 17.0f) {
             float accel = g_yeedil_small_accel_b * 0.00040000002f;
             float speed = g_yeedil_small_speed_c * 0.020000001f;
             *(float *)(st + 0x74) = accel;
@@ -121,8 +122,8 @@ void yeedil_small_enemy_update_pal(char *obj) {
             moby_l01_turn_toward_target_pal(obj, g_hero_position);
         } else {
             moby_start_effect_from_entry(obj, fast_arc_tan(
-                g_hero_state.pos[0] - *(float *)(obj + 0x10),
-                g_hero_state.pos[1] - *(float *)(obj + 0x14)));
+                g_hero_state.pos[0] - obj->position[0],
+                g_hero_state.pos[1] - obj->position[1]));
         }
         {
             float accel = g_yeedil_small_accel_a * 0.00040000002f;
@@ -131,19 +132,19 @@ void yeedil_small_enemy_update_pal(char *obj) {
             *(float *)(st + 0x78) = speed;
             *(float *)(st + 0x70) = accel;
         }
-        if (*(u8 *)(obj + 0x42) == *(u8 *)(obj + 0x43) && math_is_value_within_step_pal(obj, 14.0f)) {
-            matrix_mul_vec3(&v, &g_yeedil_small_local_vec, obj + 0xC0);
-            FastVecAdd(&v, &v, obj + 0x10);
+        if (obj->seq == obj->next_seq && math_is_value_within_step_pal(obj, 14.0f)) {
+            matrix_mul_vec3(&v, &g_yeedil_small_local_vec, obj->rot_rows);
+            FastVecAdd(&v, &v, obj->position);
             coll_sweep_from_object(obj, &v, 0x04000001, 0, 0.333f, 2.0f, 1.0f, 1, 0);
         }
-        if ((*(u8 *)(obj + 0x60) & 2) && vec_distance_xy(obj + 0x10, g_hero_position) > g_yeedil_small_leave_distance) moby_set_state(obj, 3, -1);
+        if ((obj->anim_flags & 2) && vec_distance_xy(obj->position, g_hero_position) > g_yeedil_small_leave_distance) moby_set_state(obj, 3, -1);
         break;
     }
     case 7:
-        *(char **)(obj + 0x68) = st + 0x210;
+        obj->pvars = st + 0x210;
         cam_moby_update_pal(obj);
-        *(char **)(obj + 0x68) = st;
-        coll_sweep_from_object(obj, obj + 0x10, 0x04000000, 0, 0.5f, 5.0f, 1.0f, 1, 0);
+        obj->pvars = st;
+        coll_sweep_from_object(obj, obj->position, 0x04000000, 0, 0.5f, 5.0f, 1.0f, 1, 0);
         qzero_nc(&v);
         v.f[2] = *(float *)(st + 0x288) * 0.019867549f;
         euler_rotation_basis(matrix, &v);
@@ -154,29 +155,29 @@ void yeedil_small_enemy_update_pal(char *obj) {
             if (length <= 0.0f) moby_set_state(obj, 1, 1);
             else vec_set_length_xy(st + 0x210, st + 0x210, length);
         }
-        if (*(float *)(obj + 0x18) < *(float *)(st + 0x180)) {
-            *(int *)(obj + 0x98) = 0;
-            *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
+        if (obj->position[2] < *(float *)(st + 0x180)) {
+            obj->collision = 0;
+            obj->flags = (obj->flags | 0x41) & 0xEFFF;
             moby_set_state(obj, 6, -1);
         }
         break;
     case 1:
         if (flag_set_first_pending(obj)) {
-            char *data = *(char **)(obj + 0x24);
+            char *data = obj->pclass;
             int flags = *(int *)(data + 0x10);
-            *(int *)(obj + 0x9C) = 2;
-            *(int *)(obj + 0x98) = flags;
-            *(u16 *)(obj + 0x34) = *(u16 *)(data + 0x44) | 0x1000;
-            matrix_mul_vec3(&v, st + 0x230, obj + 0xC0);
-            FastVecAdd(obj + 0x10, &v, obj + 0x10);
-            *(float *)(obj + 0x18) = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-            qzero(obj + 0xF0);
-            *(float *)(obj + 0xF8) = fast_arc_tan(
-                g_hero_state.pos[0] - *(float *)(obj + 0x10),
-                g_hero_state.pos[1] - *(float *)(obj + 0x14));
-            if (*(u8 *)(obj + 0x43) != 3) anim_start_blended_pal(obj, 3, 0, 4);
+            obj->ray_collision = 2;
+            obj->collision = flags;
+            obj->flags = *(u16 *)(data + 0x44) | 0x1000;
+            matrix_mul_vec3(&v, st + 0x230, obj->rot_rows);
+            FastVecAdd(obj->position, &v, obj->position);
+            obj->position[2] = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+            qzero(obj->rot);
+            obj->rot[2] = fast_arc_tan(
+                g_hero_state.pos[0] - obj->position[0],
+                g_hero_state.pos[1] - obj->position[1]);
+            if (obj->next_seq != 3) anim_start_blended_pal(obj, 3, 0, 4);
         }
-        if (*(u8 *)(obj + 0x60) & 2) moby_set_state(obj, 2, 1);
+        if (obj->anim_flags & 2) moby_set_state(obj, 2, 1);
         break;
     case 5:
     case 6:

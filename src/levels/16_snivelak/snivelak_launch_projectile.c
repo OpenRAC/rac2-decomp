@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int BossQuadword __attribute__((mode(TI)));
 extern void FastVecCross(void *, void *, void *);
 extern void vec_set_direction_with_complement(float *, float *, float);
 extern void moby_set_state(u8 *, int, int);
 
 /* Starts a projectile with its velocity, gravity and perpendicular turn vector. */
-void snivelak_launch_projectile(u8 *moby, float *velocity, float gravity)
+void snivelak_launch_projectile(Moby *moby, float *velocity, float gravity)
 {
     float up[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     *(BossQuadword *)state = *(BossQuadword *)velocity;
     *(float *)(state + 0x34) = gravity;
     *(BossQuadword *)up = 0;

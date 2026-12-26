@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
@@ -25,21 +26,21 @@ extern float math_closest_point_on_segment(void *,void *,void *,void *);
 extern void tracked_moby_set_state(int,int);
 extern void global_object_start(char *,int);
 /* Swings a laser beam between two points, plays its sound, and hurts whatever the beam touches. */
-void sweeping_laser_update(char *object)
+void sweeping_laser_update(Moby *object)
 {
     LaserWorkspace local;
-    char *state=*(char **)(object+0x68);
-    char *target;
+    char *state=object->pvars;
+    Moby *target;
     char *sound,*sound2,*sound4;
     int handle;
-    switch(*(unsigned char *)(object+0x20)) {
+    switch(object->state) {
     case 0:
-        *(float *)(object+0x18)+=0.57f;
-        qcopy(state,(object+0x10));
-        ((float *)&local.beam)[0]=FastCos(FastAddRotations(*(float *)(object+0xf8),1.570796490f))*9.5f;
-        ((float *)&local.beam)[1]=FastSin(FastAddRotations(*(float *)(object+0xf8),1.570796490f))*9.5f;
+        object->position[2]+=0.57f;
+        qcopy(state,object->position);
+        ((float *)&local.beam)[0]=FastCos(FastAddRotations(object->rot[2],1.570796490f))*9.5f;
+        ((float *)&local.beam)[1]=FastSin(FastAddRotations(object->rot[2],1.570796490f))*9.5f;
         ((float *)&local.beam)[2]=0.0f;
-        FastVecAdd(state+0x10,((float *)&local.beam),object+0x10);
+        FastVecAdd(state+0x10,((float *)&local.beam),object->position);
         *(int *)(state+0x24)=-1;
         *(int *)(state+0x28)=-1;
         moby_set_state((unsigned char *)object,1,-1);
@@ -47,24 +48,24 @@ void sweeping_laser_update(char *object)
     case 1:
         sound4=g_sound_state+0x70**(int *)(state+0x24);
         if((*(char **)(sound4+0x88))!=object || (*(unsigned char *)(sound4+0x74))==0) *(int *)(state+0x24)=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object+0x10,state+0x10,state+0x20,0.001111111138f,0.002222222276f,0.06666667014f);
-        if(vec_distance_xy(object+0x10,state+0x10)<0.03333333507f) moby_set_state((unsigned char *)object,2,-1);
+        vec_spring_to_target(object->position,state+0x10,state+0x20,0.001111111138f,0.002222222276f,0.06666667014f);
+        if(vec_distance_xy(object->position,state+0x10)<0.03333333507f) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
         sound2=g_sound_state+0x70**(int *)(state+0x24);
         if((*(char **)(sound2+0x88))!=object || (*(unsigned char *)(sound2+0x74))==0) *(int *)(state+0x24)=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object+0x10,state,state+0x20,0.001111111138f,0.002222222276f,0.06666667014f);
-        if(vec_distance_xy(object+0x10,state)<0.03333333507f) moby_set_state((unsigned char *)object,1,-1);
+        vec_spring_to_target(object->position,state,state+0x20,0.001111111138f,0.002222222276f,0.06666667014f);
+        if(vec_distance_xy(object->position,state)<0.03333333507f) moby_set_state((unsigned char *)object,1,-1);
         break;
     }
     gfx_add_draw_callback_first(DrawBeamQuads,object);
     make_hit_descriptor((char *)&local.request,(int)object,1,4.0f,&g_particle_template);
-    local.request.id=*(unsigned short *)(object+0xaa);
-    ((float *)&local.beam)[0]=FastCos(*(float *)(object+0xf8))*25.0f;
-    ((float *)&local.beam)[1]=FastSin(*(float *)(object+0xf8))*25.0f;
+    local.request.id=(u16)object->oclass;
+    ((float *)&local.beam)[0]=FastCos(object->rot[2])*25.0f;
+    ((float *)&local.beam)[1]=FastSin(object->rot[2])*25.0f;
     ((float *)&local.beam)[2]=0.0f;
-    FastVecAdd(((float *)&local.beam),object+0x10,((float *)&local.beam));
-    if(CollLine(object+0x10,((float *)&local.beam),0,object,&local.request)!=0 && g_aim_target_moby==g_hero_moby) {
+    FastVecAdd(((float *)&local.beam),object->position,((float *)&local.beam));
+    if(CollLine(object->position,((float *)&local.beam),0,object,&local.request)!=0 && g_aim_target_moby==g_hero_moby) {
         handle=*(int *)(state+0x28);
         if(handle!=-1) {
             sound=g_sound_state+handle*0x70;
@@ -76,11 +77,11 @@ sound_ready:
     target=g_sweeping_laser_target_a;
     if(target==0) target=g_sweeping_laser_target_b;
     if(target!=0) {
-        math_closest_point_on_segment(&local.closest,object+0x10,((float *)&local.beam),target+0x10);
-        if(vec_distance_xy(&local.closest,target+0x10)<0.15f) {
-            if(*(short *)(target+0xaa)==0xb58) {
-                if(*(unsigned char *)(target+0x20)!=5) tracked_moby_set_state(1,2);
-            } else if(*(unsigned char *)(target+0x20)!=5) global_object_start((char *)1,2);
+        math_closest_point_on_segment(&local.closest,object->position,((float *)&local.beam),target->position);
+        if(vec_distance_xy(&local.closest,target->position)<0.15f) {
+            if(target->oclass==0xb58) {
+                if(target->state!=5) tracked_moby_set_state(1,2);
+            } else if(target->state!=5) global_object_start((char *)1,2);
         }
     }
 }

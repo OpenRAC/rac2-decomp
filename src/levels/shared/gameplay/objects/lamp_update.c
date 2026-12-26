@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword bits; float f[4]; } Vector4;
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
@@ -17,19 +18,19 @@ extern float g_lamp_piece_params_b[2] __attribute__((sda));
 extern float g_lamp_piece_params_c[2] __attribute__((sda));
 extern int g_lamp_piece_color __attribute__((sda));
 /* Updates a Lamp: when it breaks it throws out a burst of sparks and then removes itself. */
-void lamp_update(unsigned char *object)
+void lamp_update(Moby *object)
 {
     Vector4 velocity,zero,acceleration;
     int *work=FIELD(int *,object,0x68);
     velocity.bits=0; velocity.f[2]=-23;
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0:
         FastVecScale(&velocity,&velocity,FIELD(float,object,0x2C));
         part_spawn_object_following_effect(&velocity,object,0x32608080,-1,1,-1,0,96,FIELD(float,object,0x2C)*5250000,FIELD(float,object,0x2C)*15);
         moby_set_state(object,1,-1); break;
     case 1:
         if(moby_get_hit(object,0x4010000,0) && !work[0])moby_set_state(object,2,-1);
-        object[0xA8]=255; break;
+        object->hit_slot=255; break;
     case 2:
         part_explode_object_into_pieces(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
         zero.bits=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);

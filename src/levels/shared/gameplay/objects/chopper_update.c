@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define H(p,o) (*(short *)((char *)(p)+(o)))
@@ -45,10 +46,10 @@ extern int weapon_spend_ammo(int,int);
 extern int PlayMobySound(int,int,void *);
 extern char *guided_rocket_create(void *,void *,int,void *,int,int);
 /* Runs the Chopper and Multi-Star weapon: sets up its shot slots, then fires when the button is pressed and the weapon is ready. */
-void chopper_update(unsigned char *object)
+void chopper_update(Moby *object)
 {
     int existing;
-    WeaponContext *state=*(WeaponContext **)(object+0x68);
+    WeaponContext *state=object->pvars;
     char *ctx=(char *)state;
     char *cursor,*base,*other,*result;
     int offset;
@@ -61,7 +62,7 @@ void chopper_update(unsigned char *object)
         else color=0x600FFF0F;
         hud_add_moby_marker(object,1.0f,color,0,38,0.0f,-1,90.0f,4);
     }
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0: {
         other=AcquireEntitySlot(object,weapon_release_shot_slots,&existing);
         state->data=other;
@@ -84,7 +85,7 @@ void chopper_update(unsigned char *object)
             { AllocationOffsets *offsets=level_get_slot_header(H(object,0xAA),*(void **)ctx);
             offsets->first=I(ctx,4);offsets->second=I(ctx,8);offsets->third=offset; }
         }
-        object[0x20]=1;H(ctx,0x1C)=4;
+        object->state=1;H(ctx,0x1C)=4;
         state->cooldown=0;state->target=0;state->previous=0;state->release=0;
         return;
     }
@@ -93,7 +94,7 @@ void chopper_update(unsigned char *object)
         if(g_hero_state.field1500 || g_hero_state.field2294==29) {
             if(!fast_dec_word_timer(&g_hero_state.field2534)) allowed=0;
         } else g_hero_state.field2534=40;
-        if(object[0x20]==1) {
+        if(object->state==1) {
             if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
                (g_pad_pressed_flags & g_hero_state.field1230) && g_hero_state.field1240>=23 &&
                (g_hero_state.field1500 || g_hero_state.field2294==1 || g_hero_state.field2294==29) && get_ammo(22)) {
@@ -111,15 +112,15 @@ void chopper_update(unsigned char *object)
                     F(other,8)=0.0f;
                     initialize_moby_animation_blend(g_hero_state.field2290,other,g_hero_state.field24b0,1,1,1);
                 }
-                object[0x20]=2;
+                object->state=2;
                 { WeaponEntry *w=&g_weapon_l00_table[g_chopper_weapon_index];
                 F(ctx,0xC)=1.0f/w->rate; }
                 I(ctx,0x10)=8;
             }
-        } else if(fast_dec_word_timer((int *)(ctx+0x10))) {finished=1;object[0x20]=1;}
+        } else if(fast_dec_word_timer((int *)(ctx+0x10))) {finished=1;object->state=1;}
         if(triggered || secondary || finished) {
             weapon_spend_ammo(-1,1);PlayMobySound(2,0,object);
-            result=guided_rocket_create(object,object+0x10,triggered,*(void **)ctx,I(ctx,0x14),1);
+            result=guided_rocket_create(object,object->position,triggered,*(void **)ctx,I(ctx,0x14),1);
             if(result) *(void **)(result+0xB8)=object;
         }
         return;

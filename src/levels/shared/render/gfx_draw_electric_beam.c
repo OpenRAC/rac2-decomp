@@ -6,6 +6,7 @@
  * unchanged (cprop folds them); j is declared before n for the PRE numbering.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct Pkt {
     float corner[4][4];
@@ -47,8 +48,8 @@ extern int g_electric_beam_tex_flags_d __attribute__((sda));
 extern float g_electric_beam_uv_table[4][2] SDATA(D_L13_001B1660);
 
 /* Draws the electric beam as a few glowing strips running through its points. */
-void gfx_draw_electric_beam(char *moby) {
-    Beam *beam = *(Beam **)(moby + 0x68);
+void gfx_draw_electric_beam(Moby *moby) {
+    Beam *beam = moby->pvars;
     Pkt quads[3];
     float world_mtx[16] __attribute__((aligned(16)));
     float to_local_mtx[16] __attribute__((aligned(16)));
@@ -69,8 +70,8 @@ void gfx_draw_electric_beam(char *moby) {
 
     euler_to_matrix(world_mtx, (char *)beam + 0x650);
     matrix_from_basis_rows(to_local_mtx, world_mtx);
-    qcopy_nc(&world_mtx[12], moby + 0x10);
-    FastVecSub(camera_local, g_camera_l13_position, moby + 0x10);
+    qcopy_nc(&world_mtx[12], moby->position);
+    FastVecSub(camera_local, g_camera_l13_position, moby->position);
     matrix_mul_vec3(camera_local, camera_local, to_local_mtx);
     tex = GetEffectTextureDescriptor(g_electric_beam_texture);
     flags = (long)g_electric_beam_tex_flags_a;

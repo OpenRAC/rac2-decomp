@@ -1,14 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 extern int TryClaimNotice(int, int, int);
 
 /* The func_L02_004114A0 message pick for the five level-13 states. Each case calls on
    its own: with one shared body the five labels would collapse into three ranges and
    the switch would become a compare tree. */
-void warp_ring_show_message_pal(u8 *moby) {
-    int ring_kind = *(int *)(*(void **)(moby + 0x68) + 0x10);
+void warp_ring_show_message_pal(Moby *moby) {
+    int ring_kind = *(int *)(moby->pvars + 0x10);
 
     switch (ring_kind) {
     case 0:

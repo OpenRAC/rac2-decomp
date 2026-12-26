@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { int colors[6]; } Colors1043;
 extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
@@ -24,9 +24,7 @@ extern void func_00283698_4(float *, int);
 
 extern void func_002830C0_7(float *, float *, float *);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 /* lot14 -- measured bodies with sizes recorded in the catalogue. */
 extern u8 g_hero_moby[];
@@ -274,16 +272,16 @@ void vec_add_along_axis(float *out, float *vector, float *axis, float amount)
 }
 
 /* Returns the first value stored in the object's private data, or 0 if it has none. */
-char *moby_get_private_value_0(u8 *moby) {
+char *moby_get_private_value_0(Moby *moby) {
  if(moby==0) return 0;
- if((*(unsigned short *)(moby+0x34)&0x20)!=0) return (*(s32 **)(moby+0x68))[0];
+ if((moby->flags&0x20)!=0) return (((s32 *)moby->pvars))[0];
  return 0;
 }
 
 /* Returns the fifth value stored in the object's private data, or 0 if it has none. */
-char *moby_get_private_value_4(u8 *moby) {
+char *moby_get_private_value_4(Moby *moby) {
  if(moby==0) return 0;
- if((*(unsigned short *)(moby+0x34)&0x20)!=0) return (*(s32 **)(moby+0x68))[4];
+ if((moby->flags&0x20)!=0) return (((s32 *)moby->pvars))[4];
  return 0;
 }
 
@@ -471,7 +469,7 @@ extern char *g_mobyTableBase __attribute__((sda));
 extern char *g_mobyTableEnd __attribute__((sda));
 
 /* Returns true if the pointer is a valid object in the object table and its class is one of a small group of classes. */
-int moby_is_in_special_class_range(char *moby)
+int moby_is_in_special_class_range(Moby *moby)
 {
     if (moby != 0)
         goto check;
@@ -482,13 +480,13 @@ check:
         goto fail;
     if ((unsigned int)g_mobyTableEnd < (unsigned int)moby)
         goto fail;
-    return (unsigned int)(*(unsigned short *)(moby + 0xAA) - 500) < 41;
+    return (unsigned int)((u16)moby->oclass - 500) < 41;
 }
 
 /* Creates an explosion at a position: three firework sparks and, if a moby is given, two
    shockwave rings and a sound. A nonzero effect_size also spawns a template effect of that size,
    using 13 when it is negative. */
-void part_spawn_explosion_with_sparks(unsigned char *moby, void *position, int sound, float scale, float effect_size)
+void part_spawn_explosion_with_sparks(Moby *moby, void *position, int sound, float scale, float effect_size)
 {
     float zero_velocity[4];
     Colors1043 color_choices, end_color_choices;
@@ -509,8 +507,8 @@ void part_spawn_explosion_with_sparks(unsigned char *moby, void *position, int s
     if (moby) {
         part_spawn_shockwave_ring(moby,position,zero_velocity,20,127,64,0,48,scale*4.0f);
         part_spawn_shockwave_ring(moby,position,zero_velocity,29,96,32,0,32,scale*3.0f);
-        if (moby[0x20] != 0xfe)
-            if (moby[0x20] != 0xfd)
+        if (moby->state != 0xfe)
+            if (moby->state != 0xfd)
                 if (sound != -1) PlayMobySound(sound,0,moby);
     }
     if (effect_size != 0.0f) {
@@ -657,10 +655,10 @@ void vec_set_direction_with_complement(float *out, float *dir, float length) { v
 
 
 /* Returns the third value stored in the object's private data, or 0 if it has none. */
-char *moby_get_private_value_2(u8 *moby) {
+char *moby_get_private_value_2(Moby *moby) {
  if(moby==0) return 0;
- if((*(unsigned short *)(moby+0x34)&0x20)==0) return 0;
- return (*(s32 **)(moby+0x68))[2];
+ if((moby->flags&0x20)==0) return 0;
+ return (((s32 *)moby->pvars))[2];
 }
 
 
@@ -868,11 +866,11 @@ extern float moby_get_anim_value(void *);
 extern float math_round_to_decimal_places(int, float);
 /* Returns true when the moby's animation value has reached mark but is less than one frame's
    step past it, so it probably fires once as the animation passes that point. */
-int math_is_value_within_step(char *moby, float mark)
+int math_is_value_within_step(Moby *moby, float mark)
 {
     float current = math_round_to_decimal_places(4, moby_get_anim_value(moby));
     float overshoot = current - mark;
-    float step = math_round_to_decimal_places(4, *(float *)(moby + 0x48) * *(float *)(moby + 0x4C));
+    float step = math_round_to_decimal_places(4, moby->anim_speed * moby->blend_rate);
     if (mark <= current)
         return overshoot < step;
     return 0;

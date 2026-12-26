@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Sound fields measured at 0x38/0x3A in the 0xE0-byte resource entries. */
 typedef struct {
@@ -261,24 +261,24 @@ void moby_l00_update_empty_3(void)
 /* Per-frame update of a trigger object. It opens with a sound and animation when the player comes close, and plays a second animation once it is activated. */
 void proximity_trigger_update(char *object)
 {
-    char *self = object;
+    Moby *self = object;
 
-    if (*(unsigned char *)(self + 0x20) == 0) {
-        if (vec_distance_xy(self + 0x10, g_hero_position) < 6.0f) {
-            *(unsigned char *)(self + 0x20) = 1;
-            *(unsigned int *)(self + 0x78) = 0x24C102;
-            if (*(unsigned char *)(self + 0x43) != 1) {
+    if (self->state == 0) {
+        if (vec_distance_xy(self->position, g_hero_position) < 6.0f) {
+            self->state = 1;
+            self->glow_color = 0x24C102;
+            if (self->next_seq != 1) {
                 anim_start_blended(self, 1, 0, 0);
             }
             PlayMobySound(0, 0, self);
-            *(unsigned int *)(self + 0x98) = 0;
+            self->collision = 0;
         }
     }
-    if (*(unsigned char *)(self + 0x20) == 1) {
-        if (*(unsigned char *)(self + 0x60) & 2) {
-            *(unsigned char *)(self + 0x20) = 2;
-            *(unsigned int *)(self + 0x78) = 0x224C1;
-            if (*(unsigned char *)(self + 0x43) != 2) {
+    if (self->state == 1) {
+        if (self->anim_flags & 2) {
+            self->state = 2;
+            self->glow_color = 0x224C1;
+            if (self->next_seq != 2) {
                 anim_start_blended(self, 2, 0, 0);
             }
             PlayMobySound(1, 0, self);

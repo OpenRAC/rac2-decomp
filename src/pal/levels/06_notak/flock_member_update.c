@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4] __attribute__((aligned(16))); } Vector;
 typedef struct { unsigned char prefix[0x18]; char *object; int polygon; Vector point, offset, normal; } CollisionView;
@@ -33,7 +34,7 @@ void flock_member_update_pal(char *object)
 {
     FlockStatePrefix *state = *(FlockStatePrefix **)(object + 0x68);
     struct { Vector old_position, probe, separation; } work;
-    char *other;
+    Moby *other;
     char **siblings;
     int i;
     float distance;
@@ -98,8 +99,8 @@ void flock_member_update_pal(char *object)
         siblings = (char **)(*(char **)(state->owner + 0x68) + 0xa0);
         for (i = 0; i < 20; i++, siblings++) {
             other = *siblings;
-            if (other != object && other != 0 && *(short *)(other + 0xaa) == 0x75e && *(unsigned char *)(other + 0x20) != 0xfe && *(unsigned char *)(other + 0x20) != 0xfd) {
-                FastVecSub(&work.separation, (object + 0x10), other + 0x10);
+            if (other != object && other != 0 && other->oclass == 0x75e && other->state != 0xfe && other->state != 0xfd) {
+                FastVecSub(&work.separation, (object + 0x10), other->position);
                 work.separation.f[2] = 0;
                 distance = FastVecLength(&work.separation);
                 if (distance < 1.8f) {
@@ -126,15 +127,15 @@ void flock_member_update_pal(char *object)
         *(unsigned char *)(object + 0x20) = 2;
         break;
     case 2: {
-        char *successor;
+        Moby *successor;
         *(float *)(object + 0x2c) -= *(float *)(object + 0x2c) * 0.060000002f;
         successor = state->successor;
         if (successor != 0 && state->handoff != 0)
-            *(float *)(successor + 0x2c) += (*(float *)(*(char **)(successor + 0x24) + 0x24) - *(float *)(successor + 0x2c)) * 0.060000002f;
+            successor->scale += (*(float *)(successor->pclass + 0x24) - successor->scale) * 0.060000002f;
         if (*(float *)(object + 0x2c) < *(float *)(*(char **)(object + 0x24) + 0x24) * 0.060000002f) {
             *(float *)(object + 0x2c) = 0.0001f;
             successor = state->successor;
-            if (successor == 0 || *(unsigned char *)(successor + 0x20) == 0xfe || *(unsigned char *)(successor + 0x20) == 0xfd || state->handoff == 0 || *(float *)(successor + 0x2c) >= *(float *)(*(char **)(successor + 0x24) + 0x24) - 0.01f)
+            if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= *(float *)(successor->pclass + 0x24) - 0.01f)
                 flock_release_member(object, (char *)state);
         }
         break;

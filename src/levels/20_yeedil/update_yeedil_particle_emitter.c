@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -79,7 +80,6 @@ extern void UpdateEquipmentPieces(void *);
 extern void math_store_angle_update_result(char *,float *,s32,s32,float);
 extern void FastMemSet(void *,int,int);
 extern void moby_transform_joint_point(void *,int,void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern void copy_matrix3x4(void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -375,15 +375,15 @@ extern void gfx_draw_billboard_quad(void *,int,u32,int,float,float,float);
 /* Draws the glowing trail for the particle effect: two crossed ribbons and some sparkles, faded by the effect's strength. */
 void part_draw_glow_trail(void *arg)
 {
-    char *object = arg;
+    Moby *object = arg;
     TrailPacket packet;
     float matrix[16], rotated[16];
     Vec direction, tangent, normal;
-    float *vars = *(float **)(object + 0x68);
+    float *vars = object->pvars;
 
     u32 color;
-    copy_matrix_rotation(matrix, object + 0xc0);
-    qcopy(matrix + 12, object + 0x10);
+    copy_matrix_rotation(matrix, object->rot_rows);
+    qcopy(matrix + 12, object->position);
     packet.descriptor[1] = GetEffectTextureDescriptor(g_glow_trail_texture_a);
     packet.descriptor[0] = 0;
     packet.descriptor[2] = 0xff9000000260ULL;
@@ -407,7 +407,7 @@ void part_draw_glow_trail(void *arg)
     rotated[14] = 0.19634954631328583f;
     euler_rotation_basis(rotated, rotated + 12);
     gfx_transform_and_draw_entries(&packet, 1, rotated, 32, matrix);
-    FastVecSub(&direction, g_camera_l20_position, object + 0x10);
+    FastVecSub(&direction, g_camera_l20_position, object->position);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     normal.q = 0;
     normal.f[0] = direction.f[1];
@@ -443,7 +443,7 @@ void part_draw_glow_trail(void *arg)
         }
     }
     draw_world_quad(&packet, matrix, 0);
-    qcopy(&normal, object + 0x10);
+    qcopy(&normal, object->position);
     normal.f[2] += 0.333f;
     color = FastTweenColor(D_L20_001AECD8_gp, g_glow_trail_tween_colors[1], math_random_float_range(0.0f,1.0f));
     color = FastTweenColor(color & 0xffffff, color, vars[0]);
@@ -451,7 +451,7 @@ void part_draw_glow_trail(void *arg)
     color = FastTweenColor(g_glow_trail_tween_colors[2], g_glow_trail_tween_colors[3], math_random_float_range(0.0f,1.0f));
     color = FastTweenColor(color & 0xffffff, color, vars[0]);
     gfx_draw_billboard_quad(&normal, 11, color, 1, g_glow_trail_quad_scale_b, 0.0f, math_random_angle());
-    gfx_draw_billboard_quad(object + 0x10, 49, color, 1, g_glow_trail_quad_scale_b, 0.0f, math_random_angle());
+    gfx_draw_billboard_quad(object->position, 49, color, 1, g_glow_trail_quad_scale_b, 0.0f, math_random_angle());
 }
 
 /* func_L20_002DEBE0 is in the sibling file L20_002DEBE0-decider.c. */

@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_camera_l02_position;
 extern float fast_vec_dist();
 extern void moby_update_ground_check();
@@ -70,18 +71,18 @@ extern u8 g_actor_match_key;
    the player is within 24 units, turns the angle by the rate at +0x4CC, updates the effect,
    and for a visible actor of state 3 or more looks for the object of class 0xA03 / 0xB89 that
    it is attached to and releases it. */
-void swaying_actor_update_pal(char *moby) {
-    St *state = *(St **)(moby + 0x68);
+void swaying_actor_update_pal(Moby *moby) {
+    St *state = moby->pvars;
     float sway_angle;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         state->p18 = (char *)&state->f110;
         sway_angle = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
         state->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
         state->b48 = FloatToInt(15.0f);
         state->b4A = FloatToInt(12.0f);
         if (math_random_int_below(2) == 1)
-            *(u16 *)(moby + 0x34) |= 0x8000;
+            moby->flags |= 0x8000;
         state->f4CC = 8.0f;
         state->f90 = 0.8f;
         state->b70 = 10;
@@ -102,19 +103,19 @@ void swaying_actor_update_pal(char *moby) {
         state->s4EA = 0;
         actor_tear_down_pal(moby);
     }
-    if (*(u8 *)(moby + 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, &g_camera_l02_position) < 24.0f) {
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, &g_camera_l02_position) < 24.0f) {
             moby_update_ground_check(moby);
-            *(u8 *)(moby + 0x6F) = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
     state->f4BC = FastAddRotations(state->f4BC, state->f4CC * 0.017453294f);
     enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(moby, state->x4DC);
-    if (*(u8 *)(moby + 0x31) != 0 && *(u8 *)(moby + 0x20) >= 3) {
+    if (moby->in_view != 0 && moby->state >= 3) {
         char *hit_slot = moby_get_hit(moby, 0x10000, 1);
 
-        if (hit_slot != 0 && *(char **)(hit_slot + 0x20) != 0 && *(u8 *)(moby + 0x31) == 0 &&
+        if (hit_slot != 0 && *(char **)(hit_slot + 0x20) != 0 && moby->in_view == 0 &&
             (*(short *)(*(char **)(hit_slot + 0x20) + 0xAA) == 0xA03 ||
              *(short *)(*(char **)(hit_slot + 0x20) + 0xAA) == 0xB89))
             *(int *)(hit_slot + 0x2C) = 0;
@@ -122,7 +123,7 @@ void swaying_actor_update_pal(char *moby) {
             state->fF0 = 0;
             state->fF4 = 1.0053098f;
         }
-        if (*(u8 *)(moby + 0x20) >= 2 && state->b2E == 2)
+        if (moby->state >= 2 && state->b2E == 2)
             actor_tear_down_pal(moby);
         actor_update_loop_effect(moby);
     }

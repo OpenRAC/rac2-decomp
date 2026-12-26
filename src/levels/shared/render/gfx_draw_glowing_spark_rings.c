@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -21,7 +22,6 @@ extern int g_spark_ring_particle_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int math_random_int_below(int);
 extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
@@ -68,7 +68,7 @@ extern void water_init_object(L08SpawnBlock *);
    D_L08_001B9B00, laid out as RAC1's update_gold_bolt_glow_rings lays out its rings: each
    ring's colour follows the frame counter, and its byte argument (the ring angle in RAC1)
    is the counter's low byte, doubled and/or inverted by the ring index. */
-void gfx_draw_glowing_spark_rings(char *moby)
+void gfx_draw_glowing_spark_rings(Moby *moby)
 {
     TI128 joint, velocity, step, ring, ring_step;
     int spark_index;
@@ -107,7 +107,7 @@ void gfx_draw_glowing_spark_rings(char *moby)
             angle_byte = 0xFF - angle_byte;
         part_spawn_fading(&ring, ring_color, angle_byte, g_spark_ring_particle_param, g_spark_fade_param, 2, 0,
                       (IntToFloat(ring_index) + base_size)
-                          * (*(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24)));
+                          * (moby->scale / *(float *)(moby->pclass + 0x24)));
         FastVecAdd(&ring, &ring, &ring_step);
     }
 }

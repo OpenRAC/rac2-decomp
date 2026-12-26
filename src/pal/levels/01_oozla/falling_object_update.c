@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_falling_object_target_scale __attribute__((sda));
 extern f32 g_falling_object_scale_blend __attribute__((sda));
 extern f32 g_falling_object_spin_rate __attribute__((sda));
@@ -20,34 +21,34 @@ extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *, f32);
 
 /* Updates a falling object. It drifts down while spinning and casts a shadow, then bursts into particles when it hits the ground or the water (PAL: 50 Hz rates). */
-void falling_l01_object_update_pal(u8 *moby) {
+void falling_l01_object_update_pal(Moby *moby) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 bottom[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     f32 height;
-    *(f32 *)(moby + 0x2C) += (*(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * g_falling_object_target_scale - *(f32 *)(moby + 0x2C)) * g_falling_object_scale_blend;
-    qcopy(pos, moby + 0x10);
-    FastVecAdd(moby + 0x10, moby + 0x10, state);
+    moby->scale += (*(f32 *)(moby->pclass + 0x24) * g_falling_object_target_scale - moby->scale) * g_falling_object_scale_blend;
+    qcopy(pos, moby->position);
+    FastVecAdd(moby->position, moby->position, state);
     part_spawn_debris_burst_pal(moby);
-    if ((moby[0x60] & 2) && moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 10);
+    if ((moby->anim_flags & 2) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 10);
     height = level_get_water_height_pal();
-    if ((coll_test_point(moby + 0x10, 0, g_falling_object_collision_radius, *(s32 *)(state + 0x10)) &&
-          (!g_hit_l01_result || *(s16 *)(g_hit_l01_result + 0xAA) != 0x660)) || *(f32 *)(moby + 0x18) < height) {
+    if ((coll_test_point(moby->position, 0, g_falling_object_collision_radius, *(s32 *)(state + 0x10)) &&
+          (!g_hit_l01_result || *(s16 *)(g_hit_l01_result + 0xAA) != 0x660)) || moby->position[2] < height) {
         part_l01_spawn_explosion_particles_pal(moby, state);
-        qcopy(bottom, moby + 0x10);
+        qcopy(bottom, moby->position);
         bottom[2] -= 6.0f;
-        coll_cast_object_line(g_hero_state.collision, moby + 0x10, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
+        coll_cast_object_line(g_hero_state.collision, moby->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
         vec_scale_to_length(state, state, g_falling_object_collision_radius);
         *(s32 *)(state + 8) = 0;
-        FastVecAdd(moby + 0x10, moby + 0x10, state);
+        FastVecAdd(moby->position, moby->position, state);
         FastVecAdd(bottom, bottom, state);
-        coll_cast_object_line(g_hero_state.collision, moby + 0x10, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
+        coll_cast_object_line(g_hero_state.collision, moby->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
         DeleteMoby(moby);
     } else {
         *(f32 *)(state + 8) -= g_falling_object_spin_rate * 0.00040000002f;
-        if (*(f32 *)(moby + 0x10) < 2.0f || *(f32 *)(moby + 0x10) > 1021.0f ||
-            *(f32 *)(moby + 0x14) < 2.0f || *(f32 *)(moby + 0x14) > 1021.0f ||
-            *(f32 *)(moby + 0x18) < 2.0f || *(f32 *)(moby + 0x18) > 1021.0f) { DeleteMoby(moby); return; }
-        part_queue_ground_shadow(moby, *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24));
+        if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f) { DeleteMoby(moby); return; }
+        part_queue_ground_shadow(moby, moby->scale / *(f32 *)(moby->pclass + 0x24));
     }
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad0[0x10];
     f32 x;
@@ -37,9 +38,9 @@ extern f32 g_orbit_enemy_start_z __attribute__((sda));
 
 /* Resets a Joba enemy to full health and its starting state, then puts it on the orbit circle
    in the arena (PAL: v1.01 joba_rail_reset). */
-void joba_rail_reset_pal(u8 *moby) {
+void joba_rail_reset_pal(Moby *moby) {
     L11Moby *m = (L11Moby *)moby;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     f32 *center;
     f32 trig_value;
     f32 orbit_y;

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_US2_L30_00418D30, the USA v2.00 copy of func_L30_004186B0: the same C. */
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
@@ -44,15 +46,14 @@ typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
 /* func_L30_00417988 is defined in L30_00417988-g8.c. */
 
-typedef unsigned short u16;
 
 /* Updates the particle tester: opens the tuning menu on a button press and emits a test particle at random intervals. */
-void UpdateMuseumParticleTester_us2(char *obj) {
-    char *st = *(char **)(obj + 0x68);
+void UpdateMuseumParticleTester_us2(Moby *obj) {
+    char *st = obj->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)st;
     unsigned char *particle;
 
-    switch ((unsigned char)obj[0x20]) {
+    switch ((unsigned char)(s8)obj->state) {
     case 0:
         if (bounds->maximum < 0) bounds->maximum = 0;
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
@@ -101,7 +102,7 @@ void UpdateMuseumParticleTester_us2(char *obj) {
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
         *(float *)(st + 0xC) = math_random_int_range(bounds->minimum, bounds->maximum);
-        particle = part_spawn_gravity_fade(obj + 0x10, st, *(int *)(st + 0x10),
+        particle = part_spawn_gravity_fade(obj->position, st, *(int *)(st + 0x10),
                                  (*(int *)(st + 0x1C) << 16) | (*(int *)(st + 0x18) << 8) | *(int *)(st + 0x14),
                                  *(int *)(st + 0x20), *(int *)(st + 0x24), *(int *)(st + 0x28),
                                  *(float *)(st + 0x2C) * 210000.0f, *(float *)(st + 0x30) * 210000.0f,

@@ -4,6 +4,7 @@
  * D_L18_001B290C is a MACRO_ADDR scalar (tied lui/lw); arms that end in a call repeat the
  * following store so the tails cross-jump as in retail. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_waypoint_table MACRO_ADDR;
 
@@ -14,7 +15,6 @@ extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void SetDeathBits(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
@@ -44,12 +44,12 @@ extern void extermibot_start_attack_timer(void *);
 extern void extermibot_clear_attack_counters(void *);
 
 /* Runs the Extermibot's main behaviour: it idles, picks a target, walks toward it, attacks and finally blows up. Each state starts an animation and moves on when the animation ends. */
-void extermibot_update_states(u8 *self)
+void extermibot_update_states(Moby *self)
 {
     float vec[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(self + 0x68);
+    u8 *vars = self->pvars;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
     case 1:
         break;
@@ -59,21 +59,21 @@ void extermibot_update_states(u8 *self)
         break;
     case 3:
         if (flag_set_first_pending(self) != 0) {
-            self[0xBC] = 0;
+            self->unk_BC = 0;
             *(s16 *)(vars + 0x80C) = math_random_int_below(30);
         } else {
-            if (self[0xBC] == 0 && *(u16 *)(self + 0x96) > *(s16 *)(vars + 0x80C)) {
+            if (self->unk_BC == 0 && self->state_time > *(s16 *)(vars + 0x80C)) {
                 *(int *)(vars + 0x188) = 0;
                 extermibot_set_anim_on_parts(self, 2, 0, 3);
-                self[0xBC] = 1;
-                vec_scale_to_length(vec, self + 0xC0, 2.0f);
-                FastVecAdd(vec, vec, self + 0x10);
+                self->unk_BC = 1;
+                vec_scale_to_length(vec, self->rot_rows, 2.0f);
+                FastVecAdd(vec, vec, self->position);
                 vec[2] -= 6.0f;
                 moby_aim_move_record_at_target(self, vec, 0.033333335f, 0.0055555557f);
             }
-            if (self[0xBC] == 1) {
-                ApproachValue(self + 0xF0, 0.0f, 0.052359886f);
-                ApproachValue(self + 0xF4, 0.0f, 0.052359886f);
+            if (self->unk_BC == 1) {
+                ApproachValue(self->rot, 0.0f, 0.052359886f);
+                ApproachValue(&self->rot[1], 0.0f, 0.052359886f);
                 *(int *)(vars + 0x138) |= 2;
                 if (*(u8 **)(vars + 0x7EC) != 0)
                     *(int *)(*(u8 **)(vars + 0x7EC) + 0x98) = 0;
@@ -82,7 +82,7 @@ void extermibot_update_states(u8 *self)
                     extermibot_set_anim_on_parts(self, 9, 0, 0xA);
                     *(float *)(vars + 0x134) = 0.2f;
                     if (*(int *)(vars + 0x7D0) != -1) {
-                        self[0xBC] = 2;
+                        self->unk_BC = 2;
                         qcopy(vars + 0x750, (u8 *)((*(int *)(vars + 0x7D0) << 7) + (s32)g_waypoint_table) + 0x30);
                     } else {
                         moby_set_state(self, 4, 1);
@@ -91,8 +91,8 @@ void extermibot_update_states(u8 *self)
                 *(int *)(vars + 0x138) &= ~2;
                 if (*(u8 **)(vars + 0x7EC) != 0)
                     *(int *)(*(u8 **)(vars + 0x7EC) + 0x98) = *(int *)(*(u8 **)(*(u8 **)(vars + 0x7EC) + 0x24) + 0x10);
-            } else if (self[0xBC] == 2) {
-                if (vec_distance_xy(self + 0x10, g_waypoint_table + (*(int *)(vars + 0x7D0) << 7) + 0x30) < 0.5f)
+            } else if (self->unk_BC == 2) {
+                if (vec_distance_xy(self->position, g_waypoint_table + (*(int *)(vars + 0x7D0) << 7) + 0x30) < 0.5f)
                     moby_set_state(self, 4, 1);
             }
         }
@@ -100,9 +100,9 @@ void extermibot_update_states(u8 *self)
     case 4:
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 3, 0, 0xA);
-            if (self[0x94] != 4)
+            if (self->prev_state != 4)
                 *(int *)(vars + 0x7AC) = math_random_int_range(0, 30);
-        } else if (self[0x60] & 2) {
+        } else if (self->anim_flags & 2) {
             moby_set_state(self, 4, -1);
         } else if (*(s16 *)(vars + 0x7FA) == 0 && *(int *)(vars + 0x79C) == 1 && fast_dec_word_timer(vars + 0x7AC) != 0) {
             moby_set_state(self, 6, -1);
@@ -112,8 +112,8 @@ void extermibot_update_states(u8 *self)
     case 5:
         if (flag_set_first_pending(self) != 0)
             extermibot_set_anim_on_parts(self, 5, 0, 0xA);
-        else if (self[0x60] & 2)
-            moby_set_state(self, self[0x94], -1);
+        else if (self->anim_flags & 2)
+            moby_set_state(self, self->prev_state, -1);
         break;
     case 6:
         if (flag_set_first_pending(self) != 0) {
@@ -133,70 +133,70 @@ void extermibot_update_states(u8 *self)
         float frame;
         if (flag_set_first_pending(self) != 0) {
             *(float *)(vars + 0x134) = 2.0f;
-            switch (self[0x42]) {
+            switch (self->seq) {
             case 8:
                 extermibot_set_slow_limits(self);
-                self[0xBC] = 1;
+                self->unk_BC = 1;
                 break;
             case 9:
                 extermibot_set_fast_limits(self);
-                self[0xBC] = 2;
+                self->unk_BC = 2;
                 break;
             default:
                 extermibot_set_slow_limits(self);
-                self[0xBC] = 1;
+                self->unk_BC = 1;
                 extermibot_set_anim_on_parts(self, 8, 0, 0xA);
                 break;
             }
         }
         if (*(u8 **)(vars + 0x7BC) != 0) {
-            u8 *target = *(u8 **)(vars + 0x7BC);
-            if (target[0x20] != 0xFE && (*(u8 **)(vars + 0x7BC))[0x20] != 0xFD && ((*(u16 *)(target + 0x34) ^ 1) & 1))
-                qcopy(vars + 0x750, target + 0x10);
+            Moby *target = *(u8 **)(vars + 0x7BC);
+            if (target->state != 0xFE && (*(u8 **)(vars + 0x7BC))[0x20] != 0xFD && ((target->flags ^ 1) & 1))
+                qcopy(vars + 0x750, target->position);
             else
-                moby_set_state(self, self[0x94], -1);
+                moby_set_state(self, self->prev_state, -1);
         } else {
             qcopy(vars + 0x750, vars + 0x1F0);
         }
         extermibot_set_aim_toward_point(self, vars + 0x750, 0);
         frame = moby_get_anim_value(self);
-        if (self[0xBC] == 2) {
-            if (extermibot_get_position_length_offset(self, vars + 0x750) < 4.0f && (self[0x60] & 2)) {
+        if (self->unk_BC == 2) {
+            if (extermibot_get_position_length_offset(self, vars + 0x750) < 4.0f && (self->anim_flags & 2)) {
                 extermibot_set_slow_limits(self);
-                self[0xBC] = 1;
+                self->unk_BC = 1;
                 extermibot_set_anim_on_parts(self, 8, 0, 0xA);
             }
-        } else if (self[0xBC] == 1) {
+        } else if (self->unk_BC == 1) {
             if (extermibot_get_position_length_offset(self, vars + 0x750) > 7.0f && frame > 4.0f && frame < 9.0f) {
                 extermibot_set_fast_limits(self);
-                self[0xBC] = 2;
+                self->unk_BC = 2;
                 extermibot_set_anim_on_parts(self, 9, 6, 0xA);
             }
             if (((frame > 4.0f && frame < 9.0f) || (frame > 21.0f && frame < 26.0f))
                 && extermibot_get_position_length_offset(self, vars + 0x750) < 0.0f && extermibot_get_turn_angle_to_point(self, vars + 0x750) < 0.0f
                 && extermibot_is_path_to_point_clear(self, vars + 0x750) != 0) {
                 extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 0xA);
-                moby_set_state(self, self[0x94], -1);
+                moby_set_state(self, self->prev_state, -1);
             }
         } else {
-            if ((self[0x60] & 2) && *(u16 *)(self + 0x96) >= 0x79) {
+            if ((self->anim_flags & 2) && self->state_time >= 0x79) {
                 extermibot_set_slow_limits(self);
-                self[0xBC] = 1;
+                self->unk_BC = 1;
                 extermibot_set_anim_on_parts(self, 8, 0, 0xA);
             }
             if (extermibot_get_position_length_offset(self, vars + 0x750) < 0.0f && extermibot_get_turn_angle_to_point(self, vars + 0x750) < 0.0f
                 && extermibot_is_path_to_point_clear(self, vars + 0x750) != 0) {
                 extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 0xA);
-                moby_set_state(self, self[0x94], -1);
+                moby_set_state(self, self->prev_state, -1);
             }
         }
-        if ((self[0xBC] == 1 || self[0xBC] == 2)
+        if ((self->unk_BC == 1 || self->unk_BC == 2)
             && (*(int *)(vars + 0x180) >= 2 || (*(int *)(vars + 0x194) & 0xF))) {
-            self[0xBC] = 0;
+            self->unk_BC = 0;
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 0xA);
-            *(u16 *)(self + 0x96) = 0;
+            self->state_time = 0;
         }
-        if (self[0x94] == 7 && *(int *)(vars + 0x79C) == 1
+        if (self->prev_state == 7 && *(int *)(vars + 0x79C) == 1
             && (*(s16 *)(vars + 0x7F4) == -1 || *(s16 *)(vars + 0x7F6) < *(s16 *)(vars + 0x7F4))) {
             *(u8 **)(vars + 0x7BC) = 0;
             moby_set_state(self, 8, -1);
@@ -248,8 +248,8 @@ void extermibot_update_states(u8 *self)
     case 10:
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, 0xA, 0, 0xA);
-            self[0xBC] = 0;
-            *(float *)(self + 0x48) = 2.0f;
+            self->unk_BC = 0;
+            self->anim_speed = 2.0f;
             if (*(s16 *)(vars + 0x7FC) != 0)
                 *(s16 *)(vars + 0x806) = 0;
             break;
@@ -259,46 +259,46 @@ void extermibot_update_states(u8 *self)
         else
             qcopy(vec, vars + 0x1F0);
         extermibot_set_aim_toward_point(self, vec, 0);
-        if (self[0xBC] == 0) {
+        if (self->unk_BC == 0) {
             if (extermibot_is_position_short(self, vec) != 0) {
-                u8 saved_anim = self[0x94];
+                u8 saved_anim = self->prev_state;
                 moby_set_state(self, 0xB, -1);
-                self[0x94] = saved_anim;
+                self->prev_state = saved_anim;
                 break;
             }
-            if (self[0x60] & 2) {
+            if (self->anim_flags & 2) {
                 if (extermibot_is_facing_point(self, vec) != 0) {
-                    self[0xBC] = 2;
+                    self->unk_BC = 2;
                     if (*(s16 *)(vars + 0x7FC) != 0) {
                         extermibot_set_anim_on_parts(self, 0xC, 0, 0xA);
-                        *(float *)(self + 0x48) = 1.0f;
+                        self->anim_speed = 1.0f;
                     } else {
                         extermibot_set_anim_on_parts(self, 0xD, 0, 0xA);
-                        *(float *)(self + 0x48) = 1.0f;
+                        self->anim_speed = 1.0f;
                     }
                 } else {
-                    self[0xBC] = 1;
+                    self->unk_BC = 1;
                     extermibot_set_anim_on_parts(self, 0xB, 0, 0xA);
-                    *(float *)(self + 0x48) = 1.0f;
+                    self->anim_speed = 1.0f;
                 }
             }
         }
-        if (self[0xBC] == 1) {
+        if (self->unk_BC == 1) {
             if (extermibot_is_position_short(self, vec) != 0) {
-                u8 saved_anim = self[0x94];
+                u8 saved_anim = self->prev_state;
                 moby_set_state(self, 0xB, -1);
-                self[0x94] = saved_anim;
+                self->prev_state = saved_anim;
                 break;
             }
             if (extermibot_is_facing_point(self, vec) != 0) {
-                self[0xBC] = 2;
+                self->unk_BC = 2;
                 if (*(s16 *)(vars + 0x7FC) != 0)
                     extermibot_set_anim_on_parts(self, 0xC, 0, 0xA);
                 else
                     extermibot_set_anim_on_parts(self, 0xD, 0, 0xA);
-                *(float *)(self + 0x48) = 1.0f;
+                self->anim_speed = 1.0f;
             }
-        } else if (self[0xBC] == 2) {
+        } else if (self->unk_BC == 2) {
             float frame = moby_get_anim_value(self);
             if (*(s16 *)(vars + 0x7FC) != 0) {
                 if (frame < 2.0f && *(s16 *)(vars + 0x806) == 0) {
@@ -309,35 +309,35 @@ void extermibot_update_states(u8 *self)
             } else if (frame < 5.0f && *(s16 *)(vars + 0x806) == 0) {
                 extermibot_start_attack_timer(self);
             }
-            if (self[0x60] & 2) {
+            if (self->anim_flags & 2) {
                 if (*(u8 **)(vars + 0x7BC) == 0) {
                     if (extermibot_is_position_short(self, vec) != 0) {
-                        u8 saved_anim = self[0x94];
+                        u8 saved_anim = self->prev_state;
                         moby_set_state(self, 0xB, -1);
-                        self[0x94] = saved_anim;
+                        self->prev_state = saved_anim;
                         break;
                     }
                     if (extermibot_is_cooldown_finished(self) != 0 && extermibot_get_position_length_offset(self, vec) < 0.0f
                         && extermibot_is_facing_point(self, vec) != 0) {
-                        self[0xBC] = 2;
+                        self->unk_BC = 2;
                         if (*(s16 *)(vars + 0x7FC) != 0) {
                             extermibot_set_anim_on_parts(self, 0xC, 0, 0xA);
-                            *(float *)(self + 0x48) = 1.0f;
+                            self->anim_speed = 1.0f;
                         } else {
                             extermibot_set_anim_on_parts(self, 0xD, 0, 0xA);
-                            *(float *)(self + 0x48) = 1.0f;
+                            self->anim_speed = 1.0f;
                         }
                     }
                 }
-                self[0xBC] = 3;
+                self->unk_BC = 3;
                 extermibot_set_anim_on_parts(self, 0xE, 0, 0xA);
-                *(float *)(self + 0x48) = 1.0f;
+                self->anim_speed = 1.0f;
             }
-        } else if (self[0xBC] == 3) {
-            if (self[0x60] & 2) {
+        } else if (self->unk_BC == 3) {
+            if (self->anim_flags & 2) {
                 extermibot_set_anim_on_parts(self, 8, 0, 0xA);
-                moby_set_state(self, self[0x94], -1);
-                *(float *)(self + 0x48) = 1.0f;
+                moby_set_state(self, self->prev_state, -1);
+                self->anim_speed = 1.0f;
             }
         }
         break;
@@ -354,8 +354,8 @@ void extermibot_update_states(u8 *self)
         frame = moby_get_anim_value(self);
         if (frame > 11.0f && frame < 17.0f)
             coll_test_hit_at_bone(self, 0.8f, (float)vars[0x36], 2, 0x10001, 4.0f, 0, 1, 0);
-        if (self[0x60] & 2)
-            moby_set_state(self, self[0x94], -1);
+        if (self->anim_flags & 2)
+            moby_set_state(self, self->prev_state, -1);
         break;
     }
     case 12: {
@@ -371,8 +371,8 @@ void extermibot_update_states(u8 *self)
         frame = moby_get_anim_value(self);
         if (frame > 11.0f && frame < 17.0f)
             coll_test_hit_at_bone(self, 0.8f, (float)vars[0x36], 2, 0x10001, 4.0f, 0, 1, 0);
-        if (self[0x60] & 2)
-            moby_set_state(self, self[0x94], -1);
+        if (self->anim_flags & 2)
+            moby_set_state(self, self->prev_state, -1);
         break;
     }
     case 13: {
@@ -385,13 +385,13 @@ void extermibot_update_states(u8 *self)
         }
         flags = moby_dispatch_action_by_kind(self, vars + 0x50);
         frame = moby_get_anim_value(self);
-        if (*(u16 *)(self + 0x96) >= 0xB5 || (flags & 1)) {
+        if (self->state_time >= 0xB5 || (flags & 1)) {
             SetDeathBits(self, 0, 3);
             extermibot_destroy_piece_and_parts(self);
-        } else if ((self[0x42] == 0x10 && frame > 27.0f) || (self[0x42] == 0x11 && frame > 47.0f) || (flags & 2)) {
+        } else if ((self->seq == 0x10 && frame > 27.0f) || (self->seq == 0x11 && frame > 47.0f) || (flags & 2)) {
             if (*(u8 **)(vars + 0x7C0) != 0) {
                 if (extermibot_is_position_short(self, vars + 0x1F0) != 0) {
-                    *(float *)(self + 0x48) = 0.0f;
+                    self->anim_speed = 0.0f;
                     *(u8 **)(vars + 0x7BC) = 0;
                     moby_set_state(self, 8, 1);
                     moby_set_state(self, 0xB, -1);
@@ -405,8 +405,8 @@ void extermibot_update_states(u8 *self)
         }
         if (*(s16 *)(vars + 0x80E) != 0 && *(u8 **)(vars + 0x38) != 0
             && *(s16 *)(*(u8 **)(vars + 0x38) + 0xAA) == 0x47 /* moby class 71 */ && *(u8 **)(vars + 0x7C0) != 0
-            && self[0x42] == 0x10 && frame > 13.0f) {
-            *(float *)(self + 0x48) = 0.0f;
+            && self->seq == 0x10 && frame > 13.0f) {
+            self->anim_speed = 0.0f;
             *(u8 **)(vars + 0x7BC) = 0;
             moby_set_state(self, 8, 1);
             moby_set_state(self, 0xC, -1);
@@ -431,7 +431,7 @@ void extermibot_update_states(u8 *self)
                 DeleteMoby(*(u8 **)(vars + 0x7C8));
                 *(u8 **)(vars + 0x7C8) = 0;
             }
-            if (self[0x43] != 8)
+            if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 0xA);
         } else {
             qcopy(vars + 0x750, vars + 0x1F0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int quad __attribute__((mode(TI)));
 typedef union { quad q; struct { f32 x, y, z, w; } v; } RingPoint;
 extern f32 g_ribbon_inner_uv_start __attribute__((sda));
@@ -20,13 +21,13 @@ extern u32 FastTweenColor(u32, u32, f32);
 extern void DrawTwoLayerPolylineRibbon(char *, s32, s32, s32, u32, u32, f32, f32, f32);
 
 /* Constructs and clips the expanding ring, then draws its two surfaces. */
-void SweepAndDrawRibbonRing(char *self) {
+void SweepAndDrawRibbonRing(Moby *self) {
     RingPoint points[33];
     RingPoint *point;
     /* The query copies 40 bytes. Retail initializes through +0x23 here;
      * +0x24..+0x27 is transported opaquely to the queue, not assumed padding. */
     char collision[48];
-    char *st = *(char **)(self + 0x68);
+    char *st = self->pvars;
     f32 angle;
     u32 inner, outer;
     s32 i, j, k;
@@ -35,7 +36,7 @@ void SweepAndDrawRibbonRing(char *self) {
         point->v.x = FastCos(angle) * *(f32 *)(st + 0x2C);
         point->v.y = FastSin(angle) * *(f32 *)(st + 0x2C);
         point->v.z = 0;
-        FastVecAdd((char *)point, (char *)point, self + 0x10);
+        FastVecAdd((char *)point, (char *)point, self->position);
         point->v.w = g_ribbon_inner_uv_start;
     }
     qcopy(&points[32], &points[0]);
@@ -43,7 +44,7 @@ void SweepAndDrawRibbonRing(char *self) {
         make_hit_descriptor(collision, self, 1, (char *)&g_particle_template, *(f32 *)(st + 0x28));
         collision[24] = 0;
         collision[25] = 1;
-        *(u16 *)(collision + 26) = *(u16 *)(self + 0xAA);
+        *(u16 *)(collision + 26) = (u16)self->oclass;
         CollLine((char *)&points[j], (char *)&points[j + 1], 9, self, collision);
     }
     inner = FastTweenColor(g_ribbon_l16_inner_color & 0xFFFFFF, g_ribbon_l16_inner_color, *(f32 *)(st + 0x30));

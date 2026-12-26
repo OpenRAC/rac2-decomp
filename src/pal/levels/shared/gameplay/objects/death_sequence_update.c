@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern int math_random_int_below(int);
@@ -19,23 +20,23 @@ extern float g_death_piece_params_c[] SDATA(D_L09_001AF9D0);
 
 /* Death of a three-state object: it picks its animation, waits for the hit, then spawns the
    closing effects and retires itself. */
-void death_sequence_update_pal(u8 *moby)
+void death_sequence_update_pal(Moby *moby)
 {
     EffectVector offset;
     u8 *effect;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        anim_start_immediate(moby, 0, math_random_int_below(*(u8 *)(*(u8 **)(*(u8 **)(moby + 0x24) + 0x48) + 0x10)));
+        anim_start_immediate(moby, 0, math_random_int_below(*(u8 *)(*(u8 **)(moby->pclass + 0x48) + 0x10)));
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (*(short *)(moby + 0xAA) == 0x852 /* moby class 2130 */) {
+        if (moby->oclass == 0x852 /* moby class 2130 */) {
             if (moby_get_hit(moby, 0x4010000, 0)) {
                 PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
             }
-            moby[0xA8] = 0xFF;
+            moby->hit_slot = 0xFF;
         }
         break;
     case 2:
@@ -43,10 +44,10 @@ void death_sequence_update_pal(u8 *moby)
         if (effect)
             part_explode_object_into_pieces_pal(effect, g_death_piece_params_a, g_death_piece_params_b, g_death_piece_params_c, 0xFFFF, 0,
                               -1, 0x16, 0xFFFF, 0xFF, 0);
-        SpawnExplosion_pal(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion_pal(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
         offset.bits = 0;
         offset.value[2] = 0.24000001f;
-        part_spawn_glow_fade_effects_pal(moby, moby + 0x10, 0x14, 0, &offset, 0x80804040, 0, 6.0f, 3.0f, 1.5f, 7.0f);
+        part_spawn_glow_fade_effects_pal(moby, moby->position, 0x14, 0, &offset, 0x80804040, 0, 6.0f, 3.0f, 1.5f, 7.0f);
         DeleteMoby(effect);
         DeleteMoby(moby);
         break;

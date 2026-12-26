@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; } TriggerVector;
 extern u8 g_sound_state[];
@@ -16,14 +17,14 @@ extern void part_spawn_masked_debris_pal(char *, s32, void *, u8, float, float, 
 extern void DeleteMoby(void *);
 
 /* Keep the trigger slot alive until touched, then release it and emit the final burst. */
-void trigger_slot_burst_update_pal(u8 *object)
+void trigger_slot_burst_update_pal(Moby *object)
 {
     TriggerVector offset;
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     u8 *record;
     s32 slot;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         moby_set_state(object, 1, -1);
         break;
@@ -33,7 +34,7 @@ void trigger_slot_burst_update_pal(u8 *object)
             if (*(u8 **)(active + 0x88) != object || !active[0x74])
                 *(s32 *)(state + 0xC) = PlayMobySound(1, 4, (char *)object);
         }
-        *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), *(float *)(state + 4) * 0.0003490659f);
+        object->rot[2] = FastAddRotations(object->rot[2], *(float *)(state + 4) * 0.0003490659f);
         if (moby_get_hit(object, 0x4010000, 0) && *(s32 *)state == 0) {
             PlayMobySound(0, 0, (char *)object);
             moby_set_state(object, 2, -1);
@@ -45,14 +46,14 @@ void trigger_slot_burst_update_pal(u8 *object)
             }
             *(s32 *)(state + 0xC) = -1;
         }
-        object[0xA8] = 0xFF;
+        object->hit_slot = 0xFF;
         break;
     case 2:
         if (moby_count_group_not_in_state(*(s32 *)(state + 8), -1) == 1)
             part_spawn_scaled_bolts_pal(object, 15, 0.0f);
         offset.quad = 0;
         offset.f[0] = -0.14000002f;
-        matrix_mul_vec3(&offset, &offset, object + 0xC0);
+        matrix_mul_vec3(&offset, &offset, object->rot_rows);
         part_spawn_masked_debris_pal((char *)object, 31, &offset, 255, 3.0f, 6.0f, 3.0f, 6.0f);
         DeleteMoby(object);
         break;

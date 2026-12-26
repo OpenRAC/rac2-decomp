@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L05_003168F8, the PAL copy of func_L05_00314E28: the same C with the 50 Hz timers and
    speeds rescaled, plus a D_001A79F0 != 0x33 guard on the 0xFA0 effect. */
@@ -40,14 +41,14 @@ void feltzin_init_scene_objects_pal(void)
     char *moby;
     anim_start_startup_animations();
     for (i = 0; i < g_scene_objects.count; i++) {
-        char *current = g_scene_objects.objects[i];
-        if (current && *(short *)(current + 0xAA) == 0xE29 /* moby class 3625 */)
-            *(unsigned short *)(current + 0x34) |= 0x800;
-        if (*(short *)(current + 0xAA) == 0xD54 /* moby class 3412 */) update_equipment_pieces_pal(current);
+        Moby *current = g_scene_objects.objects[i];
+        if (current && current->oclass == 0xE29 /* moby class 3625 */)
+            current->flags |= 0x800;
+        if (current->oclass == 0xD54 /* moby class 3412 */) update_equipment_pieces_pal(current);
         if (current) {
             int effect_class = MOBY_CLASS_TV_SCREENS;
-            if (*(short *)(current + 0xAA) == effect_class && g_current_map_index != 0x33) {
-                char *state = *(char **)(current + 0x68);
+            if (current->oclass == effect_class && g_current_map_index != 0x33) {
+                char *state = current->pvars;
                 if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
             }
         }

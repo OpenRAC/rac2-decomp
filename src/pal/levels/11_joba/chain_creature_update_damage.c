@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
 extern void FastVecSub(float *, const float *, const float *);
@@ -147,9 +148,9 @@ extern void chain_creature_update_segments(char *p);
 extern void chain_creature_update_linked(char *p);
 
 /* Runs the ten rotors' update, one frame each, and restarts the entry timer. */
-void chain_creature_update_body_pal(char *moby)
+void chain_creature_update_body_pal(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     int i;
 
     func_802F8AD0((void *)g_moby_l11_script_data, moby);
@@ -157,15 +158,15 @@ void chain_creature_update_body_pal(char *moby)
     for (i = 12; i >= 0; i--)
         ;
 
-    if (*(unsigned char *)(moby + 0x20) >= 2) {
+    if (moby->state >= 2) {
         rotor_tick_timers(moby);
         IntegrateVerletChain(moby);
         chain_creature_solve_length(moby);
         chain_creature_update_segments(moby);
         chain_creature_update_linked(moby);
     }
-    if (*(unsigned short *)(moby + 0x96) <= 0xFFFE) {
-        (*(unsigned short *)(moby + 0x96))++;
+    if (moby->state_time <= 0xFFFE) {
+        (moby->state_time)++;
     }
     func_80338398(moby, state + 0x80, 1, 1, 2.5f);
 }

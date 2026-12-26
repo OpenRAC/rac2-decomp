@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { u8 header[0x40]; unsigned int colour[4]; float uv[8]; unsigned long tag, tex0, tex1, alpha; } DoorPacket;
 extern DoorPacket g_effect_quad_packets_a, g_effect_quad_packets_b, g_effect_quad_packets_c;
 extern u8 *g_moby_pointer_table[];
@@ -58,9 +59,9 @@ typedef struct {
 } DoorObject;
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing (PAL: 50 Hz timings). */
-void door_update_pal(u8 *object)
+void door_update_pal(Moby *object)
 {
-    DoorState *data = *(DoorState **)(object + 0x68);
+    DoorState *data = object->pvars;
     float rate;
     float half;
     float phase;
@@ -74,7 +75,7 @@ void door_update_pal(u8 *object)
     float position[4] __attribute__((aligned(16)));
     if (data == 0)
         return;
-    switch (object[0x95]) {
+    switch (object->behavior) {
     case 0:
         if (g_frame_l08_counter != g_flare_last_frame) {
             FastMemSet(g_moby_pointer_table, 0, 128);
@@ -122,34 +123,34 @@ void door_update_pal(u8 *object)
         third->alpha = alpha;
         ((DoorObject *)object)->draw_mode = 0;
         ((DoorObject *)object)->flags |= 1;
-        if (g_moby_group_flags[object[0xb0] + g_current_map_index * 16] & 0x80) {
+        if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
             data->phase = 3.1415927410125732f;
-            object[0x95] = 3;
+            object->behavior = 3;
         } else {
-            object[0x95] = 1;
+            object->behavior = 1;
         }
         break;
     case 1:
-        if ((g_moby_group_flags[object[0xb0] + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(object)) {
+        if ((g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(object)) {
             if (g_current_map_index == 19)
                 snd_start_in_slot(18, 0, (int)object);
-            object[0x95] = 2;
+            object->behavior = 2;
         }
         break;
     case 2:
         phase = data->phase;
         if (phase >= 3.1415927410125732f || phase < -3.0f) {
             data->phase = 3.1415927410125732f;
-            object[0x95] = 3;
+            object->behavior = 3;
         }
         break;
     }
     rate = data->rate;
-    if (object[0x95] != 2 || data->phase >= 3.1415927410125732f || data->phase < -3.0f)
+    if (object->behavior != 2 || data->phase >= 3.1415927410125732f || data->phase < -3.0f)
         data->rate = 0;
     half = (data->upper - data->lower) * 0.5f;
     phase = FastCos(fast_subtract_rotations(data->phase, 3.1415927410125732f));
-    *(float *)(object + 0x18) = data->lower + (phase * half + half);
+    object->position[2] = data->lower + (phase * half + half);
     if (g_hero_state[0x22b4] == 4 ||
         (*(int *)(g_hero_state + 0x229c) != 20 && *(int *)(g_hero_state + 0x229c) != 25 &&
          *(int *)(g_hero_state + 0x2294) != 0x39 && *(int *)(g_hero_state + 0x2294) != 0x78 &&
@@ -173,9 +174,9 @@ void door_update_pal(u8 *object)
         g_moby_pointer_table[0] = 0;
         g_flare_quad_count = 0;
     }
-    qcopy(position, object + 0x10);
-    position[3] = (*(float *)(object + 0x2c) * 11.319999694824219f) / *(float *)(*(u8 **)(object + 0x24) + 0x24);
-    if (fast_bsphere_check(position, (float)*(short *)(object + 0x32)) != -1) {
+    qcopy(position, object->position);
+    position[3] = (object->scale * 11.319999694824219f) / *(float *)(object->pclass + 0x24);
+    if (fast_bsphere_check(position, (float)object->draw_dist) != -1) {
         gfx_add_draw_callback_first(DrawLayeredDoorQuads, object);
         g_flare_last_moby = object;
         g_moby_pointer_table[g_flare_quad_count++] = object;

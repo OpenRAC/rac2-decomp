@@ -9,6 +9,7 @@
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero_state;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
@@ -45,12 +46,12 @@ extern float coll_probe_ground_height_below(void *,int,float);
 #define AI_B(p,n) (*(unsigned char *)((char *)(p)+(n)))
 
 /* Per-frame update of a Sheep (moby class 3709) in level 11: it idles, wanders over the ground and reacts when the player comes near (PAL: 50 Hz timings). */
-void sheep_update_l11_pal(char *moby)
+void sheep_update_l11_pal(Moby *moby)
 {
     float dest[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
     union { float matrix[16]; struct { float vector[4]; float far[4]; float near[4]; } v; } work __attribute__((aligned(16)));
-    char *vars = *(char **)(moby+0x68);
+    char *vars = moby->pvars;
     float roll;
     float heading;
     char *pos;
@@ -58,11 +59,11 @@ void sheep_update_l11_pal(char *moby)
     int material;
 
     if (AI_B(moby,0x20) && g_active_tether_object) {
-        copy_matrix_rotation(work.matrix,moby+0xc0);
+        copy_matrix_rotation(work.matrix,moby->rot_rows);
         mat_get_euler_angles(work.matrix,dest);
-        moby_transform_point_and_rotation_by_parent(moby,g_active_tether_object,moby+0x10,dest,moby+0x10,temp);
-        euler_rotation_basis(moby+0xc0,temp);
-        qcopy(moby+0xf0,temp);
+        moby_transform_point_and_rotation_by_parent(moby,g_active_tether_object,moby->position,dest,moby->position,temp);
+        euler_rotation_basis(moby->rot_rows,temp);
+        qcopy(moby->rot,temp);
     }
     if (moby_get_hit(moby,0x4010000,0)) explosion_effect_update_pal(moby);
     fast_arc_tan(AI_F(moby,0x10)-g_hero_state.pos[0],AI_F(moby,0x14)-g_hero_state.pos[1]);
@@ -78,7 +79,7 @@ void sheep_update_l11_pal(char *moby)
             if (roll>=20 && roll<50) anim_start_blended_pal(moby,4,0,8);
             if (roll>=50 && roll<100) anim_start_blended_pal(moby,1,0,8);
         }
-        if (vec_distance_xy(moby+0x10,g_hero_state.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(moby->position,g_hero_state.pos)<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
             moby_set_state(moby,2,-1);
             anim_start_blended_pal(moby,2,0,8);
             AI_F(moby,0x48)=0.75f;
@@ -112,7 +113,7 @@ void sheep_update_l11_pal(char *moby)
             anim_start_blended_pal(moby,2,0,8);
             AI_F(moby,0x48)=0.75f;
         }
-        pos=moby+0x10;
+        pos=moby->position;
         if (vec_distance_xy(pos,g_hero_state.pos)<2) {
             moby_set_state(moby,2,-1);
             AI_F(moby,0x48)=0.1f;
@@ -124,7 +125,7 @@ void sheep_update_l11_pal(char *moby)
         }
         heading=FastAddRotations(AI_F(moby,0xf8),math_random_float_range(-30,30)*0.017453294f);
         MobySpringTurn(heading,moby,vars+0x58,0.00020943955f,0.00062831864f,0.015707966f);
-        vec_scale_to_length(temp,moby+0xc0,0.0050000004f);
+        vec_scale_to_length(temp,moby->rot_rows,0.0050000004f);
         FastVecAdd(dest,pos,temp);
         saved_pos=work.matrix;
         qcopy_nc(saved_pos,pos);
@@ -136,11 +137,11 @@ void sheep_update_l11_pal(char *moby)
         }
         break;
     case 2:
-        pos=moby+0x10;
+        pos=moby->position;
         if (vec_distance_xy(pos,g_hero_state.pos)<2) {
             heading=FastAddRotations(AI_F(moby,0xf8),math_random_float_range(-30,30)*0.017453294f);
             MobySpringTurn(heading,moby,vars+0x58,0.00020943955f,0.00062831864f,0.015707966f);
-            vec_scale_to_length(temp,moby+0xc0,0.0050000004f);
+            vec_scale_to_length(temp,moby->rot_rows,0.0050000004f);
             FastVecAdd(dest,pos,temp);
             saved_pos=work.matrix;
             qcopy_nc(saved_pos,pos);
@@ -158,11 +159,11 @@ void sheep_update_l11_pal(char *moby)
     case 4:
         moby_forward_position_call(moby,work.matrix,0);
         vec_scale_to_length(work.matrix,work.matrix,4);
-        FastVecAdd(work.v.far,moby+0x10,work.matrix);
+        FastVecAdd(work.v.far,moby->position,work.matrix);
         vec_scale_to_length(work.matrix,work.matrix,-1);
-        FastVecAdd(work.v.near,moby+0x10,work.matrix);
+        FastVecAdd(work.v.near,moby->position,work.matrix);
         if (CollLine(work.v.near,work.v.far,0,moby,0)) {
-            if (g_collision_result.surface!=g_hero_state.surface) qcopy(moby+0x10,g_collision_result.point);
+            if (g_collision_result.surface!=g_hero_state.surface) qcopy(moby->position,g_collision_result.point);
         }
         material=GetCollHitMaterial();
         if (material>0 && material!=10 && !g_hero_action_blocked_flag) {explosion_effect_update_pal(moby);return;}
@@ -172,7 +173,7 @@ void sheep_update_l11_pal(char *moby)
         break;
     }
     if (!g_hero_action_blocked_flag && !g_hero_locked_flag) {
-        qcopy(work.matrix,moby+0x10);
+        qcopy(work.matrix,moby->position);
         work.matrix[2]+=0.5f;
         AI_F(moby,0x18)=coll_probe_ground_height_below(work.matrix,0,0.5f);
     }

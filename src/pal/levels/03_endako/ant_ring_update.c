@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32  func_32AB10(char *a0);
 extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -37,10 +38,10 @@ extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
    re-checks the 0x70-stride table entry before refreshing the aim. */
 void ant_ring_update_pal(char *moby)
 {
-    char *obj = moby;
-    char *vars = *(char **)(obj + 0x68);
+    Moby *obj = moby;
+    char *vars = obj->pvars;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         *(f32 *)(vars + 4) = math_random_signed_float_range(60.0f, 90.0f) * 0.0003490659f;
@@ -55,7 +56,7 @@ void ant_ring_update_pal(char *moby)
             if (*(char **)(slot + 0x88) != obj || *(u8 *)(slot + 0x74) == 0)
                 *(s32 *)(vars + 8) = PlayMobySound(0, 4, obj);
         }
-        *(f32 *)(obj + 0xF8) = FastAddRotations(*(f32 *)(obj + 0xF8),
+        obj->rot[2] = FastAddRotations(obj->rot[2],
             *(f32 *)(vars + 4));
         break;
     }

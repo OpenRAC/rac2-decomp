@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern volatile s32 g_screen_height[] __attribute__((sda));
 extern void ref_L04_00422A00_00(void *dest, s32 *position, void *table);
@@ -41,12 +42,12 @@ typedef struct {
 } QueryWork;
 
 /* Projects the object's position onto the screen and, if it lands inside the view, looks up a value for that spot; returns -1 when it does not. */
-f32 screen_query_point_value(void *object) {
+f32 screen_query_point_value(Moby *object) {
     QueryWork work;
     f32 query_result;
     s32 position_ptr;
 
-    position_ptr = *(s32 *)((s8 *)object + 0x68) + 0x30;
+    position_ptr = (s32)object->pvars + 0x30;
     ref_L04_00422A00_00(&work, (s32 *)position_ptr, g_barlow_camera_position);
     query_result = ref_L04_00422A00_01(&work, g_barlow_camera_position + 0x230);
     ref_L04_00422A00_02((s32 *)position_ptr, &work.x, &work.y);

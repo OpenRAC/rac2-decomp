@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_moby_l02_pool[] __attribute__((sda));
 /* Read-only view: these loads may pass the state stores, as in retail. */
@@ -29,8 +30,8 @@ struct InitPrefix {
 };
 
 /* Sets up a Maktar walker boss on its first frame, then handles damage taken, its health, and hit reactions every frame. */
-void walker_boss_update_damage(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void walker_boss_update_damage(Moby *moby) {
+    char *vars = moby->pvars;
     char *owner_moby;
     char *body_part;
     char *legs_moby;
@@ -38,7 +39,7 @@ void walker_boss_update_damage(char *moby) {
     char *hit_info;
     char *hit_source;
     float damage_amount;
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         struct InitPrefix *init_vars = (struct InitPrefix *)vars;
         init_vars->flag = FloatToInt(15.0f);
         init_vars->limit = FloatToInt(24.0f);
@@ -56,14 +57,14 @@ void walker_boss_update_damage(char *moby) {
         init_vars->radius = 11.0f;
         init_vars->ready = 0;
         init_vars->enabled = 0;
-        owner_moby = (char *)((*(int *)(*(char **)(moby + 0x68) + 0x244) << 8) + D_L02_001B359C_1[0]);
+        owner_moby = (char *)((*(int *)(moby->pvars + 0x244) << 8) + D_L02_001B359C_1[0]);
         *(unsigned short *)(owner_moby + 0x34) |= 6;
         *(short *)(vars + 0x286) = 60;
         get_moby_color(moby, vars + 0x270, vars + 0x274, vars + 0x278);
         FastMemSet(vars + 0x170, 0, 0x40);
         FastMemSet(vars + 0x1B0, 0, 0x40);
         brawler_switch_off_actor(moby);
-        *(char **)((*(int *)(*(char **)(moby + 0x68) + 0x244) << 8) + g_moby_l02_pool[0] + 0xB8) = moby;
+        *(char **)((*(int *)(moby->pvars + 0x244) << 8) + g_moby_l02_pool[0] + 0xB8) = moby;
         *(int *)(vars + 0x250) = 0x40FF00EA;
         *(int *)(vars + 0x258) = 0x40FF00EA;
         *(int *)(vars + 0x264) = 0;
@@ -80,19 +81,19 @@ void walker_boss_update_damage(char *moby) {
             damage_amount *= 0.35f;
     }
     if (damage_amount > 0.0f) {
-        if (*(unsigned char *)(moby + 0x20) >= 5 && *(unsigned char *)(moby + 0x20) != 10 &&
-            *(unsigned char *)(moby + 0x20) != 11) {
+        if (moby->state >= 5 && moby->state != 10 &&
+            moby->state != 11) {
             *(float *)(vars + 0x20) -= damage_amount;
             { int at = *(unsigned char *)(vars + 0x37) * 4 + 0xE0; *(int *)((char *)g_boss_damage_totals + at) += (int)(damage_amount * 32.0f); }
             if (*(short *)(vars + 0x140) == 0)
                 gfx_start_color_fade((int)moby, vars + 0x140);
-            if (damage_amount > 3.0f && *(unsigned char *)(moby + 0x20) == 6 && *(unsigned char *)(moby + 0x42) == 7) {
-                *(short *)(vars + 0x28A) = *(unsigned char *)(moby + 0x20);
-                legs_moby2 = (char *)((*(int *)(*(char **)(moby + 0x68) + 0x244) << 8) + D_L02_001B359C_1[0]);
+            if (damage_amount > 3.0f && moby->state == 6 && moby->seq == 7) {
+                *(short *)(vars + 0x28A) = moby->state;
+                legs_moby2 = (char *)((*(int *)(moby->pvars + 0x244) << 8) + D_L02_001B359C_1[0]);
                 *(short *)(vars + 0x28C) =
                     *(unsigned char *)(legs_moby2 + 0x43) != 255 ? *(unsigned char *)(legs_moby2 + 0x43)
                                                                : *(unsigned char *)(legs_moby2 + 0x42);
-                *(short *)(vars + 0x28E) = *(unsigned char *)(moby + 0xBC);
+                *(short *)(vars + 0x28E) = moby->unk_BC;
                 moby_set_state(moby, 9, -1);
                 *(float *)(vars + 0x24C) = 0.1939255f;
             }
@@ -102,22 +103,22 @@ void walker_boss_update_damage(char *moby) {
             }
         }
     }
-    *(unsigned char *)(moby + 0xA8) = 255;
-    *(unsigned char *)((*(int *)(*(char **)(moby + 0x68) + 0x244) << 8) + g_moby_l02_pool[0] + 0xA8) = 255;
-    legs_moby = (char *)(g_moby_l02_pool[0] + (*(int *)(*(char **)(moby + 0x68) + 0x244) << 8));
-    if (legs_moby && *(char **)(*(char **)(moby + 0x68) + 0x260))
-        moby_copy_joint_transform_to_object(legs_moby, *(char **)(*(char **)(moby + 0x68) + 0x260), 4, 0);
+    moby->hit_slot = 255;
+    *(unsigned char *)((*(int *)(moby->pvars + 0x244) << 8) + g_moby_l02_pool[0] + 0xA8) = 255;
+    legs_moby = (char *)(g_moby_l02_pool[0] + (*(int *)(moby->pvars + 0x244) << 8));
+    if (legs_moby && *(char **)(moby->pvars + 0x260))
+        moby_copy_joint_transform_to_object(legs_moby, *(char **)(moby->pvars + 0x260), 4, 0);
     *(short *)(vars + 0x284) = weapon_select_aim_target(moby, *(int *)(vars + 0x268), 0, 0, 100.0f, 100.0f);
     body_part = *(char **)(vars + 0x160);
     *(char **)(vars + 0x240) = body_part;
-    if (*(unsigned char *)(moby + 0x20) != 3)
+    if (moby->state != 3)
         qcopy(vars + 0x230, body_part + 0x10);
     if (*(unsigned char *)(vars + 0x2E) == 2) {
         hit_source = *(char **)(vars + 0x264);
         if (hit_source && *(unsigned char *)(hit_source + 0x20) != 254 && *(unsigned char *)(hit_source + 0x20) != 253 &&
             *(unsigned char *)(hit_source + 0x20) >= 3) {
             chainblade_advance_health_phase(*(char **)(vars + 0x264));
-            arena_set_current_boss(*(void **)(moby + 0xB8), *(void **)(vars + 0x264));
+            arena_set_current_boss(moby->parent, *(void **)(vars + 0x264));
         }
         brawler_switch_off_actor(moby);
     }

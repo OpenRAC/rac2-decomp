@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad00[0x5C];
@@ -70,7 +71,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
     float rotation[4] __attribute__((aligned(16)));
     int red, green, blue, color;
     FieldState *field = self->data;
-    unsigned char *linked_entity;
+    Moby *linked_entity;
 
     switch (self->state) {
     case 0:
@@ -161,8 +162,8 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         }
         if ((hero_is_current_selected_id(self) && !field->contact) || (g_field_mob_contact == self && field->contact)) {
             linked_entity = field->linked;
-            if (linked_entity != 0 && *(short *)(linked_entity + 0xAA) == 0xAFE /* moby class 2814 */) {
-                *(int *)(*(char **)(linked_entity + 0x68) + 0x80) = 1;
+            if (linked_entity != 0 && linked_entity->oclass == 0xAFE /* moby class 2814 */) {
+                *(int *)(linked_entity->pvars + 0x80) = 1;
             }
         }
         if (field->proximity && self->position[2] > g_hero_height_limit) {

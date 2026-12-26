@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_group_l06_id_lists[];
 extern float g_ring_spin_speed_x __attribute__((sda));
 extern float g_ring_spin_speed_y;
@@ -15,15 +16,15 @@ extern void moby_init_between_points(u8 *, void *, void *);
 /* Turns the owner's three angles by the level's step, then walks the owner's eight records:
    each gets a fresh object, scaled and blended against the owner's own axes. `axes` is the
    scratch area func_002833F0 fills; its first vector is the one the objects are given. */
-void object_ring_spin_update_pal(char *moby)
+void object_ring_spin_update_pal(Moby *moby)
 {
     float axes[12];
     float v0[4];
     float v1[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *point_ptr = vars + 0xA0;
     char *obj_ptr = vars + 0x80;
-    char *center = moby + 0x10;
+    char *center = moby->position;
     float step = 0.0003490659f;
     float one = 1.0f;
     float two = 2.0f;

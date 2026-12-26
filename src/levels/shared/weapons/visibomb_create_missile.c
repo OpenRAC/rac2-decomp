@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     char *owner;
@@ -25,7 +26,6 @@ extern int g_cinematic_phase_flag[] __attribute__((sda)), g_visibomb_phase_flag[
 extern int g_hero_locked_flag;
 extern float g_visibomb_min_speed __attribute__((sda));
 extern float g_hero_l00_position[4];
-extern char *CreateMoby(int);
 extern char *moby_get_private_value_2(u8 *);
 extern float FastVecLength(void *);
 extern void level_save_and_dim_lighting(void *), func_002A0F48(void *);
@@ -39,12 +39,12 @@ extern void gravity_get_up_direction(char *, char *, int), FastVecCross(void *, 
 extern int part_alloc_effect_slot(void *, int, float, float, float);
 /* Creates the active tether actor and its attachments, inheriting the hero's support frame. */
 char *visibomb_create_missile(char *owner, char *position, float yaw, float pitch) {
-    char *actor = CreateMoby(MOBY_CLASS_VISIBOMB_MISSILE);
+    Moby *actor = CreateMoby(MOBY_CLASS_VISIBOMB_MISSILE);
     TetherState *state;
     float start[4] __attribute__((aligned(16)));
     float side[4];
     if (actor) {
-        state = *(TetherState **)(actor + 0x68);
+        state = actor->pvars;
         g_cinematic_phase_flag[0] = 1;
         g_hero_state.current = actor;
         ((TetherActor *)actor)->updateDist = 0xFF;
@@ -52,18 +52,18 @@ char *visibomb_create_missile(char *owner, char *position, float yaw, float pitc
         ((TetherActor *)actor)->state = 1;
         ((TetherActor *)actor)->drawDist = 0xFF;
         if (g_hero_locked_flag) {
-            *(float *)(actor + 0xF8) = 0;
-            *(float *)(actor + 0xF4) = 0;
+            actor->rot[2] = 0;
+            actor->rot[1] = 0;
         } else {
-            *(float *)(actor + 0xF8) = yaw;
-            *(float *)(actor + 0xF4) = pitch;
+            actor->rot[2] = yaw;
+            actor->rot[1] = pitch;
         }
-        *(float *)(actor + 0xF0) = 0;
-        *(float *)(actor + 0xFC) = 0;
+        actor->rot[0] = 0;
+        actor->rot[3] = 0;
         state->matrix24 = g_hero_state.matrix[0];
         state->matrix28 = g_hero_state.matrix[1];
         state->owner = owner;
-        qcopy(actor + 0x10, position);
+        qcopy(actor->position, position);
         state->field08 = 0;
         state->field0c = 0;
         if (g_hero_state.supportObject && moby_get_private_value_2(g_hero_state.supportObject))
@@ -96,19 +96,19 @@ char *visibomb_create_missile(char *owner, char *position, float yaw, float pitc
         *(Quad *)(start) = *(Quad *)(owner + 0x10);
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero_state.object, 0)) {
-            *(u8 *)(actor + 0xBC) = 1;
-            qcopy(actor + 0x10, g_hero_l00_position);
+            actor->unk_BC = 1;
+            qcopy(actor->position, g_hero_l00_position);
         }
         g_visibomb_phase_flag[0] = 1;
         ForceClaimNotice(6, 0, 1);
         if (g_hero_locked_flag) {
-            *(u16 *)(actor + 0x34) |= 0x100;
-            qcopy(actor + 0xC0, g_hero_state.axis);
-            gravity_get_up_direction(actor + 0x10, actor + 0xE0, 1);
-            FastVecCross(side, actor + 0xC0, actor + 0xE0);
-            vec_scale_to_length(actor + 0xD0, side, 1.0f);
-            FastVecCross(actor + 0xE0, actor + 0xD0, actor + 0xC0);
-            *(float *)(actor + 0xCC) = *(float *)(actor + 0xDC) = *(float *)(actor + 0xEC) = 0.0f;
+            actor->flags |= 0x100;
+            qcopy(actor->rot_rows, g_hero_state.axis);
+            gravity_get_up_direction(actor->position, actor->rot_rows[2], 1);
+            FastVecCross(side, actor->rot_rows, actor->rot_rows[2]);
+            vec_scale_to_length(actor->rot_rows[1], side, 1.0f);
+            FastVecCross(actor->rot_rows[2], actor->rot_rows[1], actor->rot_rows);
+            actor->rot_rows[0][3] = actor->rot_rows[1][3] = actor->rot_rows[2][3] = 0.0f;
         }
         state->field4c = part_alloc_effect_slot(actor, 0, 1.0f, 1.0f, 1.0f);
     }

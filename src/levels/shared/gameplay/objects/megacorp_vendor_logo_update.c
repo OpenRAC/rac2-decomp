@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -14,21 +15,21 @@ extern float math_random_angle(void);
 
 /* grows a moby out of the ground the first time, then spins it down */
 /* Updates the Megacorp Vendor Logo: it spins and turns its inner part the opposite way. */
-void megacorp_vendor_logo_update(char *moby)
+void megacorp_vendor_logo_update(Moby *moby)
 {
-    char *moby_vars = *(char **)(moby + 0x68);
+    char *moby_vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(unsigned char *)(moby + 0x63) = 0x20;
+        moby->state = 1;
+        moby->metal_dist = 0x20;
         *(float *)(moby_vars + 0x40) = math_random_angle();
         AttachManipulator(moby, 1, moby_vars);
         break;
     case 1: {
         float spin_step = g_vendor_logo_spin_speed * 0.000290888245f;
 
-        *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), spin_step);
+        moby->rot[2] = FastAddRotations(moby->rot[2], spin_step);
         *(float *)(moby_vars + 0x40) = FastAddRotations(*(float *)(moby_vars + 0x40), spin_step * -2.0f);
         build_axis_rotation_quaternion(moby_vars + 0x10, 2, *(float *)(moby_vars + 0x40));
         break;
@@ -149,7 +150,6 @@ extern float g_sparkle_scale_b __attribute__((sda));
 
 extern void FastVecScale(void *, void *, float);
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 extern void vec_random_direction(void *, float, float);
 
@@ -161,13 +161,13 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* builds the tilt of a hanging chain over three steps and draws it */
 /* Spawns three small sparkles at the moby, each with a random drift. */
-void part_spawn_sparkle_drift(char *moby)
+void part_spawn_sparkle_drift(Moby *moby)
 {
     TI128 spark_pos, drift_a, drift_b;
     int i;
     int alpha;
 
-    if (*(unsigned char *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         FastVecScale(&spark_pos, moby, 0.0009765625f);
     } else {
         moby_transform_joint_to_world(moby, 0, &spark_pos);
@@ -198,13 +198,13 @@ extern float g_ground_sparkle_drift_b_max __attribute__((sda));
 extern int g_ground_sparkle_particle_type_b __attribute__((sda));
 extern float g_ground_sparkle_scale_b __attribute__((sda));
 /* Spawns three small sparkles at the moby unless it is below the ground height. */
-void part_spawn_sparkle_trail_above_ground(char *moby)
+void part_spawn_sparkle_trail_above_ground(Moby *moby)
 {
     TI128 spark_pos, drift_a, drift_b;
     int i;
     int alpha;
 
-    if (*(unsigned char *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         FastVecScale(&spark_pos, moby, 0.0009765625f);
     } else {
         moby_transform_joint_to_world(moby, 0, &spark_pos);
@@ -248,7 +248,6 @@ extern char *g_glow_manager_moby MACRO_ADDR;
 extern int g_glow_queue_count MACRO_ADDR;
 
 
-extern char *CreateMoby(int);
 
 extern void get_moby_color(char *, int *, int *, int *);
 
@@ -314,65 +313,65 @@ extern const int g_flashing_ring_color_b __attribute__((sda));
 
 /* brings the ring out of the ground, then lets it spin and hand itself over */
 /* Updates a ring moby: it lifts out of the ground, flashes between two colors while active, then resets. */
-void flashing_ring_update(char *moby)
+void flashing_ring_update(Moby *moby)
 {
     char *moby_vars;
 
-    moby_vars = *(char **)(moby + 0x68);
+    moby_vars = moby->pvars;
     moby_release_and_reset_impact_slot(moby);
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(float *)(moby + 0x18) = *(float *)(moby + 0x18) + 1.0f;
-        *(float *)(moby_vars + 0x14) = *(float *)(moby + 0xF0);
-        *(unsigned char *)(moby + 0x20) = 1;
-        if (*(unsigned char *)(moby + 0x43) != 0)
+        moby->position[2] = moby->position[2] + 1.0f;
+        *(float *)(moby_vars + 0x14) = moby->rot[0];
+        moby->state = 1;
+        if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0xC);
         *(int *)(moby_vars + 0x50) = 0;
-        *(unsigned short *)(moby + 0x34) |= 0x1000;
+        moby->flags |= 0x1000;
         break;
     case 1:
-        if ((*(unsigned char *)(moby + 0x60) & 2) != 0) {
-            if (*(unsigned char *)(moby + 0x43) != 0)
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->next_seq != 0)
                 anim_start_immediate(moby, 0, 0);
         }
-        if (*(unsigned char *)(moby + 0xBC) == 0)
+        if (moby->unk_BC == 0)
             break;
-        *(unsigned short *)(moby + 0x34) &= 0xEFFF;
+        moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 1, 0);
         if (*(int *)(moby_vars + 0x0) != 0) {
             *(int *)(moby_vars + 0x10) = 10;
-            *(unsigned char *)(moby + 0x20) = 2;
+            moby->state = 2;
             *(int *)(moby_vars + 0xC) = *(int *)(moby_vars + 0x4);
         } else {
-            *(unsigned char *)(moby + 0x20) = 2;
-            *(int *)(moby + 0x78) = g_flashing_ring_color_b;
+            moby->state = 2;
+            moby->glow_color = g_flashing_ring_color_b;
             *(int *)(moby_vars + 0xC) = 0;
         }
         break;
     case 2:
         if (*(int *)(moby_vars + 0x0) != 0) {
             if (fast_dec_word_timer(moby_vars + 0x10) != 0) {
-                if (*(int *)(moby + 0x78) == g_flashing_ring_color_a)
-                    *(int *)(moby + 0x78) = g_flashing_ring_color_b;
+                if (moby->glow_color == g_flashing_ring_color_a)
+                    moby->glow_color = g_flashing_ring_color_b;
                 else
-                    *(int *)(moby + 0x78) = g_flashing_ring_color_a;
+                    moby->glow_color = g_flashing_ring_color_a;
                 *(int *)(moby_vars + 0x10) = 10;
             }
             if (fast_dec_word_timer(moby_vars + 0xC) != 0)
-                *(unsigned char *)(moby + 0xBC) = 0;
+                moby->unk_BC = 0;
         }
-        if ((*(unsigned char *)(moby + 0x60) & 2) != 0) {
-            if (*(unsigned char *)(moby + 0x43) == 1)
+        if ((moby->anim_flags & 2) != 0) {
+            if (moby->next_seq == 1)
                 anim_start_immediate(moby, 2, 0);
         }
-        if (*(unsigned char *)(moby + 0xBC) != 0)
+        if (moby->unk_BC != 0)
             break;
-        if ((*(unsigned char *)(moby + 0x60) & 2) != 0) {
-            *(unsigned short *)(moby + 0x34) |= 0x1000;
+        if ((moby->anim_flags & 2) != 0) {
+            moby->flags |= 0x1000;
             anim_start_immediate(moby, 3, 0);
-            *(unsigned char *)(moby + 0x20) = 1;
-            *(int *)(moby + 0x78) = g_flashing_ring_color_a;
+            moby->state = 1;
+            moby->glow_color = g_flashing_ring_color_a;
         }
         break;
     }
@@ -384,7 +383,6 @@ extern char g_hero_state[];
 
 
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int fast_dec_word_timer(char *);
 extern char g_hero_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
@@ -407,12 +405,12 @@ extern int g_hero_input_lock_alt MACRO_ADDR;
 extern int g_pad_held_flags NOT_SDA;
 
 /* Updates the Spiderbot Glove pickup: checks that the hero may use it, lets the hero grab it with the button, and plays its use effect. */
-void spiderbot_glove_update(char *moby) {
+void spiderbot_glove_update(Moby *moby) {
     float pos[4], sweep_storage[4], normal[4];
     float *sweep;
     char *hit;
     int aux;
-    char *moby_vars = *(char **)(moby + 0x68);
+    char *moby_vars = moby->pvars;
     int result, state, ready;
     float height;
 
@@ -464,10 +462,10 @@ timer:
         } else
             *(int *)(hero + 0x2534) = 40;
     }
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         g_spiderbot_glove_target = moby;
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
         *(int *)(moby_vars + 0x28) = 1;
         *(int *)(moby_vars + 0x24) = 0;
         /* falls through */
@@ -481,7 +479,7 @@ timer:
                 ForceClaimNotice(6, 0, 1);
                 *(short *)(hero + 0x1D2) = 0;
                 start_equipped_item_animation();
-                *(unsigned char *)(moby + 0x20) = 2;
+                moby->state = 2;
                 *(int *)(moby_vars + 0x20) = 12;
                 *(int *)(moby_vars + 0x28) = 0;
             } else
@@ -497,13 +495,13 @@ timer:
                 *(char **)(effect_moby + 0xB8) = moby;
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation();
-            *(unsigned char *)(moby + 0x20) = 3;
+            moby->state = 3;
             *(int *)(moby_vars + 0x20) = 5;
         }
         break;
     case 3:
         if (fast_dec_word_timer(moby_vars + 0x20))
-            *(unsigned char *)(moby + 0x20) = 1;
+            moby->state = 1;
         break;
     }
     ref_L01_003B2598_00(helper_update_hit_test, moby);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 extern void vec_scale_to_length(void *,void *,float),transform_vector(void *,void *,void *),FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float),matrix_mul_vec3(void *,void *,void *);
 extern float math_fabs(float),FastVecDot(void *,void *),square_root(float);
@@ -28,7 +29,7 @@ static inline void TransformPoint(float *dst,void *src,void *m)
 }
 
 /* Draws the reflective container moby: 57 vertices, 42 faces (RAC1 draw_gadgebot_spawn_container). */
-void DrawGadgebotSpawnContainer(char *moby){
+void DrawGadgebotSpawnContainer(Moby *moby){
  ReflectPacket packet __attribute__((aligned(16)));
  typedef unsigned int ReflectQ __attribute__((mode(TI)));
  typedef union {float f[4];ReflectQ q;} ReflectVec;
@@ -37,8 +38,8 @@ void DrawGadgebotSpawnContainer(char *moby){
  ReflectVec view_dir,face_normal,vertex_normal,reflection;
  float (*verts)[4];
  int near=0,i,j,index;float scale,denom;u64 flags;
- scale=F(moby,0x2c)/F(*(char **)(moby+0x24),0x24);
- vec_scale_to_length(transform.row[0].f,moby+0xc0,scale);vec_scale_to_length(transform.row[1].f,moby+0xd0,scale);vec_scale_to_length(transform.row[2].f,moby+0xe0,scale);
+ scale=F(moby,0x2c)/F(moby->pclass,0x24);
+ vec_scale_to_length(transform.row[0].f,moby->rot_rows,scale);vec_scale_to_length(transform.row[1].f,moby->rot_rows[1],scale);vec_scale_to_length(transform.row[2].f,moby->rot_rows[2],scale);
  transform.row[3].f[0]=F(moby,0x10);transform.row[3].f[1]=F(moby,0x14);transform.row[3].f[2]=F(moby,0x18);transform.row[3].f[3]=1;
  if(math_fabs(g_hero_l03_state_alias.pos[0]-F(moby,0x10))<16&&math_fabs(g_hero_l03_state_alias.pos[1]-F(moby,0x14))<16)near=1;
  if(near!=0){

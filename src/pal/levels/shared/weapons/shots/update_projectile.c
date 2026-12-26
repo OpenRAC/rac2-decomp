@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0042CC68, the PAL copy of func_L05_00427238: the same C, where rename func_L05_004276E8 becomes func_PAL_L05_0042D118; rename func_L05_00424990 becomes func_PAL_L05_0042A240; lit 10 becomes 8. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(void *a, void *b, void *c);
 
@@ -47,10 +48,10 @@ static __inline__ void ShotEndFlight(char *object, char *state)
  * collision.point loads merge through their shared REG_EQUIV constant, which leaves a dead lui
  * before the impact code, so one shared label does not reproduce it.
  */
-void UpdateProjectile_pal(char *object)
+void UpdateProjectile_pal(Moby *object)
 {
     float old[4], pos[4], step[4], random[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int hit;
     int i;
     char *particle;
@@ -60,36 +61,36 @@ void UpdateProjectile_pal(char *object)
     float x;
     Collision *collision;
 
-    qcopy(old, object + 0x10);
-    FastVecAdd(object + 0x10, object + 0x10, state);
-    *(float *)(object + 0x2C) += 0.07f;
-    if (*(float *)(object + 0x2C) > *(float *)(*(char **)(object + 0x24) + 0x24))
-        *(float *)(object + 0x2C) = *(float *)(*(char **)(object + 0x24) + 0x24);
+    qcopy(old, object->position);
+    FastVecAdd(object->position, object->position, state);
+    object->scale += 0.07f;
+    if (object->scale > *(float *)(object->pclass + 0x24))
+        object->scale = *(float *)(object->pclass + 0x24);
     if (fast_dec_word_timer(state + 0x18)) {
         DeleteMoby(object);
         return;
     }
-    x = *(float *)(object + 0x10);
+    x = object->position[0];
     value = 2.0f;
     if (x < value || x > 1021.0f
-        || *(float *)(object + 0x14) < value || *(float *)(object + 0x14) > 1021.0f
-        || *(float *)(object + 0x18) < value || *(float *)(object + 0x18) > 1021.0f) {
+        || object->position[1] < value || object->position[1] > 1021.0f
+        || object->position[2] < value || object->position[2] > 1021.0f) {
         DeleteMoby(object);
         return;
     }
     if (fast_dec_word_timer(state + 0x28)) {
         hit = 0;
         radius = *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
-        if (coll_test_point(object + 0x10, 16, *(void **)(state + 0x20), radius)) {
+        if (coll_test_point(object->position, 16, *(void **)(state + 0x20), radius)) {
             hit = 1;
-            qcopy(object + 0x10, g_projectile_pos_scratch);
+            qcopy(object->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(old, object + 0x10, 16, *(void **)(state + 0x20), 0)) {
+        if (hit || CollLine(old, object->position, 16, *(void **)(state + 0x20), 0)) {
             collision = (Collision *)g_collision_l05_result;
             if (collision->hit) {
                 snd_play_from_class_bank(7, 0, object, 0xFBF);
-                qcopy(object + 0x10, &collision->point);
-                projectile_l05_impact_spawn_pal(object, state, object + 0x10);
+                qcopy(object->position, &collision->point);
+                projectile_l05_impact_spawn_pal(object, state, object->position);
                 ShotEndFlight(object, state);
                 return;
             }
@@ -102,20 +103,20 @@ void UpdateProjectile_pal(char *object)
         radius = 1.0f;
         if (*(int *)(state + 0x24))
             radius = 1.5f;
-        if (coll_test_point(object + 0x10, 16, *(void **)(state + 0x20), radius)) {
+        if (coll_test_point(object->position, 16, *(void **)(state + 0x20), radius)) {
             hit = 1;
-            qcopy(object + 0x10, g_projectile_pos_scratch);
+            qcopy(object->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(old, object + 0x10, 16, *(void **)(state + 0x20), 0)) {
+        if (hit || CollLine(old, object->position, 16, *(void **)(state + 0x20), 0)) {
             snd_play_from_class_bank(7, 0, object, 0xFBF);
-            qcopy(object + 0x10, &((Collision *)g_collision_l05_result)->point);
-            projectile_l05_impact_spawn_pal(object, state, object + 0x10);
+            qcopy(object->position, &((Collision *)g_collision_l05_result)->point);
+            projectile_l05_impact_spawn_pal(object, state, object->position);
             ShotEndFlight(object, state);
             return;
         }
     }
     qcopy(pos, old);
-    FastVecSub(step, object + 0x10, old);
+    FastVecSub(step, object->position, old);
     FastVecScale(step, step, 0.333f);
     for (i = 2; i >= 0; i--) {
         FastVecAdd(pos, pos, step);

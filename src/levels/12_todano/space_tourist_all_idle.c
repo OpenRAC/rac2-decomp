@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_moby_list_start __attribute__((sda));
 
@@ -59,31 +60,31 @@ s32 space_tourist_all_idle(s32 list_index) {
 }
 
 /* Arms the measured sub-object on the first entry. */
-void sub_object_start_move(u8 *object, u8 *source_obj, u8 *dims, s32 first_entry) {
+void sub_object_start_move(Moby *object, u8 *source_obj, u8 *dims, s32 first_entry) {
     f32 move_vec[4];
     u16 old_flags;
 
-    if (*(u8 *)(object + 0x43) != 0xA)
+    if (object->next_seq != 0xA)
         func_31DEF0(object, 0xA, 0, 5);
-    if (*(u8 *)(object + 0xBC) != 8)
+    if (object->unk_BC != 8)
         func_31E1D0(object, 8, 1);
-    func_2F1958(move_vec, source_obj, object + 0x10);
+    func_2F1958(move_vec, source_obj, object->position);
     func_323F98(move_vec, 0.16666667f);
-    func_2F1928(object + 0x10, object + 0x10, move_vec);
-    func_321940(object + 0xF8, 0, *(f32 *)(dims + 8), 0.20943954f);
+    func_2F1928(object->position, object->position, move_vec);
+    func_321940(&object->rot[2], 0, *(f32 *)(dims + 8), 0.20943954f);
     if (first_entry != 0) {
-        old_flags = *(u16 *)(object + 0x34);
+        old_flags = object->flags;
         g_tourist_wait_counter = g_tourist_wait_counter + 1;
-        *(s32 *)(object + 0x98) = 0;
-        *(u16 *)(object + 0x34) = (old_flags | 0x41) & 0xEFFF;
-        func_3239B8(object, object + 0x10, -1, 1.0f, 0.0f);
+        object->collision = 0;
+        object->flags = (old_flags | 0x41) & 0xEFFF;
+        func_3239B8(object, object->position, -1, 1.0f, 0.0f);
         func_31E1D0(object, 1, 0);
     }
 }
 
 /* Steps the measured slot timer and restarts the tracked sub-object. */
-void slot_timers_update(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void slot_timers_update(Moby *object) {
+    u8 *state = object->pvars;
     u16 age;
 
     if (*(u8 *)(state + 0x2EA) != 0) {
@@ -96,9 +97,9 @@ void slot_timers_update(u8 *object) {
     func_2F15C8(state + 0x2E2);
     func_2F15C8(state + 0x2E6);
     func_2F15C8(state + 0x2E8);
-    age = *(u16 *)(object + 0x96);
+    age = object->state_time;
     if (age <= 0xFFFE)
-        *(u16 *)(object + 0x96) = age + 1;
+        object->state_time = age + 1;
     func_3296A8(*(void **)(state + 0x2F8), state + 0x420, 3, g_slot_timer_effect_param, 1);
 }
 
@@ -157,11 +158,11 @@ extern float g_guard_zone_range __attribute__((sda));
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
    clears it when the target leaves the object's zone. */
-void guard_creature_update(u8 *creature) {
-    u8 *vars=*(u8 **)(creature+0x68);
-    if(!creature[0x20]) {
-        *(short *)(*(u8 **)(creature+0x24)+0x46)=5;
-        *(u16 *)(creature+0x34)|=0x1000;
+void guard_creature_update(Moby *creature) {
+    u8 *vars=creature->pvars;
+    if(!creature->state) {
+        *(short *)(creature->pclass+0x46)=5;
+        creature->flags|=0x1000;
         vars[0x48]=FloatToInt(15.0f);vars[0x4A]=FloatToInt(6.0f);
         vars[0x29]=1;
         vars[0x70]=8; *(int *)(vars+0xA8)=3; vars[0x71]=11; vars[0x72]=11;
@@ -175,7 +176,7 @@ void guard_creature_update(u8 *creature) {
         if(*(float *)(vars+0x370)==0) *(float *)(vars+0x370)=24;
         if(*(int *)(vars+0x140)) *(float *)(vars+0x20)=1;
         vars[0x28]=3;
-        qcopy_nc(vars+0x340,creature+0x10);
+        qcopy_nc(vars+0x340,creature->position);
         *(u8 **)(vars+0x198)=vars+0x240;*(u8 **)(vars+0x19C)=vars+0x2C0;
         *(float *)(vars+0x184)=1;*(float *)(vars+0x154)=0.25f;*(float *)(vars+0x150)=0.5f;
         *(float *)(vars+0x158)=0.4f;*(float *)(vars+0x15C)=0.4f;
@@ -184,15 +185,15 @@ void guard_creature_update(u8 *creature) {
         if(*(int *)(vars+0x378)!=-1) moby_set_state(creature,14,5);
         else if(*(int *)(vars+0x13C)==-1) {
             moby_set_state(creature,1,0);
-            if(creature[0x43]) anim_start_blended(creature,0,0,0);
+            if(creature->next_seq) anim_start_blended(creature,0,0,0);
         } else {
             moby_set_state(creature,9,4);
-            if(creature[0x43]!=14) anim_start_blended(creature,14,0,0);
-            *(float *)(creature+0x18)+=4;*(int *)(creature+0x98)=0;
-            *(u16 *)(creature+0x34)=(*(u16 *)(creature+0x34)|0x41)&0xEFFF;
+            if(creature->next_seq!=14) anim_start_blended(creature,14,0,0);
+            creature->position[2]+=4;creature->collision=0;
+            creature->flags=(creature->flags|0x41)&0xEFFF;
         }
     }
-    if(creature[0x31] && fast_vec_dist(creature+0x10,g_hero_prev_position)<24) {moby_update_ground_check(creature);creature[0x6F]=22;}
+    if(creature->in_view && fast_vec_dist(creature->position,g_hero_prev_position)<24) {moby_update_ground_check(creature);creature->shadow_range=22;}
     if(moby_apply_damage_to_object(creature,vars+0x60,0)) squirrel_alert_group(creature);
     *(short *)(vars+0x364)=weapon_select_aim_target(creature,-1,0,0,*(float *)(vars+0x36C),3);
     if(*(u8 **)(vars+0x120)) *(u8 **)(vars+0x368)=*(u8 **)(vars+0x120); else *(u8 **)(vars+0x368)=g_hero_moby;
@@ -228,12 +229,12 @@ extern int fast_dec_word_timer(void *);
 
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
    the second argument of func_00288E18). */
-void UpdateTodanoSubtitleTriggers(u8 *creature) {
-    u8 *vars = *(u8 **)(creature + 0x68);
+void UpdateTodanoSubtitleTriggers(Moby *creature) {
+    u8 *vars = creature->pvars;
 
-    switch (creature[0x20]) {
+    switch (creature->state) {
     case 0:
-        creature[0x30] = 255;
+        creature->update_dist = 255;
         *(int *)(vars + 0x10) = -1;
         moby_set_state(creature, 1, -1);
         break;

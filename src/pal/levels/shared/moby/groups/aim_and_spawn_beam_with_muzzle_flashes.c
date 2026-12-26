@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
@@ -12,7 +13,6 @@ extern WeaponEntry g_weapon_l00_table[];
 extern unsigned char g_item_slot_to_record[];
 extern int g_active_tether_object;
 extern char *g_collision_result[];
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int gfx_add_point_light(void *, float, float, unsigned int);
 extern void math_compute_aim_direction(char *, char *, float, float, float);
@@ -28,10 +28,10 @@ extern int moby_is_in_special_class_range(char *);
 extern char *part_spawn_ground_effect(void *, int, unsigned int, int, int, float, float, void *, float, int);
 
 /* Aim and spawn a beam, then flash four layers around its muzzle. */
-void AimAndSpawnBeamWithMuzzleFlashes_pal(char *moby)
+void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
 {
     Vector origin, velocity, targetPosition, delta, unit;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
     char *beam;
     float speed = (g_weapon_l00_table + g_item_slot_to_record[0x17])->speed * 0.020000001f;
@@ -40,7 +40,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(char *moby)
     char *collision;
     if (H->h[4726] == 1) {
         moby_transform_joint_to_world(moby, 0, (char *)origin);
-        vec_scale_to_length(velocity, moby+0xD0, -speed);
+        vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     } else {
         moby_transform_joint_to_world(moby, 0, (char *)origin);
         vec_scale_to_length(velocity, (&H->f[472]), speed);
@@ -68,9 +68,9 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(char *moby)
             mode = 2;
         }
     }
-    FastVecScale(targetPosition, moby+0xD0, -1.5f);
-    FastVecAdd(targetPosition, targetPosition, moby + 0x10);
-    FastVecScale(delta, moby + 0xC0, 0.275f);
+    FastVecScale(targetPosition, moby->rot_rows[1], -1.5f);
+    FastVecAdd(targetPosition, targetPosition, moby->position);
+    FastVecScale(delta, moby->rot_rows, 0.275f);
     FastVecAdd(targetPosition, targetPosition, delta);
     if (coll_process_hit(targetPosition, 1, H->ptr[2212], 0, 1.0f) &&
         (((collision = g_collision_result[6]) && (model = *(char **)(collision + 0x24)) && *(short *)(model + 0x46) == 5) ||

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L11_003DCEB0: a Joba moby's update. State 0 moves it along its velocity and, on a
    func_002761F8 hit, snaps to the hit point and switches to state 1; state 1 counts frames
@@ -22,31 +23,31 @@ extern void moby_set_state(void *, int, int);
 
 /* Updates the Hoverbike Race Bomb (moby class 2679). It flies along its path, lands on a
    hit, and blows up when something touches it or after a short time. */
-void hoverbike_bomb_update(u8 *moby) {
+void hoverbike_bomb_update(Moby *moby) {
     u8 vec[16] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     s32 expired = 0;
-    u8 state = moby[0x20];
+    u8 state = moby->state;
 
     switch (state) {
     case 0:
-        FastVecAdd(vec, moby + 0x10, vars);
+        FastVecAdd(vec, moby->position, vars);
         *(f32 *)(vars + 8) = *(f32 *)(vars + 8) - *(f32 *)(vars + 0xC);
-        if (CollLine(moby + 0x10, vec, 2, 0, 0) != 0) {
-            qcopy(moby + 0x10, g_aim_position);
-            *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + g_bomb_fall_rate * g_bomb_velocity_scale;
+        if (CollLine(moby->position, vec, 2, 0, 0) != 0) {
+            qcopy(moby->position, g_aim_position);
+            moby->position[2] = moby->position[2] + g_bomb_fall_rate * g_bomb_velocity_scale;
             moby_set_state(moby, 1, -1);
         } else {
-            qcopy(moby + 0x10, vec);
+            qcopy(moby->position, vec);
         }
         break;
     case 1:
-        *(u16 *)(moby + 0x96) += 1;
-        if (*(u16 *)(moby + 0x96) >= 0x79) expired = state;
+        moby->state_time += 1;
+        if (moby->state_time >= 0x79) expired = state;
         break;
     }
     if (moby_get_hit(moby, -1, 0) != 0 || expired != 0) {
-        SpawnExplosionEffects(moby, g_identity_l11_matrix, moby + 0x10, g_bomb_explosion_size, 1.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+        SpawnExplosionEffects(moby, g_identity_l11_matrix, moby->position, g_bomb_explosion_size, 1.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         PlayMobySound(0, 0, moby);
         DeleteMoby(moby);
     }

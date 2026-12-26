@@ -1,7 +1,6 @@
-#include "names.h"
-typedef unsigned char u8;
-typedef signed char s8;
-typedef float f32;
+#include "common.h"
+#include "structs/moby.h"
+
 extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_pull_anim_index;
@@ -23,22 +22,22 @@ extern float FastSin(float);
 extern float IntToFloat(int);
 
 /* Pulls the object toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed. */
-int object_pull_toward_hero(u8 *object) {
+int object_pull_toward_hero(Moby *object) {
     float delta[4];
-    u8 *data = *(u8 **)(object + 0x68);
+    u8 *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
-    if (object[0x43] != g_pull_anim_index)
+    if (object->next_seq != g_pull_anim_index)
         anim_start_blended(object, g_pull_anim_index, 0, 10);
     if (g_hero_l04_moby) {
-        heading = fast_arc_tan(*(float *)(object + 0x10) - *(float *)(g_hero_l04_moby + 0x10),
-                               *(float *)(object + 0x14) - *(float *)(g_hero_l04_moby + 0x14));
-        angle = FastAddRotations(*(float *)(object + 0xF8),
-            fast_subtract_rotations(heading, *(float *)(object + 0xF8)) * 0.1f);
+        heading = fast_arc_tan(object->position[0] - *(float *)(g_hero_l04_moby + 0x10),
+                               object->position[1] - *(float *)(g_hero_l04_moby + 0x14));
+        angle = FastAddRotations(object->rot[2],
+            fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
         target = g_hero_l04_moby + 0x10;
-        *(float *)(object + 0xF8) = angle;
-        FastVecSub((char *)delta, (char *)target, (char *)object + 0x10);
+        object->rot[2] = angle;
+        FastVecSub((char *)delta, (char *)target, object->position);
         delta[2] -= *(float *)(data + 0x220);
         length = FastVecLength(delta);
         if (length != 0.0f) {
@@ -48,18 +47,18 @@ int object_pull_toward_hero(u8 *object) {
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
-            FastVecAdd(object + 0x10, object + 0x10, delta);
+            FastVecAdd(object->position, object->position, delta);
             delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_pull_side_speed;
             delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_pull_side_speed;
             delta[2] = 0.0f;
-            FastVecAdd(object + 0x10, object + 0x10, delta);
+            FastVecAdd(object->position, object->position, delta);
         }
         decay = IntToFloat(g_pull_decay_value);
         minimum = g_pull_min_value;
-        *(float *)(object + 0x2C) -= *(float *)(data + 0x230) / decay;
-        if (*(float *)(object + 0x2C) < minimum)
-            *(float *)(object + 0x2C) = minimum;
-        ratio = *(float *)(object + 0x2C) / *(float *)(data + 0x230);
+        object->scale -= *(float *)(data + 0x230) / decay;
+        if (object->scale < minimum)
+            object->scale = minimum;
+        ratio = object->scale / *(float *)(data + 0x230);
         if (ratio > 1.0f)
             ratio = 1.0f;
         scale = g_pull_base_scale + (*(float *)(data + 0x30) - g_pull_base_scale) * ratio;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
@@ -16,7 +17,6 @@ extern f32 math_random_float_range(f32,f32);
 extern f32 fast_arc_tan(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 FastAddRotations(f32, f32);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
@@ -65,29 +65,29 @@ extern u32 g_contact_moby_list[];
 /* func_L01_003DBF38 is defined in L01_003DBF38-qcopy-barrier.c. */
 
 /* Aims at the target and spews fire-like sparks and smoke, and lights up the spot it hits. */
-void muckdweller_fire_spit_shot(u8 *obj, s32 skip) {
+void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 end[4] __attribute__((aligned(16)));
     f32 tmp[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
     f32 particlePos[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(obj + 0x10, *(u8 **)(state + 0x2F0) + 0x10);
-    height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - *(f32 *)(obj + 0x18);
-    angle = fast_subtract_rotations(fast_arc_tan(distance, height), *(f32 *)(obj + 0xF4));
+    distance = vec_distance_xy(obj->position, *(u8 **)(state + 0x2F0) + 0x10);
+    height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - obj->position[2];
+    angle = fast_subtract_rotations(fast_arc_tan(distance, height), obj->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
-    angle = FastAddRotations(angle, *(f32 *)(obj + 0xF4));
-    yaw = *(f32 *)(obj + 0xF8);
+    angle = FastAddRotations(angle, obj->rot[1]);
+    yaw = obj->rot[2];
 
     moby_transform_joint_to_world(obj, 0, pos);
-    vec_scale_to_length(tmp, obj + 0xC0, -0.4f);
+    vec_scale_to_length(tmp, obj->rot_rows, -0.4f);
     FastVecAdd(pos, pos, tmp);
-    vec_scale_to_length(tmp, obj + 0xE0, 0.3f);
+    vec_scale_to_length(tmp, obj->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, tmp);
 
     if (*(s16 *)(*(u8 **)(state + 0x2F0) + 0xAA) == 0xB1A) {
@@ -226,48 +226,48 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 matrix[16] __attribute__((aligned(16)));
-    u8 *obj = moby_arg;
-    u8 *state = *(u8 **)(obj+0x68);
-    u8 *target;
+    Moby *obj = moby_arg;
+    u8 *state = obj->pvars;
+    Moby *target;
     u8 *path;
     s32 index = *(s32 *)(state+0x410);
     if (index != -1) {
         target = (u8 *)&g_moby_l01_table[index];
         if (!target) return;
-        if (*(s16 *)(target+0xAA) == 0xA56) {
-            if (vec_distance_xy(obj+0x10,target+0x10)>1.0f) {
-                FastVecSub(delta,obj+0x10,target+0x10);
+        if (target->oclass == 0xA56) {
+            if (vec_distance_xy(obj->position,target->position)>1.0f) {
+                FastVecSub(delta,obj->position,target->position);
                 vec_scale_to_length(delta,delta,1.0f);
-                FastVecAdd(pos,target+0x10,delta);
-            } else qcopy(pos,obj+0x10);
-            if (pos[2] < *(f32 *)(target+0x18)+0.01f)
-                pos[2] = *(f32 *)(target+0x18)+0.011f;
-        } else if (*(s16 *)(target+0xAA) == 0xA53) {
-            matrix_from_basis_rows(matrix,target+0xC0);
-            FastVecSub(delta,obj+0x10,target+0x10);
+                FastVecAdd(pos,target->position,delta);
+            } else qcopy(pos,obj->position);
+            if (pos[2] < target->position[2]+0.01f)
+                pos[2] = target->position[2]+0.011f;
+        } else if (target->oclass == 0xA53) {
+            matrix_from_basis_rows(matrix,target->rot_rows);
+            FastVecSub(delta,obj->position,target->position);
             transform_vector(delta,delta,matrix);
             if (delta[0]>2.0f) delta[0]=2.0f;
             else if (delta[0]<-2.0f) delta[0]=-2.0f;
             if (delta[1]>5.0f) delta[1]=5.0f;
             else if(delta[1]<-5.0f) delta[1]=-5.0f;
             if (delta[2]<0.01f) delta[2]=0.01f;
-            matrix_mul_vec3(delta,delta,target+0xC0);
-            FastVecAdd(pos,target+0x10,delta);
-        } else qcopy(pos,obj+0x10);
-        FastVecSub(delta,pos,obj+0x10);
+            matrix_mul_vec3(delta,delta,target->rot_rows);
+            FastVecAdd(pos,target->position,delta);
+        } else qcopy(pos,obj->position);
+        FastVecSub(delta,pos,obj->position);
         clamp_vector_length(delta,delta,0.10000000894069671631f);
-        FastVecAdd(obj+0x10,obj+0x10,delta);
-        if (*(f32 *)(obj+0x18)<pos[2]) *(f32 *)(obj+0x18)=pos[2]+0.001f;
+        FastVecAdd(obj->position,obj->position,delta);
+        if (obj->position[2]<pos[2]) obj->position[2]=pos[2]+0.001f;
     } else {
         s32 pathIndex=*(s32 *)(state+0x1FC);
         if(pathIndex!=-1) {
             path=g_path_l01_table[pathIndex];
-            if(path && !point_in_path_xy(obj+0x10,path+0x10,*(s32 *)path)) qcopy(obj+0x10,fallback);
+            if(path && !point_in_path_xy(obj->position,path+0x10,*(s32 *)path)) qcopy(obj->position,fallback);
         }
         {
-            u8 *other = *(u8 **)(state + 0x248);
-            if (other && (*(s16 *)(other + 0xAA) == 0xA56 ||
-                          *(s16 *)(other + 0xAA) == 0xA53))
+            Moby *other = *(u8 **)(state + 0x248);
+            if (other && (other->oclass == 0xA56 ||
+                          other->oclass == 0xA53))
                 *(s32 *)(state + 0x410) = (AttachObject *)other - g_moby_l01_table;
         }
     }
@@ -290,15 +290,15 @@ extern s32 fast_dec_word_timer(void *);
 extern void value_set_and_smooth(void *, void *, s32, s32, f32);
 
 /* Counts timers down for this object and wraps up its extra update work. */
-void muckdweller_tick_timers(u8 *moby)
+void muckdweller_tick_timers(Moby *moby)
 {
     u32 value;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     gfx_update_color_fade(moby, vars + 0x100);
-    value = *(u16 *)(moby + 0x96);
+    value = moby->state_time;
     if (value <= 0xFFFE) {
-        *(u16 *)(moby + 0x96) = value + 1;
+        moby->state_time = value + 1;
     }
     FastDecTimer(vars + 0x3D8);
     fast_dec_word_timer(vars + 0x404);
@@ -420,7 +420,6 @@ void pose_ease_update(PoseMoby *m)
 
 /* func_L01_003ECCF8 */
 extern f32 FastAddRotations(f32, f32);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern f32 FastSin(f32);
 extern s32 FloatToInt(f32);
 extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
@@ -434,22 +433,22 @@ extern LevelSaveState g_level_save_state_backup;
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
    D_0019B4A8) or its id is already collected; then marks it and its linked record active
    and plays sound 0x8A1 once. */
-void collectible_marker_update(u8 *obj) {
+void collectible_marker_update(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     f32 dist;
     s32 shade;
     u16 id;
     u32 color;
     if (!state) return;
     *(f32 *)(state + 4) = FastAddRotations(*(f32 *)(state + 4), 0.10471977293491364f);
-    if (obj[0x20] == 0) {
+    if (obj->state == 0) {
         moby_transform_joint_to_world(obj, 0, pos);
         dist = vec_distance_xy(g_hero_state.pos, pos);
         *(s32 *)(state + 8) = 0;
         if (g_hero_state.object == obj && g_hero_state.active && dist < 0.5f) {
             u16 objectId;
-            objectId = *(u16 *)(obj + 0xB2);
+            objectId = (u16)obj->uid;
             if (objectId & 1) {
                 if (((g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] >> 4) & 7) != 7)
                     g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] += 16;
@@ -458,15 +457,15 @@ void collectible_marker_update(u8 *obj) {
                     g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] += 1;
             }
         }
-        if (obj[0xB0] != 255) {
+        if (obj->mission != 255) {
             s32 nibble;
-            id = *(u16 *)(obj + 0xB2);
+            id = (u16)obj->uid;
             if (g_level_save_state_backup.collected[(s16)id] != 0) goto activate;
             nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index[0] << 10)];
             if ((id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
-                obj[0x20] = 1;
-                obj[0xBC] = 1;
+                obj->state = 1;
+                obj->unk_BC = 1;
                 if (*(s32 *)state != -1) g_moby_l01_table[*(s32 *)state].data[0xBC] = 1;
             }
         }
@@ -474,13 +473,13 @@ activate:
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;
-        *(u32 *)(obj + 0x78) = (shade << 16) | color | shade;
+        obj->glow_color = (shade << 16) | color | shade;
     } else {
         if (!*(s32 *)(state + 8)) {
             snd_play_from_class_bank(0, 0, obj, 0x8A1);
             *(s32 *)(state + 8) = 1;
         }
-        *(u32 *)(obj + 0x78) = 0x80208010;
+        obj->glow_color = 0x80208010;
     }
 }
 
@@ -491,10 +490,10 @@ activate:
 /* func_L01_0040F118 is in L01_0040F118-g8.c. */
 
 /* Wakes the object on its first update by making it fully visible and switching state. */
-void moby_wake_on_first_update(u8 *moby) {
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x30) = 0xFF;
-        *(u8 *)(moby + 0x20) = 1;
+void moby_wake_on_first_update(Moby *moby) {
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
+        moby->state = 1;
     }
 }
 
@@ -521,8 +520,8 @@ void moby_wake_on_first_update(u8 *moby) {
 /* func_L01_004171C8 is in L01_004171C8-g8.c. */
 
 /* Sets two flag bits on the object. */
-void moby_set_flag_bits(u8 *moby) {
-    *(u16 *)(moby + 0x34) |= 0x802;
+void moby_set_flag_bits(Moby *moby) {
+    moby->flags |= 0x802;
 }
 
 /* func_L01_0041C970 is in L01_003DA740-g8.c. */

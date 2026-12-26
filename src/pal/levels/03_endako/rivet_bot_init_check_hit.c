@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L03_00422F18, the PAL copy of func_L03_0041DAD0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L03_0041E240 becomes func_PAL_L03_00423688. */
 #include "common.h"
+#include "structs/moby.h"
 extern int FloatToInt(float);
 extern void moby_set_state(void *, int, int);
 extern float g_rivet_bot_rate_c __attribute__((sda));
@@ -18,10 +19,10 @@ extern void rivet_bot_mark_stream_pal(u8 *);
 typedef struct { u8 pad[0x120]; f32 rate[3]; } RateView;
 
 /* Rivet bot init and hit check: sets it up on its first frame, then marks the stream when it is hit (PAL). */
-void rivet_bot_init_check_hit_pal(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void rivet_bot_init_check_hit_pal(Moby *moby) {
+    u8 *state = moby->pvars;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         state[0x48] = FloatToInt(20.0f);
         state[0x4A] = FloatToInt(14.399999618530273f);
         state[0x60] = 7;
@@ -29,7 +30,7 @@ void rivet_bot_init_check_hit_pal(u8 *moby) {
         *(s32 *)(state + 0x98) = 3;
         *(f32 *)(state + 0x80) = 0.5f;
         *(f32 *)(state + 0x84) = 0.5f;
-        *(f32 *)(state + 0x90) = *(f32 *)(moby + 0x18) - 2.0f;
+        *(f32 *)(state + 0x90) = moby->position[2] - 2.0f;
         *(s32 *)(state + 0x138) |= 0x15;
         *(f32 *)(state + 0x134) = 0.05000000074505806f;
         *(f32 *)(state + 0x104) = 0.25f;
@@ -46,13 +47,13 @@ void rivet_bot_init_check_hit_pal(u8 *moby) {
             return;
         }
         moby_set_state(moby, 1, 0);
-        if (moby[0x43] != 0)
+        if (moby->next_seq != 0)
             anim_start_blended_pal(moby, 0, 0, 0);
     }
-    if (moby[0x31] != 0) {
-        if (fast_vec_dist(moby + 0x10, g_camera_pose_buffer) < 48.0f) {
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, g_camera_pose_buffer) < 48.0f) {
             moby_update_ground_check(moby);
-            moby[0x6F] = 0x2D;
+            moby->shadow_range = 0x2D;
         }
     }
     ((RateView *)state)->rate[2] = g_rivet_bot_rate_c * 0.020000001f;

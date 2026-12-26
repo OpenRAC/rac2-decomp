@@ -23,12 +23,13 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L01_00397950_00(s32);
 
 /* Sets up a moby's private data when it is created: three random values and some preset limits. */
-void moby_init_randomized_vars(void *moby) {
-    s32 *vars  = *(s32 **)((u8 *)moby + 0x68);
+void moby_init_randomized_vars(Moby *moby) {
+    s32 *vars  = moby->pvars;
     f32 *values  = (f32 *)((u8 *)vars + 0x20);
     s32 count  = 3;
     s32 *slot ;

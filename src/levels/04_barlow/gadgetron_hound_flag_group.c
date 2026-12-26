@@ -1,14 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed char s8;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -32,7 +24,7 @@ void gadgetron_hound_flag_group(u8 *object) {
     u8 *mobyPool;
     u8 *idList;
     u16 *idPtr;
-    char *other;
+    Moby *other;
 
     if (object[0x21] == 0xFF)
         return;
@@ -43,9 +35,9 @@ void gadgetron_hound_flag_group(u8 *object) {
     mobyPool = g_moby_l04_pool;
     for (;;) {
         other = (char *)(mobyPool + (*idPtr & 0x7FFF) * 256);
-        if ((s8)other[0x20] >= 0) {
-            if (*(s16 *)(other + 0xAA) == MOBY_CLASS_GADGETRON_HOUND_OF_CUDDLY_DEATH) {
-                *(u16 *)(*(u32 *)(other + 0x68) + 0x306) = 1;
+        if ((s8)(s8)other->state >= 0) {
+            if (other->oclass == MOBY_CLASS_GADGETRON_HOUND_OF_CUDDLY_DEATH) {
+                *(u16 *)((u32)other->pvars + 0x306) = 1;
             }
         }
         if ((s16)*idPtr < 0)
@@ -60,7 +52,7 @@ void tribesman_flag_group(u8 *object) {
     u8 *mobyPool;
     u8 *idList;
     u16 *idPtr;
-    char *other;
+    Moby *other;
 
     if (object[0x21] == 0xFF)
         return;
@@ -71,9 +63,9 @@ void tribesman_flag_group(u8 *object) {
     mobyPool = g_moby_l04_pool;
     for (;;) {
         other = (char *)(mobyPool + (*idPtr & 0x7FFF) * 256);
-        if ((s8)other[0x20] >= 0) {
-            if (*(s16 *)(other + 0xAA) == MOBY_CLASS_TRIBESMAN) {
-                char *vars = *(char **)(other + 0x68);
+        if ((s8)(s8)other->state >= 0) {
+            if (other->oclass == MOBY_CLASS_TRIBESMAN) {
+                char *vars = other->pvars;
                 *(u16 *)(vars + 0x276) = 1;
                 *(u32 *)(vars + 0x574) += 1;
             }
@@ -130,7 +122,7 @@ extern L04Base004 g_conversation_entry_list;
 
 /* Walks the level's list of objects and, for the one with the object's own id, asks the
    level's helper to clear it and sets the level's three timers. */
-void conversation_clear_target_on_talk(u8 *object) {
+void conversation_clear_target_on_talk(Moby *object) {
     u32 *entry;
     s32 i;
 
@@ -138,7 +130,7 @@ void conversation_clear_target_on_talk(u8 *object) {
         if (g_unlocked_item_flags != 0) {
             for (i = 0; i < g_conversation_entry_list.count; i++) {
                 entry = g_conversation_entry_list.entries[i];
-                if (*(s16 *)((u8 *)entry + 0xAA) == *(s16 *)(object + 0xAA)) {
+                if (*(s16 *)((u8 *)entry + 0xAA) == object->oclass) {
                     if (g_effect_reset_byte_b == 0) {
                         func_3325E0(entry, 0, &g_effect_reset_byte_a);
                         g_effect_scale_x = 2.75f;
@@ -154,18 +146,18 @@ void conversation_clear_target_on_talk(u8 *object) {
 /* State 0 arms the object and moves it to state 1; state 1 moves to state 2 once func_002A9640
    finds a match while the state word is clear; state 2 makes the three func_002ABBB8 calls,
    sets bit 2 of byte +0x1E of every entity of the group at +4 and calls func_0029F338. */
-void barlow_effect_burst_update(u8 *object)
+void barlow_effect_burst_update(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     f32 A[4] __attribute__((aligned(16)));
     f32 B[4] __attribute__((aligned(16)));
     u16 *idPtr;
     u8 *entity;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x31] = 0;
-        *(u16 *)(object + 0x34) |= 1;
+        object->in_view = 0;
+        object->flags |= 1;
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -173,7 +165,7 @@ void barlow_effect_burst_update(u8 *object)
             if (*(s32 *)state == 0)
                 moby_set_state(object, 2, -1);
         }
-        object[0xA8] = 0xFF;
+        object->hit_slot = 0xFF;
         break;
     case 2:
         ScatterObjectPieces(object, g_barlow_burst_scatter_a, g_barlow_burst_scatter_b, g_barlow_burst_scatter_c, 0x7F, 0,

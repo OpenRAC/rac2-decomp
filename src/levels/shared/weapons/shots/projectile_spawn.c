@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L09_003AE8C8 needs -g (its divisions keep their two-nop hazard pairs). */
 
@@ -18,7 +19,6 @@ typedef struct {
     int a, b;
 } ProjectileState;
 
-extern char *CreateMoby(int);
 extern char g_hero_state_block[];
 extern float g_projectile_spawn_factor __attribute__((sda));
 extern void FastVecCross(void *, void *, void *);
@@ -36,22 +36,22 @@ extern void func_002A0F48(char *);
 char *projectile_l09_spawn(void *pos, char *owner, float damage, float range, float hit_force, void *dir, int a,
                         int b, float explosion_scale)
 {
-    char *moby = CreateMoby(0x5DE /* moby class 1502 */);
+    Moby *moby = CreateMoby(0x5DE /* moby class 1502 */);
 
     if (moby) {
         float length, flight_ticks, scale_factor;
-        ProjectileState *vars = *(ProjectileState **)(moby + 0x68);
+        ProjectileState *vars = moby->pvars;
 
-        *(unsigned char *)(moby + 0x30) = 255;
-        *(short *)(moby + 0x34) = 256;
-        *(unsigned char *)(moby + 0x20) = 0;
+        moby->update_dist = 255;
+        moby->flags = 256;
+        moby->state = 0;
         qcopy(&vars->direction, dir);
-        qcopy(moby + 0x10, pos);
+        qcopy(moby->position, pos);
         vars->range = range;
-        qcopy(moby + 0xC0, &vars->direction);
-        FastVecCross(moby + 0xD0, moby + 0xC0, g_hero_state_block);
-        vec_scale_to_length(moby + 0xD0, moby + 0xD0, -1.0f);
-        FastVecCross(moby + 0xE0, moby + 0xD0, moby + 0xC0);
+        qcopy(moby->rot_rows, &vars->direction);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero_state_block);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         length = FastVecLength(dir);
         flight_ticks = vars->range / length;
         vars->ticks = FloatToInt(flight_ticks);
@@ -63,8 +63,8 @@ char *projectile_l09_spawn(void *pos, char *owner, float damage, float range, fl
         vars->b = b;
         vars->inverseTicks = 1.0f / length;
         vars->hit_force = hit_force;
-        *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * scale_factor;
-        *(unsigned char *)(moby + 0x20) = 0;
+        moby->scale = *(float *)(moby->pclass + 0x24) * scale_factor;
+        moby->state = 0;
         vars->explosion_scale = explosion_scale;
         projectile_init_direction(moby);
         PlayMobySound(0, 0, moby);

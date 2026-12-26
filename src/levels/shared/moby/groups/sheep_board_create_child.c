@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_00384CA8 is a unit of its own: the two sixteen-byte blocks the level
    copies need the opt-in grouped quadword-copy profile (-frac2-qcopy
@@ -10,22 +10,21 @@
 
 typedef int Quadword __attribute__((mode(TI)));
 
-extern void *CreateMoby(int id);
 extern void moby_set_state(void *object, unsigned char mode, int value);
 
 /* Creates the object the level names, fills its fields and its two sixteen-byte
    blocks, then hands it to the shared setup. */
 void *sheep_board_create_child(void *owner, void *position, void *velocity, unsigned int index)
 {
-    char *object = (char *)CreateMoby(0x1335 /* moby class 4917 */);
+    Moby *object = (char *)CreateMoby(0x1335 /* moby class 4917 */);
     char *child;
 
     if (object != 0) {
-        child = *(char **)(object + 0x68);
-        *(void **)(object + 0xB8) = owner;
-        *(unsigned char *)(object + 0x30) = 0xFF;
-        *(unsigned char *)(object + 0xBC) = index;
-        *(Quadword *)(object + 0x10) = *(Quadword *)position;
+        child = object->pvars;
+        object->parent = owner;
+        object->update_dist = 0xFF;
+        object->unk_BC = index;
+        *(Quadword *)object->position = *(Quadword *)position;
         *(Quadword *)child = *(Quadword *)velocity;
         moby_set_state(object, 2, -1);
     }

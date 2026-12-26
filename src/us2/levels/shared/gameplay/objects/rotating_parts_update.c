@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L00_003EC540, the USA v2.00 copy of func_L00_003EB0C0: the same C, where the entry
    count drops from 80 to 79 and the freed slot (0x40 + 79 * 0x50 = 0x18F0) keeps the z read at
@@ -48,22 +48,22 @@ typedef struct {
 } State;
 
 /* Spins a set of attached parts around one or two axes, driven by the tutorial point counter (US2: 79 parts). */
-void rotating_parts_update_us2(char *moby)
+void rotating_parts_update_us2(Moby *moby)
 {
     float angles[4];
     char matrix[48];
-    State *vars = *(State **)(moby + 0x68);
+    State *vars = moby->pvars;
     int i;
     int last_flag;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (vars->id == -1)
             break;
         {
             /* An int, not a byte constant: reload would otherwise reuse the -1 still in $v0. */
             int alpha = 255;
-            *(unsigned char *)(moby + 0x30) = alpha;
+            moby->update_dist = alpha;
         }
         BuildObjectAttachmentTransforms(moby, vars->entries, 0x4F, *((int *)&vars->id + 1), *(int *)&vars->id, vars->flags, 7, 0);
         if (!vars->present) {
@@ -72,14 +72,14 @@ void rotating_parts_update_us2(char *moby)
         }
         if (!vars->mode) {
             vars->update = 1;
-            *(unsigned short *)(moby + 0x34) |= 0x104;
-            euler_rotation_basis(moby + 0xC0, moby + 0xF0);
+            moby->flags |= 0x104;
+            euler_rotation_basis(moby->rot_rows, moby->rot);
         }
-        vars->start_z = *(float *)(moby + 0x18);
+        vars->start_z = moby->position[2];
         if (vars->first_angle != 0.0f)
             vars->first_angle *= 0.01745329424738884f;
         vars->first_velocity = FastSin(vars->first_angle) * vars->first_speed;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
         if (g_tutorial_points != vars->level)
@@ -91,16 +91,16 @@ void rotating_parts_update_us2(char *moby)
             moby_scale_owner_words_by_angles(moby, vars->second_speed * 0.01745329424738884f, &vars->second_angle,
                           vars->second_step * 0.0002908882452175021f, &vars->second_velocity, 0.00581776537001133f);
             if (vars->update)
-                euler_rotation_basis(moby + 0xC0, moby + 0xF0);
+                euler_rotation_basis(moby->rot_rows, moby->rot);
         }
         if (!vars->mode) {
             angles[0] = vars->angles[0] * 0.0002908882452175021f;
             angles[1] = vars->angles[1] * 0.0002908882452175021f;
             angles[2] = vars->angles[2] * 0.0002908882452175021f;
             euler_rotation_basis(matrix, angles);
-            multiply_matrix3x3(moby + 0xC0, moby + 0xC0, matrix);
+            multiply_matrix3x3(moby->rot_rows, moby->rot_rows, matrix);
             if (vars->second_step > 0.0f)
-                mat_get_euler_angles(moby + 0xC0, moby + 0xF0);
+                mat_get_euler_angles(moby->rot_rows, moby->rot);
         } else {
             i = 0;
             do {

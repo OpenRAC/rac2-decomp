@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern void gravity_get_up_direction(void *, void *, int);
@@ -19,14 +20,14 @@ extern char g_spark_burst_particle_def_b __attribute__((sda));
 extern char g_spark_burst_particle_def_d __attribute__((sda));
 
 /* Emits three effect particles at the object, then four spawns along its velocity at rising heights. */
-void part_emit_spark_burst_at_moby_pal(char *object)
+void part_emit_spark_burst_at_moby_pal(Moby *object)
 {
     Vec up, velocity, pos, pos2, pos3, pos4;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
     float angle, random, life, speed, spread, frame;
 
-    gravity_get_up_direction(object + 0x10, &up, 1);
+    gravity_get_up_direction(object->position, &up, 1);
     if (*(int *)(state + 4) != 0)
         return;
     frame = 0.020000001f;
@@ -39,22 +40,22 @@ void part_emit_spark_burst_at_moby_pal(char *object)
         speed *= frame;
         vec_build_spherical_offset(&velocity, speed, random, angle);
         life = math_random_float_range(0.65f, 0.85f) * 210000.0f;
-        pos.f[0] = *(float *)(object + 0x10) + math_random_signed_float_range(0.0f, spread);
-        pos.f[1] = *(float *)(object + 0x14) + math_random_signed_float_range(0.0f, spread);
-        pos.f[2] = *(float *)(object + 0x18) + math_random_signed_float_range(0.0f, spread);
+        pos.f[0] = object->position[0] + math_random_signed_float_range(0.0f, spread);
+        pos.f[1] = object->position[1] + math_random_signed_float_range(0.0f, spread);
+        pos.f[2] = object->position[2] + math_random_signed_float_range(0.0f, spread);
         part_spawn_spinning_particle_pal(life, &pos, &velocity, 0x4F808080, 0x08101010, math_random_int_range(29, 42), 1, 0.5f, 1, -1, 1);
     }
-    gravity_get_up_direction(object + 0x10, &velocity, 1);
+    gravity_get_up_direction(object->position, &velocity, 1);
     vec_scale_to_length(&velocity, &velocity, 0.2f);
-    qcopy_nc(&pos, object + 0x10);
+    qcopy_nc(&pos, object->position);
     pos.f[2] += math_random_float_range(0.1f, 0.4f);
     part_spawn_object_relative_particle(object, &pos, &velocity, &g_spark_burst_particle_def_c, math_random_int_below(2));
-    qcopy_nc(&pos2, object + 0x10);
+    qcopy_nc(&pos2, object->position);
     pos2.f[2] += math_random_float_range(0.9f, 1.2f);
     part_spawn_object_relative_particle(object, &pos2, &velocity, &g_spark_burst_particle_def_a, math_random_int_below(2));
-    qcopy_nc(&pos3, object + 0x10);
+    qcopy_nc(&pos3, object->position);
     pos3.f[2] += math_random_float_range(0.8f, 1.5f);
     part_spawn_object_relative_particle(object, &pos3, &velocity, &g_spark_burst_particle_def_b, math_random_int_below(2));
-    qcopy_nc(&pos4, object + 0x10);
+    qcopy_nc(&pos4, object->position);
     part_spawn_object_relative_particle(object, &pos4, &velocity, &g_spark_burst_particle_def_d, math_random_int_below(2));
 }

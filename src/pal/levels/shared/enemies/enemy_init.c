@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void DeleteMoby(void *);
 extern float math_random_angle(void);
 extern void moby_set_state(void *, int, int);
@@ -23,21 +24,21 @@ extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks
    hits and plays its starting animation. */
-void enemy_init_pal(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void enemy_init_pal(Moby *obj) {
+    char *vars = obj->pvars;
     char *entry;
     int hit;
-    if (*(unsigned char *)(obj + 0x20) == 0) {
+    if (obj->state == 0) {
         if (g_current_map_index[0] == 26) {
             if (g_tether_lock_active == 0) return;
-            coll_get_ground_distance_below(obj + 0x10, obj, obj + 0x10);
+            coll_get_ground_distance_below(obj->position, obj, obj->position);
             *(short *)(vars + 0x338) = 1;
-            *(int *)(obj + 0x9c) = 3;
-            *(unsigned short *)(obj + 0x34) |= 0x100;
-            *(float *)(vars + 0x90) = fast_vec_dist(obj + 0x10, g_arena_anchor_pos) - 1.5f;
+            obj->ray_collision = 3;
+            obj->flags |= 0x100;
+            *(float *)(vars + 0x90) = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
         } else {
-            *(int *)(obj + 0x9c) = 12;
-            *(float *)(vars + 0x90) = *(float *)(obj + 0x18) - 1.0f;
+            obj->ray_collision = 12;
+            *(float *)(vars + 0x90) = obj->position[2] - 1.0f;
         }
         if (*(int *)(vars + 0x210) == -1) {
             DeleteMoby(obj);
@@ -48,7 +49,7 @@ void enemy_init_pal(char *obj) {
             *(int *)(vars + 0x13c) = *(int *)(vars + 0x218) = **(int **)(entry + 0x3c);
         } else *(int *)(vars + 0x218) = -1;
         *(float *)(vars + 0x324) = func_002A7878_range(1.0f, 1.332999945f);
-        *(float *)(obj + 0x2c) = *(float *)(*(char **)(obj + 0x24) + 0x24) * *(float *)(vars + 0x324);
+        obj->scale = *(float *)(obj->pclass + 0x24) * *(float *)(vars + 0x324);
         *(char *)(vars + 0x48) = FloatToInt(15.0f);
         *(char *)(vars + 0x4a) = FloatToInt(6.4f);
         *(int *)(vars + 0x98) = 3;
@@ -75,28 +76,28 @@ void enemy_init_pal(char *obj) {
         *(float *)(vars + 0x1d0) = 0.080000006f;
         *(float *)(vars + 0x328) = math_random_angle();
         if (*(int *)(vars + 0x214)) {
-            *(int *)(obj + 0x98) = 0;
-            *(unsigned short *)(obj + 0x34) = (*(unsigned short *)(obj + 0x34) | 0x41) & 0xefff;
+            obj->collision = 0;
+            obj->flags = (obj->flags | 0x41) & 0xefff;
             moby_set_state(obj, 13, 4);
-            if (*(unsigned char *)(obj + 0x43) != 10) anim_start_blended_pal(obj, 10, 0, 0);
+            if (obj->next_seq != 10) anim_start_blended_pal(obj, 10, 0, 0);
         } else {
             moby_set_state(obj, 1, 0);
-            if (*(unsigned char *)(obj + 0x43)) anim_start_blended_pal(obj, 0, 0, 0);
+            if (obj->next_seq) anim_start_blended_pal(obj, 0, 0, 0);
         }
-        qcopy(vars + 0x2e0, obj + 0x10);
+        qcopy(vars + 0x2e0, obj->position);
     }
-    if (*(unsigned char *)(obj + 0x31) && fast_vec_dist(obj + 0x10, g_camera_l02_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l02_position) < 24.0f) {
         moby_update_ground_check(obj);
-        *(char *)(obj + 0x6f) = 22;
+        obj->shadow_range = 22;
     }
     hit = moby_apply_damage_to_object_pal(obj, vars + 0x50, 0);
     if (hit) {
         chickenbot_alert_group(obj);
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
-    if ((unsigned int)(*(unsigned char *)(obj + 0x95) - 3) >= 2)
+    if ((unsigned int)(obj->behavior - 3) >= 2)
         *(short *)(vars + 0x314) = weapon_select_aim_target(obj, *(int *)(vars + 0x210), 16.0f, 0.0f, 0, 0);
-    if (*(short *)(vars + 0x338)) gravity_get_up_direction(obj + 0x10, vars + 0x300, 0);
+    if (*(short *)(vars + 0x338)) gravity_get_up_direction(obj->position, vars + 0x300, 0);
 }
 
 extern int FastDecTimer(void *);
@@ -105,16 +106,16 @@ extern void value_set_and_smooth_pal(void *, void *, int, float, int);
 
 /* Clears the two angle words at +0x310 and +0x312 and counts up the +0x96 word, then runs the
    two placement helpers on the sub-object at +0x260. */
-void moby_reset_turn_place_pal(char *a0) {
-    char *p = *(char **)(a0 + 0x68);
+void moby_reset_turn_place_pal(Moby *a0) {
+    char *p = a0->pvars;
     char *q;
     unsigned short n;
 
     FastDecTimer(p + 0x310);
     FastDecTimer(p + 0x312);
-    n = *(unsigned short *)(a0 + 0x96);
+    n = a0->state_time;
     if (n <= 0xFFFE)
-        *(unsigned short *)(a0 + 0x96) = n + 1;
+        a0->state_time = n + 1;
     q = p + 0x260;
     moby_update_eased_node(a0, q, 0, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(a0, q, 0, 1.79999995231628417968750f, 1);

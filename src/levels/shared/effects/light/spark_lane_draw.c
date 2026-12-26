@@ -4,6 +4,7 @@
  */
 
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -32,7 +33,7 @@ extern s32 FloatToInt(f32);
 /* Walk the four controller entries, transform a cleared local vector with its Z
  * component scaled by the two controller lanes, then submit a weighted placement. */
 void spark_lane_draw(u8 *moby) {
-    u8 *obj = moby;
+    Moby *obj = moby;
     s32 i = 3;
     u8 *lane;
     u8 *ctl;
@@ -42,15 +43,15 @@ void spark_lane_draw(u8 *moby) {
     f32 phase;
     s32 count;
 
-    ctl = *(u8 **)(obj + 0x68);
+    ctl = obj->pvars;
     gfx_set_gs_register_constant();
     lane = ctl + 0x20;
     for (; i >= 0; i--) {
         *(TI128 *)w = 0;
         w[2] = *(f32 *)(lane) * *(f32 *)(lane - 0x10);
         *(TI128 *)v = *(TI128 *)w;
-        matrix_mul_vec3(v, v, obj + 0xC0);
-        FastVecAdd(v, v, obj + 0x10);
+        matrix_mul_vec3(v, v, obj->rot_rows);
+        FastVecAdd(v, v, obj->position);
         weight = math_lerp_float(g_spark_lane_weight_min, g_spark_lane_weight_max, *(f32 *)(lane));
         phase = *(f32 *)(lane);
         if (phase < 0.1f)

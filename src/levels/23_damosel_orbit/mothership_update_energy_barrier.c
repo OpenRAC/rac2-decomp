@@ -3,6 +3,7 @@
  * (MACRO_ADDR declarations), which would conflict with the declarations in L23_00416388-g8.c. */
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern int g_energy_barrier_timer MACRO_ADDR;
 extern float g_energy_barrier_level MACRO_ADDR;
@@ -69,7 +70,6 @@ extern void multiply_matrix3x3(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void mothership_spawn_field_beam_segments(char *, char *, char *, Quad *, int *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void *ribbon_trail_create(unsigned char *, unsigned char *, unsigned char *, unsigned char, unsigned char, short, short, float, float, float, float, int, int, int, int, int);
 extern float fast_vec_dist(char *, char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
@@ -79,7 +79,7 @@ extern int math_random_int_range(int, int);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Update the radial field, its linked effects and player contact response. */
-void mothership_update_energy_barrier(char *object) {
+void mothership_update_energy_barrier(Moby *object) {
     struct {
         Quad vertex[8], scaled[2], axes[3], euler, matrix[3], blast, position;
     } local;
@@ -92,7 +92,7 @@ void mothership_update_energy_barrier(char *object) {
         float radius;
         int value;
     } hit;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float x, y, z, random;
     int i, j, contactIndex;
     if (*(int *)(state + 0x5B0) == 0) {
@@ -124,11 +124,11 @@ void mothership_update_energy_barrier(char *object) {
         g_mothership_barrier_light = part_l00_alloc_effect_slot_2(joint, 35.0f, 0.0f, x, y, z);
     }
     *(int *)(state + 0x5B0) = 1;
-    qcopy_nc(&g_energy_barrier_origin,object+16);
+    qcopy_nc(&g_energy_barrier_origin,object->position);
     mothership_project_point_onto_surface((char *)&g_energy_barrier_origin, g_barrier_surface_radius);
-    qcopy_nc(&local.axes[0],(object + 0xC0));
-    qcopy_nc(&local.axes[1],(object + 0xD0));
-    qcopy_nc(&local.axes[2],(object + 0xE0));
+    qcopy_nc(&local.axes[0],object->rot_rows);
+    qcopy_nc(&local.axes[1],object->rot_rows[1]);
+    qcopy_nc(&local.axes[2],object->rot_rows[2]);
     random = math_random_float_range(0.98f, 1.02f);
     *(float *)(state + 0x380) = FastAddRotations(*(float *)(state + 0x380), g_barrier_random_turn_degrees * random * 0.00029088825f);
     qzero_nc(&local.euler);
@@ -181,7 +181,7 @@ void mothership_update_energy_barrier(char *object) {
             FastVecScale((char *)&local.blast, g_hero_state.object + 0xE0, 3.0f);
             FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)&g_hero_state.position);
             SpawnExplosion(&local.blast, 1, 35, 20, 20, 15, 25, 1, 2.5f, 20.0f, 0, 1, 0, 0);
-            local.position = *(Quad *)(object + 16);
+            local.position = *(Quad *)object->position;
             cam_play_effect_on_target((unsigned char *)object, 3, (int)g_barrier_cam_effect_param, &local.position, 0, 1);
             *(int *)(state + 0x5C4) = 25;
             snd_play_from_class_bank(2, 0, g_hero_state.object, 0xF7F);
@@ -189,14 +189,14 @@ void mothership_update_energy_barrier(char *object) {
     }
     if (*(int *)(state + 0x5C4)) fast_dec_word_timer((int *)(state+0x5C4));
     i = math_random_int_range(1, 4);
-    if ((*(unsigned short *)(object + 0x96) & ((1U << i) - 1)) == 0) {
+    if ((object->state_time & ((1U << i) - 1)) == 0) {
         hit.owner = object;
         hit.flags = 0x8B0000;
         hit.radius = 10.0f;
         hit.value = 0;
         hit.kind = 3;
         hit.mode = 3;
-        hit.ownerClass = *(unsigned short *)(object + 0xAA);
+        hit.ownerClass = (u16)object->oclass;
         /* contactIndex + -1, not - 1: the negative index wraps in sizetype, so table-16 stays its own
          * constant and cse does not rebuild it from the table address (use_related_value). */
         for (contactIndex = 1; contactIndex < 3; contactIndex++) {

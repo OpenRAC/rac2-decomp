@@ -4,6 +4,7 @@
  * 2.0000002f and the particle counts 15, 10, 20 become 12, 8, 17 (the 50 Hz scale of each).
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *,void *,float);
@@ -28,9 +29,9 @@ extern unsigned int g_thrown_projectile_spark_color_d __attribute__((sda));
 extern void projectile_run_trail_steps(char *);
 /* Moves a thrown projectile each frame, spawns its trail, and bursts into pieces when it hits
    something or runs out of time (PAL: 50 Hz timings). */
-void thrown_l11_projectile_update_pal(char *moby) {
+void thrown_l11_projectile_update_pal(Moby *moby) {
     float velocity[4]; char collision[48]; float pos[4],pos2[4];
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     float scale=*(float *)(vars+0x3C);
     float *impact;
     *(float *)(vars+0x38)+=1;
@@ -40,7 +41,7 @@ void thrown_l11_projectile_update_pal(char *moby) {
         vec_scale_to_length(vars+0x10,vars+0x20,*(float *)(vars+0x34));
         vec_scale_to_length(velocity,vars+0x20,0.080000006f);
         make_hit_descriptor(collision,moby,0x10001,velocity,scale);
-        *(unsigned short *)(collision+0x1A)=*(unsigned short *)(moby+0xAA);
+        *(unsigned short *)(collision+0x1A)=(u16)moby->oclass;
         FastVecAdd(vars+0x10,vars,vars+0x10);
         if(CollLine(vars,vars+0x10,0,moby,collision)) {
             impact=(float *)g_aim_position;
@@ -67,7 +68,7 @@ void thrown_l11_projectile_update_pal(char *moby) {
             vec_scale_to_length(vars+0x10,vars+0x20,*(float *)(vars+0x34));
             vec_scale_to_length(velocity,vars+0x20,0.080000006f);
             make_hit_descriptor(collision,moby,0x10001,velocity,scale);
-            *(unsigned short *)(collision+0x1A)=*(unsigned short *)(moby+0xAA);
+            *(unsigned short *)(collision+0x1A)=(u16)moby->oclass;
             FastVecAdd(vars+0x10,vars,vars+0x10);
             if(CollLine(vars,vars+0x10,0,moby,collision)) {
                 impact=(float *)g_aim_position;

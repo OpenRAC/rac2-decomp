@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char g_sound_state[];
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
@@ -68,11 +69,11 @@ typedef struct {
 /* func_PAL_L14_00435D28, the PAL copy of func_L14_00430410: the same C, with pulse_frames rescaled
  * to 50 Hz on init and func_PAL_L14_004364B0 as the draw callback. */
 /* Initializes the pulse effect, maintains its sound and draw callback, and fades its scale. */
-void prison_pulse_effect_update_pal(char *moby)
+void prison_pulse_effect_update_pal(Moby *moby)
 {
-    PrisonEffectState *vars = *(PrisonEffectState **)(moby+0x68);
+    PrisonEffectState *vars = moby->pvars;
     int i;
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         vars->pulse_frames=((s32)(vars->pulse_frames) * 5 + 2) / 6;
         vars->w00=0;
@@ -99,7 +100,7 @@ void prison_pulse_effect_update_pal(char *moby)
         }
         vars->wb8=71; vars->wbc=1.0f;
         vars->wc0=0x80800000;
-        moby[0x31]=0; *(unsigned short *)(moby+0x34)|=1;
+        moby->in_view=0; moby->flags|=1;
         vars->sound=-1;
         moby_set_state(moby,1,-1);
         break;
@@ -118,7 +119,7 @@ void prison_pulse_effect_update_pal(char *moby)
         if(sound!=-1 && ((PrisonSoundAnchor *)(g_sound_state+sound*112))->owner==moby &&
             ((PrisonSoundAnchor *)(g_sound_state+sound*112))->active) snd_stop_voice(sound);
         vars->sound=-1;
-        if(flag_set_first_pending(moby)) *(int *)(moby+0x98)=0;
+        if(flag_set_first_pending(moby)) moby->collision=0;
         if(vars->base_scale>0.5f) {
             gfx_add_draw_callback_third(prison_animated_quads_draw_pal,moby);
             vars->base_scale-=0.05f;

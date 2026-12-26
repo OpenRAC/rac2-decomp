@@ -3,6 +3,7 @@
    burst (ported from func_L06_00402440 / func_L20_00449178). func_0032C700 returns a
    pointer; declared void it swaps the two stack constants of the next call. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -21,12 +22,12 @@ extern float g_burst_piece_param_b __attribute__((sda));
 extern float g_burst_piece_param_c __attribute__((sda));
 
 /* a moby's three states: idle, waiting for its model, and burst */
-void burst_update(char *obj)
+void burst_update(Moby *obj)
 {
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     float vec[4] __attribute__((aligned(16)));
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         break;
@@ -35,12 +36,12 @@ void burst_update(char *obj)
             if (*(int *)vars == 0)
                 moby_set_state(obj, 2, -1);
         }
-        *(unsigned char *)(obj + 0xA8) = 0xFF;
+        obj->hit_slot = 0xFF;
         break;
     case 2:
         *(TI128 *)vec = 0;
         vec[2] = 7.0f;
-        FastVecAdd(vec, obj + 0x10, vec);
+        FastVecAdd(vec, obj->position, vec);
         SpawnExplosion(vec, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 1, 0, 0);
         part_explode_object_into_pieces(obj, &g_burst_piece_param_c, &g_burst_piece_param_b, &g_burst_piece_param_a,
                           0xFFFF, 0, -1, 7, 0xFFFF, 0xFF, 0);

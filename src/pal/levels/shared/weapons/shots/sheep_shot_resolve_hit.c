@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
-typedef unsigned short u16;
 struct Fx {
     char pad[0x18];
     u8 kind;
@@ -33,15 +31,15 @@ extern void sheep_shot_spawn_hit_sparks_pal(void *, int, int);
 extern int snd_play_from_class_bank(int, int, void *, int);
 
 /* Checks if a sheep shot hit something on its way. If it did, it hurts the target, makes sparks and starts to blow up. */
-void sheep_shot_resolve_hit_pal(char *moby, void *old_position) {
-    char *st = *(char **)(moby + 0x68);
+void sheep_shot_resolve_hit_pal(Moby *moby, void *old_position) {
+    char *st = moby->pvars;
     float vec[4];
     struct Fx fx;
     struct Ent *weapon_entry;
     float scale;
     int is2;
     int is3;
-    char *pos = moby + 0x10;
+    char *pos = moby->position;
 
     if (CollLine(old_position, pos, 0, moby, 0) == 0) {
         return;
@@ -63,15 +61,15 @@ void sheep_shot_resolve_hit_pal(char *moby, void *old_position) {
         make_hit_descriptor(&fx, moby, scale, 0x210000, vec);
         fx.sub = 3;
         fx.kind = 5;
-        fx.id = *(u16 *)(moby + 0xAA);
+        fx.id = (u16)moby->oclass;
         QueueMobyImpact(g_collision_result.hero, &fx);
         StartAttachedEffect_pal(g_collision_result.hero, 0x4E, *(int *)(*(char **)(st + 0x20) + 0xB8));
         sheep_shot_spawn_hit_sparks_pal(pos, 0xA, 1);
     }
     if (g_collision_result.hero == 0) {
-        sheep_shot_spawn_hit_sparks_pal(moby + 0x10, 0xF, 0);
+        sheep_shot_spawn_hit_sparks_pal(moby->position, 0xF, 0);
     }
     snd_play_from_class_bank(7, 0, moby, 0xE79);
-    moby[0x20] = 2;
+    moby->state = 2;
 }
 

@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
 /* func_PAL_L09_003EE908, the PAL copy of func_L09_003EA360: the same C, where the frame time
  * 0.016666668f becomes 0.020000001f, the three int cooldown settings are scaled by 5/6 and the
  * two aim channel values by 1.44f, and the projectile spawner is the PAL function. */
 extern void moby_transform_joint_point(void *,int,void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern float fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),vec_length_xy(void *);
 extern float fast_arc_tan(float,float),fast_subtract_rotations(float,float),math_random_float_range(float,float);
 extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float);
@@ -34,12 +34,12 @@ typedef union { u8 pad[0x318]; struct { u8 pad0[0x298]; float yaw; u8 pad1[0x314
 /* Tracks a shot direction in active states and drives the two aim channels.
  * The joint transform is a complete 64-byte matrix, not one vector.
  */
-void enemy_face_hero_sway_pal(u8 *object)
+void enemy_face_hero_sway_pal(Moby *object)
 {
     struct { float point[4], direction[4], joint[16]; } frame;
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float blend = 1.0f, distance, angle;
-    if ((unsigned)(object[0x20] - 3) < 3) {
+    if ((unsigned)(object->state - 3) < 3) {
         moby_transform_joint_to_world(object, 0, frame.point);
         distance = fast_vec_dist(frame.point, state + 0x140) - 1.0f;
         distance /= g_enemy_sway_speed * 0.020000001f;
@@ -50,18 +50,18 @@ void enemy_face_hero_sway_pal(u8 *object)
         FastVecAdd(frame.direction, frame.direction, state + 0x140);
         FastVecSub(frame.point, frame.direction, frame.point);
         *(float *)(state + 0x298) = fast_subtract_rotations(
-            fast_arc_tan(frame.point[0], frame.point[1]), *(float *)(object + 0xF8));
+            fast_arc_tan(frame.point[0], frame.point[1]), object->rot[2]);
         moby_transform_joint_to_world(object, 1, frame.point);
         FastVecSub(frame.point, frame.direction, frame.point);
         angle = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(frame.point), frame.point[2]),
-                              *(float *)(object + 0xF4));
+                              object->rot[1]);
         if (angle > 0.349065899848938f) angle = 0.349065899848938f;
         else if (angle < -0.349065899848938f) angle = -0.349065899848938f;
         *(float *)(state + 0x314) = angle;
     }
-    if (object[0x20] == 4) {
+    if (object->state == 4) {
         if ((*(u64 *)(state + 0x368) & 0xFFFF00FFULL) == 0) {
-            if (object[0x42] != 1 && object[0x43] != 1)
+            if (object->seq != 1 && object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 0);
             distance = *(float *)(state + 0x384);
             if (distance < 1.0f) distance = g_enemy_sway_min_distance;
@@ -75,16 +75,16 @@ void enemy_face_hero_sway_pal(u8 *object)
             if (g_enemy_sway_threshold < state[0x369]) {
                 state[0x369] = 0;
                 *(u16 *)(state + 0x36A) = (g_enemy_sway_value_a * 5 + 2) / 6;
-                if (vec_distance_xy(object + 0x10, state + 0x140) < g_enemy_sway_distance)
+                if (vec_distance_xy(object->position, state + 0x140) < g_enemy_sway_distance)
                     *(u16 *)(state + 0x36A) = (g_enemy_sway_value_b * 5 + 2) / 6;
-                if (object[0x43] != 0) anim_start_blended(object, 0, 0, 0);
+                if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
             }
         }
-        blend = IntToFloat(*(u16 *)(object + 0x96)) / g_enemy_sway_blend_divisor;
+        blend = IntToFloat(object->state_time) / g_enemy_sway_blend_divisor;
         if (blend > 1.0f) blend = 1.0f;
         else if (blend < 0.0f) blend = 0.0f;
-    } else if (object[0x20] < 3) {
-        if (object[0x43] != 0) anim_start_blended(object, 0, 0, 0);
+    } else if (object->state < 3) {
+        if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
         ((AimState *)state)->aim.pitch = FastSin(math_wrap_angle_to_pi(
             IntToFloat(D_L09_001B2388_gp) * 0.016666668f)) * 0.2617994248867035f;

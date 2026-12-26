@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int FastDecTimer(char *);
 extern float fast_arc_tan(float, float);
@@ -12,30 +13,30 @@ extern float fast_subtract_rotations(float, float);
 extern void moby_update_eased_node(char *, char *, int, float, float);
 
 /* Keeps the actor on the ground and turns its upper body toward the player while it attacks. */
-void actor_aim_body_at_target(char *moby)
+void actor_aim_body_at_target(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float ground_height, angle;
 
     gfx_update_color_fade(moby, vars + 0x50);
     FastDecTimer(vars + 0x24A);
-    if (*(unsigned short *)(moby + 0x96) <= 0xFFFE)
-        ++*(unsigned short *)(moby + 0x96);
-    ground_height = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
-    if (math_fabs(*(float *)(moby + 0x18) - ground_height) < 10.0f) {
-        math_spring_float_to_goal(moby + 0x18, ground_height, 0.00083333341171965f,
+    if (moby->state_time <= 0xFFFE)
+        ++moby->state_time;
+    ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+    if (math_fabs(moby->position[2] - ground_height) < 10.0f) {
+        math_spring_float_to_goal(&moby->position[2], ground_height, 0.00083333341171965f,
                       0.010000000707805157f, 0.18000000715255737f, vars + 0x49C);
-        if (*(float *)(moby + 0x18) < ground_height)
-            *(float *)(moby + 0x18) = ground_height;
+        if (moby->position[2] < ground_height)
+            moby->position[2] = ground_height;
     }
-    if (FastDiffRots(*(float *)(moby + 0xF8),
-                      fast_arc_tan(*(float *)(vars + 0x200) - *(float *)(moby + 0x10),
-                                    *(float *)(vars + 0x204) - *(float *)(moby + 0x14)))
-            <= 2.6179940700531006f && (unsigned char)moby[0x95] == 2) {
+    if (FastDiffRots(moby->rot[2],
+                      fast_arc_tan(*(float *)(vars + 0x200) - moby->position[0],
+                                    *(float *)(vars + 0x204) - moby->position[1]))
+            <= 2.6179940700531006f && (unsigned char)(s8)moby->behavior == 2) {
         angle = fast_subtract_rotations(
-            fast_arc_tan(*(float *)(vars + 0x200) - *(float *)(moby + 0x10),
-                          *(float *)(vars + 0x204) - *(float *)(moby + 0x14)),
-            *(float *)(moby + 0xF8));
+            fast_arc_tan(*(float *)(vars + 0x200) - moby->position[0],
+                          *(float *)(vars + 0x204) - moby->position[1]),
+            moby->rot[2]);
         if (angle > 1.396263599395752f)
             angle = 1.396263599395752f;
         else if (angle < -1.396263599395752f)

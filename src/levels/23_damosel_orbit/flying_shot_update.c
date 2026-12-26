@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00427CE8 is a unit of its own: it reads $gp data (-G8) and needs the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
@@ -7,11 +7,8 @@
    the instructions around those copies on their own side of them. The copy into vecB goes
    through a TI16 temporary, which keeps it the plain displaced `lq`/`sq` retail has there. */
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef int s32;
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -120,27 +117,27 @@ extern void blast_projectile_draw_glow(u8 *);
    registers the next update. */
 /* Per-frame update of a flying shot. It checks what the shot hits, plays hit effects and
    removes it, or moves it on and turns it. */
-void flying_l23_shot_update(u8 *moby) {
-    L23Flight *vars = *(L23Flight **)(moby + 0x68);
+void flying_l23_shot_update(Moby *moby) {
+    L23Flight *vars = moby->pvars;
     TI16 target[1];
     L23Probe rayProbe;
     TI16 vecA[1];
     TI16 vecB[1];
     L23Probe missProbe;
 
-    if (moby[0xBC] == 0) {
+    if (moby->unk_BC == 0) {
         vars->frames += 1;
         if (vars->frames > 0xF0) {
-            if (moby[0xBC] == 0) {
+            if (moby->unk_BC == 0) {
                 moby_set_state(moby, 1, -1);
             }
         }
-        switch (moby[0x20]) {
+        switch (moby->state) {
         case 0: {
-            FastVecAdd(target, moby + 0x10, vars);
+            FastVecAdd(target, moby->position, vars);
             make_hit_descriptor(&rayProbe, moby, 0x90003, vars, vars->radius);
-            rayProbe.id = *(u16 *)(moby + 0xAA);
-            if (CollLine(moby + 0x10, target, 0, moby, 0) != 0) {
+            rayProbe.id = (u16)moby->oclass;
+            if (CollLine(moby->position, target, 0, moby, 0) != 0) {
                 float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point);
                 u8 *player = g_hero_state_base.player;
                 s32 isPlayer = g_last_ray_hit.hit == player;
@@ -153,13 +150,13 @@ void flying_l23_shot_update(u8 *moby) {
                     FastVecAdd(vecA, vecA, g_hero_state_base.camera);
                     SpawnExplosion(vecA, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
                     radius = (s32)vars->radius;
-                    posCopy = *(TI16 *)(moby + 0x10);
+                    posCopy = *(TI16 *)moby->position;
                     vecB[0] = posCopy;
                     cam_play_effect_on_target(moby, 0x10007, radius, vecB, 0, 0);
                     if (isPlayer) {
                         snd_start_in_slot(0x20, 0, 0);
                     }
-                    if (moby[0xBC] == 0) {
+                    if (moby->unk_BC == 0) {
                         moby_set_state(moby, 1, -1);
                     }
                 } else {
@@ -169,23 +166,23 @@ void flying_l23_shot_update(u8 *moby) {
                     ((float *)vecA)[3] = 5627.9248046875f;
                     make_hit_descriptor(&missProbe, moby, 0x90003, vecA, vars->radius);
                     missProbe.b19 = 1;
-                    missProbe.id = *(u16 *)(moby + 0xAA);
+                    missProbe.id = (u16)moby->oclass;
                     missProbe.b18 = 0;
-                    if (moby[0xBC] == 0) {
+                    if (moby->unk_BC == 0) {
                         moby_set_state(moby, 1, -1);
                     }
                 }
                 return;
             }
-            if (moby[0xBC] == 0) {
-                *(TI16 *)(moby + 0x10) = target[0];
+            if (moby->unk_BC == 0) {
+                *(TI16 *)moby->position = target[0];
             }
             FastVecScale(vecA, vars, -0.5f);
             vec_clear_128(vecB);
             break;
         }
         case 1:
-            part_create_flash(moby + 0x10, 0, 0x19, 0x19, 0x19, 0x19, 0, 0, 4.5f, 1, 0);
+            part_create_flash(moby->position, 0, 0x19, 0x19, 0x19, 0x19, 0, 0, 4.5f, 1, 0);
             DeleteMoby(moby);
             return;
         }
@@ -206,7 +203,7 @@ void flying_l23_shot_update(u8 *moby) {
     if (vars->vel[3] > g_flying_shot_vel_max_d) {
         vars->vel[3] = g_flying_shot_vel_max_d;
     }
-    math_apply_axis_rotation_to_quat(moby + 0xE0, moby + 0xE0, moby + 0xD0, g_flying_shot_spin_degrees * 0.017453294f);
-    math_apply_axis_rotation_to_quat(moby + 0xC0, moby + 0xC0, moby + 0xD0, g_flying_shot_spin_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_flying_shot_spin_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_flying_shot_spin_degrees * 0.017453294f);
     gfx_add_draw_callback_third((void *)blast_projectile_draw_glow, moby);
 }

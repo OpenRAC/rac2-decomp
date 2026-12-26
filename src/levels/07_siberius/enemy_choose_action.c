@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L07_003F8908_00(s32 a0);
 extern s32 ref_L07_003F8908_01(s32 a0, s32 a1);
@@ -36,7 +37,7 @@ extern s32 g_boss_l07_beam_attack_timer_frames __attribute__((sda));
 extern s32 g_boss_l07_bomb_attack_timer_frames __attribute__((sda));
 
 /* Picks the enemy's next action from its current phase and a random roll, and sets up the timer and handlers for it. Returns the chosen action number. */
-s32 enemy_choose_action(void *moby) {
+s32 enemy_choose_action(Moby *moby) {
     s32 one  = 1;
     u8 *vars ;
     s32 action ;
@@ -47,7 +48,7 @@ s32 enemy_choose_action(void *moby) {
     s32 range_min;
     s32 range_max;
 
-    vars = *(u8 **)((u8 *)moby + 0x68);
+    vars = moby->pvars;
     phase = *(s32 *)(vars + 0x420);
     action = 7;
     if (phase != one) {

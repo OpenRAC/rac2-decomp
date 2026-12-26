@@ -1,9 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_shot_moby_count __attribute__((sda));
 extern void vec_scale_to_length(void *dst, void *src, float scale);
-extern char *CreateMoby(int kind);
 extern int part_alloc_effect_slot(void *object, void *position, float x, float y, float z);
 extern void func_002A0F48(void *object);
 
@@ -14,7 +15,7 @@ char *shot_moby_create(void *position, void *direction,
                   unsigned char color2, unsigned char color3,
                   unsigned short flags, void *owner)
 {
-    char *object;
+    Moby *object;
     char *data;
     unsigned int initial;
 
@@ -22,17 +23,17 @@ char *shot_moby_create(void *position, void *direction,
         return 0;
     object = CreateMoby(0xA82);
     if (object != 0) {
-        data = *(char **)(object + 0x68);
-        *(Quadword *)(object + 0x10) = *(Quadword *)position;
+        data = object->pvars;
+        *(Quadword *)object->position = *(Quadword *)position;
         vec_scale_to_length(data, direction, value60 * 0.016666668f);
         initial = 255;
-        object[0x20] = 0;
-        *(short *)(object + 0x32) = initial;
-        *(unsigned char *)(object + 0x30) = initial;
+        object->state = 0;
+        object->draw_dist = initial;
+        object->update_dist = initial;
         *(void **)(data + 0x50) = owner;
         *(int *)(data + 0x54) = 0;
-        *(float *)(object + 0x2C) = 0.015f;
-        *(unsigned short *)(object + 0x34) |= 0x100;
+        object->scale = 0.015f;
+        object->flags |= 0x100;
         *(float *)(data + 0x60) = value60;
         *(float *)(data + 0x68) = value68;
         *(float *)(data + 0x70) = value70;

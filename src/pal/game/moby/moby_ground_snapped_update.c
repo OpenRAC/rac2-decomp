@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int moby_is_in_selected_zone(void *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern int coll_apply_push_to_object(void *, void *, void *, void *, void *, void *);
@@ -13,29 +14,29 @@ typedef struct { char prefix[0x18]; char *target; char reserved[0xC]; float heig
 extern char g_ground_snap_collision_hit[];
 
 /* Keeps an object on the floor. It finds the ground below, rides any moving platform, and falls with gravity when in the air (PAL build). */
-void moby_ground_snapped_update_pal(unsigned char *object)
+void moby_ground_snapped_update_pal(Moby *object)
 {
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     char scratch[16] __attribute__((aligned(16)));
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     float height;
     float gravity;
     int hit = 0;
     ContactView *contact;
-    if (!moby_is_in_selected_zone(object + 0x10)) {
+    if (!moby_is_in_selected_zone(object->position)) {
         moby_set_state(object, 5, -1);
         return;
     }
     if (*(char **)(data + 0xC)) {
         qzero_nc(scratch);
         coll_apply_push_to_object(object, *(char **)(data + 0xC), data + 0x70,
-                       scratch, object + 0x10, scratch);
+                       scratch, object->position, scratch);
     }
-    qcopy(start, object + 0x10);
-    gravity_offset_position(object + 0x10, start, start, -0.5f);
+    qcopy(start, object->position);
+    gravity_offset_position(object->position, start, start, -0.5f);
     qcopy(end, start);
-    gravity_offset_position(object + 0x10, end, end, 1.5f);
+    gravity_offset_position(object->position, end, end, 1.5f);
     if (CollLine(start, end, 2, object, 0)) {
         hit = 1;
         height = *(float *)(g_ground_snap_collision_hit + 0x28);
@@ -49,31 +50,31 @@ void moby_ground_snapped_update_pal(unsigned char *object)
                 float x, y;
                 x = *(float *)(contact->target + 0x10);
                 *(float *)(data + 0x10) = x;
-                *(float *)(object + 0x10) = x;
+                object->position[0] = x;
                 y = *(float *)(contact->target + 0x14);
                 *(float *)(data + 0x14) = y;
-                *(float *)(object + 0x14) = y;
-                *(float *)(object + 0x18) = contact->height;
-                qcopy(data + 0x10, object + 0x10);
-                gravity_offset_position(object + 0x10, (float *)(data + 0x10), (float *)(data + 0x10), -0.5f);
+                object->position[1] = y;
+                object->position[2] = contact->height;
+                qcopy(data + 0x10, object->position);
+                gravity_offset_position(object->position, (float *)(data + 0x10), (float *)(data + 0x10), -0.5f);
             } else if (!*(char **)(data + 0xC) && moby_get_private_value_2(contact->target)) {
                 char *target = contact->target;
                 *(char **)(data + 0xC) = target;
-                moby_get_attachment_rotation_angles((char *)object, target, (char *)object + 0x10,
-                               (char *)object + 0xF0, data + 0x70, scratch);
+                moby_get_attachment_rotation_angles((char *)object, target, object->position,
+                               object->rot, data + 0x70, scratch);
             }
         }
     }
-    if (*(float *)(object + 0x18) <= height) {
-        *(float *)(object + 0x18) = height;
-        object[0xBC] = 0;
+    if (object->position[2] <= height) {
+        object->position[2] = height;
+        object->unk_BC = 0;
         *(int *)(data + 0x50) = 0;
     } else {
-        object[0xBC] = 1;
+        object->unk_BC = 1;
         if (*(char **)(data + 0xC))
             *(float *)(data + 0x78) -= *(float *)(data + 0x50);
         else
-            *(float *)(object + 0x18) -= *(float *)(data + 0x50);
+            object->position[2] -= *(float *)(data + 0x50);
         gravity = *(float *)(data + 0x50) + 0.00392f;
         *(float *)(data + 0x50) = gravity < 0.3f ? gravity : 0.3f;
     }

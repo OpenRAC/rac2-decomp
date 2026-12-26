@@ -1,12 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_effect_init_flag __attribute__((sda));
 
 /* Sets the starting values (colors, sizes, timers and position) of an effect moby when it is created. */
-void effect_init_moby_state(unsigned char *object) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+void effect_init_moby_state(Moby *object) {
+    unsigned char *state = object->pvars;
     unsigned char *source = object;
     int value;
 

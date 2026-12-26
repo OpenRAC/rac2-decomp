@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u16 *g_group_l20_id_lists[];
 extern u8 *g_group_l20_member_table[] __attribute__((sda));
@@ -15,15 +16,15 @@ extern void protopet_end_action(u8 *, int);
    %hi copy in its delay slot come out (see func_L02_003EB138).  The entity bank is an `sda`
    array of unknown size, which gives retail's absolute lui/lw load in this -G8 unit. */
 /* Destroys every Protopet that belongs to this object group. */
-void yeedil_destroy_group_protopets(u8 *self) {
+void yeedil_destroy_group_protopets(Moby *self) {
     u16 *p;
     u8 *e;
 
-    if (self[0x21] == 0xFF)
+    if (self->group == 0xFF)
         return;
-    for (p = g_group_l20_id_lists[self[0x21]];
-         self[0x21] != 0xFF && self[0x21] <= g_group_count && p != 0 &&
-         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_l20_id_lists[self[0x21]]);
+    for (p = g_group_l20_id_lists[self->group];
+         self->group != 0xFF && self->group <= g_group_count && p != 0 &&
+         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_l20_id_lists[self->group]);
          p++) {
         e = g_group_l20_member_table[0] + ((*p & 0x7FFF) << 8);
         if (e == 0)

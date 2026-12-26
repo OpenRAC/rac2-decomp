@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(void *, int, int);
 extern int g_active_yeti_count __attribute__((sda));
@@ -14,23 +15,23 @@ extern void group_mark_entities(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
 /* Sets up a Y.E.T.I. on its first frame (speed, turning and size). Returns 1 when the Y.E.T.I. is done and should be removed. */
-int yeti_init_stats(char *moby)
+int yeti_init_stats(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x20) == 0) {
+    char *vars = moby->pvars;
+    if (moby->state == 0) {
         g_active_yeti_count = 0;
         *(u8 *)(vars + 0x48) = FloatToInt(15.0f);
         *(u8 *)(vars + 0x4A) = FloatToInt(14.4f);
         *(u8 *)(vars + 0x29) = 1;
-        if (math_random_int_below(2)) *(u16 *)(moby + 0x34)|=0x8000;
-        *(float *)(moby + 0x2C)*=1.45f;
-        *(float *)(moby + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34)|1)&0xEFFF;
-        *(u8 *)(moby + 0x31) = 0;
-        *(int *)(moby + 0x98) = 0;
+        if (math_random_int_below(2)) moby->flags|=0x8000;
+        moby->scale*=1.45f;
+        moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+        moby->flags = (moby->flags|1)&0xEFFF;
+        moby->in_view = 0;
+        moby->collision = 0;
         *(int *)(vars + 0x268) = 0;
         *(float *)(vars + 0x270) = math_random_signed_float_range(5.0f, 25.0f)*0.0174532942474f;
-        qcopy(vars + 0x210, moby + 0x10);
+        qcopy(vars + 0x210, moby->position);
         *(u8 *)(vars + 0x150) = 25;
         *(int *)(vars + 0x188) = 3;
         *(u8 *)(vars + 0x156) = 9;
@@ -54,7 +55,7 @@ int yeti_init_stats(char *moby)
         *(float *)(vars + 0x80) = 0.52359885f;
         moby_set_controller_speed_limits(moby, 0.0033333334f, 0.10000001f, 0.00698131788522f, 0.8377582f);
         moby_set_state(moby, 1, 0);
-        if (*(u8 *)(moby + 0x43) != 12) anim_start_blended(moby, 12, 0, 0);
+        if (moby->next_seq != 12) anim_start_blended(moby, 12, 0, 0);
     }
     if (*(u8 *)(vars + 0x2E) == 2) {
         g_active_yeti_count--;

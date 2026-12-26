@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
@@ -22,7 +23,7 @@ extern void snd_stop_voice(int),gfx_add_draw_callback_first(void *,void *),gfx_l
 
 /* Interpolates the emitter position, keeps it relative to its attachment,
  * emits particles while active, and releases its sound and object after fading. */
-void UpdateInterpolatedParticleEmitter_pal(char *moby) {
+void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
     float offset_step[4], ray_start[4], ray_end[4], hit[12], spawn_vec[4], spawn_vel[4];
     char *vars = P(moby, 0x68), *position, *sound_slot;
     float angle, speed;
@@ -31,9 +32,9 @@ void UpdateInterpolatedParticleEmitter_pal(char *moby) {
         DeleteMoby(moby);
         return;
     }
-    position = moby + 0x10;
+    position = moby->position;
     if (P(vars, 0x40)) {
-        moby_transform_point_and_rotation_by_parent(moby, P(vars, 0x40), position, moby + 0xF0, position, moby + 0xF0);
+        moby_transform_point_and_rotation_by_parent(moby, P(vars, 0x40), position, moby->rot, position, moby->rot);
         FastVecSub(position, position, P(vars, 0x40) + 0x10);
         vec_transform_by_object_or_given(P(vars, 0x40), position, position, 0);
     }
@@ -44,7 +45,7 @@ void UpdateInterpolatedParticleEmitter_pal(char *moby) {
         matrix_mul_vec3(position, position, P(vars, 0x40) + 0xC0);
         FastVecAdd(position, position, P(vars, 0x40) + 0x10);
     }
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         I(vars, 0x3C) = -1;
         if (F(vars, 0x20) > 0.5f)

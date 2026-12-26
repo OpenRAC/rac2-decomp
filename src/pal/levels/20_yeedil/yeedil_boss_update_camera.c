@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_l20_extra_state[];
 typedef struct { char pad[0x80]; float pos[4]; } HeroView;
 extern HeroView g_hero_state;
@@ -18,7 +19,7 @@ extern float fast_subtract_rotations(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 
 /* Turns the fight camera a little each frame so it keeps the enemy in view relative to the hero. (PAL) */
-void yeedil_boss_update_camera_pal(char *moby)
+void yeedil_boss_update_camera_pal(Moby *moby)
 {
     char *work = moby;
     char *hero_extra = g_hero_l20_extra_state;
@@ -42,8 +43,8 @@ void yeedil_boss_update_camera_pal(char *moby)
         work = cam_vars;
         dir_vec = (float *)(cam_vars + 0x160);
     }
-    hero_angle = fast_arc_tan(*(float *)(moby + 0x10) - g_hero_state.pos[0],
-                      *(float *)(moby + 0x14) - g_hero_state.pos[1]);
+    hero_angle = fast_arc_tan(moby->position[0] - g_hero_state.pos[0],
+                      moby->position[1] - g_hero_state.pos[1]);
     dir_x = dir_vec[0];
     work += 0x1C0;
     dir_angle = fast_arc_tan(dir_x, dir_vec[1]);

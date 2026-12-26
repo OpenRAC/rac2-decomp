@@ -1,5 +1,6 @@
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 
@@ -12,20 +13,20 @@ extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, in
 extern void value_set_and_smooth(void *, float *, float, int, int);
 
 /* Advance the warning light and emit its attached effect while it is visible. */
-void sweeper_bot_update_warning_light(u8 *entity)
+void sweeper_bot_update_warning_light(Moby *entity)
 {
-    u8 *state = *(u8 **)(entity + 0x68);
+    u8 *state = entity->pvars;
     unsigned int timer;
     int colour;
     EffectVector effect;
 
     FastDecTimer((short *)(state + 0x2D0));
     FastDecTimer((short *)(state + 0x2D2));
-    timer = *(unsigned short *)(entity + 0x96);
-    if (timer <= 0xFFFE) *(unsigned short *)(entity + 0x96) = timer + 1;
-    if (!entity[0x31] && g_frame_l03_counter >= 2) return;
+    timer = entity->state_time;
+    if (timer <= 0xFFFE) entity->state_time = timer + 1;
+    if (!entity->in_view && g_frame_l03_counter >= 2) return;
 
-    switch (entity[0x95]) {
+    switch (entity->behavior) {
     case 2:
         colour = PulseColor(0x502020D0, 0x50202070, *(float *)(state + 0x2E8));
         *(float *)(state + 0x2E8) = FastAddRotations(*(float *)(state + 0x2E8), 0.14835301041603088f);
@@ -39,14 +40,14 @@ void sweeper_bot_update_warning_light(u8 *entity)
         *(float *)(state + 0x2E8) = FastAddRotations(*(float *)(state + 0x2E8), 0.06690429896116257f);
         break;
     }
-    if (g_frame_l03_counter < 2) *(int *)(entity + 0x78) = colour;
-    else *(int *)(entity + 0x78) = FastTweenColor(*(int *)(entity + 0x78), colour, 0.2f);
+    if (g_frame_l03_counter < 2) entity->glow_color = colour;
+    else entity->glow_color = FastTweenColor(entity->glow_color, colour, 0.2f);
 
-    if (entity && entity[0x20] != 0xFE && entity[0x20] != 0xFD) {
+    if (entity && entity->state != 0xFE && entity->state != 0xFD) {
         effect.bits = 0;
         effect.value[0] = 0.33f;
         effect.value[2] = 0.075f;
-        part_spawn_object_following_effect(effect.value, entity, *(int *)(entity + 0x78),
+        part_spawn_object_following_effect(effect.value, entity, entity->glow_color,
                          0, 1, 2, 0, -1, 94500.0f, 0.1f);
     }
     value_set_and_smooth(entity, (float *)(state + 0x210), 1.8f, 0, 1);

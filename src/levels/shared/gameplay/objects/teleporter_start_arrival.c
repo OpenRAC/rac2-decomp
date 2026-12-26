@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
@@ -20,9 +21,9 @@ typedef struct {
 } TransitionPlayerState;
 extern TransitionPlayerState g_hero_state;
 /* Starts the hero arriving from a teleporter: places the hero in front of the moby, sets the camera and a sound, and moves the moby to its next state. */
-void teleporter_start_arrival(unsigned char *moby) {
+void teleporter_start_arrival(Moby *moby) {
     float arrive_pos[4], arrive_rot[4], cam_pos[4], cam_rot[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     arrive_pos[0] = FastCos(*(float *)(vars + 0x1C))*2.5f;
     arrive_pos[1] = FastSin(*(float *)(vars + 0x1C))*2.5f;
     arrive_pos[2] = 0;
@@ -45,13 +46,13 @@ void teleporter_start_arrival(unsigned char *moby) {
     SetCamera5Pose(cam_pos, cam_rot, 1, 0, 0);
     object_copy_vector_to_selected(cam_pos);
     cam_set_state_rotation(cam_rot);
-    qcopy_nc(moby + 0x10, g_hero_state.pos);
-    qcopy_nc(moby + 0xF0, g_hero_state.rot);
-    if (moby[0x43] != 1) anim_start_blended(moby, 1, 0, 0);
+    qcopy_nc(moby->position, g_hero_state.pos);
+    qcopy_nc(moby->rot, g_hero_state.rot);
+    if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 0);
     set_hero_animation(0x7B, 0, 0.0f);
-    if (g_state_flag_c) *(unsigned short *)(moby + 0x34) |= 0x8000;
+    if (g_state_flag_c) moby->flags |= 0x8000;
     g_hero_state.flag = 1;
     g_camera_lock_flag = 1;
-    moby[0x20] = 2;
+    moby->state = 2;
     *(int *)(vars + 0x6C) = 60;
 }

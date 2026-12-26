@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_render_command_flags[] __attribute__((section(".sdata")));
 extern char g_bolt_pickup_limit_marker[];
@@ -31,7 +32,7 @@ extern int SegmentCrossPolyline(int, void *, void *, void *);
 extern void *moby_spawn_bolt_pickup(void *, void *, void *, int, int, int);
 
 /* Spawns a burst of bolt pickups from an object, with the total amount split into coin sizes. */
-void moby_spawn_bolt_pickups(char *object, int low, int high, int flags, int surface, int maximum, float height)
+void moby_spawn_bolt_pickups(Moby *object, int low, int high, int flags, int surface, int maximum, float height)
 {
     float offset[4], position[4], velocity[4], half[4], end[4], hit[4], correction[4];
     float root_high, root_low;
@@ -40,10 +41,10 @@ void moby_spawn_bolt_pickups(char *object, int low, int high, int flags, int sur
     float angle, x, y, duration;
     vec_clear_128(offset);
     ones=0; fives=0; twenties=0; fifties=0; hundreds=0; fivehundreds=0; thousands=0;
-    if (!(flags & 32) && (unsigned char)object[0xb0] != 255 &&
-        (unsigned int)(*(unsigned short *)(object+0xaa)-500) >= 41)
+    if (!(flags & 32) && (unsigned char)(s8)object->mission != 255 &&
+        (unsigned int)((u16)object->oclass-500) >= 41)
         {
-            unsigned int index=(unsigned char)object[0xb0];
+            unsigned int index=(unsigned char)(s8)object->mission;
             unsigned char *table = g_render_command_flags;
             g_bolt_pickup_enabled = table[index] >> 7;
         }
@@ -134,8 +135,8 @@ void moby_spawn_bolt_pickups(char *object, int low, int high, int flags, int sur
             duration=120;
             if((float)math_solve_quadratic(&root_high,&root_low,-0.001500000013038516f,velocity[2]-(-0.001500000013038516f),position[2]-*(float *)(g_path_table[surface]+24))>=1 && root_high>0 && root_high<duration)duration=root_high;
             FastVecScale(end,velocity,duration);
-            FastVecAdd(end,end,object+16);
-            SegmentCrossPolyline(surface,object+16,end,hit);
+            FastVecAdd(end,end,object->position);
+            SegmentCrossPolyline(surface,object->position,end,hit);
             FastVecSub(end,hit,position);
             end[2]=0;
             vec_scale_to_length(correction,end,0.25f);

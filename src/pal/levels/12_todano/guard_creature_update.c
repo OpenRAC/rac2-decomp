@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_list_start __attribute__((sda));
 extern u16 *g_moby_l12_group_lists[];
 extern u16 g_slot_timer_reset_value __attribute__((sda));
@@ -26,11 +27,11 @@ extern int g_hero_current_state NOT_SDA;
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
    clears it when the target leaves the object's zone. */
-void guard_creature_update_pal(u8 *moby) {
-    u8 *vars=*(u8 **)(moby+0x68);
-    if(!moby[0x20]) {
-        *(short *)(*(u8 **)(moby+0x24)+0x46)=5;
-        *(u16 *)(moby+0x34)|=0x1000;
+void guard_creature_update_pal(Moby *moby) {
+    u8 *vars=moby->pvars;
+    if(!moby->state) {
+        *(short *)(moby->pclass+0x46)=5;
+        moby->flags|=0x1000;
         vars[0x48]=FloatToInt(15.0f);vars[0x4A]=FloatToInt(6.0f);
         vars[0x29]=1;
         vars[0x70]=8; *(int *)(vars+0xA8)=3; vars[0x71]=11; vars[0x72]=11;
@@ -44,7 +45,7 @@ void guard_creature_update_pal(u8 *moby) {
         if(*(float *)(vars+0x370)==0) *(float *)(vars+0x370)=24;
         if(*(int *)(vars+0x140)) *(float *)(vars+0x20)=1;
         vars[0x28]=3;
-        qcopy_nc(vars+0x340,moby+0x10);
+        qcopy_nc(vars+0x340,moby->position);
         *(u8 **)(vars+0x198)=vars+0x240;*(u8 **)(vars+0x19C)=vars+0x2C0;
         *(float *)(vars+0x184)=1;*(float *)(vars+0x154)=0.25f;*(float *)(vars+0x150)=0.5f;
         *(float *)(vars+0x158)=0.4f;*(float *)(vars+0x15C)=0.4f;
@@ -53,15 +54,15 @@ void guard_creature_update_pal(u8 *moby) {
         if(*(int *)(vars+0x378)!=-1) moby_set_state(moby,14,5);
         else if(*(int *)(vars+0x13C)==-1) {
             moby_set_state(moby,1,0);
-            if(moby[0x43]) anim_start_blended_pal(moby,0,0,0);
+            if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         } else {
             moby_set_state(moby,9,4);
-            if(moby[0x43]!=14) anim_start_blended_pal(moby,14,0,0);
-            *(float *)(moby+0x18)+=4;*(int *)(moby+0x98)=0;
-            *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xEFFF;
+            if(moby->next_seq!=14) anim_start_blended_pal(moby,14,0,0);
+            moby->position[2]+=4;moby->collision=0;
+            moby->flags=(moby->flags|0x41)&0xEFFF;
         }
     }
-    if(moby[0x31] && fast_vec_dist(moby+0x10,g_hero_prev_position)<24) {moby_update_ground_check(moby);moby[0x6F]=22;}
+    if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24) {moby_update_ground_check(moby);moby->shadow_range=22;}
     if(moby_apply_damage_to_object_pal(moby,vars+0x60,0)) squirrel_alert_group(moby);
     *(short *)(vars+0x364)=weapon_select_aim_target(moby,-1,0,0,*(float *)(vars+0x36C),3);
     if(*(u8 **)(vars+0x120)) *(u8 **)(vars+0x368)=*(u8 **)(vars+0x120); else *(u8 **)(vars+0x368)=g_hero_moby;

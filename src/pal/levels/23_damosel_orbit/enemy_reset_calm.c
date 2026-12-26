@@ -1,17 +1,18 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_enemy_effect_param __attribute__((sda));
 extern void moby_play_anim_and_link(char *arg0, int arg1, int arg2, int arg3, int arg4, float arg5);
 extern void func_367150(int);
 
 /* Calms the enemy down: clears its attack flags, resets the linked part and its animation and stops its looping sound. (PAL) */
-void enemy_reset_calm_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void enemy_reset_calm_pal(Moby *moby) {
+    char *vars = moby->pvars;
     int none = -1;
 
     *(short *)(vars + 0x178) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->collision = *(int *)(moby->pclass + 0x10);
     *(unsigned short *)(*(char **)(vars + 0x2A0) + 0x34) &= 0xFFBE;
     *(unsigned short *)(*(char **)(vars + 0x2A0) + 0x34) |= 0x1000;
     *(int *)(*(char **)(vars + 0x2A0) + 0x98) = *(int *)(*(char **)(*(char **)(vars + 0x2A0) + 0x24) + 0x10);

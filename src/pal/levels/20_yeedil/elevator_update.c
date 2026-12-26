@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(int, int, int);
 typedef int TI128 __attribute__((mode(TI)));
 typedef union {
@@ -27,17 +28,17 @@ extern SoundSlot g_sound_state[];
 extern float g_elevator_reference_height;
 
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it (PAL: 50 Hz speed). */
-void elevator_l20_update_pal(char *moby) {
+void elevator_l20_update_pal(Moby *moby) {
     Vec4 pos, rot, delta;
-    char *state = *(char **)(moby + 0x68);
-    qcopy(&pos, moby+0x10);
-    qcopy(&rot, moby+0xF0);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    char *state = moby->pvars;
+    qcopy(&pos, moby->position);
+    qcopy(&rot, moby->rot);
+    switch (moby->state) {
     case 0:
         *(int *)(state+0x5C) |= 1;
         {
             float target=*(float *)(state+0x60);
-            float start=*(float *)(moby+0x14);
+            float start=moby->position[1];
             *(float *)(state+0x6C) = 0.0014000001f;
             *(float *)(state+0x64) = start;
             *(float *)(state+0x70) = (start+target)*0.5f;
@@ -48,7 +49,7 @@ void elevator_l20_update_pal(char *moby) {
         break;
     case 1:
         if (flag_is_third_pending_set(moby)) {
-            if (hero_is_current_selected_id(moby) || (*(float *)(moby+0x14)-*(float *)(state+0x70))*(g_elevator_reference_height-*(float *)(state+0x70)) < 0.0f) {
+            if (hero_is_current_selected_id(moby) || (moby->position[1]-*(float *)(state+0x70))*(g_elevator_reference_height-*(float *)(state+0x70)) < 0.0f) {
                 if (*(int *)(state+0x74)==0) moby_set_state(moby,2,-1);
                 else moby_set_state(moby,3,-1);
                 if (!snd_is_voice_playing_for_owner(moby,*(int *)(state+0x7C))) *(int *)(state+0x7C)=PlayMobySound(0,4,moby);
@@ -57,7 +58,7 @@ void elevator_l20_update_pal(char *moby) {
         break;
     case 2:
         if (flag_set_first_pending(moby)) *(int *)(state+0x68)=0;
-        if (math_fabs(*(float *)(state+0x60)-*(float *)(moby+0x14)) < 0.03f) {
+        if (math_fabs(*(float *)(state+0x60)-moby->position[1]) < 0.03f) {
             int i=*(int *)(state+0x7C);
             if (i != -1) {
                 SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+i*0x70);
@@ -66,14 +67,14 @@ void elevator_l20_update_pal(char *moby) {
             *(int *)(state+0x7C)=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 *(int *)(state+0x74)=1;
-                *(float *)(moby+0x14)=*(float *)(state+0x60);
+                moby->position[1]=*(float *)(state+0x60);
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(moby+0x14,state+0x68,*(float *)(state+0x60),*(float *)(state+0x6C),*(float *)(state+0x6C),0.24000001f);
+        } else math_step_value_toward_target(&moby->position[1],state+0x68,*(float *)(state+0x60),*(float *)(state+0x6C),*(float *)(state+0x6C),0.24000001f);
         break;
     case 3:
         if (flag_set_first_pending(moby)) *(int *)(state+0x68)=0;
-        if (math_fabs(*(float *)(moby+0x14)-*(float *)(state+0x64)) < 0.03f) {
+        if (math_fabs(moby->position[1]-*(float *)(state+0x64)) < 0.03f) {
             int i=*(int *)(state+0x7C);
             if (i != -1) {
                 SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+i*0x70);
@@ -82,14 +83,14 @@ void elevator_l20_update_pal(char *moby) {
             *(int *)(state+0x7C)=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 *(int *)(state+0x74)=0;
-                *(float *)(moby+0x14)=*(float *)(state+0x64);
+                moby->position[1]=*(float *)(state+0x64);
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(moby+0x14,state+0x68,*(float *)(state+0x64),*(float *)(state+0x6C),*(float *)(state+0x6C),0.24000001f);
+        } else math_step_value_toward_target(&moby->position[1],state+0x68,*(float *)(state+0x64),*(float *)(state+0x6C),*(float *)(state+0x6C),0.24000001f);
         break;
     }
-    FastVecSub(&delta,moby+0x10,&pos);
-    mat_combine_and_store(state+0x20,&delta,&rot,moby+0xF0);
+    FastVecSub(&delta,moby->position,&pos);
+    mat_combine_and_store(state+0x20,&delta,&rot,moby->rot);
 }
 
 
@@ -99,17 +100,17 @@ extern void yeedil_destroy_group_protopets_pal(char *);
 
 /* func_PAL_L20_0044CEB0, the PAL copy of func_L20_004473B0: the same C, with the four timers at
    0x74-0x80 scaled to 50 Hz when the object starts (case 0). */
-void cycling_platform_update_pal(char *moby) {
+void cycling_platform_update_pal(Moby *moby) {
     char *state;
     TI128 pos, rot, delta;
     float accel;
 
-    state = *(char **)(moby + 0x68);
-    qcopy(&pos, moby + 0x10);
-    qcopy(&rot, moby + 0xF0);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    state = moby->pvars;
+    qcopy(&pos, moby->position);
+    qcopy(&rot, moby->rot);
+    switch (moby->state) {
     case 0:
-        qcopy(state + 0x60, moby + 0x10);
+        qcopy(state + 0x60, moby->position);
         *(int *)(state + 0x5C) |= 1;
         *(int *)(state + 0x74) = (*(int *)(state + 0x74) * 5 + 2) / 6;
         *(int *)(state + 0x78) = (*(int *)(state + 0x78) * 5 + 2) / 6;
@@ -131,7 +132,7 @@ void cycling_platform_update_pal(char *moby) {
             float speed = *(float *)(state + 0x70);
             float start = *(float *)(state + 0x68) + speed;
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(moby + 0x18, state + 0x88, start, accel,
+            math_step_value_toward_target(&moby->position[2], state + 0x88, start, accel,
                           accel, accel * (float)duration);
         }
         break;
@@ -156,7 +157,7 @@ void cycling_platform_update_pal(char *moby) {
             float speed = *(float *)(state + 0x70);
             float start = *(float *)(state + 0x68);
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(moby + 0x18, state + 0x88, start, accel,
+            math_step_value_toward_target(&moby->position[2], state + 0x88, start, accel,
                           accel, accel * (float)duration);
         }
         break;
@@ -175,8 +176,8 @@ void cycling_platform_update_pal(char *moby) {
             *(float *)(state + 0x8C) = -1000.0f;
         }
     }
-    FastVecSub(&delta, moby + 0x10, &pos);
-    mat_combine_and_store(state + 0x20, &delta, &rot, moby + 0xF0);
+    FastVecSub(&delta, moby->position, &pos);
+    mat_combine_and_store(state + 0x20, &delta, &rot, moby->rot);
 }
 
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_explosion_angle_scale __attribute__((sda));
 extern float g_explosion_size_scale __attribute__((sda));
@@ -46,32 +47,32 @@ typedef unsigned int EffectQuad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVec __attribute__((aligned(16)));
 
 /* Emits the explosion layers, debris and spinning sparks configured by the object. */
-void EmitExplosionParticles(char *object, void *radial, void *attachment, float distance)
+void EmitExplosionParticles(Moby *object, void *radial, void *attachment, float distance)
 {
     EffectVec pos, velocity, rotated;
-    char *state = *(char **)(object + 0x68), *particle;
+    char *state = object->pvars, *particle;
     int i, sign;
     {
         float angle, size;
         angle = g_explosion_angle_scale * F(state, 0x14) * 210000.0f;
         size = g_explosion_size_scale * F(state, 0x14) * 210000.0f;
         {
-            particle = part_spawn_gravity_fade(object + 0x10, attachment, g_explosion_particle_kind, 0x388EF7, 0, 100, 0, angle, size, 0.0f, 0);
+            particle = part_spawn_gravity_fade(object->position, attachment, g_explosion_particle_kind, 0x388EF7, 0, 100, 0, angle, size, 0.0f, 0);
             if (particle) particle[2] = g_part_tex_flash_puffs_table[0];
-            particle = part_spawn_gravity_fade(object + 0x10, attachment, g_explosion_particle_kind, 0x63F7, 0, 100, 0, angle, size, 0.0f, 0);
+            particle = part_spawn_gravity_fade(object->position, attachment, g_explosion_particle_kind, 0x63F7, 0, 100, 0, angle, size, 0.0f, 0);
             if (particle) particle[2] = g_part_tex_flash_puffs_table[0];
         }
         {
             int i;
             for (i = 1; i >= 0; i--) {
-                particle = part_spawn_gravity_fade(object + 0x10, attachment, g_explosion_particle_kind, 0x388EF7, 0, 127, 0, angle, size, 0.0f, 0);
+                particle = part_spawn_gravity_fade(object->position, attachment, g_explosion_particle_kind, 0x388EF7, 0, 127, 0, angle, size, 0.0f, 0);
                 if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->b[5];
             }
         }
         {
             int i;
             for (i = 1; i >= 0; i--) {
-                particle = part_spawn_gravity_fade(object + 0x10, attachment, g_explosion_particle_kind, 0x388EF7, 0, 127, 0, angle, size, 0.0f, 0);
+                particle = part_spawn_gravity_fade(object->position, attachment, g_explosion_particle_kind, 0x388EF7, 0, 127, 0, angle, size, 0.0f, 0);
                 if (particle) particle[2] = ((EffectTextures *)g_particle_texture_table)->b[6];
             }
         }
@@ -156,16 +157,16 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             float speed, angle, turn;
             int life;
             speed = math_random_float_range(15.0f, 20.0f) * F(state, 0x14);
-            FastVecScale(&pos, object + 0xC0, speed * 0.01666666753590107f);
+            FastVecScale(&pos, object->rot_rows, speed * 0.01666666753590107f);
             angle = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
             turn = math_random_signed_float_range(0.2617994248867035f, 1.396263599395752f);
-            math_build_axis_angle_quat(&rotated, object + 0xD0, angle);
+            math_build_axis_angle_quat(&rotated, object->rot_rows[1], angle);
             vec_rotate_by_quaternion(&velocity, &pos, &rotated);
-            math_build_axis_angle_quat(&rotated, object + 0xC0, turn);
+            math_build_axis_angle_quat(&rotated, object->rot_rows, turn);
             vec_rotate_by_quaternion(&velocity, &velocity, &rotated);
             FastVecAdd(&velocity, &velocity, attachment);
             life = math_random_int_range(20, 35);
-            part_spawn_trail_2(object + 0x10, &velocity, life, 0.004055555909872055f);
+            part_spawn_trail_2(object->position, &velocity, life, 0.004055555909872055f);
         }
     }
     if (I(state, 0x34)) {
@@ -173,9 +174,9 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
         velocity.z = F(state, 0x14) * 0.13333334028720856f;
         *(EffectQuad *)&pos = *(EffectQuad *)&velocity;
         FastVecAdd(&pos, &pos, attachment);
-        part_spawn_shockwave_ring(object, object + 0x10, &pos, 16, 255, 0, 0, 40, F(state, 0x14) * 3.5f);
+        part_spawn_shockwave_ring(object, object->position, &pos, 16, 255, 0, 0, 40, F(state, 0x14) * 3.5f);
     }
-    SpawnExplosionEffects(object, g_default_effect_vector, object + 0x10, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, distance * F(state, 0x14), 0, 0, -1, 0, 0x810001);
+    SpawnExplosionEffects(object, g_default_effect_vector, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, distance * F(state, 0x14), 0, 0, -1, 0, 0x810001);
     {
         float angle;
         sign = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TrailVector128 __attribute__((mode(TI)));
 typedef struct { int values[5]; } TrailParticleTypes;
@@ -18,7 +19,7 @@ extern char *part_l04_spawn_spinning(void *, void *, void *, int, int, float, fl
 extern void racer_start_trail(void *, void *, void *, void *);
 
 /* Spawns a line of trail particles from a position along a direction, with a few special coloured ones. */
-void EmitTrailEffects(char *owner, void *pos, void *dir, float length)
+void EmitTrailEffects(Moby *owner, void *pos, void *dir, float length)
 {
     struct {
         struct { float v[4]; } __attribute__((aligned(16))) origin;
@@ -37,10 +38,10 @@ void EmitTrailEffects(char *owner, void *pos, void *dir, float length)
     frame.types = g_trail_particle_types;
     frame.sizes = g_trail_particle_sizes;
     chance = math_random_float_range(0.0f, 1.0f);
-    FastVecScale(frame.bias, owner + 0xC0, 0.05f);
+    FastVecScale(frame.bias, owner->rot_rows, 0.05f);
     FastVecScale(frame.step, dir, 1.0f / length);
-    FastVecDot(frame.step, owner + 0xC0);
-    if (*(short *)(owner + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE)
+    FastVecDot(frame.step, owner->rot_rows);
+    if (owner->oclass == MOBY_CLASS_ENEMY_HOVERBIKE)
         count = (int)(length + length) + 1;
     else
         count = (int)(length * 5.0f) + 2;
@@ -70,7 +71,7 @@ void EmitTrailEffects(char *owner, void *pos, void *dir, float length)
             part_l04_spawn_spinning(frame.offset, frame.point, dir, frame.types.values[type], type,
                 magnitude * 0.01f + 0.05f, frame.offset[2] - 0.25f, 0.0027777778f);
         } else {
-            racer_start_trail(owner, frame.point, dir, owner + 0x10);
+            racer_start_trail(owner, frame.point, dir, owner->position);
         }
         if (++g_trail_size_index >= 10)
             g_trail_size_index = 0;

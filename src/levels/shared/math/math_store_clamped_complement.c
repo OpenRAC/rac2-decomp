@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Built with -frac2-hazard-labels (config/cflags.txt). The first clamp's bc1tl reaches the
    join label forward, between the reload of 1.0f (lui $at ; mtc1 $at,$f0) and the sub.s
@@ -7,14 +7,13 @@
    as without the switch moves it behind the nop, and the bc1tl lands one word late
    (docs/build/compiler-notes.md, labels in front of the hazard nop). */
 
-typedef unsigned char u8;
 
 extern float g_grab_highlight_level __attribute__((sda));
 
 /* Clamps the state's float at 0x3C to 0..1 and stores its complement. */
-void math_store_clamped_complement(u8 *object)
+void math_store_clamped_complement(Moby *object)
 {
-    float *vars = *(float **)(object + 0x68);
+    float *vars = object->pvars;
     float value = vars[0x3C / 4];
 
     if (value > 1.0f)

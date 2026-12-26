@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
@@ -63,7 +64,8 @@ void ship_run_sequence_events(u8 *moby)
 {
     Vec pos, rot;
     int i,j;
-    u8 *vars=P(moby,0x68), *part_vars, *target;
+    u8 *vars=P(moby,0x68), *part_vars;
+    Moby *target;
     float *cursor;
     int *path;
     float remaining;
@@ -207,7 +209,7 @@ void ship_run_sequence_events(u8 *moby)
         case 10:
             if(g_ship_sequence_event_states[i]==0) {
                 target=g_moby_l07_array[0]+(W(vars,0xc4)<<8);
-                if(boss_get_attack_mode(target)==2 && *(u16 *)(target+0x96)>=121 && g_hero_mode!=20 && g_hero_mode!=7) g_ship_sequence_event_states[i]=1;
+                if(boss_get_attack_mode(target)==2 && target->state_time>=121 && g_hero_mode!=20 && g_hero_mode!=7) g_ship_sequence_event_states[i]=1;
                 else if(g_ship_sequence_event_states[9]==2) moby_steer_aim_yaw(moby);
             } else if(g_ship_sequence_event_states[i]==1) {
                 timer_start_countdown(5,10.0f);

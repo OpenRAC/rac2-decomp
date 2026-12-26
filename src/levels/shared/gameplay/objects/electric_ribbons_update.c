@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecAdd(void *, const void *, const void *);
@@ -17,7 +18,7 @@ extern unsigned int g_electric_ribbon_color __attribute__((sda));
 extern unsigned int g_tesla_arc_param __attribute__((sda));
 
 /* Moves five electric ribbons to follow their owner and fades them out over time, then draws them. */
-void electric_ribbons_update(unsigned char *object) {
+void electric_ribbons_update(Moby *object) {
     Vector origin;
     Vector differences[10];
     int i, j, k, alphaValue;
@@ -25,7 +26,7 @@ void electric_ribbons_update(unsigned char *object) {
     Vector (*table)[10] = g_tesla_barrier_points;
     float numerator, denominator;
     unsigned int colour;
-    qcopy(&origin, *(unsigned char **)(object + 0x68) + 0x30);
+    qcopy(&origin, object->pvars + 0x30);
     for (i = 0; i < 5; ++i) {
         if (g_tesla_ribbon_ids[i]) {
             for (j = 1; j < 10; ++j)
@@ -49,7 +50,7 @@ void electric_ribbons_update(unsigned char *object) {
         if (g_tesla_ribbon_ids[k]) {
             alphaValue = FloatToInt(IntToFloat(g_electric_ribbon_alphas[k]) * g_electric_ribbon_alpha_scale[0]);
             colour = g_electric_ribbon_color;
-            if (*(short *)(object + 0xAA) == MOBY_CLASS_TESLA_BARRIER) colour = g_tesla_arc_param;
+            if (object->oclass == MOBY_CLASS_TESLA_BARRIER) colour = g_tesla_arc_param;
             DrawTwoLayerPolylineRibbon(g_tesla_barrier_points[k], 23, 14, 10,
                              ((unsigned int)alphaValue << 24) | 0x7F7F7F,
                              ((unsigned int)alphaValue << 24) | colour, 0.0f, 4.0f, 0.0f);

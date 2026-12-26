@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_00304D90, the PAL copy of func_00303BF8: the same C, where scale D_001B1688; scale D_001B1688; scale D_001B1688. */
 
 extern float g_surface_grid_noise_table[];
@@ -11,9 +13,9 @@ extern float FastCos(float);
 /* Fills three columns of the 64-entry, 32-byte-stride table at D_002222E0 from the state's
    parameters, one column for each flag bit (0x10, 0x40, 0x20) the state's word at +0x4C has
    clear: a sine of the wrapped phase 8 x 8 grid position, a cosine, and a sine again. */
-void surface_grid_update_wave_tables_pal(char *object)
+void surface_grid_update_wave_tables_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
 
     if (~*(int *)(state + 0x4C) & 0x10) {

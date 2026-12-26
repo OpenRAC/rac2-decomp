@@ -5,6 +5,7 @@
    (func_US2_L01_002BEEA8 in level 1, func_US2_L08_002D31F8 in level 8). */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));
 
@@ -42,38 +43,38 @@ extern char g_activation_trigger_request_queue[];
 extern int g_activation_trigger_scene_launched __attribute__((sda));
 
 /* a trigger moby: reports bad setup, waits to be activated, plays its effects and removes itself */
-void activation_trigger_update_us2(char *moby)
+void activation_trigger_update_us2(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int active;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)vars == -1)
-            STUB_printf(g_str_activation_trigger_no_region, *(short *)(moby + 0xB2));
+            STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (*(short *)(vars + 4) == -1)
-            STUB_printf(ref_L01_003FFFE8_02, *(short *)(moby + 0xB2));
+            STUB_printf(ref_L01_003FFFE8_02, moby->uid);
         if (*(int *)(vars + 8) == -1)
-            STUB_printf(g_str_activation_trigger_no_scene_chunk, *(short *)(moby + 0xB2));
-        if (*(unsigned char *)(moby + 0xB0) != 255) {
-            if (g_moby_group_flags[*(unsigned char *)(moby + 0xB0) + (g_current_map_index << 4)] & 128) {
+            STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
+        if (moby->mission != 255) {
+            if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
                 DeleteMoby(moby);
                 break;
             }
         } else
-            STUB_printf(g_str_activation_trigger_no_group, *(short *)(moby + 0xB2));
+            STUB_printf(g_str_activation_trigger_no_group, moby->uid);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         active = 0;
-        if (*(unsigned char *)(moby + 0xBC) ||
+        if (moby->unk_BC ||
             (*(int *)vars != -1 && coll_point_inside_region(g_hero_position, *(int *)vars) &&
              (*(int *)(vars + 0x18) || *(int *)(g_hero_position + 0x2C0))))
             active = 1;
         if (active) {
             int ready;
 
-            *(unsigned char *)(moby + 0x30) = 255;
+            moby->update_dist = 255;
             FadeToBlack(20);
             if (*(int *)(vars + 0xC) != -1) {
                 char *p = g_activation_trigger_cuboid_table + (*(int *)(vars + 0xC) << 7);
@@ -109,18 +110,18 @@ void activation_trigger_update_us2(char *moby)
         }
         break;
     case 4:
-        if (*(unsigned char *)(moby + 0xB0) != 255) {
-            int n = *(unsigned char *)(moby + 0xB0);
+        if (moby->mission != 255) {
+            int n = moby->mission;
 
             if (!(g_moby_group_flags[n + (g_current_map_index << 4)] & 128)) {
                 moby_mark_table_entry_flagged(n);
-                level_capture_checkpoint_state(moby + 0x10, moby + 0xF0);
+                level_capture_checkpoint_state(moby->position, moby->rot);
             }
         }
         hero_start_move_state_walk_or_run(0);
         ref_US2_L01_0040153C_00(0, 1);
         script_queue_keyed_request(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
-        if (*(unsigned char *)(moby + 0xB0) != 255 || *(short *)(vars + 6) != -1)
+        if (moby->mission != 255 || *(short *)(vars + 6) != -1)
             MemcardSave(0, -1);
         DeleteMoby(moby);
         break;

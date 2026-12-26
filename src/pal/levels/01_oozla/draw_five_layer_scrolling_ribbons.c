@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -19,12 +20,12 @@ typedef struct {
 } Quad;
 
 /* Draws the glowing scrolling ribbon strips of the moby in five layers (PAL). */
-void draw_five_layer_scrolling_ribbons_pal(char *moby)
+void draw_five_layer_scrolling_ribbons_pal(Moby *moby)
 {
     Quad q;
     float origin[4], step[4], center[4], width[4], offset[4];
     float scratch;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float phase, v, t, double_scale, scale;
     float step_scale = 2.0f;
     float increment;
@@ -32,15 +33,15 @@ void draw_five_layer_scrolling_ribbons_pal(char *moby)
     q.state = 0xFF9000000260UL;
     q.primitive = 0x8000000044UL;
     q.reserved = 0;
-    scale = *(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24);
+    scale = moby->scale / *(float *)(moby->pclass + 0x24);
     *(float *)(vars + 0x74) -= (*(float *)(vars + 0x68) * 0.020000001f) / step_scale;
     qzero_nc(origin);
-    if (*(int *)(vars + 0x7C) == 1) vec_scale_to_length(origin, moby + 0xC0, scale * -10.0f);
-    FastVecAdd(origin, origin, moby + 0x10);
+    if (*(int *)(vars + 0x7C) == 1) vec_scale_to_length(origin, moby->rot_rows, scale * -10.0f);
+    FastVecAdd(origin, origin, moby->position);
     t = scale + scale;
-    vec_scale_to_length(step, moby + 0xC0, step_scale * (float)*(int *)(vars + 0x7C));
-    vec_scale_to_length(width, moby + 0xD0, scale * -2.0f);
-    vec_scale_to_length(offset, moby + 0xD0, t * 0.8f);
+    vec_scale_to_length(step, moby->rot_rows, step_scale * (float)*(int *)(vars + 0x7C));
+    vec_scale_to_length(width, moby->rot_rows[1], scale * -2.0f);
+    vec_scale_to_length(offset, moby->rot_rows[1], t * 0.8f);
     double_scale = t;
     increment = 0.2f;
     {
@@ -67,7 +68,7 @@ void draw_five_layer_scrolling_ribbons_pal(char *moby)
                 vec_scale_to_length(width, width, double_scale * 0.2f);
                 step_scale *= 0.4f;
                 increment *= 0.4f;
-                vec_scale_to_length(step, moby + 0xC0, step_scale * (float)*(int *)(vars + 0x7C));
+                vec_scale_to_length(step, moby->rot_rows, step_scale * (float)*(int *)(vars + 0x7C));
                 v = SplitFloatFraction(&scratch, *(float *)(vars + 0x74) * 3.0f);
                 break;
             case 3:

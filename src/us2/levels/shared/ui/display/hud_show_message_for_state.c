@@ -1,12 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 extern int TryClaimNotice(int, int, int);
 
 /* Shows the help message that matches the moby's state value (USA v2.00). */
-void hud_show_message_for_state_us2(u8 *moby) {
-    int message_state = *(int *)(*(void **)(moby + 0x68) + 0x10);
+void hud_show_message_for_state_us2(Moby *moby) {
+    int message_state = *(int *)(moby->pvars + 0x10);
     int msg;
 
     switch (message_state) {

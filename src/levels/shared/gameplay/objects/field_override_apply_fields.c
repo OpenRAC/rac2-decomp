@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float v[4]; } Vector;
 typedef struct {
@@ -25,9 +27,9 @@ extern char g_str_override_flag_a[],g_str_override_flag_b[],g_str_override_flag_
 extern char g_str_override_field_a[],g_str_override_field_b[],g_str_override_vector[];
 extern void STUB_printf(const char *,...);
 /* Copies every field that has been set in the settings object into the object it controls, and prints a debug message for each one. */
-void field_override_apply_fields(unsigned char *object)
+void field_override_apply_fields(Moby *object)
 {
-    UpdateFields *fields=*(UpdateFields **)(object+0x68);
+    UpdateFields *fields=object->pvars;
     if(fields->field04!=-1.0f) {fields->destination->values[0]=fields->field04;STUB_printf(g_str_override_value_a);}
     if(fields->field08!=-1.0f) {fields->destination->values[1]=fields->field08;STUB_printf(g_str_override_value_b);}
     if(fields->field0C!=-1.0f) {fields->destination->values[2]=fields->field0C;STUB_printf(g_str_override_value_c);}

@@ -7,6 +7,7 @@
  * 12 November 2026; forced on for every USA v1.01 unit it changes 211 functions.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 * g_hud_l22_sprite_base MACRO_ADDR;
 extern int g_hud_label_mode MACRO_ADDR;
@@ -126,8 +127,8 @@ int DrawSpaceCombatHud(void) {
     char *text;
     union { u64 d[2]; u32 w[4]; } gradient_colors;
     u8 text_window[32];
-    u8 *ship = g_space_hud_ship_moby;
-    u8 *pvars = *(u8 **)(ship + 0x68);
+    Moby *ship = g_space_hud_ship_moby;
+    u8 *pvars = ship->pvars;
     int bar_y;
     int frame_one, icon_frame_one;
     int text_color;
@@ -233,7 +234,7 @@ int DrawSpaceCombatHud(void) {
         int x = g_space_hud_right_pickup_icon_x - g_space_hud_pickup_icon_spacing;
         hud_draw_sprite_gradient(sprite, x, screen_coord(g_hud_label_mode, (float)g_space_hud_right_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
-    if (g_pickup_message_kind != -1 && ship[0x95] != 10) {
+    if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
         case 0: level_l00_call_module_handler_with_arg_9((int)GetLocalizedString(0x2FA3), -1); break;
         case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, *(short *)(pvars + 0x32C), -1); break;

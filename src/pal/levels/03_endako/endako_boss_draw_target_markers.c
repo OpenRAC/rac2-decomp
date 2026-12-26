@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 extern void endako_boss_remove_target(u8 *, int);
@@ -17,11 +18,11 @@ extern float g_endako_marker_scale __attribute__((sda));
 extern u8 g_camera_pose_buffer[];
 
 /* Removes inactive targets and draws a textured quad at each remaining target. */
-void endako_boss_draw_target_markers_pal(u8 *self) {
+void endako_boss_draw_target_markers_pal(Moby *self) {
     struct { Vector a, b, c, pos; } frame;
     /* The initializer writes four 64-bit state words at +0x70..+0x88. */
     struct { Vector v[4]; int color[4]; float uv[4][2]; long state[4]; } packet;
-    u8 *st = *(u8 **)(self + 0x68);
+    u8 *st = self->pvars;
     int i, j, k;
     float scale;
 

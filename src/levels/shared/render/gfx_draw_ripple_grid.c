@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Draws the scrolling mesh grid as textured quads, fading each column by age.
  * Corresponds to RAC1 render_data_processor_linked_effect; the packet layout,
@@ -38,11 +39,11 @@ extern void draw_world_quad(void *,void *,s32);
    copies given at vars+4, with a scrolling texture and a color blended by each group's timer.
    The effect fades out between 48 and 80 units from the hero, and in moby state 2 it also scales
    with vars+0x34. */
-void gfx_draw_ripple_grid(char *moby)
+void gfx_draw_ripple_grid(Moby *moby)
 {
     RenderQuad quad[2];
     RenderVec rotation[4];
-    char *vars = *(char **)(moby+0x68);
+    char *vars = moby->pvars;
     char *mesh = *(char **)(g_moby_l06_table + RI(vars,0xC)*256+0x68);
     char *matrices = __builtin_alloca((u32)(RI(vars,4)<<9)>>3);
     float fade;
@@ -62,7 +63,7 @@ void gfx_draw_ripple_grid(char *moby)
     u32 color;
     s32 opacity;
 
-    distance = fast_vec_dist(moby+0x10,g_hero_l06_position);
+    distance = fast_vec_dist(moby->position,g_hero_l06_position);
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
     set_scale_matrix(rotation,RF(vars,0)*0.5f);
@@ -72,9 +73,9 @@ void gfx_draw_ripple_grid(char *moby)
     quad1_v=quad1_u+1;
     for (matrix_index=0;matrix_index<RI(vars,4);matrix_index++) {
         char *matrix=matrices+matrix_index*64;
-        euler_to_matrix(matrix,moby+0xF0);
+        euler_to_matrix(matrix,moby->rot);
         multiply_matrix(matrix,matrix,rotation);
-        *(QuadWord *)(matrix+0x30) = *(QuadWord *)(moby+0x10);
+        *(QuadWord *)(matrix+0x30) = *(QuadWord *)moby->position;
         RF(matrix,0x38)+=IntToFloat(matrix_index+1)*RF(vars,8);
     }
     texture=GetEffectTextureDescriptor(14);
@@ -125,7 +126,7 @@ void gfx_draw_ripple_grid(char *moby)
                 alpha=IntToFloat((s32)color>>24);
                 opacity=FloatToInt(fade*fade*alpha);
                 color=(color&0xFFFFFF)+(opacity<<24);
-                if((u8)moby[0x20]==2) {
+                if((u8)(s8)moby->state==2) {
                     alpha=IntToFloat(opacity)*IntToFloat(RI(vars,0x34));
                     color=(color&0xFFFFFF)+(FloatToInt(alpha/(g_ripple_fade_duration*60.0f))<<24);
                 }

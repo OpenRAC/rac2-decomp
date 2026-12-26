@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003E6790, the PAL copy of func_L00_003E2510: the same C, where rename func_L00_003E3258 becomes func_PAL_L00_003E74D8; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_003E3668 becomes func_PAL_L00_003E78E8. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Homing missile, the sibling of func_L00_003ED198 (L00_003EA0E0-seeker.c). The lead correction
  * and the length call share a tail that jump2 cross-jumps, so func_00282CC0 is not the last call
@@ -47,12 +48,12 @@ extern int g_frame_l00_counter __attribute__((sda));
 extern char glowing_trail_update[];
 
 /* Per-frame update of the homing missile. It steers toward its target, flies forward, damages what it hits, leaves a smoke trail, then explodes and removes itself (PAL: 50 Hz timings). */
-void UpdateHomingMissile_pal(char *missile)
+void UpdateHomingMissile_pal(Moby *missile)
 {
     float scratch[4], previous[4], delta[4], temp[4];
     unsigned char hit[48];
     float particle[4];
-    char *state = *(char **)(missile + 0x68);
+    char *state = missile->pvars;
     char *target;
     char *info;
     char *p;
@@ -65,8 +66,8 @@ void UpdateHomingMissile_pal(char *missile)
         DeleteMoby(missile);
         return;
     }
-    gravity_get_up_direction(missile + 0x10, scratch, 1);
-    qcopy(previous, missile + 0x10);
+    gravity_get_up_direction(missile->position, scratch, 1);
+    qcopy(previous, missile->position);
     target = *(char **)(state + 0x1C);
     if (target) {
         if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
@@ -74,7 +75,7 @@ void UpdateHomingMissile_pal(char *missile)
         if (moby_is_health_empty(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, *(char **)(state + 0x1C) + 0x10, missile + 0x10);
+            FastVecSub(t, *(char **)(state + 0x1C) + 0x10, missile->position);
             tracking_delta = t;
             info = moby_get_private_value_0(*(char **)(state + 0x1C));
             if (info) {
@@ -97,14 +98,14 @@ void UpdateHomingMissile_pal(char *missile)
 clear_target:
     *(char **)(state + 0x1C) = 0;
 target_done:
-    switch (*(unsigned char *)(missile + 0x20)) {
+    switch (missile->state) {
     case 0:
         part_steer_effect_direction(*(int *)(state + 0x34), state + 0x20, 0);
-        FastVecAdd(missile + 0x10, missile + 0x10, state + 0x20);
-        vec_transform_or_copy(missile + 0x10, missile + 0x10);
-        *(float *)(missile + 0xF0) = FastAddRotations(*(float *)(missile + 0xF0), *(float *)(state + 0x44));
-        *(float *)(missile + 0xF4) = FastAddRotations(*(float *)(missile + 0xF4), *(float *)(state + 0x48));
-        *(float *)(missile + 0xF8) = FastAddRotations(*(float *)(missile + 0xF8), *(float *)(state + 0x4C));
+        FastVecAdd(missile->position, missile->position, state + 0x20);
+        vec_transform_or_copy(missile->position, missile->position);
+        missile->rot[0] = FastAddRotations(missile->rot[0], *(float *)(state + 0x44));
+        missile->rot[1] = FastAddRotations(missile->rot[1], *(float *)(state + 0x48));
+        missile->rot[2] = FastAddRotations(missile->rot[2], *(float *)(state + 0x4C));
         moby_update_pulsating_scale(missile);
         *(char **)(hit + 0x10) = missile;
         *(int *)(hit + 0x14) = 0x10000;
@@ -113,34 +114,34 @@ target_done:
         qcopy(hit, state + 0x20);
         vec_scale_to_length(hit, hit, 1.0f);
         *(float *)(hit + 0xC) = 5627.925f;
-        *(short *)(hit + 0x1A) = *(unsigned short *)(missile + 0xAA);
+        *(short *)(hit + 0x1A) = (u16)missile->oclass;
         hit[0x18] = 1;
         hit[0x19] = 1;
-        if (CollLine(previous, missile + 0x10, 0, g_hero_moby, hit)) {
+        if (CollLine(previous, missile->position, 0, g_hero_moby, hit)) {
             if (!g_collision_result.target) part_l00_spawn_spark_burst_3_pal(g_collision_result.position, 15, 0);
             else if (*(int *)(g_collision_result.target + 0x98)) {
                 part_l00_spawn_spark_burst_3_pal(g_collision_result.position, 10, 1);
-                weapon_start_health_drain_pal(g_collision_result.target, 0x1E, *(int *)(missile + 0xB8));
+                weapon_start_health_drain_pal(g_collision_result.target, 0x1E, (int)missile->parent);
             }
             PlayMobySound(0, 0, missile);
-            *(unsigned char *)(missile + 0x20) = 1;
+            missile->state = 1;
             *(char **)(state + 0x1C) = 0;
-            *(unsigned short *)(missile + 0x34) |= 0x41;
+            missile->flags |= 0x41;
             *(int *)(state + 0x38) = 5;
         } else if (fast_dec_word_timer(state + 0x38)) {
-            part_spawn_small_spark_spray_pal(missile + 0x10);
-            *(unsigned char *)(missile + 0x20) = 1;
+            part_spawn_small_spark_spray_pal(missile->position);
+            missile->state = 1;
             *(char **)(state + 0x1C) = 0;
-            *(unsigned short *)(missile + 0x34) |= 0x41;
+            missile->flags |= 0x41;
             *(int *)(state + 0x38) = 5;
         }
         work = math_random_int_below(255);
-        p = part_spawn_gravity_fade(missile + 0x10, g_default_vector, 2, 0x202080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        p = part_spawn_gravity_fade(missile->position, g_default_vector, 2, 0x202080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
         if (p) p[2] = *g_effect_param_pointer_b;
-        p = part_spawn_gravity_fade(missile + 0x10, g_default_vector, 2, 0x202080, (work + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        p = part_spawn_gravity_fade(missile->position, g_default_vector, 2, 0x202080, (work + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
         if (p) p[2] = *g_effect_param_pointer_b;
         work = (int)delta;
-        FastVecSub((void *)work, missile + 0x10, previous);
+        FastVecSub((void *)work, missile->position, previous);
         FastVecScale((char *)work, (char *)work, 0.2f);
         qcopy(temp, previous);
         tracking_delta = (float *)work;
@@ -154,7 +155,7 @@ target_done:
             FastVecAdd(temp, temp, tracking_delta);
         }
         if (g_frame_l00_counter % 10 == 0) {
-            p = part_spawn_gravity_fade(missile + 0x10, g_default_vector, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
+            p = part_spawn_gravity_fade(missile->position, g_default_vector, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
             if (p) p[2] = *g_effect_param_pointer_a;
         }
         ref_L00_003E2510_00(glowing_trail_update, missile);
@@ -168,9 +169,9 @@ target_done:
         ref_L00_003E2510_00(glowing_trail_update, missile);
         break;
     }
-    if (*(float *)(missile + 0x10) < 2.0f || *(float *)(missile + 0x10) > 1021.0f ||
-        *(float *)(missile + 0x14) < 2.0f || *(float *)(missile + 0x14) > 1021.0f ||
-        *(float *)(missile + 0x18) < 2.0f || *(float *)(missile + 0x18) > 1021.0f) {
+    if (missile->position[0] < 2.0f || missile->position[0] > 1021.0f ||
+        missile->position[1] < 2.0f || missile->position[1] > 1021.0f ||
+        missile->position[2] < 2.0f || missile->position[2] > 1021.0f) {
         table_clear_entry_flag(*(int *)(state + 0x34));
         DeleteMoby(missile);
     }

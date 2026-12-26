@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
@@ -29,21 +30,21 @@ extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *, float);
 
 /* Moves a shard flying through the air. It bursts when it hits something or runs out of time, and is removed if it leaves the map. */
-void shard_projectile_update(char *obj)
+void shard_projectile_update(Moby *obj)
 {
     Shard *st;
     V4 from, dir, at;
     char *game;
 
-    st = *(Shard **)(obj + 0x68);
+    st = obj->pvars;
     dir.q = 0;
     dir.f[2] = 0.13333334f;
-    qcopy(&from, obj + 0x10);
-    vec_build_spherical_offset(st, st->fade, *(float *)(obj + 0xF8), -*(float *)(obj + 0xF4));
-    FastVecAdd(obj + 0x10, obj + 0x10, st);
+    qcopy(&from, obj->position);
+    vec_build_spherical_offset(st, st->fade, obj->rot[2], -obj->rot[1]);
+    FastVecAdd(obj->position, obj->position, st);
     game = g_hero_state;
-    if (CollLine(&from, obj + 0x10, 0, *(void **)(game + 0x2290), 0)
-        || coll_test_point(obj + 0x10, 1, *(void **)(game + 0x2290), 0.3f)) {
+    if (CollLine(&from, obj->position, 0, *(void **)(game + 0x2290), 0)
+        || coll_test_point(obj->position, 1, *(void **)(game + 0x2290), 0.3f)) {
         qcopy(&at, g_hero_l00_position);
         reflect_vector(&dir, st, g_hero_l00_position + 0x20);
         vec_scale_to_length(&dir, &dir, 0.033333335f);
@@ -52,9 +53,9 @@ void shard_projectile_update(char *obj)
         DeleteMoby(obj);
         return;
     }
-    if (*(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f
-        || *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f
-        || *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f) {
+    if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f
+        || obj->position[1] < 2.0f || obj->position[1] > 1021.0f
+        || obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
         DeleteMoby(obj);
         return;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_position[];
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
@@ -31,7 +32,7 @@ typedef struct {
 } SelectMoby;
 /* Checks the five entry slots of a ride platform. When one is selected, the platform moves to
    that slot's start point, turns to face along it and switches to its moving state. */
-void ride_platform_select_entry(char *self) {
+void ride_platform_select_entry(Moby *self) {
     SelectMoby *moby = (SelectMoby *)self;
     SelectData *data = moby->data;
     char *target;
@@ -44,13 +45,13 @@ void ride_platform_select_entry(char *self) {
             moby->animation = *(int *)(moby->model + 0x10);
             if (data->targets[i] != -1) {
                 target = g_path_l17_table[data->targets[i]];
-                qcopy(self + 0x10, target + 0x10);
-                *(float *)(self + 0xF8) = func_002EF590(*(float *)(target + 0x20) - *(float *)(self + 0x10), *(float *)(target + 0x24) - *(float *)(self + 0x14));
+                qcopy(self->position, target + 0x10);
+                self->rot[2] = func_002EF590(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
             } else if (data->fallback[i] != -1) {
-                if (func_002EF0B0(self + 0x10, g_path_l17_table[data->fallback[i]] + 0x10) > 2.0f) {
+                if (func_002EF0B0(self->position, g_path_l17_table[data->fallback[i]] + 0x10) > 2.0f) {
                     target = g_path_l17_table[data->fallback[i]];
-                    qcopy(self + 0x10, target + 0x10);
-                    *(float *)(self + 0xF8) = func_002EF590(*(float *)(target + 0x20) - *(float *)(self + 0x10), *(float *)(target + 0x24) - *(float *)(self + 0x14));
+                    qcopy(self->position, target + 0x10);
+                    self->rot[2] = func_002EF590(*(float *)(target + 0x20) - self->position[0], *(float *)(target + 0x24) - self->position[1]);
                 }
             }
             moby->choice = i;

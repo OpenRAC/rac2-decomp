@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void vec_transform_or_copy(void *, void *);
 extern int fast_dec_word_timer(void *);
@@ -94,23 +95,23 @@ typedef struct EffectWorkspace {
 } EffectWorkspace;
 
 /* Per-frame update of a bouncing weapon shot: it flies, bounces off walls, hurts what it hits and bursts into fragments. */
-void bouncing_l00_shot_update(char *self)
+void bouncing_l00_shot_update(Moby *self)
 {
-    EffectState *shot = *(EffectState **)(self + 0x68);
+    EffectState *shot = self->pvars;
     EffectWorkspace work;
     int i, result, kind, swept;
     float radius, extra, speed, scale;
     float fadeRadius;
     int remaining;
     void **targets;
-    gravity_get_up_direction(self + 0x10, work.normal.f, 1);
-    vec_transform_or_copy(self + 0x10, self + 0x10);
-    switch ((unsigned char)self[0x20]) {
+    gravity_get_up_direction(self->position, work.normal.f, 1);
+    vec_transform_or_copy(self->position, self->position);
+    switch ((unsigned char)(s8)self->state) {
     case 0:
-        qcopy(work.old.f, self + 0x10);
-        FastVecAdd(self + 0x10, self + 0x10, shot);
+        qcopy(work.old.f, self->position);
+        FastVecAdd(self->position, self->position, shot);
         part_steer_effect_direction(shot->rotation, shot, 0);
-        vec_add_object_direction_scaled(self + 0x10, shot, 0.004055555909872055f);
+        vec_add_object_direction_scaled(self->position, shot, 0.004055555909872055f);
         fast_dec_word_timer(&shot->trail);
         if (shot->trail) {
             for (i = 0; i < 3; i++) {
@@ -120,7 +121,7 @@ void bouncing_l00_shot_update(char *self)
                 float f;
                 float third = 0.33329999446868896f;
                 float one = 1.0f;
-                *(EffectQuad *)work.tmp.f = *(EffectQuad *)(self + 0x10);
+                *(EffectQuad *)work.tmp.f = *(EffectQuad *)self->position;
                 LerpVector4(work.params.point.f, work.old.f, work.tmp.f, IntToFloat(i) * third);
                 id = math_random_int_below(6);
                 if (math_random_int_below(2)) {
@@ -148,7 +149,7 @@ void bouncing_l00_shot_update(char *self)
             radius = g_bouncing_shot_alt_radius;
         }
         qcopy(work.query.start.f, work.old.f);
-        qcopy(work.query.end.f, self + 0x10);
+        qcopy(work.query.end.f, self->position);
         qcopy(work.query.delta.f, shot);
         work.query.params = work.params.excluded;
         work.query.owner = self;
@@ -166,11 +167,11 @@ void bouncing_l00_shot_update(char *self)
             DeleteMoby(self);
             return;
         }
-        qcopy(self + 0x10, work.query.end.f);
+        qcopy(self->position, work.query.end.f);
         qcopy(shot, work.query.delta.f);
-        vec_rotate_by_quaternion(self + 0xC0, self + 0xC0, shot->axis.f);
-        vec_rotate_by_quaternion(self + 0xD0, self + 0xD0, shot->axis.f);
-        vec_rotate_by_quaternion(self + 0xE0, self + 0xE0, shot->axis.f);
+        vec_rotate_by_quaternion(self->rot_rows, self->rot_rows, shot->axis.f);
+        vec_rotate_by_quaternion(self->rot_rows[1], self->rot_rows[1], shot->axis.f);
+        vec_rotate_by_quaternion(self->rot_rows[2], self->rot_rows[2], shot->axis.f);
         work.hit.owner = self;
         work.hit.flags = 0x830000;
         { EffectPlayer *pl = &g_weapon_l00_table[g_bouncer_weapon_index[0]]; work.hit.scale = pl->scale; }
@@ -179,16 +180,16 @@ void bouncing_l00_shot_update(char *self)
         vec_scale_to_length(work.hit.pos, work.hit.pos, 1.0f);
         work.hit.type = 3;
         work.hit.radius = 5627.9248046875f;
-        work.hit.classId = *(unsigned short *)(self + 0xAA);
+        work.hit.classId = (u16)self->oclass;
         work.hit.active = 1;
-        result = coll_process_hit(self + 0x10, 1, g_hero_moby[0], &work.hit, radius + 0.1f);
+        result = coll_process_hit(self->position, 1, g_hero_moby[0], &work.hit, radius + 0.1f);
         if (result) {
             if (shot->charged) {
                 if (result > 0) {
                     targets = g_area_hit_targets;
                     remaining = result;
                     do {
-                        StartAttachedEffect(*targets, 0x4C, *(void **)(self + 0xB8));
+                        StartAttachedEffect(*targets, 0x4C, self->parent);
                         targets++;
                     } while (--remaining);
                 }
@@ -197,7 +198,7 @@ void bouncing_l00_shot_update(char *self)
                     targets = g_area_hit_targets;
                     remaining = result;
                     do {
-                        StartAttachedEffect(*targets, 0x25, *(void **)(self + 0xB8));
+                        StartAttachedEffect(*targets, 0x25, self->parent);
                         targets++;
                     } while (--remaining);
                 }
@@ -215,8 +216,8 @@ void bouncing_l00_shot_update(char *self)
             PlayMobySound(1, 0, self);
             shot->bounces += 1;
             if (shot->bounces >= 4) {
-                qcopy(self + 0x10, g_collision_position);
-                self[0x20] = 1;
+                qcopy(self->position, g_collision_position);
+                self->state = 1;
                 shot->timer = g_bouncing_shot_timer;
                 speed = g_bouncing_shot_fade_radius * 0.05235988646745682f;
                 if (shot->charged) {
@@ -233,11 +234,11 @@ void bouncing_l00_shot_update(char *self)
         }
         break;
     case 1:
-        FastVecAdd(self + 0x10, self + 0x10, shot);
+        FastVecAdd(self->position, self->position, shot);
         math_build_axis_angle_quat(work.old.f, shot->axis.f, shot->axis.f[3]);
-        vec_rotate_by_quaternion(self + 0xC0, self + 0xC0, work.old.f);
-        vec_rotate_by_quaternion(self + 0xD0, self + 0xD0, work.old.f);
-        vec_rotate_by_quaternion(self + 0xE0, self + 0xE0, work.old.f);
+        vec_rotate_by_quaternion(self->rot_rows, self->rot_rows, work.old.f);
+        vec_rotate_by_quaternion(self->rot_rows[1], self->rot_rows[1], work.old.f);
+        vec_rotate_by_quaternion(self->rot_rows[2], self->rot_rows[2], work.old.f);
         scale = (g_bouncing_shot_scale - 1.0f) + 1.0f;
         shot->axis.f[3] *= scale;
         FastVecScale(shot, shot, scale);

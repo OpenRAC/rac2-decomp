@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
-typedef float f32;
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void vec_scale_to_length(void *, void *, float);
 extern int StartAttachedEffect_pal(int, int, int);
@@ -27,7 +25,7 @@ typedef struct {
 } Entry;
 
 /* Damages everything near a projectile hit and starts the weapon's attached effect on each target. */
-void projectile_damage_nearby_on_hit_pal(char *moby, char *direction, char *position)
+void projectile_damage_nearby_on_hit_pal(Moby *moby, char *direction, char *position)
 {
     Trail damage;
     int count;
@@ -43,15 +41,15 @@ void projectile_damage_nearby_on_hit_pal(char *moby, char *direction, char *posi
     damage.pos[3] = 5627.9248046875f;
     damage.kind = 3;
     damage.kind2 = 2;
-    damage.id = *(unsigned short *)(moby + 0xAA);
+    damage.id = (u16)moby->oclass;
     count = coll_process_hit(6.0f, (int)position, 1, g_hero_moby, (int)&damage);
     if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x19] * 224))->flag != 0) {
         targets = g_area_hit_targets;
         for (i = 0; i < count; i++)
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x46, *(int *)(moby + 0xB8));
+            StartAttachedEffect_pal(g_area_hit_targets[i], 0x46, (int)moby->parent);
     } else {
         targets = g_area_hit_targets;
         for (i = 0; i < count; i++)
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x19, *(int *)(moby + 0xB8));
+            StartAttachedEffect_pal(g_area_hit_targets[i], 0x19, (int)moby->parent);
     }
 }

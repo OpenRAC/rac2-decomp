@@ -6,6 +6,7 @@
    func_PAL_002AD288; 0.10000001f becomes 0.120000005f; func_002B0A68 becomes func_PAL_002B15D8;
    func_002B0A18 becomes func_PAL_002B1588; func_002A6C58 becomes func_PAL_002A7650. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern void moby_set_state(void *,int,int);
@@ -40,17 +41,17 @@ extern void moby_update_ground_check(void *);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 
 /* Sweeper bot core update: sets the bot up on its first frame, then explodes it when hit (sparks, hit counter, skill point after ten hits) (PAL). */
-void sweeper_bot_update_core_pal(u8 *moby) {
-    u8 *state=*(u8 **)(moby+0x68);
+void sweeper_bot_update_core_pal(Moby *moby) {
+    u8 *state=moby->pvars;
     float scale;
     Vec vec_a,vec_b;
-    if(moby[0x20]==0) {
+    if(moby->state==0) {
         if(*(int *)(state+0x29c)) {
             scale=g_sweeper_bot_speed_fast;
             *(float *)(state+0x20)=1;
             *(short *)(state+0x24)=1;
         } else scale=g_sweeper_bot_speed_slow;
-        *(float *)(moby+0x2c)=*(float *)(*(u8 **)(moby+0x24)+0x24)*scale;
+        moby->scale=*(float *)(moby->pclass+0x24)*scale;
         state[0x48]=FloatToInt(20);
         state[0x4a]=FloatToInt(6);
         if(*(int *)(state+0x290)==-1) {
@@ -70,14 +71,14 @@ void sweeper_bot_update_core_pal(u8 *moby) {
         *(float *)(state+0x60)=0.78539824f;
         *(float *)(state+0x80)=0.52359885f;
         *(int *)(state+0x8c)=*(int *)(state+0x290);
-        qcopy(state+0x2b0,moby+0x10); }
+        qcopy(state+0x2b0,moby->position); }
         if(*(u64 *)(state+0x2a0)!=0xffffffffULL) {
             moby_set_state(moby,8,4);
-            *(int *)(moby+0x98)=0;
-            *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xefff;
+            moby->collision=0;
+            moby->flags=(moby->flags|0x41)&0xefff;
         } else {
             moby_set_state(moby,1,0);
-            if(moby[0x43]) anim_start_blended_pal(moby,0,0,0);
+            if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         }
         {
             float base_rate_small = scale*0.00040000002f;
@@ -95,11 +96,11 @@ void sweeper_bot_update_core_pal(u8 *moby) {
         }
     }
     if(moby_apply_damage_to_object_pal(moby,state+0x140,0) && *(float *)(state+0x20)<=0) {
-        matrix_mul_vec3(&vec_a,g_sweeper_bot_local_offset,moby+0xc0);
-        FastVecAdd(&vec_a,&vec_a,moby+0x10);
+        matrix_mul_vec3(&vec_a,g_sweeper_bot_local_offset,moby->rot_rows);
+        FastVecAdd(&vec_a,&vec_a,moby->position);
         PlayMobySound(2,0,moby);
         part_spawn_explosion_with_sparks_pal(moby,&vec_a,-1,0.333f,0);
-        FastVecSub(&vec_b,moby+0x10,g_hero_position);
+        FastVecSub(&vec_b,moby->position,g_hero_position);
         vec_b.f[2]=0;
         vec_scale_to_length(&vec_b,&vec_b,0.120000005f);
         part_spawn_masked_debris_pal(moby,31,g_effect_descriptor_default,3,6,3,6,255);
@@ -118,9 +119,9 @@ void sweeper_bot_update_core_pal(u8 *moby) {
         DeleteMoby(moby);
         return;
     }
-    if(moby[0x31] && fast_vec_dist(moby+0x10,g_camera_pose_buffer)<24) {
+    if(moby->in_view && fast_vec_dist(moby->position,g_camera_pose_buffer)<24) {
         moby_update_ground_check(moby);
-        moby[0x6f]=22;
+        moby->shadow_range=22;
     }
-    if(moby[0x95]<3) weapon_select_aim_target(moby,*(int *)(state+0x294),0,0,16,0);
+    if(moby->behavior<3) weapon_select_aim_target(moby,*(int *)(state+0x294),0,0,16,0);
 }

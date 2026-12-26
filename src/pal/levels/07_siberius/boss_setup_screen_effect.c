@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 func_2E5318(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
@@ -42,13 +43,13 @@ extern f32 g_bomb_scale __attribute__((sda));
 extern u8 *g_hit_object_list[];
 
 /* Sets up the screen effect of the boss. For one variant it also creates the effect record once and fills it in. */
-void boss_setup_screen_effect_pal(u8 *moby)
+void boss_setup_screen_effect_pal(Moby *moby)
 {
-    EffectState *vars = *(EffectState **)(moby + 0x68);
+    EffectState *vars = moby->pvars;
 
     follow_camera_set_distance(0, g_boss_cam_distance, 0.003f);
     follow_camera_set_height(g_boss_cam_height, 0.003f);
-    if (*(u8 *)(moby + 0x95) != 0) {
+    if (moby->behavior != 0) {
         if (vars->effect == 0)
             vars->effect = (Effect *)cam_alloc_override_slot_pal(5);
         {

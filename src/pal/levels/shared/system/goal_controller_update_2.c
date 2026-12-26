@@ -9,6 +9,7 @@
  * local-alloc ties the two, so the copy leaves no instruction and timer is allocated first.
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x,y,z,w; } ControllerVector;
 typedef struct { ControllerVector rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
 typedef struct {
@@ -59,13 +60,13 @@ extern float FastAddRotations(float,float),math_fabs(float);
 extern void matrix_from_basis_rows(void *,void *),matrix_mul_vec3(void *,void *,void *);
 
 /* Update the two-player goal controller and its moving scoring objects. */
-void goal_l01_controller_update_pal(unsigned char *object)
+void goal_l01_controller_update_pal(Moby *object)
 {
     struct { ControllerVector local; ControllerMatrix inverse; } workspace;
     ControllerOwnerState *owner;
     char *position;
     int index;
-    int phase=object[0x20];
+    int phase=object->state;
     switch (phase) {
     case 0:
         {
@@ -80,9 +81,9 @@ void goal_l01_controller_update_pal(unsigned char *object)
                 set_identity_rotation_rows(&g_camera_l00_position.basis);
                 moby_set_state(object,1,-1);
             } else {
-                unsigned int timer=*(unsigned short *)(object+0x96);
+                unsigned int timer=object->state_time;
                 unsigned int old=timer++;
-                *(unsigned short *)(object+0x96)=timer;
+                object->state_time=timer;
                 if (old>=6) DeleteMoby(object);
             }
         }
@@ -112,10 +113,10 @@ void goal_l01_controller_update_pal(unsigned char *object)
     case 2:
         {
             int timer=0;
-            position=(char *)object+0x10;
-            FastVecAdd(position,position,*(void **)(object+0x68));
+            position=object->position;
+            FastVecAdd(position,position,object->pvars);
             part_spawn_goal_hit_pal(object,position);
-            if (coll_process_hit(position,0.01f,0,*(char **)(object+0xB8),0) &&
+            if (coll_process_hit(position,0.01f,0,object->parent,0) &&
                 g_collision_result.object) {
                 FastVecSub(&workspace.local,position,g_collision_result.object+0x10);
                 vec_transform_by_object_or_given(g_collision_result.object,&workspace.local,&workspace.local,0);
@@ -123,7 +124,7 @@ void goal_l01_controller_update_pal(unsigned char *object)
                     moby_queue_hit(g_collision_result.object,(int)object,0x10000,position,g_default_vector,1.0f);
                     {
                         ControllerOwnerState *state=*(ControllerOwnerState **)(g_goal_object_list+0x68);
-                        state->scores[object[0xBC]]+=10;
+                        state->scores[object->unk_BC]+=10;
                     }
                     DeleteMoby(object);
                     break;
@@ -132,8 +133,8 @@ void goal_l01_controller_update_pal(unsigned char *object)
             if (g_game_l00_mode==7) {
                 int limit=g_goal_limit_a;
                 int old;
-                timer=*(unsigned short *)(object+0x96);
-                *(unsigned short *)(object+0x96)=timer+1;
+                timer=object->state_time;
+                object->state_time=timer+1;
                 old=timer;
                 timer=((s32)(limit) * 5 + 2) / 6;
                 if (timer<old)
@@ -147,11 +148,11 @@ destroy:
     case 3:
         {
             int timer=0;
-            char *motion=*(char **)(object+0x68);
-            char *vector=(char *)object+0x10;
+            char *motion=object->pvars;
+            char *vector=object->position;
             char *goal;
             owner=*(ControllerOwnerState **)(g_goal_object_list+0x68);
-            *(float *)(object+0xF0)=FastAddRotations(*(float *)(object+0xF0),-0.062831864f);
+            object->rot[0]=FastAddRotations(object->rot[0],-0.062831864f);
             FastVecAdd(vector,vector,motion);
             matrix_from_basis_rows(&workspace.inverse,&g_camera_l00_position.basis);
             FastVecSub(&workspace.local,vector,&g_camera_l00_position.position);
@@ -159,7 +160,7 @@ destroy:
             if (math_fabs(workspace.local.y-0.5f)<0.02f) {
                 for (index=0,goal=(char *)owner+0x8;index<2;index++) {
                     if (math_fabs((workspace.local.z-*(float *)goal)-0.045f)<0.05f) {
-                        part_spawn_goal_score_pal(object,(char *)object+0x10);
+                        part_spawn_goal_score_pal(object,object->position);
                         D_L00_001AEDD0_gp[index]=200;
                         PlayMobySound(2,0,owner->targets[index]);
                         math_step_int_toward_target(&owner->scores[index],0,100);
@@ -172,11 +173,11 @@ destroy:
             if (g_game_l00_mode==7) {
                 int limit=g_goal_limit_b;
                 int old;
-                timer=*(unsigned short *)(object+0x96);
-                *(unsigned short *)(object+0x96)=timer+1;
+                timer=object->state_time;
+                object->state_time=timer+1;
                 old=timer;
                 timer=((s32)(limit) * 5 + 2) / 6;
-                if (timer>=old || object[0x31]!=0) break;
+                if (timer>=old || object->in_view!=0) break;
             }
             DeleteMoby(object);
         }

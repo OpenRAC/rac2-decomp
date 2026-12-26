@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define S32_AT(p, o) (*(int *)((u8 *)(p) + (o)))
 #define F32_AT(p, o) (*(float *)((u8 *)(p) + (o)))
 #define U8_AT(p, o) (*((u8 *)(p) + (o)))
@@ -43,12 +44,12 @@ extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void 
 extern void moby_update_eased_node(void *, void *, int, float, float);
 
 /* Updates the ship parts shop character (moby class 4754): it checks which parts the player has, talks about the price, takes the bolts when the player buys, and turns its head toward the player (USA v2.00 copy). */
-void UpdatePartsPurchaseNpc_us2(u8 *obj)
+void UpdatePartsPurchaseNpc_us2(Moby *obj)
 {
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     float speed, yaw, pitch, random_yaw;
     float blend = 0.3f;
     int active;
@@ -187,7 +188,7 @@ void UpdatePartsPurchaseNpc_us2(u8 *obj)
     active = 0;
     if (!U8_AT(obj, 0x43)) {
         active = 1;
-        if (vec_distance_xy(obj + 0x10, g_hero_position) < 8 &&
+        if (vec_distance_xy(obj->position, g_hero_position) < 8 &&
             FastDiffRots(F32_AT(obj, 0xF8),
                           fast_arc_tan(((PurchaseHero *)(g_hero_position - 128))->x - F32_AT(obj, 0x10),
                                         ((PurchaseHero *)(g_hero_position - 128))->y - F32_AT(obj, 0x14))) < 1.5707965f) {
@@ -204,7 +205,7 @@ void UpdatePartsPurchaseNpc_us2(u8 *obj)
             random_yaw = FastAddRotations(F32_AT(obj, 0xF8), math_random_float_range(-90, 90) * 0.017453294f);
             pitch = math_random_float_range(0, 30);
             vec_build_spherical_offset(state + 0x100, 6, random_yaw, pitch * 0.017453294f);
-            FastVecAdd(state + 0x100, state + 0x100, obj + 0x10);
+            FastVecAdd(state + 0x100, state + 0x100, obj->position);
         }
         if (S32_AT(state, 0x114)) {
             qcopy_nc(target, g_hero_position + 0x60);
@@ -214,7 +215,7 @@ void UpdatePartsPurchaseNpc_us2(u8 *obj)
         }
     }
     if (active) {
-        qcopy_nc(position, obj + 0x10);
+        qcopy_nc(position, obj->position);
         position[2] += 2;
         FastVecSub(delta, target, position);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F32_AT(obj, 0xF8));

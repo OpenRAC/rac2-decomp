@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003EE938 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -26,22 +26,22 @@ extern Pad g_pad_state;
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */
-void path_l02_follower_update(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void path_l02_follower_update(Moby *actor) {
+    char *state = actor->pvars;
     int value;
 
-    switch (*(unsigned char *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
         if (*(int *)state == -1) {
             DeleteMoby(actor);
             return;
         }
         path_init_bounds(actor);
-        *(TI128 *)(actor + 0x10) = *(TI128 *)(state + 0x20);
+        *(TI128 *)actor->position = *(TI128 *)(state + 0x20);
         value = FloatToInt(*(float *)(state + 0x2C) * 1.5f);
         if (value >= 256)
             value = 255;
-        *(unsigned char *)(actor + 0x30) = value;
+        actor->update_dist = value;
         moby_set_state(actor, 1, -1);
         return;
     case 1:

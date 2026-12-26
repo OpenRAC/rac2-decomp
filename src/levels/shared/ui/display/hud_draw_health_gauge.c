@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float velocity[4];
@@ -76,10 +77,10 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char
    by the throttle input, a health gauge made by filling palette entries up to the current
    health, and a low-health warning. On level 8 it also shows the distance to a target, button
    prompts, a sliding indicator and a fading message. */
-void hud_draw_health_gauge(char *moby)
+void hud_draw_health_gauge(Moby *moby)
 {
     char text[16];
-    Hud *pvars = *(Hud **)(moby + 0x68);
+    Hud *pvars = moby->pvars;
     unsigned long test, alpha;
     unsigned long tex;
     float delta, angle;

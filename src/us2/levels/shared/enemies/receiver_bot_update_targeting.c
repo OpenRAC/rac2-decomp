@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef union {
     u8 b[0x3F4];
     u16 uh[0x1FA];
@@ -56,32 +57,32 @@ extern void moby_start_or_forward_anim(void *,int,int,float);
 extern int TryClaimNotice(int,int,int);
 
 /* Refreshes targeting and combat reactions, including the player capture transition. */
-void receiver_bot_update_targeting_us2(u8 *o) {
-    EnemyStateView *s = *(EnemyStateView **)(o + 0x68);
+void receiver_bot_update_targeting_us2(Moby *o) {
+    EnemyStateView *s = o->pvars;
     int hit;
-    if (!o[0x95]) {
+    if (!o->behavior) {
         s->i[0x3F0/4] = -1;
         if (shooter_init(o)) {
             DeleteMoby(o);
             return;
         }
     }
-    if (o[0x31] && fast_vec_dist(o+0x10, &g_camera_l18_position) < 24.0f) {
+    if (o->in_view && fast_vec_dist(o->position, &g_camera_l18_position) < 24.0f) {
         moby_update_ground_check(o);
-        o[0x6F] = 22;
+        o->shadow_range = 22;
     }
-    if (!(s->b[0x3B1] & 0x80) || *(s16 *)(o+0xAA) != 0xEE1) {
+    if (!(s->b[0x3B1] & 0x80) || o->oclass != 0xEE1) {
         s->f[0x2B0/4] = 0.0f;
         moby_update_eased_node(o, s->b+0x240,4,1.0f,1.0f);
     } else if (g_player_bolts[0x4F]) {
         s->f[0x2B0/4] = 0.5f / g_enemy_smooth_time;
         moby_update_eased_node(o,s->b+0x240,4,1.0f,1.0f);
     }
-    if (o[0x95] != 8 && o[0xBC] != 1 && o[0x95] != 7 && !g_hero_frozen_flag && g_hero_state.i[0x2294/4] != 111) {
+    if (o->behavior != 8 && o->unk_BC != 1 && o->behavior != 7 && !g_hero_frozen_flag && g_hero_state.i[0x2294/4] != 111) {
         hit = moby_apply_damage_to_object(o,s->b+0x50,0);
         if (hit) {
             moby_apply_pending_speed_limits(o);
-            shooter_flag_group(o,o[0x21]);
+            shooter_flag_group(o,o->group);
             if (hit == 4) {
                 SetDeathBits_us2(o,0,3);
                 spawner_activate_nearest_enemy(o);
@@ -94,8 +95,8 @@ void receiver_bot_update_targeting_us2(u8 *o) {
             int id = *(s16 *)(s->p[0x230/4]+0xAA);
             s->b[0x3B3] = id == 0xEC0 || id == 0xED4 || id == 0xEE1;
         }
-        if (!o[0xBC] && o[0x95] != 7 && flag_is_third_pending_set(o)) {
-            o[0x30] = 255;
+        if (!o->unk_BC && o->behavior != 7 && flag_is_third_pending_set(o)) {
+            o->update_dist = 255;
             level_store_value_pair_us2(0,0);
             moby_apply_pending_speed_limits(o);
             SetCamera5Pose(&g_camera_l18_position,g_camera_l18_position.b+0x10,1,0,0);
@@ -104,7 +105,7 @@ void receiver_bot_update_targeting_us2(u8 *o) {
             if (g_hero_state.i[0x2294/4] == 1 || g_hero_state.i[0x2294/4] == 29)
                 hero_l18_set_move_state_us2(0, 1);
             g_hero_state.h[0x1E0/2] = 20;
-            s->f[0x3B8/4] = (vec_distance_xy(o+0x10,&g_camera_l18_position)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
+            s->f[0x3B8/4] = (vec_distance_xy(o->position,&g_camera_l18_position)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
             if (g_statistics_table.uh[0x294/2] < 65535)
                 ++g_statistics_table.uh[0x294/2];
             if (g_frame_counter[0] > g_statistics_table.ui[0x298/4])
@@ -118,14 +119,14 @@ void receiver_bot_update_targeting_us2(u8 *o) {
             moby_set_state(o,0,7);
         }
     }
-    o[0xA8] = 255;
+    o->hit_slot = 255;
     if (!s->i[0x1D8/4])
         moby_set_state(o, 12, 10);
-    if (s->b[0x3E9] && (g_moby_group_flags[o[0xB0]+(D_001A79F0_gp<<4)] & 0x80))
+    if (s->b[0x3E9] && (g_moby_group_flags[o->mission+(D_001A79F0_gp<<4)] & 0x80))
         moby_set_state(o, 12, 10);
     if (s->b[0x2E] == 2) {
         moby_apply_pending_speed_limits(o);
-        shooter_flag_group(o,o[0x21]);
+        shooter_flag_group(o,o->group);
         spawner_activate_nearest_enemy(o);
         moby_set_state(o,11,10);
     }

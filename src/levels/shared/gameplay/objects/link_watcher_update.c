@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *);
 extern void vec_scale_to_length(void *,void *,float);
@@ -14,15 +15,15 @@ extern void moby_hit_inside_rectangle(void *,void *);
 #define F14(p,o) (*(float *)((char *)(p)+(o)))
 #define I14(p,o) (*(int *)((char *)(p)+(o)))
 /* Updates moby class 794. It watches up to five linked mobies, and when all are in the right state it changes its target, counts down, then removes itself and the target. */
-void link_watcher_update(unsigned char *moby) {
+void link_watcher_update(Moby *moby) {
     int count=0,i;
-    char *target=0;
-    char *vars=*(char **)(moby+0x68);
+    Moby *target=0;
+    char *vars=moby->pvars;
     char *links=vars+0x18;
     char *link;
     if(I14(vars,0x10)!=-1) target=g_moby_l06_table[0]+I14(vars,0x10)*256;
-    if((unsigned char)moby[0xb0]!=255 && (g_moby_group_flags[(unsigned char)moby[0xb0]+D_001A79F0_gp*16]&128)) goto dispatch;
-    if(!(unsigned char)moby[0x20]) goto dispatch;
+    if((unsigned char)moby->mission!=255 && (g_moby_group_flags[(unsigned char)moby->mission+D_001A79F0_gp*16]&128)) goto dispatch;
+    if(!(unsigned char)moby->state) goto dispatch;
     { int j; char *scan;
     for(j=0;j<5;j++){ scan=links+j*8;
         if(I14(scan,0)!=-1) {
@@ -38,15 +39,15 @@ void link_watcher_update(unsigned char *moby) {
     }
  }
  dispatch:
-    switch((unsigned char)moby[0x20]) {
+    switch((unsigned char)moby->state) {
     case 0:
         if(target) {
-            *(unsigned short *)(vars+0x14)=*(unsigned short *)(target+0xaa);
-            F14(vars,0x44)=IntToFloat((unsigned char)target[0x23]);
-            if(I14(vars,8)&0x10) qcopy(moby+0x10,target+0x10);
-            else if(I14(vars,8)&0x40) qcopy(target+0x10,moby+0x10);
-            if(I14(vars,8)&0x20) qcopy(moby+0xf0,target+0xf0);
-            else if(I14(vars,8)&0x80) qcopy(target+0xf0,moby+0xf0);
+            *(unsigned short *)(vars+0x14)=(u16)target->oclass;
+            F14(vars,0x44)=IntToFloat((unsigned char)(s8)target->alpha);
+            if(I14(vars,8)&0x10) qcopy(moby->position,target->position);
+            else if(I14(vars,8)&0x40) qcopy(target->position,moby->position);
+            if(I14(vars,8)&0x20) qcopy(moby->rot,target->rot);
+            else if(I14(vars,8)&0x80) qcopy(target->rot,moby->rot);
         } else STUB_printf(g_str_l06_link_debug_a);
         for(i=0,link=links;i<5;i++,link+=8) {
             if(I14(link,0)!=-1){
@@ -59,16 +60,16 @@ void link_watcher_update(unsigned char *moby) {
         }
         {
             float size_a=F14(vars,0),size_b=F14(vars,4);
-            F14(moby,0x2c)=(size_b>size_a?size_b:size_a)*F14(*(char **)(moby+0x24),0x24);
+            F14(moby,0x2c)=(size_b>size_a?size_b:size_a)*F14(moby->pclass,0x24);
         }
-        moby[0x20]=1;
-        *(unsigned short *)(moby+0x34)|=0x100;
+        moby->state=1;
+        moby->flags|=0x100;
         break;
     case 1:
         if(!count){
-            if(target && (signed char)vars[0x16]!=-1) target[0x20]=vars[0x16];
+            if(target && (signed char)vars[0x16]!=-1) target->state=vars[0x16];
             I14(vars,0x40)=I14(vars,0xc);
-            moby[0x20]=2;
+            moby->state=2;
         }
         moby_hit_inside_rectangle(moby,vars);
         break;
@@ -76,10 +77,10 @@ void link_watcher_update(unsigned char *moby) {
         if(target && !(I14(vars,8)&2)) {
             float remaining=IntToFloat(I14(vars,0x40));
             float total=IntToFloat(I14(vars,0xc));
-            target[0x23]=FloatToInt(F14(vars,0x44)*remaining/total);
+            target->alpha=FloatToInt(F14(vars,0x44)*remaining/total);
         }
-        if(!(I14(vars,8)&4) && target && (signed char)vars[0x17]!=-1 && (unsigned char)target[0x20]==(signed char)vars[0x17]) moby[0x20]=3;
-        if(!(I14(vars,8)&8) && fast_dec_word_timer((int *)(vars+0x40))) moby[0x20]=3;
+        if(!(I14(vars,8)&4) && target && (signed char)vars[0x17]!=-1 && (unsigned char)(s8)target->state==(signed char)vars[0x17]) moby->state=3;
+        if(!(I14(vars,8)&8) && fast_dec_word_timer((int *)(vars+0x40))) moby->state=3;
         moby_hit_inside_rectangle(moby,vars);
         break;
     case 3:
@@ -89,5 +90,5 @@ void link_watcher_update(unsigned char *moby) {
     case 4:
         break;
     }
-    if(g_current_map_index[0]==13) vec_scale_to_length(moby+0xc0,moby+0xc0,0.5f);
+    if(g_current_map_index[0]==13) vec_scale_to_length(moby->rot_rows,moby->rot_rows,0.5f);
 }

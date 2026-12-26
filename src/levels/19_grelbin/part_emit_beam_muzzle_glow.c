@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -11,9 +12,9 @@ extern int g_beam_l19_glow_color __attribute__((sda));
 extern float g_beam_l19_glow_size __attribute__((sda));
 
 /* Draws the glowing sprites at the tip of the beam and makes the glow grow a little each call. */
-void part_emit_beam_muzzle_glow(char *moby)
+void part_emit_beam_muzzle_glow(Moby *moby)
 {
- char *vars=*(char **)(moby+0x68);
+ char *vars=moby->pvars;
  char mat[0x40] __attribute__((aligned(16)));
  float pos[4] __attribute__((aligned(16)));
  float offset[4] __attribute__((aligned(16)));

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
@@ -26,18 +27,18 @@ extern void *g_bounce_model_ptr MACRO_ADDR;
 
 
 /* Moves a projectile each frame and bounces it off surfaces, counting its hits. */
-void projectile_bounce_count_update(unsigned char *object)
+void projectile_bounce_count_update(Moby *object)
 {
     float delta[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     char previous[16] __attribute__((aligned(16)));
     char temporary[16] __attribute__((aligned(16)));
     char collision[48] __attribute__((aligned(16)));
-    char *position = (char *)object + 0x10;
+    char *position = object->position;
     char *state;
 
     *(Quad *)delta = 0;
-    state = *(char **)(object + 0x68);
+    state = object->pvars;
     *(Quad *)normal = 0;
     delta[2] = 0.03333333507180214f;
     normal[2] = 1.0f;
@@ -56,7 +57,7 @@ void projectile_bounce_count_update(unsigned char *object)
     vec_set_length_xy(collision, collision, 1.0f);
     collision[0x18] = 2;
     *(float *)(collision + 0xc) = 5627.9248046875f;
-    *(short *)(collision + 0x1a) = *(unsigned short *)(object + 0xaa);
+    *(short *)(collision + 0x1a) = (u16)object->oclass;
     *(float *)(collision + 8) = 1.0f;
     collision[0x19] = 1;
     ++*(int *)(state + 0x14);
@@ -67,24 +68,24 @@ void projectile_bounce_count_update(unsigned char *object)
                 goto finished;
             if (*(void **)(g_hit_l15_result.object + 0x64) == g_bounce_model_ptr && *(short *)(g_hit_l15_result.object + 0xaa) != 0x336 /* moby class 822 */)
                 goto finished;
-            *(unsigned char *)(object + 0xbc) = 1;
-            qcopy(object + 0x10, &g_hit_l15_result.position);
+            object->unk_BC = 1;
+            qcopy(object->position, &g_hit_l15_result.position);
             reflect_vector(delta, state, g_hit_l15_result.normal);
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
             vec_scale_to_length(normal, g_hit_l15_result.normal, 1.0f);
         } else if (g_hit_l15_result.count > 0) {
-            *(unsigned char *)(object + 0xbc) = 1;
+            object->unk_BC = 1;
             qcopy(position, &g_hit_l15_result.position);
             reflect_vector(delta, state, g_hit_l15_result.normal);
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
             vec_scale_to_length(normal, g_hit_l15_result.normal, 1.0f);
         }
     } else if (fast_dec_word_timer((s32 *)(state + 0x18))) {
-        *(unsigned char *)(object + 0xbc) = 1;
+        object->unk_BC = 1;
         FastVecAdd(delta, delta, state);
     }
 finished:
-    if ((unsigned char)object[0xbc]) {
+    if ((unsigned char)object->unk_BC) {
         table_clear_entry_flag(*(int *)(state + 0x1c));
         if (*(int *)(state + 0x14) < 20)
             part_spawn_big_explosion(object, delta, normal);

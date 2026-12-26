@@ -1,16 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp.
    The markers below are the functions of L20_0039C448.c whose retail bodies access
    data through $gp; they are written in this file, which the build compiles with -G8. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef unsigned int u32;
-typedef signed int s32;
-typedef float f32;
 
 /* 0x1AEFF0 + 0x39F0 : this symbol is written through $gp (gas emits the
  * gp-relative form because the store sits in the bc1f delay slot), so the
@@ -22,8 +16,8 @@ extern float g_hero_timer_trigger_a __attribute__((sda));
 extern float D_L20_001B29E0_1;
 
 /* Scales a speed value by 1.2 and caps a stored scale at 1.0 when it gets higher. */
-void moby_set_scaled_speed_capped(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void moby_set_scaled_speed_capped(Moby *moby) {
+    char *state = moby->pvars;
     float scaledSpeed = *(float *)(state + 0xC) * 1.2f;
 
     g_hero_timer_trigger_a = scaledSpeed;
@@ -45,7 +39,6 @@ extern void object_life_timer_update(char *);
 extern void trooper_aim_at_target(char *);
 extern s32 flag_set_first_pending(char *);
 extern void anim_start_blended(char *, s32, s32, s32);
-extern void moby_transform_joint_to_world(char *, s32, char *);
 extern void moby_transform_joint_point(char *, s32, char *);
 extern void vec_scale_to_length(char *, char *, float);
 extern char *projectile_l09_spawn(char *, char *, char *, s32, s32, float, float, float, float);
@@ -62,28 +55,28 @@ extern float g_yeedil_enemy_speed __attribute__((sda));
 extern float g_yeedil_enemy_scale __attribute__((sda));
 
 /* Runs the per-frame states of this enemy: it picks its animation by state, spreads a trail effect while it walks, and removes itself when it dies. */
-void yeedil_enemy_update(char *moby)
+void yeedil_enemy_update(Moby *moby)
 {
     char bufA[0x10];
     char bufB[0x40];
     char bufC[0x10];
     char *state;
 
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     object_life_timer_update(moby);
     if (g_hero_vehicle_mode == 2 && g_level_l20_progress_stage >= 5) {
         DeleteMoby(moby);
         return;
     }
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 2:
-        if (flag_set_first_pending(moby) != 0 && *(u8 *)(moby + 0x43) != 0)
+        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0xA);
-        if (*(u8 *)(moby + 0x31) != 0 && *(u16 *)(moby + 0x96) >= 0xB5)
+        if (moby->in_view != 0 && moby->state_time >= 0xB5)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(moby) != 0 && *(u8 *)(moby + 0x43) != 1)
+        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 0xF);
         if ((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)) {
             moby_transform_joint_to_world(moby, 2, bufA);
@@ -92,19 +85,19 @@ void yeedil_enemy_update(char *moby)
             projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)*(u8 *)(state + 0x34),
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
-        if (*(u8 *)(moby + 0x31) == 0 || *(u16 *)(moby + 0x96) >= 0xB5)
+        if (moby->in_view == 0 || moby->state_time >= 0xB5)
             moby_set_state(moby, 2, -1);
         break;
     case 4:
-        if (flag_set_first_pending(moby) != 0 && *(u8 *)(moby + 0x43) != 2)
+        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 0xA);
-        if (*(u8 *)(moby + 0x60) & 0x2)
+        if (moby->anim_flags & 0x2)
             moby_set_state(moby, 2, -1);
         break;
     case 5:
-        FastVecSub(bufA, g_camera_l20_position, moby + 0x10);
+        FastVecSub(bufA, g_camera_l20_position, moby->position);
         vec_scale_to_length(bufA, bufA, 1.0f);
-        part_spawn_blast_effect_moby(moby, moby + 0x10, bufA, 0.0f);
+        part_spawn_blast_effect_moby(moby, moby->position, bufA, 0.0f);
         SetDeathBits(moby, 0, 3);
         DeleteMoby(moby);
         return;
@@ -142,21 +135,21 @@ void group_activate_waiting_members(int group, float amount) {
         goto end;
     }
     for (;;) {
-        char *member = (char *)g_group_l20_member_table + ((*(u16 *)idList & 0x7FFF) << 8);
+        Moby *member = (char *)g_group_l20_member_table + ((*(u16 *)idList & 0x7FFF) << 8);
 
         if (member == 0) {
             goto end;
         }
-        if (*(u8 *)(member + 0x20) == 1) {
-            u16 flags = *(u16 *)(member + 0x34);
-            char *parentRec = *(char **)(member + 0x24);
+        if (member->state == 1) {
+            u16 flags = member->flags;
+            char *parentRec = member->pclass;
 
             flags = (u16)((flags & 0xFFBE) | 0x1000);
-            *(u16 *)(member + 0x34) = flags;
-            *(int *)(member + 0x98) = *(int *)(parentRec + 0x10);
+            member->flags = flags;
+            member->collision = *(int *)(parentRec + 0x10);
             func_0032F5B0(member, 2, -1);
             if (0.0f < amountCopy) {
-                char *memberVars = *(char **)(member + 0x68);
+                char *memberVars = member->pvars;
 
                 *(f32 *)((char *)g_linked_moby_table + 0x38 + (*(int *)(memberVars + 0x84) << 7)) = amountCopy;
             }
@@ -204,8 +197,8 @@ extern int g_electric_orb_color_c;
 extern int g_electric_orb_color_d;
 
 /* Makes a glowing orb pulse: it spins the angle, blends two colours with a wave and fades the colour, then queues the orb to be drawn. */
-void electric_orb_update(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void electric_orb_update(Moby *moby) {
+    char *state = moby->pvars;
 
     if (fast_dec_word_timer(state) != 0) {
         DeleteMoby(moby);
@@ -255,8 +248,8 @@ extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
 extern s32 g_current_map_index __attribute__((sda));
 
 /* Once its conditions are met, marks this collectable as picked up in the level save tables and then removes it or moves it to its next state. */
-void collectable_update(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void collectable_update(Moby *moby) {
+    char *state = moby->pvars;
     s32 *slot = (s32 *)state;
     s32 count;
     s32 nextState;
@@ -278,26 +271,26 @@ void collectable_update(char *moby) {
         return;
     }
     if (*(s32 *)(state + 0x24) != -1) {
-        *(u8 *)(moby + 0xBC) = *(u8 *)(state + 0x24);
+        moby->unk_BC = *(u8 *)(state + 0x24);
     }
     nextState = *(s32 *)(state + 0x20);
     if (nextState == 0xFF) {
         u8 group;
 
-        g_collected_l20_flags.collected[*(s16 *)(moby + 0xB2)] = *(u8 *)(moby + 0xB0) + 2;
-        if (*(u8 *)(moby + 0xB0) == 0xFF) {
+        g_collected_l20_flags.collected[moby->uid] = moby->mission + 2;
+        if (moby->mission == 0xFF) {
             goto record;
         }
-        group = *(u8 *)(moby + 0xB0);
+        group = moby->mission;
         if (!(g_collectable_group_flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
-            g_collected_l20_flags_2.collected[*(s16 *)(moby + 0xB2)] = *(u8 *)(moby + 0xB0) + 2;
+            g_collected_l20_flags_2.collected[moby->uid] = moby->mission + 2;
         }
         DeleteMoby(moby);
         return;
     }
     if (nextState != -1) {
-        *(u8 *)(moby + 0x20) = *(u8 *)(state + 0x20);
+        moby->state = *(u8 *)(state + 0x20);
     }
     if (*(s32 *)(state + 0x2C) != -1) {
         moby_set_group_enabled(*(s32 *)(state + 0x2C), 1);

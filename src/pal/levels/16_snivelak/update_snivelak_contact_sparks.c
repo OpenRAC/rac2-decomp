@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L16_0041D030, the PAL copy of func_L16_00417DB0: the same C, where both spin steps
    scale by 1.2 for 50 Hz and the second func_002C2210 argument 15 becomes 12. */
@@ -47,31 +48,31 @@ extern void *part_spawn_ground_effect(void *, int, unsigned int, float, float, i
 extern void snd_stop_voice(int);
 
 /* Animate the emitter and spawn three sparks at the qualifying collision point. */
-void update_snivelak_contact_sparks_pal(char *object)
+void update_snivelak_contact_sparks_pal(Moby *object)
 {
     SparkWorkspace local;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *target;
     struct SoundAnchor *sound;
     float speed, first_angle, second_angle, magnitude;
     int i, index, handle;
 
-    if (*(unsigned char *)(object + 0x20) == 0) {
-        object[0x20] = 1;
-        *(int *)(object + 0x98) = 0;
-        *(unsigned short *)(object + 0x34) |= 0x41;
+    if (object->state == 0) {
+        object->state = 1;
+        object->collision = 0;
+        object->flags |= 0x41;
     }
-    if (*(unsigned char *)(object + 0x20) == 1) {
+    if (object->state == 1) {
         target = g_moby_instance_table + *(int *)state*0x100;
         if (target == 0 || *(unsigned char *)(target + 0x20) == 0xfe || *(unsigned char *)(target + 0x20) == 0xfd) {
             if (IsPointInCuboid(&g_hero_position, *(int *)(state + 8)) != 0) {
-                int snapshot = *(int *)(*(char **)(object + 0x24) + 0x10);
-                object[0x20] = 2;
-                *(int *)(object + 0x98) = snapshot;
+                int snapshot = *(int *)(object->pclass + 0x10);
+                object->state = 2;
+                object->collision = snapshot;
             }
         }
     }
-    if (*(unsigned char *)(object + 0x20) != 2)
+    if (object->state != 2)
         return;
     *(float *)(state + 0x10) += *(float *)(state + 0x14) * 1.2f;
     *(float *)(state + 0x18) += *(float *)(state + 0x1c) * 1.2f;
@@ -83,8 +84,8 @@ void update_snivelak_contact_sparks_pal(char *object)
     *(float *)(state + 0x1c) = math_random_float_range(0.001f, 0.0025f);
     gfx_add_draw_callback_third(moby_bind_small_data_words, object);
     if (moby_count_group_not_in_state(*(int *)(state + 4), -1) == 0) {
-        *(int *)(object + 0x98) = 0;
-        object[0x20] = 3;
+        object->collision = 0;
+        object->state = 3;
     }
     qcopy(&local.player, &g_hero_position);
     ((float *)&local.player)[2] = ((float *)&local.player)[2] + 0.75f;

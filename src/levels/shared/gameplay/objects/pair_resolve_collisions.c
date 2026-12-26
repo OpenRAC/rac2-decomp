@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float v[4]; } Vector;
 extern float g_pair_game_collision_radius __attribute__((sda));
@@ -18,10 +20,10 @@ typedef struct {
     int phase;
 } PairContext;
 /* Handles the two ships bumping each other, flying out of the area or being hit. It updates the scores and starts the explosion. */
-void pair_game_resolve_collisions(unsigned char *object)
+void pair_game_resolve_collisions(Moby *object)
 {
     Vector difference, opposite;
-    PairContext *context=*(PairContext **)(object+0x68);
+    PairContext *context=object->pvars;
     int i;
     if(context->phase==0) {
         FastVecSub(&difference,&context->positions[0],&context->positions[1]);

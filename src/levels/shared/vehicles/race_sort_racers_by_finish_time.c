@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef short s16;
 
 extern u8 *g_moby_l04_pool;
 extern u8 *g_route_path_table[];
@@ -99,13 +96,8 @@ void race_sort_racers_by_finish_time(u8 *player) {
     }
 }
 
-typedef unsigned int u32;
 
 /* Copies one quadword (16 bytes) from src to dst. */
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 /* Eight-sample trail records; the retail loop visits 140 entries of stride 0x150. */
 typedef struct Trail {
@@ -141,19 +133,19 @@ void racer_update_trails(void)
     float gravity;
     short *age;
     int i, j, count;
-    char *owner;
+    Moby *owner;
     for (i = 0; i < 140; i++) {
         trail = &g_racer_trail_pool[i];
         if (!trail->active)
             continue;
         owner = trail->owner;
         count = trail->count;
-        if (*(short *)(owner + 0xaa) == 0xbbc /* moby class 3004 */) {
+        if (owner->oclass == 0xbbc /* moby class 3004 */) {
             /* Through a pointer, as retail keeps the hero base in a register. */
             unsigned char *hero = g_hero_state;
             floor_z = *(float *)(hero + 0x318) + 0.1f;
         } else {
-            floor_z = *(float *)(owner + 0x18) - 0.25f;
+            floor_z = owner->position[2] - 0.25f;
         }
         for (j = 0; j < count; j++) {
             float widthStep = 0.0009f;

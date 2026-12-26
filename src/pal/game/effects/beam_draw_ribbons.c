@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_0030CE20, the PAL copy of func_0030BA38: the same C, where wrap ref_L00_0030BA38_01 (({e}) * 1.2f). */
 
 extern void DrawBeamAndArcTwoPassQuads(void *, int, int, int, float, float, float);
@@ -26,8 +28,8 @@ extern short g_beam_branch_alpha_2;
 extern short g_beam_branch_alpha_3;
 
 /* Draws the beam: scrolls its texture, draws its two main ribbons and four small ones, then the glow at its end (PAL copy). */
-void beam_draw_ribbons_pal(void *object) {
-    void *unit = *(void **)((char *)object + 0x68);
+void beam_draw_ribbons_pal(Moby *object) {
+    void *unit = object->pvars;
     float value = g_beam_ribbons_uv_scroll - ((g_beam_ribbons_scroll_step) * 1.2f);
 
     g_beam_ribbons_uv_scroll = value;

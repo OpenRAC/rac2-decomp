@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern float g_boss_spark_spawn_record __attribute__((sda));
@@ -10,7 +10,6 @@ extern float g_boss_spark_height_offset __attribute__((sda));
 extern float g_boss_spark_away_speed __attribute__((sda));
 extern int g_moby_l02_pool;
 extern float g_camera_l02_position[4];
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -20,13 +19,13 @@ extern int math_random_int_below(int);
 extern void *enemy_spawn_record(void *, void *, void *, int, int);
 
 /* Spawns a spray of sparks at joint 4 of the boss's part, pushed away from the hero. */
-void boss_spawn_joint_sparks_pal(char *self) {
+void boss_spawn_joint_sparks_pal(Moby *self) {
     float velocity[4];
     float position[4];
     float away[4];
 
     *(TI128 *)velocity = 0;
-    moby_transform_joint_to_world((char *)(g_moby_l02_pool + (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)), 4, position);
+    moby_transform_joint_to_world((char *)(g_moby_l02_pool + (*(int *)(self->pvars + 0x244) << 8)), 4, position);
     position[2] = position[2] + g_boss_spark_height_offset;
     FastVecSub(away, g_camera_l02_position, position);
     away[2] = 0.0f;

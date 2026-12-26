@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(void *dst, void *src, void *src2);
 extern void moby_set_state();
 extern void moby_forward_transform_to_handler();
@@ -21,10 +22,10 @@ extern float g_flying_away_rate __attribute__((sda));
 extern float g_flying_away_scale __attribute__((sda));
 
 /* Moves and spins an object that flies off and is removed once it has gone far enough. (PAL) */
-void flying_away_update_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void flying_away_update_pal(Moby *moby) {
+    char *vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         if (*(int *)(vars + 0x0) != -1) {
@@ -57,9 +58,9 @@ void flying_away_update_pal(char *moby) {
                 PlayMobySound(0, 0, moby);
             }
             set_vector_unit_z(b);
-            FastVecCross(a, moby + 0xC0, b);
+            FastVecCross(a, moby->rot_rows, b);
             vec_scale_to_length(a, a, *(float *)(vars + 0xC));
-            FastVecAdd(moby + 0x10, moby + 0x10, a);
+            FastVecAdd(moby->position, moby->position, a);
             {
                 float old = *(float *)(vars + 0xC);
                 float m;
@@ -74,7 +75,7 @@ void flying_away_update_pal(char *moby) {
                     float x = m * g_flying_away_scale;
 
                     *(float *)(vars + 0xC) = m;
-                    *(float *)(moby + 0xF0) = FastAddRotations(*(float *)(moby + 0xF0), x);
+                    moby->rot[0] = FastAddRotations(moby->rot[0], x);
                 }
             }
             if (math_fabs(*(float *)(vars + 0x10)) > 4.0f) {
@@ -84,7 +85,7 @@ void flying_away_update_pal(char *moby) {
         }
         break;
     }
-    if (*(unsigned char *)(moby + 0x31) != 0 && *(int *)(vars + 0x4) != -1) {
+    if (moby->in_view != 0 && *(int *)(vars + 0x4) != -1) {
         gfx_add_draw_callback_first(gfx_draw_flipbook_billboard, moby);
     }
 }

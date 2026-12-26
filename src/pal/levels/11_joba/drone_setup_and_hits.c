@@ -2,6 +2,7 @@
 /* func_PAL_L11_0043F9A8, the PAL copy of func_L11_0043A3F8: the same C, where the value at 0xAC and
    the four func_002B60B0 arguments take their 50 Hz values. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int FloatToInt(float);
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
@@ -16,10 +17,10 @@ extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the
    hero is very close (PAL: 50 Hz values). */
-void drone_setup_and_hits_pal(char *object) {
-    char *state = *(char **)(object + 0x68);
+void drone_setup_and_hits_pal(Moby *object) {
+    char *state = object->pvars;
 
-    if (*(unsigned char *)(object + 0x20) == 0) {
+    if (object->state == 0) {
         *(unsigned char *)(state + 0x48) = FloatToInt(15.0f);
         *(unsigned char *)(state + 0x4A) = FloatToInt(12.0f);
         *(float *)(state + 0x1A0) = 1.0f;
@@ -41,22 +42,22 @@ void drone_setup_and_hits_pal(char *object) {
             *(short *)(state + 0x24) = 10;
             *(float *)(state + 0x20) = 10;
         }
-        if (*(unsigned char *)(object + 0x43) != 1)
+        if (object->next_seq != 1)
             anim_start_blended_pal(object, 1, 0, 0);
         moby_set_state(object, 1, -1);
         drone_kill_with_effects_pal(object);
     }
-    if (*(unsigned char *)(object + 0x20) >= 4)
+    if (object->state >= 4)
         moby_apply_damage_to_object_pal(object, state + 0x170, 0);
-    if (*(unsigned char *)(object + 0x20) >= 3 &&
+    if (object->state >= 3 &&
         *(unsigned char *)(state + 0x2E) == 2)
         drone_kill_with_effects_pal(object);
     *(int *)(state + 0x2D8) = weapon_select_aim_target(object, *(int *)(state + 0x2E8),
                                          0, 0, 255.0f, 255.0f);
-    if (*(unsigned char *)(object + 0x31) != 0) {
-        if (fast_vec_dist(object + 0x10, g_camera_l11_position) < 48.0f) {
+    if (object->in_view != 0) {
+        if (fast_vec_dist(object->position, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(object);
-            *(unsigned char *)(object + 0x6F) = 45;
+            object->shadow_range = 45;
         }
     }
 }

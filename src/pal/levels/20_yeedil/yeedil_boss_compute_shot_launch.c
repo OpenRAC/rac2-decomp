@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union {
     TI128 v;
@@ -14,8 +15,8 @@ extern void matrix_mul_vec3(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 
 /* Works out where the enemy fires from and how fast and in which direction the shot flies, with a bit of randomness. (PAL) */
-void yeedil_boss_compute_shot_launch_pal(char *moby, char *out_position, char *out_velocity, float *aim_angle) {
-    char *state = *(char **)(moby + 0x68);
+void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *out_velocity, float *aim_angle) {
+    char *state = moby->pvars;
     L20_V4 muzzle;
     L20_V4 throw_base;
     L20_V4 scratch;
@@ -37,10 +38,10 @@ void yeedil_boss_compute_shot_launch_pal(char *moby, char *out_position, char *o
     transform.adjustment.f.z = *(float *)(state + 0x298) * 0.5f;
     transform.angles = transform.adjustment.v;
     euler_rotation_basis(transform.basis, &transform.angles);
-    multiply_matrix3x3(transform.basis, transform.basis, moby + 0xC0);
+    multiply_matrix3x3(transform.basis, transform.basis, moby->rot_rows);
     FastVecAdd((char *)&muzzle, (char *)&muzzle, (char *)&throw_base);
     matrix_mul_vec3((char *)&muzzle, (char *)&muzzle, (char *)&transform.basis);
-    FastVecAdd(out_position, (char *)&muzzle, moby + 0x10);
+    FastVecAdd(out_position, (char *)&muzzle, moby->position);
     random_value = math_random_float_range(5.0f, 10.0f);
     throw_base.f.x = random_value;
     random_value = math_random_float_range(4.0f, 6.0f);

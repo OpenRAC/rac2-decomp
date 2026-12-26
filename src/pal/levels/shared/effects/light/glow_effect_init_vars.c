@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 
 
@@ -11,9 +12,9 @@ extern int func_002A77E0_3(int x);
 
 /* func_PAL_L00_004040D8, the PAL copy of func_L00_003FF7B8: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
-void glow_effect_init_vars_pal(char *self)
+void glow_effect_init_vars_pal(Moby *self)
 {
-    float *vars = *(float **)(self + 104);
+    float *vars = self->pvars;
     float *cursor = vars;
     int *timers;
     int i;
@@ -44,7 +45,7 @@ void glow_effect_init_vars_pal(char *self)
 
 
 extern void moby_set_state(char *arg, int mode, int value);
-extern void glow_effect_init_vars_pal(char *arg);
+extern void glow_effect_init_vars_pal(Moby *arg);
 extern void glow_ring_effect_update_pal(char *arg);
 extern float vec_distance_xy(char *arg, char *table);
 extern float math_fabs(float value);
@@ -57,14 +58,14 @@ extern unsigned char g_action_flag __attribute__((sda));
 extern void func_002E6EF8(void (*f)(char *), char *arg);
 
 /* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
-void charge_boots_pickup_update_pal(char *moby)
+void charge_boots_pickup_update_pal(Moby *moby)
 {
-    int *vars = *(int **)(moby + 104);
-    unsigned char phase = *(unsigned char *)(moby + 32);
+    int *vars = moby->pvars;
+    unsigned char phase = moby->state;
 
     switch (phase) {
     case 0:
-        *(unsigned char *)(moby + 48) = 255;
+        moby->update_dist = 255;
         if (g_action_flag != 0 && vars[17] != 0) {
             DeleteMoby((char *)vars[17]);
             DeleteMoby(moby);
@@ -76,8 +77,8 @@ void charge_boots_pickup_update_pal(char *moby)
         break;
     case 1:
         glow_ring_effect_update_pal(moby);
-        if (vec_distance_xy(moby + 16, g_charge_boots_hero_position) < 2.0f) {
-            if (math_fabs(*(float *)(moby + 24) - *(float *)(g_charge_boots_hero_position + 8)) < 2.0f) {
+        if (vec_distance_xy(moby->position, g_charge_boots_hero_position) < 2.0f) {
+            if (math_fabs(moby->position[2] - *(float *)(g_charge_boots_hero_position + 8)) < 2.0f) {
                 value_set_entry_by_index_pal(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);

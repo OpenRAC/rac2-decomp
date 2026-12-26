@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int BF88Quad __attribute__((mode(TI)));
 typedef union { BF88Quad q; float f[4]; } __attribute__((aligned(16))) BF88Vector;
@@ -28,11 +29,11 @@ extern u64 GetEffectTextureDescriptor(int);
 extern u32 FastTweenColor(u32, u32, float);
 
 /* Draws the beam volume as a stack of glowing panels with side walls. */
-void gfx_draw_beam_volume_panels(u8 *self)
+void gfx_draw_beam_volume_panels(Moby *self)
 {
     BF88Packet packet;
     BF88Vector matrix[4], rotation[4], angle, offset;
-    u8 *vars = *(u8 **)(self + 0x68);
+    u8 *vars = self->pvars;
     float width, height, thickness;
     float halfWidth;
     float h, y, phase, nextPhase, step, halfHeight;

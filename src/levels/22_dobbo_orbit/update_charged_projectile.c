@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef union { unsigned int q __attribute__((mode(TI))); struct { float x,y,z,w; } f; } V413;
 typedef struct {
     V413 velocity;
@@ -49,7 +50,7 @@ extern void *part_spawn_spark(void*,void*,int,int,int,int,int,int,int,float);
 extern char *part_spawn_short_lived(void*,void*,int,void*);
 
 /* Updates the charge-up shot: while charged it gathers sparks and a glow, then fires and flies forward, hitting things and spawning light and sparkles until it expires. */
-void UpdateChargedProjectile(unsigned char *moby)
+void UpdateChargedProjectile(Moby *moby)
 {
     struct { V413 velocity, random, position, scaled, matrix[3], rotation, normalized, temp; } frame;
     State413 *pvars;
@@ -57,9 +58,9 @@ void UpdateChargedProjectile(unsigned char *moby)
     int i, j, hit, color;
     float hit_radius, effect_scale, fade, turn_rate;
     char *particle, *particle_tail;
-    if (*(int *)(moby+0xB8) == g_hero_state.owner) shot_slot=&g_homing_handle_hero;
-    pvars = *(State413 **)(moby+0x68);
-    switch (moby[0x20]) {
+    if ((int)moby->parent == g_hero_state.owner) shot_slot=&g_homing_handle_hero;
+    pvars = moby->pvars;
+    switch (moby->state) {
     case 0: {
         float charge;
         if (pvars->trigger_held && (g_hero_state.mode==2 || !pvars->upgraded)) {
@@ -84,7 +85,7 @@ void UpdateChargedProjectile(unsigned char *moby)
                 if (loop_b>255) loop_b=255;
                 if (loop_g>255) loop_g=255;
                 vec_scale_to_length(&frame.velocity,&frame.velocity,math_random_float_range(15.0f,30.0f));
-                add_vectors(&frame.random,&frame.velocity,moby+0x10);
+                add_vectors(&frame.random,&frame.velocity,moby->position);
                 {
                     int high=(loop_g<<8)|0x7F000000;
                     part_spawn_homing_trail((loop_b<<16)|high|loop_r,&frame.velocity,moby);
@@ -100,9 +101,9 @@ void UpdateChargedProjectile(unsigned char *moby)
             if (pvars->light != -1) {
                 float light_intensity;
                 float inner, outer;
-                g_effect_l22_light_table[pvars->light].position.f.x=*(float *)(moby+0x10);
-                g_effect_l22_light_table[pvars->light].position.f.y=*(float *)(moby+0x14);
-                g_effect_l22_light_table[pvars->light].position.f.z=*(float *)(moby+0x18);
+                g_effect_l22_light_table[pvars->light].position.f.x=moby->position[0];
+                g_effect_l22_light_table[pvars->light].position.f.y=moby->position[1];
+                g_effect_l22_light_table[pvars->light].position.f.z=moby->position[2];
                 { int n=pvars->charge_frames;
                 if (n>50) n=50;
                 if (n<0) n=0;
@@ -117,7 +118,7 @@ void UpdateChargedProjectile(unsigned char *moby)
                 inner=g_effect_l22_light_table[pvars->light].inner;
                 g_effect_l22_light_table[pvars->light].outer=math_random_float_range(inner < outer ? inner : outer,inner);
             } else if (!(g_frame_l22_counter&3)) {
-                pvars->light=gfx_add_point_light(moby+0x10,0,0.0f,0.0f);
+                pvars->light=gfx_add_point_light(moby->position,0,0.0f,0.0f);
             }
         } else {
             g_charged_shot_active=0;
@@ -137,11 +138,11 @@ void UpdateChargedProjectile(unsigned char *moby)
                 pvars->velocity.f.x=FastCos(g_hero_state.angle)*0.6666667f;
                 pvars->velocity.f.y=FastSin(g_hero_state.angle)*0.6666667f;
                 pvars->velocity.f.z=0;
-                moby[0x20]=1;
+                moby->state=1;
                 pvars->age=0;
             } else {
-                FastVecScale(pvars,moby+0xC0,2.0f);
-                moby[0x20]=1;
+                FastVecScale(pvars,moby->rot_rows,2.0f);
+                moby->state=1;
                 pvars->age=0;
             }
         }
@@ -151,23 +152,23 @@ void UpdateChargedProjectile(unsigned char *moby)
         float extra = 3.5f;
         hit_radius=IntToFloat(pvars->age)*0.33333334f+1.3f;
         ++pvars->age;
-        gravity_get_up_direction(moby+0x10,&frame.position,1);
+        gravity_get_up_direction(moby->position,&frame.position,1);
         effect_scale=hit_radius+extra;
-        if (pvars->upgraded) vec_scale_to_length(&frame.scaled,moby+0xC0,2.0f);
-        else vec_scale_to_length(&frame.scaled,moby+0xC0,extra);
+        if (pvars->upgraded) vec_scale_to_length(&frame.scaled,moby->rot_rows,2.0f);
+        else vec_scale_to_length(&frame.scaled,moby->rot_rows,extra);
         vec_scale_to_length(&frame.normalized,&frame.position,1.0f);
-        FastVecCross(&frame.rotation,moby+0xE0,&frame.normalized);
+        FastVecCross(&frame.rotation,moby->rot_rows[2],&frame.normalized);
         if (pvars->upgraded) turn_rate=g_homing_factor_charged; else turn_rate=g_homing_factor_normal;
         FastVecScale(&frame.rotation,&frame.rotation,turn_rate);
         fade=FastVecLength(&frame.rotation);
         frame.rotation.f.w=-square_root(1.0f-fade*fade);
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
-        multiply_matrix3x3(moby+0xC0,frame.matrix,moby+0xC0);
+        multiply_matrix3x3(moby->rot_rows,frame.matrix,moby->rot_rows);
         if (pvars->has_direction) {
             if (pvars->upgraded) FastVecScale(&frame.scaled,&pvars->direction,0.6666667f);
             else FastVecScale(&frame.scaled,&pvars->direction,1.0f);
             vec_scale_to_length(&frame.temp,&frame.scaled,1.0f);
-            qcopy(moby+0xC0, &frame.temp);
+            qcopy(moby->rot_rows, &frame.temp);
         }
         pvars->velocity.q=frame.scaled.q;
         if (pvars->light!=-1) {
@@ -179,28 +180,28 @@ void UpdateChargedProjectile(unsigned char *moby)
             }
         }
         if (pvars->age>=51 || g_hero_state.mode!=2) {
-            if (*(int *)(moby+0xB8)==g_hero_state.owner) {
+            if ((int)moby->parent==g_hero_state.owner) {
                 if(g_homing_voice_player!=-1) {snd_stop_voice(g_homing_voice_player);g_homing_voice_player=-1;}
             } else if(g_homing_voice_other!=-1) {snd_stop_voice(g_homing_voice_other);g_homing_voice_other=-1;}
             DeleteMoby(*shot_slot);
             *shot_slot=0;
             return;
         } else {
-            add_vectors(&frame.position,moby+0x10,pvars);
-            if (*(float *)(moby+0x10)<2 || *(float *)(moby+0x10)>1021 ||
-                *(float *)(moby+0x14)<2 || *(float *)(moby+0x14)>1021 ||
-                *(float *)(moby+0x18)<2 || *(float *)(moby+0x18)>1021) {
-                if (*(int *)(moby+0xB8)==g_hero_state.owner) {
+            add_vectors(&frame.position,moby->position,pvars);
+            if (moby->position[0]<2 || moby->position[0]>1021 ||
+                moby->position[1]<2 || moby->position[1]>1021 ||
+                moby->position[2]<2 || moby->position[2]>1021) {
+                if ((int)moby->parent==g_hero_state.owner) {
                     if(g_homing_voice_player!=-1) {snd_stop_voice(g_homing_voice_player);g_homing_voice_player=-1;}
                 } else if(g_homing_voice_other!=-1) {snd_stop_voice(g_homing_voice_other);g_homing_voice_other=-1;}
                 DeleteMoby(*shot_slot);
                 *shot_slot=0;
                 return;
             } else if (pvars->upgraded) {
-                hit=coll_process_hit(moby+0x10,16,moby,0,hit_radius);
-                frame.position.q=((V413 *)(moby+0x10))->q;
+                hit=coll_process_hit(moby->position,16,moby,0,hit_radius);
+                frame.position.q=((V413 *)moby->position)->q;
                 moby_queue_knockback_for_nodes(moby,&frame.position,g_hit_l22_moby_list,hit,0,0x8B0000,2,1,g_homing_shot_knockback_value,1.0f,1.0f);
-                if (hit) SpawnExplosion(moby+0x10,0,25,20,20,20,45,1,1,0,0,0,1.0f,20.0f);
+                if (hit) SpawnExplosion(moby->position,0,25,20,20,20,45,1,1,0,0,0,1.0f,20.0f);
                 {
                 /* Block scopes keep these local to one basic block, as retail allocates them. */
                 float particle_size=effect_scale*105000.0f, diameter;
@@ -220,14 +221,14 @@ void UpdateChargedProjectile(unsigned char *moby)
                 int g=math_random_int_range(47,63);
                 int r=math_random_int_range(15,47);
                 int high=(g<<8)|0x7F000000;
-                part_spawn_spark(moby+0x10,&frame.velocity,(b<<16)|high|r,0x4F7F4F2F,45,1,*g_spark_texture[0],-1,0,210000.0f);
+                part_spawn_spark(moby->position,&frame.velocity,(b<<16)|high|r,0x4F7F4F2F,45,1,*g_spark_texture[0],-1,0,210000.0f);
                 }
                 }
                 i=5;
                 do {
                     part_spawn_random_direction_effect(&frame.velocity,effect_scale*0.016666668f,(effect_scale+effect_scale)*0.016666668f);
                     part_spawn_random_direction_effect(&frame.random,0.0f,effect_scale*0.5f);
-                    add_vectors(&frame.position,&frame.random,moby+0x10);
+                    add_vectors(&frame.position,&frame.random,moby->position);
                     particle=part_spawn_short_lived(&frame.random,&frame.velocity,127,moby);
                     /* reorg merges the two decrements into the test's delay slot. */
                     if(particle) {
@@ -236,7 +237,7 @@ void UpdateChargedProjectile(unsigned char *moby)
                     } else --i;
                 } while(i>=0);
                 for(i=0;i<8;i++) {
-                    particle=part_spawn_short_lived(moby+0x10,g_effect_position_params,127,moby);
+                    particle=part_spawn_short_lived(moby->position,g_effect_position_params,127,moby);
                     if(particle) {
                         particle_tail=particle+0x20;
                         if(i==2 && !math_random_int_below(8)) *(float *)(particle+12)=180000;
@@ -251,10 +252,10 @@ void UpdateChargedProjectile(unsigned char *moby)
                     }
                 }
             } else {
-                hit=coll_process_hit(moby+0x10,16,*(void **)(moby+0xB8),0,hit_radius);
-                frame.position.q=((V413 *)(moby+0x10))->q;
+                hit=coll_process_hit(moby->position,16,moby->parent,0,hit_radius);
+                frame.position.q=((V413 *)moby->position)->q;
                 moby_queue_knockback_for_nodes(moby,&frame.position,g_hit_l22_moby_list,hit,0,0x8B0007,2,1,g_homing_shot_knockback_value,1,1);
-                if(hit) SpawnExplosion(moby+0x10,0,25,20,20,20,45,1,1,0,0,0,1,20);
+                if(hit) SpawnExplosion(moby->position,0,25,20,20,20,45,1,1,0,0,0,1,20);
                 {
                 float particle_size=effect_scale*105000.0f;
                 int count=50-pvars->age;
@@ -273,15 +274,15 @@ void UpdateChargedProjectile(unsigned char *moby)
                 int g=math_random_int_range(31,47);
                 int b=math_random_int_range(63,127);
                 int high=(g<<8)|0x7F000000;
-                part_spawn_spark(moby+0x10,&frame.velocity,(r<<16)|high|b,0x4F1F1F7F,45,1,*g_spark_texture[0],-1,0,210000);
+                part_spawn_spark(moby->position,&frame.velocity,(r<<16)|high|b,0x4F1F1F7F,45,1,*g_spark_texture[0],-1,0,210000);
                 }
             }
         }
     }
     }
     if(g_hero_flag_a) {
-        gravity_get_up_direction(moby+0x10,&pvars->orientation,0);
-        vec_negate_and_forward(moby+0xC0,&pvars->orientation,0);
+        gravity_get_up_direction(moby->position,&pvars->orientation,0);
+        vec_negate_and_forward(moby->rot_rows,&pvars->orientation,0);
     }
     pvars->trigger_held=0;
 }

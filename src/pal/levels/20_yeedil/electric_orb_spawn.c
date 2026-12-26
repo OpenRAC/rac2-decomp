@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
-extern unsigned char *CreateMoby(int);
 extern void set_identity_rotation_rows(void *);
 extern void vec_scale_to_length(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
@@ -20,24 +20,24 @@ extern Vector g_electric_orb_basis_vectors[8];
 
 /* Creates the electric orb at a position and sets up the directions of its eight arms. */
 unsigned char *electric_orb_spawn_pal(unsigned char *owner, const Vector *position) {
-    unsigned char *object = CreateMoby(0x1316);
+    Moby *object = CreateMoby(0x1316);
     unsigned char *state;
     Vector *x, *y, *z;
     int i, j, k;
     if (object) {
-        qcopy(object + 0x10, position);
-        set_identity_rotation_rows(object + 0xC0);
-        state = *(unsigned char **)(object + 0x68);
-        object[0x30] = 255;
-        *(unsigned char **)(object + 0xB8) = owner;
+        qcopy(object->position, position);
+        set_identity_rotation_rows(object->rot_rows);
+        state = object->pvars;
+        object->update_dist = 255;
+        object->parent = owner;
         *(int *)state = 4;
         *(unsigned int *)(state + 4) = g_electric_orb_state_color[0] & 0xFFFFFF;
         *(int *)(state + 0x10) = 0;
         *(int *)(state + 0x14) = 0;
         for (i = 7; i >= 0; --i) g_orb_trail_counts[i] = 0;
-        x = (Vector *)(object + 0xC0);
-        z = (Vector *)(object + 0xE0);
-        y = (Vector *)(object + 0xD0);
+        x = (Vector *)object->rot_rows;
+        z = (Vector *)object->rot_rows[2];
+        y = (Vector *)object->rot_rows[1];
         vec_scale_to_length(&g_orb_arm_vectors[0][0], x, g_electric_basis_length);
         g_electric_orb_basis_vectors[0].q = z->q;
         vec_scale_to_length(&g_orb_arm_vectors[1][0], y, g_electric_basis_length);

@@ -90,9 +90,10 @@ Two more differences:
 - A class that is not loaded gets its update function from a second table in RAC2
   (measured, `moby_init_instance`). RAC1 has one table.
 
-Not checked yet: the fields between 0x7C and 0x98, `next` (0x28), 0x30 to 0x33, `anim_time`,
-`anim_slots` and `manips`, and what follows `pose_key`. RAC1's names for them are (assumed) until a
-RAC2 function shows the same use.
+RAC2 also has RAC1's `next` (0x28), `mission` (0xB0), `bolts` (0xB4) and `parent` (0xB8) at the same
+offsets (measured from their uses). Not checked yet: the fields between 0x7C and 0x98, `update_dist`,
+`in_view`, `draw_dist`, `anim_time`, `anim_slots`, `manips`, `bolt_source`, `full_bolts`, and what is at
+0xBC. RAC1's names for them are (assumed) until a RAC2 function shows the same use.
 
 The class header looks the same where both constructors read it: `lod_dist` 0x0E, `has_shadow` 0x0F,
 `collision` 0x10, `scale` 0x24, `glow_color` 0x40, `flags` 0x44 and `seqs` 0x48 (measured).

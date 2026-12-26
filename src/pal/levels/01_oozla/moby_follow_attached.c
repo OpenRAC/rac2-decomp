@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
@@ -46,48 +47,48 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 matrix[16] __attribute__((aligned(16)));
-    u8 *obj = arg;
-    u8 *state = *(u8 **)(obj+0x68);
-    u8 *target;
+    Moby *obj = arg;
+    u8 *state = obj->pvars;
+    Moby *target;
     u8 *path;
     s32 index = *(s32 *)(state+0x410);
     if (index != -1) {
         target = (u8 *)&g_moby_l01_table[index];
         if (!target) return;
-        if (*(s16 *)(target+0xAA) == 0xA56) {
-            if (vec_distance_xy(obj+0x10,target+0x10)>1.0f) {
-                FastVecSub(delta,obj+0x10,target+0x10);
+        if (target->oclass == 0xA56) {
+            if (vec_distance_xy(obj->position,target->position)>1.0f) {
+                FastVecSub(delta,obj->position,target->position);
                 vec_scale_to_length(delta,delta,1.0f);
-                FastVecAdd(pos,target+0x10,delta);
-            } else qcopy(pos,obj+0x10);
-            if (pos[2] < *(f32 *)(target+0x18)+0.01f)
-                pos[2] = *(f32 *)(target+0x18)+0.011f;
-        } else if (*(s16 *)(target+0xAA) == 0xA53) {
-            matrix_from_basis_rows(matrix,target+0xC0);
-            FastVecSub(delta,obj+0x10,target+0x10);
+                FastVecAdd(pos,target->position,delta);
+            } else qcopy(pos,obj->position);
+            if (pos[2] < target->position[2]+0.01f)
+                pos[2] = target->position[2]+0.011f;
+        } else if (target->oclass == 0xA53) {
+            matrix_from_basis_rows(matrix,target->rot_rows);
+            FastVecSub(delta,obj->position,target->position);
             transform_vector(delta,delta,matrix);
             if (delta[0]>2.0f) delta[0]=2.0f;
             else if (delta[0]<-2.0f) delta[0]=-2.0f;
             if (delta[1]>5.0f) delta[1]=5.0f;
             else if(delta[1]<-5.0f) delta[1]=-5.0f;
             if (delta[2]<0.01f) delta[2]=0.01f;
-            matrix_mul_vec3(delta,delta,target+0xC0);
-            FastVecAdd(pos,target+0x10,delta);
-        } else qcopy(pos,obj+0x10);
-        FastVecSub(delta,pos,obj+0x10);
+            matrix_mul_vec3(delta,delta,target->rot_rows);
+            FastVecAdd(pos,target->position,delta);
+        } else qcopy(pos,obj->position);
+        FastVecSub(delta,pos,obj->position);
         clamp_vector_length(delta,delta,0.120000005f);
-        FastVecAdd(obj+0x10,obj+0x10,delta);
-        if (*(f32 *)(obj+0x18)<pos[2]) *(f32 *)(obj+0x18)=pos[2]+0.001f;
+        FastVecAdd(obj->position,obj->position,delta);
+        if (obj->position[2]<pos[2]) obj->position[2]=pos[2]+0.001f;
     } else {
         s32 path_index=*(s32 *)(state+0x1FC);
         if(path_index!=-1) {
             path=g_path_l01_table[path_index];
-            if(path && !point_in_path_xy(obj+0x10,path+0x10,*(s32 *)path)) qcopy(obj+0x10,fallback);
+            if(path && !point_in_path_xy(obj->position,path+0x10,*(s32 *)path)) qcopy(obj->position,fallback);
         }
         {
-            u8 *other = *(u8 **)(state + 0x248);
-            if (other && (*(s16 *)(other + 0xAA) == 0xA56 ||
-                          *(s16 *)(other + 0xAA) == 0xA53))
+            Moby *other = *(u8 **)(state + 0x248);
+            if (other && (other->oclass == 0xA56 ||
+                          other->oclass == 0xA53))
                 *(s32 *)(state + 0x410) = (AttachObject *)other - g_moby_l01_table;
         }
     }

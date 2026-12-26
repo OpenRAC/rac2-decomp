@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float v[4][4]; int color[4]; float uv[4][2]; unsigned long gs[4]; } QuadD2618;
 typedef struct { int index; float scale; int mode; } StateD2618;
 extern unsigned long GetEffectTextureDescriptor(int);
@@ -81,14 +82,14 @@ static inline void FaceCameraD2618(float *rotation, char *object)
 /* Faces the camera, then draws four layers of a 128-quad mesh, a growing flash quad and, in mode 0,
    two spinning glow quads. Once func_00282948 reports on D_L05_001B2FE8 and the alpha at
    D_L05_001B2FA0 falls below zero, calls func_0029F338 and returns; otherwise calls func_002FC560. */
-void DrawAnimatedMeshAndGlowEffect_pal(char *object)
+void DrawAnimatedMeshAndGlowEffect_pal(Moby *object)
 {
     QuadD2618 quad;
     float matrix[16];
     float rotation[4];
     float temporary[4];
     float scratch[4];
-    StateD2618 *state = *(StateD2618 **)(object + 0x68);
+    StateD2618 *state = object->pvars;
     int vertex;
     int corner;
     int inactive;
@@ -151,7 +152,7 @@ void DrawAnimatedMeshAndGlowEffect_pal(char *object)
                     if (g_glow_l05_quad_uvs[uv_index][0] > 8.0f)
                         g_glow_l05_quad_uvs[uv_index][0] -= 8.0f;
                 }
-                if (fast_vec_dist(object + 0x10, g_camera_l05_state.pos) > 10.0f)
+                if (fast_vec_dist(object->position, g_camera_l05_state.pos) > 10.0f)
                     draw_world_quad(&quad, matrix, 0);
             }
         }
@@ -176,9 +177,9 @@ void DrawAnimatedMeshAndGlowEffect_pal(char *object)
     FastVecScale(quad.v[1], quad.v[1], g_glow_effect_scales[state->index] * state->scale);
     FastVecScale(quad.v[2], quad.v[2], g_glow_effect_scales[state->index] * state->scale);
     FastVecScale(quad.v[3], quad.v[3], g_glow_effect_scales[state->index] * state->scale);
-    matrix[12 + 0] = *(float *)(object + 0x10);
-    matrix[12 + 1] = *(float *)(object + 0x14);
-    matrix[12 + 2] = *(float *)(object + 0x18);
+    matrix[12 + 0] = object->position[0];
+    matrix[12 + 1] = object->position[1];
+    matrix[12 + 2] = object->position[2];
     matrix[12 + 3] = 1;
     draw_world_quad(&quad, matrix, 0);
     g_glow_effect_scales[state->index] += 0.4f;
@@ -217,9 +218,9 @@ void DrawAnimatedMeshAndGlowEffect_pal(char *object)
         matrix[12 + 2] *= state->scale;
         matrix[12 + 0] *= state->scale;
         matrix[12 + 1] *= state->scale;
-        matrix[12 + 2] += *(float *)(object + 0x18);
-        matrix[12 + 0] += *(float *)(object + 0x10);
-        matrix[12 + 1] += *(float *)(object + 0x14);
+        matrix[12 + 2] += object->position[2];
+        matrix[12 + 0] += object->position[0];
+        matrix[12 + 1] += object->position[1];
         matrix[12 + 3] = 1;
         draw_world_quad(&quad, matrix, 0);
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = color;
@@ -240,9 +241,9 @@ void DrawAnimatedMeshAndGlowEffect_pal(char *object)
         matrix[12 + 2] *= state->scale * 2;
         matrix[12 + 0] *= state->scale * 2;
         matrix[12 + 1] *= state->scale * 2;
-        matrix[12 + 2] += *(float *)(object + 0x18);
-        matrix[12 + 0] += *(float *)(object + 0x10);
-        matrix[12 + 1] += *(float *)(object + 0x14);
+        matrix[12 + 2] += object->position[2];
+        matrix[12 + 0] += object->position[0];
+        matrix[12 + 1] += object->position[1];
         matrix[12 + 3] = 1;
         draw_world_quad(&quad, matrix, 0);
         angle_a[state->index] = FastAddRotations(angle_a[state->index], 0.055850547f);

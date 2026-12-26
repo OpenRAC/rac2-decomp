@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* The animation flag byte belongs to the incoming actor. All six measured
  * reads use this one field view, including the two snapshots taken before the
  * distance comparison even on its abandon path. This is a partial view, never
@@ -35,7 +36,7 @@ extern void part_spawn_masked_debris(char *, int, float *, float, float, float, 
 extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 /* Runs the armed enemy's target selection and combat animation state machines. */
-void armed_enemy_update_combat(char *self) {
+void armed_enemy_update_combat(Moby *self) {
     Vector target, scratch;
     char *state, *owner, *point;
     char *targetObject;
@@ -43,16 +44,16 @@ void armed_enemy_update_combat(char *self) {
     unsigned long flags;
     long previous;
     int animationFlags;
-    int stateByte = (u8)self[0x20];
+    int stateByte = (u8)(s8)self->state;
     if (stateByte == 1 || !self || stateByte == 0xFE || stateByte == 0xFD) return;
-    state = *(char **)(self + 0x68);
+    state = self->pvars;
     armed_enemy_update(self);
     flags = 0;
-    stateByte = (u8)self[0x20];
+    stateByte = (u8)(s8)self->state;
     if (stateByte == 1 || stateByte == 0xFE || stateByte == 0xFD) return;
     if (!*(short *)(state + 0x2F6)) {
         *(char **)(state + 0x2E0) = 0;
-        if ((u8)self[0x95] != 2 && (u8)self[0x95] != 7 && (u8)self[0x95] != 1) armed_enemy_return_to_idle(self);
+        if ((u8)(s8)self->behavior != 2 && (u8)(s8)self->behavior != 7 && (u8)(s8)self->behavior != 1) armed_enemy_return_to_idle(self);
     }
     targetObject = *(char **)(state + 0x2E0);
     if (targetObject) {
@@ -74,25 +75,25 @@ void armed_enemy_update_combat(char *self) {
         targetY -= selfY;
         heading = fast_arc_tan(targetX, targetY);
     }
-    distance = vec_distance_xy(self + 0x10, &target);
-    switch ((u8)self[0x95]) {
+    distance = vec_distance_xy(self->position, &target);
+    switch ((u8)(s8)self->behavior) {
     case 2:
         if (flag_set_second_pending((u8 *)self)) {
-            owner = *(char **)(self + 0xB8); point = arena_get_camera_point(owner);
-            if ((u8)self[0x43] != 3) anim_start_blended(self, 3, 0, 10);
-            self[0xBC] = 0; armed_enemy_pick_point_near_target(self, (float *)point); *(u16 *)(self + 0x96) = 10000;
+            owner = self->parent; point = arena_get_camera_point(owner);
+            if ((u8)(s8)self->next_seq != 3) anim_start_blended(self, 3, 0, 10);
+            self->unk_BC = 0; armed_enemy_pick_point_near_target(self, (float *)point); self->state_time = 10000;
         }
-        if ((u8)self[0xBC] == 1 && *(u16 *)(self + 0x96) > 300) {
+        if ((u8)(s8)self->unk_BC == 1 && self->state_time > 300) {
             switch (math_random_int_below(2)) {
-            case 0: if ((u8)self[0x43] != 1) anim_start_blended(self, 1, 0, 10); break;
-            case 1: if (*(u8 *)(self + 0x43)) anim_start_blended(self, 0, 0, 10); break;
+            case 0: if ((u8)(s8)self->next_seq != 1) anim_start_blended(self, 1, 0, 10); break;
+            case 1: if (self->next_seq) anim_start_blended(self, 0, 0, 10); break;
             }
-            *(u16 *)(self + 0x96) = math_random_int_below(100);
+            self->state_time = math_random_int_below(100);
         }
         if (*(short *)(state + 0x2F6)) moby_start_anim_fast(self);
         point = state + 0x2D0;
-        if (!*(u8 *)(self + 0xBC)) {
-            if (vec_distance_xy(self + 0x10, point) < 0.5f) { self[0xBC] = 1; break; }
+        if (!self->unk_BC) {
+            if (vec_distance_xy(self->position, point) < 0.5f) { self->unk_BC = 1; break; }
         }
         moby_step_controller(self, point, heading);
         break;
@@ -101,7 +102,7 @@ void armed_enemy_update_combat(char *self) {
         break;
     case 3:
         if (!AimAtGroupEntityInConeL02(self)) {
-            switch ((u8)self[0x42]) {
+            switch ((u8)(s8)self->seq) {
             case 2: moby_l01_turn_toward_target(self, (char *)&target); break;
             case 3: moby_turn_toward_target_and_step(self, target.f, *(float *)(state + 0x2E8)); break;
             }
@@ -111,10 +112,10 @@ void armed_enemy_update_combat(char *self) {
         if (distance > 14) moby_start_anim_fast(self);
         else if (!armed_enemy_try_close_attack(self)) {
             if (distance < 4) {
-                turn = FastDiffRots(*(float *)(self + 0xF8), heading);
+                turn = FastDiffRots(self->rot[2], heading);
                 if (turn < 0.26179942f) { moby_set_state((u8 *)self, 11, -1); break; }
             }
-            if ((u8)self[0x20] == 11 && distance > 5) moby_set_state((u8 *)self, 10, -1);
+            if ((u8)(s8)self->state == 11 && distance > 5) moby_set_state((u8 *)self, 10, -1);
         }
         break;
     case 6: moby_step_at_own_position_factor((u8 *)self, heading); break;
@@ -130,39 +131,39 @@ void armed_enemy_update_combat(char *self) {
             part_spawn_masked_debris(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         if (!(flags & 1UL)) {
-            if (!(*(float *)(state + 0x20) <= 0 && *(u16 *)(self + 0x96) > 60)) break;
+            if (!(*(float *)(state + 0x20) <= 0 && self->state_time > 60)) break;
         }
-        *(int *)(self + 0x98) = 0; moby_set_anim_type_three(self, 0, -1); part_queue_moby_for_glow(self, 0, enemy_release_effect_record);
+        self->collision = 0; moby_set_anim_type_three(self, 0, -1); part_queue_moby_for_glow(self, 0, enemy_release_effect_record);
         break;
     }
-    switch ((u8)self[0x20]) {
+    switch ((u8)(s8)self->state) {
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
-            self[0xBC] = 0; if (*(u8 *)(self + 0x43)) anim_start_blended(self, 0, 0, 0); *(int *)(state + 0x13C) = -1;
+            self->unk_BC = 0; if (self->next_seq) anim_start_blended(self, 0, 0, 0); *(int *)(state + 0x13C) = -1;
         }
-        if (!*(u8 *)(self + 0xBC) && (int)*(u16 *)(self + 0x96) > (int)*(short *)(state + 0x2FC)) {
-            if ((u8)self[0x43] != 3) anim_start_blended(self, 3, 0, 10); self[0xBC] = 1;
-        } else if ((u8)self[0xBC] == 1) {
-            owner = *(char **)(self + 0xB8);
-            if (coll_point_inside_record_volume(self + 0x10, arena_get_state_word(owner))) {
-                moby_set_state((u8 *)self, 4, 2); *(int *)(state + 0x13C) = cam_hook_return_minus_one(*(char **)(self + 0xB8));
+        if (!self->unk_BC && (int)self->state_time > (int)*(short *)(state + 0x2FC)) {
+            if ((u8)(s8)self->next_seq != 3) anim_start_blended(self, 3, 0, 10); self->unk_BC = 1;
+        } else if ((u8)(s8)self->unk_BC == 1) {
+            owner = self->parent;
+            if (coll_point_inside_record_volume(self->position, arena_get_state_word(owner))) {
+                moby_set_state((u8 *)self, 4, 2); *(int *)(state + 0x13C) = cam_hook_return_minus_one(self->parent);
             }
-            point = arena_get_camera_point(*(char **)(self + 0xB8)); moby_l01_turn_toward_target(self, point);
+            point = arena_get_camera_point(self->parent); moby_l01_turn_toward_target(self, point);
         }
         break;
     case 7:
-        if (distance < 4 || *(u16 *)(self + 0x96) > 450 || *(int *)(state + 0x180) > 30) moby_start_anim_fast(self);
+        if (distance < 4 || self->state_time > 450 || *(int *)(state + 0x180) > 30) moby_start_anim_fast(self);
         break;
     case 6:
         if (distance > 14) {
             moby_set_controller_speed_limits((u8 *)self, 0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f, 0.41887909173965454f);
-            moby_set_state((u8 *)self, 7, 3); if ((u8)self[0x43] != 3) anim_start_blended(self, 3, 0, 10);
+            moby_set_state((u8 *)self, 7, 3); if ((u8)(s8)self->next_seq != 3) anim_start_blended(self, 3, 0, 10);
         } else if (distance < 4 || *(int *)(state + 0x180) > 30) moby_start_anim_slow(self);
         break;
     case 10:
         time = moby_get_anim_value(self); turn = vec_normalized_direction_dot(self, (char *)&target);
-        if (turn > 0.01f) { moby_set_state((u8 *)self, 9, -1); if ((u8)self[0x43] != 5) anim_start_blended(self, 5, 0, 10); }
-        else if (turn < -0.01f) { moby_set_state((u8 *)self, 8, -1); if ((u8)self[0x43] != 4) anim_start_blended(self, 4, 0, 10); moby_step_at_own_position_factor((u8 *)self, heading); break; }
+        if (turn > 0.01f) { moby_set_state((u8 *)self, 9, -1); if ((u8)(s8)self->next_seq != 5) anim_start_blended(self, 5, 0, 10); }
+        else if (turn < -0.01f) { moby_set_state((u8 *)self, 8, -1); if ((u8)(s8)self->next_seq != 4) anim_start_blended(self, 4, 0, 10); moby_step_at_own_position_factor((u8 *)self, heading); break; }
         else if (distance < 4) moby_set_state((u8 *)self, 11, -1);
         else {
             if (time < 2) moby_set_controller_speed_limits((u8 *)self, 0.0055555556900799274f, 0.033333335f, 0.0034906589426100254f, 0.41887909173965454f);
@@ -173,7 +174,7 @@ face_target:
         moby_step_at_own_position_factor((u8 *)self, heading); break;
     case 8:
         if (vec_normalized_direction_dot(self, (char *)&target) > -0.01f) {
-            moby_set_state((u8 *)self, 10, -1); if ((u8)self[0x43] != 6) anim_start_blended(self, 6, 0, 10); moby_step_at_own_position(self);
+            moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended(self, 6, 0, 10); moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self) > 5) {
             saved = *(float *)(state + 0x130); *(float *)(state + 0x130) = 0.01745329424738884f;
             moby_step_at_own_position_factor((u8 *)self, heading); *(float *)(state + 0x130) = saved;
@@ -181,33 +182,33 @@ face_target:
         break;
     case 9:
         if (vec_normalized_direction_dot(self, (char *)&target) < 0.01f) {
-            moby_set_state((u8 *)self, 10, -1); if ((u8)self[0x43] != 6) anim_start_blended(self, 6, 0, 10); moby_step_at_own_position(self);
+            moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended(self, 6, 0, 10); moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self) > 5) {
             saved = *(float *)(state + 0x130); *(float *)(state + 0x130) = 0.01745329424738884f;
             moby_step_at_own_position_factor((u8 *)self, heading); *(float *)(state + 0x130) = saved;
         }
         break;
     case 11:
-        if (flag_set_first_pending((u8 *)self) && (u8)self[0x43] != 1) anim_start_blended(self, 1, 0, 10);
+        if (flag_set_first_pending((u8 *)self) && (u8)(s8)self->next_seq != 1) anim_start_blended(self, 1, 0, 10);
         moby_step_at_own_position_factor((u8 *)self, heading);
         /* fall through */
     case 19: case 20:
         if (flags & 2UL) armed_enemy_return_to_idle(self);
         break;
     case 13:
-        if (((ActorAnimationFlags *)self)->animation_flags & 2) { *(float *)(self + 0x48) = 0.5f; moby_set_state((u8 *)self, 14, -1); if ((u8)self[0x43] != 9) anim_start_blended(self, 9, 0, 10); }
+        if (((ActorAnimationFlags *)self)->animation_flags & 2) { self->anim_speed = 0.5f; moby_set_state((u8 *)self, 14, -1); if ((u8)(s8)self->next_seq != 9) anim_start_blended(self, 9, 0, 10); }
         break;
     case 14:
         if (distance < 4) {
-            g_armed_enemy_attack_counter = 0; *(float *)(self + 0x48) = 1; moby_set_state((u8 *)self, 15, -1);
-            if ((u8)self[0x43] != 10) anim_start_blended(self, 10, 10, 10);
+            g_armed_enemy_attack_counter = 0; self->anim_speed = 1; moby_set_state((u8 *)self, 15, -1);
+            if ((u8)(s8)self->next_seq != 10) anim_start_blended(self, 10, 10, 10);
         } else {
             animationFlags = ((ActorAnimationFlags *)self)->animation_flags; previous = animationFlags;
             if (distance > 4) goto abandon_attack;
             if (!(previous & 2)) break;
             previous = g_armed_enemy_attack_counter++;
             if (previous < 3) break;
-            g_armed_enemy_attack_counter = 0; *(float *)(self + 0x48) = 1;
+            g_armed_enemy_attack_counter = 0; self->anim_speed = 1;
             armed_enemy_return_to_idle(self);
         }
         break;
@@ -215,25 +216,25 @@ face_target:
         if (((ActorAnimationFlags *)self)->animation_flags & 2) {
             *(short *)(state + 0x2F8) = 0;
             if (*(char **)(g_hero_state + 0x249C) == self) {
-                moby_set_state((u8 *)self, 12, 5); if ((u8)self[0x43] != 7) anim_start_blended(self, 7, 0, 10);
+                moby_set_state((u8 *)self, 12, 5); if ((u8)(s8)self->next_seq != 7) anim_start_blended(self, 7, 0, 10);
             } else armed_enemy_return_to_idle(self);
         }
         armed_enemy_update_attack_variant(self); break;
     case 16:
-        if (((ActorAnimationFlags *)self)->animation_flags & 2) { *(float *)(self + 0x48) = 0.5f; moby_set_state((u8 *)self, 17, -1); if ((u8)self[0x43] != 12) anim_start_blended(self, 12, 0, 10); }
+        if (((ActorAnimationFlags *)self)->animation_flags & 2) { self->anim_speed = 0.5f; moby_set_state((u8 *)self, 17, -1); if ((u8)(s8)self->next_seq != 12) anim_start_blended(self, 12, 0, 10); }
         break;
     case 17:
         if (distance < 4) {
-            g_armed_enemy_attack_counter = 0; *(float *)(self + 0x48) = 1; moby_set_state((u8 *)self, 18, -1);
-            if ((u8)self[0x43] != 13) anim_start_blended(self, 13, 10, 10);
+            g_armed_enemy_attack_counter = 0; self->anim_speed = 1; moby_set_state((u8 *)self, 18, -1);
+            if ((u8)(s8)self->next_seq != 13) anim_start_blended(self, 13, 10, 10);
         } else {
             animationFlags = ((ActorAnimationFlags *)self)->animation_flags; previous = animationFlags;
             if (distance > 4) {
 abandon_attack:
-                *(float *)(self + 0x48) = 1; armed_enemy_return_to_idle(self);
+                self->anim_speed = 1; armed_enemy_return_to_idle(self);
             } else if (previous & 2) {
                 previous = g_armed_enemy_attack_counter++;
-                if (previous > 2) { g_armed_enemy_attack_counter = 0; *(float *)(self + 0x48) = 1; armed_enemy_return_to_idle(self); }
+                if (previous > 2) { g_armed_enemy_attack_counter = 0; self->anim_speed = 1; armed_enemy_return_to_idle(self); }
             }
         }
         break;

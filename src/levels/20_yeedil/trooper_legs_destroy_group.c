@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: func_L20_00409480 needs the -G8 profile. Its register
    allocation differs from the -G0 one this cc1 makes (in a -G0 unit the address of
@@ -21,7 +22,7 @@ extern void DeleteMoby(void *);
 void trooper_legs_destroy_group(s32 group) {
     char *id_list = g_group_l20_id_lists[group];
     s32 group_byte = group & 0xFF;
-    char *member;
+    Moby *member;
 
     if (group_byte == 0xFF) {
         goto end;
@@ -38,10 +39,10 @@ void trooper_legs_destroy_group(s32 group) {
         if (member == 0) {
             goto end;
         }
-        if (*(s16 *)(member + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
-            if (*(u8 *)(member + 0x20) != 0xFE) {
-                if (*(u8 *)(member + 0x20) != 0xFD) {
-                    *(int *)(*(char **)(member + 0x68) + 0x20) = 0;
+        if (member->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
+            if (member->state != 0xFE) {
+                if (member->state != 0xFD) {
+                    *(int *)(member->pvars + 0x20) = 0;
                     shared_counter_release(member);
                     moby_destroy_linked(member);
                     DeleteMoby(member);

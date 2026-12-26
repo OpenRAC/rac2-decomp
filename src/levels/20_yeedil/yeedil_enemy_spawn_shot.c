@@ -6,10 +6,10 @@
  * Reopen with an independently qualified loop-padding/compiler profile or meaningful loop source change. Indexed helpers and the grouped TI/barrier profile retain this extra NOP; no dummy padding is added.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern void FastVecSub(float *, void *, void *);
 extern float vec_length_xy(float *);
@@ -20,7 +20,7 @@ extern float g_yeedil_shot_base_timer __attribute__((sda));
 
 /* Spawns a projectile next to its owner and points it at the hero. It also sets the speed, the delay before it moves, its lifetime and its damage. */
 char *yeedil_enemy_spawn_shot(char *owner, char *spawn_pos, int lifetime, int side, int counter_ptr, float damage) {
-    char *obj = (char *)CreateMoby(0x119D /* moby class 4509 */);
+    Moby *obj = (char *)CreateMoby(0x119D /* moby class 4509 */);
     char *state;
     float v[4] __attribute__((aligned(16)));
     float random_value;
@@ -31,9 +31,9 @@ char *yeedil_enemy_spawn_shot(char *owner, char *spawn_pos, int lifetime, int si
         goto out;
     }
     moby_init_child_from_parent(obj, owner);
-    qcopy(obj + 0x10, spawn_pos);
-    FastVecSub(v, (void *)(obj + 0x10), owner + 0x10);
-    state = *(char **)(obj + 0x68);
+    qcopy(obj->position, spawn_pos);
+    FastVecSub(v, (void *)obj->position, owner + 0x10);
+    state = obj->pvars;
     *(float *)(state + 0x40) = vec_length_xy(v);
     *(float *)(state + 0x44) = fast_arc_tan(v[0], v[1]);
     *(float *)(state + 0x5C) = *(float *)(owner + 0x18);

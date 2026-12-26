@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned int g_moby_l04_pool;
 
@@ -9,8 +10,8 @@ extern void glow_ring_init_variant(unsigned char *a0);
 extern void glow_ring_update_variant(unsigned char *a0);
 
 /* Update for the hoverbike race item box: waits for its owner slot to be active, then shows or hides itself. */
-void hoverbike_race_item_box_update(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void hoverbike_race_item_box_update(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     int owner_index = *(int *)(vars + 8);
     unsigned char *owner_entry;
 
@@ -20,18 +21,18 @@ void hoverbike_race_item_box_update(unsigned char *moby) {
             return;
         }
     }
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         *(int *)vars = 0;
-        moby[0x30] = 0xFF;
-        *(unsigned short *)(moby + 0x32) = 0x7F;
-        moby[0x20] = 1;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0x7F;
+        moby->state = 1;
         glow_ring_init_variant(moby);
     }
     if (fast_dec_word_timer(vars) != 0) {
         glow_ring_update_variant(moby);
-        *(unsigned short *)(moby + 0x34) &= 0xFFBE;
+        moby->flags &= 0xFFBE;
     } else {
-        *(unsigned short *)(moby + 0x34) |= 0x41;
+        moby->flags |= 0x41;
     }
 }
 
@@ -58,10 +59,10 @@ extern int g_shield_dome_sound_handle __attribute__((sda));
    points back at the entity with a 0.5 scale and a jitter table of 28 random floats in
    [-10, 10] / 75, the first and last zero. Returns the object, or 0. */
 /* Creates a shield dome effect around the given object at the given position. */
-unsigned char *shield_dome_spawn(unsigned char *owner, L04_FBD80Quad *pos_in)
+unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
 {
     float spawn_pos[4] __attribute__((aligned(16)));
-    unsigned char *dome;
+    Moby *dome;
     unsigned char *owner_vars;
     L04_FBD80Vars *dome_vars;
     int handle;
@@ -69,24 +70,24 @@ unsigned char *shield_dome_spawn(unsigned char *owner, L04_FBD80Quad *pos_in)
     int i;
 
     *(L04_FBD80Quad *)spawn_pos = *pos_in;
-    if (owner == 0 || *(short *)(owner + 0xAA) != 0xBBC /* moby class 3004 */)
+    if (owner == 0 || owner->oclass != 0xBBC /* moby class 3004 */)
         return 0;
     dome = ref_L04_003FBD80_00(0xABE /* moby class 2750 */);
     if (dome != 0) {
-        owner_vars = *(unsigned char **)(owner + 0x68);
-        dome[0x30] = 0x7F;
-        *(short *)(dome + 0x32) = 0x7F;
-        dome[0x31] = 1;
-        dome_vars = *(L04_FBD80Vars **)(dome + 0x68);
+        owner_vars = owner->pvars;
+        dome->update_dist = 0x7F;
+        dome->draw_dist = 0x7F;
+        dome->in_view = 1;
+        dome_vars = dome->pvars;
         handle = ref_L04_003FBD80_01(9, 0, owner);
-        owner_word = *(long *)(owner + 0x38);
+        owner_word = owner->light;
         g_shield_dome_sound_handle = handle;
-        *(long *)(dome + 0x38) = owner_word;
-        *(L04_FBD80Quad *)(dome + 0x10) = *(L04_FBD80Quad *)spawn_pos;
-        *(float *)(dome + 0x18) += 0.2f;
-        *(L04_FBD80Quad *)(dome + 0xF0) = *(L04_FBD80Quad *)(owner + 0xF0);
+        dome->light = owner_word;
+        *(L04_FBD80Quad *)dome->position = *(L04_FBD80Quad *)spawn_pos;
+        dome->position[2] += 0.2f;
+        *(L04_FBD80Quad *)dome->rot = *(L04_FBD80Quad *)owner->rot;
         if (*(short *)(owner_vars + 0x274) != 0)
-            *(float *)(dome + 0xF4) = *(float *)(owner_vars + 0x284);
+            dome->rot[1] = *(float *)(owner_vars + 0x284);
         dome_vars->owner = owner;
         dome_vars->scale = 0.5f;
         dome_vars->timer = 0;
@@ -129,7 +130,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void math_random_planar_offset(void *, float);
 extern float math_random_float_range(float, float);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_add_random_offset(void *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern unsigned char *SpawnChildMoby(void *, void *);
@@ -170,20 +170,20 @@ typedef struct {
 /* Launcher: pick a target point near a record (nearest to the player, or a
  * random one), fire a child towards it, and retire after enough shots. */
 /* Update for a launcher: picks a target point near a record or the player and fires a shot at it, until it runs out of shots. */
-void LaunchSpawnerMobyUpdate(unsigned char *moby)
+void LaunchSpawnerMobyUpdate(Moby *moby)
 {
     float target[4], delta[4], rotation[4], axis[4], position[4], velocity[4];
-    L04_EE090Vars *vars = *(L04_EE090Vars **)(moby + 0x68);
+    L04_EE090Vars *vars = moby->pvars;
     unsigned char *cursor_moby, *chosen_target, *shot;
     int found_count, slot;
     float speed_scale, ground_z;
 
     moby_start_timed_effect(moby, (unsigned char *)vars);
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 22;
+        moby->shadow_range = 22;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         vars->active = 1;
         vars->speed = 1.0f;
@@ -197,14 +197,14 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
             }
             if (found_count < vars->limit)
                 vars->limit = found_count;
-            moby[0x20] = 1;
+            moby->state = 1;
         }
         break;
     case 1: {
         float best, distance;
 
         moby_start_timed_effect(moby, (unsigned char *)vars);
-        if (moby[0x43] == 1 && (moby[0x60] & 2))
+        if (moby->next_seq == 1 && (moby->anim_flags & 2))
             anim_start_blended(moby, 0, 0, 5);
         if (!FastDecTimer(&vars->timer))
             break;
@@ -257,13 +257,13 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
                 }
             }
             if (!chosen_target) {
-                FastVecSub(target, &vars->goal, moby + 0x10);
+                FastVecSub(target, &vars->goal, moby->position);
                 FastVecScale(target, target, 0.5f);
                 if (vars->range > 1.0f)
                     clamp_vector_length(target, target, 1.0f);
                 if (FastVecLength(target) < 1.0f)
                     vec_scale_to_length(target, target, 1.0f);
-                FastVecAdd(target, target, moby + 0x10);
+                FastVecAdd(target, target, moby->position);
             } else {
                 qcopy_nc(target, chosen_target + 0x30);
             }
@@ -284,7 +284,7 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
                 if (radius < 1.0f)
                     radius = 1.0f;
                 math_random_planar_offset(target, radius);
-                FastVecAdd(target, target, moby + 0x10);
+                FastVecAdd(target, target, moby->position);
             } else {
                 qcopy_nc(target, chosen_target + 0x30);
             }
@@ -298,14 +298,14 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
         ground_z = coll_probe_ground_height_below(target, 0, 3.0f);
         if (ground_z != 0)
             target[2] = ground_z;
-        FastVecSub(delta, target, moby + 0x10);
+        FastVecSub(delta, target, moby->position);
         speed_scale = FastVecLength(delta) * 0.0100000007f;
         vec_scale_to_length(delta, delta, speed_scale);
         moby_transform_joint_to_world(moby, 0, rotation);
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -0.00272222236f);
-        *(UpdateQuad *)position = *(UpdateQuad *)(moby + 0x10);
+        *(UpdateQuad *)position = *(UpdateQuad *)moby->position;
         shot = SpawnChildMoby(moby, position);
         *(float *)(shot + 0x2C) = *(float *)(*(unsigned char **)(shot + 0x24) + 0x24);
         vec_random_direction(position, 2.0f, 3.0f);
@@ -320,12 +320,12 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
         if (++vars->shots >= 19)
             moby_set_state(moby, 2, -1);
         PlayMobySound(0, 0, moby);
-        if (moby[0x43] != 1)
+        if (moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 5);
         break;
     }
     case 2:
-        SpawnExplosion(moby + 0x10, 0, 25, 20, 20, 20, 20, 0, 1, 0, 0, 0, 0.75f, 20.0f);
+        SpawnExplosion(moby->position, 0, 25, 20, 20, 20, 20, 0, 1, 0, 0, 0, 0.75f, 20.0f);
         vars->speed = 0;
         PlayMobySound(1, 0, moby);
         SetDeathBits(moby, 0, 3);

@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef int s32;
 typedef int Quadword __attribute__((mode(TI)));
-extern char *CreateMoby(short);
 extern void moby_init_child_from_parent(char *, char *);
 extern float fast_subtract_rotations(float, float);
 extern void moby_set_state(char *, s32, s32);
@@ -19,19 +16,19 @@ extern void FastVecAdd(void *, void *, void *);
 typedef struct { char *child; float velocity; } ChildMotion;
 
 /* Swings a lever-like part up and down in steps and keeps its child object attached. */
-void swinging_l16_arm_update(char *object)
+void swinging_l16_arm_update(Moby *object)
 {
-    ChildMotion *vars = *(ChildMotion **)(object + 0x68);
+    ChildMotion *vars = object->pvars;
     union { Quadword q; float f[4]; } offset;
     if (vars == 0) {
         moby_init_child_from_parent(CreateMoby(0xe7f), object);
         DeleteMoby(object);
         return;
     }
-    switch (*(u8 *)(object + 0x20)) {
+    switch (object->state) {
     case 0: {
         float size;
-        *(float *)(object + 0xf0) = fast_subtract_rotations(*(float *)(object + 0xf8), 1.5707964897155762f);
+        object->rot[0] = fast_subtract_rotations(object->rot[2], 1.5707964897155762f);
         moby_init_child_from_parent((vars->child = CreateMoby(0x99d)), object);
         size = *(float *)(*(char **)(vars->child + 0x24) + 0x24);
         *(float *)(vars->child + 0x2c) = size + size;
@@ -46,8 +43,8 @@ void swinging_l16_arm_update(char *object)
         break;
     case 2:
         if (flag_set_first_pending((u8 *)object)) PlayMobySound(0, 0, object);
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.0f, 0.0005332950968295336f, 174.53294372558594f, 290.8882751464844f);
-        if (*(float *)(object + 0xf0) <= 0.0f) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.0005332950968295336f, 174.53294372558594f, 290.8882751464844f);
+        if (object->rot[0] <= 0.0f) {
             *&vars->velocity = 0.0f;
             PlayMobySound(1, 0, object);
             moby_set_state(object, 7, -1);
@@ -55,15 +52,15 @@ void swinging_l16_arm_update(char *object)
         break;
     case 3:
         if (flag_set_first_pending((u8 *)object)) PlayMobySound(1, 0, object);
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.4363323450088501f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
-        if (0.4363323450088501f <= *(float *)(object + 0xf0)) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.4363323450088501f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
+        if (0.4363323450088501f <= object->rot[0]) {
             *&vars->velocity = 0.0f;
             moby_set_state(object, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
-        if (*(float *)(object + 0xf0) <= 0.0f) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
+        if (object->rot[0] <= 0.0f) {
             *&vars->velocity = 0.0f;
             PlayMobySound(1, 0, object);
             moby_set_state(object, 5, -1);
@@ -71,15 +68,15 @@ void swinging_l16_arm_update(char *object)
         break;
     case 5:
         if (flag_set_first_pending((u8 *)object)) PlayMobySound(1, 0, object);
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.2617994248867035f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
-        if (0.2617994248867035f <= *(float *)(object + 0xf0)) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.2617994248867035f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
+        if (0.2617994248867035f <= object->rot[0]) {
             *&vars->velocity = 0.0f;
             moby_set_state(object, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
-        if (*(float *)(object + 0xf0) <= 0.0f) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
+        if (object->rot[0] <= 0.0f) {
             *&vars->velocity = 0.0f;
             PlayMobySound(1, 0, object);
             moby_set_state(object, 7, -1);
@@ -87,15 +84,15 @@ void swinging_l16_arm_update(char *object)
         break;
     case 7:
         if (flag_set_first_pending((u8 *)object)) PlayMobySound(1, 0, object);
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.0872664749622345f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
-        if (0.0872664749622345f <= *(float *)(object + 0xf0)) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.0872664749622345f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
+        if (0.0872664749622345f <= object->rot[0]) {
             *&vars->velocity = 0.0f;
             moby_set_state(object, 8, -1);
         }
         break;
     case 8:
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
-        if (*(float *)(object + 0xf0) <= 0.0f) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
+        if (object->rot[0] <= 0.0f) {
             *&vars->velocity = 0.0f;
             PlayMobySound(1, 0, object);
             moby_set_state(object, 9, -1);
@@ -103,20 +100,20 @@ void swinging_l16_arm_update(char *object)
         break;
     case 9:
         if (flag_set_first_pending((u8 *)object)) PlayMobySound(1, 0, object);
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.03490658849477768f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
-        if (0.03490658849477768f <= *(float *)(object + 0xf0)) {
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.03490658849477768f, 0.01745329424738884f, 0.0004363323678262532f, 0.872664749622345f);
+        if (0.03490658849477768f <= object->rot[0]) {
             *&vars->velocity = 0.0f;
             moby_set_state(object, 10, -1);
         }
         break;
     case 10:
-        math_step_value_toward_target((float *)(object + 0xf0), &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
+        math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
         break;
     }
-    *(Quadword *)(vars->child + 0x10) = *(Quadword *)(object + 0x10);
+    *(Quadword *)(vars->child + 0x10) = *(Quadword *)object->position;
     offset.q = 0;
     offset.f[1] = 8.0f;
     offset.f[2] = -0.5f;
-    matrix_mul_vec3(&offset, &offset, object + 0xc0);
+    matrix_mul_vec3(&offset, &offset, object->rot_rows);
     FastVecAdd(vars->child + 0x10, vars->child + 0x10, &offset);
 }

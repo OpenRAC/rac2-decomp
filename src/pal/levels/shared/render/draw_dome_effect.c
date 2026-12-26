@@ -1,5 +1,6 @@
 /* func_PAL_L04_00400108, the PAL copy of func_L04_003FBEF8: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L04_00400108 has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
@@ -33,7 +34,7 @@ extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* Draws the shield dome: ten rings of sixteen quads over the upper sphere, fading in at the
    seam, then three rings of a jagged band of twenty-eight quads around its base. */
-void DrawDomeEffect_pal(unsigned char *moby)
+void DrawDomeEffect_pal(Moby *moby)
 {
     struct {
         float vertices[4][4];
@@ -43,15 +44,15 @@ void DrawDomeEffect_pal(unsigned char *moby)
     } quad;
     float matrix[16];
     union { QuadWord q; float f[4]; } rotation;
-    L04_DomeVars *vars = *(L04_DomeVars **)(moby + 0x68);
+    L04_DomeVars *vars = moby->pvars;
     float radius = vars->radius * vars->age;
     float phase = fast_fmod(IntToFloat(g_game_tick_counter), 25.333334f) * (1.0f / 25.333334f);
     int i, j, k, l;
 
-    rotation.q = *(QuadWord *)(moby + 0xF0);
+    rotation.q = *(QuadWord *)moby->rot;
     rotation.f[0] = 0;
     euler_to_matrix(matrix, &rotation);
-    *(QuadWord *)(matrix + 12) = *(QuadWord *)(moby + 0x10);
+    *(QuadWord *)(matrix + 12) = *(QuadWord *)moby->position;
     quad.packet[1] = GetEffectTextureDescriptor(21);
     quad.packet[2] = 0xFF9000000260UL;
     quad.packet[3] = 0x8000000048UL;

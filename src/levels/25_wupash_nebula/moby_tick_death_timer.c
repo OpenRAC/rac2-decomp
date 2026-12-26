@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L25_003752D8, func_L25_00376FE0 and func_L25_00377608 live in the sibling
    small-data unit (L25_00373ED0-g8.c): their loop counts are read through $gp. */
@@ -30,7 +30,7 @@ extern void moby_reset_action_state(char *a0);
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */
-int moby_tick_death_timer(char *objectMoby, int flag)
+int moby_tick_death_timer(Moby *objectMoby, int flag)
 {
     char *effectLink;
     float *timerPtr;
@@ -39,8 +39,8 @@ int moby_tick_death_timer(char *objectMoby, int flag)
     int ret = 0;
 
     frameInfo = moby_get_hit(objectMoby, 0x230000, 0);
-    *(unsigned char *)(objectMoby + 0xA8) = 0xFF;
-    vars = *(char **)(objectMoby + 0x68);
+    objectMoby->hit_slot = 0xFF;
+    vars = objectMoby->pvars;
     effectLink = *(char **)(vars + 0x10);
     timerPtr = *(float **)(vars + 0x0);
     if (effectLink != 0) {
@@ -52,12 +52,12 @@ int moby_tick_death_timer(char *objectMoby, int flag)
             gfx_start_color_fade(objectMoby, effectLink);
         }
         *timerPtr = *timerPtr - *(float *)(frameInfo + 0x2C);
-        if (*(short *)(objectMoby + 0xAA) != 0xB73 /* moby class 2931 */) {
+        if (objectMoby->oclass != 0xB73 /* moby class 2931 */) {
             snd_play_from_class_bank(2, 0, objectMoby, 0x957);
         }
         if (*timerPtr <= 0.0f) {
             *timerPtr = 0.0f;
-            part_spawn_shockwave_burst(objectMoby + 0x10, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.5f);
+            part_spawn_shockwave_burst(objectMoby->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.5f);
             space_drop_random_bonus(objectMoby, 1, 0x19);
             if (moby_is_in_use(objectMoby)) {
                 moby_release_from_group(objectMoby);

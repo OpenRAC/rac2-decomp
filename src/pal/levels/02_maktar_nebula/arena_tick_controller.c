@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
-typedef unsigned short u16;
 extern int fast_dec_word_timer(void *);
 extern void gfx_add_draw_callback_third(char *, char *);
 extern void module_l00_call_handler_2(void);
@@ -12,14 +10,14 @@ extern u8 g_game_flag_table[];
 
 /* Ticks the arena controller's frame counter and timer and, once it is past state 1, registers the stage draw callback (PAL). */
 void arena_tick_controller_pal(char *moby) {
-    char *self = moby;
-    char *vars = *(char **)(self + 0x68);
-    u16 timer = *(u16 *)(self + 0x96);
+    Moby *self = moby;
+    char *vars = self->pvars;
+    u16 timer = self->state_time;
 
     if (timer <= 0xFFFE)
-        *(u16 *)(self + 0x96) = timer + 1;
+        self->state_time = timer + 1;
     fast_dec_word_timer(vars + 0xE4);
-    if (*(u8 *)(self + 0x20) > 1)
+    if (self->state > 1)
         gfx_add_draw_callback_third(g_stage_draw_callback, self);
     module_l00_call_handler_2();
 }

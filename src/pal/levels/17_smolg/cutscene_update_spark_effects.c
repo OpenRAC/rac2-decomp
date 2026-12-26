@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -51,7 +52,6 @@ typedef struct EffectMoby {
     char pad2[0x62]; int unknown; char pad3[0xE]; short classId;
 } EffectMoby;
 extern EffectMoby *g_effect_moby_list __attribute__((sda));
-extern void moby_transform_joint_to_world(void *, int, void *);
 typedef struct { char pad0[4]; int state; char pad1[2]; unsigned char opacity, age; } EffectTail;
 typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[0x14]; EffectTail tail; } CutsceneParticle;
 /* Each register bank keeps the callee's order (a0-t0: position, spin, axis, colour, count;
@@ -61,17 +61,17 @@ extern int FloatToInt(float);
 
 /* Activates the scene's effect mobys during phase 6 and emits paired sparks from the
    scene actor during two frame windows of phases 4 and 5. */
-void cutscene_update_spark_effects_pal(unsigned char *self) {
+void cutscene_update_spark_effects_pal(Moby *self) {
     Vec velocity, point;
-    char *obj;
+    Moby *obj;
     CutsceneParticle *first, *second;
     EffectTail *detail;
     int amount, state;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
-        self[0x30] = 255;
-        self[0x20] = 1;
+        self->update_dist = 255;
+        self->state = 1;
         break;
     case 1:
         if (g_spark_effect_state != 2)
@@ -90,9 +90,9 @@ void cutscene_update_spark_effects_pal(unsigned char *self) {
             break;
         if (g_cutscene_l17_state.phase == 4 && (unsigned)(g_cutscene_l17_state.frame - 301) < 59) {
             obj = g_cutscene_l17_state.actor;
-            if (*(short *)(obj + 0xAA) == 0x125E) {
+            if (obj->oclass == 0x125E) {
                 moby_transform_joint_to_world(obj, 0, &point);
-                vec_scale_to_length(&velocity, obj + 0xE0, -0.05f);
+                vec_scale_to_length(&velocity, obj->rot_rows[2], -0.05f);
                 amount = math_random_int_below(16);
                 if (math_random_int_below(2))
                     amount = -amount;
@@ -123,9 +123,9 @@ void cutscene_update_spark_effects_pal(unsigned char *self) {
             break;
         if (g_cutscene_l17_state.phase == 5 && g_cutscene_l17_state.frame >= 531) {
             obj = g_cutscene_l17_state.actor;
-            if (*(short *)(obj + 0xAA) == 0x125E) {
+            if (obj->oclass == 0x125E) {
                 moby_transform_joint_to_world(obj, 0, &point);
-                vec_scale_to_length(&velocity, obj + 0xE0, -0.05f);
+                vec_scale_to_length(&velocity, obj->rot_rows[2], -0.05f);
                 amount = math_random_int_below(16);
                 if (math_random_int_below(2))
                     amount = -amount;
@@ -156,7 +156,7 @@ void cutscene_update_spark_effects_pal(unsigned char *self) {
 
 /* Moves a flying projectile one step. When it hits something it either makes a splash of small
    drops or marks itself finished and sets off its hit effect (PAL). */
-void splash_projectile_update_pal(unsigned char *obj) {
+void splash_projectile_update_pal(Moby *obj) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -170,7 +170,7 @@ void splash_projectile_update_pal(unsigned char *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = *(char **)(obj + 0x68), *position = (char *)obj + 0x10;
+    char *ctx = obj->pvars, *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -197,19 +197,19 @@ void splash_projectile_update_pal(unsigned char *obj) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
-                *(float *)(obj + 0x10), *(float *)(obj + 0x14), 0.5f, -0.35f);
+                obj->position[0], obj->position[1], 0.5f, -0.35f);
             *(int *)(ctx + 0x14) = 1;
             vec_clear_128(ctx);
             *(float *)(ctx + 8) = -0.030000001f;
-            frame.position.f[0] = *(float *)(obj + 0x10);
-            frame.position.f[1] = *(float *)(obj + 0x14);
+            frame.position.f[0] = obj->position[0];
+            frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -241,27 +241,27 @@ void splash_projectile_update_pal(unsigned char *obj) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &reread->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &reread->point);
                 reflect_vector(&frame.velocity, ctx, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &collision->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (obj[0xBC]) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
     }
@@ -276,7 +276,7 @@ extern void part_spawn_random_bubble_pal(void *);
 
 /* Moves a projectile one step and counts its age. When it hits something it sets off a small
    hit effect if it is young, or a bigger one if it is older (PAL). */
-void aging_projectile_update_pal(char *obj) {
+void aging_projectile_update_pal(Moby *obj) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -289,8 +289,8 @@ void aging_projectile_update_pal(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
     char *hit;
     Collision *collision;
 
@@ -313,7 +313,7 @@ void aging_projectile_update_pal(char *obj) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -329,10 +329,10 @@ void aging_projectile_update_pal(char *obj) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_projectile_model_ref && *(short *)(model + 0xAA) != 0x336)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = obj + 0x10;
+                void *dest = obj->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -342,18 +342,18 @@ void aging_projectile_update_pal(char *obj) {
             collision = &g_collision_result;
             if (collision->count <= 0)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (*(unsigned char *)(obj + 0xBC)) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
@@ -376,8 +376,8 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
 
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture (PAL: 75-tick fade). */
-void gfx_draw_fading_tile_grid_pal(char *self) {
-    char *data = *(char **)(self + 0x68);
+void gfx_draw_fading_tile_grid_pal(Moby *self) {
+    char *data = self->pvars;
     float screen_size[2];
     unsigned long packet;
     int cols, rows, i, j;

@@ -2,6 +2,7 @@
 /* func_US2_L11_0044709C, the USA v2.00 copy of func_L11_004456A0: the same C, with v2.00's message ids,
    and the x position read from an int table indexed by the byte D_US2_001A7BBC. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void joba_menu_draw_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
@@ -51,7 +52,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 }
 
 /* Draws the Joba menu header and the count box with its message. (USA v2.00 text ids) */
-void joba_menu_draw_header_count_box_us2(char *moby) {
+void joba_menu_draw_header_count_box_us2(Moby *moby) {
     char buf1[0x20];
     char buf2[0x70];
     char *state;
@@ -62,7 +63,7 @@ void joba_menu_draw_header_count_box_us2(char *moby) {
 
     joba_menu_draw_help_prompts(moby, 0);
     half = 0.5f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     text = (char *)GetLocalizedString(0x2DDB);
     one = 1;
     s = g_hud_label_y_param;

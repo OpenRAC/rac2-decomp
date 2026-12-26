@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_record_base;
 typedef struct { char pad[0x30]; float pos[4]; char pad2[0x30]; float rot[4]; } Record;
 extern Record *g_linked_effect_records;
@@ -14,11 +15,11 @@ extern float func_2EF190(void *, void *);
 extern float func_2EF670(float, float);
 extern float func_2F0000(float, float);
 /* Picks which camera anchor to use and outputs its position and a rotation that looks at the target. */
-void camera_select_remote_view(char *obj, float *pos, float *rot)
+void camera_select_remote_view(Moby *obj, float *pos, float *rot)
 {
     float target[4];
     int i;
-    SelectState *state = *(SelectState **)(obj+0x68);
+    SelectState *state = obj->pvars;
     char *source = g_moby_record_base + state->index * 0x100;
 
     if (state->current == -1 || !func_321988(source+0x10, state->handles[state->current])) {

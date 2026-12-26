@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 #include "common.h"
 
@@ -148,10 +149,10 @@ void museum_water_init_grid(void) {
 /* func_L30_003840E0 uses small data in L30_0032AAF0-g8.c. */
 
 /* Updates a museum trigger object (moby class 4839). It starts up, then watches a value and switches between its two waiting states as the value turns on and off. */
-void museum_trigger_update(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void museum_trigger_update(Moby *obj) {
+    char *vars = obj->pvars;
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         if (*(int *)vars == -1) {
             func_316DB8(obj);
@@ -181,8 +182,8 @@ void museum_trigger_update(char *obj) {
 /* Walks the context's 27-word handle table and adopts the first live one the shared probe
    accepts, stamping its index at +0x144 and the handle at +0x140; -1 when none is live. */
 /* Looks through the object's list of entries for the first one that is still active and remembers it. */
-int museum_find_active_exhibit_entry(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+int museum_find_active_exhibit_entry(Moby *obj) {
+    char *vars = obj->pvars;
     int i;
 
     for (i = 0; i < 27; i++) {
@@ -198,8 +199,8 @@ int museum_find_active_exhibit_entry(char *obj) {
 }
 
 /* Draws the currently picked entry on the screen with a fixed color. */
-void museum_draw_selected_exhibit_entry(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void museum_draw_selected_exhibit_entry(Moby *obj) {
+    char *vars = obj->pvars;
     Vec6 buf;
     int model;
 
@@ -212,19 +213,19 @@ void museum_draw_selected_exhibit_entry(char *obj) {
 
 
 /* Starts the countdown for the picked entry if nothing else is running; returns 1 if it did, 0 if not. */
-int museum_start_exhibit_entry_timer(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
-    char *game_state = (char *)g_music_state;
+int museum_start_exhibit_entry_timer(Moby *obj) {
+    char *vars = obj->pvars;
+    Moby *game_state = (char *)g_music_state;
     int idx;
 
-    if (*(int *)(game_state + 0x68) == 0 && *(int *)(game_state + 0x24) == -1) {
+    if ((int)game_state->pvars == 0 && (int)game_state->pclass == -1) {
         char *entry;
 
         idx = *(int *)(vars + 0x144);
         if (idx != -1) {
             entry = vars + idx * 4;
-            *(int *)(game_state + 0x24) = (*(int *)(entry + 0x70) & 0x3FFF) + 0xBB8;
-            *(int *)(game_state + 0x28) = 0;
+            *(int *)&game_state->pclass = (*(int *)(entry + 0x70) & 0x3FFF) + 0xBB8;
+            *(int *)&game_state->next = 0;
             return 1;
         }
     }
@@ -234,7 +235,7 @@ int museum_start_exhibit_entry_timer(char *obj) {
 /* func_L30_00386300 lives in the -g8 sibling: it reaches its globals through $gp. */
 
 /* Moves a thrown object for one frame and checks what it hits. It bounces off surfaces and sprays sparks when it lands. */
-void projectile_step_thrown_sparks(unsigned char *obj) {
+void projectile_step_thrown_sparks(Moby *obj) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -248,7 +249,7 @@ void projectile_step_thrown_sparks(unsigned char *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = *(char **)(obj + 0x68), *position = (char *)obj + 0x10;
+    char *ctx = obj->pvars, *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -275,19 +276,19 @@ void projectile_step_thrown_sparks(unsigned char *obj) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_pos_x, g_ripple_pos_y, 1,
-                *(float *)(obj + 0x10), *(float *)(obj + 0x14), 0.5f, -0.35f);
+                obj->position[0], obj->position[1], 0.5f, -0.35f);
             *(int *)(ctx + 0x14) = 1;
             vec_clear_128(ctx);
             *(float *)(ctx + 8) = -0.025000002f;
-            frame.position.f[0] = *(float *)(obj + 0x10);
-            frame.position.f[1] = *(float *)(obj + 0x14);
+            frame.position.f[0] = obj->position[0];
+            frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l30_result.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -319,27 +320,27 @@ void projectile_step_thrown_sparks(unsigned char *obj) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_thrown_l30_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &reread->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &reread->point);
                 reflect_vector(&frame.velocity, ctx, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                obj[0xBC] = 1;
-                qcopy(obj + 0x10, &collision->point);
+                obj->unk_BC = 1;
+                qcopy(obj->position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (obj[0xBC]) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
@@ -347,7 +348,7 @@ finish:
 
 
 /* Moves a thrown object for one frame and bounces it off whatever it hits; after many bounces it ends in a different way. */
-void projectile_step_thrown(char *obj) {
+void projectile_step_thrown(Moby *obj) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -360,8 +361,8 @@ void projectile_step_thrown(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
     char *hit;
     Collision *collision;
 
@@ -384,7 +385,7 @@ void projectile_step_thrown(char *obj) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -400,10 +401,10 @@ void projectile_step_thrown(char *obj) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_thrown_l30_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = obj + 0x10;
+                void *dest = obj->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -413,18 +414,18 @@ void projectile_step_thrown(char *obj) {
             collision = &g_collision_l30_result;
             if (collision->count <= 0)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (*(unsigned char *)(obj + 0xBC)) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
@@ -459,19 +460,19 @@ void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, flo
 /* func_L30_003BE478 uses small data in L30_0032AAF0-g8.c. */
 
 /* Moves a museum info stand to its next state and plays the matching animation and sound. */
-void museum_info_stand_advance_state(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void museum_info_stand_advance_state(Moby *obj) {
+    char *vars = obj->pvars;
 
-    if (*(unsigned char *)(obj + 0x20) == 1) {
-        if (*(unsigned char *)(obj + 0x43) != 1) {
+    if (obj->state == 1) {
+        if (obj->next_seq != 1) {
             anim_start_blended(obj, 1, 0, 5);
         }
-        *(unsigned char *)(obj + 0x20) = 2;
+        obj->state = 2;
     } else {
-        if (*(unsigned char *)(obj + 0x43) != 2) {
+        if (obj->next_seq != 2) {
             anim_start_blended(obj, 2, 0, 5);
         }
-        *(unsigned char *)(obj + 0x20) = 5;
+        obj->state = 5;
         if (*(int *)(vars + 0xC) != -1) {
             cam_reset_entry(*(int *)(vars + 0xC));
         }

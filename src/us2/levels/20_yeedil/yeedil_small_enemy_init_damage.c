@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L20_00441208, the USA v2.00 copy of func_L20_0043FC70: the same C, where the arm
    for reaching zero clears st + 0x280 and calls func_US2_002A7AA8 and func_L01_003E9CF8
@@ -20,10 +21,10 @@ extern int moby_apply_damage_to_object(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 
 /* Sets up the small Yeedil enemy on its first frame, then handles its hits, damage and death each frame (USA v2.00). */
-void yeedil_small_enemy_init_damage_us2(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void yeedil_small_enemy_init_damage_us2(Moby *moby) {
+    char *vars = moby->pvars;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         *(float *)(vars + 0x170) = 0.5f;
         *(unsigned char *)(vars + 0x150) = 5;
         *(int *)(vars + 0x188) = 2;
@@ -56,26 +57,26 @@ void yeedil_small_enemy_init_damage_us2(char *moby) {
             *(short *)(vars + 0x24) = 3;
             *(float *)(vars + 0x20) = 3.0f;
         }
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
-        if (*(unsigned char *)(moby + 0x43) != 0) {
+        if (moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0);
         }
     }
 
     *(float *)(vars + 0x180) = g_level_shared_float;
-    if (*(unsigned char *)(moby + 0x20) == 6) {
+    if (moby->state == 6) {
         return;
     }
     if (*(unsigned char *)(vars + 0x2E) == 2) {
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
     }
     *(unsigned char *)(vars + 0x2E) = 1;
 
-    if (*(unsigned char *)(moby + 0x20) == 7 && *(float *)(vars + 0x20) > 0.0f) {
+    if (moby->state == 7 && *(float *)(vars + 0x20) > 0.0f) {
         char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
@@ -84,7 +85,7 @@ void yeedil_small_enemy_init_damage_us2(char *moby) {
             *(int *)(vars + 0x280) = 0;
             SetDeathBits_us2(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, moby_enter_state_six);
-            *(unsigned char *)(moby + 0xA8) = 0xFF;
+            moby->hit_slot = 0xFF;
         }
     } else {
         moby_apply_damage_to_object(moby, vars + 0x140, 0);

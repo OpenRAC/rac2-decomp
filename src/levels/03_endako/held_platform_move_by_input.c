@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
@@ -20,18 +21,17 @@ extern void FastVecSub(void *,void *,void *);
 extern void vec_clamp_length(void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int path_push_point_away(int,void *,void *,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern int CollLine(void *,void *,int,void *,int);
 extern void moby_update_ground_check(void *);
 /* Moves the held platform for one frame: reads the player input, pushes the platform around and checks the ground below it. */
-void held_platform_move_by_input(char *moby)
+void held_platform_move_by_input(Moby *moby)
 {
     float target_velocity[4],b[4],c[4];
     union { float m[12]; struct { float pad[4], d[4]; } v; } scratch;
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     char *held_moby;
     int slot;
-    if(*(u8 *)(moby+0x20)==2) {
+    if(moby->state==2) {
         /* b and c first hold the angles for the rotation basis; b is later the velocity change
            and c a joint position. */
         *(TI128 *)c=0;
@@ -77,8 +77,8 @@ void held_platform_move_by_input(char *moby)
         vec_clamp_length(b,g_held_platform_clamp_scale*0.000277777785f);
     }
     FastVecAdd(vars+0xe0,vars+0xe0,b);
-    FastVecAdd(moby+0x10,moby+0x10,vars+0xe0);
-    path_push_point_away(*(int *)vars,moby+0x10,moby+0x10,1.25f);
+    FastVecAdd(moby->position,moby->position,vars+0xe0);
+    path_push_point_away(*(int *)vars,moby->position,moby->position,1.25f);
     moby_transform_joint_to_world(moby,2,c);
     qcopy(scratch.m,c);
     scratch.m[2]+=20.0f;
@@ -86,5 +86,5 @@ void held_platform_move_by_input(char *moby)
     scratch.v.d[2]+=0.5f;
     if(CollLine(scratch.v.d,scratch.m,2,moby,0)) *(float *)(vars+0xf4)=g_collision_hit_height;
     moby_update_ground_check(moby);
-    *(u8 *)(moby+0xbd)=g_held_platform_state_byte;
+    moby->shadow_light=g_held_platform_state_byte;
 }

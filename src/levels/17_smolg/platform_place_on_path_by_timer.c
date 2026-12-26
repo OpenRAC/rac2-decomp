@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_anchor_move_seconds __attribute__((sda));
 
@@ -26,11 +27,11 @@ void platform_place_on_path_by_timer(char *object_in, char *path_in, char *old_p
     s32 index;
     s32 truncated;
     char *path = path_in;
-    char *moby = object_in;
+    Moby *moby = object_in;
     char *vars;
     char *old_position = old_position_in;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     value = *(f32 *)(vars + 0xA8);
     value = value * 3.1415929f;
     value = value / (g_anchor_move_seconds * 60.0f);
@@ -43,11 +44,11 @@ void platform_place_on_path_by_timer(char *object_in, char *path_in, char *old_p
     index = truncated;
     fraction = IntToFloat(*(s32 *)path - 1) * ease - IntToFloat(index);
     if (index == *(s32 *)path - 1) {
-        qcopy(moby + 0x10, path + (index * 16 + 0x10));
+        qcopy(moby->position, path + (index * 16 + 0x10));
     } else {
         FastVecSub(delta, (f32 *)(path + (index * 16 + 0x20)), (f32 *)(path + (index * 16 + 0x10)));
         FastVecScale(delta, delta, fraction);
-        FastVecAdd((f32 *)(moby + 0x10), delta, (f32 *)(path + (index * 16 + 0x10)));
+        FastVecAdd(moby->position, delta, (f32 *)(path + (index * 16 + 0x10)));
     }
-    *(f32 *)(vars + 0xC0) = *(f32 *)(moby + 0x18) - *(f32 *)(old_position + 8);
+    *(f32 *)(vars + 0xC0) = moby->position[2] - *(f32 *)(old_position + 8);
 }

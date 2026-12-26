@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int EffectQuadword __attribute__((mode(TI)));
 extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_transform_or_copy(void *, void *);
@@ -15,12 +16,12 @@ extern void large_spark_trail_draw_ribbon(char *);
 
 /* Advance the emitter, spawn its paired particles, and discard out-of-bounds owners. */
 
-void large_spark_trail_update(char *object) {
+void large_spark_trail_update(Moby *object) {
     EffectQuadword before;
     EffectQuadword scratch;
     EffectQuadword after;
-    char *state = *(char **)(object + 0x68);
-    char *position = object + 0x10;
+    char *state = object->pvars;
+    char *position = object->position;
     unsigned char *particle;
     int phase;
     qcopy(&before, position);
@@ -28,7 +29,7 @@ void large_spark_trail_update(char *object) {
     qcopy(&after, position);
     vec_transform_or_copy(position, position);
     vec_transform_or_copy(state + 0x50, state + 0x50);
-    if (*(unsigned char *)(object + 0x20) == 0) {
+    if (object->state == 0) {
         /* Only the far end of the trail (pvars +0x50) moves, by the velocity at +0x20; the moby
            is removed when the timer at +0x38 runs out. */
         FastVecAdd(state + 0x50, state + 0x50, state + 0x20);
@@ -45,8 +46,8 @@ void large_spark_trail_update(char *object) {
         if (particle != 0) particle[2] = *g_effect_param_pointer_b;
         ref_L00_003FCB70_00(large_spark_trail_draw_ribbon, object);
     }
-    if (*(float *)(object + 0x10) < 2.0f || *(float *)(object + 0x10) > 1021.0f ||
-        *(float *)(object + 0x14) < 2.0f || *(float *)(object + 0x14) > 1021.0f ||
-        *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f)
+    if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
+        object->position[1] < 2.0f || object->position[1] > 1021.0f ||
+        object->position[2] < 2.0f || object->position[2] > 1021.0f)
         DeleteMoby(object);
 }

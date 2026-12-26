@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 typedef int Quadword __attribute__((mode(TI)));
 extern u8 *g_moby_l11_table;
 extern int g_hero_l11_input_blocked;
@@ -24,31 +23,31 @@ extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 
 /* Updates an arena crowd member (moby class 4718): it switches between idle, cheering and clapping as the crowd excitement rises and falls (PAL version). */
-void arena_crowd_update_pal(u8 *moby) {
+void arena_crowd_update_pal(Moby *moby) {
     float bounds[4];
     float center[4];
-    int *vars = *(int **)(moby + 0x68);
-    u8 *target;
+    int *vars = moby->pvars;
+    Moby *target;
     float level, angle, heading, delta;
     int animation;
     if (!moby_is_state_at_least_2(g_moby_l11_table + *vars * 0x100)) return;
     *(Quadword *)center = 0;
-    center[0] = *(float *)(moby + 0x10);
-    center[1] = *(float *)(moby + 0x14);
-    center[2] = *(float *)(moby + 0x18);
+    center[0] = moby->position[0];
+    center[1] = moby->position[1];
+    center[2] = moby->position[2];
     center[3] = 5.0f;
     *(Quadword *)bounds = *(Quadword *)center;
     if (fast_bsphere_check(bounds, 255.0f) <= 0 || g_hero_l11_input_blocked) {
-        *(unsigned short *)(moby + 0x32) = 0;
+        moby->draw_dist = 0;
         return;
     }
-    *(unsigned short *)(moby + 0x32) = 255;
+    moby->draw_dist = 255;
     moby_start_idle_anim_variant_pal(moby);
     target = (u8 *)(*vars * 0x100 + (int)g_moby_l11_table);
-    level = *(float *)(*(u8 **)(target + 0x68) + 0x14C);
-    switch (moby[0x20]) {
+    level = *(float *)(target->pvars + 0x14C);
+    switch (moby->state) {
     case 1:
-        if (flag_set_first_pending(moby) && moby[0x43] != math_random_int_below(2)) {
+        if (flag_set_first_pending(moby) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended_pal(moby, animation, 0, 8);
         }
@@ -60,7 +59,7 @@ void arena_crowd_update_pal(u8 *moby) {
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            if (moby[0x43] != math_random_int_below(2) + 2) {
+            if (moby->next_seq != math_random_int_below(2) + 2) {
                 animation = math_random_int_below(2);
                 anim_start_blended_pal(moby, animation + 2, 0, 8);
             }
@@ -70,13 +69,13 @@ void arena_crowd_update_pal(u8 *moby) {
         break;
     case 3:
         angle = ((float)(g_arena_progress_level % g_arena_crowd_slot_count) * -6.2831855f) / (float)g_arena_crowd_slot_count + 3.1415927f;
-        delta = *(float *)(moby + 0x10) - *(float *)arena_get_center_point(target);
+        delta = moby->position[0] - *(float *)arena_get_center_point(target);
         target = arena_get_center_point(g_moby_l11_table + *vars * 0x100);
-        heading = fast_arc_tan(delta, *(float *)(moby + 0x14) - *(float *)(target + 4));
+        heading = fast_arc_tan(delta, moby->position[1] - target->bsphere[1]);
         if (FastDiffRots(heading, angle) < g_arena_crowd_facing_tolerance ||
             FastDiffRots(heading, FastAddRotations(angle, 3.1415927f)) < g_arena_crowd_facing_tolerance) {
-            if (moby[0x43] != 4) anim_start_blended_pal(moby, 4, 0, 8);
-        } else if ((moby[0x60] & 2) && moby[0x43] != math_random_int_below(2)) {
+            if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
+        } else if ((moby->anim_flags & 2) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended_pal(moby, animation, 0, 8);
         }

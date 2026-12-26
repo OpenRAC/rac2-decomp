@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_camera_l04_position[4];
 extern unsigned char *g_ambient_sound_table __attribute__((sda));
 extern unsigned char *g_moby_l04_pool __attribute__((sda));
@@ -47,9 +48,9 @@ void snd_update_ambient_volume_pal(unsigned char *moby)
             volume=snd_compute_falloff(g_ambient_sound_table+ambient->sound*32,distance,edge,outer);
         }
         if(ambient->target!=-1) {
-            unsigned char *target=g_moby_l04_pool+ambient->target*256;
-            if(*(short *)(target+0xAA)==3004) {
-                unsigned char *vars=*(unsigned char **)(target+0x68);
+            Moby *target=g_moby_l04_pool+ambient->target*256;
+            if(target->oclass==3004) {
+                unsigned char *vars=target->pvars;
                 int cap;
                 time=*(float *)(vars+0x30C)+*(float *)(vars+0x27C);
                 if(ambient->end*(0.020000001f)<time) time=ambient->end*(0.020000001f);

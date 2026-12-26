@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_spark_burst_follow_pos __attribute__((sda));
 extern f32 g_spark_burst_piece_param_c __attribute__((sda));
 extern f32 g_spark_burst_piece_param_b __attribute__((sda));
@@ -17,10 +18,10 @@ extern char *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, s32, 
                         float, float);
 
 /* Waits for a trigger, then plays a burst of sparks and removes itself (PAL: 50 Hz timings). */
-void spark_l13_burst_update_pal(u8 *moby) {
-    s32 *vars = *(s32 **)(moby + 0x68);
+void spark_l13_burst_update_pal(Moby *moby) {
+    s32 *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         part_spawn_object_following_effect(210000.0f, 0.75f, &g_spark_burst_follow_pos, moby, 0x50204040, -1, 1, -1, 0, -1);
         moby_set_state(moby, 1, -1);
@@ -28,7 +29,7 @@ void spark_l13_burst_update_pal(u8 *moby) {
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0)
             moby_set_state(moby, 2, -1);
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         f32 blast_pos[4];

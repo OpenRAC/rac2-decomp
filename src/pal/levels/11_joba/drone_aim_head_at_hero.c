@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { f32 x, y, z; } V3;
 typedef struct { f32 x, y, z, w; } V4;
 typedef struct { s8 b00[0x10]; V3 v10; s32 p1c; V4 v20; V4 v30; } Fr;
@@ -21,7 +22,7 @@ extern void ref_L11_0043A810_13(void *, void *);
 extern void ref_L11_0043A810_14(s32, void *, f32);
 
 /* Turns the drone's head to aim at the hero, with a small left-right sway while it fires. */
-void drone_aim_head_at_hero_pal(void *moby) {
+void drone_aim_head_at_hero_pal(Moby *moby) {
     Fr joint;
     s8 *vars;
     s8 *target;
@@ -29,7 +30,7 @@ void drone_aim_head_at_hero_pal(void *moby) {
     f32 pitch, heading, heading_diff, heading_clamped, sway_step, new_sway, sway_limit, sway;
     s16 sway_dir;
 
-    vars = *(s8 **)((s8 *)moby + 0x68);
+    vars = moby->pvars;
     ref_L11_0043A810_12(moby, 3, joint.b00);
     target = vars + 0x50;
     ref_L11_0043A810_06(&joint.v10.x, (s32)target, joint.b00);
@@ -47,7 +48,7 @@ void drone_aim_head_at_hero_pal(void *moby) {
     ref_L11_0043A810_05(&joint.v20);
     heading = ref_L11_0043A810_08(joint.v10.x, joint.v10.y);
     joint.v20.z = heading;
-    heading_diff = ref_L11_0043A810_10(heading, *(f32 *)(moby + 0xF8));
+    heading_diff = ref_L11_0043A810_10(heading, moby->rot[2]);
     joint.v20.z = heading_diff;
     heading_clamped = ref_L11_0043A810_11(heading_diff);
     joint.v20.z = heading_clamped;

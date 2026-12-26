@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_US2_L01_002F3140, the USA v2.00 copy of func_L01_002F2570: the same C, where the 0xFA0
  * test also requires D_001A79F0 != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
  * lets loop.c hoist it in the first pass, past the threshold the new test's insns would miss. */
@@ -41,7 +43,6 @@ extern void UpdateEquipmentPieces_us2(char *);
 extern void math_store_angle_update_result(char *, float *, int, int, float);
 extern void FastMemSet(void *, unsigned int, int);
 extern void euler_rotation_basis(void *, void *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void InitializeBoltPointChain(char *);
@@ -56,24 +57,24 @@ extern char *tv_screen_find_nearest(float, float, float);
 void oozla_intro_scene_update_us2(void)
 {
     int i;
-    char *actor;
+    Moby *actor;
     char *trail;
     Quadword angle;
 
     anim_start_startup_animations();
     for (i = 0; i < g_ship_trail_state.count; ++i) {
         actor = g_ship_trail_state.entries[i];
-        if (actor && *(short *)(actor + 0xAA) == 0xE29) {
-            *(unsigned short *)(actor + 0x34) |= 0x800;
+        if (actor && actor->oclass == 0xE29) {
+            actor->flags |= 0x800;
         }
-        if (*(short *)(actor + 0xAA) == 0xD54)
+        if (actor->oclass == 0xD54)
             UpdateEquipmentPieces_us2(actor);
         if (actor) {
             int kind = 0xFA0;
 
-            if (*(short *)(actor + 0xAA) == kind && g_current_map_index != 0x33 &&
-                *(char **)(actor + 0x68))
-                math_store_angle_update_result(actor, (float *)(*(char **)(actor + 0x68) + 0xC),
+            if (actor->oclass == kind && g_current_map_index != 0x33 &&
+                actor->pvars)
+                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xC),
                                  0x80AAAAD2, 0x80396464, 0.061086535453796387f);
         }
     }

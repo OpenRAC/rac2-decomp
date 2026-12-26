@@ -1,5 +1,6 @@
 /* func_PAL_L00_0040FC40, the PAL copy of func_L00_0040B098: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; wrap life (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
@@ -22,7 +23,7 @@ extern s32 func_001163B0(void);
    size, lifetime and a small velocity against D_0018A0E0. The velocity's scale is computed in
    its own statement, so the vector's address is formed after that call and stays a plain
    stack address there, while the emitter's copy of it is kept in a saved register. */
-void line_particles_spawn_pal(u8 *self, Vector *origin)
+void line_particles_spawn_pal(Moby *self, Vector *origin)
 {
     Vector start;
     Vector velocity;
@@ -41,10 +42,10 @@ void line_particles_spawn_pal(u8 *self, Vector *origin)
     u8 *part;
 
     start.q = origin->q;
-    length = *(float *)(*(u8 **)(self + 0x68) + 0x18);
+    length = *(float *)(self->pvars + 0x18);
     count = FloatToInt(length * 10.0f) / 4;
     qcopy(position.f, from);
-    FastVecSub(step.f, self + 0x10, start.f);
+    FastVecSub(step.f, self->position, start.f);
     size = IntToFloat(count);
     vec_scale_to_length(step.f, step.f, length / size);
     for (i = 0; i < count; i++) {

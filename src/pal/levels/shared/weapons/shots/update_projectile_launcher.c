@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -21,7 +21,6 @@ typedef struct {
 } LaunchHero;
 extern LaunchHero g_hero_state;
 extern unsigned int g_pad_pressed_flags;
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
@@ -35,9 +34,9 @@ extern void decoy_glove_draw_projectile_pal(AnalysisOwner *);
 
 
 /* Aims and launches the actor's projectile in response to the shared input gate. */
-void UpdateProjectileLauncher_pal(char *actor)
+void UpdateProjectileLauncher_pal(Moby *actor)
 {
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     char position[16], direction[16];
     int ready;
     moby_transform_joint_to_world(actor, 0, position);
@@ -48,15 +47,15 @@ void UpdateProjectileLauncher_pal(char *actor)
         if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0;
     }
     else g_hero_state.cooldown = 33;
-    switch (*(unsigned char *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
-        *(unsigned char *)(actor + 0x20) = 1;
+        actor->state = 1;
         *(int *)(state + 0x24) = 0;
     case 1:
         if ((g_pad_pressed_flags & g_hero_state.buttons) == 0 || g_hero_state.busy || g_hero_state.resource < 8 || !ready) break;
         if (weapon_spend_ammo(-1, 1)) {
             start_equipped_item_animation_pal();
-            *(unsigned char *)(actor + 0x20) = 2;
+            actor->state = 2;
             *(int *)(state + 0x20) = 17;
             break;
         }
@@ -66,11 +65,11 @@ void UpdateProjectileLauncher_pal(char *actor)
         if (!fast_dec_word_timer((int *)(state + 0x20))) break;
         *(char **)(decoy_create_projectile(position, direction) + 0xB8) = actor;
         cancel_hero_item_animation_pal();
-        *(unsigned char *)(actor + 0x20) = 3;
+        actor->state = 3;
         *(int *)(state + 0x20) = 8;
         break;
     case 3:
-        if (fast_dec_word_timer((int *)(state + 0x20))) *(unsigned char *)(actor + 0x20) = 1;
+        if (fast_dec_word_timer((int *)(state + 0x20))) actor->state = 1;
         break;
     }
     ref_L00_0039D110_00(decoy_glove_draw_projectile_pal, actor);

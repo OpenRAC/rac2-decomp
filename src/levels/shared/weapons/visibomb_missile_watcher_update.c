@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_hero_current_state;
 extern char *g_moby_l00_list_head[] __attribute__((sda));
@@ -17,17 +15,17 @@ extern void tether_release(char *a, char *b);
 /* Marks the object not drawable, finds the first object of the global list with id 0xAC and
    counts one more frame in the object's state; checks the sixteen-byte regions of the state
    against the target's position and releases the count as soon as one holds. */
-void visibomb_missile_watcher_update(char *object)
+void visibomb_missile_watcher_update(Moby *object)
 {
     char *state;
-    char *target = 0;
+    Moby *target = 0;
     char *node;
     char *slot;
     char *pos;
     int none;
 
-    *(unsigned char *)(object + 0x30) = 0xFF;
-    state = *(char **)(object + 0x68);
+    object->update_dist = 0xFF;
+    state = object->pvars;
     if (g_hero_current_state != 0x1C)
         goto reset;
     for (node = g_moby_l00_list_head[0]; node != 0; node = *(char **)(node + 0x28)) {
@@ -36,18 +34,18 @@ void visibomb_missile_watcher_update(char *object)
             break;
         }
     }
-    if (target == 0 || *(short *)(target + 0xAA) != MOBY_CLASS_VISIBOMB_MISSILE) {
+    if (target == 0 || target->oclass != MOBY_CLASS_VISIBOMB_MISSILE) {
 reset:
         *(int *)(state + 0x140) = 0;
         return;
     }
-    pos = target + 0x10;
+    pos = target->position;
     none = -1;
     *(int *)(state + 0x140) = *(int *)(state + 0x140) + 1;
     slot = state;
     do {
-        if (*(int *)slot != none && *(float *)(target + 0x18) > *(float *)(slot + 4) &&
-            *(float *)(target + 0x18) < *(float *)(slot + 8)) {
+        if (*(int *)slot != none && target->position[2] > *(float *)(slot + 4) &&
+            target->position[2] < *(float *)(slot + 8)) {
             char *other = g_object_pointer_table[*(int *)slot];
             if (point_in_path_xy(pos, other + 0x10, *(int *)other) != 0) {
                 *(int *)(state + 0x140) = 0;
@@ -64,6 +62,6 @@ reset:
         if (g_visibomb_watcher_flag != 0)
             ref_L00_003A0C00_00(g_visibomb_script_data, object);
         if (*(int *)(state + 0x140) >= 0x5B)
-            tether_release(target, *(char **)(target + 0x68));
+            tether_release(target, target->pvars);
     }
 }

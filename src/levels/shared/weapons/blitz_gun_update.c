@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; };
 extern struct RumbleWave g_blitz_gun_rumble_waves[];
@@ -63,7 +64,6 @@ extern void beam_draw_ring_and_core(void *);
    19 and 30, so the call carries a name without an address. */
 extern void ref_L00_003A53E8_00(void (*)(void *),void *);
 extern void vec_compute_object_to_target(char *,char *,void *,float);
-extern void moby_transform_joint_to_world(char *,int,char *),SpawnLayeredParticleBurst(void *,void *);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_process_hit(float,void *,int,void *,int);
 extern void QueueMobyImpact(void *,void *);
@@ -84,9 +84,9 @@ static inline void SetCameraPulse(CameraView *camera, float amount, int ticks)
 
 /* Control the two-stage blast and trace its individual fan rays. */
 /* Per-frame update for the Blitz Gun moby: charges the blast, fires it in a fan of rays and damages what the rays hit. */
-void blitz_gun_update(char *moby)
+void blitz_gun_update(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char damage[0x30];
     float probe[4], side[4], forward[4], up[4], bias[4];
     float frame[3][4], orientation[3][4], matrix[4][4];
@@ -95,18 +95,18 @@ void blitz_gun_update(char *moby)
     float rotation[4], ray[4], start[4], end[4];
     int ready, count, i;
     float step, angle;
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->state = 1;
         *(int *)(state + 0x4C) = -1;
         *(short *)(state + 8) = 0;
         *(short *)(state + 10) = 0;
     }
-    if (*(u8 *)(moby + 0x20) == 6 && FastDecTimer(state + 4)) {
+    if (moby->state == 6 && FastDecTimer(state + 4)) {
         PlayMobySound(2,0,moby);
-        *(u8 *)(moby + 0x20) = 1;
+        moby->state = 1;
     }
-    if (*(u8 *)(moby + 0x42) == *(u8 *)(moby + 0x43)) {
-        int flags = *(u8 *)(moby + 0x60);
+    if (moby->seq == moby->next_seq) {
+        int flags = moby->anim_flags;
         if (flags & 2)
             anim_start_blended_with_flags(moby,1,0,2,0);
     }
@@ -132,7 +132,7 @@ void blitz_gun_update(char *moby)
                 ready = 0;
         } else
             g_hero_state.c354 = 40;
-        if (*(u8 *)(moby + 0x20) == 1 && !g_hero_state.c0dc && *(float *)state == 0.0f &&
+        if (moby->state == 1 && !g_hero_state.c0dc && *(float *)state == 0.0f &&
             g_hero_state.b060 >= 23 && ready) {
             if ((g_pad_state.b320 & g_hero_state.b050) && weapon_spend_ammo(-1,1)) {
                 WeaponEntry *weapon = g_weapon_l00_table + g_item_slot_to_record[0x1A];
@@ -155,7 +155,7 @@ void blitz_gun_update(char *moby)
                 }
                 start_equipped_item_animation();
                 *(int *)(state + 0x4C) = actuator_play_waves(g_blitz_gun_rumble_waves);
-                *(u8 *)(moby + 0x20) = 2;
+                moby->state = 2;
                 *(float *)(state + 0xC) = math_random_angle();
                 anim_start_blended(moby,2,0,0);
                 *(float *)(state + 0x20) = 1.0f / IntToFloat(*(short *)(state + 8));
@@ -184,15 +184,15 @@ void blitz_gun_update(char *moby)
             if (*(unsigned long *)(state + 8) & 0xFFFFFFFF)
                 ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
         }
-        if ((unsigned int)(*(u8 *)(moby + 0x20) - 2) >= 2 || !FastDecTimer(state + 6))
+        if ((unsigned int)(moby->state - 2) >= 2 || !FastDecTimer(state + 6))
             return;
         self = owner;
         if (g_hero_state.aa18) {
             vec_compute_object_to_target(g_hero_state.aa18,state + 0x10,g_hero_state.a580,1.0f);
             qcopy(g_hero_state.a550, g_hero_state.a580);
         }
-        if (*(u8 *)(moby + 0x20) == 2) {
-            *(u8 *)(moby + 0x20) = 3;
+        if (moby->state == 2) {
+            moby->state = 3;
             moby_transform_joint_to_world(moby,0,state + 0x10);
             SpawnLayeredParticleBurst(moby,state + 0x10);
             qcopy(state + 0x30, g_hero_state.a580);
@@ -204,10 +204,10 @@ void blitz_gun_update(char *moby)
                 SetCameraPulse(&g_camera_l00_state, 0.06f, 30);
             return;
         }
-        *(u8 *)(moby + 0x20) = 6;
+        moby->state = 6;
         *(short *)(state + 4) = 28;
         {
-        unsigned short id = *(unsigned short *)(moby + 0xAA);
+        unsigned short id = (u16)moby->oclass;
         WeaponEntry *weapon = g_weapon_l00_table + g_item_slot_to_record[0x1A];
         float power = weapon->power;
         *(int *)(damage + 0x14) = 0x10000;
@@ -218,14 +218,14 @@ void blitz_gun_update(char *moby)
         *(float *)(damage + 0x1C) = power;
         *(char **)(damage + 0x10) = moby;
         }
-        FastVecScale(probe,moby + 0xD0,-1.35f);
-        FastVecAdd(probe,probe,moby + 0x10);
+        FastVecScale(probe,moby->rot_rows[1],-1.35f);
+        FastVecAdd(probe,probe,moby->position);
         FastVecScale(side,self + 0xC0,0.275f);
         FastVecAdd(probe,probe,side);
         count = coll_process_hit(1.5f,probe,1,g_hero_state.c0b0,0);
         for (i = 0; i < count; i++) {
             if (g_area_hit_targets[i] != g_hero_state.c0b0) {
-                FastVecScale(damage,moby + 0xD0,-1.5f);
+                FastVecScale(damage,moby->rot_rows[1],-1.5f);
                 *(float *)(damage + 0xC) = 5627.9248046875f;
                 QueueMobyImpact(g_area_hit_targets[i],damage);
                 StartAttachedEffect(g_area_hit_targets[i],26,moby);
@@ -235,9 +235,9 @@ void blitz_gun_update(char *moby)
         copy_matrix3x4(orientation,matrix);
         moby_transform_joint_to_world(moby,0,(char *)origin);
         if (g_hero_state.c30c == 1) {
-            FastVecScale(forward,moby + 0xD0,-1.0f);
+            FastVecScale(forward,moby->rot_rows[1],-1.0f);
             FastVecScale(up,self + 0xC0,-1.0f);
-            FastVecScale(bias,moby + 0xE0,0.1f);
+            FastVecScale(bias,moby->rot_rows[2],0.1f);
             multiply_matrix3x3(frame,self + 0xC0,orientation);
         } else {
             qcopy(forward, g_hero_state.a550);

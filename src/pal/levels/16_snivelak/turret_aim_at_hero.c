@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L16_00411E88, the PAL copy of func_L16_0040CF98: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
 
 extern int fast_dec_word_timer(void *);
 extern s32 FastDecTimer(void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern float fast_vec_dist(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -20,7 +20,7 @@ extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));
 
 /* Turns the turret toward the hero, easing its yaw and pitch joints (PAL: 50 Hz rates). */
-void turret_l16_aim_at_hero_pal(u8 *moby)
+void turret_l16_aim_at_hero_pal(Moby *moby)
 {
     float joint_pos[4];
     float target[4];
@@ -29,22 +29,22 @@ void turret_l16_aim_at_hero_pal(u8 *moby)
     float value;
     float scale;
     float rate;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     fast_dec_word_timer(state + 0x238);
     FastDecTimer(state + 0x23C);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
+    if (moby->state_time < 0xFFFF) ++moby->state_time;
     moby_transform_joint_to_world(moby, 0, joint_pos);
-    if (moby[0x20] != 4) {
+    if (moby->state != 4) {
         origin = state + 0x1F0;
         value = fast_vec_dist(joint_pos, origin) - 1.0f;
         FastVecScale(target, g_turret_aim_vector, value * 1.6666666f);
         target[2] = 0.0f;
         FastVecAdd(target, target, origin);
         FastVecSub(joint_pos, target, joint_pos);
-        *(float *)(state + 0x2B8) = fast_subtract_rotations(fast_arc_tan(joint_pos[0], joint_pos[1]), *(float *)(moby + 0xF8));
+        *(float *)(state + 0x2B8) = fast_subtract_rotations(fast_arc_tan(joint_pos[0], joint_pos[1]), moby->rot[2]);
         moby_transform_joint_to_world(moby, 1, joint_pos);
         FastVecSub(joint_pos, target, joint_pos);
-        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(joint_pos), joint_pos[2]), *(float *)(moby + 0xF4));
+        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(joint_pos), joint_pos[2]), moby->rot[1]);
         if (value > 0.523598849773407f) value = 0.523598849773407f;
         else if (value < -0.523598849773407f) value = -0.523598849773407f;
         *(float *)(state + 0x334) = value;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_moby_l02_pool;
 typedef struct {
@@ -25,7 +26,6 @@ extern float g_tether_strand_params[4] __attribute__((sda, aligned(16)));
 extern float effectOffset003E87D8[4] SDATA(D_L02_001B0BF0);
 typedef struct { char pad[0x34]; unsigned short flags; } Actor;
 extern void moby_set_state(void *, int, int);
-extern char *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
@@ -52,13 +52,13 @@ extern int flag_is_third_pending_set(void *);
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */
-void tether_update(char *actor) {
-    char *state = *(char **)(actor + 0x68);
-    char *target = g_moby_l02_pool + *(int *)state * 0x100;
+void tether_update(Moby *actor) {
+    char *state = actor->pvars;
+    Moby *target = g_moby_l02_pool + *(int *)state * 0x100;
     float effect_point[4] __attribute__((aligned(16)));
-    switch (*(unsigned char *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
-        *(float *)(state + 0x48) = *(float *)(actor + 0xF8);
+        *(float *)(state + 0x48) = actor->rot[2];
         if (*(int *)state != -1) {
             moby_set_state(actor, 1, -1);
             if (*(short *)(g_moby_l02_pool + *(int *)state * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
@@ -74,8 +74,8 @@ void tether_update(char *actor) {
         }
         break;
     case 1:
-        if ((*(unsigned short *)(target + 0x34) & 0x1000) && ((Hero *)g_hero_state)->captured == target &&
-            vec_distance_xy(target + 0x10, actor + 0x10) < g_tether_capture_distance) {
+        if ((target->flags & 0x1000) && ((Hero *)g_hero_state)->captured == target &&
+            vec_distance_xy(target->position, actor->position) < g_tether_capture_distance) {
             moby_set_flag_bit(target, 1);
             vec_clear_128(state + 0x10);
             moby_set_state(actor, 2, -1);
@@ -87,19 +87,19 @@ void tether_update(char *actor) {
             float separation;
             float turnStep, turnLimit;
             float angle = FastAddRotations(fast_arc_tan(
-                *(float *)(target + 0x10) - *(float *)(actor + 0x10),
-                *(float *)(target + 0x14) - *(float *)(actor + 0x14)), 3.1415927f);
-            if (FastDiffRots(angle, *(float *)(actor + 0xF8)) > 1.5707964f)
+                target->position[0] - actor->position[0],
+                target->position[1] - actor->position[1]), 3.1415927f);
+            if (FastDiffRots(angle, actor->rot[2]) > 1.5707964f)
                 angle = FastAddRotations(angle, 3.1415927f);
             turnStep = g_tether_turn_step * 0.0000048481375f;
             turnLimit = g_tether_turn_limit * 0.00029088825f;
-            math_approach_target_with_direction_mode(actor + 0xF8, state + 0x40, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
+            math_approach_target_with_direction_mode(&actor->rot[2], state + 0x40, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
             tether_pull_entity(actor);
-            separation = vec_distance_xy(actor + 0x10, ((Hero *)g_hero_state)->position);
+            separation = vec_distance_xy(actor->position, ((Hero *)g_hero_state)->position);
             if (((Hero *)g_hero_state)->captured != target || separation > g_tether_break_separation) {
                 float distance, scaledDistance;
                 ((Hero *)g_hero_state)->captured = 0;
-                distance = fast_vec_dist(actor + 0x10, ((Hero *)g_hero_state)->position) - g_tether_distance_offset;
+                distance = fast_vec_dist(actor->position, ((Hero *)g_hero_state)->position) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaledDistance = distance * 0.016666668f;
@@ -109,10 +109,10 @@ void tether_update(char *actor) {
                 moby_set_state(actor, 3, -1);
             } else {
                 ((Hero *)g_hero_state)->captureMode = 2;
-                cam_set_strength_and_steer_target(actor + 0x10, 0.78539824f, 0.0f);
+                cam_set_strength_and_steer_target(actor->position, 0.78539824f, 0.0f);
                 cam_set_lock_flag();
                 cam_set_speeds_if_nonzero(0.03f, 0.2f);
-                if (*(unsigned short *)(target + 0x34) & 0x1000)
+                if (target->flags & 0x1000)
                     break;
                 moby_set_state(actor, 1, -1);
             }
@@ -125,7 +125,7 @@ void tether_update(char *actor) {
         }
         if (tether_swing_entity(actor)) {
             moby_set_flag_bit(target, 0);
-            if (*(short *)(target + 0xAA) == 0x9BC /* moby class 2492 */) {
+            if (target->oclass == 0x9BC /* moby class 2492 */) {
                 path_enemy_start_fall(target, state + 0x10);
                 g_tether_link_id = 0xFFFF;
             } else {
@@ -139,7 +139,7 @@ void tether_update(char *actor) {
         char *slot = g_sound_state + *(int *)(state + 0x58) * 0x70;
         if (*(char **)(slot + 0x88) != actor || *(unsigned char *)(slot + 0x74) == 0)
             *(int *)(state + 0x58) = PlayMobySound(1, 4, actor);
-        if (*(unsigned char *)(actor + 0x20) != 2)
+        if (actor->state != 2)
             *(float *)(state + 0x40) = 0;
     } else {
         int index = *(int *)(state + 0x58);
@@ -151,9 +151,9 @@ void tether_update(char *actor) {
         *(int *)(state + 0x58) = -1;
     }
     if (*(char **)(state + 0x54)) {
-        matrix_mul_vec3(effect_point, effectOffset003E87D8, actor + 0xC0);
-        FastVecAdd(*(char **)(state + 0x54) + 0x10, effect_point, actor + 0x10);
-        *(float *)(*(char **)(state + 0x54) + 0xF8) = *(float *)(actor + 0xF8);
+        matrix_mul_vec3(effect_point, effectOffset003E87D8, actor->rot_rows);
+        FastVecAdd(*(char **)(state + 0x54) + 0x10, effect_point, actor->position);
+        *(float *)(*(char **)(state + 0x54) + 0xF8) = actor->rot[2];
         *(float *)(*(char **)(state + 0x54) + 0x2C) = *(float *)(*(char **)(*(char **)(state + 0x54) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
     if (flag_is_third_pending_set(target))

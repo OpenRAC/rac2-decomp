@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -89,19 +90,19 @@ extern void part_spawn_growing_puff(void *, void *, int, int, float, int);
 void UpdateCutsceneEffects(void)
 {
     Vec position, direction, axis;
-    char *actor;
+    Moby *actor;
     int i;
     anim_start_startup_animations();
     for (i = 0; i < g_cutscene_l19_state.count; i++) {
         actor = g_cutscene_l19_state.items[i];
-        if (actor && *(short *)(actor + 0xaa) == 0xe29 /* moby class 3625 */)
-            *(unsigned short *)(actor + 0x34) |= 0x800;
+        if (actor && actor->oclass == 0xe29 /* moby class 3625 */)
+            actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */
-        if (*(short *)(actor + 0xaa) == 0xd54 /* moby class 3412 */)
+        if (actor->oclass == 0xd54 /* moby class 3412 */)
             UpdateEquipmentPieces(actor);
-        if (actor && *(short *)(actor + 0xaa) == MOBY_CLASS_TV_SCREENS && *(char **)(actor + 0x68))
-            math_store_angle_update_result(actor, (float *)(*(char **)(actor + 0x68) + 0xc), 0x80aaaad2, 0x80396464, 0.061086535f);
+        if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
+            math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.061086535f);
     }
     if (g_current_map_index == 19) {
         if (g_cutscene_l19_state.state == 4) {
@@ -221,17 +222,17 @@ void UpdateCutsceneEffects(void)
 }
 
 /* Keeps track of up to eight linked objects and removes itself when too few of them are still alive. */
-void linked_object_watcher_update(char *moby)
+void linked_object_watcher_update(Moby *moby)
 {
-    int *vars = *(int **)(moby + 0x68);
+    int *vars = moby->pvars;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         int *ids = vars + 4;
         int *cls = vars + 12;
         char *base;
         int i;
 
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
         base = g_moby_l19_array;
         for (i = 0; i < 8; i++) {
             unsigned char *linked = (unsigned char *)(base + (ids[i] << 8));
@@ -241,10 +242,10 @@ void linked_object_watcher_update(char *moby)
                 cls[i] = -1;
         }
         if (vars[0] == 0) {
-            *(unsigned char *)(moby + 0x20) = 2;
-            *(unsigned short *)(moby + 0x34) |= 2;
+            moby->state = 2;
+            moby->flags |= 2;
         }
-    } else if (*(unsigned char *)(moby + 0x20) == 1) {
+    } else if (moby->state == 1) {
         int *ids = vars + 4;
         int *cls = vars + 12;
         char *base = g_moby_l19_array;
@@ -270,19 +271,19 @@ void linked_object_watcher_update(char *moby)
 }
 
 /* Turns the object off while the level mode is 2 and turns it back on otherwise. */
-void moby_toggle_active_by_level_mode(char *moby)
+void moby_toggle_active_by_level_mode(Moby *moby)
 {
     if (g_hero_l19_mode == 2) {
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
     } else {
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-        *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+        moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+        moby->collision = *(int *)(moby->pclass + 0x10);
     }
 }
 
 /* Moves a flying fragment, bounces it off what it hits, and makes a splash with drops when it lands in liquid. */
-void falling_fragment_update_splash(unsigned char *fragment) {
+void falling_fragment_update_splash(Moby *fragment) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -296,7 +297,7 @@ void falling_fragment_update_splash(unsigned char *fragment) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = *(char **)(fragment + 0x68), *position = (char *)fragment + 0x10;
+    char *vars = fragment->pvars, *position = fragment->position;
     int i, lifetime;
     float angle, speed;
 
@@ -323,19 +324,19 @@ void falling_fragment_update_splash(unsigned char *fragment) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(fragment + 0xAA);
+    frame.packet.class_id = (u16)fragment->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, fragment, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_water_l19_ripple_surface, g_water_l19_ripple_param, 1,
-                *(float *)(fragment + 0x10), *(float *)(fragment + 0x14), 0.5f, -0.35f);
+                fragment->position[0], fragment->position[1], 0.5f, -0.35f);
             *(int *)(vars + 0x14) = 1;
             vec_clear_128(vars);
             *(float *)(vars + 8) = -0.025000002f;
-            frame.position.f[0] = *(float *)(fragment + 0x10);
-            frame.position.f[1] = *(float *)(fragment + 0x14);
+            frame.position.f[0] = fragment->position[0];
+            frame.position.f[1] = fragment->position[1];
             frame.position.f[2] = g_ground_hit_info.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -367,27 +368,27 @@ void falling_fragment_update_splash(unsigned char *fragment) {
                 model = reread->hit;
                 if (*(void **)(model + 0x64) == g_fragment_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                     goto finish;
-                fragment[0xBC] = 1;
-                qcopy(fragment + 0x10, &reread->point);
+                fragment->unk_BC = 1;
+                qcopy(fragment->position, &reread->point);
                 reflect_vector(&frame.velocity, vars, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                fragment[0xBC] = 1;
-                qcopy(fragment + 0x10, &collision->point);
+                fragment->unk_BC = 1;
+                qcopy(fragment->position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(vars + 0x18)) {
-        fragment[0xBC] = 1;
+        fragment->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
-    if (fragment[0xBC]) {
+    if (fragment->unk_BC) {
         table_clear_entry_flag(*(int *)(vars + 0x1C));
         part_spawn_big_explosion(fragment, &frame.velocity, &frame.normal);
     }
@@ -395,7 +396,7 @@ finish:
 
 
 /* Moves a flying fragment and bounces it off whatever it hits. */
-void falling_fragment_update(char *fragment) {
+void falling_fragment_update(Moby *fragment) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -408,8 +409,8 @@ void falling_fragment_update(char *fragment) {
             int enabled;
         } packet;
     } frame;
-    char *vars = *(char **)(fragment + 0x68);
-    char *position = fragment + 0x10;
+    char *vars = fragment->pvars;
+    char *position = fragment->position;
     char *hit;
     Collision *collision;
 
@@ -432,7 +433,7 @@ void falling_fragment_update(char *fragment) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(fragment + 0xAA);
+    frame.packet.class_id = (u16)fragment->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(vars + 0x14))++;
@@ -448,10 +449,10 @@ void falling_fragment_update(char *fragment) {
             model = reread->hit;
             if (*(void **)(model + 0x64) == g_fragment_model_ptr && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                 goto finish;
-            fragment[0xBC] = 1;
+            fragment->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = fragment + 0x10;
+                void *dest = fragment->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -461,18 +462,18 @@ void falling_fragment_update(char *fragment) {
             collision = &g_ground_hit_info;
             if (collision->count <= 0)
                 goto finish;
-            fragment[0xBC] = 1;
+            fragment->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, vars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(vars + 0x18)) {
-        fragment[0xBC] = 1;
+        fragment->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
-    if (*(unsigned char *)(fragment + 0xBC)) {
+    if (fragment->unk_BC) {
         table_clear_entry_flag(*(int *)(vars + 0x1C));
         if (*(int *)(vars + 0x14) < 20)
             part_spawn_big_explosion(fragment, &frame.velocity, &frame.normal);

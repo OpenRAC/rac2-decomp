@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float math_fabs(float a);
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
@@ -16,15 +17,15 @@ extern int g_group_link_limit __attribute__((sda));
    0xFD, that func_L14_003C9548 accepts: takes its offset from the owner in the owner's frame;
    when that is beyond 1.0 on the first axis or 1.5 on the second it is pulled back to +-0.5 or
    +-1.25, and the entity is handed the corrected world position (func_L14_003C9658). */
-void lift_clamp_group_riders_pal(char *self) {
+void lift_clamp_group_riders_pal(Moby *self) {
     float mtx[16];
     float off[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     unsigned short *p;
     unsigned char *e;
     int clamped;
 
-    matrix_from_basis_rows(mtx, self + 0xC0);
+    matrix_from_basis_rows(mtx, self->rot_rows);
     for (p = g_group_entity_lists[*(int *)(state + 0x68)];
          (*(int *)(state + 0x68) & 0xFF) != 0xFF && *(int *)(state + 0x68) <= g_group_link_limit &&
          p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_group_entity_lists[*(int *)(state + 0x68)]);
@@ -35,7 +36,7 @@ void lift_clamp_group_riders_pal(char *self) {
         if (e[0x20] != 0xFE) {
             if (e[0x20] != 0xFD) {
                 if (entity_is_flag_set((char *)e) != 0) {
-                    FastVecSub(off, e + 0x10, self + 0x10);
+                    FastVecSub(off, e + 0x10, self->position);
                     clamped = 0;
                     vec_transform_by_object_or_given(self, off, off, mtx);
                     if (math_fabs(off[0]) > 1.0f) {
@@ -53,8 +54,8 @@ void lift_clamp_group_riders_pal(char *self) {
                             off[1] = -1.25f;
                     }
                     if (clamped) {
-                        matrix_mul_vec3(off, off, self + 0xC0);
-                        FastVecAdd(off, off, self + 0x10);
+                        matrix_mul_vec3(off, off, self->rot_rows);
+                        FastVecAdd(off, off, self->position);
                         entity_apply_corrected_pos((char *)e, off);
                     }
                 }

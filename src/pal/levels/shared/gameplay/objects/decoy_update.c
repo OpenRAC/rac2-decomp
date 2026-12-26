@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 typedef struct {
@@ -31,7 +32,7 @@ extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(float *, 
 extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
 
 /* Steers a moving projectile, resolves its collision, then follows a struck actor. */
-void decoy_update_pal(char *actor) {
+void decoy_update_pal(Moby *actor) {
     /* The 96-byte collision query and following attachment transform have
      * disjoint lifetimes and occupy the same measured stack workspace. */
     struct {
@@ -44,48 +45,48 @@ void decoy_update_pal(char *actor) {
         } phase;
         Vector scatter;
     } scratch;
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     ++*(int *)(state + 0x3C);
     switch (((u8 *)actor)[0x20]) {
     case 0:
-        actor[0x20] = 1;
+        actor->state = 1;
         if (((u8 *)actor)[0x43]) anim_start_blended_pal(actor, 0, 0, 0);
-        *(int *)(actor + 0x98) = 0;
+        actor->collision = 0;
         /* fall through */
     case 1: {
         int collision;
         char *hit;
         float half_angle;
         short type;
-        moby_get_facing_direction(actor + 0x10, scratch.desired.f);
-        vec_scale_to_length(&scratch.forward, actor + 0xE0, 1.0f);
+        moby_get_facing_direction(actor->position, scratch.desired.f);
+        vec_scale_to_length(&scratch.forward, actor->rot_rows[2], 1.0f);
         FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
         half_angle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
         FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(half_angle));
         scratch.quaternion.f[3] = FastCos(half_angle);
         quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
-        multiply_matrix3x3(actor + 0xC0, scratch.rotation, actor + 0xC0);
-        qcopy(&scratch.oldPosition, (actor + 0x10));
-        FastVecAdd(actor + 0x10, actor + 0x10, state + 0x10);
+        multiply_matrix3x3(actor->rot_rows, scratch.rotation, actor->rot_rows);
+        qcopy(&scratch.oldPosition, actor->position);
+        FastVecAdd(actor->position, actor->position, state + 0x10);
         part_steer_effect_direction(*(int *)(state + 0x20), state + 0x10, 0);
-        vec_add_object_direction_scaled(actor + 0x10, (float *)(state + 0x10), 0.0044f);
-        vec_transform_or_copy(actor + 0x10, actor + 0x10);
+        vec_add_object_direction_scaled(actor->position, (float *)(state + 0x10), 0.0044f);
+        vec_transform_or_copy(actor->position, actor->position);
         shop_trigger_current_state_effect((int)(state + 0x10), (int)(state + 0x10));
         scratch.ignore[0] = 0; scratch.ignore[1] = 0x232;
         qcopy(&scratch.phase.query.previous, &scratch.oldPosition);
-        qcopy(&scratch.phase.query.position, (actor + 0x10));
+        qcopy(&scratch.phase.query.position, actor->position);
         qcopy(&scratch.phase.query.velocity, (state + 0x10));
         scratch.phase.query.owner = actor; scratch.phase.query.ignore = scratch.ignore; scratch.phase.query.ignoreCount = 2;
         scratch.phase.query.radius = 0.2f; scratch.phase.query.friction = 0.45f; scratch.phase.query.bounce = 0.5555556f;
         scratch.phase.query.flags = 0; scratch.phase.query.mask = 0; scratch.phase.query.gravity = 1; scratch.phase.query.response = 1; scratch.phase.query.maxTurn = 0.174f;
         collision = CollideSweptSphere(&scratch.phase.query);
-        qcopy((actor + 0x10), &scratch.phase.query.position);
+        qcopy(actor->position, &scratch.phase.query.position);
         qcopy((state + 0x10), &scratch.phase.query.velocity);
-        if (g_hero_action_blocked_flag && *(float *)(actor + 0x18) < 462.43f) {
+        if (g_hero_action_blocked_flag && actor->position[2] < 462.43f) {
             vec_add_random_offset(scratch.scatter.f, 0.6f);
             SpawnExplosionEffects_pal(actor, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            actor[0x20] = 6;
+            actor->state = 6;
         }
         if (collision != 2) break;
         hit = scratch.phase.query.owner;
@@ -97,16 +98,16 @@ void decoy_update_pal(char *actor) {
         {
             FastVecScale(&scratch.desired, &g_hero_l00_velocity, 0.0009765625f);
             vec_scale_to_length(&scratch.desired, &scratch.desired, 1);
-            vec_scale_to_length(&scratch.forward, actor + 0xE0, 1);
+            vec_scale_to_length(&scratch.forward, actor->rot_rows[2], 1);
             FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
             half_angle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
             FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(half_angle));
             scratch.quaternion.f[3] = FastCos(half_angle);
             quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
-            multiply_matrix3x3(actor + 0xC0, scratch.rotation, actor + 0xC0);
-            actor[0x20] = collision;
+            multiply_matrix3x3(actor->rot_rows, scratch.rotation, actor->rot_rows);
+            actor->state = collision;
             if (((u8 *)actor)[0x43] != 1) anim_start_blended_pal(actor, 1, 0, 8);
-            *(int *)(actor + 0x98) = *(int *)(*(char **)(actor + 0x24) + 0x10);
+            actor->collision = *(int *)(actor->pclass + 0x10);
         }
         goto response_done;
 accelerate:
@@ -116,22 +117,22 @@ response_done:
             vec_add_random_offset(scratch.scatter.f, 0.6f);
             SpawnExplosionEffects_pal(actor, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            actor[0x20] = 6;
+            actor->state = 6;
         }
         break;
     }
-    case 2: actor[0x20] = 3; break;
+    case 2: actor->state = 3; break;
     case 3:
         if (((u8 *)actor)[0x60] & 2) {
             if (((u8 *)actor)[0x43] != 2) anim_start_blended_pal(actor, 2, 0, 8);
-            *(float *)(actor + 0x48) = math_random_float_range(0.7f, 1.05f);
+            actor->anim_speed = math_random_float_range(0.7f, 1.05f);
         }
         moby_spring_away_from_player(actor); moby_apply_hit_damage_pal(actor);
         break;
-    case 5: actor[0x20] = 4; break;
+    case 5: actor->state = 4; break;
     case 4:
-        *(float *)(actor + 0x2C) -= *(float *)(actor + 0x2C) * 0.024f;
-        if (*(float *)(actor + 0x2C) < *(float *)(*(char **)(actor + 0x24) + 0x24) * 0.1f) actor[0x20] = 6;
+        actor->scale -= actor->scale * 0.024f;
+        if (actor->scale < *(float *)(actor->pclass + 0x24) * 0.1f) actor->state = 6;
         break;
     case 6:
         table_clear_entry_flag(*(int *)(state + 0x20));
@@ -140,9 +141,9 @@ response_done:
         return;
     }
     if ((u32)(((u8 *)actor)[0x20] - 2) < 3 && *(char **)(state + 0x38)) {
-        copy_matrix_rotation(scratch.phase.attachment.transform, actor + 0xC0);
+        copy_matrix_rotation(scratch.phase.attachment.transform, actor->rot_rows);
         mat_get_euler_angles((float *)scratch.phase.attachment.transform, scratch.phase.attachment.angles.f);
-        if (moby_transform_point_and_rotation_by_parent((int)actor, *(int *)(state + 0x38), actor + 0x10, &scratch.phase.attachment.angles, actor + 0x10, &scratch.phase.attachment.adjusted))
-            euler_rotation_basis(actor + 0xC0, &scratch.phase.attachment.adjusted);
+        if (moby_transform_point_and_rotation_by_parent((int)actor, *(int *)(state + 0x38), actor->position, &scratch.phase.attachment.angles, actor->position, &scratch.phase.attachment.adjusted))
+            euler_rotation_basis(actor->rot_rows, &scratch.phase.attachment.adjusted);
     }
 }

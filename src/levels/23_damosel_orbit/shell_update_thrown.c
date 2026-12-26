@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -19,11 +20,11 @@ extern void vec_scale_to_length(void *, void *, float);
 
 extern float fast_vec_dist(void *, void *);
 
-extern void path_push_piece_history(char *arg0, int arg1);
+extern void path_push_piece_history(Moby *arg0, int arg1);
 
 extern void func_3242D0(int, int, int);
 
-extern void moby_stop_effects(char *arg0);
+extern void moby_stop_effects(Moby *arg0);
 
 extern int g_selected_moby __attribute__((sda));
 
@@ -71,7 +72,7 @@ extern void part_spawn_random_bubble(void *);
 
 
 /* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
-void shell_update_thrown(char *shell) {
+void shell_update_thrown(Moby *shell) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -84,8 +85,8 @@ void shell_update_thrown(char *shell) {
             int enabled;
         } packet;
     } frame;
-    char *pvars = *(char **)(shell + 0x68);
-    char *position = shell + 0x10;
+    char *pvars = shell->pvars;
+    char *position = shell->position;
     char *hit;
     Collision *collision;
 
@@ -110,7 +111,7 @@ void shell_update_thrown(char *shell) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(shell + 0xAA);
+    frame.packet.class_id = (u16)shell->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(pvars + 0x14))++;
@@ -126,10 +127,10 @@ void shell_update_thrown(char *shell) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_shell_model_pointer && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                 goto finish;
-            shell[0xBC] = 1;
+            shell->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = shell + 0x10;
+                void *dest = shell->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, pvars, &reread->normal);
@@ -139,18 +140,18 @@ void shell_update_thrown(char *shell) {
             collision = &g_last_ray_hit;
             if (collision->count <= 0)
                 goto finish;
-            shell[0xBC] = 1;
+            shell->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, pvars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(pvars + 0x18)) {
-        shell[0xBC] = 1;
+        shell->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, pvars);
     }
 finish:
-    if (*(unsigned char *)(shell + 0xBC)) {
+    if (shell->unk_BC) {
         table_clear_entry_flag(*(int *)(pvars + 0x1C));
         if (*(int *)(pvars + 0x14) < 20)
             part_spawn_big_explosion(shell, &frame.velocity, &frame.normal);
@@ -173,13 +174,13 @@ extern void func_2F7DD0(char *);
 extern void func_2F7E00(char *);
 
 /* Updates two timers of an object and counts its frame age up (stopping at the limit). */
-void moby_tick_timers(char *moby) {
-    char *pvars = *(char **)(moby + 0x68);
+void moby_tick_timers(Moby *moby) {
+    char *pvars = moby->pvars;
 
     func_2F7DD0(pvars + 0x250);
     func_2F7E00(pvars + 0x254);
-    if (*(unsigned short *)(moby + 0x96) <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) += 1;
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time += 1;
 }
 
 /* func_L23_003BFE90 is matched in L23_003BFE90.c (built with -frac2-zero-ti-barrier). */
@@ -188,8 +189,8 @@ extern void func_323FF0(char *, int, int, int);
 
 /* Plays animation anim_id on the moby (bit 0 of target_bits) and/or on the linked moby held at
    pvars+0x2A0 (bit 1). arg2, arg3 and arg5 are ignored. */
-void moby_play_anim_and_link(char *moby, int anim_id, int arg2, int arg3, int target_bits, float arg5) {
-    char *pvars = *(char **)(moby + 0x68);
+void moby_play_anim_and_link(Moby *moby, int anim_id, int arg2, int arg3, int target_bits, float arg5) {
+    char *pvars = moby->pvars;
 
     if (target_bits & 1)
         func_323FF0(moby, anim_id, 0, 4);
@@ -200,8 +201,8 @@ void moby_play_anim_and_link(char *moby, int anim_id, int arg2, int arg3, int ta
 extern void func_367150(int);
 
 /* Puts an object back to its idle look: clears its links and effects and starts the idle animation. */
-void moby_reset_idle_clear_links(char *moby) {
-    char *pvars = *(char **)(moby + 0x68);
+void moby_reset_idle_clear_links(Moby *moby) {
+    char *pvars = moby->pvars;
     int none = -1;
 
     moby_stop_effects(moby);
@@ -209,8 +210,8 @@ void moby_reset_idle_clear_links(char *moby) {
     *(unsigned short *)(*(char **)(pvars + 0x2A0) + 0x34) |= 0x41;
     *(unsigned short *)(*(char **)(pvars + 0x2A0) + 0x34) &= 0xEFFF;
     *(int *)(*(char **)(pvars + 0x2A0) + 0x98) = 0;
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_3242D0(moby, 0xD, 4);
     *(int *)(pvars + 0x25C) = 0;
     if (*(int *)(pvars + 0x3B4) != none) {
@@ -230,17 +231,17 @@ void moby_reset_idle_clear_links(char *moby) {
 /* Finds the path point nearest to a probe point 4 units from the moby on its far side from the
    hero. Each closer point found pushes its piece into the moby's history and stores the point
    number at pvars+0x2B6; only_allowed skips pieces that func_419CA0 rejects. */
-void SelectNearestPathNode(char *moby, int only_allowed) {
+void SelectNearestPathNode(Moby *moby, int only_allowed) {
     struct {
         TI16 a;
         float b[4];
     } probe;
-    char *position = moby + 0x10;
+    char *position = moby->position;
     char *pvars;
     float best_distance;
     int i;
 
-    pvars = *(char **)(moby + 0x68);
+    pvars = moby->pvars;
     qcopy(&probe.a, position);
     FastVecSub(probe.b, position, g_hero_position);
     best_distance = 30000.0f;
@@ -313,8 +314,8 @@ int path_get_piece_end(int moby, int piece_index, char *current_piece) {
 }
 
 /* Remembers a new path piece as the current one and pushes the three earlier ones down a short history list. */
-void path_push_piece_history(char *moby, int new_piece) {
-    char *pvars = *(char **)(moby + 0x68);
+void path_push_piece_history(Moby *moby, int new_piece) {
+    char *pvars = moby->pvars;
     short slot = *(short *)(pvars + 0x2BE);
     unsigned short old_piece = *(unsigned short *)(pvars + 0x2B4);
     int offset;
@@ -341,7 +342,7 @@ extern int math_list_set_bit_indices(int arg0, unsigned long long v, int *arg2, 
 
 extern int path_get_piece_end(int arg0, int index, char *arg);
 
-extern void path_push_piece_history(char *arg0, int arg1);
+extern void path_push_piece_history(Moby *arg0, int arg1);
 
 extern int math_random_int_below(int);
 
@@ -357,9 +358,9 @@ extern float FastVecDot(void *, void *);
    nearest the point at pvars+0x320 (mode 1), with its exit most toward the hero (mode 3) or most
    away from the hero (mode 2 and others). Stores the travel direction and entry point; with no
    candidate it reverses the direction. */
-void path_choose_next_piece(char *moby, unsigned long long mask, int mode, int only_allowed)
+void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int only_allowed)
 {
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     int count = g_path_piece_count;
     int candidates[count];
     int candidate_count;
@@ -434,8 +435,8 @@ void path_choose_next_piece(char *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                FastVecSub(to_hero, g_hero_position, moby + 0x10);
-                FastVecSub(to_exit, exit_point[j], moby + 0x10);
+                FastVecSub(to_hero, g_hero_position, moby->position);
+                FastVecSub(to_exit, exit_point[j], moby->position);
                 d = FastVecDot(to_hero, to_exit);
                 if ((best_dot < d && !blocked) || candidate_count == 1) {
                     best = j;
@@ -455,8 +456,8 @@ void path_choose_next_piece(char *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                FastVecSub(to_hero, g_hero_position, moby + 0x10);
-                FastVecSub(to_exit, exit_point[j], moby + 0x10);
+                FastVecSub(to_hero, g_hero_position, moby->position);
+                FastVecSub(to_exit, exit_point[j], moby->position);
                 d = FastVecDot(to_hero, to_exit);
                 if ((d < best_dot && !blocked) || candidate_count == 1) {
                     best = j;
@@ -489,8 +490,8 @@ void moby_clear_selected(char *moby) {
 extern void func_31A108(int);
 
 /* Stops the two effects held by an object and empties their slots. */
-void moby_stop_effects(char *moby) {
-    int *effect_slot = (int *)(*(int *)(moby + 0x68) + 0x328);
+void moby_stop_effects(Moby *moby) {
+    int *effect_slot = (int *)((int)moby->pvars + 0x328);
     int i;
 
     for (i = 1; i >= 0; i--) {
@@ -523,9 +524,9 @@ void moby_select_play_anim(int moby) {
 
 
 /* Counts the frame age of an object up by one (stopping at the limit). */
-void moby_increment_age(char *moby) {
-    if (*(unsigned short *)(moby + 0x96) <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) += 1;
+void moby_increment_age(Moby *moby) {
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time += 1;
 }
 
 /* func_L23_004160B0 is matched in L23_004160B0-g8.c (built with -g). */

@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L04_00453220, the PAL copy of func_L04_0044D860: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L04_001B1898. */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef float f32;
 extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_pull_anim_index;
@@ -24,22 +23,22 @@ extern float FastSin(float);
 extern float IntToFloat(int);
 
 /* Pulls the moby toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed (PAL: 50 Hz timings). */
-int object_pull_toward_hero_pal(u8 *moby) {
+int object_pull_toward_hero_pal(Moby *moby) {
     float delta[4];
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
-    if (moby[0x43] != g_pull_anim_index)
+    if (moby->next_seq != g_pull_anim_index)
         anim_start_blended_pal(moby, g_pull_anim_index, 0, 8);
     if (g_hero_l04_moby) {
-        heading = fast_arc_tan(*(float *)(moby + 0x10) - *(float *)(g_hero_l04_moby + 0x10),
-                               *(float *)(moby + 0x14) - *(float *)(g_hero_l04_moby + 0x14));
-        angle = FastAddRotations(*(float *)(moby + 0xF8),
-            fast_subtract_rotations(heading, *(float *)(moby + 0xF8)) * 0.1f);
+        heading = fast_arc_tan(moby->position[0] - *(float *)(g_hero_l04_moby + 0x10),
+                               moby->position[1] - *(float *)(g_hero_l04_moby + 0x14));
+        angle = FastAddRotations(moby->rot[2],
+            fast_subtract_rotations(heading, moby->rot[2]) * 0.1f);
         target = g_hero_l04_moby + 0x10;
-        *(float *)(moby + 0xF8) = angle;
-        FastVecSub((char *)delta, (char *)target, (char *)moby + 0x10);
+        moby->rot[2] = angle;
+        FastVecSub((char *)delta, (char *)target, moby->position);
         delta[2] -= *(float *)(vars + 0x220);
         length = FastVecLength(delta);
         if (length != 0.0f) {
@@ -49,18 +48,18 @@ int object_pull_toward_hero_pal(u8 *moby) {
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
-            FastVecAdd(moby + 0x10, moby + 0x10, delta);
+            FastVecAdd(moby->position, moby->position, delta);
             delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
             delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
             delta[2] = 0.0f;
-            FastVecAdd(moby + 0x10, moby + 0x10, delta);
+            FastVecAdd(moby->position, moby->position, delta);
         }
         decay = IntToFloat((((int)(g_pull_decay_value) * 5 + 2) / 6));
         minimum = g_pull_min_value;
-        *(float *)(moby + 0x2C) -= *(float *)(vars + 0x230) / decay;
-        if (*(float *)(moby + 0x2C) < minimum)
-            *(float *)(moby + 0x2C) = minimum;
-        ratio = *(float *)(moby + 0x2C) / *(float *)(vars + 0x230);
+        moby->scale -= *(float *)(vars + 0x230) / decay;
+        if (moby->scale < minimum)
+            moby->scale = minimum;
+        ratio = moby->scale / *(float *)(vars + 0x230);
         if (ratio > 1.0f)
             ratio = 1.0f;
         scale = g_pull_base_scale + (*(float *)(vars + 0x30) - g_pull_base_scale) * ratio;

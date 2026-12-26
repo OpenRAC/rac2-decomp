@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_path_enemy_rate __attribute__((sda));
 extern float g_path_enemy_scale_factor __attribute__((sda));
 extern u8 g_hero_prev_position[];
@@ -11,19 +12,19 @@ extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(char *);
 
 /* Sets up the path enemy on its first frame and every frame scales it and hides it if the hero is close (PAL: 50 Hz rates). */
-void path_enemy_init_scale_pal(char *self) {
-    char *state = *(char **)(self + 0x68);
+void path_enemy_init_scale_pal(Moby *self) {
+    char *state = self->pvars;
     float rate;
 
-    if (*(u8 *)(self + 0x20) == 0) {
-        *(u8 *)(self + 0x30) = 0xC8;
-        *(u16 *)(self + 0x32) = 0xC8;
-        qcopy(state + 0x210, self + 0x10);
-        *(float *)(state + 0x21C) = *(float *)(self + 0xF8);
-        *(int *)(self + 0x98) = 0;
-        *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
+    if (self->state == 0) {
+        self->update_dist = 0xC8;
+        self->draw_dist = 0xC8;
+        qcopy(state + 0x210, self->position);
+        *(float *)(state + 0x21C) = self->rot[2];
+        self->collision = 0;
+        self->flags = (self->flags | 0x41) & 0xEFFF;
         moby_set_state(self, 1, 0);
-        if (*(u8 *)(self + 0x43) != 0) {
+        if (self->next_seq != 0) {
             anim_start_blended_pal(self, 0, 0, 0);
         }
         {
@@ -46,11 +47,11 @@ void path_enemy_init_scale_pal(char *self) {
         *(int *)(state + 0x11C) = 0;
         *(int *)(state + 0x258) = 0;
     }
-    *(float *)(self + 0x2C) = *(float *)(*(char **)(self + 0x24) + 0x24) * g_path_enemy_scale_factor;
-    if (*(u8 *)(self + 0x31) != 0) {
-        if (fast_vec_dist(self + 0x10, g_hero_prev_position) < 24.0f) {
+    self->scale = *(float *)(self->pclass + 0x24) * g_path_enemy_scale_factor;
+    if (self->in_view != 0) {
+        if (fast_vec_dist(self->position, g_hero_prev_position) < 24.0f) {
             moby_update_ground_check(self);
-            *(u8 *)(self + 0x6F) = 0x16;
+            self->shadow_range = 0x16;
         }
     }
 }

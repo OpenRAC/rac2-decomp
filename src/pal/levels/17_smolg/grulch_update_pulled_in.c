@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L17_003E90E8, the PAL copy of func_L17_003E48E0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L17_001B0CE4. */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef float f32;
 extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_grulch_anim_index;
@@ -24,22 +23,22 @@ extern float FastSin(float);
 extern float IntToFloat(int);
 
 /* Grulch while it is being pulled toward the target hero (PAL: 50 Hz values): moves it in, shrinks it, and returns 1 when the pull is over. */
-int grulch_update_pulled_in_pal(u8 *object) {
+int grulch_update_pulled_in_pal(Moby *object) {
     float delta[4];
-    u8 *data = *(u8 **)(object + 0x68);
+    u8 *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
-    if (object[0x43] != g_grulch_anim_index)
+    if (object->next_seq != g_grulch_anim_index)
         anim_start_blended_pal(object, g_grulch_anim_index, 0, 8);
     if (g_grulch_target_hero) {
-        heading = fast_arc_tan(*(float *)(object + 0x10) - *(float *)(g_grulch_target_hero + 0x10),
-                               *(float *)(object + 0x14) - *(float *)(g_grulch_target_hero + 0x14));
-        angle = FastAddRotations(*(float *)(object + 0xF8),
-            fast_subtract_rotations(heading, *(float *)(object + 0xF8)) * 0.1f);
+        heading = fast_arc_tan(object->position[0] - *(float *)(g_grulch_target_hero + 0x10),
+                               object->position[1] - *(float *)(g_grulch_target_hero + 0x14));
+        angle = FastAddRotations(object->rot[2],
+            fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
         target = g_grulch_target_hero + 0x10;
-        *(float *)(object + 0xF8) = angle;
-        FastVecSub((char *)delta, (char *)target, (char *)object + 0x10);
+        object->rot[2] = angle;
+        FastVecSub((char *)delta, (char *)target, object->position);
         delta[2] -= *(float *)(data + 0x330);
         length = FastVecLength(delta);
         if (length != 0.0f) {
@@ -49,18 +48,18 @@ int grulch_update_pulled_in_pal(u8 *object) {
                 step = length;
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
-            FastVecAdd(object + 0x10, object + 0x10, delta);
+            FastVecAdd(object->position, object->position, delta);
             delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_grulch_pull_drift_speed;
             delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_grulch_pull_drift_speed;
             delta[2] = 0.0f;
-            FastVecAdd(object + 0x10, object + 0x10, delta);
+            FastVecAdd(object->position, object->position, delta);
         }
         decay = IntToFloat((((int)(g_grulch_pull_decay) * 5 + 2) / 6));
         minimum = g_grulch_pull_minimum;
-        *(float *)(object + 0x2C) -= *(float *)(data + 0x340) / decay;
-        if (*(float *)(object + 0x2C) < minimum)
-            *(float *)(object + 0x2C) = minimum;
-        ratio = *(float *)(object + 0x2C) / *(float *)(data + 0x340);
+        object->scale -= *(float *)(data + 0x340) / decay;
+        if (object->scale < minimum)
+            object->scale = minimum;
+        ratio = object->scale / *(float *)(data + 0x340);
         if (ratio > 1.0f)
             ratio = 1.0f;
         scale = g_grulch_pull_min_scale + (*(float *)(data + 0x30) - g_grulch_pull_min_scale) * ratio;

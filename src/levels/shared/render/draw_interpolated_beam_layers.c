@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_beam_color_start __attribute__((sda));
 extern float g_beam_l05_width_start __attribute__((sda));
 extern float g_beam_height_start __attribute__((sda));
@@ -39,9 +40,9 @@ extern void gfx_draw_thruster_glow(char *);
 typedef int BeamVec __attribute__((mode(TI)));
 
 /* Draws the bright flame lines behind the object. They are wider and longer when a Spaceship Attachment is fitted, and they grow with a timer. */
-void DrawInterpolatedBeamLayers(char *object)
+void DrawInterpolatedBeamLayers(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *attachment = *(char **)(state + 0x4C);
     float pos[4], direction[4], offset[4], offset2[4], offset3[4];
     float offsetX, offsetZ;
@@ -57,8 +58,8 @@ void DrawInterpolatedBeamLayers(char *object)
         offset[0] = offsetX;
         offset[2] = offsetZ;
         offset[3] = 1.0f;
-        matrix_mul_vec3(pos, offset, object + 0xC0);
-        FastVecAdd(pos, pos, object + 0x10);
+        matrix_mul_vec3(pos, offset, object->rot_rows);
+        FastVecAdd(pos, pos, object->position);
         factor = IntToFloat(*(int *)(state + 0x34)) / IntToFloat(8);
         factor *= 0.5f;
         length = g_beam_length_start + (g_beam_length_end - g_beam_length_start) * factor;
@@ -76,30 +77,30 @@ void DrawInterpolatedBeamLayers(char *object)
 
         color = FastTweenColor(g_beam_color_start, g_beam_color_end, factor);
         color2 = FastTweenColor(g_beam_color2_start, g_beam_color2_end, factor);
-        FastVecScale(direction, object + 0xC0, length);
+        FastVecScale(direction, object->rot_rows, length);
         part_spawn_sprite_line(pos, direction, count, width, height, extent, color);
-        FastVecScale(direction, object + 0xC0, length2);
+        FastVecScale(direction, object->rot_rows, length2);
         part_spawn_sprite_line(pos, direction, count2, width2, height2, extent2, color2);
         *(BeamVec *)offset2 = 0;
         offset2[1] = -0.045f;
         offset2[0] = offsetX;
         offset2[2] = offsetZ;
         offset2[3] = 1.0f;
-        matrix_mul_vec3(pos, offset2, object + 0xC0);
-        FastVecAdd(pos, pos, object + 0x10);
-        FastVecScale(direction, object + 0xC0, length);
+        matrix_mul_vec3(pos, offset2, object->rot_rows);
+        FastVecAdd(pos, pos, object->position);
+        FastVecScale(direction, object->rot_rows, length);
         part_spawn_sprite_line(pos, direction, count, width, height, extent, color);
-        FastVecScale(direction, object + 0xC0, length2);
+        FastVecScale(direction, object->rot_rows, length2);
         part_spawn_sprite_line(pos, direction, count2, width2, height2, extent2, color2);
         *(BeamVec *)offset3 = 0;
         offset3[2] = 0.07f;
         offset3[0] = offsetX;
         offset3[3] = 1.0f;
-        matrix_mul_vec3(pos, offset3, object + 0xC0);
-        FastVecAdd(pos, pos, object + 0x10);
-        FastVecScale(direction, object + 0xC0, length);
+        matrix_mul_vec3(pos, offset3, object->rot_rows);
+        FastVecAdd(pos, pos, object->position);
+        FastVecScale(direction, object->rot_rows, length);
         part_spawn_sprite_line(pos, direction, count, width + width, height + height, extent, color);
-        FastVecScale(direction, object + 0xC0, length2);
+        FastVecScale(direction, object->rot_rows, length2);
         part_spawn_sprite_line(pos, direction, count2, width2 + width2, height2 + height2, extent2, color2);
     } else {
         float factor, length, length2, width, height, width2, height2, extent, extent2;
@@ -109,8 +110,8 @@ void DrawInterpolatedBeamLayers(char *object)
         offset[0] = -0.135f;
         offset[2] = 0.07f;
         offset[3] = 1.0f;
-        matrix_mul_vec3(pos, offset, object + 0xC0);
-        FastVecAdd(pos, pos, object + 0x10);
+        matrix_mul_vec3(pos, offset, object->rot_rows);
+        FastVecAdd(pos, pos, object->position);
         factor = IntToFloat(*(int *)(state + 0x34)) / IntToFloat(8);
         length = g_beam_length_start + (g_beam_length_end - g_beam_length_start) * factor;
         length2 = g_beam_length2_start + (g_beam_length2_end - g_beam_length2_start) * factor;
@@ -124,9 +125,9 @@ void DrawInterpolatedBeamLayers(char *object)
         extent2 = g_beam_extent2_start + (g_beam_extent2_end - g_beam_extent2_start) * factor;
         color = FastTweenColor(g_beam_color_start, g_beam_color_end, factor);
         color2 = FastTweenColor(g_beam_color2_start, g_beam_color2_end, factor);
-        FastVecScale(direction, object + 0xC0, -length);
+        FastVecScale(direction, object->rot_rows, -length);
         part_spawn_sprite_line(pos, direction, count, width, height, extent, color);
-        FastVecScale(direction, object + 0xC0, -length2);
+        FastVecScale(direction, object->rot_rows, -length2);
         part_spawn_sprite_line(pos, direction, count2, width2, height2, extent2, color2);
     }
     UpdateBeamTrailParticles(object);

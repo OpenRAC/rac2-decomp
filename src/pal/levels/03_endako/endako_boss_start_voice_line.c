@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef int s32;
 extern u32 func_31CFF8(void *a, void *b, u32 c);
 extern u8 *g_moby_record_base __attribute__((sda));
 extern u8 *g_entity_id_lists[];
@@ -22,10 +19,10 @@ extern L03VoiceState g_music_state;
 
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */
-void endako_boss_start_voice_line_pal(u8 *entity, s32 line) {
+void endako_boss_start_voice_line_pal(Moby *entity, s32 line) {
     L03VoiceState *st = &g_music_state;
     s32 line_index = line;
-    u8 *state = *(u8 **)(entity + 0x68);
+    u8 *state = entity->pvars;
     u8 *slot;
     s32 *row;
     u32 voice_word;

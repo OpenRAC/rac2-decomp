@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int EffectVectorWord __attribute__((mode(TI)));
 typedef union { float v[4]; EffectVectorWord word; } EffectVector;
 typedef struct {
@@ -52,7 +53,7 @@ typedef struct {
 
 /* Draw three bands of the emitter's camera-facing ribbon. */
 
-void spark_trail_draw_ribbon_wide(char *object) {
+void spark_trail_draw_ribbon_wide(Moby *object) {
     EffectVector endpoint;
     EffectVector origin;
     EffectPacket packet;
@@ -60,7 +61,7 @@ void spark_trail_draw_ribbon_wide(char *object) {
     EffectVector segment;
     EffectVector midpoint;
     EffectVector normal;
-    RibbonState *state = *(RibbonState **)(object + 0x68);
+    RibbonState *state = object->pvars;
     char *position;
     float life;
     float alpha;
@@ -73,7 +74,7 @@ void spark_trail_draw_ribbon_wide(char *object) {
     endpoint.v[1] = end[1];
     endpoint.v[2] = end[2];
     endpoint.v[3] = 0.0f;
-    origin.word = *(EffectVectorWord *)(object + 0x10);
+    origin.word = *(EffectVectorWord *)object->position;
     life = IntToFloat(state->timer) * state->rate;
     /* Turns the remaining-life fraction into a pulse that rises and then falls (probably a
        sine). */

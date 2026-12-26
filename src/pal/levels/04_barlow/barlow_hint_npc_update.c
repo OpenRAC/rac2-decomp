@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L04_0043ECD0, the PAL copy of func_L04_00439950: the same C at 50 Hz, with the timers
  * and blend times rescaled and both rates passed times 1.44 (6/5 squared). */
@@ -50,22 +51,22 @@ extern void menu_set_size_limits(int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Talking character that waits for the player, plays a conversation and a hint message once, then turns its head toward the player (PAL: 50 Hz timings). */
-void barlow_hint_npc_update_pal(u8 *moby) {
+void barlow_hint_npc_update_pal(Moby *moby) {
     BarlowVector target, origin, delta;
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *linked;
+    u8 *vars = moby->pvars;
+    Moby *linked;
     int message;
     f32 rate;
     f32 blend;
     f32 heading, yaw, pitch;
     int look;
     conversation_clear_target_on_talk(moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         linked = g_moby_l04_pool + *(int *)(vars + 0x120) * 256;
-        *(int *)(linked + 0x98) = 0;
-        linked[0x31] = 0;
-        *(u16 *)(linked + 0x34) |= 1;
+        linked->collision = 0;
+        linked->in_view = 0;
+        linked->flags |= 1;
         moby_reset_vars_defaults(moby);
         if (g_object_state_flags_b & 0x20000000) moby_set_state(moby, 4, -1);
         else moby_set_state(moby, 1, -1);
@@ -80,16 +81,16 @@ void barlow_hint_npc_update_pal(u8 *moby) {
         break;
     case 2:
         if (g_game_l04_mode == 2) {
-            moby[0x31] = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         g_cutscene_flags[1] = 1;
         if (!game_is_either_mode_two()) {
             g_cutscene_flags[1] = 0;
-            moby[0x31] = 1;
-            *(u16 *)(moby + 0x34) &= ~1;
-            vec_scale_to_length(&target, moby + 0xC0, 4.0f);
-            add_vectors(&origin, &target, moby + 0x10);
+            moby->in_view = 1;
+            moby->flags &= ~1;
+            vec_scale_to_length(&target, moby->rot_rows, 4.0f);
+            add_vectors(&origin, &target, moby->position);
             hero_reset_position_and_direction_pal(&target, &((Hero *)g_hero_state)->q[0x90 / 16], 0, 1);
             moby_set_state(moby, 3, -1);
         }
@@ -107,22 +108,22 @@ void barlow_hint_npc_update_pal(u8 *moby) {
     case 4:
         break;
     }
-    if (moby[0x20] != 0) {
-        if (moby[0x43] == 0 && fast_dec_word_timer((int *)(vars + 0x11C))) {
+    if (moby->state != 0) {
+        if (moby->next_seq == 0 && fast_dec_word_timer((int *)(vars + 0x11C))) {
             *(int *)(vars + 0x11C) = FloatToInt((math_random_float_range(1200.0f, 2400.0f) * 5.0f + 2.0f) * 0.16666667f);
-            if (moby[0x43] != 1)
+            if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 8);
-        } else if ((moby[0x60] & 2) && moby[0x43] != 0) {
+        } else if ((moby->anim_flags & 2) && moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 8);
         }
     }
     rate = 0.02f;
     blend = 0.3f;
     look = 0;
-    if (moby[0x43] == 0) {
+    if (moby->next_seq == 0) {
         look = 1;
-        if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
-            FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - *(f32 *)(moby + 0x10), ((Hero *)g_hero_state)->f[0xE4 / 4] - *(f32 *)(moby + 0x14))) < 1.5707964897155762f) {
+        if (vec_distance_xy(moby->position, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
+            FastDiffRots(moby->rot[2], fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - moby->position[0], ((Hero *)g_hero_state)->f[0xE4 / 4] - moby->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(&((Hero *)g_hero_state)->q[0x110 / 16]) > 0.01f)
                 *(int *)(vars + 0x114) = 100;
             else
@@ -133,10 +134,10 @@ void barlow_hint_npc_update_pal(u8 *moby) {
         }
         if (fast_dec_word_timer((int *)(vars + 0x118))) {
             *(int *)(vars + 0x118) = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
-            heading = FastAddRotations(*(f32 *)(moby + 0xF8), math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
+            heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
             vec_build_spherical_offset(vars + 0x100, 6.0f, heading, pitch);
-            FastVecAdd(vars + 0x100, vars + 0x100, moby + 0x10);
+            FastVecAdd(vars + 0x100, vars + 0x100, moby->position);
         }
         if (*(int *)(vars + 0x114)) {
             qcopy(&target, &((Hero *)g_hero_state)->q[0xE0 / 16]);
@@ -147,10 +148,10 @@ void barlow_hint_npc_update_pal(u8 *moby) {
         }
     }
     if (look) {
-        qcopy(&origin, (moby + 0x10));
+        qcopy(&origin, moby->position);
         origin.f[2] += 2.0f;
         FastVecSub(&delta, &target, &origin);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), *(f32 *)(moby + 0xF8));
+        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         if (yaw > 1.5707964897155762f)
             yaw = 1.5707964897155762f;

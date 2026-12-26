@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_snivelak_muzzle_offset[4] __attribute__((sda));
 extern float g_snivelak_shot_speed __attribute__((sda));
@@ -15,7 +16,7 @@ extern float FastCos(float);
 extern float FastSin(float);
 
 /* Fires two shots from the boss's body toward the player, one straight and one with a small random offset. */
-void snivelak_fire_body_shots(u8 *moby)
+void snivelak_fire_body_shots(Moby *moby)
 {
     float matrix[16];
     float origin[4];
@@ -26,7 +27,7 @@ void snivelak_fire_body_shots(u8 *moby)
     float radius;
     float zero = 0.0f;
     float scale = 0.016666668f;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     moby_transform_joint_point(*(void **)(state + 0x1F0), 2, matrix);
     transform_vector(origin, g_snivelak_muzzle_offset, matrix);
     FastVecSub(direction, g_snivelak_shot_origin, origin);
@@ -34,7 +35,7 @@ void snivelak_fire_body_shots(u8 *moby)
     SpawnEA7Moby(moby, direction, origin, 0, (float)state[0x34]);
     angle = math_random_angle();
     radius = math_random_float_range(zero, 4.0f);
-    FastVecSub(direction, g_snivelak_shot_origin, moby + 0x10);
+    FastVecSub(direction, g_snivelak_shot_origin, moby->position);
     vec_scale_to_length(direction, direction, -4.0f);
     FastVecAdd(direction, direction, g_snivelak_shot_origin);
     offset[0] = FastCos(angle) * radius;

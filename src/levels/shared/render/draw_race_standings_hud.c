@@ -7,6 +7,7 @@
  * owner ruling); a literal 1 there is shared by cse with the later D_L04_001B0A24 == 1 test.
  * `half` holds the 0.5f rounding offset per row, so loop.c does not hoist it. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_race_controller __attribute__((sda));
 extern s32 g_race_extra_ticks __attribute__((sda));
@@ -89,11 +90,11 @@ static __inline__ int hud_coord(float value, float scale, float half)
 /* Draws the race screen: the lap panel, the record time, and the list of racer ranks with their times. */
 s32 DrawRaceStandingsHud(void) {
     char text[64];
-    u8 *object = g_race_controller;
-    u8 *state = *(u8 **)(object + 0x68);
+    Moby *object = g_race_controller;
+    u8 *state = object->pvars;
     s32 row = 0, bottom, ahead, playerSeen = 0;
     s32 rank, time, y, lap, flag;
-    u8 *racer;
+    Moby *racer;
     f32 alpha, fy, angle, fade;
     char *str, *str2, *str3;
     void *sprite;
@@ -176,14 +177,14 @@ tick:
         rank = 0;
         time = 0;
         y = row * 15 - scroll;
-        if (*(s16 *)(racer + 0xAA) == 0xBBC /* moby class 3004 */) {
+        if (racer->oclass == 0xBBC /* moby class 3004 */) {
             if (y <= 138) { y = 138; g_hud_top_scroll_stopped = 1; }
             rank = *(s32 *)(state + 0x320);
             time = g_race_time_ticks;
             playerSeen = 1;
             racer = *(u8 **)(state + 0x3A0);
-        } else if (*(s16 *)(racer + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-            u8 *rs = *(u8 **)(racer + 0x68);
+        } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
+            u8 *rs = racer->pvars;
             rank = *(u8 *)(rs + 0xA2);
             time = *(s32 *)(rs + 0x1A0);
             racer = *(u8 **)(rs + 0x1A4);
@@ -235,7 +236,7 @@ tick:
             sprintf(text, g_str_race_time_format_alt, GetLocalizedString(0x2F83), g_race_time_ticks / 216000, g_race_time_ticks / 3600 % 60, g_race_time_ticks / 60 % 60, g_race_time_ticks / 6 % 10);
         { int row_ = hud_coord((f32)y, g_race_hud_layout_scale, 0.5f); text_draw_medium(220, row_, 0x8000C0C0ULL, text, -1); }
     }
-    if (*(u8 *)(object + 0x20) != 3) {
+    if (object->state != 3) {
         f32 angle;
         angle = *(f32 *)(state + 0x28C) * 0.008726647f;
         g_water_camera.tangent = FastSin(angle) / FastCos(angle);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int math_random_int_range(int, int);
 extern int math_random_int_below(int);
 extern float FastAddRotations(float, float);
@@ -10,22 +11,22 @@ extern float FastAddRotations(float, float);
    State 0 draws a random duration in 150..200 and marks the record active;
    state 1 converts the drawn duration to a signed angle and folds it into the
    record's angle through the resident step body. */
-void random_turn_update_pal(unsigned char *moby) {
-    switch (moby[0x20]) {
+void random_turn_update_pal(Moby *moby) {
+    switch (moby->state) {
     case 0:
-        moby[0xBC] = math_random_int_range(0x96, 0xC8);
+        moby->unk_BC = math_random_int_range(0x96, 0xC8);
         if (math_random_int_below(2) != 0) {
-            moby[0x95] = 1;
+            moby->behavior = 1;
         }
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
-        if (moby[0x95] != 0) {
-            *(float *)(moby + 0xF4) = FastAddRotations(
-                *(float *)(moby + 0xF4), -((float)moby[0xBC] * 0.0003490659f));
+        if (moby->behavior != 0) {
+            moby->rot[1] = FastAddRotations(
+                moby->rot[1], -((float)moby->unk_BC * 0.0003490659f));
         } else {
-            *(float *)(moby + 0xF4) = FastAddRotations(
-                *(float *)(moby + 0xF4), (float)moby[0xBC] * 0.0003490659f);
+            moby->rot[1] = FastAddRotations(
+                moby->rot[1], (float)moby->unk_BC * 0.0003490659f);
         }
         break;
     }

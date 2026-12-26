@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
+#include "common.h"
+#include "structs/moby.h"
+
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern u8 *D_L23_001B1484_2;
 extern s32 g_enemy_charged_shot_moby __attribute__((sda));
@@ -34,15 +32,14 @@ extern s32 g_charged_shot_color_a[3] __attribute__((sda));
 extern s32 g_charged_shot_color_b[3] __attribute__((sda));
 extern s32 g_hero_special_mode;
 extern s16 gfx_add_point_light(TI16 *, s32, float, float);
-extern u8 *CreateMoby(s32);
 extern s32 snd_start_in_slot(s32, s32, s32);
 extern s32 g_trail_ribbon_color_scale_a __attribute__((sda));
 extern s32 g_trail_ribbon_color_scale_b __attribute__((sda));
 extern s32 g_trail_ribbon_halo_value __attribute__((sda));
 
 /* releases the measured handles and seeds the frame */
-void effect_controller_update_pal(u8 *moby) {
-    s32 *payload = *(s32 **)(moby + 0x68);
+void effect_controller_update_pal(Moby *moby) {
+    s32 *payload = moby->pvars;
 
     effect_controller_init_link_table(moby);
     if (D_L23_001B1484_2 != 0) {

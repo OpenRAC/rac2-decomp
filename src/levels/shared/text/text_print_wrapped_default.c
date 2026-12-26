@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned int g_equipment_bits __attribute__((sda));
 extern int g_spawn_entry_table[];
@@ -306,17 +306,17 @@ extern char *func_L05_00379CA0(char *);
 extern void func_L05_0037B838(char *);
 
 /* Hand the object over, then clear its action state and step the shared counter. */
-void moby_reset_action_state(char *moby)
+void moby_reset_action_state(Moby *moby)
 {
     char *state = func_L05_00379CA0(moby);
 
     if (state == 0)
         return;
     func_L05_0037B838(moby);
-    *(unsigned short *)(moby + 0x32) = 0;
-    *(unsigned short *)(moby + 0x34) = *(unsigned short *)(moby + 0x34) | 3;
-    *(unsigned char *)(moby + 0x30) = 0;
-    *(int *)(moby + 0x98) = 0;
+    moby->draw_dist = 0;
+    moby->flags = moby->flags | 3;
+    moby->update_dist = 0;
+    moby->collision = 0;
     *(int *)(state + 0x110) = 0;
     if (g_feltzin_challenge_state[4] != 0)
         g_feltzin_challenge_state[4] = g_feltzin_challenge_state[4] - 1;

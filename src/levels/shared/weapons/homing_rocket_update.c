@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* Projectile steering, collision response and impact effects shared by Barlow and Joba.
  * The aligned 0x50-byte template uses the compiler's normal quadword block move.
  * Keep the real helper returns even when ignored: they affect call scheduling. */
@@ -86,7 +87,10 @@ void homing_rocket_update(unsigned char *rocket) {
     HomingUpdateColors colorsB, colorsC;
     float outX, outY, outZ;
     int collision;
-    unsigned char *state, *target, *owner, *ownerState, *particle;
+    unsigned char *state;
+    Moby *target;
+    Moby *owner;
+    unsigned char *ownerState, *particle;
     HomingCamera *camera;
     float yaw, pitch, jitter, threshold, camDist, angle, speed, fade;
     int i, j, count, lifeA, lifeB;
@@ -98,19 +102,19 @@ void homing_rocket_update(unsigned char *rocket) {
     state = BP(rocket,0x68);
     BF(state,0x30) += (BF(state,0x44) - BF(state,0x30)) * 0.1f;
     target = BP(state,0x28);
-    if (target && *(short *)(target+0xAA) == 0xBBC /* moby class 3004 */) {
-        if (target[0xBC] == 6) goto destroy;
+    if (target && target->oclass == 0xBBC /* moby class 3004 */) {
+        if (target->unk_BC == 6) goto destroy;
         ownerState = BP(target,0x68);
-        qcopy(&targetPos,target+0x10);
-        FastVecScale(&steeringTemp,target+0xC0,1.75f);
+        qcopy(&targetPos,target->position);
+        FastVecScale(&steeringTemp,target->rot_rows,1.75f);
         FastVecAdd(&targetPos,&targetPos,&steeringTemp);
         if (BI(ownerState,0x744)) {
             jitter = math_random_float_range(-0.25f,0.25f);
             if (!(BI(ownerState,0x744)&1)) jitter += 1.5f;
             else jitter -= 1.5f;
-            FastVecScale(&steeringTemp,target+0xD0,jitter);
+            FastVecScale(&steeringTemp,target->rot_rows[1],jitter);
             FastVecAdd(&targetPos,&targetPos,&steeringTemp);
-            FastVecScale(&steeringTemp,target+0xC0,1.0f);
+            FastVecScale(&steeringTemp,target->rot_rows,1.0f);
             FastVecAdd(&targetPos,&targetPos,&steeringTemp);
         }
         yaw = fast_arc_tan(targetPos.v[0]-BF(rocket,0x10),targetPos.v[1]-BF(rocket,0x14));
@@ -123,7 +127,7 @@ void homing_rocket_update(unsigned char *rocket) {
             if (target) { BP(state,0x28)=target; BF(state,0x2C)=outZ; }
         }
         owner = BP(state,0x20);
-        if (owner && *(short *)(owner+0xAA)==0xBBC /* moby class 3004 */) {
+        if (owner && owner->oclass==0xBBC /* moby class 3004 */) {
             unsigned char *ownerData = BP(owner,0x68);
             FastDecTimer(state+0x4C);
             jitter = IntToFloat(*(short *)(state+0x4C));
@@ -131,15 +135,15 @@ void homing_rocket_update(unsigned char *rocket) {
             FastVecScale(&acceleration,ownerData+0x290,jitter);
         }
         if (target) {
-            FastVecSub(&motion,target+0x10,rocket+0x10);
+            FastVecSub(&motion,target->position,rocket+0x10);
             jitter = FastVecDot(&motion,&motion);
         } else jitter=200.0f;
         if (jitter>32.0f && (target || BI(state,0x24)>60)) {
             projectile_steer_around_walls(rocket,state+0x3C,state+0x40);
             yaw=BF(state,0x3C);
             pitch=BF(state,0x40);
-        } else if (target && BI(state,0x24)<300 && (signed char)target[0x20]>=0) {
-            qcopy(&targetPos,target+0x10);
+        } else if (target && BI(state,0x24)<300 && (signed char)target->state>=0) {
+            qcopy(&targetPos,target->position);
             targetPos.v[2]+=BF(state,0x2C);
             FastVecSub(&motion,&targetPos,rocket+0x10);
             yaw=fast_arc_tan(motion.v[0],motion.v[1]);
@@ -149,7 +153,7 @@ void homing_rocket_update(unsigned char *rocket) {
         } else { yaw=BF(rocket,0xF8); pitch=BF(rocket,0xF4); }
     }
     if (target) {
-        if (*(short *)(target+0xAA)==0xBBC /* moby class 3004 */) {
+        if (target->oclass==0xBBC /* moby class 3004 */) {
             math_approach_with_velocity(rocket+0xF8,yaw,state+0x34,0.1f,0.28f,0.20943955f,0);
             math_approach_with_velocity(rocket+0xF4,pitch,state+0x38,0.1f,0.28f,0.20943955f,0);
         } else {
@@ -180,7 +184,7 @@ void homing_rocket_update(unsigned char *rocket) {
     part_spawn_trailing_spark(&trailMotion,&random,0x4F007FFF,0x1FFFFFFF,5,1,20000);
     qcopy(&oldPos,rocket+0x10);
     add_vectors(&temp,&direction,&acceleration);
-    if(target && *(short *)(target+0xAA)==0xBBC /* moby class 3004 */) {
+    if(target && target->oclass==0xBBC /* moby class 3004 */) {
         FastVecAdd(rocket+0x10,rocket+0x10,&direction);
         FastVecSub(&direction,rocket+0x10,&targetPos);
         threshold=0.5f;
@@ -192,7 +196,7 @@ void homing_rocket_update(unsigned char *rocket) {
     }
     if(!rocket[0xBC]) goto finish;
     snd_play_from_class_bank(11,0,rocket,0xBBC /* moby class 3004 */);
-    if(target && *(short *)(target+0xAA)!=0xBBC /* moby class 3004 */) {
+    if(target && target->oclass!=0xBBC /* moby class 3004 */) {
         lifeA=coll_process_hit(rocket+0x10,16,rocket,2.0f,0);
         *(HomingUpdateQuad *)&temp = *(HomingUpdateQuad *)(rocket+0x10);
         moby_queue_knockback_for_nodes(rocket,&temp,g_special_moby_list,lifeA,collision,0x30000,3,1,2,1,1);
@@ -283,7 +287,7 @@ destroy:
     DeleteMoby(rocket);
     return;
 finish:
-    if(target && *(short *)(target+0xAA)==0xBBC /* moby class 3004 */) return;
+    if(target && target->oclass==0xBBC /* moby class 3004 */) return;
     if(fast_dec_word_timer(state+0x24) || !BP(state,0x20) || vec_distance_xy(rocket+0x10,BP(state,0x20)+0x10)>260) DeleteMoby(rocket);
 }
 #undef BF

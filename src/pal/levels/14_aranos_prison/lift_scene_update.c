@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L14_0042BC18, the PAL copy of func_L14_004265B8: the same C, where the fade length 0x7D
    becomes 0x68 and both timers take the 50 Hz scale, the fade timer first. */
@@ -83,16 +84,16 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(char *);
 
 /* Runs the prison lift scene (PAL): sets up the checkpoint by progress, moves the hero through the lift, panel and guard stages, then fades the music and plays the end scene. */
-void lift_scene_update_pal(unsigned char *moby) {
-    PrisonLiftState *state = *(PrisonLiftState **)(moby + 0x68);
+void lift_scene_update_pal(Moby *moby) {
+    PrisonLiftState *state = moby->pvars;
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
     unsigned char *panel = g_moby_l14_pool + state->panel * 256;
     unsigned char *guard = g_moby_l14_pool + state->guard * 256;
     PrisonQword pos;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         state->fadeLength = 0x68;
         if (g_moby_group_flags[state->text5C + g_current_map_index * 16] & 0x80) {
             if (IsPointInCuboid(g_hero_position, state->enterTrigger)) {
@@ -151,7 +152,7 @@ void lift_scene_update_pal(unsigned char *moby) {
         if (guard_is_defeated(guard)) {
             g_lift_scene_flag = 1;
             moby_mark_table_entry_flagged(state->text54);
-            level_capture_checkpoint_state(moby + 0xF0, moby + 0xF0);
+            level_capture_checkpoint_state(moby->rot, moby->rot);
             state->nextState = 3;
             moby_set_state(moby, 6, -1);
         }
@@ -159,7 +160,7 @@ void lift_scene_update_pal(unsigned char *moby) {
     case 3:
         if (flag_set_first_pending(moby)) {
             hero_reset_carried_objects(0);
-            hero_reset_position_and_direction_pal(moby + 0x10, moby + 0xF0, 0, 1);
+            hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
             *(int *)(g_hero_state + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)

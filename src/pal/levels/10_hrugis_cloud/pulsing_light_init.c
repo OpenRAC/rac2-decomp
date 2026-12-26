@@ -1,12 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef signed int s32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef float f32;
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
@@ -31,18 +26,18 @@ extern s32 g_unused_sda_word_a __attribute__((sda));
 extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* Sets the pulsing light up: its state, flags and size (PAL copy of pulsing_light_init). */
-void pulsing_light_init_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void pulsing_light_init_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
 
     *(s32 *)(motion + 0x148) = 1;
     func_0037CCB0(moby, 1);
     *(s32 *)(motion + 0x14C) = 0;
     *(f32 *)(vars + 0x180) = 1.0f;
-    moby[0x30] = 0xFF;
-    moby[0x20] = 1;
-    *(u16 *)(moby + 0x32) = 0x1FF;
-    *(u16 *)(moby + 0x34) |= 0x100;
-    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 4.1f;
+    moby->update_dist = 0xFF;
+    moby->state = 1;
+    moby->draw_dist = 0x1FF;
+    moby->flags |= 0x100;
+    moby->scale = *(f32 *)(moby->pclass + 0x24) * 4.1f;
 }
 

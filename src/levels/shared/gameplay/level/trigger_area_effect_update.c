@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Own unit: retail's PRE leaves the `!active && d->state` arm's load in place,
  * which takes gcse on the unsplit flow graph (tools/compiler/README.md). */
@@ -56,12 +57,12 @@ extern int fast_bsphere_check(void *, float);
 #define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
 
 /* Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. */
-void trigger_area_effect_update(char *moby)
+void trigger_area_effect_update(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
     float rot[4];
     int clear = 1;
-    TriggerData *trigger = *(TriggerData **)(moby + 0x68);
+    TriggerData *trigger = moby->pvars;
     int active = IsPointInCuboid(g_hero_position, trigger->volume);
     Pool *pool;
 

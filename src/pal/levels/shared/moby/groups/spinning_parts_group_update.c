@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     float x, y, z, w;
@@ -16,10 +15,10 @@ extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Spins a group of parts: doubles their weight at the start, then turns them every frame. */
-void spinning_parts_group_update_pal(u8 *moby) {
-    int *vars = *(int **)(moby + 0x68);
+void spinning_parts_group_update_pal(Moby *moby) {
+    int *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0: {
         unsigned short *p;
         Rec32 *e;
@@ -27,13 +26,13 @@ void spinning_parts_group_update_pal(u8 *moby) {
 
         if (vars[0] == -1)
             break;
-        moby[0x30] = none;
+        moby->update_dist = none;
         for (p = g_record_lists[vars[0]];
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars[0]]) &&
              (e = g_sky_records + (*p & 0x7FFF)) != 0;
              p++)
             e->w = e->w + e->w;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     }
     case 1: {

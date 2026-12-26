@@ -1,5 +1,6 @@
 /* func_PAL_L00_002D5680, the PAL copy of func_L00_002D5158: the same C, where rename func_L00_002D64B8 becomes func_PAL_L00_002D6A08; rename func_L00_002D6588 becomes func_PAL_L00_002D6AD8; rename func_L00_002D5940 becomes func_PAL_L00_002D5E90; scale D_L00_001A7CE8. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int HeroVector __attribute__((mode(TI)));
 typedef struct {
@@ -74,7 +75,7 @@ void UpdateHeroAimAndTransitions_pal(void)
     float target, probe_rate, probe_limit, rate, limit, yaw, pitch, yaw_scale, pitch_scale, distance;
     float value, pitch_bound;
     int hit;
-    char *object;
+    Moby *object;
     if (hero_is_action_allowed()) {
         aim = (char *)&g_hero_state + 0x14E0;
         if (FastVecLength(aim) == 0.0f)
@@ -164,10 +165,10 @@ void UpdateHeroAimAndTransitions_pal(void)
     if (hero_is_action_allowed() || ((g_hero_state.state == 1 || g_hero_state.state == 0x1D) && g_hero_state.timer >= (((int)(g_hero_aim_min_timer) * 5 + 2) / 6))) {
         if (!g_hero_state.active) {
             object = g_hero_state.targetObject;
-            if (object && *(short *)(object + 0xAA) != 0x47) {
-                FastVecSub((char *)&g_hero_state + 0x14A0, object + 0x10, (char *)&g_hero_state + 0x80);
+            if (object && object->oclass != 0x47) {
+                FastVecSub((char *)&g_hero_state + 0x14A0, object->position, (char *)&g_hero_state + 0x80);
                 matrix_mul_vec3((char *)&g_hero_state + 0x14A0, (char *)&g_hero_state + 0x14A0, (char *)&g_hero_state + 0x40);
-                mat_build_rotation_from_angles((char *)&g_hero_state + 0x14B0, object + 0xF0);
+                mat_build_rotation_from_angles((char *)&g_hero_state + 0x14B0, object->rot);
             }
             g_hero_state.active = 1;
             g_hero_state.blend.bits = 0;

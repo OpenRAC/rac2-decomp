@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -70,7 +71,7 @@ void coll_check_ground_object_touch(char *first, char *second) {
 }
 
 /* Returns the movement controller of an object. */
-void *moby_get_controller(u8 *moby) { return *(void **)(*(u8 **)(moby + 0x68) + 0x18); }
+void *moby_get_controller(Moby *moby) { return *(void **)(moby->pvars + 0x18); }
 
 
 /* func_002B5E48 is matched in 002B5E48.c (built with -frac2-qcopy -frac2-qcopy-barrier). */

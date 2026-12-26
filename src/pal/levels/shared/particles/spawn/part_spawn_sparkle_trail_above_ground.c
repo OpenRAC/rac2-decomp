@@ -1,10 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_random_direction(void *, float, float);
 extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
@@ -20,16 +20,15 @@ extern float g_ground_sparkle_drift_b_max __attribute__((sda));
 extern int g_ground_sparkle_particle_type_b __attribute__((sda));
 extern float g_ground_sparkle_scale_b __attribute__((sda));
 extern void FastVecAdd(void *, void *, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 /* Spawns three small sparkles at the moby unless it is below the ground height (PAL: 50 Hz drift scale). */
-void part_spawn_sparkle_trail_above_ground_pal(char *moby)
+void part_spawn_sparkle_trail_above_ground_pal(Moby *moby)
 {
     TI128 spark_pos, drift_a, drift_b;
     int i;
     int alpha;
 
-    if (*(unsigned char *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         FastVecScale(&spark_pos, moby, 0.0009765625f);
     } else {
         moby_transform_joint_to_world(moby, 0, &spark_pos);

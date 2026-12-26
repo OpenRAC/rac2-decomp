@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -57,7 +58,7 @@ void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
     TI128 *pos = &local;
     TI128 dir;
     TI128 facing;
-    u8 *obj;
+    Moby *obj;
     u8 *payload;
     u8 *found;
     u8 *target;
@@ -81,8 +82,8 @@ void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
             return;
         }
         obj = found;
-        payload = *(u8 **)(obj + 0x68);
-        if (*(s16 *)(obj + 0xAA) != 0x5F3 /* moby class 1523 */) {
+        payload = obj->pvars;
+        if (obj->oclass != 0x5F3 /* moby class 1523 */) {
             return;
         }
         if (g_hero_flag_a != 0) {
@@ -127,7 +128,7 @@ void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
         *(s16 *)(payload + 0x40) = is_alternate;
     }
     obj = (u8 *)*slot;
-    *(TI128 *)(obj + 0x10) = *pos;
-    payload = *(u8 **)(obj + 0x68);
+    *(TI128 *)obj->position = *pos;
+    payload = obj->pvars;
     *(s16 *)(payload + 0x2E) = 1;
 }

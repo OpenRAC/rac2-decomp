@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -20,19 +21,19 @@ extern float g_particle_pair_scale_range[] __attribute__((sda));
 extern int g_particle_pair_kind __attribute__((sda));
 
 /* Emit two particles at opposite local offsets, including platform motion. */
-void entity_spawn_particle_pair(char *moby)
+void entity_spawn_particle_pair(Moby *moby)
 {
     float carryDelta[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     int side;
 
     qzero_nc(angles);
     if (*(void **)(state + 0x260)) {
-        moby_transform_point_and_rotation_by_parent(moby, *(void **)(state + 0x260), moby + 0x10, angles, carryDelta, angles);
-        FastVecSub(carryDelta, carryDelta, moby + 0x10);
+        moby_transform_point_and_rotation_by_parent(moby, *(void **)(state + 0x260), moby->position, angles, carryDelta, angles);
+        FastVecSub(carryDelta, carryDelta, moby->position);
     } else {
         qzero_nc(carryDelta);
     }
@@ -48,9 +49,9 @@ void entity_spawn_particle_pair(char *moby)
                       g_particle_pair_lift_speed[0] * (1.0f / 60.0f));
         FastVecAdd(velocity, velocity, carryDelta);
         randomValue = math_random_int_range(g_particle_pair_value_range[0], g_particle_pair_value_range[1]);
-        matrix_mul_vec3(position, position, moby + 0xC0);
+        matrix_mul_vec3(position, position, moby->rot_rows);
         randomValue = (unsigned char)randomValue;
-        FastVecAdd(position, position, moby + 0x10);
+        FastVecAdd(position, position, moby->position);
         scale = math_random_float_range(g_particle_pair_scale_range[0], g_particle_pair_scale_range[1]);
         randomByte = math_random_int_below(255);
         part_spawn_hero_relative(position, velocity, g_particle_pair_kind, scale, randomValue, (unsigned char)randomByte, 0);

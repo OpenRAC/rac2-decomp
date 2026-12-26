@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_l14_pool __attribute__((sda));
 extern char g_hero_position[];
 extern unsigned char g_sound_state[];
@@ -27,14 +28,14 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    or the player has moved to the other side of the object, start the turn (states 5 and 6),
    which steps func_L14_003DE360 until the angle at 0x80 reaches 0 or pi/2 and then stops the
    object's sound. */
-void swinging_mover_update_pal(char *self)
+void swinging_mover_update_pal(Moby *self)
 {
     float pos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float d1[4] __attribute__((aligned(16)));
     float d2[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     char **ent;
     float *dist;
     int i;
@@ -42,22 +43,22 @@ void swinging_mover_update_pal(char *self)
     int side;
     unsigned char *sound;
 
-    qcopy(pos, self + 0x10);
-    qcopy(rot, self + 0xF0);
+    qcopy(pos, self->position);
+    qcopy(rot, self->rot);
 
-    switch ((unsigned char)self[0x20]) {
+    switch ((unsigned char)(s8)self->state) {
     case 0:
-        *(unsigned short *)(self + 0x34) |= 0x100;
+        self->flags |= 0x100;
         *(float *)(vars + 0x7C) = 0.0087266471f;
         *(int *)(vars + 0x78) = -1;
         *(int *)(vars + 0x5C) |= 1;
         if (*(int *)(vars + 0x70) != 0) {
-            qcopy(vars + 0x90, self + 0x10);
+            qcopy(vars + 0x90, self->position);
             qcopy(vars + 0xA0, vars + 0x60);
             *(float *)(vars + 0x80) = 1.5707964f;
             moby_set_state(self, 4, -1);
         } else {
-            qcopy(vars + 0xA0, self + 0x10);
+            qcopy(vars + 0xA0, self->position);
             qcopy(vars + 0x90, vars + 0x60);
             *(float *)(vars + 0x80) = 0.0f;
             moby_set_state(self, 3, -1);
@@ -78,7 +79,7 @@ void swinging_mover_update_pal(char *self)
                 *ent = g_moby_l14_pool + (*(int *)(dist - 8) << 8);
                 FastVecSub(d1, *ent + 0x10, vars + 0xB0);
                 length = FastVecLength(d1);
-                if ((unsigned char)self[0x20] == 4) {
+                if ((unsigned char)(s8)self->state == 4) {
                     dist[0] = length;
                     dist[4] = *(float *)(vars + 0x84) - *(float *)(vars + 0x88) + length;
                 } else {
@@ -111,17 +112,17 @@ void swinging_mover_update_pal(char *self)
         }
         fast_dec_word_timer((int *)(vars + 0x8C));
         if (hero_is_current_selected_id(self) == 0) {
-            if (!(fast_vec_dist(g_hero_position, self + 0x10) < 30.0f)) {
+            if (!(fast_vec_dist(g_hero_position, self->position) < 30.0f)) {
                 break;
             }
             /* Which end the player is nearer; the object's own nearer end must differ. */
             side = fast_vec_dist(g_hero_position, vars + 0x90) > fast_vec_dist(g_hero_position, vars + 0xA0);
-            if ((side ^ (fast_vec_dist(self + 0x10, vars + 0x90) > fast_vec_dist(self + 0x10, vars + 0xA0))) == 0) {
+            if ((side ^ (fast_vec_dist(self->position, vars + 0x90) > fast_vec_dist(self->position, vars + 0xA0))) == 0) {
                 break;
             }
         }
         if (moby_count_used_child_slots(self) == 0 && *(int *)(vars + 0x8C) <= 0) {
-            if ((unsigned char)self[0x20] == 4) {
+            if ((unsigned char)(s8)self->state == 4) {
                 moby_set_state(self, 5, -1);
             } else {
                 moby_set_state(self, 6, -1);
@@ -172,6 +173,6 @@ void swinging_mover_update_pal(char *self)
         break;
     }
     moby_clear_dead_linked(self);
-    FastVecSub(delta, self + 0x10, pos);
-    mat_combine_and_store(vars + 0x20, delta, rot, self + 0xF0);
+    FastVecSub(delta, self->position, pos);
+    mat_combine_and_store(vars + 0x20, delta, rot, self->rot);
 }

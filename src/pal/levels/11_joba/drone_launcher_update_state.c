@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_float_range(float a, float b);
 extern void vec_scale_to_length(char *a0, void *a1, float f12);
 extern void FastVecAdd(void *a0, void *a1, void *a2);
@@ -34,9 +35,9 @@ extern int arena_is_point_in_inner_zone(u8 *, u8 *);
 
 /* The launcher's state handler: re-arms the shot, aims the head at the level's
    target and hands the launch to the level's helpers. */
-void drone_launcher_update_state_pal(char *moby)
+void drone_launcher_update_state_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float push[4];
     float jitter[4];
     float to_center[4];
@@ -48,16 +49,16 @@ void drone_launcher_update_state_pal(char *moby)
     char *voice;
     u8 *effect_obj;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         *(int *)(vars + 0x18) = (int)(vars + 0x60);
-        *(float *)(moby + 0x2C) *= 0.75f;
+        moby->scale *= 0.75f;
         *(int *)(vars + 0x1DC) = -1;
         *(u8 *)(vars + 0x48) = FloatToInt(15.0f);
         *(u8 *)(vars + 0x4A) = FloatToInt(12.0f);
         *(float *)(vars + 0x1D0) =
             math_random_float_range(-*(float *)(vars + 0x1D0), *(float *)(vars + 0x1D0)) *
             0.01745329424738884f;
-        *(u8 *)(moby + 0x30) = 0x80;
+        moby->update_dist = 0x80;
         *(int *)(vars + 0x1D4) = 1;
         *(float *)(vars + 0x1D8) *= 0.020000001f;
         moby_set_controller_speed_limits(moby, 0.040000003f, 2.0000002f,
@@ -76,19 +77,19 @@ void drone_launcher_update_state_pal(char *moby)
         *(short *)(vars + 0x1EC) = 0;
         drone_reset_to_idle_pal(moby);
     }
-    if (*(short *)(vars + 0x1FC) == 0 && *(u8 *)(moby + 0x20) != 0xE &&
+    if (*(short *)(vars + 0x1FC) == 0 && moby->state != 0xE &&
         g_hero_l11_input_blocked == 0) {
-        *(u16 *)(moby + 0x34) |= 0x400;
-        if (*(u8 *)(moby + 0x31) != 0) {
-            if (fast_vec_dist(moby + 0x10, g_camera_l11_position) < 24.0f) {
+        moby->flags |= 0x400;
+        if (moby->in_view != 0) {
+            if (fast_vec_dist(moby->position, g_camera_l11_position) < 24.0f) {
                 moby_update_ground_check(moby);
-                *(u8 *)(moby + 0x6F) = 0x16;
+                moby->shadow_range = 0x16;
             }
         }
     } else {
-        *(u16 *)(moby + 0x34) &= 0xFBFF;
+        moby->flags &= 0xFBFF;
     }
-    if (*(u8 *)(moby + 0x95) >= 2) {
+    if (moby->behavior >= 2) {
         if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x1DC)) == 0)
             *(int *)(vars + 0x1DC) = PlayMobySound(1, 4, moby);
     } else {
@@ -112,15 +113,15 @@ void drone_launcher_update_state_pal(char *moby)
         if (effect_obj != 0) {
             if (*(short *)(effect_obj + 0xAA) == 0xA03)
                 *(int *)(slot + 0x2C) = 0;
-            else if (*(u8 *)(moby + 0x31) == 0 && *(short *)(effect_obj + 0xAA) == 0xB89)
+            else if (moby->in_view == 0 && *(short *)(effect_obj + 0xAA) == 0xB89)
                 *(int *)(slot + 0x2C) = 0;
         }
     }
     aim_damage = moby_update_aim_target_strength_pal(moby, slot);
-    *(u8 *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     *(float *)(vars + 0x20) -= aim_damage;
     if (aim_damage != 0.0f) {
-        if (*(u8 *)(moby + 0x20) != 3 && *(u8 *)(moby + 0x20) != 0xE) {
+        if (moby->state != 3 && moby->state != 0xE) {
             vec_scale_to_length((char *)push, slot + 0x10, 1.2f);
             vec_random_direction(jitter, -0.2f, 0.2f);
             FastVecAdd(push, push, jitter);
@@ -128,8 +129,8 @@ void drone_launcher_update_state_pal(char *moby)
                 push[2] = math_random_float_range(0.0f, 0.0f) * 0.00040000002f;
                 push[3] = 5627.9248046875f;
             } else {
-                FastVecSub(to_center, arena_get_center_point(*(u8 **)(moby + 0xB8)),
-                              moby + 0x10);
+                FastVecSub(to_center, arena_get_center_point(moby->parent),
+                              moby->position);
                 to_center[2] = 0.0f;
                 vec_scale_to_length((char *)to_center, to_center, 1.0f);
                 dot = FastVecDot(push, to_center);
@@ -150,26 +151,26 @@ void drone_launcher_update_state_pal(char *moby)
         }
     }
     if (*(short *)(vars + 0x1FC) != 0) {
-        matrix_from_basis_rows(vars + 0x170, moby + 0xC0);
-        gravity_get_up_direction(moby + 0x10, vars + 0x1A0, 0);
-        if (arena_is_point_in_inner_zone(*(u8 **)(moby + 0xB8), (u8 *)(moby + 0x10)) == 0) {
+        matrix_from_basis_rows(vars + 0x170, moby->rot_rows);
+        gravity_get_up_direction(moby->position, vars + 0x1A0, 0);
+        if (arena_is_point_in_inner_zone(moby->parent, (u8 *)moby->position) == 0) {
             *(int *)(vars + 0x20) = 0;
             moby_set_state(moby, 0xE, 4);
         }
-        if (*(u8 *)(moby + 0x20) != 0xE) {
-            length = *(float *)(moby + 0x18);
-            effect_obj = arena_get_center_point(*(u8 **)(moby + 0xB8));
-            FastVecSub(push, moby + 0x10, effect_obj);
+        if (moby->state != 0xE) {
+            length = moby->position[2];
+            effect_obj = arena_get_center_point(moby->parent);
+            FastVecSub(push, moby->position, effect_obj);
             push[2] = 0.0f;
             if (func_L00_002EE290(push) > 225.0f) {
                 vec_scale_to_length((char *)push, push, 15.0f);
-                effect_obj = arena_get_center_point(*(u8 **)(moby + 0xB8));
-                FastVecAdd(moby + 0x10, push, effect_obj);
-                *(float *)(moby + 0x18) = length;
+                effect_obj = arena_get_center_point(moby->parent);
+                FastVecAdd(moby->position, push, effect_obj);
+                moby->position[2] = length;
             }
         }
     }
-    if (*(u8 *)(moby + 0x20) >= 2 && *(u8 *)(vars + 0x2E) == 2)
+    if (moby->state >= 2 && *(u8 *)(vars + 0x2E) == 2)
         drone_reset_to_idle_pal(moby);
     drone_update_lock_on(moby);
 }

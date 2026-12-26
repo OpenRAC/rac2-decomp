@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern volatile unsigned int * volatile g_dma_packet_cursor;
 extern void *F00300910_D_001B22A8 __attribute__((sda));
@@ -43,19 +44,19 @@ extern s32 FastTweenColor(s32, s32, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 
 /* Spawns the object's trail puff; when not suppressed and flag one of the resident word is set it also emits the tinted streak. */
-void part_spawn_trail_puff(char *obj, s32 quiet)
+void part_spawn_trail_puff(Moby *obj, s32 quiet)
 {
     V4 zero;
     V4 vec;
-    char *rec = *(char **)(obj + 0x68);
+    char *rec = obj->pvars;
     char *puff;
     char *pos;
     s32 tint, color;
 
     qzero(&zero);
     if (math_random_int_below(g_trail_puff_random_limit) == 0)
-        part_spawn_ground_effect(obj + 0x10, g_ground_effect_params[0], D_001AE920_blk[1], g_ground_effect_size, D_001AE900_blk[1], 0.0f, 2, math_random_int_below(1) ? -g_ground_effect_spread : g_ground_effect_spread, g_default_effect_vector, 0);
-    pos = obj + 0x10;
+        part_spawn_ground_effect(obj->position, g_ground_effect_params[0], D_001AE920_blk[1], g_ground_effect_size, D_001AE900_blk[1], 0.0f, 2, math_random_int_below(1) ? -g_ground_effect_spread : g_ground_effect_spread, g_default_effect_vector, 0);
+    pos = obj->position;
     puff = part_spawn_fading(pos, g_trail_puff_effect_id, *(u8 *)(rec + 0x41), 0, 0, 2, 0, g_trail_puff_lifetime);
     if (puff != 0)
         puff[2] = *g_particle_texture_pointers[0x98E];

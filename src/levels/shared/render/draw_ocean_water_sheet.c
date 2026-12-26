@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[0x228]; float f228, f22C; } WaterFog;
 typedef struct { char pad0[0x348]; short f348; char pad34A[0x1F4A]; int currentState; } WaterHero;
@@ -42,7 +43,7 @@ extern void raise_kernel_trap(void);
 
 /* Draws the level's water sheet: a fading edge strip and two scrolling layers of grid cells
  * around the camera. RAC1's draw_pokitaru_ocean is its counterpart. */
-void DrawOceanWaterSheet(unsigned char *owner)
+void DrawOceanWaterSheet(Moby *owner)
 {
     float edge_start[4], edge_offset[4], axis_x[4], axis_y[4], corner[4][4], top_edge[4], bottom_edge[4];
     WaterState *state;
@@ -54,7 +55,7 @@ void DrawOceanWaterSheet(unsigned char *owner)
     float range, height_above_water, wave_lift, cell_x, cell_y, blend;
 
     saved228 = g_water_fog.f228;
-    state = *(WaterState **)(owner + 0x68);
+    state = owner->pvars;
     saved22C = g_water_fog.f22C;
     if (g_hero_state.currentState != 28 && !g_hero_l06_override_flag) {
         g_water_fog.f228 = 255.0f;

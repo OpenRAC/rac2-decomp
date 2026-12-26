@@ -1,13 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 
@@ -47,15 +40,15 @@ extern s32 FastDecTimer(char *);
    the division is a statement of its own, and by one when the statement shares its source line
    with the two before it, as written here. */
 /* Keeps score of the arena's enemies and how much they and the hero have lost recently. */
-void arena_update_enemy_tally(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void arena_update_enemy_tally(Moby *actor) {
+    char *state = actor->pvars;
     u16 *group_ids;
 
     if (GROUP(0x40) != 0xFF) {
         group_ids = (u16 *)g_entity_group_lists[GROUP(0x40)];
         if (group_ids != 0) {
             u16 *idCursor = group_ids;
-            char *entity;
+            Moby *entity;
             s32 alive_count = 0;
             s32 kind;
             f32 health_sum = 0.0f;
@@ -63,17 +56,17 @@ void arena_update_enemy_tally(char *actor) {
 
             do {
                 entity = (char *)g_moby_l02_pool[0] + ((*idCursor & 0x7FFF) << 8);
-                if (entity != 0 && *(u8 *)(entity + 0x20) != 0xFE && *(u8 *)(entity + 0x20) != 0xFD &&
-                    *(u8 *)(entity + 0x20) != 1) {
-                    kind = *(s16 *)(entity + 0xAA);
+                if (entity != 0 && entity->state != 0xFE && entity->state != 0xFD &&
+                    entity->state != 1) {
+                    kind = entity->oclass;
                     if (kind == 0x9CA /* moby class 2506 */ || kind == 0xB22 /* moby class 2850 */ || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
-                        health = *(f32 *)(*(char **)(entity + 0x68) + 0x20);
+                        health = *(f32 *)(entity->pvars + 0x20);
                         health_sum += health;
                         if (health > 0.0f)
                             alive_count++;
                     } else if (kind == MOBY_CLASS_CHAINBLADE || kind == MOBY_CLASS_B2_BRAWLER_LEGS) {
                         alive_count++;
-                        health_sum += *(f32 *)(*(char **)(entity + 0x68) + 0x20);
+                        health_sum += *(f32 *)(entity->pvars + 0x20);
                     }
                 }
             } while ((s16)*idCursor++ >= 0);

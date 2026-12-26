@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; f32 f[4]; s32 i[4]; } Vec;
 typedef struct {
@@ -43,7 +44,6 @@ extern void DeleteMoby(void *moby);
 extern u8 **level_get_object_list(void);
 extern s32 level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag(u8 *a0, s32 a1);
-extern GateMoby *CreateMoby(s32 oclass);
 extern u8 *level_find_object_by_class_id(s32 a0);
 extern s32 level_get_saved_value_b(u8 *a0);
 extern void UpdateFeltzinMissionReward_us2(u8 *actor, s32 mission);
@@ -65,10 +65,10 @@ extern char *pickup_spawn_if_not_taken(void *pos, s32 a1, s32 a2, s32 a3);
    a pass within 1.25 units of the gate scores, otherwise the miss count rises and the next gate
    takes over. Twelve misses or func_L00_0042B730 fail the mission; once no gate is left, the
    reward is paid through func_US2_L05_00422530. */
-void UpdateFeltzinGateCourse_us2(u8 *actor)
+void UpdateFeltzinGateCourse_us2(Moby *actor)
 {
     struct { Vec up, pos, toward, away; } v;
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
     GatePath *path;
     GateMoby *gate;
     u8 *player;

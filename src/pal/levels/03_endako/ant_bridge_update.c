@@ -2,6 +2,7 @@
 /* func_PAL_L03_003CFF40, the PAL copy of func_L03_003CBE58: the same C, where scale D_L03_001B0438; wrap D_L03_001B0438 (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -54,20 +55,20 @@ extern f32  g_ant_bridge_angle_limit __attribute__((sda));
    does nothing.  The actor's angle is at 0xF4, its rate at 0x74 of the state. */
 void ant_bridge_update_pal(char *moby)
 {
-    char *obj = moby;
-    char *vars = *(char **)(obj + 0x68);
+    Moby *obj = moby;
+    char *vars = obj->pvars;
     char buf[0x40];
     char *offset_ptr;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         if (*(s32 *)(vars + 0x70) != -1) {
             moby_set_state(obj, 2, -1);
             offset_ptr = vars + 0x60;
-            FastVecSub(offset_ptr, g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10, obj + 0x10);
+            FastVecSub(offset_ptr, g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10, obj->position);
             *(s32 *)(vars + 0x7C) = -1;
             *(s32 *)(vars + 0x78) = 0;
-            matrix_from_basis_rows(buf, obj + 0xC0);
+            matrix_from_basis_rows(buf, obj->rot_rows);
             matrix_mul_vec3(offset_ptr, offset_ptr, buf);
         } else {
             moby_set_state(obj, 1, -1);
@@ -83,7 +84,7 @@ void ant_bridge_update_pal(char *moby)
         if (*(char **)(slot + 0x88) != obj || *(u8 *)(slot + 0x74) == 0) {
             *(s32 *)(vars + 0x7C) = PlayMobySound(0, 4, obj);
         }
-        moby_set_state_in_list(*(u8 *)(obj + 0x21), 4);
+        moby_set_state_in_list(obj->group, 4);
         moby_set_state(obj, 3, -1);
         break;
     }
@@ -94,9 +95,9 @@ void ant_bridge_update_pal(char *moby)
         f32 rate;
 
         *(f32 *)(vars + 0x74) = *(f32 *)(vars + 0x74)
-            + (*(f32 *)(obj + 0xF4) / (f32)(((int)(g_ant_bridge_divisor) * 5 + 2) / 6) + 0.00013962637f);
-        angle = *(f32 *)(obj + 0xF4) + *(f32 *)(vars + 0x74);
-        *(f32 *)(obj + 0xF4) = angle;
+            + (obj->rot[1] / (f32)(((int)(g_ant_bridge_divisor) * 5 + 2) / 6) + 0.00013962637f);
+        angle = obj->rot[1] + *(f32 *)(vars + 0x74);
+        obj->rot[1] = angle;
         if (1.69646013f < angle) {
             if (*(s32 *)(vars + 0x78) < 5) {
                 if (*(s32 *)(vars + 0x7C) != -1) {
@@ -109,7 +110,7 @@ void ant_bridge_update_pal(char *moby)
                 PlayMobySound(1, 0, obj);
                 (*(s32 *)(vars + 0x78))++;
             }
-            *(f32 *)(obj + 0xF4) = 1.69646013f;
+            obj->rot[1] = 1.69646013f;
             rate = *(f32 *)(vars + 0x74);
             if (0.0006981318f < rate) {
                 *(f32 *)(vars + 0x74) = rate * -0.5f;
@@ -119,8 +120,8 @@ void ant_bridge_update_pal(char *moby)
             }
         }
         target_pos = g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10;
-        matrix_mul_vec3(target_pos, vars + 0x60, obj + 0xC0);
-        FastVecAdd(target_pos, target_pos, obj + 0x10);
+        matrix_mul_vec3(target_pos, vars + 0x60, obj->rot_rows);
+        FastVecAdd(target_pos, target_pos, obj->position);
         break;
     }
     case 4: {
@@ -130,11 +131,11 @@ void ant_bridge_update_pal(char *moby)
 
         angle_limit = g_ant_bridge_angle_limit * 3.14159274f;
         *(f32 *)(vars + 0x74) = *(f32 *)(vars + 0x74)
-            + (*(f32 *)(obj + 0xF4) / (f32)(((int)(g_ant_bridge_divisor) * 5 + 2) / 6) + 0.00013962637f);
-        angle = *(f32 *)(obj + 0xF4) + *(f32 *)(vars + 0x74);
-        *(f32 *)(obj + 0xF4) = angle;
+            + (obj->rot[1] / (f32)(((int)(g_ant_bridge_divisor) * 5 + 2) / 6) + 0.00013962637f);
+        angle = obj->rot[1] + *(f32 *)(vars + 0x74);
+        obj->rot[1] = angle;
         if (angle_limit < angle) {
-            *(f32 *)(obj + 0xF4) = angle_limit;
+            obj->rot[1] = angle_limit;
             rate = *(f32 *)(vars + 0x74);
             if (0.0006981318f < rate) {
                 *(f32 *)(vars + 0x74) = rate * -0.5f;

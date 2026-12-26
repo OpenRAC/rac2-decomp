@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char *g_global_object_data __attribute__((sda));
 
@@ -93,7 +92,6 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_input_lock_state;
 extern int g_hero_action_blocked_flag;
-extern void moby_transform_joint_to_world(void *obj, int a, void *out);
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
 extern int coll_trace_projectile_to_impact(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
 extern int weapon_get_group(int surface);
@@ -115,12 +113,12 @@ extern void object_run_effect_if_active(char *arg);
    object types, or a ground normal too steep), then 0/1 wait for the player's input to
    start (player+0x1E0 = 120 and a sound), 2 spawns a func_L00_004005B0 object after the
    ctx+32 timer, 3 returns to 1 after the timer; D_00189E20 is the player block */
-void placement_object_update(char *obj)
+void placement_object_update(Moby *obj)
 {
     float pos[4], offset[4], normal[4];
     char *hit;
     int surface, blocked, ready;
-    char *ctx = *(char **)(obj + 104);
+    char *ctx = obj->pvars;
 
     {
         char *player = g_hero_state;
@@ -169,10 +167,10 @@ void placement_object_update(char *obj)
             *(int *)(player + 0x2534) = 40;
         }
     }
-    switch (*(unsigned char *)(obj + 32)) {
+    switch (obj->state) {
     case 0:
         g_placement_object_current = (int *)obj;
-        obj[32] = 1;
+        obj->state = 1;
         *(int *)(ctx + 40) = 1;
         *(int *)(ctx + 36) = 0;
     case 1: {
@@ -184,7 +182,7 @@ void placement_object_update(char *obj)
                 *(short *)(player + 0x1E0) = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation();
-                obj[32] = 2;
+                obj->state = 2;
                 *(int *)(ctx + 32) = 12;
                 *(int *)(ctx + 40) = 0;
             } else {
@@ -199,13 +197,13 @@ void placement_object_update(char *obj)
 
             *(char **)(spawn + 184) = obj;
             cancel_hero_item_animation();
-            obj[32] = 3;
+            obj->state = 3;
             *(int *)(ctx + 32) = 5;
         }
         break;
     case 3:
         if (fast_dec_word_timer(ctx + 32))
-            obj[32] = 1;
+            obj->state = 1;
         break;
     }
     ref_L00_004029E8_00(object_run_effect_if_active, obj);

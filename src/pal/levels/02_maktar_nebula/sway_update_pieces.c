@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef short s16;
-typedef int s32;
 extern s32 func_002F3220(char *, float);
 extern int fast_dec_word_timer(void *);
 extern s32 func_003D77F8(char *);
@@ -30,8 +28,8 @@ extern s32 moby_get_busy_flag(char *);
    opposite sign. The angle is then the third word of a vector func_002833F0 turns into a matrix,
    which multiplies the 64-byte records of D_L02_001B3B00 that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
-void sway_update_pieces_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void sway_update_pieces_pal(Moby *moby) {
+    char *state = moby->pvars;
     float matrix[12];
     float angle_copy[4];
     float angle_vec[4];

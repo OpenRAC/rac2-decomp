@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI16 __attribute__((mode(TI)));
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_charged_l23_blast_timer __attribute__((sda));
@@ -51,7 +52,7 @@ extern void moby_transform_joint_point(void *, int, void *);
 
 /* the boss shield: while it is down, takes the hits of the shots that reach it; while it is up,
    sums the strength of the live generators into the shield measure */
-void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
+void UpdateShieldHitsAndStrength_pal(Moby *moby) {
     char effect_pos[16];
     float spawn_vel[4];
     float joint_matrix[16];
@@ -63,11 +64,11 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
     boss_pick_strongest_generator();
     fast_dec_word_timer(&g_boss_fight_timer);
     if (*(int *)(boss_state + 0x60C) == -1 && *(char **)(boss_state + 0x610) == 0) {
-        FastVecScale(effect_pos, moby + 0xE0, g_boss_gun_vec_scale_a);
-        FastVecAdd(effect_pos, effect_pos, moby + 0x10);
+        FastVecScale(effect_pos, moby->rot_rows[2], g_boss_gun_vec_scale_a);
+        FastVecAdd(effect_pos, effect_pos, moby->position);
         qcopy(&g_boss_effect_position, effect_pos);
         shot = moby_get_hit(moby, 0x30000, 0);
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         FastDecTimer(boss_state + 0x26);
         if (shot != 0) {
             if (*(short *)(boss_state + 0x26) != 0 || *(int *)(boss_state + 0x604) != 0
@@ -79,7 +80,7 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
             if (shot != 0) {
                 boss_state[0x147] = 0xFF;
                 gfx_start_color_fade_pal(moby, boss_state + 0x140);
-                if (*(unsigned short *)(moby + 0x7C) != 0) {
+                if (moby->parts_left != 0) {
                     for (i = 0; i < 4; i++) {
                         float angle;
                         float speed;
@@ -92,12 +93,12 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
                         spawn_vel[1] = FastSin(angle) * speed;
                         spawn_vel[2] = 0.0f;
                         spawn_vel[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
-                        child = cam_moby_create_pal(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10,
-                                              moby + 0xF0, spawn_vel, 90.0f, 15.0f, 0xFF);
+                        child = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position,
+                                              moby->rot, spawn_vel, 90.0f, 15.0f, 0xFF);
                         if (child != 0)
                             *(void **)(child + 0x64) = (void *)moby_fade_out_update_pal;
                     }
-                    *(unsigned short *)(moby + 0x7C) = 0;
+                    moby->parts_left = 0;
                 }
                 part_l23_spawn_hit_sparks_pal(*(char **)(shot + 0x20));
                 *(float *)(boss_state + 0x20) -= *(float *)(shot + 0x2C);
@@ -124,7 +125,7 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
 
             moby_transform_joint_point(moby, *(int *)(boss_state + 0x60C) + 1, joint_matrix);
             FastVecScale(effect_pos, (char *)(joint_matrix + 4), g_boss_gun_vec_scale_b);
-            FastVecAdd(effect_pos, effect_pos, moby + 0x10);
+            FastVecAdd(effect_pos, effect_pos, moby->position);
             qcopy(&g_boss_effect_position, effect_pos);
             for (gen_index = 0; gen_index < 5; gen_index++) {
                 char *generator = ((char **)(boss_state + 0x358))[gen_index];
@@ -137,8 +138,8 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
                 }
             }
         } else {
-            FastVecScale(effect_pos, moby + 0xE0, g_boss_gun_vec_scale_a);
-            FastVecAdd(effect_pos, effect_pos, moby + 0x10);
+            FastVecScale(effect_pos, moby->rot_rows[2], g_boss_gun_vec_scale_a);
+            FastVecAdd(effect_pos, effect_pos, moby->position);
             qcopy(&g_boss_effect_position, effect_pos);
         }
         held_part = *(char **)(boss_state + 0x610);
@@ -153,7 +154,7 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
                 *(short *)(boss_state + 0x26) = 25;
             }
         }
-        if (*(unsigned short *)(moby + 0x7C) != 0)
+        if (moby->parts_left != 0)
             total += *(float *)(boss_state + 0x324) * (float)*(short *)(boss_state + 0x2F6);
         *(float *)(boss_state + 0x20) = total;
     }

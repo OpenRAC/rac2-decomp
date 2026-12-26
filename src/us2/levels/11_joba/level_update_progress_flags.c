@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L11_00399764, the v2.00 copy of func_L11_003983F0: the same two triggers, but the first
    no longer tests D_L11_001AED04 and D_L11_001AED00. The hero's fields 0x2294 and 0x24CC clear or set
@@ -40,15 +41,15 @@ extern s32 g_level_progress_flag MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 
 void level_update_progress_flags_us2(u8 *moby) {
-    u8 *moby_bytes = moby;
-    int state = moby_bytes[0x20];
-    int *vars = *(int **)(moby_bytes + 0x68);
+    Moby *moby_bytes = moby;
+    int state = moby_bytes->state;
+    int *vars = moby_bytes->pvars;
     int i;
 
     if (state != 1) {
         if (state < 2) {
             if (state == 0) {
-                moby_bytes[0x30] = 0xFF;
+                moby_bytes->update_dist = 0xFF;
                 g_creature_burst_count = 0;
                 moby_set_state(moby_bytes, 1, -1);
             }

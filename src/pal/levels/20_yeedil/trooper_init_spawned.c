@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     s32 a;
     s32 b;
@@ -16,27 +17,27 @@ extern void trooper_destroy_parts(char *);
 extern int moby_fuse_linked_objects(void *, void *, void *, Args, int);
 
 /* Sets up a spawned object at pos/rot; if it finds its slot it passes the three link words on. */
-int trooper_init_spawned_pal(char *obj, char *pos, char *rot)
+int trooper_init_spawned_pal(Moby *obj, char *pos, char *rot)
 {
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     u8 *bytes = (u8 *)(vars + 0x270);
     s32 i;
     Args arg;
     Args st;
     int ret;
 
-    *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) & 0xFFBE) | 0x1000;
-    *(s32 *)(obj + 0x98) = *(s32 *)(*(char **)(obj + 0x24) + 0x10);
+    obj->flags = (obj->flags & 0xFFBE) | 0x1000;
+    obj->collision = *(s32 *)(obj->pclass + 0x10);
     moby_set_state(obj, 2, 0);
     anim_start_immediate(obj, 2, 0);
-    *(u8 *)(obj + 0x7F) = 0;
-    *(f32 *)(obj + 0x48) = 1.0f;
+    obj->unk_7F = 0;
+    obj->anim_speed = 1.0f;
     for (i = 0; i < 12; i++)
         bytes[i] = math_random_int_range(0x40, 0xFE);
     *(s32 *)(vars + 0x27C) = 0;
-    qcopy(obj + 0x10, pos);
-    qcopy(obj + 0xF0, rot);
-    *(u16 *)(obj + 0x7C) = 0xF;
+    qcopy(obj->position, pos);
+    qcopy(obj->rot, rot);
+    obj->parts_left = 0xF;
     func_002A0F48(obj);
     if (trooper_spawn_parts_pal(obj, 1) == 0) {
         trooper_destroy_parts(obj);

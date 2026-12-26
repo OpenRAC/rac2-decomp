@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int L03_2518Quad __attribute__((mode(TI)));
 
@@ -16,12 +17,12 @@ extern f32 vec_length_xy(void *);
 extern float fast_arc_tan(float, float);
 
 /* Works out where the moby should aim and which angles it needs to face a target seen through the camera. */
-void cam_compute_aim_and_angles(u8 *self, f32 *aim, f32 *angles)
+void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
 {
     f32 rel[4] __attribute__((aligned(16)));
     f32 tilt[4] __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     f32 near;
     f32 x;
 
@@ -41,7 +42,7 @@ void cam_compute_aim_and_angles(u8 *self, f32 *aim, f32 *angles)
     transform_vector(aim, tilt, g_linked_effect_records[0] + *(s32 *)(state + 4) * 128);
     vec_clear_128(angles);
     qcopy(rel, g_hero_position);
-    rel[2] = *(f32 *)(self + 0x18);
+    rel[2] = self->position[2];
     FastVecSub(dir, rel, aim);
     dir[2] += 2.0f;
     angles[1] = -fast_arc_tan(vec_length_xy(dir), dir[2]);

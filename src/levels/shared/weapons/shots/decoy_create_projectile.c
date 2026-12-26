@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { int active; unsigned char kind; char pad05[0xDB]; } WeaponRecord;
 typedef struct { short count; short index[31]; } ProjectileList;
 extern char *g_hero_moby;
@@ -7,7 +8,6 @@ extern WeaponRecord g_weapon_l00_table[];
 extern ProjectileList g_decoy_moby_index_list MACRO_ADDR;
 extern s32 D_L00_001B1E9C_base __asm__("D_L00_001B1E9C") MACRO_ADDR;
 extern s16 D_L00_001B1FF0_list[] __asm__("D_L00_001B1FF0") MACRO_ADDR;
-extern char *CreateMoby(int);
 extern int part_alloc_effect_slot(void *, int, float, float, float);
 extern void hero_copy_field_to_moby(u8 *);
 extern void func_002A0F48(char *);
@@ -39,21 +39,21 @@ static __inline__ int projectile_upgraded_weapon(void) {
 }
 /* Creates a projectile and retires the oldest live entries when the shared list is full. */
 char *decoy_create_projectile(char *position, char *direction) {
-    char *actor = CreateMoby(MOBY_CLASS_DECOY);
+    Moby *actor = CreateMoby(MOBY_CLASS_DECOY);
     char *state, *hero, *oldest;
     int i, count, age, oldestAge;
     if (actor) {
-        *(unsigned char *)(actor + 0x30) = 0xFF;
-        *(unsigned short *)(actor + 0x32) = 0x1FF;
-        *(unsigned short *)(actor + 0x34) |= 0x100;
-        state = *(char **)(actor + 0x68);
-        qcopy(actor + 0x10, position);
+        actor->update_dist = 0xFF;
+        actor->draw_dist = 0x1FF;
+        actor->flags |= 0x100;
+        state = actor->pvars;
+        qcopy(actor->position, position);
         qcopy(state + 0x10, direction);
-        *(unsigned char *)(actor + 0x20) = 0;
+        actor->state = 0;
         hero = g_hero_moby;
-        qcopy(actor + 0xC0, hero + 0xC0);
-        qcopy(actor + 0xD0, hero + 0xD0);
-        qcopy(actor + 0xE0, hero + 0xE0);
+        qcopy(actor->rot_rows, hero + 0xC0);
+        qcopy(actor->rot_rows[1], hero + 0xD0);
+        qcopy(actor->rot_rows[2], hero + 0xE0);
         *(int *)(state + 0x30) = 0;
         *(int *)(state + 0x2C) = 0;
         *(int *)(state + 0x28) = 0;
@@ -78,9 +78,9 @@ char *decoy_create_projectile(char *position, char *direction) {
             oldest = 0;
             oldestAge = 0;
             for (i = 1; i <= D_L00_001B1FF0_list[0]; i++) {
-                char *candidate = (char *)(D_L00_001B1E9C_base + (D_L00_001B1FF0_list[i] << 8));
-                if (candidate && *(short *)(candidate + 0xAA) == MOBY_CLASS_DECOY && *(unsigned char *)(candidate + 0x20) < 4) {
-                    age = *(int *)(*(char **)(candidate + 0x68) + 0x3C);
+                Moby *candidate = (char *)(D_L00_001B1E9C_base + (D_L00_001B1FF0_list[i] << 8));
+                if (candidate && candidate->oclass == MOBY_CLASS_DECOY && candidate->state < 4) {
+                    age = *(int *)(candidate->pvars + 0x3C);
                     if (oldestAge <= age) { oldest = candidate; oldestAge = age; }
                 }
             }

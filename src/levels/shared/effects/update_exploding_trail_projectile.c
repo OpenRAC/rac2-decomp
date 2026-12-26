@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,47 +23,48 @@ extern int part_l00_alloc_effect_slot_2(void *,float,float,float,float,float);
 /* Moves a projectile, applies its explosion hit to nearby objects, and updates
  * its persistent trail record while active. */
 /* Updates the shot with moby class 3755: it flies forward leaving a spark trail, and when it blows up it hurts enemies nearby. */
-void UpdateExplodingTrailProjectile(char *arg)
+void UpdateExplodingTrailProjectile(Moby *arg)
 {
     float old[4],delta[4];
     char hit[48] __attribute__((aligned(16)));
-    char *ctx=*(char **)(arg+104);
+    char *ctx=arg->pvars;
     int n, count, boosted;
     char **objects;
-    char *obj,*entry,*power;
+    Moby *obj;
+    char *entry,*power;
     float force;
-    switch (*(unsigned char *)(arg+32)) {
+    switch (arg->state) {
     case 0:
         *(int *)(ctx+24)=-1;
-        *(unsigned char *)(arg+32)=1;
+        arg->state=1;
         *(float *)(ctx+28)=math_random_angle();
         break;
     case 1:
-        qcopy(old,arg+16);
-        FastVecAdd(arg+16,(int *)ctx,arg+16);
-        vec_transform_or_copy(arg+16,arg+16);
+        qcopy(old,arg->position);
+        FastVecAdd(arg->position,(int *)ctx,arg->position);
+        vec_transform_or_copy(arg->position,arg->position);
         shop_trigger_current_state_effect(ctx,ctx);
         part_steer_effect_direction(*(int *)(ctx+48),(int *)ctx,0);
-        vec_add_object_direction_scaled(arg+16,ctx,0.00083333335f);
+        vec_add_object_direction_scaled(arg->position,ctx,0.00083333335f);
         shot_handle_impact(arg,old);
-        if (*(float *)(arg+16)<2.0f || *(float *)(arg+16)>1021.0f ||
-            *(float *)(arg+20)<2.0f || *(float *)(arg+20)>1021.0f ||
-            *(float *)(arg+24)<2.0f || *(float *)(arg+24)>1021.0f) {
+        if (arg->position[0]<2.0f || arg->position[0]>1021.0f ||
+            arg->position[1]<2.0f || arg->position[1]>1021.0f ||
+            arg->position[2]<2.0f || arg->position[2]>1021.0f) {
             table_clear_entry_flag(*(int *)(ctx+48));
             DeleteMoby(arg);
             return;
         }
         break;
     case 2:
-        explosion_spawn(arg+16,0.5f,1,50,40,40,40,90,1,1,1);
-        n=coll_process_hit(arg+16,0,arg,0,3.0f);
+        explosion_spawn(arg->position,0.5f,1,50,40,40,40,90,1,1,1);
+        n=coll_process_hit(arg->position,0,arg,0,3.0f);
         if(n>0) {
             objects=g_area_hit_targets;
             count=n;
             do {
                 obj=*objects;
-                if (*(short *)(*(char **)(obj+36)+70)==5 || (*(unsigned short *)(obj+52)&0x4000)) {
-                    FastVecSub(delta,obj+16,arg+16);
+                if (*(short *)(obj->pclass+70)==5 || (obj->flags&0x4000)) {
+                    FastVecSub(delta,obj->position,arg->position);
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
                     force=10.0f;
@@ -73,7 +75,7 @@ void UpdateExplodingTrailProjectile(char *arg)
                     *(TI128 *)(hit)=*(TI128 *)(delta);
                     *(float *)(hit+12)=5627.9248046875f;
                     hit[25]=3; *(int *)(hit+32)=1; hit[24]=5;
-                    *(unsigned short *)(hit+26)=*(unsigned short *)(obj+170);
+                    *(unsigned short *)(hit+26)=(u16)obj->oclass;
                     QueueMobyImpact(obj,hit);
                     StartAttachedEffect(obj,78,*(int *)(*(char **)(ctx+52)+184));
                 }
@@ -89,16 +91,16 @@ void UpdateExplodingTrailProjectile(char *arg)
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,arg);
-    *(TI128 *)(delta)=*(TI128 *)(arg+16);
+    *(TI128 *)(delta)=*(TI128 *)arg->position;
     part_spawn_spark_trail_between_points(arg,delta,old);
-    FastVecAdd((char *)delta,arg+16,ctx+32);
+    FastVecAdd((char *)delta,arg->position,ctx+32);
     FastVecAdd(hit,(char *)old,ctx+32);
     part_spawn_spark_trail_between_points(arg,delta,hit);
     if (*(int *)(ctx+24)==-1)
-        *(int *)(ctx+24)=part_l00_alloc_effect_slot_2(arg+16,5.0f,0.0f,1.0f,0.8f,0.25f);
+        *(int *)(ctx+24)=part_l00_alloc_effect_slot_2(arg->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
         entry=g_light_table+32**(int *)(ctx+24);
-        qcopy(entry+16,arg+16);
+        qcopy(entry+16,arg->position);
         *(float *)(entry+24)+=1.0f;
         *(float *)(entry+28)=5.0f;
         *(float *)entry=1.0f; *(float *)(entry+4)=0.8f;

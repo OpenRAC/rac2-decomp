@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
-extern u8 *CreateMoby(int);
+#include "structs/moby.h"
 extern float math_random_angle(void);
 extern void matrix_from_basis_rows(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -36,12 +36,12 @@ u8 *beam_spawn(u8 *owner, u8 *support, void *first, void *second, float scale)
     u8 *vars;
     u8 *next;
     u8 *supportPosition;
-    u8 *beam = CreateMoby(0xE28 /* moby class 3624 */);
+    Moby *beam = CreateMoby(0xE28 /* moby class 3624 */);
     if (beam != 0) {
-        qcopy(beam + 0x10, owner + 0x10);
-        vars = *(u8 **)(beam + 0x68);
-        beam[0x30] = 255;
-        *(u8 **)(beam + 0xB8) = owner;
+        qcopy(beam->position, owner + 0x10);
+        vars = beam->pvars;
+        beam->update_dist = 255;
+        beam->parent = owner;
         qcopy(vars, first);
         next = vars + 0x10;
         qcopy(next, second);

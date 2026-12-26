@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_path_l05_entry_table MACRO_ADDR;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern char *g_linked_point_table MACRO_ADDR;
@@ -16,8 +17,8 @@ extern void ship_restore_settings(void);
 void ship_respawn_at_best_saved_slot_pal(char *obj)
 {
     char *entry = *(char **)(g_path_l05_entry_table + *(short *)(obj + 0x84) * 32 + 0x1C);
-    char *self = g_feltzin_target_mobys + (*(s32 *)(entry + 0x20) << 8);
-    char *state = *(char **)(self + 0x68);
+    Moby *self = g_feltzin_target_mobys + (*(s32 *)(entry + 0x20) << 8);
+    char *state = self->pvars;
     s32 best = -1;
     s32 second = -1;
     float next = 0.0f;
@@ -29,7 +30,7 @@ void ship_respawn_at_best_saved_slot_pal(char *obj)
     for (i = 0; i < 9; i++) {
         s32 *slot = (s32 *)(state + 0x21C) + i;
         if (*slot >= 0) {
-            float score = fast_vec_dist(self + 0x10, g_linked_point_table + (*slot << 7) + 0x30);
+            float score = fast_vec_dist(self->position, g_linked_point_table + (*slot << 7) + 0x30);
             if (top < score) {
                 next = top;
                 second = best;
@@ -47,7 +48,7 @@ void ship_respawn_at_best_saved_slot_pal(char *obj)
     rec = g_linked_point_table + (pick << 7);
     qcopy(obj + 0x30, rec + 0x30);
     qcopy(g_ship_saved_position, obj + 0x30);
-    qcopy(self + 0x10, obj + 0x30);
+    qcopy(self->position, obj + 0x30);
     vec_scale_to_length(obj, rec, 1.0f);
     vec_scale_to_length(obj + 0x10, rec + 0x10, 1.0f);
     vec_scale_to_length(obj + 0x20, rec + 0x20, 1.0f);

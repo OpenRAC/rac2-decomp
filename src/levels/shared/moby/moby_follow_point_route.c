@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 extern void *state_get_stored_pointer_value(void);
 extern void moby_init_effect_from_table(void *);
@@ -28,15 +29,15 @@ extern u8 g_sound_state[];
 typedef struct { u8 pad[0x11C]; int mode; } Movement;
 /* Moves the object along a route of points each frame and restarts it from the route start
    when it is new. */
-void moby_follow_point_route(u8 *actor)
+void moby_follow_point_route(Moby *actor)
 {
     Vector direction, facing;
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
     u8 *movement;
     char *path;
     int one, mode;
-    if (actor[0x20] == 0) {
-        actor[0x30] = 0xFF;
+    if (actor->state == 0) {
+        actor->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0)
             return;
         moby_init_effect_from_table(actor);
@@ -54,10 +55,10 @@ void moby_follow_point_route(u8 *actor)
     if (*(int *)(state + 0x1B8) == 0) {
         *(int *)(state + 0x1B8) = one;
         *(int *)(state + 0x1BC) = one;
-        qcopy(actor + 0x10, path + 0x10);
+        qcopy(actor->position, path + 0x10);
         *(int *)(state + 0x1BC) = 2;
         follower_set_push_vector(actor, path + 0x20);
-        FastVecSub(movement + 0x90, movement + 0x60, actor + 0x10);
+        FastVecSub(movement + 0x90, movement + 0x60, actor->position);
         vec_scale_to_length(movement + 0x90, movement + 0x90, 1.0f);
         *(int *)(movement + 0x130) = 2000000;
     } else if (follower_has_reached_target(actor) != 0) {
@@ -81,9 +82,9 @@ void moby_follow_point_route(u8 *actor)
             ((Movement *)movement)->mode = mode;
             other = (u8 *)g_feltzin_target_mobys + (*(int *)(state + 0x1B0) << 8);
             *(u8 **)(movement + 0x120) = other;
-            if (fast_vec_dist(other + 0x10, actor + 0x10) < 15.0f) {
+            if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
                 float alignment;
-                FastVecSub(&direction, actor + 0x10, *(u8 **)(movement + 0x120) + 0x10);
+                FastVecSub(&direction, actor->position, *(u8 **)(movement + 0x120) + 0x10);
                 vec_scale_to_length(&direction, &direction, 1.0f);
                 vec_scale_to_length(&facing, *(u8 **)(movement + 0x120) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);

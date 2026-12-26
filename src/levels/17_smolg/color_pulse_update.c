@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 extern s32 g_path_l17_table[];
@@ -92,39 +93,39 @@ extern void add_vectors(void *, void *, void *);
 
 /* Blows the player along the direction it faces, like a fan, while the player stands in
    front of it (moby class 2478). */
-void fan_l17_update(u8 *moby)
+void fan_l17_update(Moby *moby)
 {
-    f32 *vars = *(f32 **)(moby + 0x68);
+    f32 *vars = moby->pvars;
     TI128 here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
     vars[2] = g_fan_var_value;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) - 0.05f;
-        moby[0x20] = 1;
-        *(u16 *)(moby + 0x34) |= 0x41;
+        moby->position[2] = moby->position[2] - 0.05f;
+        moby->state = 1;
+        moby->flags |= 0x41;
         break;
     case 1:
         break;
     case 2:
-        if (!(g_hero_state.z < *(f32 *)(moby + 0x18))) {
+        if (!(g_hero_state.z < moby->position[2])) {
             break;
         }
-        if (!(FastDiffRots(*(f32 *)(moby + 0xF8),
-                          fast_arc_tan(g_hero_state.x - *(f32 *)(moby + 0x10),
-                                      g_hero_state.y - *(f32 *)(moby + 0x14))) < 1.5707965f)) {
+        if (!(FastDiffRots(moby->rot[2],
+                          fast_arc_tan(g_hero_state.x - moby->position[0],
+                                      g_hero_state.y - moby->position[1])) < 1.5707965f)) {
             break;
         }
         if (g_hero_state.w340 != 0) {
             break;
         }
-        moby[0x20] = 3;
+        moby->state = 3;
         vars[3] = 0;
         /* fall through */
     case 3:
         if (g_hero_state.w340 != 0) {
-            moby[0x20] = 1;
+            moby->state = 1;
             break;
         }
         here = *(TI128 *)&g_hero_state.x;
@@ -133,22 +134,22 @@ void fan_l17_update(u8 *moby)
         } else {
             ApproachValue(vars + 3, 0.0f, vars[2] * 0.0005555556272156537f);
         }
-        dir[0] = FastCos(*(f32 *)(moby + 0xF8)) * vars[3];
-        dir[1] = FastSin(*(f32 *)(moby + 0xF8)) * vars[3];
+        dir[0] = FastCos(moby->rot[2]) * vars[3];
+        dir[1] = FastSin(moby->rot[2]) * vars[3];
         dir[2] = 0;
         add_vectors(&here, (u8 *)&g_hero_state + 0x100, dir);
         break;
     }
-    if (moby[0x20] != 3) {
-        if (*(f32 *)(moby + 0x18) <= g_hero_state.z) {
+    if (moby->state != 3) {
+        if (moby->position[2] <= g_hero_state.z) {
             *(TI128 *)dir = *(TI128 *)&g_hero_state.x;
             if (coll_is_point_inside_bounds(moby, (TI128 *)dir, vars[0], vars[1])) {
-                moby[0x20] = 2;
+                moby->state = 2;
                 return;
             }
         }
-        if (moby[0x20] != 3) {
-            moby[0x20] = 1;
+        if (moby->state != 3) {
+            moby->state = 1;
         }
     }
 }
@@ -174,9 +175,9 @@ typedef struct {
 
 /* Walks the id list of the state's group and sets the state's mode word to 0x57 for every id
    that has an entity, stopping at the first that has none. */
-void grulch_activate_group_members(u8 *moby)
+void grulch_activate_group_members(Moby *moby)
 {
-    L17GroupState *state = *(L17GroupState **)(moby + 0x68);
+    L17GroupState *state = moby->pvars;
     u16 *group_ids;
     u8 *entity;
 
@@ -217,18 +218,18 @@ void grulch_update_animation(s32 moby) {
    releases it. */
 extern float fast_vec_dist(void *, void *);
 
-int ClaimNearestObjectSlot(char *object)
+int ClaimNearestObjectSlot(Moby *object)
 {
     char *base = (char *)g_moby_l17_pool;
-    int index = (object - base) >> 8;
-    char *state = *(char **)(object + 0x68);
+    int index = ((char *)object - base) >> 8;
+    char *state = object->pvars;
     int other;
     char *target;
     float *nearest;
     float *best;
     float distance;
 
-    if (*(u8 *)(object + 0x21) == 0xFF)
+    if (object->group == 0xFF)
         return 1;
     other = **(int **)(state + 0x720);
     if (other == -1 || (target = base + (other << 8)) == 0
@@ -236,7 +237,7 @@ int ClaimNearestObjectSlot(char *object)
         **(int **)(state + 0x720) = index;
         **(int **)(state + 0x748) = 1;
         nearest = *(float **)(state + 0x74C);
-        *nearest = fast_vec_dist(object + 0x10, state + 0x240);
+        *nearest = fast_vec_dist(object->position, state + 0x240);
         return 0;
     }
     if (**(int **)(state + 0x748) == 1) {
@@ -244,7 +245,7 @@ int ClaimNearestObjectSlot(char *object)
             **(int **)(state + 0x748) = 2;
             return 1;
         }
-        distance = fast_vec_dist(object + 0x10, state + 0x240);
+        distance = fast_vec_dist(object->position, state + 0x240);
         best = *(float **)(state + 0x74C);
         if (distance < *best) {
             **(int **)(state + 0x720) = index;
@@ -325,9 +326,9 @@ extern int subtitle_request_voice_line(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
    that entity dies. */
-void UpdateProximityPickup(unsigned char *moby)
+void UpdateProximityPickup(Moby *moby)
 {
-    int *vars=*(int **)(moby+0x68);
+    int *vars=moby->pvars;
     unsigned short id;
     unsigned char *position;
     int pass,sign,count;
@@ -335,16 +336,16 @@ void UpdateProximityPickup(unsigned char *moby)
     float size,ang,speed,scale;
     float vel[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
-    if(moby[0x20]!=0) goto inactive;
-    id=*(unsigned short *)(moby+0xb2);
+    if(moby->state!=0) goto inactive;
+    id=(u16)moby->uid;
     if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
     {
         bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
         if(id&1) bits=(bits>>4)&7; else bits=bits&7;
         if(bits) goto remove_self;
-        position=moby+0x10;
+        position=moby->position;
         {
-            *(float *)(moby+0xf8)=FastAddRotations(*(float *)(moby+0xf8),0.087266474f);
+            moby->rot[2]=FastAddRotations(moby->rot[2],0.087266474f);
             pass=1;
             do {
                 size=math_random_float_range(2.0f,5.0f);
@@ -364,7 +365,7 @@ void UpdateProximityPickup(unsigned char *moby)
                 unsigned short pickupId;
                 unsigned char *counter;
                 g_grulch_reachable_flag=1;
-                pickupId=*(unsigned short *)(moby+0xb2);
+                pickupId=(u16)moby->uid;
                 if(pickupId&1) {
                     counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
                     if(((*counter>>4)&7)!=7)*counter+=16;
@@ -374,7 +375,7 @@ void UpdateProximityPickup(unsigned char *moby)
                 }
                 if(*(int *)vars!=-1) {
                     ((unsigned short *)moby)[0x1a]|=1;
-                    moby[0x31]=0;
+                    moby->in_view=0;
                     moby_set_flag_bit(&entity_base_ptr[*vars],1);
                     moby_set_state(moby,1,-1);
                 } else goto remove_self;

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
 extern float moby_get_anim_value(char *);
@@ -11,12 +13,12 @@ extern char *g_swamp_patrol_positions __attribute__((sda));
 extern struct { unsigned char prefix[0x80]; Vector position; unsigned char unused90[8]; float heading; } g_hero_state;
 
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
-void gold_bolt_cam_update(char *object)
+void gold_bolt_cam_update(Moby *object)
 {
-    int *state = *(int **)(object + 0x68);
+    int *state = object->pvars;
     Vector position, rotation, first, second;
     float weight, heading, value;
-    if (*(unsigned char *)(object + 0x42) == 1)
+    if (object->seq == 1)
         value = moby_get_anim_value(object);
     else
         value = 170.0f;

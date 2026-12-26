@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
@@ -50,7 +51,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
    D_L02_001A8F00 is zero a spark of the second kind is thrown from a random point on a random
    segment, falling at a speed drawn between the last two range words. */
 /* Draws a wavy glowing beam from the object to a target object and throws off sparks along it. */
-void DrawWavyBeamToTarget(u8 *moby) {
+void DrawWavyBeamToTarget(Moby *moby) {
     SparkRange range = g_spark_l02_range_2;
     SparkSizes sizes = g_spark_sizes;
     SparkColours colours = g_spark_colours;
@@ -78,9 +79,9 @@ void DrawWavyBeamToTarget(u8 *moby) {
     amplitude = 1.0f;
     *(TI128 *)&beam_start = 0;
     beam_start.z = 1.5f;
-    state = *(u8 **)(moby + 0x68);
-    matrix_mul_vec3(&beam_start, &beam_start, moby + 0xC0);
-    FastVecAdd(&beam_start, &beam_start, moby + 0x10);
+    state = moby->pvars;
+    matrix_mul_vec3(&beam_start, &beam_start, moby->rot_rows);
+    FastVecAdd(&beam_start, &beam_start, moby->position);
     FastVecSub(&segment_step, g_matrix_l02_record_table + (*(s32 *)state << 7) + 0x30, &beam_start);
     FastVecScale(&segment_step, &segment_step, amplitude / IntToFloat(12));
     qcopy(&points[0], &beam_start);

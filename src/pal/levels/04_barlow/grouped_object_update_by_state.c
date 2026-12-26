@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char reserved00[0x1830];
@@ -22,7 +22,7 @@ extern void water_update_ripple_patches(void *);
 extern void water_add_splash_entry(void *, float);
 
 /* Runs the water controller of a grouped object by its state: init and update, update only, or advance (PAL). */
-void grouped_object_update_by_state_pal(char *moby)
+void grouped_object_update_by_state_pal(Moby *moby)
 {
     char *state;
     L04DispatchGlobals *globals = &g_hero_state;
@@ -30,7 +30,7 @@ void grouped_object_update_by_state_pal(char *moby)
     if (player && *(short *)(player + 0xAA) == 0x45 &&
         (unsigned char)player[0x20] != 0xFE && (unsigned char)player[0x20] != 0xFD &&
         globals->mode == 0x31) return;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     if (state) {
         int index = *(int *)(state + 0x18);
         int increment = 1;
@@ -51,7 +51,7 @@ void grouped_object_update_by_state_pal(char *moby)
             args[11] = (int)group_run_shared_routine;
             args[12] = (int)gfx_add_draw_callback_third;
             args[10] = (int)moby;
-            switch ((unsigned char)moby[0x20]) {
+            switch ((unsigned char)(s8)moby->state) {
             case 0:
                 water_init_object_pal(args);
                 water_add_splash_entry(moby, *(float *)(state + 0x28));

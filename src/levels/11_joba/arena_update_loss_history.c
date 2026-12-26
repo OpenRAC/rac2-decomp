@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 #define S16(p,o) (*(short *)((p)+(o)))
 #define U16(p,o) (*(unsigned short *)((p)+(o)))
@@ -15,9 +16,9 @@ extern int FastDecTimer(short *);
  * the four-slot history and stores their weighted sum at 0x14C. Built with -g:
  * the debug line layout gives retail's single nop before div.s. */
 /* Counts the fighters still alive and their health, and keeps a short history of how many were lost recently. The arena uses that history to judge how well the player is doing. */
-void arena_update_loss_history(u8 *object)
+void arena_update_loss_history(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     short *list;
     short *groupList;
     int active, i, slot, kind;
@@ -37,7 +38,7 @@ void arena_update_loss_history(u8 *object)
     groupList = (short *)g_group_id_lists[I32(state,0xc0)];
     if (groupList == 0) return;
     list = groupList;
-    if (object[0x20] == 9 && object[0xbc] == 0) return;
+    if (object->state == 9 && object->unk_BC == 0) return;
     ((struct StateClassCount *)state)->count = 0;
     active=0; total=0.0f;
     members=g_moby_l11_table;

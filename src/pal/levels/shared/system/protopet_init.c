@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 FloatToInt(float);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void moby_set_state(u8 *, s32, s32);
@@ -32,9 +33,9 @@ typedef struct {
 } InitializationFields;
 
 /* Sets up a new Protopet: its timings, speeds, sizes and starting animation. */
-void protopet_init_pal(u8 *object)
+void protopet_init_pal(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     s16 mode;
     s32 configuration;
     InitializationFields *settings = (InitializationFields *)state;
@@ -64,17 +65,17 @@ void protopet_init_pal(u8 *object)
     *(float *)(state + 0x110) = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.005026549f, 0.25132746f);
     if (*(s32 *)(state + 0x260) != -1) *(s32 *)(state + 0x13C) = *(s32 *)(state + 0x260);
-    *(float *)(state + 0x268) = *(float *)(object + 0x2C);
+    *(float *)(state + 0x268) = object->scale;
     if (*(s32 *)(state + 0x280) != -1) *(u8 **)(state + 0x258) = g_moby_l18_table + (*(s32 *)(state + 0x280) << 8);
-    *(s32 *)(object + 0x98) = *(s32 *)(*(u8 **)(object + 0x24) + 0x10);
+    object->collision = *(s32 *)(object->pclass + 0x10);
     moby_set_state(object, 6, 2);
     mode = *(s16 *)(state + 0x296);
     if (mode == 14) {
         if (*(s32 *)(state + 0x26C) != -1) moby_set_state(object, 14, 2);
     } else if (mode == 1) protopet_reset_to_idle(object);
     else if (mode == 2) moby_set_state(object, 2, 0);
-    qcopy((state + 0x210), (object + 0x10));
-    qcopy((state + 0x220), (object + 0xF0));
+    qcopy((state + 0x210), object->position);
+    qcopy((state + 0x220), object->rot);
     moby_set_table_entry_byte(object, 0, 3);
 }
 
@@ -90,25 +91,25 @@ extern void protopet_set_ready_flag(u8 *);
 extern s32 g_hero_current_state;
 
 /* Checks if the Protopet was hit or lost its target, and switches its state when needed. */
-void protopet_check_hit_target_pal(u8 *object)
+void protopet_check_hit_target_pal(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     u8 *contact;
     u8 saved;
     u64 mode;
     contact = moby_get_hit(object, 0x10000, 1);
     if (contact && *(u8 **)(contact + 0x20) && *(s16 *)(*(u8 **)(contact + 0x20) + 0xAA) == 0xF9E /* moby class 3998 */) {
-        if (object[0x20] < 6 || object[0x20] == 19 || object[0x20] == 18) return;
+        if (object->state < 6 || object->state == 19 || object->state == 18) return;
         moby_set_state(object, 18, -1);
         return;
     }
-    saved = object[0x94];
+    saved = object->prev_state;
     if (moby_apply_damage_to_object_pal(object, state + 0x50, 0)) {
-        if (object[0x94] == 17 || object[0x94] == 8 || object[0x94] == 9 || object[0x94] == 16 || object[0x94] == 10 || object[0x94] == 7) object[0x94] = saved;
-        if (object[0x94] != 14) group_update_members(object);
+        if (object->prev_state == 17 || object->prev_state == 8 || object->prev_state == 9 || object->prev_state == 16 || object->prev_state == 10 || object->prev_state == 7) object->prev_state = saved;
+        if (object->prev_state != 14) group_update_members(object);
     }
-    object[0xA8] = 255;
-    if (*(float *)(object + 0x18) < 90.0f || (*(float *)(state + 0x2A0) != -1.0f && *(float *)(object + 0x18) < *(float *)(state + 0x2A0))) protopet_end_action(object, 0);
+    object->hit_slot = 255;
+    if (object->position[2] < 90.0f || (*(float *)(state + 0x2A0) != -1.0f && object->position[2] < *(float *)(state + 0x2A0))) protopet_end_action(object, 0);
     if (state[0x2E] == 2) {
         protopet_end_action(object, 1);
         return;
@@ -118,16 +119,16 @@ void protopet_check_hit_target_pal(u8 *object)
         SetDeathBits_pal(object, 0, 1);
         goto stop;
     }
-    mode = object[0x20];
+    mode = object->state;
     if (*(s32 *)(state + 0x180) > 300 && mode != 2) goto stop;
-    if ((u8)mode >= 6 && *(s32 *)(state + 0x260) != -1 && !point_in_path_xy_by_id((s32)(object + 0x10), *(s32 *)(state + 0x260), 0)) {
+    if ((u8)mode >= 6 && *(s32 *)(state + 0x260) != -1 && !point_in_path_xy_by_id((s32)object->position, *(s32 *)(state + 0x260), 0)) {
 stop:
         protopet_end_action(object, 0);
         return;
     }
     *(s32 *)(state + 0x248) = weapon_select_aim_target(object, *(s32 *)(state + 0x240), 0, 0, *(float *)(state + 0x244), 0.0f);
     if (*(u8 **)(state + 0x258)) protopet_set_ready_flag(*(u8 **)(state + 0x258));
-    if (g_hero_current_state == 0x6F && (u32)(object[0x20] - 9) < 4) moby_set_state(object, 6, -1);
+    if (g_hero_current_state == 0x6F && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
 }
 
 

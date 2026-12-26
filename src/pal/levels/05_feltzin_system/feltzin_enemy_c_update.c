@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern void vec_clear_128(char *block);
@@ -33,20 +34,20 @@ extern void feltzin_enemy_init_position_fast_pal(char *obj);
 /* Per-frame update. On the first frame it initializes the object and, if state+0x264 is set, clears
    the owners of the 128 interpolation records; afterwards it points the record at moby state+0x260
    and runs func_PAL_L05_00421BC0 unless func_00283DB8 returns -1 for the object's position. */
-void feltzin_enemy_c_update_pal(char *object)
+void feltzin_enemy_c_update_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     Target05 *motion;
     Vec buf;
 
-    if (*(unsigned char *)(object + 0x20) == 0) {
-        *(unsigned char *)(object + 0x30) = 0xFF;
+    if (object->state == 0) {
+        object->update_dist = 0xFF;
         if (state_get_stored_pointer_value(object) == 0)
             return;
         feltzin_enemy_init_position_fast_pal(object);
         anim_start_blended_pal(object, 1, 0, 0);
         vec_clear_128((char *)&buf);
-        *(float *)(object + 0x48) = math_random_float_range(0.9f, 1.1f);
+        object->anim_speed = math_random_float_range(0.9f, 1.1f);
         if (*(int *)(state + 0x264) != 0) {
             char *base;
             int *rec_owner;
@@ -83,8 +84,8 @@ void feltzin_enemy_c_update_pal(char *object)
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
             fast_dec_word_timer(state + 0x268);
-            qcopy(&buf, object + 0x10);
-            buf.f[3] = *(float *)(object + 0xC) * 0.00097656f;
+            qcopy(&buf, object->position);
+            buf.f[3] = object->bsphere[3] * 0.00097656f;
             if (fast_bsphere_check((char *)&buf, 100.0f) != -1)
                 tail_trail_spawn_burst_pal(object);
         }

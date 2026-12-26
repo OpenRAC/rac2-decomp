@@ -1,7 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L02_00445550, the PAL copy of func_L02_0043FA98: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale func_002F3158(func_0031E808(135.0f, 225.0f)); rename func_002F1BE0 becomes func_00282978; rename func_0031E808 becomes func_002A7878; rename func_0031E3C0 becomes func_PAL_002A7E68; rename func_002F3158 becomes func_00283CF0. */
 
-typedef unsigned char u8;
 
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -48,21 +49,21 @@ extern int FloatToInt(float);
 
 /* Picks the evasive state the object should take while the resident timer runs. */
 void moby_pick_evasive_anim_state_pal(u8 *moby) {
-    u8 *self = moby;
-    u8 *effect = *(u8 **)(self + 0x68);
+    Moby *self = moby;
+    u8 *effect = self->pvars;
     int state;
 
     if (FastDecTimer(effect + 0x48) == 0)
         return;
     if (*(int *)(effect + 0x44) != 0 || math_random_float_range(0.0f, 1.0f) < 0.8f) {
-        if (*(u8 *)(self + 0x42) != 1)
+        if (self->seq != 1)
             state = 1;
         else
             state = 2;
-        if (*(u8 *)(self + 0x43) != state)
+        if (self->next_seq != state)
             anim_start_blended_pal(self, state, 0, 0x19);
     } else {
-        if (*(u8 *)(self + 0x43) != 0)
+        if (self->next_seq != 0)
             anim_start_blended_pal(self, 0, 0, 0x19);
     }
     *(short *)(effect + 0x48) = (((int)(FloatToInt(math_random_float_range(135.0f, 225.0f))) * 5 + 2) / 6);

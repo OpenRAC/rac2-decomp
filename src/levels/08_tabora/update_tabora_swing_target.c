@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 coll_test_point_against_shapes(void *, s32, s32, s32, s32);
 extern s32 func_001163B0(void);
@@ -11,9 +12,9 @@ extern char g_hero_position[];
 
 /* A swinging camera target: unless it is still easing in, it either holds its rest
    point, follows the hero, or jumps to a random point on its anchor's ring. */
-void UpdateTaboraSwingTarget(char *obj)
+void UpdateTaboraSwingTarget(Moby *obj)
 {
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *target = vars + 0x180;
     float lo, hi, r;
     float c;

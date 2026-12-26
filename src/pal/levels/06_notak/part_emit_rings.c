@@ -3,6 +3,7 @@
    1/60 becomes 0x3CA3D70B, one ulp above 1/50, written 0.020000001f; the callee is PAL's
    func_PAL_L06_00469110. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastCos(float);
@@ -17,7 +18,7 @@ extern char *part_spawn_spark_moby_pal(char *moby, float *position, float *veloc
  * the 0.0f a second use, so loop.c keeps it in a callee-saved register
  * instead of substituting it into the single call argument. This unit is
  * built with -g, as line notes bound haifa-sched's regions here. */
-void part_emit_rings_pal(char *moby)
+void part_emit_rings_pal(Moby *moby)
 {
     float position[4];
     float velocity[4];
@@ -36,10 +37,10 @@ void part_emit_rings_pal(char *moby)
                 velocity[2] = ((float)ring - 0.5f) * 0.25f;
                 vec_scale_to_length(velocity, velocity,
                               math_random_float_range(8.0f, 14.0f) * 0.020000001f /* 0x3CA3D70B, one ulp above 1/50 */);
-                matrix_mul_vec3(velocity, velocity, moby + 0xC0);
-                position[0] = *(float *)(moby + 0x10) + velocity[0];
-                position[1] = *(float *)(moby + 0x14) + velocity[1] * 3.0f;
-                position[2] = *(float *)(moby + 0x18) + 0.75f + shell * 0.5f;
+                matrix_mul_vec3(velocity, velocity, moby->rot_rows);
+                position[0] = moby->position[0] + velocity[0];
+                position[1] = moby->position[1] + velocity[1] * 3.0f;
+                position[2] = moby->position[2] + 0.75f + shell * 0.5f;
                 size = math_random_float_range(0.25f, 1.0f);
                 life = math_random_float_range(0.25f, 1.25f);
                 part_spawn_spark_moby_pal(moby, position, velocity, 0, size, life);

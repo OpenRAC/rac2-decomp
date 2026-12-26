@@ -1,6 +1,7 @@
 #include "names.h"
 /* Advances the phase and restores the complete saved position before the height update. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -14,25 +15,25 @@ extern void part_queue_ground_shadow(char *, float);
 extern void turret_turn_toward_target(char *);
 
 /* Ends each turret frame: counts the frame, bobs the turret up and down, and turns its aim. */
-void turret_update_bob_aim(char *moby) {
-    char *state = *(char **)(moby + 0x68);
-    u16 frame = *(u16 *)(moby + 0x96);
+void turret_update_bob_aim(Moby *moby) {
+    char *state = moby->pvars;
+    u16 frame = moby->state_time;
     float phase;
 
-    *(u16 *)(moby + 0x96) = frame + 1;
-    if (*(u8 *)(moby + 0x31)) {
-        qcopy((moby + 0x10), (state + 0x180));
+    moby->state_time = frame + 1;
+    if (moby->in_view) {
+        qcopy(moby->position, (state + 0x180));
         phase = g_turret_bob_phase;
         phase = FastAddRotations(*(float *)(state + 0x1A0), phase * 0.000290888245f);
         *(float *)(state + 0x1A0) = phase;
         phase = FastSin(phase);
         {
             float amount = g_turret_bob_amount;
-            *(float *)(moby + 0x18) = *(float *)(moby + 0x18) + g_turret_bob_amplitude * phase;
+            moby->position[2] = moby->position[2] + g_turret_bob_amplitude * phase;
             part_queue_ground_shadow(moby, amount);
         }
     }
-    if (((*(u16 *)(moby + 0x34)) ^ 1) & 1) {
+    if (((moby->flags) ^ 1) & 1) {
         turret_turn_toward_target(moby);
     }
 }

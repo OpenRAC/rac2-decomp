@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L02_004029E0: the PAL copy of v2.00's func_US2_L02_003FF808
  * (src/us2/levels/02_maktar_nebula/arena_draw_menu_panel.c), itself the v2.00 copy of func_L02_003FE250, the
@@ -91,11 +92,11 @@ static __inline__ int hud_coord(float value, float scale, float half)
 
 /* Draws the challenge menu panel: the challenge name, its bolt reward, how often it was done,
    and the hints for moving to the next or previous entry (PAL text ids and per-language positions). */
-void arena_draw_menu_panel_pal(unsigned char *object) {
+void arena_draw_menu_panel_pal(Moby *object) {
     unsigned char box[32]; char text_buf[64];
     unsigned char *state; char *text,*unit,*line; int *note_x,*footer_x,*extra_x; int i,value,line_y,value_y,hint_y,note_y,label_text_y,footer_y,extra_y,box_x,box_y,box_height; u64 title_color,line_color,value_color,hint_color,note_color,label_color,footer_color,extra_color; float half,h;
     arena_draw_menu_help_prompts(object,1);
-    state=*(unsigned char **)(object+0x68);
+    state=object->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_name_text(SEL)));
     box_x=hud_coord((float)g_arena_panel_box_x, g_hud_label_scale, 0.5f);
     box_y=hud_coord((float)g_arena_panel_box_y, g_hud_label_scale, 0.5f);

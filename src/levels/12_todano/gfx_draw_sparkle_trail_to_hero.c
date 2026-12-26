@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int math_random_int_below(int);
 extern u8 g_hero_prev_position[];
@@ -20,12 +21,12 @@ extern unsigned char *part_spawn_fading(void *,int,int,int,int,int,int,float);
 extern void func_00282E70(void *,void *,void *);
 
 /* Draws a trail of sparks and four fading glowing dots that lead toward the hero. */
-void gfx_draw_sparkle_trail_to_hero(u8 *moby) {
+void gfx_draw_sparkle_trail_to_hero(Moby *moby) {
     float pos[4], velocity[4], delta[4], toward[4], step[4];
     int i, j;
 
-    func_00282E70(pos, g_sparkle_trail_local_offset, moby + 0xC0);
-    FastVecAdd(pos, pos, moby + 0x10);
+    func_00282E70(pos, g_sparkle_trail_local_offset, moby->rot_rows);
+    FastVecAdd(pos, pos, moby->position);
     if (!math_random_int_below(4)) {
         vec_random_direction(velocity, g_sparkle_trail_velocity_a * 0.0166666675f,
                      g_sparkle_trail_velocity_b * 0.0166666675f);
@@ -55,8 +56,8 @@ void gfx_draw_sparkle_trail_to_hero(u8 *moby) {
         part_spawn_fading(toward, color, (u8)alpha, g_sparkle_trail_fade_param_b,
                      g_sparkle_trail_fade_param_a, 2, 0,
                      (g_sparkle_trail_base_offset + IntToFloat(i) * g_sparkle_trail_step) *
-                     (*(float *)(moby + 0x2C) /
-                      *(float *)(*(u8 **)(moby + 0x24) + 0x24)));
+                     (moby->scale /
+                      *(float *)(moby->pclass + 0x24)));
         FastVecAdd(toward, toward, step);
     }
 }

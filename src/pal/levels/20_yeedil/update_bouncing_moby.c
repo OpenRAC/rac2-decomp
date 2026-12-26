@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad0[0x30];
     float f30;
@@ -20,30 +21,30 @@ extern int moby_start_effect_from_entry(char *, float);
 extern int PlayMobySound(int, int, char *);
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. (PAL) */
-int UpdateBouncingMoby_pal(char *moby) {
-    char *self = moby;
-    char *vars = *(char **)(moby + 0x68);
+int UpdateBouncingMoby_pal(Moby *moby) {
+    Moby *self = moby;
+    char *vars = moby->pvars;
     char *hero;
     char *hero_pos;
     float value;
     int link_index;
     Rec_42550 *linked;
 
-    ApproachValue((float *)(self + 0x48), 1.0f, 0.040000003f);
+    ApproachValue(&self->anim_speed, 1.0f, 0.040000003f);
 
-    if (*(u8 *)(self + 0x94) == 2) {
+    if (self->prev_state == 2) {
         StepAngleTowardTarget(vars + 0x1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00017453295f);
     }
     value = *(float *)(vars + 0xF8);
     hero = g_hero_state;
-    *(float *)(self + 0x18) += value;
+    self->position[2] += value;
 
     *(float *)(vars + 0xF8) -= *(float *)(vars + 0x7C);
 
     if (*(int *)(hero + 0x2294) == 0x8C) {
         float value;
         hero_pos = hero + 0x80;
-        value = vec_distance_xy(hero_pos, self + 0x10);
+        value = vec_distance_xy(hero_pos, self->position);
         if (value <= 4.0f) {
             value = *(float *)(hero + 0x88);
             value += 5.0f;
@@ -55,18 +56,18 @@ int UpdateBouncingMoby_pal(char *moby) {
         }
         link_index = *(int *)(vars + 0x230);
         linked = (Rec_42550 *)((link_index << 7) + (unsigned int)g_linked_moby_table);
-        value = fast_arc_tan(linked->f30 - *(float *)(self + 0x10), linked->f34 - *(float *)(self + 0x14));
+        value = fast_arc_tan(linked->f30 - self->position[0], linked->f34 - self->position[1]);
         moby_start_effect_from_entry(self, value);
 
     } else {
         moby_start_effect_from_entry(self, fast_arc_tan(
-            *(float *)(hero + 0x80) - *(float *)(self + 0x10),
-            *(float *)(hero + 0x84) - *(float *)(self + 0x14)));
+            *(float *)(hero + 0x80) - self->position[0],
+            *(float *)(hero + 0x84) - self->position[1]));
     }
 
-    if (*(float *)(self + 0x18) <= *(float *)(vars + 0xE0)) {
+    if (self->position[2] <= *(float *)(vars + 0xE0)) {
         float velocity;
-        *(float *)(self + 0x18) = *(float *)(vars + 0xE0);
+        self->position[2] = *(float *)(vars + 0xE0);
         PlayMobySound(0, 0, self);
         velocity = *(float *)(vars + 0xF8) * -g_yeedil_jump_velocity_scale;
         *(float *)(vars + 0xF8) = velocity;
@@ -86,14 +87,14 @@ extern void moby_set_controller_speed_limits(unsigned char *, float, float, floa
 extern float square_root(float);
 
 /* Gets the enemy ready to jump. It picks the turn speed, remembers the ground height and works out how fast to go up. (PAL) */
-void yeedil_boss_start_jump_pal(char *actor)
+void yeedil_boss_start_jump_pal(Moby *actor)
 {
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     moby_set_controller_speed_limits((unsigned char *)actor, 0.0f, 0.0f,
                  g_yeedil_jump_small_angle * 6.981318e-06f,
                  g_yeedil_jump_angle * 0.0003490659f);
     *(float *)(state + 0x7C) = g_yeedil_jump_accel * 0.00040000002f;
-    *(float *)(state + 0xE0) = coll_probe_ground_height_below(actor + 0x10, 0, 0.5f);
+    *(float *)(state + 0xE0) = coll_probe_ground_height_below(actor->position, 0, 0.5f);
     qzero(state + 0xF0);
     *(float *)(state + 0xF8) = square_root(*(float *)(state + 0x7C) * 2.0f * g_yeedil_jump_height);
 }

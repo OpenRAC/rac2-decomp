@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 extern s32 math_random_int_below(s32 arg0);
 extern s32 arena_get_fighter_count(s32 arg0);
@@ -22,21 +23,21 @@ extern u8 g_hero_state[];
 /* Runs the object's timer down, keeps the shared step counter in step with it, and retires
    the object when the timed effect is over. */
 void joba_enemy_apply_damage_pal(u8 *moby) {
-    u8 *enemy = moby;
+    Moby *enemy = moby;
     u8 *vars;
     u8 *hit_slot;
     u8 *color_ptr;
     u32 table_offset;
     f32 damage;
 
-    if (*(u8 *)(enemy + 0x20) == 0) {
+    if (enemy->state == 0) {
         return;
     }
-    vars = *(u8 **)(enemy + 0x68);
+    vars = enemy->pvars;
     hit_slot = moby_get_hit(enemy, 0x10000, 0);
     damage = moby_update_aim_target_strength(enemy, hit_slot);
     if (hit_slot != 0) {
-        if (*(u8 *)(enemy + 0x20) >= 3) {
+        if (enemy->state >= 3) {
             *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) - damage;
             /* The index is a byte offset into the table: keeping it in a variable leaves
                the constant out of the symbol's address, as the retail has it. */
@@ -52,9 +53,9 @@ void joba_enemy_apply_damage_pal(u8 *moby) {
             }
         }
     }
-    *(u8 *)(enemy + 0xA8) = 0xFF;
+    enemy->hit_slot = 0xFF;
     part_spawn_damage_debris(enemy, vars + 0x50, vars + 0x20);
-    if (*(u8 *)(enemy + 0x20) >= 2 && *(u8 *)(vars + 0x2E) == 2) {
+    if (enemy->state >= 2 && *(u8 *)(vars + 0x2E) == 2) {
         *(s32 *)(vars + 0x20) = 0;
         joba_enemy_reset(enemy);
     }

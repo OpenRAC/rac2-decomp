@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -26,13 +27,13 @@ extern void draw_world_quad(void *,int,int);
 
 /* Build the three textured strips around the effect's two endpoints. */
 /* Draws the crackling energy strips between the two ends of a beam effect. */
-void gfx_l11_draw_beam_strips(u8 *moby)
+void gfx_l11_draw_beam_strips(Moby *moby)
 {
     EffectPacket middle_strip,outer_strip,inner_strip;
     u64 texture;
     Vector basis[4];
     Vector middle_offset,outer_offset,inner_offset;
-    u8 *pvars=*(u8 **)(moby+0x68);
+    u8 *pvars=moby->pvars;
     u64 setup=0xFF9000000260ULL;
     u64 state=0x8000000048ULL;
     middle_strip.texture=GetEffectTextureDescriptor(16);

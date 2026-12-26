@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
@@ -51,7 +52,7 @@ extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *,
                            float, float, float, int, void *);
 
 /* Per-frame update of a thrown shot. It flies forward, sticks to or hits things it touches, explodes to damage nearby enemies, plays its sound and removes itself when its time runs out. */
-void thrown_shot_update(char *self)
+void thrown_shot_update(Moby *self)
 {
     char prev_pos[16] __attribute__((aligned(16)));
     union { char v[16]; QueryParams params; } scratch __attribute__((aligned(16)));
@@ -60,35 +61,37 @@ void thrown_shot_update(char *self)
         struct { char *targets[4]; QueryExclude exclude; } query;
     } message __attribute__((aligned(16)));
     int count, i, j, hit_count;
-    char *vars = *(char **)(self + 0x68), *hit_object, *hit_info;
+    char *vars = self->pvars;
+    Moby *hit_object;
+    char *hit_info;
 
-    vec_transform_or_copy(self + 0x10, self + 0x10);
-    switch (*(unsigned char *)(self + 0x20)) {
+    vec_transform_or_copy(self->position, self->position);
+    switch (self->state) {
     case 0:
-        *(unsigned char *)(self + 0x20) = 1;
+        self->state = 1;
         *(int *)(vars + 0x20) = -1;
         *(int *)(vars + 0x24) = -1;
     case 1:
-        qcopy(prev_pos, self + 0x10);
+        qcopy(prev_pos, self->position);
         part_steer_effect_direction(*(int *)(vars + 0x44), vars, 0);
-        FastVecAdd(self + 0x10, self + 0x10, vars);
+        FastVecAdd(self->position, self->position, vars);
         snd_set_voice_pitch_bend(*(int *)(vars + 0x20), *(int *)(vars + 0x24) + math_random_int_range(-200, 200));
-        hit_count = coll_process_hit(self + 0x10, 0, self, 0, 0.45f);
+        hit_count = coll_process_hit(self->position, 0, self, 0, 0.45f);
         for (i = 0; i < hit_count; i++) {
             hit_object = ((Candidate *)g_area_hit_targets)[i].item;
             hit_info = moby_get_private_value_0(hit_object);
-            if (*(short *)(hit_object + 0xAA) == MOBY_CLASS_PLASMA_COIL || hit_object == ((PlayerRef *)g_hero_state)->player
-                || !(*(short *)(hit_object + 0x34) & 0x1000))
+            if (hit_object->oclass == MOBY_CLASS_PLASMA_COIL || hit_object == ((PlayerRef *)g_hero_state)->player
+                || !((s16)hit_object->flags & 0x1000))
                 continue;
             if (hit_info) {
-                qcopy(self + 0x10, hit_object + 0x10);
+                qcopy(self->position, hit_object->position);
                 moby_forward_position_call(hit_object, scratch.v, 1);
                 FastVecScale(scratch.v, scratch.v, *(float *)(hit_info + 0x10));
-                FastVecAdd(self + 0x10, self + 0x10, scratch.v);
+                FastVecAdd(self->position, self->position, scratch.v);
             }
             *(char **)(vars + 0x38) = hit_object;
             *(int *)(vars + 0x10) = 15;
-            *(unsigned char *)(self + 0x20) = 2;
+            self->state = 2;
             qcopy(scratch.v, vars);
             vec_clear_128(vars);
             vec_scale_to_length(scratch.v, scratch.v, 0.033333335f);
@@ -96,30 +99,30 @@ void thrown_shot_update(char *self)
                           ((DamageClass *)g_weapon_l00_table)[((DamageClasses *)g_item_slot_to_record)->entry].value);
             *(unsigned char *)(message.raw + 24) = 1;
             *(unsigned char *)(message.raw + 25) = 3;
-            *(short *)(message.raw + 26) = *(short *)(self + 0xAA);
+            *(short *)(message.raw + 26) = self->oclass;
             QueueMobyImpact(hit_object, message.raw);
-            part_spawn_hit_sparks(self + 0x10, 10, 1);
-            StartAttachedEffect(hit_object, 28, *(int *)(self + 0xB8));
+            part_spawn_hit_sparks(self->position, 10, 1);
+            StartAttachedEffect(hit_object, 28, (int)self->parent);
             break;
         }
         if (!*(char **)(vars + 0x38)) {
             int did_hit;
-            if (CollLine(prev_pos, self + 0x10, 2, self, 0))
+            if (CollLine(prev_pos, self->position, 2, self, 0))
                 did_hit = 1;
             else
-                did_hit = coll_test_point(self + 0x10, 2, self, 0.1f) != 0;
+                did_hit = coll_test_point(self->position, 2, self, 0.1f) != 0;
             if (did_hit == 1) {
-                qcopy(self + 0x10, g_hero_l00_position);
+                qcopy(self->position, g_hero_l00_position);
                 FastVecScale(scratch.v, g_hero_l00_position + 0x20, 0.0009765625f);
                 vec_scale_to_length(scratch.v, scratch.v, 0.1f);
-                FastVecAdd(self + 0x10, scratch.v, self + 0x10);
+                FastVecAdd(self->position, scratch.v, self->position);
                 *(int *)(vars + 0x10) = 15;
-                *(unsigned char *)(self + 0x20) = 2;
-                part_spawn_hit_sparks(self + 0x10, 15, 0);
+                self->state = 2;
+                part_spawn_hit_sparks(self->position, 15, 0);
             }
         }
         if (fast_dec_word_timer(vars + 0x10)) {
-            *(unsigned char *)(self + 0x20) = 4;
+            self->state = 4;
             *(int *)(vars + 0x10) = 161;
         }
         break;
@@ -130,14 +133,14 @@ void thrown_shot_update(char *self)
             if (hit_info) {
                 moby_forward_position_call(*(char **)(vars + 0x38), scratch.v, 1);
                 FastVecScale(scratch.v, scratch.v, *(float *)(hit_info + 0x10));
-                FastVecAdd(self + 0x10, scratch.v, *(char **)(vars + 0x38) + 0x10);
+                FastVecAdd(self->position, scratch.v, *(char **)(vars + 0x38) + 0x10);
             }
         }
         if (fast_dec_word_timer(vars + 0x10)) {
-            *(unsigned char *)(self + 0x20) = 4;
+            self->state = 4;
             scratch.params = g_thrown_shot_query_params;
             message.query.exclude = (QueryExclude){*(char **)(vars + 0x38), 0};
-            SelectBestTargetInCone(self + 0x10, self + 0xC0, 6.2831855f, 6.2831855f, &count,
+            SelectBestTargetInCone(self->position, self->rot_rows, 6.2831855f, 6.2831855f, &count,
                           message.query.targets, 3, &message.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &scratch.params);
             for (i = 0; i < count; i++) {
@@ -161,19 +164,19 @@ void thrown_shot_update(char *self)
             if (hit_info) {
                 moby_forward_position_call(*(char **)(vars + 0x38), scratch.v, 1);
                 FastVecScale(scratch.v, scratch.v, *(float *)(hit_info + 0x10));
-                FastVecAdd(self + 0x10, scratch.v, *(char **)(vars + 0x38) + 0x10);
+                FastVecAdd(self->position, scratch.v, *(char **)(vars + 0x38) + 0x10);
             }
         }
         if (!*(int *)(vars + 0x1C)) {
             spark_destroy_moby_free_slot(self);
             if (!*(char **)(vars + 0x38)) {
-                part_spawn_hit_sparks(self + 0x10, 10, 1);
+                part_spawn_hit_sparks(self->position, 10, 1);
                 PlayMobySound(2, 0, self);
             }
         }
     }
     }
-    if (*(unsigned char *)(self + 0x20) != 4) {
+    if (self->state != 4) {
         if (!snd_is_voice_playing_for_owner(self, *(int *)(vars + 0x20)))
             *(int *)(vars + 0x20) = PlayMobySound(0, 4, self);
         if (*(int *)(vars + 0x24) == -1) {

@@ -1,7 +1,5 @@
-typedef unsigned char u8;
-typedef unsigned long long u64;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -59,7 +57,6 @@ extern int D_L00_001A8FF0_1 __attribute__((sda));
 extern char *cam_moby_create(char *self, int a1, int a2, int a3, char *p4, char *p5,
                     float *buf, int b3, float fa, float fb);
 
-typedef int s32;
 
 
 extern u8 g_save_baseline_count;
@@ -224,7 +221,7 @@ void value_forward_three_args(int first, int second, int third) {
 
 /* Walks selected mask bits, evaluates three stored curve components, optionally transforms the vector, and dispatches one object operation per selected bit. */
 /* Throws out small pieces in random directions for each selected part of an object. */
-void part_spawn_masked_debris(char *moby, int partMask, float *baseVelocity,
+void part_spawn_masked_debris(Moby *moby, int partMask, float *baseVelocity,
                                         unsigned char flags,
                                         float speedMinXY, float speedMaxXY, float speedMinZ, float speedMaxZ)
 {
@@ -246,11 +243,11 @@ void part_spawn_masked_debris(char *moby, int partMask, float *baseVelocity,
         velocity[2] = 0.0f;
         velocity[2] = func_002A7878_3(speedMinZ, speedMaxZ) * (1.0f / 60.0f);
         if (D_L00_001A8FF0_1 != 0)
-            func_00283098_3(velocity, velocity, moby + 192);
+            func_00283098_3(velocity, velocity, moby->rot_rows);
         func_00282CC0_11(velocity, velocity, baseVelocity);
         randomA = func_002A7878_3(90.0f, 270.0f);
         randomB = func_002A7878_3(10.0f, 20.0f);
-        cam_moby_create(moby, 2, *(short *)(moby + 170), i, moby + 16, moby + 240,
+        cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot,
                 velocity, flags, randomA, randomB);
     }
 }
@@ -335,7 +332,7 @@ int save_count_nonzero_flags(void)
 /* func_002B1350 is defined in 002B00B0-reaction-g8.c. */
 
 /* Picks a random entry of the given kind from an owner's list and gives back its scaled values. */
-int moby_pick_random_matching(u8 *owner, int kind, int *outIndex,
+int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,
                                        float *outA, float *outB, float *outC, float *outD,
                                        float *outE, float *outF, float *outG)
 {
@@ -347,9 +344,9 @@ int moby_pick_random_matching(u8 *owner, int kind, int *outIndex,
     u8 *entry;
 
     matches = 0;
-    count = *(u8 *)(*(int *)(owner + 36) + 12);
+    count = *(u8 *)((int)owner->pclass + 12);
     if (count != 0) {
-        int *slot = (int *)(*(int *)(owner + 36) + 72);
+        int *slot = (int *)((int)owner->pclass + 72);
         u8 *info;
         remaining = count;
         do {
@@ -379,8 +376,8 @@ found:
 
 second:
     pick = F9a90bcc4_FUN_002A77E0(matches);
-    for (i = 0; i < *(u8 *)(*(int *)(owner + 36) + 12); i++) {
-        char *table = (char *)(*(int *)(owner + 36) + 72);
+    for (i = 0; i < *(u8 *)((int)owner->pclass + 12); i++) {
+        char *table = (char *)((int)owner->pclass + 72);
         char *slotEntry = *(char **)(table + i * 4);
         entry = *(u8 **)(slotEntry + 20);
         if (entry == 0 || *entry != kind)

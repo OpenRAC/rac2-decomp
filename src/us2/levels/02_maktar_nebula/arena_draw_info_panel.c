@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void arena_draw_menu_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
@@ -48,7 +48,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
    L02_00403FF0-g8.c), itself the PAL copy of func_L02_003FF6E8: the same C with this release's data
    and text ids 0x2DDB, 0x2DDC, 0x2DF8, 0x2DF4 and 0x2DDD. The first x is taken per language from
    D_US2_L02_001B1460, as in PAL. Its data is named D_US2_L02_<v2.00 address>. */
-void arena_draw_info_panel_us2(char *moby) {
+void arena_draw_info_panel_us2(Moby *moby) {
     char buf1[0x20];
     char buf2[0x70];
     char *state;
@@ -59,7 +59,7 @@ void arena_draw_info_panel_us2(char *moby) {
 
     arena_draw_menu_help_prompts(moby, 0);
     half = 0.5f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     text = (char *)GetLocalizedString(0x2DDB);
     one = 1;
     s = g_text_l02_layout_scale_2;

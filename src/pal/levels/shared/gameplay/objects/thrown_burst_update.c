@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern int g_thrown_burst_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
@@ -26,14 +27,14 @@ extern void gfx_add_draw_callback_third(void *, void *);
 extern void DrawObjectSpriteEffects_pal(void);
 
 /* Updates a thrown ball-like object: it flies and falls, bursts into sparks when it hits something, then fades away and is deleted (PAL). */
-void thrown_burst_update_l04_pal(char *self)
+void thrown_burst_update_l04_pal(Moby *self)
 {
     float previous[4], velocity[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     float angle, elevation;
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0: {
-        *(unsigned char *)(self + 0x20) = 1;
+        self->state = 1;
         *(int *)(state + 0x48) = 0;
         {
             int initialized = g_thrown_burst_initialized;
@@ -55,18 +56,18 @@ void thrown_burst_update_l04_pal(char *self)
     }
     /* Fall through to move the object on its first update. */
     case 1:
-        *(Quad *)previous = *(Quad *)(self + 0x10);
-        FastVecAdd(self + 0x10, self + 0x10, state);
+        *(Quad *)previous = *(Quad *)self->position;
+        FastVecAdd(self->position, self->position, state);
         *(float *)(state + 8) -= 0.0044f;
-        *(float *)(self + 0xF4) = FastAddRotations(*(float *)(self + 0xF4), *(float *)(state + 0x14));
-        *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF8), *(float *)(state + 0x18));
+        self->rot[1] = FastAddRotations(self->rot[1], *(float *)(state + 0x14));
+        self->rot[2] = FastAddRotations(self->rot[2], *(float *)(state + 0x18));
         part_claim_spark_record(self);
-        SpawnObjectParticle_pal(self, self + 0x10, fast_vec_dist(previous, self + 0x10) * 0.5f);
+        SpawnObjectParticle_pal(self, self->position, fast_vec_dist(previous, self->position) * 0.5f);
         if (moby_place_at_collision_point(self, previous)) {
-            *(unsigned char *)(self + 0x20) = 2;
+            self->state = 2;
             *(int *)(state + 0x44) = 17;
             *(int *)(state + 0x58) = 128;
-            *(unsigned short *)(self + 0x34) |= 8;
+            self->flags |= 8;
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);
@@ -80,28 +81,28 @@ void thrown_burst_update_l04_pal(char *self)
                     angle = math_random_angle();
                     elevation = math_random_float_range(0.392699093f, 3.14159274f);
                     vec_build_spherical_offset(v, 0.16000001f, angle, elevation);
-                    part_spawn_white_flash_pal(self + 0x10, v, 0, -1.0f);
+                    part_spawn_white_flash_pal(self->position, v, 0, -1.0f);
                 }
             }
         }
         break;
     case 2:
-        SpawnObjectParticle_pal(self, self + 0x10, 0.1f);
-        FastVecAdd(self + 0x10, self + 0x10, state);
+        SpawnObjectParticle_pal(self, self->position, 0.1f);
+        FastVecAdd(self->position, self->position, state);
         *(float *)(state + 8) -= 0.0022f;
-        *(unsigned char *)(self + 0x23) -= 4;
+        self->alpha -= 4;
         fast_dec_word_timer((int *)(state + 0x44));
-        if (*(unsigned char *)(self + 0x23) > 4) *(unsigned char *)(self + 0x23) -= 4;
-        if (!*(int *)(state + 0x44) && *(unsigned char *)(self + 0x23) < 4) *(unsigned char *)(self + 0x20) = 3;
+        if (self->alpha > 4) self->alpha -= 4;
+        if (!*(int *)(state + 0x44) && self->alpha < 4) self->state = 3;
         break;
     case 3:
-        if (*(unsigned char *)(self + 0x23)) --*(unsigned char *)(self + 0x23);
+        if (self->alpha) --self->alpha;
         if (*(int *)(state + 0x58) >= 5) *(int *)(state + 0x58) -= 4;
         else if (*(int *)(state + 0x58) > 0) --*(int *)(state + 0x58);
         if (!*(long long *)(state + 0x48) && !*(int *)(state + 0x58)) {
-            *(unsigned char *)(self + 0x20) = 4;
-            *(int *)(self + 0x98) = 0;
-            *(unsigned short *)(self + 0x34) = (*(unsigned short *)(self + 0x34) | 0x41) & 0xEFFF;
+            self->state = 4;
+            self->collision = 0;
+            self->flags = (self->flags | 0x41) & 0xEFFF;
         }
         break;
     case 4:

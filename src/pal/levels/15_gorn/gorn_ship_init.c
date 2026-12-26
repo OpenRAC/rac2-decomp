@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void AttachManipulator(unsigned char *, int, unsigned char *);
 extern void moby_set_record_callback(int, void *);
@@ -73,7 +74,7 @@ extern float FastAddRotations(float, float);
 extern void *state_get_stored_pointer_value(void);
 extern void level_append_object(void *, void *, int, int);
 extern void moby_reset_action_state(void *);
-extern void gorn_ship_init_pal(char *);
+extern void gorn_ship_init_pal(Moby *);
 extern void gorn_ship_update_flight(void *, int);
 extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
@@ -89,7 +90,6 @@ extern u8 g_ship_sound_slots[];
 extern s32 PlayMobySound(s32 a, s32 b, void *c);
 extern s32 math_random_int_below(s32 a);
 extern f32 math_random_float_range(f32 a, f32 b);
-extern void moby_transform_joint_to_world(void *obj, s32 a, void *out);
 extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, f32 e, f32 f, f32 g, f32 h, s32 i, s32 j, s32 k, s32 l);
 extern s32 FloatToInt(f32 a);
 extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
@@ -104,7 +104,6 @@ typedef struct GornEffectCamera {
 } GornEffectCamera;
 extern GornEffectCamera g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
@@ -117,10 +116,10 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 
 /* First-time setup of the Gorn ship: health, joint offsets and the eight manipulators on its parts. */
-void gorn_ship_init_pal(char *object)
+void gorn_ship_init_pal(Moby *object)
 {
     GornOwnerFields *fields = (GornOwnerFields *)object;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *motion;
     char *part_a = state + 0x2B0;
     char *part_b = state + 0x2F0;
@@ -128,17 +127,17 @@ void gorn_ship_init_pal(char *object)
     char *part_d = state + 0x370;
     char *part_e = state + 0x3B0;
     char *part_f = state + 0x3F0;
-    char *position = object + 0x10;
+    char *position = object->position;
     motion = (char *)moby_get_motion_data((unsigned char *)object);
     *(int *)(motion + 0x148) = FloatToInt(150.0f);
     moby_init_spawned_sub_object_pal(object, 1);
     GF(0x180) = 150.0f;
-    object[0x20] = 1;
-    *(unsigned char *)(object + 0x30) = 255;
-    *(unsigned short *)(object + 0x32) = 0x1FF;
-    *(float *)(object + 0x2C) = 0.675f;
-    *(unsigned short *)(object + 0x34) |= 0x100;
-    *(unsigned short *)(object + 0x7C) = 63;
+    object->state = 1;
+    object->update_dist = 255;
+    object->draw_dist = 0x1FF;
+    object->scale = 0.675f;
+    object->flags |= 0x100;
+    object->parts_left = 63;
     GI(0x458) = -1;
     GI(0x268) = 1;
     GI(0x270) = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     unsigned char pad[12];
@@ -683,10 +684,10 @@ void shop_close_sub_menu(void)
     }
     if (g_vendor_menu_state.mode == 2) {
         if (g_hero_moby_default.a != g_equipment_bits) {
-            char *moby;
+            Moby *moby;
             load_disc_table_entry_for_draw(g_equipment_bits & 3);
             moby = g_hero_moby_default.moby;
-            if (moby && *(int *)(moby + 0x98)) *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+            if (moby && moby->collision) moby->collision = *(int *)(moby->pclass + 0x10);
         }
         if (g_hero_moby_default.b != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
         SpawnEquipmentPieces(0);

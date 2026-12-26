@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern unsigned char g_barlow_hint_inside_flag;
 extern char g_hero_position[];
 extern unsigned short g_hud_offset_flag[];
@@ -9,12 +10,12 @@ extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
 
 /* Updates a trigger volume. State 0 marks it and moves to state 1; state 1 spawns the hero effect and, while the hero is inside the cuboid, sets the hero's field at +0x19A to 4 (PAL). */
-void trigger_l02_update_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void trigger_l02_update_pal(Moby *moby) {
+    char *state = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         if (g_barlow_hint_inside_flag == 0)
             g_hud_offset_flag[0] = 1;
         moby_set_state(moby, 1, -1);

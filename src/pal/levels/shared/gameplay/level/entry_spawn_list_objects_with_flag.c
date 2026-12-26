@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern char *g_feltzin_target_mobys;
 extern int g_level_object_list[];
 extern int g_level_object_data[];
@@ -12,20 +13,20 @@ extern void moby_init_spawned_sub_object(char *object, int flag);
    and offers each object it names to the handler. */
 void entry_spawn_list_objects_with_flag_pal(char *object, int handler)
 {
-    unsigned char *obj = (unsigned char *)object;
+    Moby *obj = (unsigned char *)object;
     int count;
     int i;
     unsigned short *p;
     int off;
 
-    if (g_spawn_list_table[obj[0x21]] == 0)
+    if (g_spawn_list_table[obj->group] == 0)
         return;
 
     count = level_get_saved_value();
     for (i = 0; i < count; i++) {
         char *e = (char *)g_level_object_list[i];
 
-        if (*(short *)(e + 0xAA) == *(short *)(obj + 0xAA)) {
+        if (*(short *)(e + 0xAA) == obj->oclass) {
             void (*fn)(char *) = (void (*)(char *))g_level_object_data[i];
 
             if (fn != 0)
@@ -33,7 +34,7 @@ void entry_spawn_list_objects_with_flag_pal(char *object, int handler)
         }
     }
 
-    p = (unsigned short *)g_spawn_list_table[obj[0x21]];
+    p = (unsigned short *)g_spawn_list_table[obj->group];
     do {
         char *base;
 

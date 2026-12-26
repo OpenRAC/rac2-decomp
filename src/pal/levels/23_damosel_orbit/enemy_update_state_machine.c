@@ -1,5 +1,6 @@
 /* func_PAL_L23_003C2268, the PAL copy of func_L23_003BEA00: the same C, where rename func_L23_003BF9B0 becomes func_PAL_L23_003C3258; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L23_003BFFC0 becomes func_PAL_L23_003C3868; rename func_L23_003C00D0 becomes func_PAL_L23_003C3978; rename func_L23_003C01F8 becomes func_PAL_L23_003C3AA0; rename func_L23_003C1B58 becomes func_PAL_L23_003C5480; rename func_L11_003404E0 becomes func_PAL_L11_00342558; rename func_L23_003C02C8 becomes func_PAL_L23_003C3B70; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L23_003BFE90 becomes func_PAL_L23_003C3738; rename func_L23_003C16D8 becomes func_PAL_L23_003C4FC0; rename func_L23_003C1AE8 becomes func_PAL_L23_003C5410; .... */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L23_003C2268 is a unit of its own: it reads $gp (hence -g8) and has a switch.
    Two return types decide its bytes, and both are the callees' real ones:
@@ -113,50 +114,49 @@ extern int CollLine(void *,void *,int,void *,void *);
 extern float moby_get_anim_value(char *),math_random_float_range(float,float);
 extern int math_is_value_within_step_pal(char *,float);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
-extern void moby_transform_joint_to_world(char *,int,char *);
 extern int actuator_play_pattern(unsigned int);
 
 /* Runs the enemy's state machine: updates its distance to the hero, then handles its states (idle, charge, beam attack, retreat). (PAL) */
-void enemy_update_state_machine_pal(u8 *moby)
+void enemy_update_state_machine_pal(Moby *moby)
 {
     float difference[4] __attribute__((aligned(16))),point[4] __attribute__((aligned(16))),local[4] __attribute__((aligned(16)));
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     int facing,selected,index,mask;
     unsigned long flags;
     float distance,range;
     flying_enemy_init_and_update_pal((Moby_003BF9B0 *)moby);
     if (g_boss_part_age_counter>200) return;
     if (boss_is_fight_state_four())
-        moby_queue_hit_default_push((int)moby,(int)moby,0x10000,(int)(moby+0x10),(float)g_enemy_effect_param);
+        moby_queue_hit_default_push((int)moby,(int)moby,0x10000,(int)moby->position,(float)g_enemy_effect_param);
     selected=g_selected_moby==moby;
     facing=0;
     ((DispatchState *)vars)->f326=0;
-    if (selected && (unsigned int)(moby[0x20]-9)>2)
+    if (selected && (unsigned int)(moby->state-9)>2)
         moby_clear_selected((char *)moby);
-    if (moby[0x20]!=13) {
-        ((DispatchState *)vars)->f270=gravity_get_center_distance((char *)moby+0x10);
-        FastVecSub(difference,g_hero_state.position,moby+0x10);
+    if (moby->state!=13) {
+        ((DispatchState *)vars)->f270=gravity_get_center_distance(moby->position);
+        FastVecSub(difference,g_hero_state.position,moby->position);
         if (moby_measure_step_angle((char *)moby,(Quad *)difference,0)<=0.7853982f) facing=1;
-        distance=fast_vec_dist(g_hero_state.position,moby+0x10);
+        distance=fast_vec_dist(g_hero_state.position,moby->position);
         range=g_enemy_range;
         ((DispatchState *)vars)->f27C=distance;
         ((DispatchState *)vars)->f324=0;
         if (distance<range)
-            ((DispatchState *)vars)->f324=IsPathClear(moby,moby+0x10,g_hero_state.position);
-        qcopy((vars+0x300), (moby+0x10));
+            ((DispatchState *)vars)->f324=IsPathClear(moby,moby->position,g_hero_state.position);
+        qcopy((vars+0x300), moby->position);
         mothership_project_point_onto_surface(vars+0x300,0.0f);
     }
-    if (moby[0x95]==3) {
+    if (moby->behavior==3) {
         flags=moby_dispatch_action_by_kind(moby,(SDataCallDispatchContext *)(vars+0x140));
         if (((DispatchState *)vars)->f3B4!=-1) {
             snd_stop_voice(((DispatchState *)vars)->f3B4); ((DispatchState *)vars)->f3B4=-1;
         }
-        if (moby[0x43]==8 && FastVecLength(vars+0x1C0)>0.0f) {
-            if (((DispatchState *)vars)->f270<g_mothership_surface_radius) mothership_project_point_onto_surface((char *)moby+0x10,0.0f);
+        if (moby->next_seq==8 && FastVecLength(vars+0x1C0)>0.0f) {
+            if (((DispatchState *)vars)->f270<g_mothership_surface_radius) mothership_project_point_onto_surface(moby->position,0.0f);
             *(Quad *)local=0; local[2]=((DispatchState *)vars)->f174;
             *(Quad *)point=*(Quad *)local;
-            matrix_mul_vec3(point,point,moby+0xC0);
-            FastVecAdd(point,point,moby+0x10);
+            matrix_mul_vec3(point,point,moby->rot_rows);
+            FastVecAdd(point,point,moby->position);
             vec_scale_to_length(difference,vars+0x1C0,4.0f);
             FastVecAdd(point,point,difference);
             coll_sweep_from_object(moby,point,0x90000,0,1,0,5.0f,100.0f,0.0f);
@@ -166,23 +166,23 @@ void enemy_update_state_machine_pal(u8 *moby)
             SpawnExplosion_pal(((DispatchState *)vars)->f2A0+0x10,1,35,20,20,20,45,1,2.5f,20.0f,1,0,0,0);
             ((DispatchState *)vars)->f2A4=1;
             if (((DispatchState *)vars)->f38==(char *)g_hero_state.object) {
-                qcopy(difference, (moby+0x10));
+                qcopy(difference, moby->position);
                 mothership_project_point_onto_surface((char *)difference,0.0f);
                 index=boss_pick_random_ready_attack();
                 if (index!=-1) stored_object_forward((int)g_hero_state.position,index);
             }
-            qcopy((moby+0x10), g_hero_state.position);
-            mothership_project_point_onto_surface((char *)moby+0x10,(-g_mothership_surface_radius)*2.0f);
+            qcopy(moby->position, g_hero_state.position);
+            mothership_project_point_onto_surface(moby->position,(-g_mothership_surface_radius)*2.0f);
         }
         if ((flags & 1UL) == 1UL) moby_reset_idle_clear_links((char *)moby);
-        else if (flag_set_first_pending(moby) && moby[0x43]==8) {
+        else if (flag_set_first_pending(moby) && moby->next_seq==8) {
             snd_start_in_slot(31,0,0);
             moby_play_anim_and_link_pal((char *)moby,8,0,3,2,1.0f);
             ((DispatchState *)vars)->f26=21; ((DispatchState *)vars)->f2A6=0;
             SpawnExplosion_pal(((DispatchState *)vars)->f2A0+0x10,0,10,15,15,15,15,0,1.0f,20.0f,0,0,0,0);
         } else if ((flags & 2UL) == 2UL) moby_set_state(moby,5,0);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 5:
         if (flag_set_second_pending(moby)) {
             moby_play_anim_and_link_pal((char *)moby,3,0,3,3,1.0f);
@@ -191,7 +191,7 @@ void enemy_update_state_machine_pal(u8 *moby)
         if (U(moby,0x96)>7) moby_set_state(moby,7,1);
         else if (U(moby,0x96)>=9) {
             mask=0;
-            if (moby[0x43]!=3) mask|=1;
+            if (moby->next_seq!=3) mask|=1;
             if (((u8 *)((DispatchState *)vars)->f2A0)[0x43]!=3) mask|=2;
             if (mask) moby_play_anim_and_link_pal((char *)moby,3,0,17,mask,1.0f);
             moby_call_helper_with_blocks_pal((char *)moby);
@@ -215,25 +215,25 @@ void enemy_update_state_machine_pal(u8 *moby)
     case 6:
         enemy_relocate_near_hero_pal((char *)moby); break;
     case 3:
-        if (flag_set_second_pending(moby) && moby[0x43]!=1)
+        if (flag_set_second_pending(moby) && moby->next_seq!=1)
             moby_play_anim_and_link_pal((char *)moby,1,0,3,3,1.0f);
         moby_call_helper_with_blocks_pal((char *)moby);
         if (((DispatchState *)vars)->f110) {
             moby_set_state(moby,5,0);
             moby_play_anim_and_link_pal((char *)moby,3,0,8,3,1.0f);
         } else {
-            FastVecScale(point,moby+0xE0,-3.0f);
-            FastVecAdd(point,point,moby+0x10);
-            FastVecScale(difference,moby+0xE0,0.2f);
-            FastVecAdd(difference,difference,moby+0x10);
-            if (CollLine(difference,point,18,0,0) && fast_vec_dist(g_coll_line_hit_point_2,moby+0x10)<4.0f)
+            FastVecScale(point,moby->rot_rows[2],-3.0f);
+            FastVecAdd(point,point,moby->position);
+            FastVecScale(difference,moby->rot_rows[2],0.2f);
+            FastVecAdd(difference,difference,moby->position);
+            if (CollLine(difference,point,18,0,0) && fast_vec_dist(g_coll_line_hit_point_2,moby->position)<4.0f)
                 moby_set_state(moby,4,0);
         }
         break;
     case 4:
-        if (flag_set_second_pending(moby) && moby[0x43]!=2)
+        if (flag_set_second_pending(moby) && moby->next_seq!=2)
             moby_play_anim_and_link_pal((char *)moby,2,0,5,3,1.0f);
-        else if ((moby[0x60]&2) || moby_get_anim_value((char *)moby)>12.0f) {
+        else if ((moby->anim_flags&2) || moby_get_anim_value((char *)moby)>12.0f) {
             moby_set_state(moby,5,0);
             moby_play_anim_and_link_pal((char *)moby,3,0,17,3,1.0f);
         }
@@ -245,7 +245,7 @@ void enemy_update_state_machine_pal(u8 *moby)
             ((DispatchState *)vars)->f2A8=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
             ((DispatchState *)vars)->f320=(char *)g_hero_state.position;
         }
-        if (!moby[0x31]) ((DispatchState *)vars)->f2A8=g_enemy_timer_float_idle;
+        if (!moby->in_view) ((DispatchState *)vars)->f2A8=g_enemy_timer_float_idle;
         else if (((DispatchState *)vars)->f2A8==g_enemy_timer_float_idle)
             ((DispatchState *)vars)->f2A8=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
         if (((DispatchState *)vars)->f250==0) moby_set_state(moby,5,0);
@@ -262,7 +262,7 @@ void enemy_update_state_machine_pal(u8 *moby)
         if (!((DispatchState *)vars)->f324 || ((DispatchState *)vars)->f27C>g_enemy_attack_time_limit) {
             moby_set_state(moby,5,0); ((DispatchState *)vars)->f250=0;
         } else if (((DispatchState *)vars)->f27C>g_enemy_chase_time_limit ||
-                   ((unsigned int)(moby[0x43]-5)<2 && ((DispatchState *)vars)->f27C>g_enemy_chase_time_limit-2.0f)) {
+                   ((unsigned int)(moby->next_seq-5)<2 && ((DispatchState *)vars)->f27C>g_enemy_chase_time_limit-2.0f)) {
             ((DispatchState *)vars)->f320=(char *)g_hero_state.position; path_following_update_pal(moby);
         } else {
             moby_play_anim_and_link_pal((char *)moby,3,0,8,1,1.0f); moby_call_helper_with_blocks_pal((char *)moby);
@@ -308,7 +308,7 @@ void enemy_update_state_machine_pal(u8 *moby)
             vec_scale_to_length(point,((DispatchState *)vars)->f2A0+0xE0,0.25f);
             FastVecAdd(point,point,((DispatchState *)vars)->f2A0+0xC0);
             FastVecScale(point,point,15.0f); point[3]=5627.9248f;
-            moby_queue_hit((int)g_hero_moby,(int)moby,0x10007,(int)(moby+0x10),(int)point,g_mothership_impact_param);
+            moby_queue_hit((int)g_hero_moby,(int)moby,0x10007,(int)moby->position,(int)point,g_mothership_impact_param);
             actuator_play_pattern(43);
             SpawnExplosion_pal(g_boss_hit_point,1,10,10,10,10,45,0,1.2f,20.0f,0,1,0,0);
             ((DispatchState *)vars)->f3BE=1;
@@ -329,5 +329,5 @@ void enemy_update_state_machine_pal(u8 *moby)
         break;
     }
     moby_tick_timers((char *)moby);
-    if (moby[0x20]!=13) { child_update_orientation_pal((char *)moby); tether_update_glow_pal((char *)moby); }
+    if (moby->state!=13) { child_update_orientation_pal((char *)moby); tether_update_glow_pal((char *)moby); }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     char p0[16];
@@ -20,10 +21,10 @@ extern void FastVecAdd(void *, void *, void *);
 extern int g_hero_locked_flag[] __attribute__((sda));
 
 /* Moves every active beam particle along its path and counts how many are still alive. */
-int beam_update_particles(char *object)
+int beam_update_particles(Moby *object)
 {
     float local[2][4] __attribute__((aligned(16)));
-    Particle *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(*(char **)(object + 104) + 26));
+    Particle *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(object->pvars + 26));
     int i, j, k;
     int active = 0;
     for (i = 0; i < 80; i = j) {

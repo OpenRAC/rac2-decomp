@@ -4,6 +4,7 @@
  * The renderer reads a complete 0x90-byte packet, so its vertices, colors,
  * UVs and four 64-bit states belong to one fully initialized C object. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } RotorVector __attribute__((aligned(16)));
 typedef struct { RotorVector rows[4]; } RotorMatrix;
@@ -34,12 +35,12 @@ extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws two flat spinning pictures at the object, one for each side. */
-void gfx_draw_spinning_quad_pair(unsigned char *object)
+void gfx_draw_spinning_quad_pair(Moby *object)
 {
     RotorQuad quad;
     RotorMatrix model, phaseMatrix;
     RotorVector angles;
-    RotorStatePrefix *state = *(RotorStatePrefix **)(object + 0x68);
+    RotorStatePrefix *state = object->pvars;
     int i;
     float one, minus;
     if (g_game_l00_mode == 2)

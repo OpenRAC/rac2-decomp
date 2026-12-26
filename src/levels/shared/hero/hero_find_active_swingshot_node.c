@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Vector __attribute__((mode(TI)));
 typedef struct {
     unsigned char pad0[0x80]; float position[4];
@@ -28,7 +28,8 @@ extern int CollLine(void *, void *, int, void *, int);
  * the node's settings and says if the hero can reach it. */
 int hero_find_active_swingshot_node(void)
 {
-    unsigned char *node, *best;
+    Moby *node;
+    unsigned char *best;
     float closest;
     float first[4], second[4];
     int blocked[4];
@@ -37,16 +38,16 @@ int hero_find_active_swingshot_node(void)
         best = 0;
         closest = 100000000.0f;
         g_hero_state.ready_aa8 = 0;
-        for (node = g_moby_l00_list_head; node; node = *(unsigned char **)(node + 0x28)) {
+        for (node = g_moby_l00_list_head; node; node = node->next) {
             char *data;
             float horizontal, vertical, heading, range, score;
-            if (*(short *)(node + 0xAA) != MOBY_CLASS_SWINGSHOT_NODE) continue;
-            if (*(unsigned short *)(node + 0x34) & 1) continue;
-            if ((*(unsigned short *)(node + 0x34) & 0x1000) == 0) continue;
-            data = *(char **)(node + 0x68);
+            if (node->oclass != MOBY_CLASS_SWINGSHOT_NODE) continue;
+            if (node->flags & 1) continue;
+            if ((node->flags & 0x1000) == 0) continue;
+            data = node->pvars;
             if (*(int *)data != 0) continue;
             if (*(float *)(data + 0x20) != 0.0f &&
-                *(float *)(data + 0x20) < fast_vec_dist(g_hero_state.position, node + 0x10)) continue;
+                *(float *)(data + 0x20) < fast_vec_dist(g_hero_state.position, node->position)) continue;
             horizontal = 0.5235988497734069824f;
             vertical = -1.0f;
             if (g_hero_state.mode == 1 || g_hero_state.mode == 0x1D)
@@ -57,8 +58,8 @@ int hero_find_active_swingshot_node(void)
             if (*(float *)(data + 0x20) != 0.0f) range = *(float *)(data + 0x20);
             score = hero_score_target_by_heading(node, blocked, heading, range, horizontal, vertical);
             if (blocked[0] != 0) continue;
-            if (vec_distance_xy(g_hero_state.position, node + 0x10) < 4.0f) continue;
-            if ((unsigned char)node[0x31] == 0) score += 10.0f;
+            if (vec_distance_xy(g_hero_state.position, node->position) < 4.0f) continue;
+            if ((unsigned char)node->in_view == 0) score += 10.0f;
             if (*(int *)(data + 0x1C) >= 0 && IsPointInCuboid(g_hero_state.position, *(int *)(data + 0x1C))) continue;
             if (score < closest) { closest = score; best = node; }
         }

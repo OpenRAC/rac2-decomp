@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern char *moby_get_private_value_4(void *);
 extern void moby_init_child_from_parent(void *, void *);
 extern void moby_set_light_color(void *, unsigned int);
@@ -15,7 +15,7 @@ extern void cam_moby_init_tracking(void *, int, int, void *, void *, float, unsi
 extern void moby_fade_out_update(void);
 
 /* Creates a camera object, inherits the parent's settings and initializes tracking. */
-char *cam_moby_create(char *parent, int mode, int type, int index,
+char *cam_moby_create(Moby *parent, int mode, int type, int index,
                   void *position, void *rotation, void *target,
                   unsigned char tag, float spread, float speed)
 {
@@ -43,12 +43,12 @@ char *cam_moby_create(char *parent, int mode, int type, int index,
         if (parent) {
             *(float *)(obj + 0x2c) =
                 *(float *)(*(char **)(obj + 0x24) + 0x24) *
-                (*(float *)(parent + 0x2c) /
-                 *(float *)(*(char **)(parent + 0x24) + 0x24));
+                (parent->scale /
+                 *(float *)(parent->pclass + 0x24));
         }
         func_002A10E8(obj);
         *(unsigned short *)(obj + 0x34) = (*(unsigned short *)(obj + 0x34) | 0x100) & ~0x20;
-        if (parent && (*(unsigned short *)(parent + 0x34) & 0x800))
+        if (parent && (parent->flags & 0x800))
             *(unsigned short *)(obj + 0x34) |= 0x800;
         *(int *)(obj + 0x98) = 0;
         *(char **)(*(char **)(obj + 0x68) + 0x54) = parent;
@@ -58,8 +58,8 @@ char *cam_moby_create(char *parent, int mode, int type, int index,
         vector[3] = square_root(1.0f - spread);
         if (mode == 1) {
             if (parent) {
-                obj[0x42] = parent[0x43];
-                obj[0x43] = parent[0x43];
+                obj[0x42] = (s8)parent->next_seq;
+                obj[0x43] = (s8)parent->next_seq;
             }
             update_moby_animation_state(obj);
             *(int *)(obj + 0x48) = 0;

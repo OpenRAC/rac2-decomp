@@ -10,13 +10,12 @@
    load that stays out of the call's delay slot as in retail.
 */
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern void moby_init_child_from_parent(char *, char *);
 extern void anim_start_blended(char *, int, int, int);
 extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(void *, int);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern void transform_vector(void *, void *, void *);
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern float math_random_float_range(float, float);
@@ -46,13 +45,13 @@ extern char g_carrier_particle_a[] SDATA(D_L11_001B2358);
 #define P(p,o) (*(char **)((char *)(p)+(o)))
 #define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 /* Updates a floating enemy (moby class 3718) that carries a companion moby: it spawns the companion, bobs up and down, fires three shots at a time, and drops sparks. */
-void companion_carrier_update(char *moby)
+void companion_carrier_update(Moby *moby)
 {
     float vec[4], pos[4], dir[4], tmp[4];
     char *vars = P(moby,0x68);
     int active=0, i, ready;
     float spread, sine, cosine;
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         P(vars,0x10)=CreateMoby(0xCF6 /* moby class 3318 */);
         F(vars,0x14)=0; F(vars,0x18)=0;
@@ -113,13 +112,13 @@ void companion_carrier_update(char *moby)
         F(moby,0x18)+=F(vars,0x18);
         F(moby,0xF4)+=cosine*0.0015f;
         F(moby,0xF0)+=sine*0.0015f;
-        *(TI128 *)(P(vars,0x10)+0xF0)=*(TI128 *)(moby+0xF0);
-        FastVecScale(vec,moby+0xE0,1.46f);
-        FastVecAdd(P(vars,0x10)+0x10,moby+0x10,vec);
+        *(TI128 *)(P(vars,0x10)+0xF0)=*(TI128 *)moby->rot;
+        FastVecScale(vec,moby->rot_rows[2],1.46f);
+        FastVecAdd(P(vars,0x10)+0x10,moby->position,vec);
         func_002A05A8(P(vars,0x10));
         func_002A0F48(P(vars,0x10));
-        FastVecScale(vec,moby+0xE0,0.59f);
-        FastVecAdd(pos,moby+0x10,vec);
+        FastVecScale(vec,moby->rot_rows[2],0.59f);
+        FastVecAdd(pos,moby->position,vec);
         vec[0]=vec[1]=0.0f;
         vec[2]=-(math_random_float_range(2.25f,3.5f)*(1.0f/60.0f));
         part_spawn_object_relative_particle(moby,pos,vec,g_carrier_particle_c,1);

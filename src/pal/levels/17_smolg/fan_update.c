@@ -3,6 +3,7 @@
    0.020000001f; 0.0011111112544313073f becomes 0.0015584417f; 0.0005555556272156537f becomes
    0.0007894737f. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32 FastSin(f32);
 
@@ -26,39 +27,39 @@ extern f32 ApproachValue(void *, f32, f32);
 extern void add_vectors(void *, void *, void *);
 
 extern s32 coll_is_point_inside_bounds(u8 *obj, TI128 *a1, f32 f1, f32 f2);
-void fan_l17_update_pal(u8 *obj)
+void fan_l17_update_pal(Moby *obj)
 {
-    f32 *vars = *(f32 **)(obj + 0x68);
+    f32 *vars = obj->pvars;
     TI128 here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
     vars[2] = g_fan_var_value;
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
-        *(f32 *)(obj + 0x18) = *(f32 *)(obj + 0x18) - 0.05f;
-        obj[0x20] = 1;
-        *(u16 *)(obj + 0x34) |= 0x41;
+        obj->position[2] = obj->position[2] - 0.05f;
+        obj->state = 1;
+        obj->flags |= 0x41;
         break;
     case 1:
         break;
     case 2:
-        if (!(g_hero_state.z < *(f32 *)(obj + 0x18))) {
+        if (!(g_hero_state.z < obj->position[2])) {
             break;
         }
-        if (!(FastDiffRots(*(f32 *)(obj + 0xF8),
-                          fast_arc_tan(g_hero_state.x - *(f32 *)(obj + 0x10),
-                                      g_hero_state.y - *(f32 *)(obj + 0x14))) < 1.5707965f)) {
+        if (!(FastDiffRots(obj->rot[2],
+                          fast_arc_tan(g_hero_state.x - obj->position[0],
+                                      g_hero_state.y - obj->position[1])) < 1.5707965f)) {
             break;
         }
         if (g_hero_state.w340 != 0) {
             break;
         }
-        obj[0x20] = 3;
+        obj->state = 3;
         vars[3] = 0;
         /* fall through */
     case 3:
         if (g_hero_state.w340 != 0) {
-            obj[0x20] = 1;
+            obj->state = 1;
             break;
         }
         here = *(TI128 *)&g_hero_state.x;
@@ -67,22 +68,22 @@ void fan_l17_update_pal(u8 *obj)
         } else {
             ApproachValue(vars + 3, 0.0f, vars[2] * 0.0007894737f);
         }
-        dir[0] = FastCos(*(f32 *)(obj + 0xF8)) * vars[3];
-        dir[1] = FastSin(*(f32 *)(obj + 0xF8)) * vars[3];
+        dir[0] = FastCos(obj->rot[2]) * vars[3];
+        dir[1] = FastSin(obj->rot[2]) * vars[3];
         dir[2] = 0;
         add_vectors(&here, (u8 *)&g_hero_state + 0x100, dir);
         break;
     }
-    if (obj[0x20] != 3) {
-        if (*(f32 *)(obj + 0x18) <= g_hero_state.z) {
+    if (obj->state != 3) {
+        if (obj->position[2] <= g_hero_state.z) {
             *(TI128 *)dir = *(TI128 *)&g_hero_state.x;
             if (coll_is_point_inside_bounds(obj, (TI128 *)dir, vars[0], vars[1])) {
-                obj[0x20] = 2;
+                obj->state = 2;
                 return;
             }
         }
-        if (obj[0x20] != 3) {
-            obj[0x20] = 1;
+        if (obj->state != 3) {
+            obj->state = 1;
         }
     }
 }

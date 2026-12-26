@@ -2,7 +2,6 @@
 #include "names.h"
 
 typedef int Q128 __attribute__((mode(TI)));
-extern void moby_transform_joint_to_world(void *entity, int a, void *out);
 extern void vec_scale_to_length(void *, void *, float);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern void turret_start_swinging(char *);
@@ -32,6 +31,7 @@ void group_launch_members_pal(char *moby)
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
@@ -42,33 +42,33 @@ extern void anim_start_blended(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
-void boss_select_idle_anim_pal(u8 *moby)
+void boss_select_idle_anim_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     if (*(u32 *)(vars + 0x420) == 0) {
-        if (*(u8 *)(moby + 0x43) != 2) {
+        if (moby->next_seq != 2) {
             anim_start_blended(moby, 2, 0, 8);
         }
         return;
     }
-    if (*(u8 *)(moby + 0x43) != 8) {
+    if (moby->next_seq != 8) {
         anim_start_blended(moby, 8, 0, 8);
     }
 }
 
 /* Picks the boss's attack animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
-void boss_select_attack_anim_pal(u8 *moby)
+void boss_select_attack_anim_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     if (*(u32 *)(vars + 0x420) == 0) {
-        if (*(u8 *)(moby + 0x43) != 3) {
+        if (moby->next_seq != 3) {
             anim_start_blended(moby, 3, 0, 8);
         }
         return;
     }
-    if (*(u8 *)(moby + 0x43) != 9) {
+    if (moby->next_seq != 9) {
         anim_start_blended(moby, 9, 0, 8);
     }
 }

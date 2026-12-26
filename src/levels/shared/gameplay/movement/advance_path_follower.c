@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecSub(float *out, const float *a, const float *b);
 extern void vec_scale_to_length(float *out, const float *in, float s);
@@ -15,13 +16,13 @@ typedef struct {
 
 /* Moves a moby one frame toward the next point of its path, accelerating unless a fixed speed is
    asked for. After the last point it jumps back to the first. */
-void AdvancePathFollower(void *moby, int use_fixed_speed) {
-    Path *pvars = *(Path **)((char *)moby + 0x68);
+void AdvancePathFollower(Moby *moby, int use_fixed_speed) {
+    Path *pvars = moby->pvars;
     float step[4];
 
     if (pvars->segment == *(int *)pvars->path - 1) {
         pvars->segment = 0;
-        qcopy((char *)moby + 0x10, pvars->path + 0x10);
+        qcopy(moby->position, pvars->path + 0x10);
     }
     if (use_fixed_speed == 0) {
         if (pvars->limit < 480.0f) {
@@ -32,9 +33,9 @@ void AdvancePathFollower(void *moby, int use_fixed_speed) {
     } else {
         pvars->speed = 0.4166667f;
     }
-    FastVecSub(step, (float *)(pvars->path + (pvars->segment * 16 + 0x20)), (float *)((char *)moby + 0x10));
+    FastVecSub(step, (float *)(pvars->path + (pvars->segment * 16 + 0x20)), moby->position);
     vec_scale_to_length(step, step, pvars->speed);
-    FastVecAdd((char *)moby + 0x10, (char *)moby + 0x10, step);
-    if (vec_distance_xy((char *)moby + 0x10, pvars->path + (pvars->segment * 16 + 0x20)) <= pvars->speed * 0.88f)
+    FastVecAdd(moby->position, moby->position, step);
+    if (vec_distance_xy(moby->position, pvars->path + (pvars->segment * 16 + 0x20)) <= pvars->speed * 0.88f)
         pvars->segment += 1;
 }

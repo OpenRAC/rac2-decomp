@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float v[4]; } RibbonPoint;
 typedef struct {
     float vertex[4][4]; unsigned int color[4]; float uv[8]; u64 state[4];
@@ -810,7 +811,6 @@ float pad_read_float_history(int steps)
 }
 
 extern s32 func_001163B0(void);
-extern void moby_transform_joint_to_world(void *moby, s32 joint, void *out);
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u8 *g_part_tex_joint_follow[];
 
@@ -1398,7 +1398,7 @@ extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 
 /* Moves a falling object, bounces it off what it hits and spawns the hit effect. */
-void falling_l04_debris_update(char *obj) {
+void falling_l04_debris_update(Moby *obj) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -1411,8 +1411,8 @@ void falling_l04_debris_update(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
     char *hit;
     Collision *collision;
 
@@ -1435,7 +1435,7 @@ void falling_l04_debris_update(char *obj) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -1451,10 +1451,10 @@ void falling_l04_debris_update(char *obj) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_debris_l04_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = obj + 0x10;
+                void *dest = obj->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -1464,18 +1464,18 @@ void falling_l04_debris_update(char *obj) {
             collision = &g_probe_hit;
             if (collision->count <= 0)
                 goto finish;
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
-    if (*(unsigned char *)(obj + 0xBC)) {
+    if (obj->unk_BC) {
         table_clear_entry_flag(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);

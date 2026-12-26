@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; f32 f[4]; } BarlowVector;
@@ -49,22 +50,22 @@ extern void menu_set_size_limits(int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Runs a talking character: waits for the hero to come close, plays the dialogue, then shows a message and sets a game flag, while the head follows the hero. */
-void barlow_hint_npc_update(u8 *object) {
+void barlow_hint_npc_update(Moby *object) {
     BarlowVector target, origin, delta;
-    u8 *data = *(u8 **)(object + 0x68);
-    u8 *linked;
+    u8 *data = object->pvars;
+    Moby *linked;
     int message;
     f32 rate;
     f32 blend = 0.3f;
     f32 heading, yaw, pitch;
     int look;
     conversation_clear_target_on_talk(object);
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         linked = g_moby_l04_pool + *(int *)(data + 0x120) * 256;
-        *(int *)(linked + 0x98) = 0;
-        linked[0x31] = 0;
-        *(u16 *)(linked + 0x34) |= 1;
+        linked->collision = 0;
+        linked->in_view = 0;
+        linked->flags |= 1;
         moby_reset_vars_defaults(object);
         if (g_object_state_flags_b & 0x20000000) moby_set_state(object, 4, -1);
         else moby_set_state(object, 1, -1);
@@ -79,16 +80,16 @@ void barlow_hint_npc_update(u8 *object) {
         break;
     case 2:
         if (g_game_l04_mode == 2) {
-            object[0x31] = 0;
-            *(u16 *)(object + 0x34) |= 1;
+            object->in_view = 0;
+            object->flags |= 1;
         }
         g_cutscene_flags[1] = 1;
         if (!game_is_either_mode_two()) {
             g_cutscene_flags[1] = 0;
-            object[0x31] = 1;
-            *(u16 *)(object + 0x34) &= ~1;
-            vec_scale_to_length(&target, object + 0xC0, 4.0f);
-            add_vectors(&origin, &target, object + 0x10);
+            object->in_view = 1;
+            object->flags &= ~1;
+            vec_scale_to_length(&target, object->rot_rows, 4.0f);
+            add_vectors(&origin, &target, object->position);
             hero_reset_position_and_direction(&target, &((Hero *)g_hero_state)->q[0x90 / 16], 0, 1);
             moby_set_state(object, 3, -1);
         }
@@ -106,21 +107,21 @@ void barlow_hint_npc_update(u8 *object) {
     case 4:
         break;
     }
-    if (object[0x20] != 0) {
-        if (object[0x43] == 0 && fast_dec_word_timer((int *)(data + 0x11C))) {
+    if (object->state != 0) {
+        if (object->next_seq == 0 && fast_dec_word_timer((int *)(data + 0x11C))) {
             *(int *)(data + 0x11C) = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
-            if (object[0x43] != 1)
+            if (object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 10);
-        } else if ((object[0x60] & 2) && object[0x43] != 0) {
+        } else if ((object->anim_flags & 2) && object->next_seq != 0) {
             anim_start_blended(object, 0, 0, 10);
         }
     }
     rate = 0.02f;
     look = 0;
-    if (object[0x43] == 0) {
+    if (object->next_seq == 0) {
         look = 1;
-        if (vec_distance_xy(object + 0x10, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
-            FastDiffRots(*(f32 *)(object + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - *(f32 *)(object + 0x10), ((Hero *)g_hero_state)->f[0xE4 / 4] - *(f32 *)(object + 0x14))) < 1.5707964897155762f) {
+        if (vec_distance_xy(object->position, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
+            FastDiffRots(object->rot[2], fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - object->position[0], ((Hero *)g_hero_state)->f[0xE4 / 4] - object->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(&((Hero *)g_hero_state)->q[0x110 / 16]) > 0.01f)
                 *(int *)(data + 0x114) = 120;
             else
@@ -131,10 +132,10 @@ void barlow_hint_npc_update(u8 *object) {
         }
         if (fast_dec_word_timer((int *)(data + 0x118))) {
             *(int *)(data + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
-            heading = FastAddRotations(*(f32 *)(object + 0xF8), math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
+            heading = FastAddRotations(object->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
             vec_build_spherical_offset(data + 0x100, 6.0f, heading, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, object + 0x10);
+            FastVecAdd(data + 0x100, data + 0x100, object->position);
         }
         if (*(int *)(data + 0x114)) {
             qcopy(&target, &((Hero *)g_hero_state)->q[0xE0 / 16]);
@@ -144,10 +145,10 @@ void barlow_hint_npc_update(u8 *object) {
         }
     }
     if (look) {
-        qcopy(&origin, (object + 0x10));
+        qcopy(&origin, object->position);
         origin.f[2] += 2.0f;
         FastVecSub(&delta, &target, &origin);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), *(f32 *)(object + 0xF8));
+        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), object->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         if (yaw > 1.5707964897155762f)
             yaw = 1.5707964897155762f;

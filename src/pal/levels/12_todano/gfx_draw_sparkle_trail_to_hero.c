@@ -2,6 +2,7 @@
 /* func_PAL_L12_004075B8, the PAL copy of func_L12_00402B48: the same C at 50 Hz (0.02f steps, the
    0-255 phase scaled by 5/6 so its range is 212). */
 #include "common.h"
+#include "structs/moby.h"
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int math_random_int_below(int);
 extern u8 g_hero_prev_position[];
@@ -23,12 +24,12 @@ extern unsigned char *part_spawn_fading(void *,int,int,int,int,int,int,float);
 extern void func_00282E70(void *,void *,void *);
 
 /* Spawns the sparkle trail of a collectible: occasional random sparks at its tip and four fading glows stepping toward the hero (PAL: 50 Hz). */
-void gfx_draw_sparkle_trail_to_hero_pal(u8 *moby) {
+void gfx_draw_sparkle_trail_to_hero_pal(Moby *moby) {
     float pos[4], velocity[4], delta[4], toward[4], step[4];
     int i, j;
 
-    func_00282E70(pos, g_sparkle_trail_local_offset, moby + 0xC0);
-    FastVecAdd(pos, pos, moby + 0x10);
+    func_00282E70(pos, g_sparkle_trail_local_offset, moby->rot_rows);
+    FastVecAdd(pos, pos, moby->position);
     if (!math_random_int_below(4)) {
         vec_random_direction(velocity, g_sparkle_trail_velocity_a * 0.020000001f,
                      g_sparkle_trail_velocity_b * 0.020000001f);
@@ -58,8 +59,8 @@ void gfx_draw_sparkle_trail_to_hero_pal(u8 *moby) {
         part_spawn_fading(toward, color, (u8)alpha, g_sparkle_trail_fade_param_b,
                      g_sparkle_trail_fade_param_a, 2, 0,
                      (g_sparkle_trail_base_offset + IntToFloat(i) * g_sparkle_trail_step) *
-                     (*(float *)(moby + 0x2C) /
-                      *(float *)(*(u8 **)(moby + 0x24) + 0x24)));
+                     (moby->scale /
+                      *(float *)(moby->pclass + 0x24)));
         FastVecAdd(toward, toward, step);
     }
 }

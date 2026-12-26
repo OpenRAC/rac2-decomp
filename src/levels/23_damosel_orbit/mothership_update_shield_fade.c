@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -25,8 +26,8 @@ extern void FastVecScale(char *, char *, float);
 extern void build_axis_rotation_quaternion(void *, int, float);
 
 /* Advances the three-phase transition and updates its state vectors. */
-void mothership_update_shield_fade(char *obj) {
-    char *state = *(char **)(obj + 0x68);
+void mothership_update_shield_fade(Moby *obj) {
+    char *state = obj->pvars;
     float scale;
     float active_fade, inactive_fade, active_duration, inactive_duration;
     union {
@@ -34,7 +35,7 @@ void mothership_update_shield_fade(char *obj) {
         float f[4];
     } vec;
 
-    if ((unsigned char)(*(unsigned char *)(obj + 0x20) - 8) < 3) {
+    if ((unsigned char)(obj->state - 8) < 3) {
         scale = 0.0f;
         if (g_shield_fade_state == 0) {
             g_shield_fade_state = 1;

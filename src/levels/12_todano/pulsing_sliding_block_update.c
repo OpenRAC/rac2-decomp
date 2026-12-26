@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -23,16 +24,16 @@ typedef struct { float origin[4]; float position, velocity, angle; } State;
 /* Todano's copy of func_L02_003EA180: the same pulsing actor and spring-driven slide. */
 /* Moby class 2731 and 2732 update: a glowing block that pulses, then slides out on a spring
    once the hero hits it. */
-void pulsing_sliding_block_update(char *actor) {
-    State *vars = *(State **)(actor + 0x68);
+void pulsing_sliding_block_update(Moby *actor) {
+    State *vars = actor->pvars;
     Quadword offset_vec;
     int brightness;
     float slide_dir;
 
-    switch (*(u8 *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
         vars->angle = math_random_angle();
-        qcopy(vars, actor + 0x10);
+        qcopy(vars, actor->position);
         moby_set_state(actor, 1, -1);
         break;
     case 1:
@@ -72,9 +73,9 @@ void pulsing_sliding_block_update(char *actor) {
             }
         }
         slide_dir = -1.0f;
-        if (*(short *)(actor + 0xAA) == 0xAAC /* moby class 2732 */) slide_dir = 1.0f;
-        vec_scale_to_length(actor + 0x10, actor + 0xC0, slide_dir * vars->position);
-        FastVecAdd(actor + 0x10, actor + 0x10, vars);
+        if (actor->oclass == 0xAAC /* moby class 2732 */) slide_dir = 1.0f;
+        vec_scale_to_length(actor->position, actor->rot_rows, slide_dir * vars->position);
+        FastVecAdd(actor->position, actor->position, vars);
         break;
     }
     }

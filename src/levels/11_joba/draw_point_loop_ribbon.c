@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec pos[4]; u32 color[4]; float uv[4][2]; u64 gs[4]; } Quad;
@@ -35,13 +36,13 @@ extern float g_quad_wave_amplitude __attribute__((sda));
 extern s32 g_effect_tex_color_table[2] __attribute__((sda));
 extern float g_quad_uv_corner_table[4][2] __attribute__((sda));
 /* Draws the ribbon along the stored points, with two scrolling texture layers. */
-void DrawPointLoopRibbon(char *moby) {
+void DrawPointLoopRibbon(Moby *moby) {
     Quad quad;
     u32 mask;
     int i, j;
     int next_i;
     float *pos1, *pos2, *pos3;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *points;
     float height;
     float depth;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float BlastShellVec[4] __attribute__((aligned(16)));
 typedef struct {
@@ -44,9 +45,9 @@ void blast_draw_shell_mesh(char *moby_arg)
     BlastShellVec matrix[3];
     BlastShellVec normal, center, edge1, edge2;
     int p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15;
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     int index;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     quad.gs[1] = GetEffectTextureDescriptor(g_blast_shell_texture_id);
     quad.gs[3] = (unsigned long)g_blast_shell_gs_flag_a | ((unsigned long)g_blast_shell_gs_flag_b << 2);
     quad.gs[3] |= (unsigned long)g_blast_shell_gs_flag_c << 4;
@@ -84,10 +85,10 @@ void blast_draw_shell_mesh(char *moby_arg)
             quad.uv[i][0] -= quad.vertices[i][2]*0.125f;
             quad.vertices[i][0] *= ref_L00_003E5BD8_00(quad.vertices[i][2]) + 2.0f;
             quad.vertices[i][1] *= ref_L00_003E5BD8_00(quad.vertices[i][2]) + 2.0f;
-            matrix_mul_vec3(quad.vertices[i],quad.vertices[i],moby+192);
-            quad.vertices[i][0] += *(float *)(moby+16);
-            quad.vertices[i][1] += *(float *)(moby+20);
-            quad.vertices[i][2] += *(float *)(moby+24);
+            matrix_mul_vec3(quad.vertices[i],quad.vertices[i],moby->rot_rows);
+            quad.vertices[i][0] += moby->position[0];
+            quad.vertices[i][1] += moby->position[1];
+            quad.vertices[i][2] += moby->position[2];
             FastVecAdd(center,center,quad.vertices[i]);
         }
         FastVecScale(center,center,0.25f);

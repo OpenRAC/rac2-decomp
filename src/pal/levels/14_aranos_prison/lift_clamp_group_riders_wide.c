@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
@@ -27,15 +28,15 @@ extern int g_group_link_limit __attribute__((sda));
    func_L14_003C9548), with the box centred at -2.0 on the first axis: beyond 0.8 of it the
    offset is pulled back to -1.5 or -2.5, beyond 0.8 on the second axis to +-0.5, and the entity
    is handed the corrected world position (func_L14_003C9658). */
-void lift_clamp_group_riders_wide_pal(char *self) {
+void lift_clamp_group_riders_wide_pal(Moby *self) {
     float mtx[16];
     float off[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     unsigned short *list;
     unsigned char *rider;
     int clamped;
 
-    matrix_from_basis_rows(mtx, self + 0xC0);
+    matrix_from_basis_rows(mtx, self->rot_rows);
     for (list = g_group_entity_lists[*(int *)(state + 0x64)];
          (*(int *)(state + 0x64) & 0xFF) != 0xFF && *(int *)(state + 0x64) <= g_group_link_limit &&
          list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[*(int *)(state + 0x64)]);
@@ -47,7 +48,7 @@ void lift_clamp_group_riders_wide_pal(char *self) {
             if (rider[0x20] != 0xFD) {
                 if (*(short *)(rider + 0xAA) != 0xA59) {
                     if (entity_is_flag_set((char *)rider) != 0) {
-                        FastVecSub(off, rider + 0x10, self + 0x10);
+                        FastVecSub(off, rider + 0x10, self->position);
                         clamped = 0;
                         vec_transform_by_object_or_given(self, off, off, mtx);
                         if (math_fabs(off[0] + 2.0f) > 0.8f) {
@@ -65,8 +66,8 @@ void lift_clamp_group_riders_wide_pal(char *self) {
                                 off[1] = -0.5f;
                         }
                         if (clamped) {
-                            matrix_mul_vec3(off, off, self + 0xC0);
-                            FastVecAdd(off, off, self + 0x10);
+                            matrix_mul_vec3(off, off, self->rot_rows);
+                            FastVecAdd(off, off, self->position);
                             entity_apply_corrected_pos((char *)rider, off);
                         }
                     }

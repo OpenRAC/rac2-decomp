@@ -1,17 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef unsigned int u32;
 
-typedef short s16;
 
-typedef int s32;
 
-typedef float f32;
 
 typedef struct LightControllerState {
     s32 group;          /* 0x00: index of the id list in D_L04_001A9014 */
@@ -88,9 +82,9 @@ extern char g_camera_l04_position[];
    It is a -g unit: the line label on the case 1 division is what makes the assembler pad it with
    the retail's nop. The sweep's thresholds are locals set at the head of their case, which is what
    puts them in saved registers before the calls. */
-void light_controller_update(u8 *self)
+void light_controller_update(Moby *self)
 {
-    LightControllerState *st = *(LightControllerState **)(self + 0x68);
+    LightControllerState *st = self->pvars;
     f32 to_cam[4];
     f32 axis[4];
     f32 probe[4];
@@ -126,7 +120,7 @@ void light_controller_update(u8 *self)
     s32 word_a;
     s32 word_b;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         group = st->group;
         if (group >= g_light_group_count || group == -1 || g_light_id_lists[group] == 0) {
@@ -151,7 +145,7 @@ void light_controller_update(u8 *self)
         st->band[3] *= st->scale;
         st->scale = 1.0f;
         st->period = st->band[0] + st->band[1] + st->band[2] + st->band[3];
-        self[0x30] = st->alpha;
+        self->update_dist = st->alpha;
         st->dir[0] = st->dir_in[0];
         st->dir[1] = st->dir_in[1];
         st->dir[2] = st->dir_in[2];
@@ -190,7 +184,7 @@ void light_controller_update(u8 *self)
                 blend = ComputePeriodicLightBlend(st, st->time + along);
                 break;
             case 2:
-                blend = ComputePeriodicLightBlend(st, st->time + fast_vec_dist(self + 0x10, e->pos));
+                blend = ComputePeriodicLightBlend(st, st->time + fast_vec_dist(self->position, e->pos));
                 break;
             case 3:
                 blend = ComputePeriodicLightBlend(st, st->time + st->period *
@@ -210,8 +204,8 @@ void light_controller_update(u8 *self)
                 axis[0] = sin_theta * FastCos(phi);
                 axis[1] = sin_theta * FastSin(phi);
                 axis[2] = FastCos(theta);
-                matrix_mul_vec3(axis, axis, self + 0xC0);
-                vec_subtract_vec4(probe, e->pos, self + 0x10);
+                matrix_mul_vec3(axis, axis, self->rot_rows);
+                vec_subtract_vec4(probe, e->pos, self->position);
                 vec_scale_to_length(probe, probe, 1.0f);
                 elev = 1.5707964f - FastArcSin(FastVecDot(probe, axis));
                 if (elev > rise) {

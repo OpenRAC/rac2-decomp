@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
 extern int flag_set_first_pending(char *);
@@ -25,15 +26,15 @@ extern int FloatToInt(float);
    entry D_L02_002A53B0[track][(int)(position + 9) % 9] is the wanted one and the position is less
    than 0.2 above a whole number: the mode is then 0. Once all three modes are 0 the actor changes
    state (func_002A7750 with 4). */
-void slot_machine_update_reels_pal(char *moby) {
-    State *st = *(State **)(moby + 0x68);
+void slot_machine_update_reels_pal(Moby *moby) {
+    State *st = moby->pvars;
     int i;
 
     if (flag_set_first_pending(moby)) {
         st->timer[1] = 83;
         st->timer[0] = 42;
         st->timer[2] = 150;
-        if (*(u16 *)(moby + 0x34) & 0x8000) {
+        if (moby->flags & 0x8000) {
             st->timer[0] = 150;
             st->timer[2] = 42;
         }

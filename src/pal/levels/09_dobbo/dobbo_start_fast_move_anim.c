@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_00409AC8, the PAL copy of func_L09_00404BF0: the same C, where rename-macro func_002A7470 becomes func_PAL_002A7E68; scale blend_time; rename func_L08_00316678 becomes func_PAL_002A7E68; rename D_L09_001B13F4 becomes D_PAL_001B1420. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32 g_level_float_scale_a __attribute__((sda));
 extern void anim_start_blended_pal(char *a, s32 b, s32 c, s32 d);
@@ -13,12 +14,12 @@ typedef union {
 extern U16S32 g_dobbo_timer_value __attribute__((sda));
 /* Sets the fast move speed and starts the fast walk animation if it is not already playing (PAL: 50 Hz speed). */
 void dobbo_start_fast_move_anim_pal(char *moby, s32 blend_time) {
-    char *self = moby;
+    Moby *self = moby;
     f32 speed = g_level_float_scale_a * 0.020000001f;
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     *(f32 *)(vars + 0x1D4) = 3.0f;
     *(f32 *)(vars + 0x1D0) = speed;
-    if (*(u8 *)(self + 0x43) == 7) {
+    if (self->next_seq == 7) {
         return;
     }
     anim_start_blended_pal(moby, 7, 0, (((int)(blend_time) * 5 + 2) / 6));
@@ -30,12 +31,12 @@ extern f32 g_level_float_scale_b __attribute__((sda));
    1.75f and D_PAL_001B1420 becomes D_PAL_001B1424. */
 /* Sets the slow move speed and starts the slow walk animation if it is not already playing (PAL: 50 Hz speed). */
 void dobbo_start_slow_move_anim_pal(char *moby, s32 blend_time) {
-    char *self = moby;
+    Moby *self = moby;
     f32 speed = g_level_float_scale_b * 0.020000001f;
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     *(f32 *)(vars + 0x1D4) = 1.75f;
     *(f32 *)(vars + 0x1D0) = speed;
-    if (*(u8 *)(self + 0x43) == 6) {
+    if (self->next_seq == 6) {
         return;
     }
     anim_start_blended_pal(moby, 6, 0, (((int)(blend_time) * 5 + 2) / 6));

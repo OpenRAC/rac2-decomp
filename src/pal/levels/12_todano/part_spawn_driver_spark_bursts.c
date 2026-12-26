@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_driver_spark_offset_b[4] __attribute__((sda));
 extern f32 g_driver_spark_offset_a[4] __attribute__((sda));
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -14,21 +15,21 @@ extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, f32, s32, void *
 
 /* Spawns three sparks (two coloured, one white) from each of the driver's two spark points,
    thrown out behind it. */
-void part_spawn_driver_spark_bursts_pal(u8 *self)
+void part_spawn_driver_spark_bursts_pal(Moby *self)
 {
     f32 pos[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     s32 i;
     u8 *particle;
-    u8 *origin=self+0x10;
+    u8 *origin=self->position;
     for(i=0;i<2;i++) {
-        if(i==0) matrix_mul_vec3(offset,g_driver_spark_offset_a,self+0xC0);
-        else matrix_mul_vec3(offset,g_driver_spark_offset_b,self+0xC0);
+        if(i==0) matrix_mul_vec3(offset,g_driver_spark_offset_a,self->rot_rows);
+        else matrix_mul_vec3(offset,g_driver_spark_offset_b,self->rot_rows);
         qcopy(pos,origin);
         FastVecAdd(pos,pos,offset);
-        velocity[0]=FastCos(FastAddRotations(*(f32 *)(self+0xF8),3.141593f))*0.060000002f;
-        velocity[1]=FastSin(FastAddRotations(*(f32 *)(self+0xF8),3.141593f))*0.060000002f;
+        velocity[0]=FastCos(FastAddRotations(self->rot[2],3.141593f))*0.060000002f;
+        velocity[1]=FastSin(FastAddRotations(self->rot[2],3.141593f))*0.060000002f;
         velocity[2]=0.040000003f;
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF202020,0);
         if(particle) {
@@ -40,8 +41,8 @@ void part_spawn_driver_spark_bursts_pal(u8 *self)
             data[11]=particle[10];
             particle[3]=0x44;
         }
-        velocity[0]=FastCos(FastAddRotations(*(f32 *)(self+0xF8),3.141593f))*0.060000002f;
-        velocity[1]=FastSin(FastAddRotations(*(f32 *)(self+0xF8),3.141593f))*0.060000002f;
+        velocity[0]=FastCos(FastAddRotations(self->rot[2],3.141593f))*0.060000002f;
+        velocity[1]=FastSin(FastAddRotations(self->rot[2],3.141593f))*0.060000002f;
         velocity[2]=0.040000003f;
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF208080,0);
         if(particle) {
@@ -53,8 +54,8 @@ void part_spawn_driver_spark_bursts_pal(u8 *self)
             data[11]=particle[10];
             particle[3]=0x48;
         }
-        velocity[0]=FastCos(FastAddRotations(*(f32 *)(self+0xF8),3.141593f))*0.020000001f;
-        velocity[1]=FastSin(FastAddRotations(*(f32 *)(self+0xF8),3.141593f))*0.020000001f;
+        velocity[0]=FastCos(FastAddRotations(self->rot[2],3.141593f))*0.020000001f;
+        velocity[1]=FastSin(FastAddRotations(self->rot[2],3.141593f))*0.020000001f;
         velocity[2]=0.040000003f;
         particle=part_spawn_spinning_spark_pal(pos,0.1f,1.0f,0.9f,210000.0f,math_random_int_below(16),velocity,0xDF808080,0);
         if(particle) {

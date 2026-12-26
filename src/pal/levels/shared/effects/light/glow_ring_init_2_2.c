@@ -1,13 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 extern int math_random_int_below(int);
 
 /* func_PAL_L05_0042C798, the PAL copy of func_L05_00426D98: the same C, where the alpha steps take PAL's 50 Hz scale. */
 /* Sets up the four glow sprites of an L05 ring: random phases, fixed rates and alpha steps, and sizes (PAL: 50 Hz alpha steps). */
-void glow_l05_ring_init_2_pal(unsigned char *object) {
-    unsigned char *vars = *(unsigned char **)(object + 0x68);
+void glow_l05_ring_init_2_pal(Moby *object) {
+    unsigned char *vars = object->pvars;
     float *phase;
     int *alpha;
     int i;

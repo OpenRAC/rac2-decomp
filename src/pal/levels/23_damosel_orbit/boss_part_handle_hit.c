@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_charged_l23_blast_timer __attribute__((sda));
 extern s32 g_hero_moby __attribute__((nosda));
@@ -25,15 +26,15 @@ extern void moby_fade_out_update_pal(void);
 /* Hit handler of the object: takes the damage of the object that hit it (unless the shield state
    or the hit filter rejects the hit), then spawns one particle per set bit of the mask word, at
    most ten, fewer the more of the timer is left. */
-void boss_part_handle_hit_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void boss_part_handle_hit_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *hit;
     s32 spark_count;
     s32 i;
     float spark_vel[3];
 
     hit = moby_get_hit(moby, 0x30000, 1);
-    moby[0xA8] = 0xFF;
+    moby->hit_slot = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
         if (mothership_is_attack_state() == 0 || *(s16 *)(vars + 0x26) != 0 ||
@@ -52,13 +53,13 @@ void boss_part_handle_hit_pal(u8 *moby) {
             part_l23_spawn_hit_sparks_pal(*(u8 **)(hit + 0x20));
             if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) != 0x118F)
                 *(s16 *)(vars + 0x26) = 0x11;
-            if (*(u16 *)(moby + 0x7C) != 0) {
+            if (moby->parts_left != 0) {
                 float health_ratio;
 
                 health_ratio = *(float *)(vars + 0x20) / g_mothership_max_health;
                 spark_count = 10 - (s32)(health_ratio * 10.0f);
                 for (i = 0; i < spark_count; i++) {
-                    s32 mask = *(u16 *)(moby + 0x7C);
+                    s32 mask = moby->parts_left;
 
                     if ((mask >> i) & 1) {
                         float angle, speed;
@@ -68,7 +69,7 @@ void boss_part_handle_hit_pal(u8 *moby) {
                         float per_tick = 0.020000001f;
                         float to_rad = 0.017453294f;
 
-                        *(u16 *)(moby + 0x7C) = mask & ~(1 << i);
+                        moby->parts_left = mask & ~(1 << i);
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                               *(float *)(hero_block + 0x158));
                         speed = math_random_float_range(2.0f, 4.0f) * per_tick;
@@ -76,7 +77,7 @@ void boss_part_handle_hit_pal(u8 *moby) {
                         spark_vel[1] = FastSin(angle) * speed;
                         spark_vel[2] = 0.0f;
                         spark_vel[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
-                        spark = cam_moby_create_pal(moby, 1, *(s16 *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,
+                        spark = cam_moby_create_pal(moby, 1, moby->oclass, i, moby->position, moby->rot,
                                           spark_vel, spread, 15.0f, 0xFF);
                         if (spark != 0)
                             *(void (**)(void))(spark + 0x64) = moby_fade_out_update_pal;

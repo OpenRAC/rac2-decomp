@@ -1,13 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 /* These bodies reach D_L03_001B2A1C with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
@@ -26,7 +19,6 @@ extern int fast_dec_word_timer(void *target);
 extern int FastDecTimer(void *target);
 extern void moby_update_eased_node(void *entity, void *target, int a, float f0, float f1);
 extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
-extern void moby_transform_joint_to_world(void *entity, int a, void *out);
 extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
 extern int FloatToInt(float f);
@@ -57,8 +49,8 @@ extern u8 *g_entity_id_lists[];
 /* Picks the entity's next behaviour.  A global word chooses it when it is not
  * negative; else the state's own counters do, each one running down as it is
  * used.  Every behaviour sets up its timers and calls. */
-void boss_choose_next_behaviour(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void boss_choose_next_behaviour(Moby *moby) {
+    u8 *vars = moby->pvars;
     s32 choice;
 
     if (g_endako_boss_forced_behaviour >= 0) {
@@ -104,24 +96,24 @@ void boss_choose_next_behaviour(u8 *moby) {
 
 /* Walks the entity's stream, storing 1 at +0x2D6 of every record whose halfword
  * at +0xAA is 0xFFC.  Twin of func_L01_003B5290 (same file layout, level 1). */
-void sweeper_bot_mark_stream(u8 *moby) {
+void sweeper_bot_mark_stream(Moby *moby) {
     u8 *id_list;
     u8 *id_cursor;
     u8 *moby_table;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    id_list = g_entity_id_lists[moby[0x21]];
+    id_list = g_entity_id_lists[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
     moby_table = g_moby_record_base;
     for (;;) {
-        u8 *record = moby_table + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *record = moby_table + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
 
-        if (*(signed char *)(record + 0x20) >= 0) {
-            if (*(short *)(record + 0xAA) == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
-                *(short *)(*(u8 **)(record + 0x68) + 0x2D6) = 1;
+        if ((signed char)record->state >= 0) {
+            if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
+                *(short *)(record->pvars + 0x2D6) = 1;
             }
         }
         if (*(short *)id_cursor < 0)
@@ -132,27 +124,27 @@ void sweeper_bot_mark_stream(u8 *moby) {
 
 /* Sets the flag at vars+0x336 and sets vars+0x330 to 240, then sets the same flag on every live
    rivet bot in the moby's id list. */
-void rivet_bot_mark_stream(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void rivet_bot_mark_stream(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *id_list;
     u8 *id_cursor;
     u8 *moby_table;
 
     *(short *)(vars + 0x336) = 1;
     *(short *)(vars + 0x330) = 0xF0;
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    id_list = g_entity_id_lists[moby[0x21]];
+    id_list = g_entity_id_lists[moby->group];
     if (id_list == 0)
         return;
     id_cursor = id_list;
     moby_table = g_moby_record_base;
     for (;;) {
-        u8 *record = moby_table + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
+        Moby *record = moby_table + ((*(unsigned short *)id_cursor & 0x7FFF) << 8);
 
-        if (*(signed char *)(record + 0x20) >= 0) {
-            if (*(short *)(record + 0xAA) == MOBY_CLASS_MEGACORP_RIVET_BOT) {
-                *(short *)(*(u8 **)(record + 0x68) + 0x336) = 1;
+        if ((signed char)record->state >= 0) {
+            if (record->oclass == MOBY_CLASS_MEGACORP_RIVET_BOT) {
+                *(short *)(record->pvars + 0x336) = 1;
             }
         }
         if (*(short *)id_cursor < 0)
@@ -166,8 +158,8 @@ void rivet_bot_mark_stream(u8 *moby) {
  * the record's own fields in.  The two blocks fill the FIRST particle's header again, and
  * the second one keeps its own pointer to the sub-record: both are the original's own
  * wording, and the compiler's schedule depends on it. */
-void part_fire_blend_particles(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void part_fire_blend_particles(Moby *moby) {
+    u8 *vars = moby->pvars;
     float buf[4];
     ParticleSetup setup;
     float spawn_pos[4];
@@ -184,12 +176,12 @@ void part_fire_blend_particles(u8 *moby) {
     FastDecTimer(vars + 0x332);
     moby_update_eased_node(moby, vars + 0x220, 0, 0.03f, 0.3f);
     moby_update_eased_node(moby, vars + 0x2A0, 1, 0.03f, 0.3f);
-    timer = *(u16 *)(moby + 0x96);
+    timer = moby->state_time;
     if (timer <= 0xFFFE)
-        *(u16 *)(moby + 0x96) = timer + 1;
+        moby->state_time = timer + 1;
     vec_transform_by_object_or_given(moby, buf, vars + 0x1A0, 0);
     f = buf[1] * g_particle_fire_blend_scale;
-    *(float *)(moby + 0xF0) = f;
+    moby->rot[0] = f;
     /* The four words the engine reads the particle's setup from, in the order the
      * original stores them. */
     setup.a = 0;
@@ -222,23 +214,23 @@ void part_fire_blend_particles(u8 *moby) {
         particle2_data[0xA] = 0xDF;
         particle2_data[0xB] = particle[0xA];
     }
-    if (moby[0x31] != 0)
+    if (moby->in_view != 0)
         value_set_and_smooth(moby, (float *)(vars + 0x360), 2.5f, 5, 1);
 }
 
 /* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
    resets its movement values and collision pointer and returns 1; otherwise returns 0. */
-s32 entity_prepare_shot(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+s32 entity_prepare_shot(Moby *moby) {
+    u8 *vars = moby->pvars;
     f32 turn_speed;
     f32 move_speed;
     s32 v0;
 
     if (*(s32 *)(vars + 0x284) == -1) return 0;
-    if (moby[0x20] != 9) return 0;
+    if (moby->state != 9) return 0;
 
     if (flag_is_third_pending_set() == 0) {
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         move_speed = g_robot_speed_scale * 0.00027777778450399637f;
         turn_speed = g_robot_turn_scale * 0.016666668f;
         v0 = *(s16 *)(vars + 0x24);
@@ -248,8 +240,8 @@ s32 entity_prepare_shot(u8 *moby) {
         *(f32 *)(vars + 0x134) = move_speed;
         *(f32 *)(vars + 0x130) = move_speed;
         *(f32 *)(vars + 0x20) = (f32)v0;
-        moby[0xA8] = 0xFF;
-        *(u32 *)(moby + 0x98) = *(u32 *)(*(u8 **)(moby + 0x24) + 0x10);
+        moby->hit_slot = 0xFF;
+        moby->collision = *(u32 *)(moby->pclass + 0x10);
         hero_copy_field_to_moby(moby);
         moby_set_flag_bit(moby, 1);
         return 1;
@@ -278,15 +270,15 @@ extern s32 func_3240F0(u8 *a0);
 extern void func_324138(u8 *a0, s32 a1);
 
 /* Per-frame update of a scripted light moby: when the level is in mode 2 it flashes a colour and follows a timed cutscene step. */
-void scripted_light_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void scripted_light_update(Moby *moby) {
+    u8 *vars = moby->pvars;
     s32 old_ticks, ticks, cycle_start, phase;
     s32 red, green, blue;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
-        moby[0x20] = 1;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         return;
     case 1: {
         s32 mode = g_hero_l03_mode;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Q __attribute__((mode(TI)));
 typedef union {
     Q q;
@@ -32,12 +33,12 @@ extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 
 /* Sets up the small enemy when it first appears. Each frame it also handles being hit, dying, and remembering the hero position. */
-void yeedil_small_enemy_init_damage_pal(char *moby) {
-    char *st = *(char **)(moby + 0x68);
+void yeedil_small_enemy_init_damage_pal(Moby *moby) {
+    char *st = moby->pvars;
     Vector offset_before;
     Vector offset_after;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         *(float *)(st + 0x170) = 0.5f;
         *(unsigned char *)(st + 0x150) = 5;
         *(int *)(st + 0x188) = 2;
@@ -70,39 +71,39 @@ void yeedil_small_enemy_init_damage_pal(char *moby) {
             *(short *)(st + 0x24) = 3;
             *(float *)(st + 0x20) = 3.0f;
         }
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
-        if (*(unsigned char *)(moby + 0x43) != 0) {
+        if (moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 0);
         }
     }
 
     *(float *)(st + 0x180) = g_level_shared_float;
-    if (*(unsigned char *)(moby + 0x20) == 6) {
+    if (moby->state == 6) {
         return;
     }
     if (*(unsigned char *)(st + 0x2E) == 2) {
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
     }
     *(unsigned char *)(st + 0x2E) = 1;
 
-    if (*(unsigned char *)(moby + 0x20) == 7 && *(float *)(st + 0x20) > 0.0f) {
+    if (moby->state == 7 && *(float *)(st + 0x20) > 0.0f) {
         char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength_pal(moby, hit);
 
         ApproachValue(st + 0x20, 0.0f, damage);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         if (*(float *)(st + 0x20) <= 0.0f) {
-            *(float *)(moby + 0xF4) = 0.0f;
-            *(float *)(moby + 0xF0) = 0.0f;
-            matrix_mul_vec3(&offset_before, st + 0x230, moby + 0xC0);
-            euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-            matrix_mul_vec3(&offset_after, st + 0x230, moby + 0xC0);
+            moby->rot[1] = 0.0f;
+            moby->rot[0] = 0.0f;
+            matrix_mul_vec3(&offset_before, st + 0x230, moby->rot_rows);
+            euler_rotation_basis(moby->rot_rows, moby->rot);
+            matrix_mul_vec3(&offset_after, st + 0x230, moby->rot_rows);
             FastVecSub(&offset_after, &offset_after, &offset_before);
-            FastVecSub(moby + 0x10, moby + 0x10, &offset_after);
+            FastVecSub(moby->position, moby->position, &offset_after);
         }
     } else {
         moby_apply_damage_to_object_pal(moby, st + 0x140, 0);

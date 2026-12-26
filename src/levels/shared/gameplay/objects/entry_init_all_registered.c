@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Built with -G8: the spawn counter at 0x1AC4D8 and the object table base at 0x1B251C are
    reached through $gp in retail, so those two bodies live here. */
@@ -52,20 +52,20 @@ void entry_init_all_registered(void)
    every object the list names is looked up and set. */
 void entry_spawn_list_objects(int entry)
 {
-    unsigned char *obj = (unsigned char *)entry;
+    Moby *obj = (unsigned char *)entry;
     int count;
     int i;
     unsigned short *p;
     int off;
 
-    if (g_spawn_list_table[obj[0x21]] == 0)
+    if (g_spawn_list_table[obj->group] == 0)
         return;
 
     count = level_get_saved_value();
     for (i = 0; i < count; i++) {
         char *e = (char *)g_level_object_list[i];
 
-        if (*(short *)(e + 0xAA) == *(short *)(obj + 0xAA)) {
+        if (*(short *)(e + 0xAA) == obj->oclass) {
             void (*fn)(char *) = (void (*)(char *))g_level_object_extras[i];
 
             if (fn != 0)
@@ -73,7 +73,7 @@ void entry_spawn_list_objects(int entry)
         }
     }
 
-    p = (unsigned short *)g_spawn_list_table[obj[0x21]];
+    p = (unsigned short *)g_spawn_list_table[obj->group];
     do {
         char *base;
 
@@ -91,20 +91,20 @@ void entry_spawn_list_objects(int entry)
 /* Same as the entry setup above, but spawns the listed objects with a given flag. */
 void entry_spawn_list_objects_with_flag(char *object, int handler)
 {
-    unsigned char *obj = (unsigned char *)object;
+    Moby *obj = (unsigned char *)object;
     int count;
     int i;
     unsigned short *p;
     int off;
 
-    if (g_spawn_list_table[obj[0x21]] == 0)
+    if (g_spawn_list_table[obj->group] == 0)
         return;
 
     count = level_get_saved_value();
     for (i = 0; i < count; i++) {
         char *e = (char *)g_level_object_list[i];
 
-        if (*(short *)(e + 0xAA) == *(short *)(obj + 0xAA)) {
+        if (*(short *)(e + 0xAA) == obj->oclass) {
             void (*fn)(char *) = (void (*)(char *))g_level_object_data[i];
 
             if (fn != 0)
@@ -112,7 +112,7 @@ void entry_spawn_list_objects_with_flag(char *object, int handler)
         }
     }
 
-    p = (unsigned short *)g_spawn_list_table[obj[0x21]];
+    p = (unsigned short *)g_spawn_list_table[obj->group];
     do {
         char *base;
 
@@ -136,10 +136,10 @@ char *SpawnFreeLevelObjectById(int id, int flag)
     char *spawned = 0;
 
     for (i = 0; i < g_level_object_count; i++) {
-        char *obj = (char *)g_level_object_list[i];
-        if (*(short *)(obj + 0xAA) == id) {
+        Moby *obj = (char *)g_level_object_list[i];
+        if (obj->oclass == id) {
             short *entry;
-            int list = g_spawn_list_table[*(unsigned char *)(obj + 0x21)];
+            int list = g_spawn_list_table[obj->group];
             if (list == 0)
                 return 0;
             entry = (short *)list;

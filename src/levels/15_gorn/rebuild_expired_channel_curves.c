@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int GornQuad __attribute__((mode(TI)));
 typedef union { GornQuad q; float f[4]; } GornVector;
 extern short g_part_channel_timers[] MACRO_ADDR, g_part_channel_counters[] MACRO_ADDR, g_part_channel_reload_values[] MACRO_ADDR;
@@ -9,10 +10,10 @@ extern float math_random_float_range(float, float), math_random_signed_float_ran
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, void *, float);
 /* For each of four channels whose timer expired: rearms it and rebuilds its jittered ten-point curves. */
-void RebuildExpiredChannelCurves(void *moby)
+void RebuildExpiredChannelCurves(Moby *moby)
 {
     GornVector origin, tangent, point;
-    char *vars = *(char **)((char *)moby + 0x68);
+    char *vars = moby->pvars;
     int channel;
     for (channel = 0; channel < 4; channel++) {
         if (!FastDecTimer(&g_part_channel_timers[channel]))

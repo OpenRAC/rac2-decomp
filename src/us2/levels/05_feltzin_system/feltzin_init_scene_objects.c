@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L05_00315A58, the v2.00 copy of func_L05_00314E28: the same C, with a new test of
    D_001A79F0 against 0x33 before the class 0xFA0 update. class_id holds its constant before
@@ -42,14 +43,14 @@ void feltzin_init_scene_objects_us2(void)
     char *target;
     anim_start_startup_animations();
     for (i = 0; i < g_scene_objects.count; i++) {
-        char *moby = g_scene_objects.objects[i];
-        if (moby && *(short *)(moby + 0xAA) == 0xE29)
-            *(unsigned short *)(moby + 0x34) |= 0x800;
-        if (*(short *)(moby + 0xAA) == 0xD54) UpdateEquipmentPieces_us2(moby);
+        Moby *moby = g_scene_objects.objects[i];
+        if (moby && moby->oclass == 0xE29)
+            moby->flags |= 0x800;
+        if (moby->oclass == 0xD54) UpdateEquipmentPieces_us2(moby);
         if (moby) {
             int class_id = 0xFA0;
-            if (*(short *)(moby + 0xAA) == class_id && g_current_map_index != 0x33) {
-                char *vars = *(char **)(moby + 0x68);
+            if (moby->oclass == class_id && g_current_map_index != 0x33) {
+                char *vars = moby->pvars;
                 if (vars) math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
             }
         }

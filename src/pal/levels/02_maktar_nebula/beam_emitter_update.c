@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef signed int s32;
 extern void moby_set_state();
 extern float FastSin(float);
 extern char g_sound_l02_record_table[];
@@ -53,31 +48,31 @@ extern int PlayMobySound(int, int, void *);
    0.5 * sin(phase) + the base at +8 into the actor's float at +0x18 and runs the counter at +0x10
    down by 1/15, wrapping it into [-1, 1]. The first slot lookup is a separate block-local pointer
    from the one in the state-2 arm (retail keeps them in different registers). */
-void beam_emitter_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void beam_emitter_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *contact;
-    u8 *target;
+    Moby *target;
     s32 slot;
     float value;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80) {
+        if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
             DeleteMoby(moby);
             return;
         }
-        *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 2.0f;
+        moby->scale = *(float *)(moby->pclass + 0x24) * 2.0f;
         if (math_random_int_below(2))
-            *(u16 *)(moby + 0x34) |= 0x8000;
+            moby->flags |= 0x8000;
         else
-            *(u16 *)(moby + 0x34) &= 0x7FFF;
+            moby->flags &= 0x7FFF;
         moby_set_state(moby, 1, -1);
-        *(float *)(vars + 8) = *(float *)(moby + 0x18);
+        *(float *)(vars + 8) = moby->position[2];
         *(float *)(vars + 4) = math_random_angle();
         *(float *)(vars + 0x14) = math_random_angle();
         break;
     case 1:
-        if (moby[0x31] != 0)
+        if (moby->in_view != 0)
             part_throw_front_sparks_pal(moby);
         {
             u8 *own_record = (u8 *)g_sound_l02_record_table + *(s32 *)(vars + 0x18) * 0x70;
@@ -85,7 +80,7 @@ void beam_emitter_update_pal(u8 *moby) {
             if (*(u8 **)(own_record + 0x88) != moby || own_record[0x74] == 0)
                 *(s32 *)(vars + 0x18) = PlayMobySound(0, 4, moby);
         }
-        value = vec_distance_xy(moby + 0x10, g_camera_l02_position);
+        value = vec_distance_xy(moby->position, g_camera_l02_position);
         if (value > 64.0f)
             ApproachValue((float *)(vars + 0xC), 0.0f, 0.020000001f);
         else
@@ -95,12 +90,12 @@ void beam_emitter_update_pal(u8 *moby) {
         contact = moby_get_hit(moby, 0x10000, 0);
         if (contact != 0) {
             target = *(u8 **)(contact + 0x20);
-            if (target != 0 && *(s16 *)(target + 0xAA) == 0x9C8 &&
-                fast_vec_dist(moby + 0x10, target + 0x10) < 5.0f) {
+            if (target != 0 && target->oclass == 0x9C8 &&
+                fast_vec_dist(moby->position, target->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
                 moby_set_state(moby, 2, -1);
-                *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-                *(u32 *)(moby + 0x98) = 0;
+                moby->flags = (moby->flags | 0x41) & 0xEFFF;
+                moby->collision = 0;
                 slot = *(s32 *)(vars + 0x18);
                 if (slot != -1) {
                     u8 *sound_record = (u8 *)g_sound_l02_record_table + slot * 0x70;
@@ -111,14 +106,14 @@ void beam_emitter_update_pal(u8 *moby) {
                 *(s32 *)(vars + 0x18) = -1;
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         break;
     }
     *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4), 0.06981318f);
     *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), -0.12566373f);
-    *(float *)(moby + 0x18) = FastSin(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
+    moby->position[2] = FastSin(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
     value = *(float *)(vars + 0x10) + -0.080000006f;
     *(float *)(vars + 0x10) = value;
     if (value > 1.0f)

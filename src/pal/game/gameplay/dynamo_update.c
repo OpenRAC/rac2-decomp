@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -42,7 +43,6 @@ typedef struct { char pad0[0x70]; float range; char pad74[0x6C]; } Level;
 
 extern Level g_weapon_table[];
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern unsigned int stub_empty_8(int, int);
 extern char *FindNearestEligibleTarget(void *);
 extern float fast_vec_dist(void *, void *);
@@ -61,23 +61,23 @@ extern void lock_on_draw_sprites(void *);
 /* Update of the lock-on launcher: 0 clears the effect slots, 1 aims at the nearest target and
    waits for the fire button, 2 launches at it and starts three effects, 3 and 4 time the
    cool-down. */
-void dynamo_update_pal(u8 *moby)
+void dynamo_update_pal(Moby *moby)
 {
     float dir[4];
     float aim[4];
     float pos[4];
     Launch launch;
-    State *state = *(State **)(moby + 0x68);
+    State *state = moby->pvars;
     char *hero;
     char *hero_state;
     float distance;
     int i;
 
     *(Quad *)dir = 0;
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         for (i = 2; i >= 0; i--)
             g_pool_effect_slots[i].owner = 0;
-        moby[0x20] = 1;
+        moby->state = 1;
     }
     moby_transform_joint_to_world(moby, 1, g_dynamo_joint_position);
     moby_transform_joint_to_world(moby, 0, g_emitter_origin);
@@ -86,9 +86,9 @@ void dynamo_update_pal(u8 *moby)
         stub_empty_8(0x1D, 1);
     moby_transform_joint_to_world(moby, 0, aim);
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 1;
+        moby->state = 1;
         state->target = 0;
     case 1:
         hero = g_hero_state;
@@ -110,7 +110,7 @@ void dynamo_update_pal(u8 *moby)
             g_dynamo_launch_mode = 10;
         else
             g_dynamo_launch_mode = 3;
-        moby[0x20] = 2;
+        moby->state = 2;
         stub_empty_10();
         break;
     case 2: {
@@ -136,10 +136,10 @@ void dynamo_update_pal(u8 *moby)
         launch.mode = 2;
         launch.dir[2] = 1.0f;
         launch.dir[3] = 5627.925f;
-        launch.klass = *(u16 *)(moby + 0xAA);
+        launch.klass = (u16)moby->oclass;
         launch.kind = 3;
         QueueMobyImpact(state->target, &launch);
-        moby[0x20] = 3;
+        moby->state = 3;
         if (*(int *)(player + 0x340)) {
             g_dynamo_launch_mode = 12;
             alloc_effect_slot_pal(moby, state->target, 6);
@@ -162,12 +162,12 @@ void dynamo_update_pal(u8 *moby)
         player = g_hero_state;
         *(float *)(player + 0xC20) = 1.0f;
         g_dynamo_launch_mode = 6;
-        moby[0x20] = 4;
+        moby->state = 4;
         break;
     }
     case 4:
         if (fast_dec_word_timer(&g_dynamo_launch_mode))
-            moby[0x20] = 1;
+            moby->state = 1;
         break;
     }
     UpdateEffectSlots(moby);

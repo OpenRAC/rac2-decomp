@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float b0[4];
@@ -131,19 +132,19 @@ int projectile_compute_flight_time(float start_height, float end_height, float l
 
 /* Draws the record's two markers, the scaled radius and the two colours, for each of the
    two record kinds the byte at 0x20 selects. */
-void part_draw_shot_glow_sprites(unsigned char *moby)
+void part_draw_shot_glow_sprites(Moby *moby)
 {
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        part_draw_glow_sprite_flares(moby + 0x10, 0x103080, *(float *)(moby + 0x2C) * 45.0f,
+        part_draw_glow_sprite_flares(moby->position, 0x103080, moby->scale * 45.0f,
                          math_random_int_range(95, 111), math_random_angle(), 11, 2, 1.0f, moby);
-        part_draw_glow_sprite_flares(moby + 0x10, 0x3F3F3F, *(float *)(moby + 0x2C) * 22.5f,
+        part_draw_glow_sprite_flares(moby->position, 0x3F3F3F, moby->scale * 22.5f,
                          math_random_int_range(111, 127), math_random_angle(), 11, 2, 1.0f, moby);
         break;
     case 1:
-        part_draw_glow_sprite_flares(moby + 0x10, 0x103080, *(float *)(moby + 0x2C) * 45.0f,
+        part_draw_glow_sprite_flares(moby->position, 0x103080, moby->scale * 45.0f,
                          math_random_int_range(95, 111), math_random_angle(), 11, 2, 1.0f, moby);
-        part_draw_glow_sprite_flares(moby + 0x10, 0x3F3F3F, *(float *)(moby + 0x2C) * 22.5f,
+        part_draw_glow_sprite_flares(moby->position, 0x3F3F3F, moby->scale * 22.5f,
                          math_random_int_range(111, 127), math_random_angle(), 11, 2, 1.0f, moby);
         break;
     }
@@ -353,9 +354,9 @@ void part_reset_quad_record_d(char *record)
 /* func_L11_00472090 is defined in L11_00472090-curve.c. */
 
 /* Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. */
-void hero_check_state_repeat_helper(char *moby)
+void hero_check_state_repeat_helper(Moby *moby)
 {
-    if (IsPointInCuboid(g_hero_l11_state_data, *(int *)(*(char **)(moby + 0x68))) == 0) return;
+    if (IsPointInCuboid(g_hero_l11_state_data, *(int *)(moby->pvars)) == 0) return;
     if (*(int *)(g_hero_l11_state_data + 0x2214) != 0x82) return;
     fast_dec_float_timer(g_hero_l11_state_data + 0x530);
     fast_dec_float_timer(g_hero_l11_state_data + 0x530);

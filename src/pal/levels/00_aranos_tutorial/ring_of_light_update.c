@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -40,11 +41,11 @@ extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float,
 extern void snd_stop_voice(int);
 
 /* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close (PAL). */
-void ring_of_light_update_pal(unsigned char *moby) {
+void ring_of_light_update_pal(Moby *moby) {
     struct {
         Vec offset, direction, rotated, position;
     } frame;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *ring_point;
     int i, handle, sign;
     int particle_count;
@@ -52,16 +53,16 @@ void ring_of_light_update_pal(unsigned char *moby) {
     SoundSlot *sound;
     float angle, step, size, yaw, pitch, speed;
 
-    if ((unsigned char)moby[0x20] == 0) {
-        *(float *)(moby + 0x18) += 1.5f;
+    if ((unsigned char)moby->state == 0) {
+        moby->position[2] += 1.5f;
         *(int *)(vars + 0x200) = 0;
-        qcopy(vars + 0x210, moby + 0x10);
+        qcopy(vars + 0x210, moby->position);
         *(int *)(vars + 0x204) = 0;
         frame.offset.q = 0;
         frame.offset.f[3] = 1.0f;
         frame.offset.f[2] = 3.0f;
-        frame.direction.f[0] = FastCos(*(float *)(moby + 0xF8));
-        frame.direction.f[1] = FastSin(*(float *)(moby + 0xF8));
+        frame.direction.f[0] = FastCos(moby->rot[2]);
+        frame.direction.f[1] = FastSin(moby->rot[2]);
         angle = 0.0f;
         frame.direction.f[3] = 1.0f;
         frame.direction.f[2] = angle;
@@ -73,23 +74,23 @@ void ring_of_light_update_pal(unsigned char *moby) {
             angle += step;
             --i;
             vec_rotate_by_quaternion(ring_point, &frame.offset, &frame.rotated);
-            FastVecAdd(ring_point, ring_point, moby + 0x10);
+            FastVecAdd(ring_point, ring_point, moby->position);
             *(float *)(ring_point + 0xC) = 0.6f;
             ring_point += 0x10;
         } while (i >= 0);
-        moby[0x20] = 1;
+        moby->state = 1;
     }
-    if ((unsigned char)moby[0x20] == 1 && fast_dec_word_timer((int *)(vars + 0x208))) {
-        moby[0x20] = 2;
+    if ((unsigned char)moby->state == 1 && fast_dec_word_timer((int *)(vars + 0x208))) {
+        moby->state = 2;
     }
-    if ((unsigned char)moby[0x20] == 2) {
-        frame.offset.f[0] = FastCos(*(float *)(moby + 0xF8)) * 0.10000001f;
-        frame.offset.f[1] = FastSin(*(float *)(moby + 0xF8)) * 0.10000001f;
+    if ((unsigned char)moby->state == 2) {
+        frame.offset.f[0] = FastCos(moby->rot[2]) * 0.10000001f;
+        frame.offset.f[1] = FastSin(moby->rot[2]) * 0.10000001f;
         frame.offset.f[2] = 0.0f;
-        FastVecAdd(moby + 0x10, &frame.offset, moby + 0x10);
+        FastVecAdd(moby->position, &frame.offset, moby->position);
         if (++*(int *)(vars + 0x204) > 0x1B0) {
             *(int *)(vars + 0x204) = 0;
-            qcopy(moby + 0x10, vars + 0x210);
+            qcopy(moby->position, vars + 0x210);
         }
         if (IsPointInCuboid(&g_hero_position, *(int *)(vars + 0x220))) {
             gfx_add_draw_callback_first(gfx_draw_scrolling_rings, moby);

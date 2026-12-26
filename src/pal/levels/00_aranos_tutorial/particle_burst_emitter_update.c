@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_003EEF94, the PAL copy of func_L00_003EACC0: the same C, where the frame counts
  * scale to 50 Hz (20 becomes 17, 300 becomes 250, and both func_002A7820 draws take
@@ -16,35 +17,35 @@ extern int FloatToInt(float);
 extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
 
 /* Emits bursts of small particles from the object, waiting a random time between bursts (PAL: 50 Hz timings). */
-void particle_burst_emitter_update_pal(unsigned char *p) {
+void particle_burst_emitter_update_pal(Moby *p) {
     float v[4], pos[4];
     float radius, second_radius, z;
-    int *vars = *(int **)(p + 0x68);
+    int *vars = p->pvars;
     unsigned char *base;
 
-    if (p[0x20] == 0) {
-        p[0x30] = 0x80;
-        p[0x20] = 1;
+    if (p->state == 0) {
+        p->update_dist = 0x80;
+        p->state = 1;
         vars[1] = 17;
         vars[0] = 0;
     }
-    if (p[0x20] == 1) {
+    if (p->state == 1) {
         if (fast_dec_word_timer(vars)) {
-            p[0x20] = 2;
+            p->state = 2;
             vars[0] = ((s32)math_random_int_range(50, 120) * 5 + 2) / 6;
         }
     }
-    if (p[0x20] == 2) {
+    if (p->state == 2) {
         if (fast_dec_word_timer(vars + 1)) {
-            p[0x20] = 1;
+            p->state = 1;
             vars[1] = ((s32)math_random_int_range(10, 25) * 5 + 2) / 6;
         } else {
-            v[0] = FastCos(*(float *)(p + 0xf8) - 1.570796489715576171875f)
+            v[0] = FastCos(p->rot[2] - 1.570796489715576171875f)
                    * 0.50000006f;
-            v[1] = FastSin(*(float *)(p + 0xf8) - 1.570796489715576171875f)
+            v[1] = FastSin(p->rot[2] - 1.570796489715576171875f)
                    * 0.50000006f;
             v[2] = 0.0f;
-            base = p + 0x10;
+            base = p->position;
             qcopy(pos, base);
             z = v[2];
             pos[2] += math_random_signed_float_range(z, 0.5f);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_002E6EF8(void (*f)(char *), char *arg);
 extern char *blue_explosion_spawn_pal(void *pos, int a, int b, int c, int d, int e, int f, int g, int h,
                               int k, float scale);
@@ -67,47 +68,48 @@ extern int part_l00_alloc_effect_slot_2(void *,float,float,float,float,float);
 
 /* Moves a projectile, applies its explosion hit to nearby objects, and updates
  * its persistent trail record while active. */
-void UpdateExplodingTrailProjectile_pal(char *moby)
+void UpdateExplodingTrailProjectile_pal(Moby *moby)
 {
     float old[4],delta[4];
     char hit[48] __attribute__((aligned(16)));
-    char *ctx=*(char **)(moby+104);
+    char *ctx=moby->pvars;
     int hit_count, count, boosted;
     char **objects;
-    char *target,*light,*weapon;
+    Moby *target;
+    char *light,*weapon;
     float force;
-    switch (*(unsigned char *)(moby+32)) {
+    switch (moby->state) {
     case 0:
         *(int *)(ctx+24)=-1;
-        *(unsigned char *)(moby+32)=1;
+        moby->state=1;
         *(float *)(ctx+28)=math_random_angle();
         break;
     case 1:
-        qcopy(old,moby+16);
-        FastVecAdd(moby+16,(int *)ctx,moby+16);
-        vec_transform_or_copy(moby+16,moby+16);
+        qcopy(old,moby->position);
+        FastVecAdd(moby->position,(int *)ctx,moby->position);
+        vec_transform_or_copy(moby->position,moby->position);
         shop_trigger_current_state_effect(ctx,ctx);
         part_steer_effect_direction(*(int *)(ctx+48),(int *)ctx,0);
-        vec_add_object_direction_scaled(moby+16,ctx,0.0012f);
+        vec_add_object_direction_scaled(moby->position,ctx,0.0012f);
         shot_handle_impact(moby,old);
-        if (*(float *)(moby+16)<2.0f || *(float *)(moby+16)>1021.0f ||
-            *(float *)(moby+20)<2.0f || *(float *)(moby+20)>1021.0f ||
-            *(float *)(moby+24)<2.0f || *(float *)(moby+24)>1021.0f) {
+        if (moby->position[0]<2.0f || moby->position[0]>1021.0f ||
+            moby->position[1]<2.0f || moby->position[1]>1021.0f ||
+            moby->position[2]<2.0f || moby->position[2]>1021.0f) {
             table_clear_entry_flag(*(int *)(ctx+48));
             DeleteMoby(moby);
             return;
         }
         break;
     case 2:
-        explosion_spawn_pal(moby+16,0.5f,1,50,40,40,40,90,1,1,1);
-        hit_count=coll_process_hit(moby+16,0,moby,0,3.0f);
+        explosion_spawn_pal(moby->position,0.5f,1,50,40,40,40,90,1,1,1);
+        hit_count=coll_process_hit(moby->position,0,moby,0,3.0f);
         if(hit_count>0) {
             objects=g_area_hit_targets;
             count=hit_count;
             do {
                 target=*objects;
-                if (*(short *)(*(char **)(target+36)+70)==5 || (*(unsigned short *)(target+52)&0x4000)) {
-                    FastVecSub(delta,target+16,moby+16);
+                if (*(short *)(target->pclass+70)==5 || (target->flags&0x4000)) {
+                    FastVecSub(delta,target->position,moby->position);
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
                     force=10.0f;
@@ -118,7 +120,7 @@ void UpdateExplodingTrailProjectile_pal(char *moby)
                     *(TI128 *)(hit)=*(TI128 *)(delta);
                     *(float *)(hit+12)=5627.9248046875f;
                     hit[25]=3; *(int *)(hit+32)=1; hit[24]=5;
-                    *(unsigned short *)(hit+26)=*(unsigned short *)(target+170);
+                    *(unsigned short *)(hit+26)=(u16)target->oclass;
                     QueueMobyImpact(target,hit);
                     StartAttachedEffect_pal(target,78,*(int *)(*(char **)(ctx+52)+184));
                 }
@@ -134,16 +136,16 @@ void UpdateExplodingTrailProjectile_pal(char *moby)
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,moby);
-    *(TI128 *)(delta)=*(TI128 *)(moby+16);
+    *(TI128 *)(delta)=*(TI128 *)moby->position;
     part_spawn_spark_trail_between_points_pal(moby,delta,old);
-    FastVecAdd((char *)delta,moby+16,ctx+32);
+    FastVecAdd((char *)delta,moby->position,ctx+32);
     FastVecAdd(hit,(char *)old,ctx+32);
     part_spawn_spark_trail_between_points_pal(moby,delta,hit);
     if (*(int *)(ctx+24)==-1)
-        *(int *)(ctx+24)=part_l00_alloc_effect_slot_2(moby+16,5.0f,0.0f,1.0f,0.8f,0.25f);
+        *(int *)(ctx+24)=part_l00_alloc_effect_slot_2(moby->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
         light=g_light_table+32**(int *)(ctx+24);
-        qcopy(light+16,moby+16);
+        qcopy(light+16,moby->position);
         *(float *)(light+24)+=1.0f;
         *(float *)(light+28)=5.0f;
         *(float *)light=1.0f; *(float *)(light+4)=0.8f;

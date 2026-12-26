@@ -3,6 +3,7 @@
  * read through $gp). The same set-up as func_L17_003E41A8 in
  * L17_003C7C70-g8.c, whose field-order tuning block it follows. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 #define I(p,o) (*(int *)((u8 *)(p)+(o)))
@@ -113,16 +114,16 @@ typedef struct {
 /* Sets the state record up on the first update (ground height, spawn-point height,
    tuning block, timer, home position), then runs its distance, collision and
    func_002B0ED8 checks on every update. */
-void barlow_enemy_update_common(u8 *obj)
+void barlow_enemy_update_common(Moby *obj)
 {
-    D0C0Vars *vars = *(D0C0Vars **)(obj + 0x68);
+    D0C0Vars *vars = obj->pvars;
     u8 *hit;
     int result;
 
-    obj[0x23] = 128;
-    if (obj[0x20] == 0) {
-        F(obj, 0x18) = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-        qzero_nc(obj + 0xF0);
+    obj->alpha = 128;
+    if (obj->state == 0) {
+        F(obj, 0x18) = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+        qzero_nc(obj->rot);
         if (vars->i328 != -1) {
             F(obj, 0x18) = F(g_moby_l04_pool + vars->i328 * 256, 0x18) + 1.4f;
             H(obj, 0x34) |= 0x41;
@@ -160,7 +161,7 @@ void barlow_enemy_update_common(u8 *obj)
         vars->t140.f04 = g_barlow_enemy_move_time;
         vars->t140.f24 = vars->f30C * (1.0f / 60.0f);
         if (vars->v2E0.f[3] != 12439.4f) {
-            vars->v2E0.q = *(Quad *)(obj + 0x10);
+            vars->v2E0.q = *(Quad *)obj->position;
             vars->v2E0.f[3] = 12439.4f;
         }
         qcopy(&vars->v110, &vars->v2E0);
@@ -175,17 +176,17 @@ void barlow_enemy_update_common(u8 *obj)
         vars->p200 = g_barlow_enemy_data_block;
         vars->f330 = (float)vars->b34;
         moby_set_state(obj, 1, 0);
-        if (obj[0x43])
+        if (obj->next_seq)
             anim_start_blended(obj, 0, 0, 0);
     }
-    if (obj[0x31] && fast_vec_dist(obj + 0x10, g_camera_l04_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(obj);
-        obj[0x6F] = 22;
+        obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
-        obj[0x20] = 8;
-        obj[0xBC] = 4;
+        obj->state = 8;
+        obj->unk_BC = 4;
     }
     result = moby_apply_damage_to_object(obj, vars->ai, 0);
     if (result) {

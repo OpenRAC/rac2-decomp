@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern float g_move_friction_step __attribute__((sda));
 extern float math_fabs(float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -9,10 +10,10 @@ extern void moby_probe_surface_and_move(void *);
 extern void vehicle_align_to_ground_surface(void *);
 
 /* Moves the object forward by its speed, slowing it down when it is not driven. Then it rebuilds the object's corner points. */
-void moby_move_with_friction(char *object)
+void moby_move_with_friction(Moby *object)
 {
     float vector[4];
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     float speed = *(float *)(data + 0x30);
     if (speed != 0.0f && *(int *)(data + 0x34)) {
         float magnitude;
@@ -25,11 +26,11 @@ void moby_move_with_friction(char *object)
     } else {
         *(float *)(data + 0x18) *= 0.85f;
     }
-    *(float *)(object + 0x48) = *(float *)(data + 0x18) * 25.0f;
+    object->anim_speed = *(float *)(data + 0x18) * 25.0f;
     if (*(int *)(data + 0x34) == 0)
-        *(float *)(object + 0x48) += *(float *)(data + 0x38) * 2.0f;
-    vec_scale_to_length(vector, object + 0xC0, *(float *)(data + 0x18));
-    FastVecAdd(object + 0x10, object + 0x10, vector);
+        object->anim_speed += *(float *)(data + 0x38) * 2.0f;
+    vec_scale_to_length(vector, object->rot_rows, *(float *)(data + 0x18));
+    FastVecAdd(object->position, object->position, vector);
     BuildEightDirectionOffsets(object);
     moby_probe_surface_and_move(object);
     vehicle_align_to_ground_surface(object);
@@ -44,9 +45,9 @@ extern int PlayMobySound(int, int, void *);
 /* Plays a sound each time the tracked object's value crosses one of eight set levels. */
 void snd_play_on_threshold_cross(void)
 {
-    char *object = g_spider_bot_moby;
+    Moby *object = g_spider_bot_moby;
     if (object) {
-        char *data = *(char **)(object + 0x68);
+        char *data = object->pvars;
         float current = moby_get_anim_value(object);
         int i;
         for (i = 0; i < 8; i++) {
@@ -67,11 +68,11 @@ extern int g_robot_trail_last_color;
 extern void part_draw_trail_ribbon(void *, int, void *, void *, int, int, int, int, float);
 
 /* Draws the object's two trails from its saved trail points. */
-void robot_draw_trails(char *object)
+void robot_draw_trails(Moby *object)
 {
     int count = g_robot_trail_first_color;
     int state = g_robot_trail_last_color;
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     part_draw_trail_ribbon(&g_robot_trail_vertices, 4, data + 0x320, data + 0x420,
         *(int *)(data + 0x2B4), *(int *)(data + 0x2B0),
         count, state, *(float *)(data + 0x2B8));
@@ -82,11 +83,11 @@ extern volatile int g_robot_glow_flash_param_b __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_b(char *);
 extern void gfx_draw_camera_facing_flash(char *, char *, float, int, int, int);
 /* Draws three glowing effects on the object. In some states it also draws the beam between its two points. */
-void robot_draw_glow_effects(char *object)
+void robot_draw_glow_effects(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
-    unsigned int state = *(unsigned char *)(object + 0x20);
-    if (state == 4 || state == 5 || *(unsigned char *)(object + 0x95) == 2 || state == 10)
+    char *data = object->pvars;
+    unsigned int state = object->state;
+    if (state == 4 || state == 5 || object->behavior == 2 || state == 10)
         gfx_draw_beam_quad_between_points_b(object);
     gfx_draw_camera_facing_flash(object, data + 0x3A0, 0.125f, g_robot_glow_flash_param_a, 0x20000000, 0x20000000);
     gfx_draw_camera_facing_flash(object, data + 0x3B0, 0.15f, g_robot_glow_flash_param_b, 0x30000000, 0x20000000);
@@ -98,18 +99,18 @@ extern char *g_moby_pool_start __attribute__((sda));
 
 /* Walks the moby group list of the object's group id and raises the flag at data + 0x276
    on every peer of class 0xB0A whose class byte is not negative. */
-void group_alert_peers_type_a(char *self)
+void group_alert_peers_type_a(Moby *self)
 {
-    if (*(unsigned char *)(self + 0x21) != 0xFF) {
-        unsigned short *list = g_moby_group_lists[*(unsigned char *)(self + 0x21)];
+    if (self->group != 0xFF) {
+        unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                char *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if (object[0x20] >= 0 && *(short *)(object + 0xAA) == 0xB0A)
-                    *(short *)(*(char **)(object + 0x68) + 0x276) = 1;
+                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
+                if ((s8)object->state >= 0 && object->oclass == 0xB0A)
+                    *(short *)(object->pvars + 0x276) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
         }
@@ -117,18 +118,18 @@ void group_alert_peers_type_a(char *self)
 }
 
 /* Tells every other member of the object's group that is the matching kind to raise its alert flag. */
-void group_alert_peers_type_b(char *self)
+void group_alert_peers_type_b(Moby *self)
 {
-    if (*(unsigned char *)(self + 0x21) != 0xFF) {
-        unsigned short *list = g_moby_group_lists[*(unsigned char *)(self + 0x21)];
+    if (self->group != 0xFF) {
+        unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
             unsigned short *entry = list;
             int key;
             do {
-                char *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
-                if (object[0x20] >= 0 && *(short *)(object + 0xAA) == 0xB0B)
-                    *(short *)(*(char **)(object + 0x68) + 0x276) = 1;
+                Moby *object = (char *)((unsigned int)base + ((*entry & 0x7FFF) << 8));
+                if ((s8)object->state >= 0 && object->oclass == 0xB0B)
+                    *(short *)(object->pvars + 0x276) = 1;
                 key = *(short *)entry++;
             } while (key >= 0);
         }
@@ -185,7 +186,7 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
     AmmoSpawnWeapon *weapons;
     int stride;
     char *hero;
-    char *spawn;
+    Moby *spawn;
     AmmoSpawnData *data;
     float spread, speed;
 
@@ -210,9 +211,9 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
     spawn = cam_moby_create(*(char **)(hero + 0x2290), 2, 0xCDB, 0, position, rotation, velocity,
                           255, spread, speed);
     if (spawn) {
-        spawn[0x20] = 1;
-        *(void (**)(void *))(spawn + 0x64) = UpdateWeaponAmmoPickup;
-        data = *(AmmoSpawnData **)(spawn + 0x68);
+        spawn->state = 1;
+        *(void (**)(void *))&spawn->update = UpdateWeaponAmmoPickup;
+        data = spawn->pvars;
         if (amount == -1)
             data->amount = ((AmmoSpawnWeapon *)((char *)weapons
                 + slots[stub_empty_19(weapon)] * stride))->pickupAmount;
@@ -224,9 +225,9 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
         data->f6C = (float)extra;
         data->f70 = 16;
         if (g_ground_check_inhibit)
-            data->groundZ = gravity_get_center_distance((float *)(spawn + 0x10));
+            data->groundZ = gravity_get_center_distance(spawn->position);
         else
-            data->groundZ = *(float *)(spawn + 0x18);
+            data->groundZ = spawn->position[2];
         func_002A0F48(spawn);
         hero_copy_field_to_moby(spawn);
     }

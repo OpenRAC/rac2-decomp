@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int FloatToInt(float);
 extern void moby_set_state(void *, int, int);
 extern float g_rivet_bot_rate_c __attribute__((sda));
@@ -16,10 +17,10 @@ extern void rivet_bot_mark_stream(u8 *);
 typedef struct { u8 pad[0x120]; f32 rate[3]; } RateView;
 
 /* Sets up the path robot on its first frame and checks if it was hit. */
-void rivet_bot_init_check_hit(u8 *self) {
-    u8 *st = *(u8 **)(self + 0x68);
+void rivet_bot_init_check_hit(Moby *self) {
+    u8 *st = self->pvars;
 
-    if (self[0x20] == 0) {
+    if (self->state == 0) {
         st[0x48] = FloatToInt(20.0f);
         st[0x4A] = FloatToInt(14.399999618530273f);
         st[0x60] = 7;
@@ -27,7 +28,7 @@ void rivet_bot_init_check_hit(u8 *self) {
         *(s32 *)(st + 0x98) = 3;
         *(f32 *)(st + 0x80) = 0.5f;
         *(f32 *)(st + 0x84) = 0.5f;
-        *(f32 *)(st + 0x90) = *(f32 *)(self + 0x18) - 2.0f;
+        *(f32 *)(st + 0x90) = self->position[2] - 2.0f;
         *(s32 *)(st + 0x138) |= 0x15;
         *(f32 *)(st + 0x134) = 0.05000000074505806f;
         *(f32 *)(st + 0x104) = 0.25f;
@@ -44,13 +45,13 @@ void rivet_bot_init_check_hit(u8 *self) {
             return;
         }
         moby_set_state(self, 1, 0);
-        if (self[0x43] != 0)
+        if (self->next_seq != 0)
             anim_start_blended(self, 0, 0, 0);
     }
-    if (self[0x31] != 0) {
-        if (fast_vec_dist(self + 0x10, g_camera_pose_buffer) < 48.0f) {
+    if (self->in_view != 0) {
+        if (fast_vec_dist(self->position, g_camera_pose_buffer) < 48.0f) {
             moby_update_ground_check(self);
-            self[0x6F] = 0x2D;
+            self->shadow_range = 0x2D;
         }
     }
     ((RateView *)st)->rate[2] = g_rivet_bot_rate_c * 0.01666666753590107f;

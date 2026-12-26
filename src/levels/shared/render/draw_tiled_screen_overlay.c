@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The viewport is one array, so its reads stay two-word macros out of delay slots. The phase pointer is set outside the inner loop: loop hoists it, it gets no register, and reload builds the address beside the load. */
 extern int g_screen_width[] MACRO_ADDR;
@@ -9,8 +10,8 @@ extern int FloatToInt(float);
 extern s32 math_random_int_below(s32);
 extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, s64, u64);
 /* Tiles an alpha-blended texture over the current viewport. */
-void DrawTiledScreenOverlay(void *actor) {
-    char *state = *(char **)((char *)actor + 0x68);
+void DrawTiledScreenOverlay(Moby *actor) {
+    char *state = actor->pvars;
     u64 texture;
     int color;
     int columns, rows, row, column, nextRow;

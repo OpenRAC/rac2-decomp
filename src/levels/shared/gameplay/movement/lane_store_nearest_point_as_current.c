@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef int s32;
-typedef short s16;
 typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -14,19 +12,19 @@ extern int *g_path_lists[];
 
 /* Same body as func_L23_00418DC0, with this function's own callees. */
 /* Finds the lane point nearest to just ahead of the ship and stores that lane and point as the ship's current spot. */
-void lane_store_nearest_point_as_current(char *moby, s32 enabled_only) {
+void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
     extern void lane_remember_chosen();
     struct {
         TI128 a;
         float b[4];
     } probe;
-    char *src = moby + 0x10;
+    char *src = moby->position;
     char *vars;
     char *lane_ids;
     float best_distance;
     s32 i;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     probe.a = *(TI128 *)src;
     FastVecSub(probe.b, (float *)src, (float *)g_hero_position);
     lane_ids = vars + 0x2A0;

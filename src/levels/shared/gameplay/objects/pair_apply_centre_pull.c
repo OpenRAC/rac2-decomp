@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_pair_game_centre_pull __attribute__((sda));
 
@@ -73,10 +74,10 @@ extern void func_115DA8();
 extern void func_2E95C0();
 
 /* Draws the two players' scores on screen. */
-void pair_game_draw_scores(void *object)
+void pair_game_draw_scores(Moby *object)
 {
     float text[16];
-    int *score = (int *)(*(char **)((char *)object + 0x68) + 0x58);
+    int *score = (int *)(object->pvars + 0x58);
     int *position = &g_pair_game_score_layout_a;
     int i;
     int *color = &g_pair_game_score_layout_b;
@@ -136,10 +137,10 @@ extern char g_camera_l00_position[];
 extern char g_default_vector[] MACRO_ADDR;
 
 /* Spawns a few random particles in front of the camera each frame for the minigame background. */
-void pair_game_spawn_background_particles(char *object)
+void pair_game_spawn_background_particles(Moby *object)
 {
     union { Quad q; float f[4]; } vectors[2];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int saved = func_001163B0();
     int i = 0;
     func_001163A0(*(int *)(state + 0x68));

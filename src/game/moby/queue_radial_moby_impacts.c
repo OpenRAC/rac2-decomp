@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* -ffast-math gives retail's min.s for the radius; D_001B0954 is reached through $gp. */
 typedef int DamageQuad __attribute__((mode(TI)));
@@ -41,21 +42,21 @@ extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect(void *, int, int);
 
 /* Hurts every enemy and breakable thing near the object, pushing it away from the blast. It skips the player's own vehicle. */
-void QueueRadialMobyImpacts(char *object)
+void QueueRadialMobyImpacts(Moby *object)
 {
     DamageVector delta;
     Damage damage;
     int count;
     int i;
-    char *target;
-    float radius = *(float *)(*(char **)(object + 0x68) + 0x64);
+    Moby *target;
+    float radius = *(float *)(object->pvars + 0x64);
 
-    count = coll_process_hit(radius < g_shockwave_ring_duration ? radius : g_shockwave_ring_duration, object + 0x10, 0, object, 0);
+    count = coll_process_hit(radius < g_shockwave_ring_duration ? radius : g_shockwave_ring_duration, object->position, 0, object, 0);
     for (i = 0; i < count; i++) {
         target = g_nearby_mobys[i];
-        if ((moby_get_private_value_0(target) || (*(unsigned short *)(target + 0x34) & 0x4000))
+        if ((moby_get_private_value_0(target) || (target->flags & 0x4000))
             && target != ((DamageHero *)g_hero_state)->owner) {
-            FastVecSub(&delta, target + 0x10, object + 0x10);
+            FastVecSub(&delta, target->position, object->position);
             vec_scale_to_length(&delta, &delta, 1.0f);
             vec_scale_to_length(&damage, &damage, 1.0f);
             make_hit_descriptor(&damage, object, 0x810000, &delta, (g_weapon_table + g_item_slot_to_record[0x20])->value);
@@ -64,9 +65,9 @@ void QueueRadialMobyImpacts(char *object)
             damage.vector.f[3] = 5627.925f;
             damage.type = 5;
             damage.subtype = 3;
-            damage.id = *(unsigned short *)(target + 0xAA);
+            damage.id = (u16)target->oclass;
             QueueMobyImpact(target, &damage);
-            StartAttachedEffect(target, 0x4E, *(int *)(object + 0xB8));
+            StartAttachedEffect(target, 0x4E, (int)object->parent);
         }
     }
 }

@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Q128 __attribute__((mode(TI)));
 
-extern char *CreateMoby(int);
 extern int g_tweak_item_ptrs[16];
 extern int g_tweak_item_labels[16];
 extern char g_tweak_item_types[16] MACRO_ADDR;
@@ -11,13 +11,13 @@ extern char g_tweak_item_types[16] MACRO_ADDR;
    16-entry tables */
 char *museum_tweak_menu_spawn(char *owner)
 {
-    char *menu = CreateMoby(0x118A /* moby class 4490 */);
+    Moby *menu = CreateMoby(0x118A /* moby class 4490 */);
     int i;
 
     if (menu != 0) {
-        *(Q128 *)(menu + 0x10) = *(Q128 *)(owner + 0x10);
-        *(char **)(menu + 0xB8) = owner;
-        *(unsigned char *)(menu + 0x30) = 0xFF;
+        *(Q128 *)menu->position = *(Q128 *)(owner + 0x10);
+        menu->parent = owner;
+        menu->update_dist = 0xFF;
         for (i = 0; i < 16; i++) {
             g_tweak_item_ptrs[i] = 0;
             g_tweak_item_labels[i] = 0;

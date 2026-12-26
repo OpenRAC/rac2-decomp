@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_0042A438 is a unit of its own: it reads its globals through $gp (-G8) and needs the
  * qcopy/qzero macros (see config/cflags.txt). */
@@ -118,7 +119,7 @@ extern void draw_world_quad(void *, void *, s32);
 
 /* releases the held handle, spawns a new one from jittered values, updates the globals, then
    draws one quad for every live entry of the 72-entry table, tilted by the spin state */
-void hero_draw_trail_ribbons(u8 *moby) {
+void hero_draw_trail_ribbons(Moby *moby) {
     L23Spin3 *pvars;
     L23Quad quad;
     struct { TI16 rows[4]; } matrix;
@@ -164,7 +165,7 @@ void hero_draw_trail_ribbons(u8 *moby) {
         if (g_trail_l23_uv_scroll <= -6.0f) {
             g_trail_l23_uv_scroll = g_trail_l23_uv_scroll + 6.0f;
         }
-        i = *(u16 *)(moby + 0x96) % (g_spinning_quad_period >> 2);
+        i = moby->state_time % (g_spinning_quad_period >> 2);
         pvars->alpha = g_trail_initial_alpha;
         alpha_blend = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);
         alpha_blend |= (s64)g_alpha_blend_c << 4;

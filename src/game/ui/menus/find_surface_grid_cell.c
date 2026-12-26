@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef union { int q __attribute__((mode(TI))); float f[4]; } GridPoint;
 extern float g_surface_grid_points[][4];
 extern int IsPointInCuboid(void *, int);
 extern int coll_find_outside_edge_index(void *, void *, int);
 /* Finds which grid square of the surface a point is over and gives its column and row. */
-int FindSurfaceGridCell(char *obj, GridPoint *point, int *column, int *row)
+int FindSurfaceGridCell(Moby *obj, GridPoint *point, int *column, int *row)
 {
-    char *rec = *(char **)(obj + 0x68);
+    char *rec = obj->pvars;
     GridPoint corners[4];
     int i, j, base;
     float top;

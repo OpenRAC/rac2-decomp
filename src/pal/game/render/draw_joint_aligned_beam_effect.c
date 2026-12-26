@@ -1,5 +1,6 @@
 /* func_PAL_00309A30, the PAL copy of func_00308768: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 /* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
 typedef int Quadword __attribute__((mode(TI)));
@@ -41,7 +42,7 @@ extern void font_queue_vu_state(void);
 extern void part_draw_glint_effect(int, void *, void *, void *, int);
 
 /* Draws the moby's beam: orients the moby along its child's two joints, draws three quads and a ribbon of 196 points. */
-void draw_joint_aligned_beam_effect_pal(char *moby) {
+void draw_joint_aligned_beam_effect_pal(Moby *moby) {
     Quad packet;
     BeamVec basis[4];
     BeamVec joint_pos[2];
@@ -55,7 +56,7 @@ void draw_joint_aligned_beam_effect_pal(char *moby) {
     BeamVec glow_pos;
     BeamVec glint_pt;
     Child *child = g_beam_child;
-    Data *data = (Data *)*(void **)(moby + 0x68);
+    Data *data = (Data *)moby->pvars;
     int i;
     int j;
 
@@ -84,10 +85,10 @@ void draw_joint_aligned_beam_effect_pal(char *moby) {
     basis[1].w = 0.0f;
     qcopy(&basis[3], &joint_pos[1]);
     basis[3].w = 1.0f;
-    qcopy(moby + 0xC0, &basis[0]);
-    qcopy(moby + 0xD0, &basis[1]);
-    qcopy(moby + 0xE0, &basis[2]);
-    qcopy(moby + 0x10, &basis[3]);
+    qcopy(moby->rot_rows, &basis[0]);
+    qcopy(moby->rot_rows[1], &basis[1]);
+    qcopy(moby->rot_rows[2], &basis[2]);
+    qcopy(moby->position, &basis[3]);
     set_identity_matrix(offset_matrix);
     offset_matrix[3].w = 1.0f;
     offset_matrix[3].z = -0.075f;

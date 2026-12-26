@@ -1,5 +1,6 @@
 /* func_US2_L30_003B4E94, the USA v2.00 copy of func_L08_003C5940: the same C, where rename func_0027C878 becomes func_US2_0027CED8. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float position[4];
@@ -72,10 +73,10 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char
 }
 
 /* Draws the status gauge and updates its swizzled palette. */
-void hud_draw_health_gauge_l30_us2(char *object)
+void hud_draw_health_gauge_l30_us2(Moby *object)
 {
     char text[16];
-    Hud *state = *(Hud **)(object + 0x68);
+    Hud *state = object->pvars;
     unsigned long test, alpha;
     unsigned long tex;
     float delta, angle;

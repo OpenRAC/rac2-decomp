@@ -1,11 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef signed int s32;
-typedef float f32;
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
 extern u8 g_inventory_have_flags[] __attribute__((sda));
@@ -71,26 +67,26 @@ extern f32 ApproachValue(f32 *, f32, f32);
 /* func_L04_00423258 is in L04_00423258-g8.c. */
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
-void barlow_lift_update_pal(u8 *moby) {
-    u32 *vars = *(u32 **)(moby + 0x68);
+void barlow_lift_update_pal(Moby *moby) {
+    u32 *vars = moby->pvars;
 
-    if (moby[0x20] == 0)
-        moby[0x20] = 1;
-    if (moby[0x20] == 2) {
-        f32 height = *(f32 *)(moby + 0x18);
+    if (moby->state == 0)
+        moby->state = 1;
+    if (moby->state == 2) {
+        f32 height = moby->position[2];
         if (height >= 3e+01f)
-            *(f32 *)(moby + 0x18) = height - 0.34000003f;
-        if (*(f32 *)(moby + 0x18) < 3e+01f)
-            moby[0x20] = 4;
+            moby->position[2] = height - 0.34000003f;
+        if (moby->position[2] < 3e+01f)
+            moby->state = 4;
     }
-    if (moby[0x20] == 3) {
-        math_spring_float_to_goal((f32 *)(moby + 0x18), (f32 *)vars, 55.0f,
+    if (moby->state == 3) {
+        math_spring_float_to_goal(&moby->position[2], (f32 *)vars, 55.0f,
                       0.012f, 0.020000001f,
                       0.54f);
-        if (55.0f <= *(f32 *)(moby + 0x18)) {
+        if (55.0f <= moby->position[2]) {
             PlayMobySound(0, 0, (char *)moby);
             vars[1] = 0;
-            moby[0x20] = 1;
+            moby->state = 1;
         }
     }
 }

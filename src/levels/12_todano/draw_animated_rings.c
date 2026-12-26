@@ -1,5 +1,6 @@
 /* Three animated ring packets, rendered in twelve rotated copies. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union { u128 quad; float value[4]; } RingVector;
@@ -24,19 +25,19 @@ extern float g_ring_l12_uv_v_table[] NOT_SDA;
 /* Draws the moby's blast ring: three thin bands, each a 30 degree segment repeated twelve times
    around the moby. The radius comes from pvars+0x6C; the fraction of the value at pvars+0x70
    animates band height and color, and the ring fades out as the radius nears its maximum. */
-void DrawAnimatedRings(unsigned char *moby)
+void DrawAnimatedRings(Moby *moby)
 {
     RingPacket packets[3];
     RingMatrix ring_matrix, step_rotation;
     RingVector step_angles, start_point, end_point;
-    unsigned char *pvars = *(unsigned char **)(moby + 0x68);
+    unsigned char *pvars = moby->pvars;
     float alpha, phase, radius, start_angle, end_angle, half_height;
     int i, j, copy;
     int color;
     step_angles.quad = 0;
     step_angles.value[2] = 0.52359885f;
-    copy_matrix_rotation(&ring_matrix, moby + 0xc0);
-    qcopy(&ring_matrix.column[3], moby + 0x10);
+    copy_matrix_rotation(&ring_matrix, moby->rot_rows);
+    qcopy(&ring_matrix.column[3], moby->position);
     ring_matrix.column[3].value[3] = 1.0f;
     euler_to_matrix(&step_rotation, &step_angles);
     phase = *(float *)(pvars + 0x70) - (float)FloatToInt(*(float *)(pvars + 0x70));

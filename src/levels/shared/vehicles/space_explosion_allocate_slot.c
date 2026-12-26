@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_effect_slot_state __attribute__((sda));
 extern char *g_spawned_effect_mobys[] MACRO_ADDR;
@@ -7,7 +8,6 @@ extern int g_spawned_effect_times[] MACRO_ADDR;
 extern int g_glow_effect_blends[] MACRO_ADDR;
 extern int g_feltzin_mission_index MACRO_ADDR;
 extern void DeleteMoby(void *object);
-extern unsigned char *CreateMoby(int type);
 
 /* Spawns a 0x986 object into the first free one of five slots, passing VALUE and its slot in its
    state. The slot table is reset on first use (count -1); when all five are taken and EVICT is
@@ -21,7 +21,7 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
     int age;
     int oldest;
     int now;
-    unsigned char *object;
+    Moby *object;
     char *state;
 
     if (g_effect_slot_state == -1.0f) {
@@ -56,12 +56,12 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
     for (i = 0; i < 5 && g_spawned_effect_mobys[i] != 0; i++) {}
     object = CreateMoby(0x986);
     if (object) {
-        state = *(char **)(object + 0x68);
-        object[0x30] = 255;
-        object[0x20] = 0;
+        state = object->pvars;
+        object->update_dist = 255;
+        object->state = 0;
         *(int *)(state + 8) = value;
         *(int *)state = i;
-        qcopy(object + 0x10, position);
+        qcopy(object->position, position);
         g_spawned_effect_mobys[i] = (char *)object;
         g_spawned_effect_times[i] = g_feltzin_mission_index;
         g_effect_slot_state += 1.0f;

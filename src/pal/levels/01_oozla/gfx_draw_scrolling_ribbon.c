@@ -1,6 +1,7 @@
 /* func_PAL_L01_003D5C30, the PAL copy of func_L01_003D1A48: the same C, where 1.0f / 60.0f becomes
    0.020000001f. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec p[4]; int color[4]; float uv[4][2]; long gs[4]; } Quad;
@@ -43,12 +44,12 @@ extern float g_ribbon_scroll_speed_b __attribute__((sda));
 extern float g_ribbon_scroll_rate __attribute__((sda));
 
 /* Draws the scrolling ribbon strips of the moby in five layers (PAL: 50 Hz scroll rate). */
-void gfx_draw_scrolling_ribbon_pal(u8 *moby)
+void gfx_draw_scrolling_ribbon_pal(Moby *moby)
 {
     Quad q;
     Vec origin,step_vec,cursor,half_width_vec,offset_vec;
     float phase;
-    u8 *vars = *(u8 **)(moby+0x68);
+    u8 *vars = moby->pvars;
     float segment_length, step, t, v, angle, half_length, scroll_step;
     long blend;
     int color;
@@ -65,11 +66,11 @@ void gfx_draw_scrolling_ribbon_pal(u8 *moby)
     q.gs[3] = blend;
     q.gs[0] = 0;
     *(float *)(vars+0xB8) -= scroll_step;
-    vec_scale_to_length(origin,moby+0xC0,half_length);
+    vec_scale_to_length(origin,moby->rot_rows,half_length);
     FastVecAdd(origin,origin,vars+0x60);
-    vec_scale_to_length(step_vec,moby+0xC0,segment_length);
-    vec_scale_to_length(half_width_vec,moby+0xD0,-(g_ribbon_width*0.5f));
-    vec_scale_to_length(offset_vec,moby+0xD0,g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
+    vec_scale_to_length(step_vec,moby->rot_rows,segment_length);
+    vec_scale_to_length(half_width_vec,moby->rot_rows[1],-(g_ribbon_width*0.5f));
+    vec_scale_to_length(offset_vec,moby->rot_rows[1],g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
     step = 1.0f / g_ribbon_l01_segment_count;
     for(i=0;i<5;i++) {
         v=0.0f;
@@ -95,7 +96,7 @@ void gfx_draw_scrolling_ribbon_pal(u8 *moby)
             vec_scale_to_length(half_width_vec,half_width_vec,g_ribbon_width*(g_ribbon_side_width_scale*0.5f));
             segment_length*=g_ribbon_texture_repeat;
             step*=g_ribbon_texture_repeat;
-            vec_scale_to_length(step_vec,moby+0xC0,segment_length);
+            vec_scale_to_length(step_vec,moby->rot_rows,segment_length);
             v=SplitFloatFraction(&phase,(g_ribbon_scroll_speed_a * *(float *)(vars+0xB8))/g_ribbon_texture_repeat);
             break;
         case 3:

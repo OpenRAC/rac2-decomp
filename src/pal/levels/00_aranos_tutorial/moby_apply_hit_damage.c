@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_0039BE70, level 00's copy of func_PAL_0030FB38: the same C. */
 extern char *moby_get_hit(char *, int, int);
@@ -12,9 +13,9 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 extern void gfx_update_color_fade_pal(char *, char *);
 
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out (PAL). */
-void moby_apply_hit_damage_pal(char *moby)
+void moby_apply_hit_damage_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hit_effect = moby_get_hit(moby, 0x30001, 0);
     float blast_dir[4];
 
@@ -39,7 +40,7 @@ void moby_apply_hit_damage_pal(char *moby)
             vec_add_random_offset(blast_dir, 0.6f);
             SpawnExplosionEffects_pal(moby, blast_dir, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            moby[0x20] = 6;
+            moby->state = 6;
         }
     }
     ((unsigned char *)moby)[0xA8] = 0xFF;
@@ -64,9 +65,9 @@ extern float math_spring_float_to_goal(void *, float, void *, float, float, floa
 extern int moby_move_and_collide(char *, float *, float, float, float, int);
 
 /* Pushes a springy object down when the player stands on it and lets it bounce back up. Keeps it above the floor (PAL). */
-void moby_spring_away_from_player_pal(char *moby)
+void moby_spring_away_from_player_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hero = g_hero_state;
     short hero_flag = *(short *)(hero + 0x202);
     float facing[4] __attribute__((aligned(16)));
@@ -86,18 +87,18 @@ void moby_spring_away_from_player_pal(char *moby)
 
     if (*(int *)(vars + 0x44) == 0 && hero_flag == 0)
         return;
-    moby_get_facing_direction(moby + 0x10, facing);
+    moby_get_facing_direction(moby->position, facing);
     ground_dist = 0.0f;
-    FastVecSub(to_hero, moby + 0x10, hero + 0x80);
+    FastVecSub(to_hero, moby->position, hero + 0x80);
     projection = FastVecDot(to_hero, facing);
     FastVecScale(along, facing, projection);
     FastVecSub(side, to_hero, along);
     along_len = FastVecLength(along);
     side_len = FastVecLength(side);
     FastVecScale(ray_end, facing, -2.5f);
-    FastVecAdd(ray_end, moby + 0x10, ray_end);
+    FastVecAdd(ray_end, moby->position, ray_end);
     FastVecScale(ray_start, facing, 0.5f);
-    FastVecAdd(ray_start, moby + 0x10, ray_start);
+    FastVecAdd(ray_start, moby->position, ray_start);
     if (CollLine(ray_start, ray_end, 2, 0, 0)) {
         qcopy(ground_point, ref_PAL_L00_0039C018_00);
         ground_mode = 0;
@@ -105,7 +106,7 @@ void moby_spring_away_from_player_pal(char *moby)
         ground_mode = 1;
     }
     if (ground_mode == 0) {
-        FastVecSub(push, ground_point, moby + 0x10);
+        FastVecSub(push, ground_point, moby->position);
         projection = FastVecDot(push, facing);
         FastVecScale(ground_along, facing, projection);
         ground_dist = FastVecLength(ground_along);
@@ -133,23 +134,23 @@ void moby_spring_away_from_player_pal(char *moby)
     moby_move_and_collide(moby, push, 0.5f, 0.4f, 0.0f, 0);
     if (ground_mode == 0) {
         if (FastVecDot(ground_along, facing) > 0.0f) {
-            qcopy(moby + 0x10, ground_point);
+            qcopy(moby->position, ground_point);
             *(float *)(vars + 0x4C) = 0.0f;
         } else {
             fall_speed = *(float *)(vars + 0x4C) - 0.0096000005f;
             *(float *)(vars + 0x4C) = fall_speed;
             FastVecScale(push, facing, fall_speed);
-            FastVecAdd(moby + 0x10, push, moby + 0x10);
-            FastVecSub(to_ground, ground_point, moby + 0x10);
+            FastVecAdd(moby->position, push, moby->position);
+            FastVecSub(to_ground, ground_point, moby->position);
             if (FastVecDot(to_ground, facing) > 0.0f) {
-                qcopy(moby + 0x10, ground_point);
+                qcopy(moby->position, ground_point);
                 *(float *)(vars + 0x4C) = 0.0f;
             }
         }
     } else {
         *(float *)(vars + 0x4C) -= 0.0096000005f;
         FastVecScale(push, facing, *(float *)(vars + 0x4C));
-        FastVecAdd(moby + 0x10, push, moby + 0x10);
+        FastVecAdd(moby->position, push, moby->position);
     }
 }
 

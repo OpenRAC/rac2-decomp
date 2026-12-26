@@ -9,6 +9,7 @@
  *   second local: that hoists -1 out of the corner loop but leaves the mask in. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x,y,z,w; } GornVec __attribute__((aligned(16)));
 typedef struct { GornVec vertex[4]; unsigned int color[4]; float uv[4][2]; long long tag[4]; GornVec matrix[4]; } GornPacket;
@@ -23,24 +24,24 @@ extern long long GetEffectTextureDescriptor(int);
 extern void FastVecScale(void *,const void *,float);
 extern void draw_world_quad(void *,void *,int);
 /* Draws the scrolling grid of layered quads that forms the backdrop, and scrolls its texture a little each frame. */
-void DrawScrollingGridLayers(char *object,int preview)
+void DrawScrollingGridLayers(Moby *object,int preview)
 {
     GornPacket packet;
     char *state;
     int i,corner,alpha,faded;
     int position_index,uv_index,color_index;
     unsigned int color;
-    state=*(char **)(object+0x68);
+    state=object->pvars;
     packet.tag[1]=GetEffectTextureDescriptor(72);
     packet.tag[2]=0xFF9000000260LL;
     packet.tag[3]=0x8000000044LL;
     packet.tag[0]=0;
-    qcopy(&packet.matrix[0], (object+0xC0));
-    qcopy(&packet.matrix[1], (object+0xD0));
-    qcopy(&packet.matrix[2], (object+0xE0));
-    packet.matrix[3].x=*(float *)(object+0x10);
-    packet.matrix[3].y=*(float *)(object+0x14);
-    packet.matrix[3].z=*(float *)(object+0x18);
+    qcopy(&packet.matrix[0], object->rot_rows);
+    qcopy(&packet.matrix[1], object->rot_rows[1]);
+    qcopy(&packet.matrix[2], object->rot_rows[2]);
+    packet.matrix[3].x=object->position[0];
+    packet.matrix[3].y=object->position[1];
+    packet.matrix[3].z=object->position[2];
     packet.matrix[3].w=1.0f;
     packet.color[0]=packet.color[1]=packet.color[2]=packet.color[3]=0x80808080;
     *(float *)(state+4)-=0.00045f;

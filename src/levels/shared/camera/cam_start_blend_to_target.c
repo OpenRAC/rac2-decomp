@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
 extern char *g_moby_instance_table[] __attribute__((sda));
@@ -20,10 +21,10 @@ extern void FastVecAdd(void *,void *,void *);
 extern void FastVecCross(void *,void *,void *);
 extern void mat_get_euler_angles(float *,float *);
 /* Sets up the camera move toward the object's chosen target, recording where the camera starts and where it should end. */
-void cam_start_blend_to_target(char *object)
+void cam_start_blend_to_target(Moby *object)
 {
     AimWorkspace local;
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     char *camera;
     char *cameraPosition;
     char *target;
@@ -40,7 +41,7 @@ void cam_start_blend_to_target(char *object)
     matrix_mul_vec3(g_cam_blend_start_offset,g_cam_blend_start_offset,local.inverse);
     vec_scale_to_length(&local.point,target+0xe0,3.0f);
     FastVecAdd(&local.point,&local.point,target+0x10);
-    FastVecSub(&local.axes[0],&local.point,object+0x10);
+    FastVecSub(&local.axes[0],&local.point,object->position);
     vec_scale_to_length(&local.axes[0],&local.axes[0],1.0f);
     qcopy(&local.axes[2],&local.rotation[2]);
     FastVecCross(&local.axes[1],&local.axes[0],&local.axes[2]);

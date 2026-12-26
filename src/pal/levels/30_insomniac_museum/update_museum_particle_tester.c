@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern char g_hero_position[];
@@ -33,13 +34,13 @@ typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 /* func_PAL_L30_0041DB3C, the PAL copy of func_L30_004186B0: the same C, where the third argument is scaled to 50 Hz
    and the colour is computed in a local before the call, so its first two loads come before the division. */
 /* Updates a museum particle test spot: it opens a tweak menu for the particle settings and spawns a particle at random intervals (PAL version). */
-void UpdateMuseumParticleTester_pal(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void UpdateMuseumParticleTester_pal(Moby *obj) {
+    char *vars = obj->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
     unsigned char *particle;
     int color;
 
-    switch ((unsigned char)obj[0x20]) {
+    switch ((unsigned char)(s8)obj->state) {
     case 0:
         if (bounds->maximum < 0) bounds->maximum = 0;
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
@@ -89,7 +90,7 @@ void UpdateMuseumParticleTester_pal(char *obj) {
         else if (bounds->minimum < 0) bounds->minimum = 0;
         *(float *)(vars + 0xC) = math_random_int_range(bounds->minimum, bounds->maximum);
         color = (*(int *)(vars + 0x1C) << 16) | (*(int *)(vars + 0x18) << 8) | *(int *)(vars + 0x14);
-        particle = part_spawn_gravity_fade(obj + 0x10, vars, (*(int *)(vars + 0x10) * 5 + 2) / 6,
+        particle = part_spawn_gravity_fade(obj->position, vars, (*(int *)(vars + 0x10) * 5 + 2) / 6,
                                  color,
                                  *(int *)(vars + 0x20), *(int *)(vars + 0x24), *(int *)(vars + 0x28),
                                  *(float *)(vars + 0x2C) * 210000.0f, *(float *)(vars + 0x30) * 210000.0f,

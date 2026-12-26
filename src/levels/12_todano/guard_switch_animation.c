@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The two rate pairs the state table selects and the four scales the emitter applies. */
 extern f32 g_guard_anim_rate_a __attribute__((sda));
@@ -41,10 +42,10 @@ typedef struct StateData {
 
 /* Fires the object's emitter for the new state, doubles the object's rate, arms the two
    animation tables the state selects and hands the state to both owners. */
-void guard_switch_animation(u8 *moby, s32 anim_id, s32 anim_flags, s32 blend_frames) {
-    StateData *vars = *(StateData **)(moby + 0x68);
+void guard_switch_animation(Moby *moby, s32 anim_id, s32 anim_flags, s32 blend_frames) {
+    StateData *vars = moby->pvars;
     f32 rate0, rate1, rate2, rate3;
-    u8 *owner;
+    Moby *owner;
 
     if (anim_id == 12) {
         rate0 = g_guard_anim_rate_a;
@@ -98,9 +99,9 @@ void guard_switch_animation(u8 *moby, s32 anim_id, s32 anim_flags, s32 blend_fra
         vars->field_C2 = 0xA;
         vars->field_C3 = 0x11;
     }
-    if (*(u8 *)(moby + 0x43) != anim_id)
+    if (moby->next_seq != anim_id)
         anim_start_blended(moby, anim_id, anim_flags, blend_frames);
     owner = vars->field_2F8;
-    if (owner != 0 && owner[0x43] != anim_id)
+    if (owner != 0 && owner->next_seq != anim_id)
         anim_start_blended(owner, anim_id, anim_flags, blend_frames);
 }

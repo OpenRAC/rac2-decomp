@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_float_range(float, float);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -14,14 +15,14 @@ extern void gfx_draw_billboard_quad(void *, int, int, float, int, float, float);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, int, float, float, float);
 
 /* Draws the Leviathan's charge-up flash in front of it and shoots sparks outward while the flash grows (PAL version). */
-void leviathan_draw_charge_flash_pal(char *obj)
+void leviathan_draw_charge_flash_pal(Moby *obj)
 {
     float mat[16] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     float primary_radius, secondary_radius, phase;
     int particle_type;
 

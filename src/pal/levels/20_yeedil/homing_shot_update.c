@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_hero_vehicle_mode;
 extern int g_hit_l20_result NOT_SDA;
 extern float g_homing_shot_radius __attribute__((sda));
@@ -25,8 +26,8 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_two_glow_effects(void *);
 
 /* Update handler for moby class 4855, a homing shot: it steers and moves each frame, leaves a particle trail, and explodes when it hits something. */
-void homing_l20_shot_update_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void homing_l20_shot_update_pal(Moby *moby) {
+    char *state = moby->pvars;
     float new_pos[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     float trail_vel[4] __attribute__((aligned(16)));
@@ -37,7 +38,7 @@ void homing_l20_shot_update_pal(char *moby) {
         DeleteMoby(moby);
         return;
     }
-    mode = *(u8 *)(moby + 0x20);
+    mode = moby->state;
     switch (mode) {
     case 0: {
         char *base;
@@ -45,13 +46,13 @@ void homing_l20_shot_update_pal(char *moby) {
         float a;
         float b;
 
-        base = moby + 0x10;
-        *(float *)(moby + 0xF0) =
-            FastAddRotations(*(float *)(moby + 0xF0), v * 0.7f);
-        *(float *)(moby + 0xF4) = FastAddRotations(
-            *(float *)(moby + 0xF4), *(float *)(state + 0x28) * 0.5f);
-        *(float *)(moby + 0xF8) = FastAddRotations(
-            *(float *)(moby + 0xF8), *(float *)(state + 0x28));
+        base = moby->position;
+        moby->rot[0] =
+            FastAddRotations(moby->rot[0], v * 0.7f);
+        moby->rot[1] = FastAddRotations(
+            moby->rot[1], *(float *)(state + 0x28) * 0.5f);
+        moby->rot[2] = FastAddRotations(
+            moby->rot[2], *(float *)(state + 0x28));
         lerp_vector(offset, state, state + 0x10,
                       *(float *)(state + 0x30));
         ApproachValue((float *)(state + 0x30), 1.0f, *(float *)(state + 0x34));
@@ -59,22 +60,22 @@ void homing_l20_shot_update_pal(char *moby) {
         if (coll_test_point(new_pos, 0, moby, g_homing_shot_radius) != 0) {
             int id = g_hit_l20_result;
 
-            if (id != 0 && id != *(int *)(moby + 0xB8)) {
+            if (id != 0 && id != (int)moby->parent) {
                 moby_set_state(moby, 1, -1);
                 break;
             }
         }
-        qcopy(moby + 0x10, new_pos);
+        qcopy(moby->position, new_pos);
         FastVecScale(trail_vel, state, -0.5f);
         vec_clear_128(zero_vec);
         a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby + 0x10, trail_vel, a, b, 0.0f, 0xF,
+        part_spawn_gravity_fade(moby->position, trail_vel, a, b, 0.0f, 0xF,
                       g_homing_shot_trail_param, 3, 0x50, 0, 0);
     } break;
     case 1: {
         char *base;
-        base = moby + 0x10;
+        base = moby->position;
         coll_sweep_from_object(moby, base, 0x10001, 0, 3.0f, *(float *)(state + 0x20),
                       1.0f, 1, 0);
         SpawnExplosion_pal(base, 1, 0xA, 0xA, 0xA, 0xA, 0xA, 0, 2.0f, 20.0f, mode,

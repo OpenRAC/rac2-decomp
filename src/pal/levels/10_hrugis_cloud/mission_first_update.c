@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
@@ -49,11 +50,11 @@ extern void hrugis_reset_mission_state(void *);
    objects and the effect box. Then, until the 0xF85 moby reports done, each timer expiry
    either closes the D_L10_001B1444 sequence (with D_L10_001B1390 raised around the
    func_0029B3E0 call, which returns an int) or restarts state 0 through func_PAL_L10_00429620. */
-void mission_first_update_pal(char *object)
+void mission_first_update_pal(Moby *object)
 {
     char **all;
     int result;
-    char *st = *(char **)(object + 0x68);
+    char *st = object->pvars;
     char *p;
     int i;
     if (!g_mission_initialized) {

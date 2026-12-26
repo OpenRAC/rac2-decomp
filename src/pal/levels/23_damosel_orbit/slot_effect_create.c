@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
 extern u8 g_hero_l23_state_block[];
-extern void *CreateMoby(s32);
 extern float math_random_signed_float_range(float, float);
 extern s32 fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
@@ -23,7 +23,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
     TI128 sphere;
     TI128 dir;
     s32 i;
-    u8 *effect;
+    Moby *effect;
     u8 *vars;
     float angle;
 
@@ -45,17 +45,17 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
     g_slot_effect_in_use[i] = 1;
     effect = CreateMoby(0x11DF);
     if (effect != 0) {
-        vars = *(u8 **)(effect + 0x68);
-        effect[0x30] = 0xFF;
-        *(s16 *)(effect + 0x32) = 0xFF;
-        effect[0x20] = 0;
+        vars = effect->pvars;
+        effect->update_dist = 0xFF;
+        effect->draw_dist = 0xFF;
+        effect->state = 0;
         *(s32 *)(vars + 0x3C) = i;
-        qcopy(effect + 0x10, pos);
-        *(float *)(effect + 0x1C) = 1.0f;
-        qcopy(effect + 0xC0, parent + 0xC0);
-        qcopy(effect + 0xD0, parent + 0xD0);
-        qcopy(effect + 0xE0, parent + 0xE0);
-        *(float *)(effect + 0xCC) = *(float *)(effect + 0xDC) = *(float *)(effect + 0xEC) = 0.0f;
+        qcopy(effect->position, pos);
+        effect->position[3] = 1.0f;
+        qcopy(effect->rot_rows, parent + 0xC0);
+        qcopy(effect->rot_rows[1], parent + 0xD0);
+        qcopy(effect->rot_rows[2], parent + 0xE0);
+        effect->rot_rows[0][3] = effect->rot_rows[1][3] = effect->rot_rows[2][3] = 0.0f;
         *(s32 *)(vars + 0x20) = value3;
         *(s32 *)(vars + 0x24) = value4;
         *(s32 *)(vars + 0x28) = value5;
@@ -72,7 +72,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
         *(s32 *)(vars + 0x38) = value11;
         *(s32 *)(vars + 0x18) = value8;
         *(float *)(vars + 0x44) = math_random_signed_float_range(65.0f, 80.0f);
-        qcopy(&sphere, effect + 0x10);
+        qcopy(&sphere, effect->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             *(s16 *)(vars + 4) = 0x15;
@@ -84,7 +84,7 @@ void *slot_effect_create_pal(u8 *pos, u8 *parent, s32 flag, float scale, s32 val
                 *(float *)(ref + 0x160) = 0.075f;
             }
             if (*(s32 *)(vars + 0x18) != 0) {
-                FastVecSub(&dir, effect + 0x10, g_hero_l23_state_block + 0x140);
+                FastVecSub(&dir, effect->position, g_hero_l23_state_block + 0x140);
                 vec_scale_to_length(&dir, &dir, 1.0f);
                 angle = FastArcSin(FastVecDot(&dir, g_hero_l23_state_block + 0x370));
                 if (1.5707964f - angle < 0.45378566f) {

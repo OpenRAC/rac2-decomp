@@ -3,6 +3,7 @@
  * `object[0x30] = 0xff;` in case 0 and a call to func_US2_L19_0042BBF8 at the top of the
  * `if (object[0x20])` block. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
@@ -45,19 +46,19 @@ extern float vec_length_xy(void *);
 extern void moby_update_eased_node(void *,void *,int,float,float);
 
 /* Updates a Grelbin character: tracks the hero with its head and body while it is close, wanders its gaze otherwise (USA v2.00). */
-void grelbin_character_look_at_update_us2(u8 *moby)
+void grelbin_character_look_at_update_us2(Moby *moby)
 {
     Vector target, origin, direction;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float rate, yaw, pitch, rotation, radians;
     int aiming;
     float blend = 0.3f;
 
     mystic_glow_all();
     if (g_frame_l19_counter[0] == 5) text_sum_subtitle_lengths();
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xff;
+        moby->update_dist = 0xff;
         text_sum_subtitle_lengths();
         if (g_glow_class_flags & 0x4000000) {
             if (*(int *)(vars+0x124) != -1)
@@ -85,35 +86,35 @@ void grelbin_character_look_at_update_us2(u8 *moby)
     case 2:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode == 2) {
-            moby[0x31]=0;
-            *(u16 *)(moby+0x34) |= 1;
+            moby->in_view=0;
+            moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_glow_state_flags[1] = 0;
-            moby[0x31] = 1;
-            *(u16 *)(moby+0x34) &= 0xfffe;
+            moby->in_view = 1;
+            moby->flags &= 0xfffe;
             DeleteMoby(moby);
             return;
         }
         break;
     }
-    if (moby[0x20]) {
+    if (moby->state) {
         moby_scan_award_when_cleared_us2();
-        if (moby[0x43] == 1 && FastDecTimer(vars+0x11e)) {
+        if (moby->next_seq == 1 && FastDecTimer(vars+0x11e)) {
             *(short *)(vars+0x11e) = FloatToInt(math_random_float_range(1200.0f,2400.0f));
-            if (moby[0x43] != 2) anim_start_blended(moby,2,0,10);
-        } else if (moby[0x60] & 2) {
-            if (moby[0x43] != 1) anim_start_blended(moby,1,0,10);
+            if (moby->next_seq != 2) anim_start_blended(moby,2,0,10);
+        } else if (moby->anim_flags & 2) {
+            if (moby->next_seq != 1) anim_start_blended(moby,1,0,10);
         }
     }
     aiming = 0;
     rate = 0.02f;
-    if (moby[0x43] == 1) {
+    if (moby->next_seq == 1) {
         aiming = 1;
-        if (vec_distance_xy(moby+0x10,&((Hero *)g_hero_state)->q[8]) < 8.0f &&
-            FastDiffRots(*(float *)(moby+0xf8),
-                fast_arc_tan(((Hero *)g_hero_state)->f[0xe0 / 4]-*(float *)(moby+0x10),
-                             ((Hero *)g_hero_state)->f[0xe4 / 4]-*(float *)(moby+0x14))) < 1.5707965f) {
+        if (vec_distance_xy(moby->position,&((Hero *)g_hero_state)->q[8]) < 8.0f &&
+            FastDiffRots(moby->rot[2],
+                fast_arc_tan(((Hero *)g_hero_state)->f[0xe0 / 4]-moby->position[0],
+                             ((Hero *)g_hero_state)->f[0xe4 / 4]-moby->position[1])) < 1.5707965f) {
             if (FastVecLength(&((Hero *)g_hero_state)->q[0x110 / 16])>0.01f) *(int *)(vars+0x114)=120;
             else fast_dec_word_timer(vars+0x114);
         } else if (*(int *)(vars+0x114)) {
@@ -123,9 +124,9 @@ void grelbin_character_look_at_update_us2(u8 *moby)
         if (fast_dec_word_timer(vars+0x118)) {
             radians=0.017453294f;
             *(int *)(vars+0x118)=FloatToInt(math_random_float_range(180.0f,300.0f));
-            rotation=FastAddRotations(*(float *)(moby+0xf8),math_random_float_range(-90.0f,90.0f)*radians);
+            rotation=FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*radians);
             vec_build_spherical_offset((float *)(vars+0x100),6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
-            FastVecAdd(vars+0x100,vars+0x100,moby+0x10);
+            FastVecAdd(vars+0x100,vars+0x100,moby->position);
         }
         if (*(int *)(vars+0x114)) {
             qcopy(&target, &((Hero *)g_hero_state)->q[0xe0 / 16]);
@@ -133,10 +134,10 @@ void grelbin_character_look_at_update_us2(u8 *moby)
         } else qcopy(&target, vars+0x100);
     }
     if (aiming) {
-        qcopy(&origin, moby+0x10);
+        qcopy(&origin, moby->position);
         origin.f[2]+=2.0f;
         FastVecSub(&direction,&target,&origin);
-        yaw=fast_subtract_rotations(fast_arc_tan(direction.f[0],direction.f[1]),*(float *)(moby+0xf8));
+        yaw=fast_subtract_rotations(fast_arc_tan(direction.f[0],direction.f[1]),moby->rot[2]);
         pitch=-fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
         if (yaw>1.5707965f) yaw=1.5707965f;
         else if (yaw< -1.5707965f) yaw= -1.5707965f;

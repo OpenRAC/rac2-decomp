@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int ProjectileQuad __attribute__((mode(TI)));
 typedef union {
     ProjectileQuad q;
@@ -32,73 +33,73 @@ extern void vec_build_spherical_offset(void *,float,float,float);
 extern char *part_spawn_trailing_spark(void *,void *,int,int,int,int,float);
 /* Steers the projectile, tests its lifetime and collisions, and emits its trail. */
 /* Steers the shot toward its target, checks hits and lifetime, and leaves a glowing trail. */
-void space_shot_home_and_trail(char *obj)
+void space_shot_home_and_trail(Moby *obj)
 {
     ProjectileVector old, temp, delta, velocity;
-    char *data = *(char **)(obj+0x68);
+    char *data = obj->pvars;
     int collision, i;
     float length;
-    qcopy(&old, obj + 0x10);
+    qcopy(&old, obj->position);
     if (*(char **)(data+0x10) && *(int *)(moby_get_motion_data(*(char **)(data+0x10))+0x110)==1) {
         if (*(int *)(data+0x18)<FloatToInt(1.0f / *(float *)(data+0x1c))-4) {
             length=FastVecLength(data);
-            FastVecSub(data,*(char **)(data+0x10)+0x10,obj+0x10);
+            FastVecSub(data,*(char **)(data+0x10)+0x10,obj->position);
             vec_scale_to_length(data,data,length);
         } else {
             float turn = g_turn_rate;
             if (*(int *)(data+0x24)) {
-                FastVecSub(&temp, *(char **)(data + 0x10) + 0x10, obj + 0x10);
+                FastVecSub(&temp, *(char **)(data + 0x10) + 0x10, obj->position);
                 length = FastVecLength(data);
                 vec_scale_to_length(data, &temp, length);
             } else {
-                moby_build_timer_vectors_from_matrix(obj + 0x10, data, *(char **)(data + 0x10),
+                moby_build_timer_vectors_from_matrix(obj->position, data, *(char **)(data + 0x10),
                                    data + 0x14, turn, g_turn_l05_limit, 0.0f);
             }
         }
         temp.q = 0;
         temp.f[2] = 1.0f;
-        vec_scale_to_length(obj + 0xC0, data, 1.0f);
-        FastVecCross(obj + 0xD0, obj + 0xC0, &temp);
-        vec_scale_to_length(obj + 0xD0, obj + 0xD0, 1.0f);
-        FastVecCross(obj + 0xE0, obj + 0xD0, obj + 0xC0);
+        vec_scale_to_length(obj->rot_rows, data, 1.0f);
+        FastVecCross(obj->rot_rows[1], obj->rot_rows, &temp);
+        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
+        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
     }
-    FastVecAdd(obj+0x10,obj+0x10,data);
+    FastVecAdd(obj->position,obj->position,data);
     if (*(int *)(data+0x24)) {
-        *(float *)(obj+0x2c)+=0.025f;
-        if (*(float *)(obj+0x2c)>*(float *)(*(char **)(obj+0x24)+0x24)*0.75f)
-            *(float *)(obj+0x2c)=*(float *)(*(char **)(obj+0x24)+0x24)*0.75f;
+        obj->scale+=0.025f;
+        if (obj->scale>*(float *)(obj->pclass+0x24)*0.75f)
+            obj->scale=*(float *)(obj->pclass+0x24)*0.75f;
     } else {
-        *(float *)(obj+0x2c)+=0.05f;
-        if (*(float *)(obj+0x2c)>*(float *)(*(char **)(obj+0x24)+0x24))
-            *(float *)(obj+0x2c)=*(float *)(*(char **)(obj+0x24)+0x24);
+        obj->scale+=0.05f;
+        if (obj->scale>*(float *)(obj->pclass+0x24))
+            obj->scale=*(float *)(obj->pclass+0x24);
     }
     if (fast_dec_word_timer(data+0x18)) goto destroy;
     {
-        if (*(float *)(obj+0x10)<2.0f || *(float *)(obj+0x10)>1021.0f ||
-            *(float *)(obj+0x14)<2.0f || *(float *)(obj+0x14)>1021.0f ||
-            *(float *)(obj+0x18)<2.0f || *(float *)(obj+0x18)>1021.0f) goto destroy;
+        if (obj->position[0]<2.0f || obj->position[0]>1021.0f ||
+            obj->position[1]<2.0f || obj->position[1]>1021.0f ||
+            obj->position[2]<2.0f || obj->position[2]>1021.0f) goto destroy;
         if (GetCollHitMaterial()!=6) {
             collision = 0;
-            if (coll_test_point(obj+0x10,16,*(void **)(data+0x20),*(int *)(data+0x24)?g_collision_radius_alt:g_collision_radius_normal)) {
+            if (coll_test_point(obj->position,16,*(void **)(data+0x20),*(int *)(data+0x24)?g_collision_radius_alt:g_collision_radius_normal)) {
                 collision = 1;
-                qcopy(obj + 0x10, g_projectile_pos_scratch);
+                qcopy(obj->position, g_projectile_pos_scratch);
             }
-            if (collision || CollLine(&old,obj+0x10,16,*(void **)(data+0x20),0)) goto impact;
+            if (collision || CollLine(&old,obj->position,16,*(void **)(data+0x20),0)) goto impact;
         }
     }
     goto emit;
 impact:
     {
-        space_shot_apply_hit(obj,data,obj+0x10);
+        space_shot_apply_hit(obj,data,obj->position);
         snd_play_from_class_bank(7,0,obj,0xfbf);
-        qcopy(obj+0x10,g_projectile_target_pos);
+        qcopy(obj->position,g_projectile_target_pos);
 destroy:
         DeleteMoby(obj);
         return;
     }
 emit:
     qcopy(&temp,&old);
-    FastVecSub(&delta,obj+0x10,&old);
+    FastVecSub(&delta,obj->position,&old);
     FastVecScale(&delta,&delta,0.3330000042915344f);
     for (i=3;i>=0;i--) {
         float a, b;

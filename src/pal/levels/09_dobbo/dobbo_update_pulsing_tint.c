@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
 extern s32 g_release_effect_state __attribute__((sda));
@@ -40,11 +41,11 @@ extern u8 g_collection_progress_flags[] __attribute__((sda));
    D_L09_001B2388, every visible class-0xD90 entity of the object's group that is not in state
    0xFE or 0xFD gets its point refreshed (func_0029FC20, selector 0) into its vector at +0x240
    and the same stamp; then func_L09_00405490 is registered as the object's callback. */
-void dobbo_update_pulsing_tint_pal(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void dobbo_update_pulsing_tint_pal(Moby *moby) {
+    u8 *state = moby->pvars;
     ColorPair color = g_dobbo_tint_colors[0];
     u16 *track_ids;
-    u8 *other;
+    Moby *other;
     u8 *sub;
     f32 angle;
     f32 wave;
@@ -55,17 +56,17 @@ void dobbo_update_pulsing_tint_pal(u8 *moby) {
     *(f32 *)(state + 0x34C) = wave;
     ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
     if (*(s32 *)(state + 0x350) != g_frame_l09_counter) {
-        for (track_ids = g_track_entry_table[moby[0x21]];
-             moby[0x21] != 0xFF && moby[0x21] <= g_max_l09_group_id && track_ids != 0 &&
-             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_track_entry_table[moby[0x21]]);
+        for (track_ids = g_track_entry_table[moby->group];
+             moby->group != 0xFF && moby->group <= g_max_l09_group_id && track_ids != 0 &&
+             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_track_entry_table[moby->group]);
              track_ids++) {
             other = D_L09_001B285C_1 + ((*track_ids & 0x7FFF) << 8);
             if (other == 0)
                 break;
-            if (other[0x31] != 0 && *(s16 *)(other + 0xAA) == 0xD90) {
-                if (other[0x20] != 0xFE) {
-                    if (other[0x20] != 0xFD) {
-                        sub = *(u8 **)(other + 0x68);
+            if (other->in_view != 0 && other->oclass == 0xD90) {
+                if (other->state != 0xFE) {
+                    if (other->state != 0xFD) {
+                        sub = other->pvars;
                         moby_transform_joint_point(other, 0, sub + 0x240);
                         *(s32 *)(sub + 0x350) = g_frame_l09_counter;
                     }

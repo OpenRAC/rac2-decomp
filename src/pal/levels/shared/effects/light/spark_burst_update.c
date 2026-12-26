@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void spark_burst_draw_glows(void *);
@@ -23,11 +24,11 @@ extern int g_spark_burst_explosion_i SDATA(D_L04_001B13B8);
 extern int g_spark_burst_explosion_j SDATA(D_L04_001B13BC);
 
 /* Updates a spark burst: waits, grows along its path with sparkles, then explodes and fades out (PAL). */
-void spark_l04_burst_update_pal(unsigned char *moby)
+void spark_l04_burst_update_pal(Moby *moby)
 {
     float temporary[4];
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
-    switch (moby[0x20]) {
+    unsigned char *vars = moby->pvars;
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;

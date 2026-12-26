@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 extern float coll_get_ground_distance_below(void *, void *, void *);
 extern char *moby_get_private_value_2(void *);
@@ -40,27 +41,27 @@ extern int D_L07_001B0A48_gp[] SDATA(D_L07_001B0A48);
 extern float g_sender_size_range[] __attribute__((sda));
 
 /* Update the launcher state, dispatch its target effect and emit particles. */
-void entity_sender_update_pal(unsigned char *moby)
+void entity_sender_update_pal(Moby *moby)
 {
     float point_a[4] __attribute__((aligned(16)));
     float point_b[4] __attribute__((aligned(16)));
     float particle_pos[4] __attribute__((aligned(16)));
     float particle_vel[4] __attribute__((aligned(16)));
     int count;
-    char *vars = *(char **)(moby+0x68);
+    char *vars = moby->pvars;
     unsigned char *target;
     float angle, size, speed;
     const float lift = 0.05f;
     const float turn = 0.0003490659f;
     int color, life;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         g_collision_l07_result.object=0;
-        coll_get_ground_distance_below(moby+0x10,moby,moby+0x10);
+        coll_get_ground_distance_below(moby->position,moby,moby->position);
         {
-            float height = *(float *)(moby + 0x18);
+            float height = moby->position[2];
             height = lift + height;
-            *(float *)(moby + 0x18) = height;
+            moby->position[2] = height;
         }
         *(int *)(vars+0x20)=-1;
         if (g_collision_l07_result.object && moby_get_private_value_2(g_collision_l07_result.object))
@@ -71,19 +72,19 @@ void entity_sender_update_pal(unsigned char *moby)
         if (IsPointInCuboid(g_hero_position,*(int *)(vars+4)) || flag_is_third_pending_set(moby)) moby_set_state(moby,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(moby) && moby[0x43]!=1) anim_start_blended_pal(moby,1,0,17);
+        if (flag_set_first_pending(moby) && moby->next_seq!=1) anim_start_blended_pal(moby,1,0,17);
         if (fast_dec_word_timer(vars+0x14)) {
             target=entity_find_last_idle_member(*(int *)vars,&count);
             if (target) {
                 *(u128 *)point_a=0;
                 point_a[2]=0.7f;
-                matrix_mul_vec3(point_a,point_a,moby+0xC0);
-                FastVecAdd(point_a,point_a,moby+0x10);
+                matrix_mul_vec3(point_a,point_a,moby->rot_rows);
+                FastVecAdd(point_a,point_a,moby->position);
                 if (!coll_test_point(point_a,0.5f,0,moby)) {
                     *(u128 *)point_b=0;
                     point_b[2]=0.5f;
-                    FastVecAdd(point_b,point_b,moby+0x10);
-                    entity_send_and_shrink(target,moby+0x10,point_b,*(int *)(vars+0x10));
+                    FastVecAdd(point_b,point_b,moby->position);
+                    entity_send_and_shrink(target,moby->position,point_b,*(int *)(vars+0x10));
                     PlayMobySound(0,0,moby);
                     *(int *)(vars+0x14)=50;
                 }
@@ -96,17 +97,17 @@ void entity_sender_update_pal(unsigned char *moby)
             *(float *)(vars + 0x1C) = FastAddRotations(*(float *)(vars + 0x1C), delta);
         }
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
-        if (moby[0x31] && !math_random_int_below(5)) {
+        if (moby->in_view && !math_random_int_below(5)) {
             qzero_nc(point_b); qzero_nc(point_a);
             if (*(void **)(vars+0x10)) {
-                moby_transform_point_and_rotation_by_parent(moby,*(void **)(vars+0x10),moby+0x10,point_a,point_b,point_a);
-                FastVecSub(point_b,point_b,moby+0x10);
+                moby_transform_point_and_rotation_by_parent(moby,*(void **)(vars+0x10),moby->position,point_a,point_b,point_a);
+                FastVecSub(point_b,point_b,moby->position);
             }
             angle=math_random_angle();
             particle_pos[0]=FastCos(angle)*0.4f;
             particle_pos[1]=FastSin(angle)*0.4f;
             particle_pos[2]=0;
-            FastVecAdd(particle_pos,particle_pos,moby+0x10);
+            FastVecAdd(particle_pos,particle_pos,moby->position);
             size=math_random_float_range(g_sender_size_range[0],g_sender_size_range[1]);
             color=FastTweenColor(D_L07_001B0A48_gp[0],g_sender_color_pair[1],math_random_float_range(0,1));
             speed=math_random_float_range(1,2);
@@ -117,10 +118,10 @@ void entity_sender_update_pal(unsigned char *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby) && moby[0x43]) anim_start_blended_pal(moby,0,0,17);
+        if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended_pal(moby,0,0,17);
         ApproachValue(vars+0x18,0,0.060000002f);
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
-        if (moby[0x42]==moby[0x43] && *(float *)(vars+0x18)<=0) *(unsigned short *)(moby+0x34)|=2;
+        if (moby->seq==moby->next_seq && *(float *)(vars+0x18)<=0) moby->flags|=2;
         break;
     }
 }

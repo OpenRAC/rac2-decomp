@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
@@ -26,14 +27,14 @@ extern int ApplyObjectReaction(void *,void *,void *,int);
 extern void moby_set_state(void *,int,int);
 
 /* Applies a hit to an object: takes health, decides how strong the reaction is, and starts it. */
-int moby_apply_damage_to_object(char *object,char *state,int special)
+int moby_apply_damage_to_object(Moby *object,char *state,int special)
 {
     float vector[4] __attribute__((aligned(16)));
     char *health,*callback,*hit;
     float original,damage;
     int result=0,timeout;
     int kind;
-    if (!(*(u16 *)(object+0x34)&0x20)) return 0;
+    if (!(object->flags&0x20)) return 0;
     health=P(P(object,0x68),0);
     callback=P(P(object,0x68),0x1c);
     if (!state || !health) return 0;
@@ -68,7 +69,7 @@ int moby_apply_damage_to_object(char *object,char *state,int special)
     if (special && (unsigned)(result-1)<=2) result=6;
     if (result>=2 && hit && U(health,0x17)==10) {
         damage=vec_get_horizontal_offset_length(object,hit+0x10,0);
-        FastVecSub(hit+0x10,object+0x10,g_hero_position);
+        FastVecSub(hit+0x10,object->position,g_hero_position);
         vec_transform_and_scale(object,hit+0x10,hit+0x10,0,damage);
     }
     if (!result || (*(u16 *)(state+0x38)&3)) return 0;
@@ -78,7 +79,7 @@ int moby_apply_damage_to_object(char *object,char *state,int special)
     }
     if (hit && (I(hit,0x30)&1)) qcopy(vector,hit+0x10);
     else {
-        FastVecScale(vector,object+0xc0,-1.0f);
+        FastVecScale(vector,object->rot_rows,-1.0f);
         vector[2]=1.0f;
         vector[3]=5627.925f;
     }

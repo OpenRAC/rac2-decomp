@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } V4;
 extern float F213135aa_FUN_002A7878(float a, float b);
@@ -11,15 +11,15 @@ extern void F213135aa_FUN_002AB668(char *a, char *b, float f);
 extern V4 g_surface_grid_height_points[];
 
 /* Starts a pickup flying toward a target object, with a random sideways and upward kick. */
-int pickup_start_fly_to_target_pal(char *obj, char *obj2, float x, float y)
+int pickup_start_fly_to_target_pal(Moby *obj, char *obj2, float x, float y)
 {
     V4 m0, m1, m2;
     char *s1;
     char *s3;
     float f22;
 
-    s1 = *(char **)(obj + 104);
-    if (*(unsigned char *)(obj + 32) == 4)
+    s1 = obj->pvars;
+    if (obj->state == 4)
         return 0;
     f22 = 0.0f;
     if (x == 0.0f)
@@ -27,7 +27,7 @@ int pickup_start_fly_to_target_pal(char *obj, char *obj2, float x, float y)
     if (y == 0.0f)
         y = F213135aa_FUN_002A7878(f22, 30.0f) * 1.7453294247388839721680e-02f;
     s3 = s1 + 32;
-    if (*(unsigned char *)(obj + 32) == 3) {
+    if (obj->state == 3) {
         F213135aa_FUN_002833F0((char *)&m0, s1 + 16);
         F213135aa_FUN_00282F20(s3, (char *)&m2, 0.16000001f);
     }
@@ -35,12 +35,12 @@ int pickup_start_fly_to_target_pal(char *obj, char *obj2, float x, float y)
     *(float *)(s1 + 76) = x;
     *(float *)(s1 + 72) = y;
     *(char **)(s1 + 96) = obj2;
-    F213135aa_FUN_00282CF0((char *)&m1, obj2 + 16, obj + 16);
+    F213135aa_FUN_00282CF0((char *)&m1, obj2 + 16, obj->position);
     s1 = s1 + 48;
     F213135aa_FUN_00282DD8((char *)&m0, s3, (char *)&m1);
     F213135aa_FUN_00282F20(s1, (char *)&m0, 1.0f);
     F213135aa_FUN_002AB668(s1, s1, 0.25132746f);
-    *(unsigned char *)(obj + 32) = 4;
+    obj->state = 4;
     return 1;
 }
 

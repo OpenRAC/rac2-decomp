@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int EffectQuad __attribute__((mode(TI)));
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void effect_init_moby_state_pal(void *);
@@ -29,15 +30,15 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(void *);
 
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. (PAL: timers scaled to 50 Hz) */
-void timed_state_effect_update_pal(unsigned char *object) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+void timed_state_effect_update_pal(Moby *object) {
+    unsigned char *state = object->pvars;
     union { EffectQuad quad; float values[4]; } position;
     int handle;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        qcopy(state, object + 0x10);
+        qcopy(state, object->position);
         if (*(int *)(state + 0x10) != -1 && *(int *)(state + 0x14))
-            route_set_node_enabled_flag(*(int *)(state + 0x10), object + 0x10, 0);
+            route_set_node_enabled_flag(*(int *)(state + 0x10), object->position, 0);
         effect_init_moby_state_pal(object);
         if ((*(unsigned long long *)(state + 0x38) & 0x1100000000ULL) == 0x1100000000ULL)
             moby_recenter_group_vertices(object);
@@ -45,7 +46,7 @@ void timed_state_effect_update_pal(unsigned char *object) {
         break;
     case 1:
         if (flag_set_first_pending(object))
-            qcopy(object + 0x10, state);
+            qcopy(object->position, state);
         if (fast_dec_word_timer(state + 0x24)) {
             *(int *)(state + 0x24) = *(int *)(state + 0x18);
             moby_set_state(object, 2, -1);
@@ -73,10 +74,10 @@ void timed_state_effect_update_pal(unsigned char *object) {
     if (flag_is_third_pending_set(object)) {
         position.quad = 0;
         position.values[2] = 1.0f;
-        FastVecAdd(&position, &position, object + 0x10);
+        FastVecAdd(&position, &position, object->position);
         SpawnExplosion_pal(&position,0,0,0,0,0x14,0x2D,1,1.0f,20.0f,1,0,0,0);
         if (*(int *)(state + 0x10) != -1 && *(int *)(state + 0x14))
-            route_set_node_enabled_flag(*(int *)(state + 0x10), object + 0x10, 1);
+            route_set_node_enabled_flag(*(int *)(state + 0x10), object->position, 1);
         g_timed_effect_id = 0xFFFF;
         handle = *(int *)(state + 0xD8);
         if (handle != -1) {

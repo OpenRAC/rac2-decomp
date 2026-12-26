@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct {
     char pad0[0x80];
     char pos[8];
@@ -10,7 +11,6 @@ typedef struct {
     unsigned char b24F0;
 } Hero;
 extern Hero g_hero_state;
-typedef int s32;
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
@@ -33,8 +33,8 @@ extern int MemcardSave(int, int);
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
    D_001395B8 is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
-void scene_start_count_views_pal(char *moby, int challenge) {
-    char *state = *(char **)(moby + 0x68);
+void scene_start_count_views_pal(Moby *moby, int challenge) {
+    char *state = moby->pvars;
     int saved;
     char *hero;
     int bolts;

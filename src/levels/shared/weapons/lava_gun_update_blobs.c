@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_0041A5C0 reads its entry table through $gp, hence -G8. */
 
@@ -45,7 +46,7 @@ extern int func_001163B0(void);
 extern float math_random_float_range(float, float);
 
 /* Moves the Lava Gun blobs one step. A blob that lands sticks to the surface and splashes, and it hurts any enemy nearby. */
-void lava_gun_update_blobs(char *object)
+void lava_gun_update_blobs(Moby *object)
 {
     V next, temp, small, angles, rot[4], direction;
     struct {
@@ -56,11 +57,11 @@ void lava_gun_update_blobs(char *object)
         int pad2, enabled;
         char tail[12];
     } hit;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i, index = *(int *)(state + 0x48);
     char *hero;
     Entry *entry;
-    char *target;
+    Moby *target;
     int hit_count, hit_index, nextIndex;
     ClassEntry *class_entry;
 
@@ -95,10 +96,10 @@ void lava_gun_update_blobs(char *object)
                 vec_clear_128(&angles);
                 target = g_collision_result.target;
                 if (target && target != *(char **)(hero + 0x2290)
-                    && ((*(unsigned short *)(target + 0x34) & 0x1000)
-                        || *(short *)(*(char **)(target + 0x24) + 0x46) == 5)) {
+                    && ((target->flags & 0x1000)
+                        || *(short *)(target->pclass + 0x46) == 5)) {
                     nextIndex = index - 1;
-                    FastVecSub(&direction, target + 0x10, object + 0x10);
+                    FastVecSub(&direction, target->position, object->position);
                     vec_scale_to_length(&direction, &direction, 1);
                     vec_scale_to_length(&hit, &hit, 1);
                     class_entry = &g_weapon_l00_table[g_item_slot_to_record[0x1d]];
@@ -117,7 +118,7 @@ void lava_gun_update_blobs(char *object)
                         target = ((char **)g_area_hit_targets)[hit_index];
                         if (target == *(char **)(hero + 0x2290))
                             continue;
-                        FastVecSub(&direction, target + 0x10, object + 0x10);
+                        FastVecSub(&direction, target->position, object->position);
                         vec_scale_to_length(&direction, &direction, 1);
                         vec_scale_to_length(&hit, &hit, 1);
                         class_entry = &g_weapon_l00_table[g_item_slot_to_record[0x1d]];

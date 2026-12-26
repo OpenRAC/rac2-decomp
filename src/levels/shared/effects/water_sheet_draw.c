@@ -6,6 +6,7 @@
  * water height. Own unit: -G8 for the gp-relative wave speeds, -g for the
  * nops before the strip's div.s. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x,y,z,w; } Vec4f;
 extern void FastVecAdd(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
@@ -67,7 +68,7 @@ extern float g_water_sheet_uv_scales[2] __attribute__((sda));
 extern UV g_water_layer_uv_offsets[] MACRO_ADDR;
 
 /* Draws the fading edge strip and two scrolling water grid layers. */
-void water_sheet_draw(char *moby) {
+void water_sheet_draw(Moby *moby) {
     Vec4f offset;
     Vec4f side_offset;
     Vec4f forward_axis;
@@ -76,7 +77,7 @@ void water_sheet_draw(char *moby) {
     Vec4f left_edge;
     Vec4f right_edge;
     Quad quad;
-    Data *vars = (Data *)*(void **)(moby + 0x68);
+    Data *vars = (Data *)moby->pvars;
     float saved_fog_228 = ((Fog *)g_fog_state)->f228;
     float saved_fog_22c = ((Fog *)g_fog_state)->f22C;
     int i;

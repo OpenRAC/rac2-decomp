@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003EAA68 is a unit of its own: it needs the opt-in quadword-copy profile with its
    scheduling barrier and the clear's barrier (-frac2-qcopy -frac2-qcopy-barrier
@@ -23,61 +23,61 @@ extern float FastAddRotations(float, float);
 
 /* Sets up the group of swing platforms that share the actor's group number,
    giving each a start position and state. */
-void swing_platform_init_group(unsigned char *actor) {
+void swing_platform_init_group(Moby *actor) {
     char *state;
     float center[4];
     float off[4];
     int first;
     unsigned short *listEntry;
-    char *entity;
+    Moby *entity;
 
-    if (actor[0x21] == 0xFF)
+    if (actor->group == 0xFF)
         return;
     first = 0;
-    state = *(char **)(actor + 0x68);
+    state = actor->pvars;
     *(TI128 *)center = 0;
-    for (listEntry = g_entity_group_lists[actor[0x21]];
-         actor[0x21] != 0xFF && actor[0x21] <= g_group_max_index[0] && listEntry != 0 &&
-         ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor[0x21]]);
+    for (listEntry = g_entity_group_lists[actor->group];
+         actor->group != 0xFF && actor->group <= g_group_max_index[0] && listEntry != 0 &&
+         ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
          listEntry++) {
         entity = g_moby_l02_pool[0] + ((*listEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(short *)(entity + 0xAA) == 0xAB0 /* moby class 2736 */) {
-            char *entityVars = *(char **)(entity + 0x68);
+        if (entity->oclass == 0xAB0 /* moby class 2736 */) {
+            char *entityVars = entity->pvars;
 
-            *(TI128 *)(entityVars + 0x30) = *(TI128 *)(entity + 0x10);
-            *(float *)(entityVars + 0x3C) = *(float *)(actor + 0xF8);
+            *(TI128 *)(entityVars + 0x30) = *(TI128 *)entity->position;
+            *(float *)(entityVars + 0x3C) = actor->rot[2];
             *(char **)(entityVars + 0x28) = state + 0x24;
             if (*(int *)entityVars != 0) {
                 if (first == 0) {
                     *(int *)entityVars = 2;
                     first = 1;
                 }
-                FastVecAdd(center, center, entity + 0x10);
-                entity[0x20] = 2;
+                FastVecAdd(center, center, entity->position);
+                entity->state = 2;
             } else {
-                entity[0x20] = 1;
+                entity->state = 1;
             }
         }
     }
     FastVecScale(center, center, 0.5f);
-    vec_scale_to_length(off, actor + 0xD0, 0.5f);
+    vec_scale_to_length(off, actor->rot_rows[1], 0.5f);
     off[2] -= 0.5f;
-    for (listEntry = g_entity_group_lists[actor[0x21]];
-         actor[0x21] != 0xFF && actor[0x21] <= g_group_max_index[0] && listEntry != 0 &&
-         ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor[0x21]]);
+    for (listEntry = g_entity_group_lists[actor->group];
+         actor->group != 0xFF && actor->group <= g_group_max_index[0] && listEntry != 0 &&
+         ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
          listEntry++) {
         entity = g_moby_l02_pool[0] + ((*listEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(short *)(entity + 0xAA) == 0xAB0 /* moby class 2736 */ && **(int **)(entity + 0x68) == 0) {
+        if (entity->oclass == 0xAB0 /* moby class 2736 */ && *((int *)entity->pvars) == 0) {
             ((unsigned char *)entity)[0x30] = 0xFF;
-            *(float *)(entity + 0xF8) = FastAddRotations(*(float *)(entity + 0xF8), 1.5707965f);
-            *(float *)(entity + 0xF0) = 3.1415927f;
-            FastVecAdd(entity + 0x10, center, off);
-            *(int *)(entity + 0x98) = 0;
-            *(unsigned short *)(entity + 0x34) = (*(unsigned short *)(entity + 0x34) | 0x41) & 0xEFFF;
+            entity->rot[2] = FastAddRotations(entity->rot[2], 1.5707965f);
+            entity->rot[0] = 3.1415927f;
+            FastVecAdd(entity->position, center, off);
+            entity->collision = 0;
+            entity->flags = (entity->flags | 0x41) & 0xEFFF;
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
@@ -40,23 +41,23 @@ extern Pad9C58 g_pad_state;
 extern char g_sound_state[];
 extern int g_active_tether_object __attribute__((sda));
 /* Updates a hoverbomb-style projectile: flies and trails sparks, bounces off walls, can be steered, and explodes on button release or when its timer runs out. */
-void hoverbomb_projectile_update_pal(char *moby)
+void hoverbomb_projectile_update_pal(Moby *moby)
 {
  float old[4],direction[4],vec_a[4],vec_b[4],vec_c[4];
- char *vars=*(char **)(moby+0x68),*sound_entry;
+ char *vars=moby->pvars,*sound_entry;
  int i,n,prior;float scale,speed,t,bounce;
- gravity_get_up_direction(moby+0x10,direction,1);
+ gravity_get_up_direction(moby->position,direction,1);
  H(vars,0x14)++;
- qcopy(old,moby+0x10);
+ qcopy(old,moby->position);
  part_steer_effect_direction(I(vars,0x48),vars,0);
  scale=0.45f;
- FastVecAdd(moby+0x10,moby+0x10,vars);
+ FastVecAdd(moby->position,moby->position,vars);
  FastDecTimer(vars+0x2C);
  if(H(vars,0x2C)) {
  short life=42;
  for(i=0;i<3;i++) {
    float third=0.3333f; float one=1.0f; int type=2;
-   *(Quadword *)vec_b=*(Quadword *)(moby+0x10);
+   *(Quadword *)vec_b=*(Quadword *)moby->position;
    LerpVector4(vec_a,old,vec_b,IntToFloat(i)*third);
    n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
    t=H(vars,0x2C)/IntToFloat(42)*70000.0f+10000.0f;
@@ -71,26 +72,26 @@ void hoverbomb_projectile_update_pal(char *moby)
  }
  }
  if(H(vars,0x14)<6) {scale=IntToFloat(H(vars,0x14))/IntToFloat(6);scale*=0.45f;
- qcopy(vec_a,moby+0x10);
- FastVecScale(vec_b,direction,F(vars,0x20));FastVecSub(vec_c,moby+0x10,vec_b);
- if(CollLine(vec_a,vec_c,18,moby,0))FastVecAdd(moby+0x10,g_hero_l00_position,vec_b);
+ qcopy(vec_a,moby->position);
+ FastVecScale(vec_b,direction,F(vars,0x20));FastVecSub(vec_c,moby->position,vec_b);
+ if(CollLine(vec_a,vec_c,18,moby,0))FastVecAdd(moby->position,g_hero_l00_position,vec_b);
  }
  F(vars,0x24)=FastAddRotations(F(vars,0x24),0.025f);
- FastVecScale(vec_a,direction,F(vars,0x28));FastVecSub(moby+0x10,moby+0x10,vec_a);
+ FastVecScale(vec_a,direction,F(vars,0x28));FastVecSub(moby->position,moby->position,vec_a);
  F(vars,0x28)=FastSin(F(vars,0x24))*0.25f;
- FastVecScale(vec_a,direction,F(vars,0x28));FastVecAdd(moby+0x10,moby+0x10,vec_a);
+ FastVecScale(vec_a,direction,F(vars,0x28));FastVecAdd(moby->position,moby->position,vec_a);
  F(moby,0xF0)=FastAddRotations(F(moby,0xF0),F(vars,0x30));
  F(moby,0xF4)=FastAddRotations(F(moby,0xF4),F(vars,0x34));
  F(moby,0xF8)=FastAddRotations(F(moby,0xF8),F(vars,0x38));
  fast_dec_word_timer(vars+0x44);
- if(coll_test_point(moby+0x10,0,g_hero_state.collision_flags,scale)) {
-   qcopy(moby+0x10,g_collision_result.position);
+ if(coll_test_point(moby->position,0,g_hero_state.collision_flags,scale)) {
+   qcopy(moby->position,g_collision_result.position);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<0.04000000283122063f)bounce=0.04000000283122063f;
    if(g_collision_result.hit) {
-     FastVecSub(vec_a,moby+0x10,g_collision_result.hit+0x10);
+     FastVecSub(vec_a,moby->position,g_collision_result.hit+0x10);
      t=FastVecDot(direction,vec_a);FastVecScale(vec_b,direction,t);
      FastVecAdd(vec_c,g_collision_result.hit+0x10,vec_b);
-     FastVecSub(vec_a,moby+0x10,vec_c);reflect_vector(vars,vars,vec_a);
+     FastVecSub(vec_a,moby->position,vec_c);reflect_vector(vars,vars,vec_a);
    } else {
      FastVecScale(vec_a,g_collision_result.normal,0.0009765625f);vec_scale_to_length(vec_a,vec_a,1.0f);
      t=FastVecDot(vec_a,direction);t=math_fabs(t);if(t>=0.8f)bounce=speed;
@@ -109,9 +110,9 @@ void hoverbomb_projectile_update_pal(char *moby)
    B(moby,0x20)=1;prior=H(vars,0x16);
    if(FastDecTimer(vars+0x16)) {
      snd_stop_voice(I(vars,0x40));PlayMobySound(1,0,moby);
-     if(!prior)SpawnExplosion(moby+0x10,1,40,20,30,40,50,1,1,1,0,g_active_tether_object,1.5f,20.0f);
-     else SpawnExplosion(moby+0x10,1,20,15,30,15,30,1,1,0,0,g_active_tether_object,0.6f,20.0f);
-     projectile_damage_nearby_on_hit(moby,vars,moby+0x10,1);goto destroy;
+     if(!prior)SpawnExplosion(moby->position,1,40,20,30,40,50,1,1,1,0,g_active_tether_object,1.5f,20.0f);
+     else SpawnExplosion(moby->position,1,20,15,30,15,30,1,1,0,0,g_active_tether_object,0.6f,20.0f);
+     projectile_damage_nearby_on_hit(moby,vars,moby->position,1);goto destroy;
    }
  }
 steer:
@@ -131,5 +132,5 @@ steer:
  if(F(moby,0x10)<2 || F(moby,0x10)>1021 || F(moby,0x14)<2 || F(moby,0x14)>1021 || F(moby,0x18)<2 || F(moby,0x18)>1021) {
 destroy:
    table_clear_entry_flag(I(vars,0x48));DeleteMoby(moby);
- } else {vec_transform_or_copy(moby+0x10,moby+0x10);part_queue_ground_shadow(moby,0.5f);}
+ } else {vec_transform_or_copy(moby->position,moby->position);part_queue_ground_shadow(moby,0.5f);}
 }

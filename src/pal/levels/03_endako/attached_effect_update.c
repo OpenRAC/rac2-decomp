@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_32C010();
 extern void func_32C328(char *a0, char *a1, s32 a2);
@@ -19,11 +20,11 @@ extern u8   g_unused_byte_b;
 extern u8   g_unused_byte_e;
 
 /* Starts an effect attached to the object and keeps it following the object each frame. */
-void attached_effect_update_pal(char *moby)
+void attached_effect_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         *(s32 *)(vars + 0x5C) |= 1;
         func_32C010(moby, vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);

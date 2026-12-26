@@ -1,5 +1,6 @@
 /* func_PAL_L08_003D7A28, the PAL copy of func_L08_003D39F0: the same C, where rename func_L00_002D70A0 becomes func_PAL_L00_002D7850. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
@@ -76,14 +77,14 @@ static __inline__ void CopyTarget(L08Target *dst, L08Target *src)
 /* Per-frame target tracker: a vehicle mode places a marker ahead of the vehicle; on foot
    record [1] replaces record [0] once it has been nearest for long enough, a marker
    follows record [0]'s owner, and [1] is shifted into [2] and cleared for the next frame. */
-void lock_on_target_tracker_update_pal(u8 *object)
+void lock_on_target_tracker_update_pal(Moby *object)
 {
     float offset[4] __attribute__((aligned(16)));
     u8 *vehicle;
-    int *data = *(int **)(object + 0x68);
+    int *data = object->pvars;
     int limit;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         memset(&g_lock_on_targets[0], 0, 48);
         memset(&g_lock_on_targets[1], 0, 48);
@@ -95,7 +96,7 @@ void lock_on_target_tracker_update_pal(u8 *object)
         g_lock_on_targets[2].dist = 100000.0f;
         g_lock_on_targets[2].unk18 = 65535;
         g_lock_on_marker = 0;
-        object[0x20] = 1;
+        object->state = 1;
         return;
     case 1:
         break;

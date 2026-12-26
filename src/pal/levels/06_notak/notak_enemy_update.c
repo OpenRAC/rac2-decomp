@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L06_004485C0, the PAL copy of func_L06_00443A38: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L06_00443F30 becomes func_PAL_L06_00448AB8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -42,21 +43,21 @@ extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 #define I(o) (((int *)v)[(o) / 4])
 #define F(o) (((float *)v)[(o) / 4])
 
-void notak_enemy_update_pal(u8 *moby)
+void notak_enemy_update_pal(Moby *moby)
 {
-    u8 *v = *(u8 **)(moby + 0x68);
+    u8 *v = moby->pvars;
     int hit;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         char *rec;
 
-        if (g_moby_l06_group_count < moby[0x21]) {
+        if (g_moby_l06_group_count < moby->group) {
             STUB_printf(g_str_notak_debug_a);
             STUB_printf(g_str_notak_debug_b);
             raise_kernel_trap();
         }
-        moby[0x30] = 0x40;
-        qcopy(v + 0x2E0, moby + 0x10);
+        moby->update_dist = 0x40;
+        qcopy(v + 0x2E0, moby->position);
         F(0x324) = 1.0f;
         B(0x48) = FloatToInt(15.0f);
         B(0x4A) = FloatToInt(4.8f);
@@ -88,20 +89,20 @@ void notak_enemy_update_pal(u8 *moby)
             I(0x13C) = **(int **)(rec + 0x3C);
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
-            *(int *)(moby + 0x98) = 0;
-            *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+            moby->collision = 0;
+            moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby_set_state((char *)moby, 9, 4);
-            if (moby[0x43] != 10)
+            if (moby->next_seq != 10)
                 anim_start_blended_pal((char *)moby, 10, 0, 0);
         } else {
             moby_set_state((char *)moby, 1, 0);
-            if (moby[0x43] != 0)
+            if (moby->next_seq != 0)
                 anim_start_blended_pal((char *)moby, 0, 0, 0);
         }
     }
-    if (moby[0x31] != 0 && fast_vec_dist(moby + 0x10, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 0x16;
+        moby->shadow_range = 0x16;
     }
     hit = moby_apply_damage_to_object_pal((char *)moby, (char *)(v + 0x50), 0);
     if (hit != 0) {
@@ -109,11 +110,11 @@ void notak_enemy_update_pal(u8 *moby)
         if (hit >= 4)
             moby_l06_explode_and_remove_pal((char *)moby);
     }
-    if (*(float *)(moby + 0x18) < 48.0f) {
+    if (moby->position[2] < 48.0f) {
         SetDeathBits_pal(moby, 0, 3);
-        part_spawn_explosion_with_sparks_pal(moby, moby + 0x10, -1, 1.0f, 13.0f);
+        part_spawn_explosion_with_sparks_pal(moby, moby->position, -1, 1.0f, 13.0f);
         DeleteMoby(moby);
-    } else if (moby[0x95] != 3 && moby[0x95] != 4) {
+    } else if (moby->behavior != 3 && moby->behavior != 4) {
         H(0x314) = weapon_select_aim_target(moby, I(0x210), 16.0f, 0.0f, 0, 0);
     }
 }

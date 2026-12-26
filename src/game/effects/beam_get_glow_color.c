@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_beam_glow_game_mode __attribute__((sda));
 extern int g_beam_glow_color_yeedil __attribute__((sda));
@@ -38,8 +38,8 @@ extern short g_beam_branch_alpha_2;
 extern short g_beam_branch_alpha_3;
 
 /* Draws the beam: scrolls its texture, draws its two main ribbons and four small ones, then the glow at its end. */
-void beam_draw_ribbons(void *object) {
-    void *unit = *(void **)((char *)object + 0x68);
+void beam_draw_ribbons(Moby *object) {
+    void *unit = object->pvars;
     float value = g_beam_ribbons_uv_scroll - g_beam_ribbons_scroll_step;
 
     g_beam_ribbons_uv_scroll = value;

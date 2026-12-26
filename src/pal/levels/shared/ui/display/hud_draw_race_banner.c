@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L04_00410E40: the PAL copy of func_L04_0040C880 (src/levels/shared/ui/display/hud_draw_race_banner.c),
    with the same flags. PAL runs at 50 Hz, so the fade-in timeline is shorter: its 150-frame base is 125,
@@ -48,19 +49,19 @@ static __inline__ int pal_frames(int n)
 
 /* Draws the race start banner: five fading markers and the side icons, timed from the race clock
    (PAL: 50 Hz timings). */
-void hud_draw_race_banner_pal(unsigned char *moby)
+void hud_draw_race_banner_pal(Moby *moby)
 {
     B1202Five x = g_race_banner_keys_x;
     B1202Five y = g_race_banner_keys_y;
     B1202Five start = g_race_banner_keys_start;
     B1202Five end = g_race_banner_keys_end;
     int colors[5];
-    unsigned char *vars = *(unsigned char **)(moby+0x68);
+    unsigned char *vars = moby->pvars;
     int frame,i,j,right,a,b,c,d;
     int sprite,icon;
     float angle, sine, sign, fx, fy;
     int one, top, off;
-    if (moby[0xbc]==3 || moby[0xbc]==4 || moby[0xbc]==1 || moby[0xbc]==2) frame=125-*(int *)(vars+0x394);
+    if (moby->unk_BC==3 || moby->unk_BC==4 || moby->unk_BC==1 || moby->unk_BC==2) frame=125-*(int *)(vars+0x394);
     else frame=g_race_time_ticks+125;
     if (!g_popup_resource_table) return;
     for(i=0;i<5;i++) {
@@ -98,7 +99,7 @@ void hud_draw_race_banner_pal(unsigned char *moby)
         }
         VU1_addGSregister(71,0x5360b);
     }
-    if(moby[0x20]!=3) {
+    if(moby->state!=3) {
         float turn, ratio;
         turn=*(float *)(vars+0x28c);
         turn*=0.008726647f;

@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x,y,z,w; } EffectVector __attribute__((aligned(16)));
-extern char *CreateMoby(int);
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, const void *, float);
 extern void FastVecCross(void *, const void *, const void *);
@@ -42,25 +42,25 @@ char *SpawnExplosion_pal(EffectVector *position, int flash, int n0, int n1,
                   int mode, int extra, int flags, char *owner)
 {
     EffectVector delta, radial, attachment, sphere, direction;
-    char *object;
+    Moby *object;
     EffectState *state;
     float angle;
     EffectCamera *camera;
     object=CreateMoby(0x13A0);
     if (object) {
-        *(unsigned char *)(object+0x30)=255;
-        object[0x20]=0;
+        object->update_dist=255;
+        object->state=0;
         SHORT_AT(object,0x32)=255;
-        state=*(EffectState **)(object+0x68);
-        qcopy(object+0x10,position);
+        state=object->pvars;
+        qcopy(object->position,position);
         FLOAT_AT(object,0x1C)=1.0f;
-        FastVecSub(&delta,&g_active_camera.position,object+0x10);
+        FastVecSub(&delta,&g_active_camera.position,object->position);
         vec_scale_to_length(&delta,&delta,1.0f);
-        gravity_get_up_direction(object+0x10,(char *)&radial,1);
-        qcopy(object+0xC0,&delta);
-        FastVecCross(object+0xD0,object+0xC0,&radial);
-        vec_scale_to_length(object+0xD0,object+0xD0,1.0f);
-        FastVecCross(object+0xE0,object+0xD0,object+0xC0);
+        gravity_get_up_direction(object->position,(char *)&radial,1);
+        qcopy(object->rot_rows,&delta);
+        FastVecCross(object->rot_rows[1],object->rot_rows,&radial);
+        vec_scale_to_length(object->rot_rows[1],object->rot_rows[1],1.0f);
+        FastVecCross(object->rot_rows[2],object->rot_rows[1],object->rot_rows);
         FLOAT_AT(object,0xCC)=FLOAT_AT(object,0xDC)=FLOAT_AT(object,0xEC)=0.0f;
         state->values[0]=n0;
         state->values[1]=n1;
@@ -77,8 +77,8 @@ char *SpawnExplosion_pal(EffectVector *position, int flash, int n0, int n1,
         state->orient=orient;
         state->owner=owner;
         qzero_nc(&attachment);
-        if (owner) moby_transform_point_by_attachment(object,owner,object+0x10,(char *)&attachment);
-        qcopy(&sphere,object+0x10);
+        if (owner) moby_transform_point_by_attachment(object,owner,object->position,(char *)&attachment);
+        qcopy(&sphere,object->position);
         sphere.w=size*3.0f;
         if (fast_bsphere_check(&sphere,128.0f)==1) {
             state->visible=8;
@@ -90,7 +90,7 @@ char *SpawnExplosion_pal(EffectVector *position, int flash, int n0, int n1,
                 camera->shake_amplitude=0.075f;
             }
             if (state->orient) {
-                FastVecSub(&direction,object+0x10,&g_active_camera.position);
+                FastVecSub(&direction,object->position,&g_active_camera.position);
                 vec_scale_to_length(&direction,&direction,1.0f);
                 angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,&g_active_camera.forward));
                 if (angle<0.45378565788269043f) state->orient=1;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 /* func_PAL_L12_00418BD8, the PAL copy of func_L12_00413CE0: the same C, with the value
@@ -8,11 +8,6 @@
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 *g_moby_l12_group_lists[];
@@ -49,14 +44,14 @@ extern u8 *g_path_zone_table[];
 extern f32 vec_distance_xy(void *a, void *b);
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
-void path_hand_state_to_nearest_pal(u8 *moby)
+void path_hand_state_to_nearest_pal(Moby *moby)
 {
-    PathState *state = *(PathState **)(moby + 0x68);
+    PathState *state = moby->pvars;
     u8 *nearest;
     f32 nearest_dist;
     f32 vec[4];
     u16 *list_entry;
-    u8 *other;
+    Moby *other;
     PathState *other_state;
     f32 dist;
 
@@ -64,15 +59,15 @@ void path_hand_state_to_nearest_pal(u8 *moby)
         *(TI128 *)vec = *(TI128 *)(g_path_zone_table[state->f2C0] + 0x10);
         nearest = 0;
         nearest_dist = 100000.0f;
-        for (list_entry = g_moby_l12_group_lists[moby[0x21]];
-             moby[0x21] != 0xFF && moby[0x21] <= g_moby_l12_group_count && list_entry != 0 &&
-             ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_l12_group_lists[moby[0x21]]);
+        for (list_entry = g_moby_l12_group_lists[moby->group];
+             moby->group != 0xFF && moby->group <= g_moby_l12_group_count && list_entry != 0 &&
+             ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_l12_group_lists[moby->group]);
              list_entry++) {
             other = D_L12_001B2E9C_base[0] + ((*list_entry & 0x7FFF) << 8);
             if (other == 0)
                 break;
-            other_state = *(PathState **)(other + 0x68);
-            dist = vec_distance_xy(other + 0x10, vec);
+            other_state = other->pvars;
+            dist = vec_distance_xy(other->position, vec);
             if (other_state != 0 && (other_state->f302 & 1)) {
                 if (dist < nearest_dist) {
                     nearest_dist = dist;

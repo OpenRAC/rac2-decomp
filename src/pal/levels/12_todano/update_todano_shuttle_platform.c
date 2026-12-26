@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef union {
     f32 f[4];
     u32 q __attribute__((mode(TI)));
@@ -48,9 +49,9 @@ extern s32 PulseColor(s32, s32, f32);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves between the two node-relative endpoints and pauses before reversing. */
-void UpdateTodanoShuttlePlatform_pal(u8 *self)
+void UpdateTodanoShuttlePlatform_pal(Moby *self)
 {
-    u8 *vars = *(u8 **)(self + 0x68);
+    u8 *vars = self->pvars;
     f32 old_pos[4] __attribute__((aligned(16)));
     f32 old_rot[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
@@ -61,13 +62,13 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
     s32 *links, i;
 
     *(u32 *)(vars + 0x70)|=2;
-    qcopy(old_pos, self + 0x10);
-    qcopy(old_rot, self + 0xF0);
-    switch (self[0x20]) {
+    qcopy(old_pos, self->position);
+    qcopy(old_rot, self->rot);
+    switch (self->state) {
     case 0:
-        *(u16 *)(self + 0x34)|=0x1000;
+        self->flags|=0x1000;
         *(u32 *)(vars + 0xDC)|=1;
-        self[0x20]=1;
+        self->state=1;
         *(f32 *)(vars + 0x140)=*(f32 *)(vars + 0x13C)=g_speed_gate_limit;
         break;
     case 1:
@@ -83,10 +84,10 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
             if (*links != -1)
                 moby_update_empty_alt(D_L12_001B2E9C_gp + (*links << 8));
         }
-        if (*(s32 *)(vars + 0xE8)!=-1 && IsPointInCuboid(self + 0x10, *(s32 *)(vars + 0xE8))) {
+        if (*(s32 *)(vars + 0xE8)!=-1 && IsPointInCuboid(self->position, *(s32 *)(vars + 0xE8))) {
             *(s32 *)(vars + 0x138)=50;
             moby_set_state(self, 3,-1);
-            *(u16 *)(self + 0x34)&=0xEFFF;
+            self->flags&=0xEFFF;
             *(f32 *)(vars + 0x130)=1.0f;
         }
         break;
@@ -96,9 +97,9 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
         motion.q=temp.q;
         matrix_mul_vec3(&motion, &motion, &g_path_waypoint_table[*(s32 *)(vars + 0xE8)]);
         FastVecAdd(&motion, &motion,(u8 *)&g_path_waypoint_table[*(s32 *)(vars + 0xE8)]+0x30);
-        distance_to_end=vec_distance_xy(self + 0x10, &motion);
+        distance_to_end=vec_distance_xy(self->position, &motion);
         if (g_hero_state.attached!=self && g_frame_l12_counter%25==0) {
-            FastVecSub(&temp, self + 0x10, &motion);
+            FastVecSub(&temp, self->position, &motion);
             angle=FastVecDot(&temp, g_hero_state.direction);
             if (math_fabs(angle)<*(f32 *)(vars + 0x134)*0.9f) {
                 if (*(f32 *)(vars + 0x13C)>3.0f) *(f32 *)(vars + 0x13C)-=0.5f;
@@ -110,14 +111,14 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
         }
         old_speed=*(f32 *)(vars + 0x134);
         math_approach_target_with_braking(vars + 0x134, distance_to_end, *(f32 *)(vars + 0x13C)*0.00040000002f, *(f32 *)(vars + 0x140)*0.00040000002f, g_speed_gate_braking*0.020000001f);
-        FastVecSub(delta, &motion, self + 0x10);
+        FastVecSub(delta, &motion, self->position);
         delta[2]=0;
         vec_scale_to_length(delta, delta, *(f32 *)(vars + 0x134));
         qcopy(&temp, g_hero_position);
         if (math_fabs(temp.f[2]-g_path_waypoint_table[*(s32 *)(vars + 0xE8)].z)<2.5f)
             temp.f[2]=D_L12_001B2F8C_gp[*(s32 *)(vars + 0xE8)].z;
         if (IsPointInCuboid(&temp, *(s32 *)(vars + 0xE8))) {
-            FastVecSub(work, &temp, self + 0x10);
+            FastVecSub(work, &temp, self->position);
             {
                 s32 positive;
 
@@ -126,13 +127,13 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
                 else
                     positive = 0;
                 if (positive == g_speed_gate_direction_flag &&
-                    fast_vec_dist(&temp, self + 0x10) < g_speed_gate_distance) {
+                    fast_vec_dist(&temp, self->position) < g_speed_gate_distance) {
                     *(f32 *)(vars + 0x134) = old_speed;
                     break;
                 }
             }
         }
-        FastVecAdd(self + 0x10, self + 0x10, delta);
+        FastVecAdd(self->position, self->position, delta);
         if (distance_to_end<0.01f) {
             *(s32 *)(vars + 0x138)=50;
             *(f32 *)(vars + 0x130)=-*(f32 *)(vars + 0x130);
@@ -143,7 +144,7 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
         if (fast_dec_word_timer(vars + 0x138)) moby_set_state(self, 2,-1);
         break;
     }
-    if (self[0x31]) {
+    if (self->in_view) {
         angle=IntToFloat(D_L12_001B29C8_gp%50);
         {
             f32 denominator = IntToFloat(50);
@@ -154,10 +155,10 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
                 s32 second = g_speed_gate_second_value;
 
                 angle /= denominator;
-                *(s32 *)(self + 0x78) = PulseColor(first, second, angle - 3.1415927f);
+                self->glow_color = PulseColor(first, second, angle - 3.1415927f);
             }
         }
     }
-    FastVecSub(delta, self + 0x10, old_pos);
-    mat_combine_and_store(vars + 0xA0, delta, old_rot, self + 0xF0);
+    FastVecSub(delta, self->position, old_pos);
+    mat_combine_and_store(vars + 0xA0, delta, old_rot, self->rot);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The fields this update uses in the object's own state and in the block func_002ED688 returns. */
 typedef struct {
@@ -53,15 +54,15 @@ extern char g_sound_state[];
 /* Update of a space enemy. State 0 initializes it; states 1 and 2 move it, handle hits, fire at
    the target and keep its looping sound playing. State 1 also takes its target from the moby
    table and now and then plays a sound when that target is within 10 units. */
-void space_enemy_move_and_fire(char *moby)
+void space_enemy_move_and_fire(Moby *moby)
 {
     float scratch[4] __attribute__((aligned(16)));
     float bounds[4] __attribute__((aligned(16)));
-    ObjVars *pvars = *(ObjVars **)(moby + 0x68);
+    ObjVars *pvars = moby->pvars;
     ObjCommon *motion = moby_get_motion_data(moby);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x30) = 255;
+        moby->update_dist = 255;
         if (!state_get_stored_pointer_value()) return;
         moby_init_reach_and_position(moby);
         vec_clear_128(scratch);
@@ -77,7 +78,7 @@ void space_enemy_move_and_fire(char *moby)
                 motion->hasTarget = 1;
                 target = (char *)(g_feltzin_target_mobys + (pvars->target << 8));
                 motion->targetObject = target;
-                if (fast_vec_dist(target + 0x10, moby + 0x10) < 10.0f) {
+                if (fast_vec_dist(target + 0x10, moby->position) < 10.0f) {
                     SoundSlot *sound = (SoundSlot *)(g_sound_state + pvars->nearSound * 0x70);
                     if ((sound->owner != moby || sound->live == 0) && math_random_int_below(400) == 0)
                         pvars->nearSound = snd_play_from_class_bank(14, 0, moby, 0xFBF);
@@ -86,8 +87,8 @@ void space_enemy_move_and_fire(char *moby)
             if (motion->target_visible && motion->target_in_view_cone) moby_spawn_effect_once(moby);
             if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
             fast_dec_word_timer(pvars->block1B8);
-            qcopy(bounds, moby + 0x10);
-            bounds[3] = *(float *)(moby + 0xC) * 0.0009765599970705807f;
+            qcopy(bounds, moby->position);
+            bounds[3] = moby->bsphere[3] * 0.0009765599970705807f;
             if (fast_bsphere_check(bounds, 100.0f) != -1) space_draw_tail_trails(moby);
         }
         break;

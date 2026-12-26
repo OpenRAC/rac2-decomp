@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int trooper_spawn_parts(char *, int);
 extern void *func_00325040(int);
 extern void func_0033E708(char *, char *);
@@ -17,7 +18,7 @@ extern f32 vec_distance_xy(void *, void *);
 int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
     char *part;
     char *part_slot;
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     char *state;
     char *work;
     int part_index;
@@ -25,7 +26,7 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
     int six;
     int result;
 
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     if (create_parts != 0) {
         if (*(char **)(state + 0x254) == 0) {
             part = (char *)func_00325040(0xD0E);
@@ -56,11 +57,11 @@ int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {
     work = (char *)func_00338198(moby);
     if (*(char **)(state + 0x254) != 0) {
         func_00326528(moby, 0, *(char **)(state + 0x254) + 0x10);
-        *(f32 *)(*(char **)(state + 0x254) + 0xF8) = func_00303270(*(f32 *)(moby + 0xF8), *(f32 *)(state + 0x288));
+        *(f32 *)(*(char **)(state + 0x254) + 0xF8) = func_00303270(moby->rot[2], *(f32 *)(state + 0x288));
         func_00327AD0(*(char **)(state + 0x254));
         func_003381E0(*(char **)(state + 0x254), work);
-        if (*(u8 *)(*(char **)(state + 0x254) + 0x43) != *(u8 *)(moby + 0x43)) {
-            func_0032F2D0(*(char **)(state + 0x254), *(u8 *)(moby + 0x43), *(u8 *)(moby + 0x41), 0x8);
+        if (*(u8 *)(*(char **)(state + 0x254) + 0x43) != moby->next_seq) {
+            func_0032F2D0(*(char **)(state + 0x254), moby->next_seq, moby->next_frame, 0x8);
         }
     }
     part_index = 0;

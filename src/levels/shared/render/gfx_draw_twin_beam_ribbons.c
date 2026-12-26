@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
 typedef int EffectWord __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
 typedef struct {
@@ -15,7 +13,6 @@ typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -31,18 +28,18 @@ extern void gfx_l00_init_default_block(char *);
 extern void part_l00_draw_camera_facing_flash(void *, float *);
 
 /* Construct two camera-facing ribbons with independently sized end caps. */
-void gfx_l00_draw_twin_beam_ribbons(char *owner)
+void gfx_l00_draw_twin_beam_ribbons(Moby *owner)
 {
     EffectPacket narrow, wide;
     EffectVector basis[4];
     EffectVector startPoint, endPoint;
     EffectVector joint;
     EffectVector thinWidth, wideWidth;
-    char *state = *(char **)(owner + 0x68);
+    char *state = owner->pvars;
     moby_transform_joint_to_world(owner, 1, (char *)&joint);
     EFFECT_COPY(&startPoint, &joint);
     vec_scale_to_length(&endPoint, state + 0x30, math_random_float_range(2.0f, 4.0f));
-    matrix_mul_vec3(&endPoint, &endPoint, owner + 0xC0);
+    matrix_mul_vec3(&endPoint, &endPoint, owner->rot_rows);
     FastVecAdd(&endPoint, &endPoint, &joint);
     part_l00_draw_camera_facing_flash(owner, (float *)&startPoint);
     narrow.texture = GetEffectTextureDescriptor(23);

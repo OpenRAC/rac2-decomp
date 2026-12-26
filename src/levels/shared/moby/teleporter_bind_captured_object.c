@@ -1,19 +1,19 @@
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned short u16;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { u8 *child; float x, y; } CaptureState;
 extern void moby_set_state(u8 *, u8, int);
 extern void nanotech_crate_init(char *);
 
 /* Bind a captured child and initialize the capture trajectory. */
-void teleporter_bind_captured_object(u8 *object, u8 *child, float x, float y)
+void teleporter_bind_captured_object(Moby *object, u8 *child, float x, float y)
 {
-    CaptureState *state=*(CaptureState **)(object+0x68);
+    CaptureState *state=object->pvars;
     if (child) {
         u8 *data;
         moby_set_state(object,2,-1);
-        *(Quad *)(child+0x10)=*(Quad *)(object+0x10);
+        *(Quad *)(child+0x10)=*(Quad *)object->position;
         *(float *)(child+0x18)-=2.0f;
         state->x=x;
         state->y=y;

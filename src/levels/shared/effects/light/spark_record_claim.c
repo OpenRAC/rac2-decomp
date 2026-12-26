@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } V4;
@@ -13,11 +14,11 @@ extern char g_spark_l00_records[];
 /* Claims the first free record of the twenty-four 0xB0-byte records at D_L00_0025A920 for the
    owner, starts it at the owner (or at an offset from the owner's parent) and fills it with
    eighteen drawn values. */
-void spark_record_claim(char *owner, char *vel, int life)
+void spark_record_claim(Moby *owner, char *vel, int life)
 {
     char *base = g_spark_l00_records;
-    char *info = *(char **)(owner + 0x68);
-    char *origin = owner + 0x10;
+    char *info = owner->pvars;
+    char *origin = owner->position;
     char *slot;
     V4 pos, offset;
     int i;

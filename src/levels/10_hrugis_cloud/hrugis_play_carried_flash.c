@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -34,11 +35,11 @@ extern s32 ref_L10_004176C0_03(s32, s32);
 
 /* When the target is close enough, plays a sound and a green flash on both carried
    objects, then waits a random time before it can happen again. */
-void hrugis_play_carried_flash(s8 *moby) {
+void hrugis_play_carried_flash(Moby *moby) {
     s8 *vars;
     s8 *target;
 
-    vars = *(s8 **)(moby + 0x68);
+    vars = moby->pvars;
     target = (s8 *)ref_L10_004176C0_00();
     if (target != NULL && *(s32 *)(target + 0x120) != 0 && *(s32 *)(vars + 0x2E4) == 0) {
         ref_L10_004176C0_01(0, 0, moby, 0xF86 /* moby class 3974 */);

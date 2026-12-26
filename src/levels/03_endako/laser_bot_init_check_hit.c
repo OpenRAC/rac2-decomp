@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L03_0041EAE0 reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
@@ -85,18 +86,18 @@ typedef struct {
     int f340;
 } StateEAE0;
 /* Sets up the laser bot on its first frame and handles its death. */
-void laser_bot_init_check_hit(u8 *entity) {
-    StateEAE0 *st=*(StateEAE0 **)(entity+0x68);
+void laser_bot_init_check_hit(Moby *entity) {
+    StateEAE0 *st=entity->pvars;
     float point[4],velocity[4];
     void *hit;
     int pathIndex;
     float a,b;
-    if(entity[0x20]==0) {
+    if(entity->state==0) {
         if(st->f340!=-1) {
             snd_stop_voice(st->f340);
             st->f340=-1;
         }
-        *(s16 *)(*(u8 **)(entity+0x24)+0x46)=5;
+        *(s16 *)(entity->pclass+0x46)=5;
         if(st->f288) {
             moby_set_state(entity,4,1);
             anim_start_immediate(entity,0,0);
@@ -113,15 +114,15 @@ void laser_bot_init_check_hit(u8 *entity) {
                 DeleteMoby(entity);
                 return;
             }
-            qcopy(entity+0x10,g_path_l03_entry_table[pathIndex]+16);
+            qcopy(entity->position,g_path_l03_entry_table[pathIndex]+16);
             st->f148|=0x210;
             st->f32C=1;
             if(st->f28C) {
                 moby_set_state(entity,9,4);
                 anim_start_immediate(entity,0,0);
                 st->f33C=0;
-                *(int *)(entity+0x98)=0;
-                *(u16 *)(entity+0x34)=(*(u16 *)(entity+0x34)|0x41)&0xEFFF;
+                entity->collision=0;
+                entity->flags=(entity->flags|0x41)&0xEFFF;
             } else {
                 moby_set_state(entity,3,0);
                 anim_start_immediate(entity,0,0);
@@ -135,7 +136,7 @@ void laser_bot_init_check_hit(u8 *entity) {
         st->f90=0.5f;
         st->f94=0.5f;
         st->f9C=0.4f;
-        st->fA0=*(float *)(entity+0x18)-1;
+        st->fA0=entity->position[2]-1;
         a=g_robot_speed_scale*0.00027777778f;
         b=g_robot_turn_scale*0.016666668f;
         st->f30=0.75f;
@@ -150,17 +151,17 @@ void laser_bot_init_check_hit(u8 *entity) {
         st->f330=1;
         st->f130=a;
         st->f138=b;
-        *(float *)(entity+0x2C)=*(float *)(*(u8 **)(entity+0x24)+0x24)*g_laser_bot_damage_scale;
+        entity->scale=*(float *)(entity->pclass+0x24)*g_laser_bot_damage_scale;
         st->f290=0;
     }
     hit=moby_get_hit(entity,0x10000,0);
     if(hit && *(u8 **)((u8 *)hit+0x20)) {
-        u8 *other=*(u8 **)((u8 *)hit+0x20);
-        if(*(s16 *)(other+0xAA)==MOBY_CLASS_MEGACORP_LASER_BOT && *(float *)(other+0x18)<*(float *)(entity+0x18)+2) entity[0xA8]=0xFF;
+        Moby *other=*(u8 **)((u8 *)hit+0x20);
+        if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<entity->position[2]+2) entity->hit_slot=0xFF;
     }
     if(moby_apply_damage_to_object(entity,st->f60,0) && st->f20<=0) {
-        matrix_mul_vec3(point,g_laser_bot_beam_point,entity+0xC0);
-        FastVecAdd(point,point,entity+0x10);
+        matrix_mul_vec3(point,g_laser_bot_beam_point,entity->rot_rows);
+        FastVecAdd(point,point,entity->position);
         SpawnExplosion(point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
         vec_scale_to_length(velocity,st->fE0,0.06666667f);
         part_spawn_masked_debris(entity,31,velocity,3,6,3,6,255);
@@ -182,8 +183,8 @@ void laser_bot_init_check_hit(u8 *entity) {
         DeleteMoby(entity);
         return;
     }
-    if(entity[0x31] && fast_vec_dist(entity+0x10,g_camera_pose_buffer)<24) {
+    if(entity->in_view && fast_vec_dist(entity->position,g_camera_pose_buffer)<24) {
         moby_update_ground_check(entity);
-        entity[0x6F]=22;
+        entity->shadow_range=22;
     }
 }

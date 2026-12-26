@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void path_sample_position(char *, int, float *, float *, int, float);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -8,17 +9,17 @@ extern float math_random_float_range(float, float);
 extern float g_bob_l06_amplitude __attribute__((sda));
 
 /* Advance a moving object's path and keep its spacing from the next object. */
-void update_path_moby_spacing_pal(char *moby)
+void update_path_moby_spacing_pal(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *next;
     float phase, path_position;
     int length;
     path_sample_position(*(char **)(state + 0x30), *(int *)(state + 0x40),
-                 (float *)(moby + 0x10), (float *)(moby + 0xF0), 0, *(float *)(state + 0x10));
+                 moby->position, moby->rot, 0, *(float *)(state + 0x10));
     phase = FastAddRotations(*(float *)(state + 0x4C), *(float *)(state + 0x50));
     *(float *)(state + 0x4C) = phase;
-    *(float *)(moby + 0x18) += g_bob_l06_amplitude * FastSin(phase);
+    moby->position[2] += g_bob_l06_amplitude * FastSin(phase);
     length = **(int **)(state + 0x30);
     path_position = *(float *)(state + 0x10) + *(float *)(state + 0x14);
     *(float *)(state + 0x10) = path_position;

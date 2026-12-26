@@ -2,6 +2,7 @@
 /* func_PAL_L04_0040C050, the PAL copy of func_L04_00407B80: the same C, where the 1/60 time step becomes
    0.020000001f, the wave rate is scaled to 50 Hz as (x * 5 + 2) / 6, and the phase factor grows by 6/5. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x, y; } WaveUV;
 typedef struct { WaveUV p[2]; } WaveRates;
 extern int g_water_second_ripple_vertex_counts[2] __attribute__((sda));
@@ -31,9 +32,9 @@ extern float FastSin(float);
 extern void font_queue_vu_state(void);
 extern void part_draw_glint_effect(int, void *, void *, void *, int);
 /* Draws the second water surface variant: a ring of ripple vertices that wave up and down, with scrolling textures (PAL: 50 Hz timing). */
-void water_draw_ripple_surface_second_pal(char *moby)
+void water_draw_ripple_surface_second_pal(Moby *moby)
 {
-    float *ripple_state = *(float **)(moby + 0x68);
+    float *ripple_state = moby->pvars;
     float time;
     int red, green, blue;
     int colour;
@@ -64,9 +65,9 @@ void water_draw_ripple_surface_second_pal(char *moby)
                     g_water_second_wave_segment_count) * 6.28318596f) / g_water_second_wave_segment_count),
                 ripple_state[1]));
             float height = g_water_second_wave_height * wave;
-            g_water_second_ripple_positions[group][i * 3] = v[0] + *(float *)(moby + 0x10);
-            g_water_second_ripple_positions[group][i * 3 + 1] = v[1] + *(float *)(moby + 0x14);
-            g_water_second_ripple_positions[group][i * 3 + 2] = (v[2] + *(float *)(moby + 0x18)) + height;
+            g_water_second_ripple_positions[group][i * 3] = v[0] + moby->position[0];
+            g_water_second_ripple_positions[group][i * 3 + 1] = v[1] + moby->position[1];
+            g_water_second_ripple_positions[group][i * 3 + 2] = (v[2] + moby->position[2]) + height;
             g_water_second_ripple_colors[group][i] = colour;
         }
     }

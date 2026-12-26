@@ -2,6 +2,7 @@
 /* func_PAL_L03_00387350, the PAL copy of func_L03_003844D8: the same C, where 1.0f/60.0f becomes
  * 0.020000001f and the last three emitter values take the 50 Hz scale. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int ParticleQuad __attribute__((mode(TI)));
 typedef struct { int id[16]; } ParticleIds;
 extern char *g_linked_effect_records MACRO_ADDR;
@@ -16,11 +17,11 @@ extern void FastVecAdd(void *, void *, void *);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern void *part_spawn_trail(void *, void *, void *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, int);
 /* Spawns trails of coloured particles from each of the sixteen linked effect records. (PAL: 50 Hz) */
-void linked_effect_spawn_particles_pal(char *moby)
+void linked_effect_spawn_particles_pal(Moby *moby)
 {
     float point[4], position[4], velocity[4], params[4];
     int i;
-    ParticleIds *ids = *(ParticleIds **)(moby + 0x68);
+    ParticleIds *ids = moby->pvars;
     for (i = 0; i < 16; i++) {
         int index = ids->id[i];
         char *base = g_linked_effect_records;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { int q __attribute__((mode(TI))); } Vec4;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_hero_frame_flag[];
@@ -92,7 +93,7 @@ extern int shooter_update_ranged_attack(void *);
 extern void receiver_bot_move_toward_target(void *);
 
 /* Runs every frame for the Receiver Bot style enemy: watches the player, picks its next move, handles being grabbed and carried, then hands over to the shared tick (USA v2.00 copy). */
-void receiver_bot_update_us2(u8 *moby) {
+void receiver_bot_update_us2(Moby *moby) {
     float ref[4] __attribute__((aligned(16)));
     float a[4] __attribute__((aligned(16)));
     float ang[4] __attribute__((aligned(16)));
@@ -101,7 +102,7 @@ void receiver_bot_update_us2(u8 *moby) {
     u8 *v;
     s32 sel;
 
-    if (moby_is_in_selected_zone(moby + 0x10) == 0)
+    if (moby_is_in_selected_zone(moby->position) == 0)
         return;
     v = ((View *)moby)->p[0x68 / 4];
     receiver_bot_update_targeting_us2(moby);
@@ -147,7 +148,7 @@ void receiver_bot_update_us2(u8 *moby) {
         if (((View *)v)->h[0x392 / 2] == 0) {
             ((View *)moby)->b[0x31] = 1;
             ((View *)moby)->uh[0x34 / 2] &= ~1;
-            path_find_best_point_by_id(ref, moby + 0x10, g_hero_position, ((View *)v)->i[0x368 / 4], 0.0f);
+            path_find_best_point_by_id(ref, moby->position, g_hero_position, ((View *)v)->i[0x368 / 4], 0.0f);
             moby_start_or_forward_anim(moby, 6, 0, 5.0f);
             moby_aim_move_record_at_target(moby, ref, g_receiver_aim_move_speed * 0.0166666675f, g_receiver_aim_turn_rate * 0.000277777785f);
             moby_set_state(moby, 5, 10);
@@ -209,7 +210,7 @@ void receiver_bot_update_us2(u8 *moby) {
         } else {
             ((View *)moby)->b[0x31] = 1;
             ((View *)moby)->uh[0x34 / 2] &= ~1;
-            moby_fuse_linked_objects(moby, moby + 0x10, moby + 0xF0, 0, 0);
+            moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
             moby_set_state(moby, 0, 14);
         }
         break;
@@ -217,7 +218,7 @@ void receiver_bot_update_us2(u8 *moby) {
     case 12: {
         u8 *m;
 
-        *(Vec4 *)(moby + 0x10) = *(Vec4 *)((u8 *)((((View *)v)->i[0x3B4 / 4] << 8) + g_moby_l18_table) + 0x10);
+        *(Vec4 *)moby->position = *(Vec4 *)((u8 *)((((View *)v)->i[0x3B4 / 4] << 8) + g_moby_l18_table) + 0x10);
         m = (u8 *)((((View *)v)->i[0x3B4 / 4] << 8) + g_moby_l18_table);
         if (m[0xBC] == 2) {
             if (((View *)moby)->b[0x43] != 2)
@@ -282,7 +283,7 @@ void receiver_bot_update_us2(u8 *moby) {
         ((View *)v)->i[0x3F0 / 4] = snd_play_from_class_bank(9, 4, moby, 0xEE1);
     have:
         gfx_update_color_fade(moby, v + 0x50);
-        math_approach_target_with_direction_mode(moby + 0xF8,
+        math_approach_target_with_direction_mode(&moby->rot[2],
                       fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
                                     ((Hero *)g_hero_state)->f[0x84 / 4] - ((View *)moby)->f[0x14 / 4]),
                       v + 0x1B4, 0, ((View *)v)->f[0x114 / 4], ((View *)v)->f[0x118 / 4], ((View *)v)->f[0x11C / 4]);
@@ -329,18 +330,18 @@ void receiver_bot_update_us2(u8 *moby) {
             t = 1.0f;
         else if (t < 0.0f)
             t = 0.0f;
-        FastVecSub(c, g_hero_position, moby + 0x10);
+        FastVecSub(c, g_hero_position, moby->position);
         *(Vec4 *)b = *(Vec4 *)c;
         b[2] = 0.0f;
         vec_scale_to_length(b, b, g_receiver_targeting_distance);
-        add_vectors(c, b, moby + 0x10);
+        add_vectors(c, b, moby->position);
         b[2] += g_receiver_offset_height;
         FastVecSub(c, ref, b);
         *(Vec4 *)a = *(Vec4 *)c;
         vec_scale_to_length(a, a, ((View *)v)->f[0x3B8 / 4] * IntToFloat(((View *)v)->h[0x396 / 2]));
         add_vectors(c, a, b);
         ang[2] = fast_arc_tan(((View *)moby)->f[0x10 / 4] - a[0], ((View *)moby)->f[0x14 / 4] - a[1]);
-        ang[1] = -fast_arc_tan(vec_distance_xy(a, moby + 0x10), ((View *)moby)->f[0x18 / 4] - a[2]);
+        ang[1] = -fast_arc_tan(vec_distance_xy(a, moby->position), ((View *)moby)->f[0x18 / 4] - a[2]);
         ang[0] = g_receiver_sway_angle * (FastSin(math_wrap_angle_to_pi(t * 6.28318548f)) * 0.0174532942f);
         object_copy_vector_to_selected(a);
         cam_set_state_rotation(ang);
@@ -383,7 +384,7 @@ void receiver_bot_update_us2(u8 *moby) {
         }
         break;
     case 3:
-        math_approach_target_with_direction_mode(moby + 0xF8,
+        math_approach_target_with_direction_mode(&moby->rot[2],
                       fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
                                     ((Hero *)g_hero_state)->f[0x84 / 4] - ((View *)moby)->f[0x14 / 4]),
                       v + 0x1B4, 0, ((View *)v)->f[0x114 / 4], ((View *)v)->f[0x118 / 4], ((View *)v)->f[0x11C / 4]);
@@ -397,7 +398,7 @@ void receiver_bot_update_us2(u8 *moby) {
         break;
     case 5:
         if (hero_adjust_jump_speed_to_target(moby, 7.0f, 32.0f, 37.0f) != 0) {
-            if (point_in_path_xy_by_id(moby + 0x10, ((View *)v)->i[0x380 / 4], 0) != 0) {
+            if (point_in_path_xy_by_id(moby->position, ((View *)v)->i[0x380 / 4], 0) != 0) {
                 ((View *)v)->h[0x392 / 2] = 0;
                 moby_set_state(moby, 0, 4);
             } else {

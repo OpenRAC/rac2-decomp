@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad128 __attribute__((mode(TI)));
 extern void matrix_mul_vec3(Quad128 *, Quad128 *, char *);
 typedef int TI128 __attribute__((mode(TI)));
@@ -16,18 +17,18 @@ extern void part_spawn_masked_debris_pal(char *, int, TI128 *, float, float, flo
 /* func_L07_003EB838 is in L07_003EB838.c. */
 
 /* Blows up the entity when it dies: sets its death bits, spawns an explosion and throws debris pieces. */
-void entity_spawn_death_effects_b_pal(char *moby)
+void entity_spawn_death_effects_b_pal(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xefff;
+    char *vars = moby->pvars;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits_pal(moby, 0, 3);
     *(TI128 *)position = 0;
     position[2] = 0.75f;
-    matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby + 0xc0);
-    FastVecAdd((TI128 *)position, (TI128 *)position, moby + 0x10);
+    matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby->rot_rows);
+    FastVecAdd((TI128 *)position, (TI128 *)position, moby->position);
     SpawnExplosion_pal((TI128 *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
                  1, 0, 0, *(int *)(vars + 0x314));
     PlayMobySound(9, 0, moby);
@@ -42,15 +43,15 @@ extern void *part_spawn_between_points_depth_push(char *, int, int, char *, int,
 extern void moby_set_state(int, int, int);
 
 /* Arm the object's mode ten and hand it to the shared launcher. */
-void entity_launch_member_b_pal(char *moby, int from_pos, int to_pos, int owner, int flag)
+void entity_launch_member_b_pal(Moby *moby, int from_pos, int to_pos, int owner, int flag)
 {
     int life;
 
     moby_set_state(moby, 8, -1);
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->collision = *(int *)(moby->pclass + 0x10);
     life = ((s32)(math_random_int_range(0x2D, 0x4B)) * 5 + 2) / 6;
-    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby + 0xF0, life, owner, flag);
+    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, life, owner, flag);
 }
 
 

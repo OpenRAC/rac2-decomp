@@ -1,63 +1,64 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once_2_pal(char *moby)
+void moby_activate_once_2_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once_3_pal(char *moby)
+void moby_activate_once_3_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once_4_pal(char *moby)
+void moby_activate_once_4_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once_5_pal(char *moby)
+void moby_activate_once_5_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once_6_pal(char *moby)
+void moby_activate_once_6_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once_7_pal(char *moby)
+void moby_activate_once_7_pal(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } Vector;
 typedef struct {
@@ -29,7 +30,8 @@ void blast_update_pool_records(char *owner)
 {
     Vector displacement, velocity;
     Effect *record;
-    char *object, *data;
+    Moby *object;
+    char *data;
     float numerator, denominator, fraction, first, second, curve;
     int i;
 
@@ -64,9 +66,9 @@ interpolate:
             if (record->kind != 1)
                 FastVecAdd(record, &displacement, record);
             object = *(char **)(record->owner + 0x30);
-            data = *(char **)(object + 0x68);
+            data = object->pvars;
             record->phase = FastAddRotations(record->phase, record->spin);
-            if (*(unsigned char *)(object + 0x20) == 2 && *(int *)(data + 0x14) < 38 && record->kind != 2) {
+            if (object->state == 2 && *(int *)(data + 0x14) < 38 && record->kind != 2) {
                 record->state = 1;
                 record->duration = record->remaining = math_random_int_range(30, 45);
                 record->sizeStart = record->size;

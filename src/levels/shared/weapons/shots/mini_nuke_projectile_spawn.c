@@ -1,8 +1,8 @@
-#include "names.h"
-#include "moby_classes.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
-extern char *CreateMoby(int size);
 
 extern float math_random_float_range(float lo, float hi);
 
@@ -13,7 +13,7 @@ extern void func_002A0F48(char *object);
 /* Creates a Mini Nuke projectile at the given place and speed, with a random spin. */
 char *mini_nuke_projectile_spawn(int shooter, TI128 *position, TI128 *velocity)
 {
-    char *moby;
+    Moby *moby;
     char *vars;
     float spinSpeed;
     float lo;
@@ -23,13 +23,13 @@ char *mini_nuke_projectile_spawn(int shooter, TI128 *position, TI128 *velocity)
     if (moby != 0) {
         short alphaValue = 0xFF;
 
-        vars = *(char **)(moby + 0x68);
-        *(short *)(moby + 0x32) = alphaValue;
-        *(char *)(moby + 0x30) = alphaValue;
-        *(char *)(moby + 0x20) = 0;
-        *(TI128 *)(moby + 0x10) = *position;
+        vars = moby->pvars;
+        moby->draw_dist = alphaValue;
+        moby->update_dist = alphaValue;
+        moby->state = 0;
+        *(TI128 *)moby->position = *position;
         *(TI128 *)vars = *velocity;
-        *(float *)(moby + 0x2C) = 0.01f;
+        moby->scale = 0.01f;
         lo = 0.052359886f;
         hi = 0.10471977f;
         spinSpeed = math_random_float_range(lo, hi);

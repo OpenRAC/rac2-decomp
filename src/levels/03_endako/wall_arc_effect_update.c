@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
@@ -19,10 +20,10 @@ extern void matrix_mul_vec3(void *,void *,void *);
 extern void SpawnTintedEffects(void *,void *,int,int,float,float,float,float,void *,int,int);
 
 /* Per-frame update of a wall arc effect moby: lays down light beams, then smoke and sparks, then waits to be removed. */
-void wall_arc_effect_update(u8 *moby) {
-    u8 *vars=*(u8 **)(moby+0x68);
+void wall_arc_effect_update(Moby *moby) {
+    u8 *vars=moby->pvars;
     Vec p,a,b,burst_offset_min,burst_offset_max,burst_velocity_min,burst_velocity_max;
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0:
         if(!*(int *)(vars+4)) {
             /* One beam on each side; a and b are its two ends. */
@@ -41,18 +42,18 @@ void wall_arc_effect_update(u8 *moby) {
         if(moby_get_hit(moby,0x4010000,0) && !*(int *)vars) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
-        moby[0xa8]=255;
+        moby->hit_slot=255;
         break;
     case 2:
         part_explode_object_into_pieces(moby,g_wall_arc_piece_lifetimes,g_wall_arc_piece_spin,g_wall_arc_piece_speeds,63,0,g_wall_arc_flag_bit,0,65535,255,0);
         vec_local_offset_to_world(moby,&p,0,0,0);
-        SpawnExplosion(moby+0x10,0,25,20,20,20,45,1,0.75f,20,1,1,0,0);
+        SpawnExplosion(moby->position,0,25,20,20,20,45,1,0.75f,20,1,1,0,0);
         PlayMobySound(0,0,moby);
-        moby_compute_local_point(moby,&a,*(float *)(moby+0x2c)*12,*(float *)(moby+0x2c)*-15,*(float *)(moby+0x2c)*20);
+        moby_compute_local_point(moby,&a,moby->scale*12,moby->scale*-15,moby->scale*20);
         b.f[0]=0; b.f[1]=-0.050000004f; b.f[2]=0;
-        matrix_mul_vec3(&b,&b,moby+0xc0);
+        matrix_mul_vec3(&b,&b,moby->rot_rows);
         SpawnTintedEffects(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
-        moby_compute_local_point(moby,&a,*(float *)(moby+0x2c)*-12,*(float *)(moby+0x2c)*-15,*(float *)(moby+0x2c)*20);
+        moby_compute_local_point(moby,&a,moby->scale*-12,moby->scale*-15,moby->scale*20);
         SpawnTintedEffects(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
         burst_offset_min.q=0; burst_offset_max.q=0; burst_velocity_min.q=0; burst_velocity_max.q=0;
         burst_offset_min.f[0]=12; burst_offset_min.f[1]=-12; burst_offset_min.f[2]=20;
@@ -63,7 +64,7 @@ void wall_arc_effect_update(u8 *moby) {
         burst_offset_max.f[0]=-12;
         SpawnParticleBurst(moby,&burst_offset_min,&burst_offset_max,&burst_velocity_min,&burst_velocity_max,15,0);
         if(g_wall_arc_flag_bit>=0) {
-            *(u16 *)(moby+0x7c)=(1<<g_wall_arc_flag_bit)|0x8000;
+            moby->parts_left=(1<<g_wall_arc_flag_bit)|0x8000;
             moby_set_state(moby,3,-1);
         } else DeleteMoby(moby);
         break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad0[0x30];
     float point_x;
@@ -29,30 +30,30 @@ extern int moby_start_effect_from_entry(char *, float);
 extern int PlayMobySound(int, int, char *);
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. */
-int UpdateBouncingMoby(char *moby) {
-    char *self = moby;
-    char *vars = *(char **)(moby + 0x68);
+int UpdateBouncingMoby(Moby *moby) {
+    Moby *self = moby;
+    char *vars = moby->pvars;
     char *hero;
     char *hero_pos;
     float value;
     int path_index;
     Rec_42550 *path_point;
 
-    ApproachValue((float *)(self + 0x48), 1.0f, 0.033333335f);
+    ApproachValue(&self->anim_speed, 1.0f, 0.033333335f);
 
-    if (*(u8 *)(self + 0x94) == 2) {
+    if (self->prev_state == 2) {
         StepAngleTowardTarget(vars + 0x1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
     }
     value = *(float *)(vars + 0xF8);
     hero = g_hero_state;
-    *(float *)(self + 0x18) += value;
+    self->position[2] += value;
 
     *(float *)(vars + 0xF8) -= *(float *)(vars + 0x7C);
 
     if (*(int *)(hero + 0x2294) == 0x8C) {
         float value;
         hero_pos = hero + 0x80;
-        value = vec_distance_xy(hero_pos, self + 0x10);
+        value = vec_distance_xy(hero_pos, self->position);
         if (value <= 4.0f) {
             value = *(float *)(hero + 0x88);
             value += 5.0f;
@@ -64,18 +65,18 @@ int UpdateBouncingMoby(char *moby) {
         }
         path_index = *(int *)(vars + 0x230);
         path_point = (Rec_42550 *)((path_index << 7) + (unsigned int)g_linked_moby_table);
-        value = fast_arc_tan(path_point->point_x - *(float *)(self + 0x10), path_point->point_y - *(float *)(self + 0x14));
+        value = fast_arc_tan(path_point->point_x - self->position[0], path_point->point_y - self->position[1]);
         moby_start_effect_from_entry(self, value);
 
     } else {
         moby_start_effect_from_entry(self, fast_arc_tan(
-            *(float *)(hero + 0x80) - *(float *)(self + 0x10),
-            *(float *)(hero + 0x84) - *(float *)(self + 0x14)));
+            *(float *)(hero + 0x80) - self->position[0],
+            *(float *)(hero + 0x84) - self->position[1]));
     }
 
-    if (*(float *)(self + 0x18) <= *(float *)(vars + 0xE0)) {
+    if (self->position[2] <= *(float *)(vars + 0xE0)) {
         float velocity;
-        *(float *)(self + 0x18) = *(float *)(vars + 0xE0);
+        self->position[2] = *(float *)(vars + 0xE0);
         PlayMobySound(0, 0, self);
         velocity = *(float *)(vars + 0xF8) * -g_yeedil_jump_velocity_scale;
         *(float *)(vars + 0xF8) = velocity;

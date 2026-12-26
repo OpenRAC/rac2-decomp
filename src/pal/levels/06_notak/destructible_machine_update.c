@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces_pal(char *);
 extern void object_ring_spin_update_pal(char *);
@@ -35,10 +36,10 @@ typedef struct {
 extern EffectState g_camera_state;
 
 /* Runs a destructible machine: it waits until hit, then charges up and finally blows apart with a big effect. */
-void destructible_machine_update_pal(unsigned char *moby)
+void destructible_machine_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
-    switch (moby[0x20]) {
+    char *vars = moby->pvars;
+    switch (moby->state) {
     case 0:
         part_spawn_radial_emitters((char *)moby);
         g_machine_hit_counter = 10;
@@ -52,14 +53,14 @@ void destructible_machine_update_pal(unsigned char *moby)
             !moby_count_group_not_in_state(*(int *)(vars + 0x6C), -1) &&
             !moby_count_group_not_in_state(*(int *)(vars + 0x60), -1))
             moby_set_state((char *)moby, 3, -1);
-        moby[0xA8] = 255;
+        moby->hit_slot = 255;
         break;
     case 3:
         if (flag_set_first_pending((char *)moby)) {
             part_spawn_debris_pieces_pal((char *)moby);
-            *(float *)(moby + 0x2C) *= .9f;
+            moby->scale *= .9f;
             set_moby_color((char *)moby, 255, 127, 127);
-            *(unsigned short *)(moby + 0x34) |= 0x200;
+            moby->flags |= 0x200;
             *(int *)(vars + 0x130) = 150;
             g_camera_state.speed = .02f;
             g_camera_state.limit = 150;
@@ -81,7 +82,7 @@ void destructible_machine_update_pal(unsigned char *moby)
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_machine_destroyed_flag = 1;
             }
-            moby_spawn_large_explosion_pal((char *)moby + 0x10, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
+            moby_spawn_large_explosion_pal(moby->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
             part_spawn_scaled_bolts_pal((char *)moby, 20, 0);
             g_machine_hit_flag[0] = 1;
             g_camera_state.speed = .05f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* EE argument-bank order: owner/index/point/force in a0..a3, range/height in f12/f13. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void FastVecSub(void *, const void *, const void *);
@@ -11,9 +12,9 @@ extern float g_joba_beam_target_params[] SDATA(D_L11_001B0590);
 extern float g_joba_orbit_radius[] SDATA(D_L11_001B0558);
 
 /* Picks a new beam target point near the given point and pulls it toward the arena centre. Returns 1 when the point was already close enough. */
-int joba_beam_pick_target_point(char *object, float *from, float *to)
+int joba_beam_pick_target_point(Moby *object, float *from, float *to)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float delta[4] __attribute__((aligned(16)));
     float radial[4] __attribute__((aligned(16)));
     float radius, factor, height;
@@ -35,10 +36,10 @@ int joba_beam_pick_target_point(char *object, float *from, float *to)
         factor = 0.5f;
     }
     height = to[2];
-    FastVecSub(radial, to, arena_get_center_point(*(void **)(object + 0xb8)));
+    FastVecSub(radial, to, arena_get_center_point(object->parent));
     radial[2] = 0.0f;
     vec_scale_to_length(radial, radial, g_joba_orbit_radius[0] - factor);
-    FastVecAdd(to, arena_get_center_point(*(void **)(object + 0xb8)), radial);
+    FastVecAdd(to, arena_get_center_point(object->parent), radial);
     to[2] = height;
     return result;
 }

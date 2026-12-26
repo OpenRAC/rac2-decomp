@@ -6,6 +6,7 @@
  * locals' initialisers and the function-scope declarations of color, count, a and b are part of
  * that. The spawn copies use qcopy_nc: the call that follows reads the copied vector itself. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -92,7 +93,7 @@ extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. (PAL: 50 Hz timings) */
-void sheepinator_update_beam_shape_pal(char *moby)
+void sheepinator_update_beam_shape_pal(Moby *moby)
 {
     float bend_direction[4], segment_delta[4], twist_offset[4], beam_end[4], scratch_a[4];
     char *disabled[128];
@@ -106,11 +107,11 @@ void sheepinator_update_beam_shape_pal(char *moby)
     float a, b;
 
     twist_offset[3] = 1.0f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     *(int *)twist_offset = 0;
     sheepinator_reset_beam(moby);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
-    FastVecScale(bend_direction, moby + 0xD0, -g_sheepinator_segment_length);
+    FastVecScale(bend_direction, moby->rot_rows[1], -g_sheepinator_segment_length);
     if (*(char **)(state + 0x10) != 0 && (target_info = moby_get_private_value_0(*(char **)(state + 0x10))) != 0) {
         FastVecScale(scratch_a, *(char **)(state + 0x10) + 0xE0, *(float *)(target_info + 0x10));
         FastVecAdd(beam_end, *(char **)(state + 0x10) + 0x10, scratch_a);
@@ -228,7 +229,7 @@ void sheepinator_update_beam_shape_pal(char *moby)
     FastVecSub(axis_a, &g_sheepinator_beam_points[1], &g_sheepinator_beam_points[0]);
     vec_scale_to_length(axis_a, axis_a, g_sheepinator_beam_segment_length * 1.2f);
     if (math_random_int_below(2) == 0) {
-        vec_scale_to_length(axis_b, moby + 0xD0, g_sheepinator_beam_offset_length);
+        vec_scale_to_length(axis_b, moby->rot_rows[1], g_sheepinator_beam_offset_length);
         FastVecAdd(scratch_a, &g_sheepinator_beam_points[0], axis_b);
         {
             Colors colors = g_sheepinator_beam_colors;

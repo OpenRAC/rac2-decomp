@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L07_003F85AC, the PAL copy of func_L07_003F3E80: the same C, where the step scale
    0.0166667f becomes 0.020000001f, 0.00029088825f becomes 0.0003490659f, the 301 frame limit
@@ -42,16 +43,16 @@ typedef struct {
 
 /* Updates a spark trail shot: it flies along its direction under gravity leaving particles, and on
    hitting something it turns into a growing, fading burst that is then removed (PAL: 50 Hz timings). */
-void spark_trail_shot_update_pal(u8 *moby)
+void spark_trail_shot_update_pal(Moby *moby)
 {
     Vector axis, up, direction;
     f32 rotation[12];
     Vector previous_position, displacement, origin, point, velocity, speed;
     f32 magnitude, life, step;
-    SiberiusTrailState *trail = *(SiberiusTrailState **)(moby + 0x68);
+    SiberiusTrailState *trail = moby->pvars;
     s32 i, size, count;
     u32 color;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         set_vector_unit_z(&up);
         if (trail->attachment) matrix_mul_vec3(&direction, trail->direction, trail->attachment + 0xC0);
@@ -59,17 +60,17 @@ void spark_trail_shot_update_pal(u8 *moby)
         FastVecCross(&axis, &up, &direction);
         vec_set_direction_with_complement(&axis, &axis, g_trail_axis_turn_rate * 0.0003490659f);
         quaternion_to_rotation_basis(&axis, rotation);
-        multiply_matrix3x3(moby + 0xC0, rotation, moby + 0xC0);
-        qcopy(&previous_position, moby + 0x10);
+        multiply_matrix3x3(moby->rot_rows, rotation, moby->rot_rows);
+        qcopy(&previous_position, moby->position);
         trail->direction[2] -= trail->direction[3];
         if (trail->attachment) {
             FastVecAdd(trail->position, trail->position, trail->direction);
-            matrix_mul_vec3(moby + 0x10, trail->position, trail->attachment + 0xC0);
-            FastVecAdd(moby + 0x10, moby + 0x10, trail->attachment + 0x10);
+            matrix_mul_vec3(moby->position, trail->position, trail->attachment + 0xC0);
+            FastVecAdd(moby->position, moby->position, trail->attachment + 0x10);
             matrix_mul_vec3(&displacement, trail->direction, trail->attachment + 0xC0);
-            FastVecSub(&origin, moby + 0x10, &displacement);
+            FastVecSub(&origin, moby->position, &displacement);
         } else {
-            FastVecAdd(moby + 0x10, moby + 0x10, trail->direction);
+            FastVecAdd(moby->position, moby->position, trail->direction);
             qcopy(&displacement, trail->direction);
             qcopy(&origin, &previous_position);
         }
@@ -81,27 +82,27 @@ void spark_trail_shot_update_pal(u8 *moby)
             speed.f[0] = magnitude;
             ApproachValue(speed.f, 0.0f, math_random_float_range(2.0f, 6.0f) * 0.020000001f);
             vec_scale_to_length(&velocity, &displacement, speed.f[0]);
-            lerp_vector(&point, moby + 0x10, &origin, math_random_float_range(0.0f, 1.0f));
+            lerp_vector(&point, moby->position, &origin, math_random_float_range(0.0f, 1.0f));
             color = g_trail_particle_color;
             part_spawn_cloud_pal(&point, &velocity, size, (s32)color >> 24, color & 0xFFFFFF, count,
                          life, 500.0f, 1.0f, 0.0f, 1.0f);
         }
-        if (CollLine(&previous_position, moby + 0x10, 2, moby, 0)) {
-            qcopy(moby + 0x10, g_hit_position);
+        if (CollLine(&previous_position, moby->position, 2, moby, 0)) {
+            qcopy(moby->position, g_hit_position);
             moby_set_state(moby, 1, -1);
         } else {
-            unsigned int timer = *(u16 *)(moby + 0x96);
+            unsigned int timer = moby->state_time;
             unsigned int old = timer++;
-            *(u16 *)(moby + 0x96) = timer;
+            moby->state_time = timer;
             if (old >= 251) DeleteMoby((int)moby);
         }
         break;
     case 1:
         if (flag_set_first_pending(moby)) {
             snd_play_from_class_bank(4, 0, moby, 0xE5F);
-            *(u32 *)(moby + 0x98) = 0;
-            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-            *(f32 *)(moby + 0x18) += 0.333f;
+            moby->collision = 0;
+            moby->flags = (moby->flags | 0x41) & 0xEFFF;
+            moby->position[2] += 0.333f;
             trail->growth = 0.1f;
             trail->strength = 1.0f;
             if (math_random_int_below(2)) step = -g_trail_jitter_step * 0.020000001f;
@@ -110,7 +111,7 @@ void spark_trail_shot_update_pal(u8 *moby)
             trail->phase = math_random_float_range(0.0f, 1.0f);
         }
         if (trail->attachment)
-            moby_transform_point_and_rotation_by_parent(moby, trail->attachment, moby + 0x10, moby + 0xF0, moby + 0x10, moby + 0xF0);
+            moby_transform_point_and_rotation_by_parent(moby, trail->attachment, moby->position, moby->rot, moby->position, moby->rot);
         trail->growth += g_trail_growth_rate * 0.020000001f;
         if (trail->growth >= g_trail_growth_limit) {
             ApproachValue(&trail->strength, 0.0f, g_trail_fade_rate * 0.020000001f);

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_0039EEE0, the PAL copy of func_L09_0039BA18: the same C, where the start delay and each frame length get the 50 Hz scale. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -24,16 +25,17 @@ extern unsigned char g_sound_effect_table[];
 #define H(p, o) (*(short *)((p) + (o)))
 
 /* Updates a pulsing light with a looping sound: fades its colour and pitch between two settings and plays its sound at the right spot. */
-void pulsing_l09_light_update_pal(unsigned char *moby)
+void pulsing_l09_light_update_pal(Moby *moby)
 {
-    unsigned char *vars, *key_data, *sound, *target;
+    unsigned char *vars, *key_data, *sound;
+    Moby *target;
     Vec pos, origin, delta;
     int length;
     float r, g, b, pitch, num, den, t, nr, ng, nb, np, r2, g2, b2, pitch2;
 
     if (!moby)
         return;
-    vars = *(unsigned char **)(moby + 0x68);
+    vars = moby->pvars;
     if (!vars)
         return;
     if (H(vars, 0x28) != -1 && FastDecTimer((unsigned short *)(vars + 0x28))) {
@@ -44,21 +46,21 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
         DeleteMoby(moby);
         return;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 255;
-        qcopy(vars + 0x10, moby + 0x10);
+        moby->update_dist = 255;
+        qcopy(vars + 0x10, moby->position);
         I(vars, 0xC) = I(vars, 0x24);
         S(vars, 0x2E) = -1;
         if (I(vars, 0x20) != -1)
             *(unsigned char **)(vars + 0x34) = g_moby_record_table + (I(vars, 0x20) << 8);
         I(vars, 0x30) = ((s32)(vars[0x2F]) * 5 + 2) / 6;
         vars[0x2D] = 0;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
         if (fast_dec_word_timer((char *)(vars + 0x30)))
-            moby[0x20] = 2;
+            moby->state = 2;
         break;
     case 2:
         key_data = vars + 0x38 + vars[0x2D] * 5;
@@ -84,14 +86,14 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
         g2 = g + (ng - g) * t;
         b2 = b + (nb - b) * t;
         pitch2 = pitch + (np - pitch) * t;
-        qcopy(&pos, moby + 0x10);
+        qcopy(&pos, moby->position);
         pos.f[3] = pitch2;
         if (fast_bsphere_check(&pos, 255.0f) != -1) {
             target = *(unsigned char **)(vars + 0x34);
-            if ((I(vars, 0x24) & 0x1000000) && target && !((*(unsigned short *)(target + 0x34) ^ 1) & 1))
+            if ((I(vars, 0x24) & 0x1000000) && target && !((target->flags ^ 1) & 1))
                 goto stop;
             if (target)
-                qcopy_nc(&origin, target + 0x10);
+                qcopy_nc(&origin, target->position);
             else
                 qcopy_nc(&origin, vars + 0x10);
             if (!(I(vars, 0x24) & 0x800000)) {
@@ -114,15 +116,15 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
                 }
                 if ((I(vars, 0x24) & 0x400000) && *(unsigned char **)(vars + 0x34))
                     matrix_mul_vec3(&delta, &delta, *(unsigned char **)(vars + 0x34) + 0xC0);
-                FastVecAdd((char *)(moby + 0x10), (char *)&origin, (char *)&delta);
+                FastVecAdd((char *)moby->position, (char *)&origin, (char *)&delta);
             } else {
-                qcopy(moby + 0x10, &origin);
+                qcopy(moby->position, &origin);
             }
             if (S(vars, 0x2E) == -1) {
-                vars[0x2E] = part_l00_alloc_effect_slot_2(moby + 0x10, pitch2, IntToFloat(vars[0x2A]) * 0.01f, r2, g2, b2);
+                vars[0x2E] = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars[0x2A]) * 0.01f, r2, g2, b2);
             } else {
                 sound = g_sound_effect_table + (S(vars, 0x2E) << 5);
-                qcopy(sound + 0x10, moby + 0x10);
+                qcopy(sound + 0x10, moby->position);
                 F(sound, 0x1C) = pitch2;
                 F(sound, 0) = r2;
                 F(sound, 4) = g2;
@@ -142,7 +144,7 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
                 if (I(vars, 0x24) & 0x4000)
                     vars[0x2D] = 0;
                 else
-                    moby[0x20] = 3;
+                    moby->state = 3;
             }
         }
         break;

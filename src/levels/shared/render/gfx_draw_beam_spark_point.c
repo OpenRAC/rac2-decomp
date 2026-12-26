@@ -1,7 +1,6 @@
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef unsigned long long u64;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 reserved,texture,setup,state; } QuadPacket;
 extern void ref_L02_00422D68_00(char *);
 extern float math_random_float_range(float,float);
@@ -23,13 +22,13 @@ extern u32 g_beam_spark_color __attribute__((sda));
 extern u32 g_spark_streak_inner_color __attribute__((sda));
 
 /* Draw a randomly displaced point on the beam, then its smaller inner glow. */
-void gfx_draw_beam_spark_point(u8 *object)
+void gfx_draw_beam_spark_point(Moby *object)
 {
     QuadPacket packet;
     float transform[16];
     float rotation[4];
     float position[4];
-    u8 *state=*(u8 **)(object+0x68);
+    u8 *state=object->pvars;
     float size;
     int alpha;
     u32 color;

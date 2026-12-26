@@ -32,14 +32,15 @@ void moby_chase_target_update_pal(char *moby, char *target, float speed) {
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(int, int, int);
 extern int math_random_int_range(int, int);
 extern char *yeedil_boss_find_group_target(char *);
 extern int math_random_int_below(int);
 
 /* Picks the next behaviour state for an enemy based on what it did last, and remembers the choice. (PAL) */
-void enemy_choose_next_state_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void enemy_choose_next_state_pal(Moby *moby) {
+    char *state = moby->pvars;
     int last_state = *(int *)(state + 0x17F4);
     int choice;
 
@@ -60,6 +61,6 @@ other:
     *(int *)(state + 0x1810) = ((s32)(math_random_int_range(0xB4, 0x168)) * 5 + 2) / 6;
     moby_set_state(moby, 3, 1);
 done:
-    *(int *)(state + 0x17F4) = *(unsigned char *)(moby + 0x95);
+    *(int *)(state + 0x17F4) = moby->behavior;
 }
 

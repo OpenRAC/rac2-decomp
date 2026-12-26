@@ -2,6 +2,7 @@
    skipped unusable D_L05_002A1800 entries. D_L05_001B13DC now starts at 1, and D_L05_001B13E8 is set
    after the other flags. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     int id, pad4[4], count, pad18[3], enabled, pad28, pending;
@@ -70,16 +71,16 @@ extern int g_feltzin_menu_started __attribute__((sda));
    the saved mode record and sets flags on the hero's moby; later frames run func_L05_00379B60 and,
    after five settled frames, put the hero in action 0x31 and dispatch on the mode in
    D_L05_001B1360. */
-void feltzin_challenge_controller_update_us2(char *moby)
+void feltzin_challenge_controller_update_us2(Moby *moby)
 {
-    State05 *vars = *(State05 **)(moby + 0x68);
+    State05 *vars = moby->pvars;
     int on;
     char *hero_data, *held_moby;
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
-        *(short *)(moby + 0x32) = 0x1FF;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        moby[0x20] = 1;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         g_feltzin_challenge_state.id = vars->id;
         g_feltzin_challenge_state.radius = 8.0f;
         g_feltzin_menu_mode = -2;
@@ -96,9 +97,9 @@ void feltzin_challenge_controller_update_us2(char *moby)
         g_feltzin_intro_done = 0;
         g_feltzin_menu_opened = 0;
         g_feltzin_needs_reset = 1;
-        *(short *)(moby + 0x32) = 0x1FF;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        moby[0x20] = 1;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         vars->stage = 0;
         g_feltzin_frame_counter = 0;
         vars->warmup = 5400; vars->delay = 7200;
@@ -181,7 +182,7 @@ void feltzin_challenge_controller_update_us2(char *moby)
         if (!cam_is_mode_active()) {
             g_feltzin_challenge_state.pending = 0;
             g_feltzin_challenge_state.count++;
-            moby[0x20] = 1;
+            moby->state = 1;
         }
         break;
     }

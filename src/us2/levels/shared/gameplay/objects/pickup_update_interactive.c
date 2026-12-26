@@ -1,5 +1,6 @@
 /* func_US2_L00_00361628, the USA v2.00 copy of func_L00_003603C0: the same C, where rename func_002E64A0 becomes func_US2_002E72D8. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Measured purchase-panel layout and pricing records. */
 /* Layouts measured from the selected-item panel. */
@@ -79,11 +80,11 @@ extern int level_release_matching_resource(int);
      (unsigned char)HERO_VEHICLE[0x20] != 254 && (unsigned char)HERO_VEHICLE[0x20] != 253)
 
 /* Updates a pickup that glows and pulses its colour, and activates when the hero is near or riding vehicle class 0xD54. */
-void pickup_update_interactive_us2(unsigned char *object) {
+void pickup_update_interactive_us2(Moby *object) {
     Vector position;
     Vector offset;
     Vector angles;
-    unsigned char *private = *(unsigned char **)(object + 0x68);
+    unsigned char *private = object->pvars;
     char **slot;
     int i;
     short key;
@@ -91,7 +92,7 @@ void pickup_update_interactive_us2(unsigned char *object) {
     unsigned int shade;
     int available;
     if (!g_game_l00_mode) UpdateEquipmentPieces_us2(object);
-    if ((unsigned char)object[0x31]) {
+    if ((unsigned char)object->in_view) {
         private[0xE] = (unsigned char)private[0xE] + 2;
         key = g_pickup_key_ids[(g_equipment_bits >> 4) & 1];
         for (i = 0; g_launch_moby_list[i]; i++) {
@@ -104,19 +105,19 @@ void pickup_update_interactive_us2(unsigned char *object) {
             }
         }
         ref_L00_003603C0_00(render_environment_mapped_object, object);
-        if (vec_distance_xy(object + 0x10, &g_camera_l00_position) < 32.0f)
+        if (vec_distance_xy(object->position, &g_camera_l00_position) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
     if (*(short *)(private + 0xC) != 0) {
-        if (fast_vec_dist(object + 0x10, &g_hero_position) > 6.1f && !HERO_RIDING_D54())
+        if (fast_vec_dist(object->position, &g_hero_position) > 6.1f && !HERO_RIDING_D54())
             *(short *)(private + 0xC) = 0;
     } else {
-        if (vec_distance_xy(object + 0x10, &g_hero_position) < 8.0f || HERO_RIDING_D54()) {
-            if (fast_vec_dist(object + 0x10, &g_hero_position) < 6.0f || HERO_RIDING_D54())
+        if (vec_distance_xy(object->position, &g_hero_position) < 8.0f || HERO_RIDING_D54()) {
+            if (fast_vec_dist(object->position, &g_hero_position) < 6.0f || HERO_RIDING_D54())
                 *(short *)(private + 0xC) = 1;
         }
     }
-    if (*(unsigned short *)(object + 0x34) & 1) *(short *)(private + 0xC) = 0;
+    if (object->flags & 1) *(short *)(private + 0xC) = 0;
     if (*(short *)(private + 0xC)) {
         available = TryClaimNotice(2, 0x12ea, 1) != 0;
         if ((g_pad_held_flags & 0x10) && available) {
@@ -127,10 +128,10 @@ void pickup_update_interactive_us2(unsigned char *object) {
             angles.f[0] = -0.021118486f;
             angles.f[1] = 0.0588176f;
             angles.f[2] = 1.2252212f;
-            matrix_mul_vec3(&position, &offset, object + 0xC0);
-            FastVecAdd(&position, &position, object + 0x10);
+            matrix_mul_vec3(&position, &offset, object->rot_rows);
+            FastVecAdd(&position, &position, object->position);
             position.f[2] = coll_probe_ground_height_below(&position, 0, 0.5f);
-            angles.f[2] = FastAddRotations(angles.f[2], *(float *)(object + 0xF8));
+            angles.f[2] = FastAddRotations(angles.f[2], object->rot[2]);
             spawn = g_hero_moby_default + 0x70;
             qcopy(spawn, &position);
             qcopy(spawn + 0x10, &angles);

@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 extern void gravity_get_up_direction(void *, void *, int);
-extern char *CreateMoby(int);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecCross(float *, float *, float *);
 
@@ -14,27 +14,27 @@ extern void FastVecCross(float *, float *, float *);
 char *directed_shot_create(char *pos, char *dir, float *damage) {
     char axis[16];
     char scaled[16];
-    char *obj;
+    Moby *obj;
     char *state;
     gravity_get_up_direction(pos, axis, 1);
     obj = CreateMoby(0x118E /* moby class 4494 */);
     if (obj) {
-        state = *(char **)(obj + 0x68);
+        state = obj->pvars;
         *(float *)(state + 0x1C) = *damage;
         *(int *)(state + 0x10) = 0x3C;
-        *(u8 *)(obj + 0x30) = 0xFF;
-        *(u16 *)(obj + 0x32) = 0xFF;
-        *(u8 *)(obj + 0x20) = 0;
-        qcopy(obj + 0x10, pos);
+        obj->update_dist = 0xFF;
+        obj->draw_dist = 0xFF;
+        obj->state = 0;
+        qcopy(obj->position, pos);
         qcopy(state, dir);
         *(int *)(state + 0x18) = 0;
         *(int *)(state + 0x14) = 0;
         vec_scale_to_length((float *)scaled, (float *)dir, 1.0f);
-        qcopy(obj + 0xC0, scaled);
-        FastVecCross((float *)(obj + 0xD0), (float *)(obj + 0xC0), (float *)axis);
-        vec_scale_to_length((float *)(obj + 0xD0), (float *)(obj + 0xD0), 1.0f);
-        FastVecCross((float *)(obj + 0xE0), (float *)(obj + 0xD0), (float *)(obj + 0xC0));
-        *(float *)(obj + 0xCC) = *(float *)(obj + 0xDC) = *(float *)(obj + 0xEC) = 0.0f;
+        qcopy(obj->rot_rows, scaled);
+        FastVecCross(obj->rot_rows[1], obj->rot_rows, (float *)axis);
+        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
+        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
+        obj->rot_rows[0][3] = obj->rot_rows[1][3] = obj->rot_rows[2][3] = 0.0f;
     }
     return obj;
 }
@@ -85,7 +85,7 @@ extern float g_camera_l23_position[];
 
 /* builds two vectors from the sources, rotates one by the measured angle and writes the result */
 /* Works out a curve control point by turning a sideways direction by a random angle. */
-void math_compute_curve_control_point(u8 *obj, float *dst, TI16 *src1, TI16 *src2, float scale) {
+void math_compute_curve_control_point(Moby *obj, float *dst, TI16 *src1, TI16 *src2, float scale) {
     TI16 loc[6];
     TI16 va;
     TI16 vb;
@@ -99,14 +99,14 @@ void math_compute_curve_control_point(u8 *obj, float *dst, TI16 *src1, TI16 *src
     vb = *src1;
     loc[1] = va;
     loc[0] = vb;
-    vars = *(u8 **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub((float *)&loc[2], (float *)&loc[0], (float *)&loc[1]);
     FastVecSub((float *)&loc[3], (float *)&loc[0], g_camera_l23_position);
     FastVecCross((float *)&loc[4], (float *)&loc[3], (float *)&loc[2]);
     vec_scale_to_length((float *)&loc[4], (float *)&loc[4], 1.0f);
     randRange = *(s16 *)(vars + 0xC);
     angle_deg = math_random_int_range(-randRange, randRange);
-    angle_deg = (((s32)*(u16 *)(obj + 0x96) << *(s16 *)(vars + 0xE)) + angle_deg) % 360 - 180;
+    angle_deg = (((s32)obj->state_time << *(s16 *)(vars + 0xE)) + angle_deg) % 360 - 180;
     angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
     offset = FastSin(angle) * scale;
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);

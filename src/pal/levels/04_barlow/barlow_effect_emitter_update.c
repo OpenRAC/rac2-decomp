@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int BarlowEffectQuad __attribute__((mode(TI)));
 typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
@@ -18,22 +19,22 @@ extern float g_barlow_emitter_pieces_c[] SDATA(D_L04_001B1820);
 extern int g_barlow_emitter_pieces_param SDATA(D_L04_001B1850);
 
 /* Launches a burst of effects from the object: it spawns a stream, waits, then fires the main burst and removes itself (PAL). */
-void barlow_effect_emitter_update_pal(unsigned char *moby)
+void barlow_effect_emitter_update_pal(Moby *moby)
 {
     BarlowEffectVector velocity, lower, upper, min_offset, max_offset;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     velocity.q = 0;
     velocity.f[0] = -21.5f;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        FastVecScale(&velocity, &velocity, *(float *)(moby + 0x2c));
+        FastVecScale(&velocity, &velocity, moby->scale);
         *(char **)(vars + 4) = part_spawn_object_following_effect(&velocity, moby, 0x40208080, -1, 1, -1, 0, -1,
-                                                *(float *)(moby + 0x2c) * 5250000.0f, *(float *)(moby + 0x2c) * 15.0f);
+                                                moby->scale * 5250000.0f, moby->scale * 15.0f);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)vars) moby_set_state(moby, 2, -1);
-        moby[0xa8] = 255;
+        moby->hit_slot = 255;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, g_barlow_emitter_pieces_a, g_barlow_emitter_pieces_b, g_barlow_emitter_pieces_c, 65535, 0, g_barlow_emitter_pieces_param, 8, 65535, 255, 0);
@@ -49,8 +50,8 @@ void barlow_effect_emitter_update_pal(unsigned char *moby)
         max_offset.f[2] = 4.0f;
         part_spawn_particle_burst_l03_pal(moby, &lower, &upper, &min_offset, &max_offset, 45, 0);
         vec_local_offset_to_world(moby, &velocity, -21.5f, 0.0f, 0.0f);
-        SpawnExplosion_pal(moby + 0x10, 0, 25, 20, 20, 20, 45, 1,
-                     *(float *)(moby + 0x2c) * 5.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion_pal(moby->position, 0, 25, 20, 20, 20, 45, 1,
+                     moby->scale * 5.0f, 20.0f, 1, 1, 0, 0);
         DeleteMoby(moby);
         break;
     }
@@ -158,16 +159,16 @@ typedef struct {
 /* Sets the vars record up on the first update (ground height, spawn-point height,
    tuning block, timer, home position), then runs its distance, collision and
    func_PAL_002B1A50 checks on every update. */
-void barlow_enemy_update_common_pal(u8 *moby)
+void barlow_enemy_update_common_pal(Moby *moby)
 {
-    D0C0Vars *vars = *(D0C0Vars **)(moby + 0x68);
+    D0C0Vars *vars = moby->pvars;
     u8 *hit;
     int result;
 
-    moby[0x23] = 128;
-    if (moby[0x20] == 0) {
-        F(moby, 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
-        qzero_nc(moby + 0xF0);
+    moby->alpha = 128;
+    if (moby->state == 0) {
+        F(moby, 0x18) = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+        qzero_nc(moby->rot);
         if (vars->i328 != -1) {
             F(moby, 0x18) = F(g_moby_l04_pool + vars->i328 * 256, 0x18) + 1.4f;
             H(moby, 0x34) |= 0x41;
@@ -205,7 +206,7 @@ void barlow_enemy_update_common_pal(u8 *moby)
         vars->t140.f04 = g_barlow_enemy_move_time;
         vars->t140.f24 = vars->f30C * (0.020000001f);
         if (vars->v2E0.f[3] != 12439.4f) {
-            vars->v2E0.q = *(Quad *)(moby + 0x10);
+            vars->v2E0.q = *(Quad *)moby->position;
             vars->v2E0.f[3] = 12439.4f;
         }
         qcopy(&vars->v110, &vars->v2E0);
@@ -220,17 +221,17 @@ void barlow_enemy_update_common_pal(u8 *moby)
         vars->p200 = g_barlow_enemy_data_block;
         vars->f330 = (float)vars->b34;
         moby_set_state(moby, 1, 0);
-        if (moby[0x43])
+        if (moby->next_seq)
             anim_start_blended_pal(moby, 0, 0, 0);
     }
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 22;
+        moby->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(moby, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
-        moby[0x20] = 8;
-        moby[0xBC] = 4;
+        moby->state = 8;
+        moby->unk_BC = 4;
     }
     result = moby_apply_damage_to_object_pal(moby, vars->ai, 0);
     if (result) {

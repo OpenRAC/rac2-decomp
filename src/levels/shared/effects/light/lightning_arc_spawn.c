@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_00412FF8 reads its spawn counters through $gp, and func_L00_004173B0 its
  * spawn configurations, hence -G8. */
@@ -10,7 +11,6 @@ extern unsigned short g_lightning_arc_flags __attribute__((sda));
 extern char g_hero_turn_rotation[];
 extern char g_lightning_arc_point_buffers[];
 extern char g_lightning_arc_state_buffers[];
-extern char *CreateMoby(int id);
 extern void euler_rotation_basis(char *dst, char *src);
 extern void FastVecScale(float *dst, char *src, float scale);
 extern void FastVecAdd(char *dst, char *src, float *local);
@@ -36,18 +36,18 @@ extern char g_spark_burst_particle_def_d __attribute__((sda));
 /* Creates a lightning arc object for an owner and gives it one of four reusable sets of points. */
 char *lightning_arc_spawn(char *owner)
 {
-    char *moby = CreateMoby(0x1195 /* moby class 4501 */);
+    Moby *moby = CreateMoby(0x1195 /* moby class 4501 */);
     char *vars;
     int counter;
     float offset[4];
 
     if (moby != 0) {
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        vars = *(char **)(moby + 0x68);
+        moby->state = 1;
+        moby->update_dist = 0xFF;
+        vars = moby->pvars;
         *(unsigned short *)(vars + 0x1E) = g_lightning_arc_flags;
         *(int *)(vars + 0x18) = -1;
-        euler_rotation_basis(moby + 0xC0, g_hero_turn_rotation);
+        euler_rotation_basis(moby->rot_rows, g_hero_turn_rotation);
         counter = g_lightning_arc_counter;
         *(char **)(vars + 0) = g_lightning_arc_point_buffers + counter * 0xA0;
         *(char **)(vars + 4) = g_lightning_arc_state_buffers + counter * 0x140;
@@ -57,21 +57,21 @@ char *lightning_arc_spawn(char *owner)
         *(int *)(vars + 0x24) = g_lightning_arc_value;
         *(char **)(vars + 0x20) = owner;
         FastVecScale(offset, *(char **)(g_hero_turn_rotation + 0x2200) + 0xE0, 0.75f);
-        FastVecAdd(moby + 0x10, g_hero_turn_rotation - 0x10, offset);
+        FastVecAdd(moby->position, g_hero_turn_rotation - 0x10, offset);
         wave_line_reset_effect(moby);
     }
     return moby;
 }
 
 /* Emits three effect particles at the object, then four spawns along its velocity at rising heights. */
-void part_emit_spark_burst_at_moby(char *moby)
+void part_emit_spark_burst_at_moby(Moby *moby)
 {
     Vec up, velocity, pos, pos2, pos3, pos4;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int i;
     float angle, random, life, speed, spread, frame;
 
-    gravity_get_up_direction(moby + 0x10, &up, 1);
+    gravity_get_up_direction(moby->position, &up, 1);
     if (*(int *)(vars + 4) != 0)
         return;
     frame = 0.016666668f;
@@ -84,22 +84,22 @@ void part_emit_spark_burst_at_moby(char *moby)
         speed *= frame;
         vec_build_spherical_offset(&velocity, speed, random, angle);
         life = math_random_float_range(0.65f, 0.85f) * 210000.0f;
-        pos.f[0] = *(float *)(moby + 0x10) + math_random_signed_float_range(0.0f, spread);
-        pos.f[1] = *(float *)(moby + 0x14) + math_random_signed_float_range(0.0f, spread);
-        pos.f[2] = *(float *)(moby + 0x18) + math_random_signed_float_range(0.0f, spread);
+        pos.f[0] = moby->position[0] + math_random_signed_float_range(0.0f, spread);
+        pos.f[1] = moby->position[1] + math_random_signed_float_range(0.0f, spread);
+        pos.f[2] = moby->position[2] + math_random_signed_float_range(0.0f, spread);
         part_spawn_spinning_particle(life, &pos, &velocity, 0x4F808080, 0x08101010, math_random_int_range(35, 50), 1, 0.5f, 1, -1, 1);
     }
-    gravity_get_up_direction(moby + 0x10, &velocity, 1);
+    gravity_get_up_direction(moby->position, &velocity, 1);
     vec_scale_to_length(&velocity, &velocity, 0.2f);
-    qcopy_nc(&pos, moby + 0x10);
+    qcopy_nc(&pos, moby->position);
     pos.f[2] += math_random_float_range(0.1f, 0.4f);
     part_spawn_object_relative_particle(moby, &pos, &velocity, &g_spark_burst_particle_def_c, math_random_int_below(2));
-    qcopy_nc(&pos2, moby + 0x10);
+    qcopy_nc(&pos2, moby->position);
     pos2.f[2] += math_random_float_range(0.9f, 1.2f);
     part_spawn_object_relative_particle(moby, &pos2, &velocity, &g_spark_burst_particle_def_a, math_random_int_below(2));
-    qcopy_nc(&pos3, moby + 0x10);
+    qcopy_nc(&pos3, moby->position);
     pos3.f[2] += math_random_float_range(0.8f, 1.5f);
     part_spawn_object_relative_particle(moby, &pos3, &velocity, &g_spark_burst_particle_def_b, math_random_int_below(2));
-    qcopy_nc(&pos4, moby + 0x10);
+    qcopy_nc(&pos4, moby->position);
     part_spawn_object_relative_particle(moby, &pos4, &velocity, &g_spark_burst_particle_def_d, math_random_int_below(2));
 }

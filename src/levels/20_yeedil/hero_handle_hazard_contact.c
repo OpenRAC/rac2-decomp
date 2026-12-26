@@ -1,5 +1,6 @@
 /* Contact response (the level-20 copy of func_L11_002CB130's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "structs/moby.h"
 
 
 typedef int TI16 __attribute__((mode(TI)));
@@ -80,7 +81,7 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_handle_hazard_contact(s32 apply_push) {
     TI16 push;
     Entry *contact;
-    u8 *moby;
+    Moby *moby;
     u8 *source_moby;
     s32 flag;
     s32 bits;
@@ -99,10 +100,10 @@ s32 hero_handle_hazard_contact(s32 apply_push) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.moby;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact = &g_hazard_l20_contact_table[moby[0xA8]];
+    contact = &g_hazard_l20_contact_table[moby->hit_slot];
     if (contact->owner_moby != moby) {
         return 0;
     }

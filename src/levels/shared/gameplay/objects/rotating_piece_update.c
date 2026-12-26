@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-extern u8 *CreateMoby(int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_rotating_piece_spawn_failed[];
 
@@ -14,15 +14,15 @@ struct ActorPrefix {
 };
 
 /* Update for the moby class 2163 rotating piece. On the first frame it remembers its start angle and spawns a linked helper object that copies its flags and position. */
-void rotating_piece_update(u8 *object) {
-    u8 *data = *(u8 **)(object + 0x68);
+void rotating_piece_update(Moby *object) {
+    u8 *data = object->pvars;
     u8 *child;
-    if (object[0x20] == 0) {
+    if (object->state == 0) {
         *(int *)(data + 4) = 0;
-        object[0x20] = 1;
-        object[0x30] = 0x80;
+        object->state = 1;
+        object->update_dist = 0x80;
         {
-            f32 heading = *(f32 *)(object + 0xF8);
+            f32 heading = object->rot[2];
             int value = *(int *)(data + 0x14);
             *(int *)(data + 8) = 0;
             *(f32 *)(data + 0x10) = heading;
@@ -31,7 +31,7 @@ void rotating_piece_update(u8 *object) {
         child = CreateMoby(0xAFC /* moby class 2812 */);
         *(u8 **)(data + 0x1C) = child;
         if (child) {
-            child[0x30] = object[0x30];
+            child[0x30] = object->update_dist;
             {
                 struct ActorPrefix *metadata = *(struct ActorPrefix **)(data + 0x1C);
                 metadata->kind = ((struct ActorPrefix *)object)->kind;
@@ -45,7 +45,7 @@ void rotating_piece_update(u8 *object) {
                 flags->flags |= 0x41;
             }
         } else {
-            STUB_printf(g_str_rotating_piece_spawn_failed, *(short *)(object + 0xB2));
+            STUB_printf(g_str_rotating_piece_spawn_failed, object->uid);
         }
     }
 }

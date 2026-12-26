@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -31,16 +31,16 @@ extern void gfx_add_draw_callback_third(void *, void *);
 /* Sets up the object on its first frame, then keeps registering its update routine and clearing its flags. */
 void barlow_water_register_update(char *mobyArg)
 {
-    char *moby = mobyArg;
+    Moby *moby = mobyArg;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         set_moby_color(moby, g_barlow_water_color_r, g_barlow_water_color_g, g_barlow_water_color_b);
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
     } else {
         set_moby_color(moby, g_barlow_water_color_r, g_barlow_water_color_g, g_barlow_water_color_b);
         gfx_add_draw_callback_first(water_draw_ripple_surface, moby);
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & ~1) | 1;
-        *(unsigned short *)(moby + 0x32) = 0;
+        moby->flags = (moby->flags & ~1) | 1;
+        moby->draw_dist = 0;
     }
 }
 
@@ -102,14 +102,14 @@ extern float g_tether_beam_uv_v_table[] __attribute__((sda));
    is pulled a tenth of the way toward the level's anchor, then the four
    corners are crossed out from the span and submitted. */
 /* Draws the red glowing beam strip between the two end points stored in the object. */
-void gfx_draw_tether_beam_red(char *obj, void *q)
+void gfx_draw_tether_beam_red(Moby *obj, void *q)
 {
     EffectQuadFrame frame;
     char *vars;
     int i;
 
     frame.saved = *(TI128 *)q;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub(frame.c, vars + 0x260, vars + 0x270);
     FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
     FastVecSub(frame.b, vars + 0x270, g_camera_l04_position);
@@ -146,14 +146,14 @@ extern float g_tether_beam_uv_v_table[] __attribute__((sda));
    is pulled a twentieth of the way toward the level's anchor, then the four
    corners are crossed out from the span and submitted (then drawn again as the overlay). */
 /* Draws the white beam strip between the two end points, then draws it again as an overlay. */
-void gfx_draw_tether_beam_white(char *obj, void *q)
+void gfx_draw_tether_beam_white(Moby *obj, void *q)
 {
     EffectQuadFrame frame;
     char *vars;
     int i;
 
     frame.saved = *(TI128 *)q;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub(frame.c, vars + 0x260, vars + 0x270);
     FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
     FastVecSub(frame.b, vars + 0x270, g_camera_l04_position);

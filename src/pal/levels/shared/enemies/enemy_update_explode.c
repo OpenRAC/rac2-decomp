@@ -1,7 +1,8 @@
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L13_003F0F10, the PAL copy of func_L13_003ECD48: the same C with the callees are PAL's
    func_PAL_002B1A50 and func_PAL_L00_003FB330. */
-#include "include_asm.h"
-#include "names.h"
 
 #ifndef RAC2_T_OBJ_389848
 typedef struct {
@@ -10,10 +11,6 @@ typedef struct {
 } ObjectView;
 #endif
 
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int PlayMobySound(int, int, char *);
@@ -37,16 +34,16 @@ typedef struct {
 
 extern void level_list_add_key(ObjectView *object);
 /* Updates an enemy that explodes as soon as its health has run out (PAL). */
-void enemy_update_explode_pal(unsigned char *moby)
+void enemy_update_explode_pal(Moby *moby)
 {
-    L13_CD48Vars *vars = *(L13_CD48Vars **)(moby + 0x68);
+    L13_CD48Vars *vars = moby->pvars;
     float pos[4] __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));
     float back[4] __attribute__((aligned(16)));
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         level_list_add_key((ObjectView *)moby);
-        moby[0x20] = 1;
+        moby->state = 1;
     }
     vars->b6A = 2;
     vars->fA8 = 0.01f;
@@ -56,10 +53,10 @@ void enemy_update_explode_pal(unsigned char *moby)
         PlayMobySound(0, 0, (char *)moby);
     }
     if (vars->f20 <= 0.0f) {
-        qcopy(pos, moby + 0x10);
-        vec_scale_to_length(back, moby + 0xD0, -2.0f);
+        qcopy(pos, moby->position);
+        vec_scale_to_length(back, moby->rot_rows[1], -2.0f);
         FastVecAdd(pos, back, pos);
-        vec_scale_to_length(forward, moby + 0xC0, 1.5f);
+        vec_scale_to_length(forward, moby->rot_rows, 1.5f);
         FastVecAdd(pos, forward, pos);
         SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
         DeleteMoby(moby);

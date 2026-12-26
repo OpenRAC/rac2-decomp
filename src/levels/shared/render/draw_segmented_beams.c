@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 
@@ -35,10 +36,10 @@ static __inline__ void BeamFadeEnds(BeamPacket *packet,unsigned int rgb,const in
     }
 }
 /* Draws a set of jagged glowing beams that slide along their length and fade at both ends. */
-void DrawSegmentedBeams(char *object)
+void DrawSegmentedBeams(Moby *object)
 {
     BeamWorkspace local;
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     unsigned int faded,rgb,endColor;
     float alpha;
     unsigned int alphaByte,sourceColor;

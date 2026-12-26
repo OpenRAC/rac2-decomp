@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *a0, int a1, int a2);
 extern void set_moby_color(void *a0, int a1, int a2, int a3);
 extern float math_random_float_range(float a, float b);
@@ -9,9 +10,9 @@ extern void vec_clear_128(void *);
 extern int moby_spawn_linked(char *, int, float, float);
 
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
-void drone_init_state_pal(char *moby, int delay, int is_arena_mode)
+void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *definition;
     unsigned short flags;
     int anim_flags;
@@ -22,22 +23,22 @@ void drone_init_state_pal(char *moby, int delay, int is_arena_mode)
     *(short *)(vars + 0x1EC) = 0;
     *(unsigned char *)(vars + 0x2E) = 1;
     *(float *)(vars + 0x20) = value;
-    if (*(unsigned char *)(moby + 0x43) != 0)
+    if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
-    flags = *(unsigned short *)(moby + 0x34);
-    *(unsigned char *)(moby + 0x7F) = 0;
-    *(unsigned short *)(moby + 0x34) = (flags | 0x1000) & 0xFFB9;
-    definition = *(char **)(moby + 0x24);
+    flags = moby->flags;
+    moby->unk_7F = 0;
+    moby->flags = (flags | 0x1000) & 0xFFB9;
+    definition = moby->pclass;
     anim_flags = *(int *)(definition + 0x10);
-    *(int *)(moby + 0x98) = anim_flags;
+    moby->collision = anim_flags;
     if (*(short *)(vars + 0x1FC) != 0) {
         moby_set_state(moby, 7, 3);
-        *(unsigned short *)(moby + 0x34) |= 0x100;
+        moby->flags |= 0x100;
         moby_spawn_linked(moby, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(moby, 3, 1);
-        *(unsigned char *)(moby + 0x31) = 1;
-        *(unsigned short *)(moby + 0x34) &= 0xFEFE;
+        moby->in_view = 1;
+        moby->flags &= 0xFEFE;
     }
     vec_clear_128(vars + 0x1B0);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
@@ -59,9 +60,9 @@ extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, fl
 extern char g_sound_state[];
 
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
-void drone_reset_to_idle_pal(char *moby)
+void drone_reset_to_idle_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int voice_index = *(int *)(vars + 0x1DC);
     char *voice;
 
@@ -73,18 +74,18 @@ void drone_reset_to_idle_pal(char *moby)
     *(int *)(vars + 0x1DC) = -1;
     if (*(short *)(vars + 0x1EC) == 1) {
         *(short *)(vars + 0x1EC) = 0;
-        arena_add_waiting_fighter(*(char **)(moby + 0xB8), *(short *)(moby + 0xAA));
+        arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
-    if (*(unsigned char *)(moby + 0x31) != 0) {
-        SpawnExplosion(moby + 0x10, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
+    if (moby->in_view != 0) {
+        SpawnExplosion(moby->position, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xDF7);
     }
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xEFFF) | 0x47;
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned char *)(moby + 0x31) = 0;
+    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->collision = 0;
+    moby->in_view = 0;
     *(short *)(vars + 0x1EC) = 0;
     *(int *)(vars + 0x1C4) = 0;
 }

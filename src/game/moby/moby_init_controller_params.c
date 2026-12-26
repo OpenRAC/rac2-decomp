@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_002B41A8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). The default vectors
@@ -18,7 +18,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 /* Fills in a moby's movement controller block: position, rotation and seven three-component
    settings, using built-in defaults for any setting not given. The per-axis rates are converted
    from degrees per second to radians per frame. */
-void moby_init_controller_params(char *moby, char *controller, char *local_offset, char *rotation, float *values_9c, float *degrees_per_second, float *values_48, float *values_54,
+void moby_init_controller_params(Moby *moby, char *controller, char *local_offset, char *rotation, float *values_9c, float *degrees_per_second, float *values_48, float *values_54,
                    float *values_6c, float *values_60, float *values_78)
 {
     Vec3 default_48, default_54, default_6c, default_78, default_60, default_9c, default_90;
@@ -31,19 +31,19 @@ void moby_init_controller_params(char *moby, char *controller, char *local_offse
     default_78 = g_controller_param_vec_d;
     default_60 = g_controller_param_vec_e;
     default_9c = g_controller_param_vec_d;
-    *(unsigned short *)(moby + 0x34) |= 0x100;
+    moby->flags |= 0x100;
     default_90 = g_controller_param_vec_f;
     if (local_offset != 0) {
-        matrix_mul_vec3(controller, local_offset, moby + 0xC0);
-        FastVecAdd(controller, controller, moby + 0x10);
+        matrix_mul_vec3(controller, local_offset, moby->rot_rows);
+        FastVecAdd(controller, controller, moby->position);
         *(Quadword *)(controller + 0x10) = *(Quadword *)local_offset;
     } else {
-        *(Quadword *)controller = *(Quadword *)(moby + 0x10);
+        *(Quadword *)controller = *(Quadword *)moby->position;
     }
     if (rotation != 0) {
         *(Quadword *)(controller + 0x20) = *(Quadword *)rotation;
     } else {
-        *(Quadword *)(controller + 0x20) = *(Quadword *)(moby + 0xF0);
+        *(Quadword *)(controller + 0x20) = *(Quadword *)moby->rot;
     }
     src_9c = (float *)&default_9c;
     src_90 = (float *)&default_90;

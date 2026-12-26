@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int LiftQuad __attribute__((mode(TI)));
 extern u8 *g_path_waypoint_table MACRO_ADDR;
 typedef struct {
@@ -24,20 +25,20 @@ extern void FastVecSub(void *out, void *a, void *b);
 extern void mat_combine_and_store(void *matrix, void *offset, void *a, void *b);
 
 /* Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it. (USA v2.00) */
-void UpdateTodanoLift_us2(u8 *object)
+void UpdateTodanoLift_us2(Moby *object)
 {
     LiftQuad oldPosition;
     LiftQuad displacement;
-    u8 *data = *(u8 **)(object + 0x68);
+    u8 *data = object->pvars;
 
     float target;
     float rate;
     float reference;
     int index;
-    qcopy(&oldPosition, object + 0x10);
-    switch (object[0x20]) {
+    qcopy(&oldPosition, object->position);
+    switch (object->state) {
     case 0:
-        qcopy(data + 0x70, object + 0x10);
+        qcopy(data + 0x70, object->position);
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -46,7 +47,7 @@ void UpdateTodanoLift_us2(u8 *object)
             target = *(float *)(g_path_waypoint_table + *(int *)(data + 0x60) * 128 + 0x38);
         else
             target = *(float *)(data + 0x78);
-        if (math_fabs(target - *(float *)(object + 0x18)) < 2.0f) {
+        if (math_fabs(target - object->position[2]) < 2.0f) {
             reference = *(float *)(g_path_waypoint_table + *(int *)(data + 0x60) * 128 + 0x38);
             if (g_hero_state.standing == object && g_hero_state.flags) {
                 TryClaimNotice(8, 0x12EC, 1);
@@ -54,17 +55,17 @@ void UpdateTodanoLift_us2(u8 *object)
                     *(int *)(data + 0x68) = (*(int *)(data + 0x68) + 1) & 1;
             } else if (*(int *)(data + 0x68)) {
                 if (math_fabs(g_hero_state.position[2] - *(float *)(data + 0x78)) < 4.0f &&
-                    vec_distance_xy(g_hero_state.position, object + 0x10) < 24.0f)
+                    vec_distance_xy(g_hero_state.position, object->position) < 24.0f)
                     *(int *)(data + 0x68) = 0;
             } else {
                 if (math_fabs(g_hero_state.position[2] - reference) < 4.0f &&
-                    vec_distance_xy(g_hero_state.position, object + 0x10) < 24.0f)
+                    vec_distance_xy(g_hero_state.position, object->position) < 24.0f)
                     *(int *)(data + 0x68) = 1;
             }
         }
         rate = 0.003888888983055949f;
         if (*(int *)(data + 0x68)) {
-            if (g_hero_state.position[2] < *(float *)(object + 0x18) - 1.0f &&
+            if (g_hero_state.position[2] < object->position[2] - 1.0f &&
                 IsPointInCuboid(g_hero_state.position, *(int *)(data + 0x60))) {
                 target += 3.0f;
                 rate = 0.007777777966111898f;
@@ -72,8 +73,8 @@ void UpdateTodanoLift_us2(u8 *object)
                 target += 0.5f;
             }
         }
-        math_step_value_toward_target((float *)(object + 0x18), (float *)(data + 0x6c), target, 0.0019444444915279746f, rate, 0.5f);
-        if (math_fabs(target - *(float *)(object + 0x18)) < 0.8f) {
+        math_step_value_toward_target(&object->position[2], (float *)(data + 0x6c), target, 0.0019444444915279746f, rate, 0.5f);
+        if (math_fabs(target - object->position[2]) < 0.8f) {
             index = *(int *)(data + 0x80);
             if (index != -1) {
                 LiftSound *sound = (LiftSound *)(index * 112 + (s32)g_sound_state);
@@ -87,6 +88,6 @@ void UpdateTodanoLift_us2(u8 *object)
                 *(int *)(data + 0x80) = PlayMobySound(0, 4, (char *)object);
         }
     }
-    FastVecSub(&displacement, object + 0x10, &oldPosition);
-    mat_combine_and_store(data + 0x20, &displacement, object + 0xf0, object + 0xf0);
+    FastVecSub(&displacement, object->position, &oldPosition);
+    mat_combine_and_store(data + 0x20, &displacement, object->rot, object->rot);
 }

@@ -2,6 +2,7 @@
 /* Updates motion and clamps the independent yaw and pitch components.
  * Full position transfers use the approved helper; the measured speed local is scalar. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,10 +23,10 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
-float turret_move_toward_target(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+float turret_move_toward_target(Moby *moby) {
+    char *state = moby->pvars;
     char *saved_pos = state + 0x180;
-    char *position = moby + 0x10;
+    char *position = moby->position;
     float to_target[4] __attribute__((aligned(16)));
     float aim_delta[4] __attribute__((aligned(16)));
     float speed;

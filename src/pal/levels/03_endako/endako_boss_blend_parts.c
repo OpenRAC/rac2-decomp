@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
 extern u8 g_sound_l03_slot_table[];
 extern void AttachManipulator(void *entity, int id, void *target);
 extern void build_axis_rotation_quaternion(void *target, int a, float f);
@@ -16,8 +15,8 @@ extern u8 g_status_flag_b[0x40] __attribute__((sda));
 /* func_L03_003F64E8 lives in L03_003F64E8-g8.c */
 
 /* steps the entity's two blend channels and its rate */
-void endako_boss_blend_parts_pal(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void endako_boss_blend_parts_pal(Moby *entity) {
+    u8 *state = entity->pvars;
 
     if (*(u8 *)(state + 0xD1) == 0) AttachManipulator(entity, 7, state + 0xD0);
     build_axis_rotation_quaternion(state + 0xE0, 2, *(float *)(state + 0x338));

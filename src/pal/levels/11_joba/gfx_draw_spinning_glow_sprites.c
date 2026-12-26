@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int L11RenderQuad __attribute__((mode(TI)));
 typedef struct {
     float vertex[4][4];
@@ -29,13 +30,13 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void draw_world_quad(void *, void *, int);
 
 /* Rotate alternating packet edges and submit the pair sixteen times. */
-void gfx_draw_spinning_glow_sprites_pal(char *moby)
+void gfx_draw_spinning_glow_sprites_pal(Moby *moby)
 {
     float matrix[16], rotation[16], spin[12];
     float vector[4];
     L11Packet packets[2];
     float angles[4], temp[4], transform[12];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int i, j, k, side;
 
     *(L11RenderQuad *)vector = 0;
@@ -46,8 +47,8 @@ void gfx_draw_spinning_glow_sprites_pal(char *moby)
         (1.0f / 600.0f) * 2.0f * 3.14159274f - 3.14159274f;
     *(L11RenderQuad *)angles = *(L11RenderQuad *)temp;
     euler_to_matrix(rotation, angles);
-    euler_to_matrix(matrix, moby + 0xF0);
-    qcopy(matrix + 12, moby + 0x10);
+    euler_to_matrix(matrix, moby->rot);
+    qcopy(matrix + 12, moby->position);
     matrix[15] = 1.0f;
     transform_vector(temp, vector, matrix);
     temp[3] = 30.0f;

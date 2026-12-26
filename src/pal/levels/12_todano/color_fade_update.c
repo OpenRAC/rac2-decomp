@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_fade_speed __attribute__((sda));
 extern s32 g_fade_color_a __attribute__((sda)), g_fade_color_b __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR;
@@ -11,13 +12,13 @@ extern void moby_sync_level_setting(void *);
 extern void set_moby_color(void *, s32, s32, s32);
 
 /* Fades the colour of a decorative object back and forth between two colours with a sine wave, and sets its light level. */
-void color_l12_fade_update_pal(u8 *moby)
+void color_l12_fade_update_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+    u8 *vars = moby->pvars;
+    switch (moby->state) {
     case 0:
         *(f32 *)vars *= 0.017453294f;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1: {
         s32 color, alpha;

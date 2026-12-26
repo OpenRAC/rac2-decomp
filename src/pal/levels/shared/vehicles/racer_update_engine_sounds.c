@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L04_004125C8, the PAL copy of func_L04_0040DF90: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern unsigned char g_sound_state[];
@@ -13,7 +14,7 @@ extern int snd_set_voice_pitch_bend(int, int);
 
 /* Updates the bike engine sounds: starts the two engine loops if they are not playing and bends
    their volume and pitch with the bike speed (PAL). */
-void racer_update_engine_sounds_pal(unsigned char *moby, unsigned char *vars)
+void racer_update_engine_sounds_pal(Moby *moby, unsigned char *vars)
 {
     float elapsed, amount, original;
     if (*(int *)(vars + 0x32c) && fast_dec_word_timer(vars + 0x324)) {
@@ -30,13 +31,13 @@ void racer_update_engine_sounds_pal(unsigned char *moby, unsigned char *vars)
     elapsed = *(float *)(vars + 0x30c) + *(float *)(vars + 0x27c) - 0.060000002f;
     if (elapsed < 0.0f) elapsed = 0.0f;
     if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x330))) {
-        if (moby[0x20] == 3)
+        if (moby->state == 3)
             *(int *)(vars + 0x330) = PlayMobySound(20, 5, moby);
         else
             *(int *)(vars + 0x330) = PlayMobySound(0, 5, moby);
     }
     if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x334))) {
-        if (moby[0x20] == 3)
+        if (moby->state == 3)
             *(int *)(vars + 0x334) = PlayMobySound(21, 5, moby);
         else
             *(int *)(vars + 0x334) = PlayMobySound(1, 5, moby);

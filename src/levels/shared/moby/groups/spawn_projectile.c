@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[12]; int active; char gap[4]; unsigned char links[8]; } PathSearchNode;
 
@@ -74,7 +75,6 @@ typedef struct {
     ProjectileVector normal;
 } ProjectileCollision;
 
-extern char *CreateMoby(int);
 extern float math_random_angle(void);
 extern float math_random_signed_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -107,22 +107,22 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
     ProjectilePoint step;
     ProjectilePoint forward;
     ProjectilePoint projected;
-    char *moby = CreateMoby(MOBY_CLASS_HOVERBOMB_PROJECTILE);
+    Moby *moby = CreateMoby(MOBY_CLASS_HOVERBOMB_PROJECTILE);
     char *hit;
     ProjectileVars *vars;
     float along;
 
     if (moby != 0) {
-        *(unsigned char *)(moby + 0x20) = 0;
-        *(unsigned char *)(moby + 0x30) = 255;
-        *(short *)(moby + 0x32) = 255;
-        *(unsigned char *)(moby + 0x31) = 1;
-        vars = *(ProjectileVars **)(moby + 0x68);
-        *(float *)(moby + 0xF8) = math_random_angle();
-        *(float *)(moby + 0xF4) = math_random_angle();
-        *(float *)(moby + 0xF0) = math_random_angle();
-        *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * 0.5f;
-        qcopy(moby + 0x10, position);
+        moby->state = 0;
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        vars = moby->pvars;
+        moby->rot[2] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[0] = math_random_angle();
+        moby->scale = *(float *)(moby->pclass + 0x24) * 0.5f;
+        qcopy(moby->position, position);
         vec_scale_to_length(vars, velocity, speed);
         qcopy(&vars->backup, vars);
 
@@ -150,12 +150,12 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
                 || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
-                qcopy(moby + 0x10, &ref_L00_003A98E8_0.point);
+                qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, 0.0333333333f);
                 SpawnExplosionEffects(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
-                projectile_damage_nearby_on_hit(moby, vars, moby + 0x10, 0);
+                projectile_damage_nearby_on_hit(moby, vars, moby->position, 0);
                 DeleteMoby(moby);
                 return 0;
             }
@@ -163,7 +163,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
 
         vars->effect = part_alloc_effect_slot(moby, 0, 1, 1, 1);
         if (ref_L00_003A98E8_1) {
-            gravity_get_up_direction(moby + 0x10, forward, 1);
+            gravity_get_up_direction(moby->position, forward, 1);
             along = FastVecDot(forward, vars);
             FastVecScale(projected, forward, along);
             FastVecSub(vars, vars, projected);
@@ -283,22 +283,22 @@ extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws an effect quad (texture 14) from this moby to every active moby of its class linked in its row. */
-void DrawMobyLinkQuads(char *moby)
+void DrawMobyLinkQuads(Moby *moby)
 {
     MobyLinkQuad q;
     LinkQuadVector left, right, diff, pos, tmp;
-    char *vars = *(char **)(moby + 0x68);
-    char *other;
+    char *vars = moby->pvars;
+    Moby *other;
     int n, i;
 
     n = 0;
     while (n < 9 && (other = g_moby_link_lists[*(short *)(vars + 0x4A)][n++]) != 0) {
-        if (*(unsigned char *)(other + 0x20) == 6 && other != moby && other
-            && *(short *)(other + 0xAA) == *(short *)(moby + 0xAA)) {
-            *(TI128_ADA30 *)pos = *(TI128_ADA30 *)(moby + 0x10);
-            FastVecSub(diff, pos, other + 0x10);
+        if (other->state == 6 && other != moby && other
+            && other->oclass == moby->oclass) {
+            *(TI128_ADA30 *)pos = *(TI128_ADA30 *)moby->position;
+            FastVecSub(diff, pos, other->position);
             FastVecSub(left, pos, ref_L00_003ADA30_1);
-            FastVecSub(right, other + 0x10, ref_L00_003ADA30_1);
+            FastVecSub(right, other->position, ref_L00_003ADA30_1);
             FastVecCross(left, left, diff);
             vec_scale_to_length(left, left, 0.1f);
             FastVecCross(right, right, diff);
@@ -319,9 +319,9 @@ void DrawMobyLinkQuads(char *moby)
             *(TI128_ADA30 *)q.v[0] = *(TI128_ADA30 *)tmp;
             FastVecAdd(tmp, pos, left);
             *(TI128_ADA30 *)q.v[1] = *(TI128_ADA30 *)tmp;
-            FastVecSub(tmp, other + 0x10, right);
+            FastVecSub(tmp, other->position, right);
             *(TI128_ADA30 *)q.v[2] = *(TI128_ADA30 *)tmp;
-            FastVecAdd(tmp, other + 0x10, right);
+            FastVecAdd(tmp, other->position, right);
             *(TI128_ADA30 *)q.v[3] = *(TI128_ADA30 *)tmp;
             draw_world_quad(&q, 0, 0);
         }
@@ -419,9 +419,9 @@ int PredictMineImpact(char *motion, char *object, int mode)
     }
     {
         ArcHero *player = &g_hero_state;
-        char *moby = player->moby;
+        Moby *moby = player->moby;
 
-        *(ArcQuad *)probe = *(ArcQuad *)(moby + 0x10);
+        *(ArcQuad *)probe = *(ArcQuad *)moby->position;
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
             if (GetCollHitMaterial() != 0 && g_collision_result.count > 0) {

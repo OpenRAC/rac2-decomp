@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[112]; float scale; char tail[108]; } TableEntry;
@@ -71,7 +72,7 @@ extern void part_l00_update_burst_effect();
 extern void DeleteMoby(void *);
 
 /* Flies a glowing projectile with a trail, hurts what it touches, then bursts into sparks (PAL: 50 Hz timings). */
-void UpdateCollidingTrailProjectile_pal(char *self)
+void UpdateCollidingTrailProjectile_pal(Moby *self)
 {
     Vec ray;
     Vec scale3;
@@ -81,55 +82,55 @@ void UpdateCollidingTrailProjectile_pal(char *self)
     int i;
     u8 *p;
 
-    vars = *(char **)(self + 0x68);
-    if (*(unsigned char *)(self + 0x20) != 0) {
+    vars = self->pvars;
+    if (self->state != 0) {
         char *trail = vars + 0x10;
-        vec_transform_or_copy(self + 0x10, self + 0x10);
+        vec_transform_or_copy(self->position, self->position);
         for (i = 3; i >= 0; i--) {
             vec_transform_or_copy(trail, trail);
             trail += 0x10;
         }
     }
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         for (i = 0; i < 4; i++) {
-            qcopy(vars + 0x10 + i * 0x10, self + 0x10);
+            qcopy(vars + 0x10 + i * 0x10, self->position);
         }
-        *(unsigned char *)(self + 0x20) = 1;
+        self->state = 1;
     case 1:
         {
         float a30[4] __attribute__((aligned(16)));
         float a40[4] __attribute__((aligned(16)));
         HitInfo hit;
         float spark[4] __attribute__((aligned(16)));
-        ray.q = *(Quad *)(self + 0x10);
+        ray.q = *(Quad *)self->position;
         timer = vars + 0x60;
         part_steer_effect_direction(*(int *)(vars + 0x78), vars, 0);
-        FastVecAdd(self + 0x10, self + 0x10, vars);
-        vec_add_object_direction_scaled(self + 0x10, vars, g_direction_step_scale * 0.00040000002f);
+        FastVecAdd(self->position, self->position, vars);
+        vec_add_object_direction_scaled(self->position, vars, g_direction_step_scale * 0.00040000002f);
         for (i = 3; i > 0; i--) {
             lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.2f);
         }
-        *(Quad *)(vars + 0x10) = *(Quad *)(self + 0x10);
+        *(Quad *)(vars + 0x10) = *(Quad *)self->position;
         *(float *)(vars + 0x64) = FastAddRotations(*(float *)(vars + 0x64), *(float *)(vars + 0x68));
         vec_clear_128(&scale3);
         scale3.f[1] = *(float *)(vars + 0x64) * 0.5f;
         scale3.f[0] = *(float *)(vars + 0x64) * 0.25f;
         scale3.f[2] = *(float *)(vars + 0x64) * 0.375f;
-        euler_rotation_basis(self + 0xC0, &scale3);
-        *(float *)(self + 0xC0) = *(float *)(self + 0xC0) * 0.4f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
-        *(float *)(self + 0xD4) = *(float *)(self + 0xD4) * 0.5f * (FastCos(*(float *)(vars + 0x64)) + 2.0f);
-        *(float *)(self + 0xE8) = *(float *)(self + 0xE8) * 0.75f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
+        euler_rotation_basis(self->rot_rows, &scale3);
+        self->rot_rows[0][0] = self->rot_rows[0][0] * 0.4f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
+        self->rot_rows[1][1] = self->rot_rows[1][1] * 0.5f * (FastCos(*(float *)(vars + 0x64)) + 2.0f);
+        self->rot_rows[2][2] = self->rot_rows[2][2] * 0.75f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
         {
             int c = math_random_int_range(0x7F, 0xFF);
-            *(int *)(self + 0x78) = ((c << 16) + (c << 8) + c) | 0x7F000000;
+            self->glow_color = ((c << 16) + (c << 8) + c) | 0x7F000000;
         }
         FastVecScale(&push, vars, -0.125f);
         if (func_001163B0() % 10 == 0) {
             vec_clear_128(a40);
-            a30[0] = *(float *)(self + 0x10) + math_random_float_range(-0.15f, 0.15f);
-            a30[1] = *(float *)(self + 0x14) + math_random_float_range(-0.15f, 0.15f);
-            a30[2] = *(float *)(self + 0x18) + math_random_float_range(-0.15f, 0.15f);
+            a30[0] = self->position[0] + math_random_float_range(-0.15f, 0.15f);
+            a30[1] = self->position[1] + math_random_float_range(-0.15f, 0.15f);
+            a30[2] = self->position[2] + math_random_float_range(-0.15f, 0.15f);
             a40[0] = math_random_float_range(-0.025f, 0.025f);
             a40[1] = math_random_float_range(-0.025f, 0.025f);
             a40[2] = math_random_float_range(0.0f, 0.025f);
@@ -139,18 +140,18 @@ void UpdateCollidingTrailProjectile_pal(char *self)
         if (fast_dec_word_timer(timer) != 0) goto kill;
         {
         int collision;
-        if (CollLine(&ray, self + 0x10, 0, self, 0) != 0)
+        if (CollLine(&ray, self->position, 0, self, 0) != 0)
             collision = 1;
         else
-            collision = coll_test_point(self + 0x10, 0, self, 0.05f) != 0;
+            collision = coll_test_point(self->position, 0, self, 0.05f) != 0;
         if (collision) {
             CollisionResult *col = &g_collision_result;
-            char *obj = col->object;
+            Moby *obj = col->object;
             if (obj != 0) {
                 char *hero;
-                if ((*(long long *)(obj + 0x30) & ((long long)0xA000 << 31)) && obj != (hero = g_hero_moby)
-                    && *(short *)(obj + 0xAA) != 0x5C9) {
-                    FastVecSub(a30, obj + 0x10, hero + 0x10);
+                if ((*(long long *)&obj->update_dist & ((long long)0xA000 << 31)) && obj != (hero = g_hero_moby)
+                    && obj->oclass != 0x5C9) {
+                    FastVecSub(a30, obj->position, hero + 0x10);
                     vec_scale_to_length(a30, a30, 1.0f);
                     vec_scale_to_length(&hit, &hit, 0.14000002f);
                     make_hit_descriptor(&hit, self, 0x910000, a30, ((TableEntry *)g_weapon_l00_table)[g_hit_scale_weapon_index].scale);
@@ -164,14 +165,14 @@ void UpdateCollidingTrailProjectile_pal(char *self)
                     hit.type = *(unsigned short *)(col->object + 0xAA);
                     QueueMobyImpact(col->object, &hit);
                     }
-                    StartAttachedEffect_pal(col->object, 0x3F, *(int *)(self + 0xB8));
+                    StartAttachedEffect_pal(col->object, 0x3F, (int)self->parent);
                     *(Quad *)a40 = *(Quad *)(col->object + 0x10);
                     a40[2] = a40[2] + 5.0f;
                     *(Quad *)a30 = *(Quad *)a40;
                     a30[2] = a30[2] - 10.0f;
-                    *(Quad *)(self + 0x10) = col->position.q;
-                    *(unsigned char *)(self + 0x20) = 2;
-                    *(unsigned short *)(self + 0x34) |= 0x41;
+                    *(Quad *)self->position = col->position.q;
+                    self->state = 2;
+                    self->flags |= 0x41;
                     *(Quad *)(vars + 0x50) = col->normal.q;
                     *(int *)(vars + 0x7C) = 1;
                     for (i = 0; i < 3; i++) {
@@ -180,12 +181,12 @@ void UpdateCollidingTrailProjectile_pal(char *self)
                         spark[1] += math_random_float_range(-0.15f, 0.15f);
                         spark[2] += math_random_float_range(-0.15f, 0.15f);
                         vec_scale_to_length(spark, spark, math_random_float_range(0.040000003f, 0.120000005f));
-                        part_spawn_white_flash_pal(self + 0x10, spark, 0, -1.0f);
+                        part_spawn_white_flash_pal(self->position, spark, 0, -1.0f);
                     }
                 } else {
-                    *(Quad *)(self + 0x10) = g_hero_l00_position.position.q;
-                    *(unsigned char *)(self + 0x20) = 2;
-                    *(unsigned short *)(self + 0x34) |= 0x41;
+                    *(Quad *)self->position = g_hero_l00_position.position.q;
+                    self->state = 2;
+                    self->flags |= 0x41;
                     *(Quad *)(vars + 0x50) = g_hero_l00_position.normal.q;
                     for (i = 0; i < 6; i++) {
                         vec_scale_to_length(a30, &g_hero_l00_velocity, math_random_float_range(0.20000002f, 0.40000004f));
@@ -193,13 +194,13 @@ void UpdateCollidingTrailProjectile_pal(char *self)
                         a30[1] += math_random_float_range(-0.15f, 0.15f);
                         a30[2] += math_random_float_range(-0.15f, 0.15f);
                         vec_scale_to_length(a30, a30, math_random_float_range(0.040000003f, 0.120000005f));
-                        part_spawn_white_flash_pal(self + 0x10, a30, 0, -1.0f);
+                        part_spawn_white_flash_pal(self->position, a30, 0, -1.0f);
                     }
                 }
             } else {
-                *(Quad *)(self + 0x10) = col->position.q;
-                *(unsigned char *)(self + 0x20) = 2;
-                *(unsigned short *)(self + 0x34) |= 0x41;
+                *(Quad *)self->position = col->position.q;
+                self->state = 2;
+                self->flags |= 0x41;
                 *(Quad *)(vars + 0x50) = col->normal.q;
                 for (i = 0; i < 6; i++) {
                     vec_scale_to_length(a30, &g_hero_l00_velocity, math_random_float_range(0.20000002f, 0.40000004f));
@@ -207,11 +208,11 @@ void UpdateCollidingTrailProjectile_pal(char *self)
                     a30[1] += math_random_float_range(-0.15f, 0.15f);
                     a30[2] += math_random_float_range(-0.15f, 0.15f);
                     vec_scale_to_length(a30, a30, math_random_float_range(0.040000003f, 0.120000005f));
-                    part_spawn_white_flash_pal(self + 0x10, a30, 0, -1.0f);
+                    part_spawn_white_flash_pal(self->position, a30, 0, -1.0f);
                 }
             }
             *(int *)(vars + 0x60) = 12;
-            EmitRingAndDirectionalParticles_pal(self, 12, self + 0x10, &g_hero_l00_velocity, 0.10000001f);
+            EmitRingAndDirectionalParticles_pal(self, 12, self->position, &g_hero_l00_velocity, 0.10000001f);
         }
         }
         }
@@ -224,14 +225,14 @@ void UpdateCollidingTrailProjectile_pal(char *self)
             pick[0] = 0x44;
             pick[1] = 0x48;
             vec_scale_to_length(a40, vars, 2.0f);
-            FastVecAdd(a40, a40, self + 0x10);
-            FastVecCross(&hit, self + 0x10, a40);
+            FastVecAdd(a40, a40, self->position);
+            FastVecCross(&hit, self->position, a40);
             vec_scale_to_length(&hit, &hit, 1.0f);
             math_apply_axis_rotation_to_quat(&hit, &hit, vars, math_random_angle());
-            part_spawn_accelerated_puff_pal(self + 0x10, vars, &hit, math_random_float_range(0.010000001f, 0.060000002f), pick[func_001163B0() % 2], math_random_int_range(0x19, 0x2A));
-            gfx_draw_directional_sprite(self + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f), math_random_int_range(0x3F, 0x5F), 0xB, 2, vars, math_random_angle());
-            gfx_draw_directional_sprite(self + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.75f, math_random_int_range(0x4F, 0x6F), 0xB, 2, vars, math_random_angle());
-            gfx_draw_directional_sprite(self + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.5f, math_random_int_range(0x5F, 0x7F), 0xB, 2, vars, math_random_angle());
+            part_spawn_accelerated_puff_pal(self->position, vars, &hit, math_random_float_range(0.010000001f, 0.060000002f), pick[func_001163B0() % 2], math_random_int_range(0x19, 0x2A));
+            gfx_draw_directional_sprite(self->position, 0x103080, math_random_float_range(0.75f, 1.2f), math_random_int_range(0x3F, 0x5F), 0xB, 2, vars, math_random_angle());
+            gfx_draw_directional_sprite(self->position, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.75f, math_random_int_range(0x4F, 0x6F), 0xB, 2, vars, math_random_angle());
+            gfx_draw_directional_sprite(self->position, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.5f, math_random_int_range(0x5F, 0x7F), 0xB, 2, vars, math_random_angle());
             if (fast_dec_word_timer(vars + 0x60) != 0) goto kill;
             if (*(int *)(vars + 0x7C) == 0) {
                 for (i = 3; i > 0; i--) {
@@ -242,15 +243,15 @@ void UpdateCollidingTrailProjectile_pal(char *self)
                     lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.5f);
                 }
             }
-            *(Quad *)(vars + 0x10) = *(Quad *)(self + 0x10);
-            *(float *)(self + 0x2C) = *(float *)(self + 0x2C) + 0.0005f;
+            *(Quad *)(vars + 0x10) = *(Quad *)self->position;
+            self->scale = self->scale + 0.0005f;
         }
         break;
     }
-    if (*(unsigned char *)(self + 0x20) == 1) {
+    if (self->state == 1) {
         for (i = 0; i < 4; i++) {
             int n = math_random_int_below(5);
-            p = part_spawn_spinning_spark_pal(self + 0x10, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 210000.0f, 0x7F204080, 1);
+            p = part_spawn_spinning_spark_pal(self->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 210000.0f, 0x7F204080, 1);
             if (p) {
                 u8 *t = p + 0x20;
                 *(unsigned short *)(p + 0xA) = 4;
@@ -262,7 +263,7 @@ void UpdateCollidingTrailProjectile_pal(char *self)
         }
         for (i = 0; i < 3; i++) {
             int n = math_random_int_below(3);
-            p = part_spawn_spinning_spark_pal(self + 0x10, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 157500.0f, 0x7F4080FF, 1);
+            p = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 157500.0f, 0x7F4080FF, 1);
             if (p) {
                 u8 *t = p + 0x20;
                 *(unsigned short *)(p + 0xA) = 2;
@@ -274,7 +275,7 @@ void UpdateCollidingTrailProjectile_pal(char *self)
         }
         for (i = 0; i < 2; i++) {
             int n = math_random_int_below(3);
-            p = part_spawn_spinning_spark_pal(self + 0x10, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 105000.0f, 0x7FFFFFFF, 1);
+            p = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_default_vector, 105000.0f, 0x7FFFFFFF, 1);
             if (p) {
                 u8 *t = p + 0x20;
                 *(unsigned short *)(p + 0xA) = 2;

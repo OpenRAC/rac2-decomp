@@ -1,14 +1,9 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef signed short s16;
 
-typedef signed int s32;
 
 /* func_L18_00427BE0 lives in L18_00427BE0-update-g8.c. */
 
@@ -21,8 +16,8 @@ extern void func_3DB8F8(void *, void *);
 extern char ref_L18_002571A0_00[];
 
 /* Only the tagged object starts the sequence; the answer is always false. */
-s32 receiver_bot_start_sequence(char *moby) {
-    if (*(s16 *)(moby + 0xAA) == MOBY_CLASS_RECEIVER_BOT)
+s32 receiver_bot_start_sequence(Moby *moby) {
+    if (moby->oclass == MOBY_CLASS_RECEIVER_BOT)
         func_3DB8F8(moby, ref_L18_002571A0_00);
     return 0;
 }
@@ -33,10 +28,10 @@ s32 receiver_bot_start_sequence(char *moby) {
    built with -frac2-keep-block-order (config/cflags.txt): the switch keeps its default last,
    behind the dispatch's `b`, as in retail. */
 /* Gives each enemy kind a small number, or -1 for an unknown kind. */
-s32 enemy_get_kind_index(u8 *moby) {
+s32 enemy_get_kind_index(Moby *moby) {
     s32 result;
 
-    switch (*(s16 *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */: result = 3; break;
     case MOBY_CLASS_RECEIVER_BOT: result = 10; break;
     default: result = -1; break;
@@ -55,9 +50,9 @@ extern u16 g_enemy_timer_reset_value __attribute__((sda));
 extern u8 g_str_debug_stub[];
 
 /* Resets the enemy's timer from a shared value for the first kind, and does nothing for two other kinds. */
-void enemy_reset_timer_by_kind(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
-    switch (*(s16 *)(moby + 0xAA)) {
+void enemy_reset_timer_by_kind(Moby *moby) {
+    u8 *state = moby->pvars;
+    switch (moby->oclass) {
         case 0xEC0 /* moby class 3776 */:
             *(u16 *)(state + 0x392) = g_enemy_timer_reset_value;
             break;
@@ -89,7 +84,6 @@ void enemy_reset_timer_by_kind(u8 *moby) {
 /* func_L18_0043EF40 is written with its sibling func_L18_0043F040 above. */
 
 /* rotates the two 0xA0 blocks of the state's local frame into the shared matrices */
-typedef float f32;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -110,8 +104,8 @@ extern f32 FastCos(f32);
 extern f32 FastSin(f32);
 
 /* Updates the spinning angles of two groups of parts and works out the rotation values for each. */
-void spinning_part_update_angles(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void spinning_part_update_angles(Moby *moby) {
+    u8 *state = moby->pvars;
     s32 i;
     for (i = 0; i < 2; i++) {
         u8 *partBlock = state + i * 0xA0;

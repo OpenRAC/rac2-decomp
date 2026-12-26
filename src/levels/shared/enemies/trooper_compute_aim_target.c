@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -26,24 +27,24 @@ extern float vec_distance_xy(void *, void *);
 
 /* The follow camera's target: a riding object's mount point when there is one,
    else the hero's near or far focus (or the watched object's position), raised a bit. */
-void trooper_compute_aim_target(char *moby)
+void trooper_compute_aim_target(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
-    char *target;
+    char *vars = moby->pvars;
+    Moby *target;
     float pos[4] __attribute__((aligned(16)));
     float ofs[4] __attribute__((aligned(16)));
 
     if (*(u8 *)(vars + 0x30F) != 0 && (target = *(char **)(vars + 0x2F8)) != 0
-        && *(s16 *)(target + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_TORSO
-        && *(u8 *)(target + 0x20) != 0xFE && *(u8 *)(target + 0x20) != 0xFD) {
-        qcopy(pos, moby + 0x10);
+        && target->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO
+        && target->state != 0xFE && target->state != 0xFD) {
+        qcopy(pos, moby->position);
         pos[2] += math_random_float_range(0.0f, 1.0f);
         vec_scale_to_length(ofs, *(char **)(vars + 0x2F8) + 0xC0, 4.0f);
         FastVecAdd(vars + 0x1F0, pos, ofs);
         return;
     }
     if (*(char **)(vars + 0x200) == g_hero_state.p2290) {
-        if (vec_distance_xy(moby + 0x10, &g_hero_state.q080) > g_trooper_far_aim_distance)
+        if (vec_distance_xy(moby->position, &g_hero_state.q080) > g_trooper_far_aim_distance)
             qcopy(vars + 0x1F0, &g_hero_state.q0D0);
         else
             qcopy(vars + 0x1F0, &g_hero_state.q0E0);

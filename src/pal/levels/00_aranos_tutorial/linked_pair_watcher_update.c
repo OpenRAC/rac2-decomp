@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -9,14 +10,14 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(char *);
 
 /* Waits for either of two linked mobys to be removed, then plays a sound and effect and marks itself spawned (PAL). */
-void linked_pair_watcher_update_pal(char *moby) {
+void linked_pair_watcher_update_pal(Moby *moby) {
     char *pair;
     char *linked_moby;
     unsigned int link_state;
     union { TI128 q; float f[4]; } effect_params;
 
-    pair = *(char **)(moby + 0x68);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    pair = moby->pvars;
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         return;

@@ -3,6 +3,7 @@
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -41,31 +42,31 @@ extern u8 *part_spawn_spinning_spark_pal(void *, float, float, int, void *, int,
 extern float IntToFloat(int);
 
 /* Spawns the explosion burst of a Snivelak flash: fire glows, sparks, trails and shockwave rings (PAL: 50 Hz timings). */
-void part_l16_spawn_explosion_burst_pal(u8 *object, void *unused)
+void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
 {
     Vec4 position;
     Vec4 velocity;
     Vec4 rotation;
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float inner, outer, angle, speed;
     u8 *effect;
     int na, nb, nc, ne, ng, nh, nk, sign;
 
     inner = g_explosion_l16_inner_scale * F(state, 0x14) * 210000.0f;
     outer = g_explosion_l16_outer_scale * F(state, 0x14) * 210000.0f;
-    effect = part_spawn_gravity_fade(object + 0x10, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
+    effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x388EF7, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
         effect[2] = g_part_tex_l16_by_type.fireColors[0];
-    effect = part_spawn_gravity_fade(object + 0x10, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
+    effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x14F700, 0, 100, 0, inner, outer, 0.0f, 0);
     if (effect)
         effect[2] = g_part_tex_l16_by_type.fireColors[0];
     for (na = 0; na < 2; na++) {
-        effect = part_spawn_gravity_fade(object + 0x10, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
             effect[2] = g_part_tex_l16_by_type.fireColors[5];
     }
     for (nb = 0; nb < 2; nb++) {
-        effect = part_spawn_gravity_fade(object + 0x10, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(object->position, g_particle_template, ((s32)(g_explosion_l16_flash_life) * 5 + 2) / 6, 0x38F738, 0, 127, 0, inner, outer, 0.0f, 0);
         if (effect)
             effect[2] = g_part_tex_l16_by_type.fireColors[6];
     }
@@ -134,22 +135,22 @@ void part_l16_spawn_explosion_burst_pal(u8 *object, void *unused)
     for (nh = 0; nh < I(state, 0x30); nh++) {
         float roll, turn;
         speed = math_random_float_range(15.0f, 20.0f) * F(state, 0x14) * 0.020000001f;
-        FastVecScale(position, object + 0xC0, speed);
+        FastVecScale(position, object->rot_rows, speed);
         roll = math_random_signed_float_range(0.261799425f, 1.3962636f);
         turn = math_random_signed_float_range(0.261799425f, 1.3962636f);
-        math_build_axis_angle_quat(rotation, object + 0xD0, roll);
+        math_build_axis_angle_quat(rotation, object->rot_rows[1], roll);
         vec_rotate_by_quaternion(velocity, position, rotation);
-        math_build_axis_angle_quat(rotation, object + 0xC0, turn);
+        math_build_axis_angle_quat(rotation, object->rot_rows, turn);
         vec_rotate_by_quaternion(velocity, velocity, rotation);
-        part_spawn_trail_2_pal(object + 0x10, velocity, ((s32)(math_random_int_range(20, 35)) * 5 + 2) / 6, 0.00584f);
+        part_spawn_trail_2_pal(object->position, velocity, ((s32)(math_random_int_range(20, 35)) * 5 + 2) / 6, 0.00584f);
     }
     if (I(state, 0x34)) {
         *(Quad *)velocity = 0;
         velocity[2] = F(state, 0x14) * 0.16000001f;
         *(Quad *)position = *(Quad *)velocity;
-        part_spawn_shockwave_ring_pal(object, object + 0x10, position, 13, 0, 0, 255, 40, F(state, 0x14) * 3.5f);
+        part_spawn_shockwave_ring_pal(object, object->position, position, 13, 0, 0, 255, 40, F(state, 0x14) * 3.5f);
     }
-    SpawnExplosionEffects_pal(object, g_particle_template, object + 0x10, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, F(state, 0x14) * 20.0f);
+    SpawnExplosionEffects_pal(object, g_particle_template, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, F(state, 0x14) * 20.0f);
     sign = 1;
     angle = fast_arc_tan(g_camera_l16_state.target[0] - F(object, 0x10), g_camera_l16_state.target[1] - F(object, 0x14));
     for (nk = 0; nk < I(state, 0x2C); nk++) {

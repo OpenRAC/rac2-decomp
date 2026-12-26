@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float u, v; } UV;
 typedef struct {
@@ -21,12 +22,12 @@ extern void FastVecScale(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws a glowing flat marker on the ground at the object's target spot, plus a flash when it was just hit. */
-void target_marker_draw(unsigned char *object)
+void target_marker_draw(Moby *object)
 {
     float position[4];
     OverlayPacket packet;
     float direction[4], adjusted[4];
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     float distance, radius, remaining;
     int i;
     qcopy(position, state + 0x330);

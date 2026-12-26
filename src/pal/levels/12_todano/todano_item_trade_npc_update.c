@@ -3,6 +3,7 @@
    the turn rates are multiplied by 1.44f (6/5 squared) and the 0.3f becomes a variable set beside rate. */
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_length_xy(void *);
@@ -36,7 +37,6 @@ typedef struct HeroUpdateView {
 } HeroUpdateView;
 extern HeroUpdateView g_hero_state;
 extern void moby_reset_matching_effects(u8 *);
-extern u8 *CreateMoby(int);
 extern void func_002A0F48(u8 *);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_reset_vars_defaults(u8 *);
@@ -67,8 +67,8 @@ static __inline__ void TurnJoint(void *self, void *joint, int index, float rate,
 }
 
 /* Updates the item trade NPC: creates its partner object, offers the trade and hands over the item, and turns its head and joints toward the hero or random directions (PAL: 50 Hz timers). */
-void todano_item_trade_npc_update_pal(u8 *moby) {
-    UpdateVars *vars = *(UpdateVars **)(moby + 0x68);
+void todano_item_trade_npc_update_pal(Moby *moby) {
+    UpdateVars *vars = moby->pvars;
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -77,16 +77,16 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
     int active;
     u8 *partner;
     moby_reset_matching_effects(moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (!g_item_owned_flags[7]) {
             partner = CreateMoby(0x127B);
             vars->partner = partner;
             if (partner) {
-                *(u16 *)(partner+0x32) = *(u16 *)(moby+0x32);
-                vars->partner[0x30] = moby[0x30];
-                *(u64 *)(vars->partner+0x38) = *(u64 *)(moby+0x38);
-                *(u32 *)(vars->partner+0x78) = *(u32 *)(moby+0x78);
+                *(u16 *)(partner+0x32) = (u16)moby->draw_dist;
+                vars->partner[0x30] = moby->update_dist;
+                *(u64 *)(vars->partner+0x38) = moby->light;
+                *(u32 *)(vars->partner+0x78) = moby->glow_color;
                 vars->partner[0x31] = 1;
                 func_002A0F48(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(moby,2,-1);
@@ -110,11 +110,11 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
     case 2:
         g_glow_resize_flags[1] = 1;
         if (g_partner_mode_words[1] == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             {
-                u16 flags = *(u16 *)(moby+0x34) | 1;
+                u16 flags = moby->flags | 1;
                 int partner_mode = g_partner_mode_words[1];
-                *(u16 *)(moby+0x34) = flags;
+                moby->flags = flags;
                 if (partner_mode == 2) {
                     *(u16 *)(vars->partner+0x34) |= 1;
                     vars->partner[0x31] = 0;
@@ -123,8 +123,8 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
         }
         if (!game_is_either_mode_two()) {
             g_glow_resize_flags[1] = 0;
-            moby[0x31] = 1;
-            *(u16 *)(moby+0x34) &= ~1;
+            moby->in_view = 1;
+            moby->flags &= ~1;
             *(u16 *)(vars->partner+0x34) &= ~1;
             vars->partner[0x31] = 1;
             if (g_item_owned_flags[0x31]) moby_set_state(moby,4,-1);
@@ -152,11 +152,11 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
     case 5:
         g_glow_resize_flags[1] = 1;
         if (g_partner_mode_words[1] == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             {
-                u16 flags = *(u16 *)(moby+0x34) | 1;
+                u16 flags = moby->flags | 1;
                 int partner_mode = g_partner_mode_words[1];
-                *(u16 *)(moby+0x34) = flags;
+                moby->flags = flags;
                 if (partner_mode == 2) {
                     *(u16 *)(vars->partner+0x34) |= 1;
                     vars->partner[0x31] = 0;
@@ -165,11 +165,11 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
         }
         if (!game_is_either_mode_two()) {
             g_glow_resize_flags[1] = 0;
-            moby[0x31] = 1;
-            *(u16 *)(moby+0x34) &= ~1;
+            moby->in_view = 1;
+            moby->flags &= ~1;
             DeleteMoby(vars->partner);
             vars->partner = 0;
-            if (moby[0x21] != 0xFF) moby_set_byte_on_group(moby[0x21],1);
+            if (moby->group != 0xFF) moby_set_byte_on_group(moby->group,1);
             if (!g_item_owned_flags[7]) {
                 g_item_owned_flags[0x31] = 0;
                 g_item_owned_flags[0x69] = 0;
@@ -182,21 +182,21 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
         }
         break;
     }
-    if (moby[0x20] != 0) {
-        if (moby[0x43] < 2 && fast_dec_word_timer(&vars->timer11C)) {
+    if (moby->state != 0) {
+        if (moby->next_seq < 2 && fast_dec_word_timer(&vars->timer11C)) {
             vars->timer11C = FloatToInt(((math_random_float_range(1200.0f,2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
-            if (moby[0x43] != 2) anim_start_blended_pal(moby,2,0,8);
+            if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,8);
         }
-        else if ((moby[0x60] & 2) && moby[0x43] == math_random_int_below(2))
+        else if ((moby->anim_flags & 2) && moby->next_seq == math_random_int_below(2))
             anim_start_blended_pal(moby,math_random_int_below(2)==0,0,8);
     }
     rate = 0.02f;
     damping = 0.3f;
     active = 0;
-    if (moby[0x43] == 0 || moby[0x43] == 2) {
+    if (moby->next_seq == 0 || moby->next_seq == 2) {
         active = 1;
-        if (vec_distance_xy(moby+0x10,g_hero_state.pos) < 8.0f &&
-            FastDiffRots(*(float *)(moby+0xF8),fast_arc_tan(g_hero_state.target[0]-*(float *)(moby+0x10),g_hero_state.target[1]-*(float *)(moby+0x14))) < 1.5707964897155762f) {
+        if (vec_distance_xy(moby->position,g_hero_state.pos) < 8.0f &&
+            FastDiffRots(moby->rot[2],fast_arc_tan(g_hero_state.target[0]-moby->position[0],g_hero_state.target[1]-moby->position[1])) < 1.5707964897155762f) {
                 if (FastVecLength(g_hero_state.velocity) > 0.01f) vars->timer114 = 100;
                 else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
@@ -206,10 +206,10 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
         if (fast_dec_word_timer(&vars->timer118)) {
             float random_turn;
             vars->timer118 = FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
-            random_turn = FastAddRotations(*(float *)(moby+0xF8),math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
+            random_turn = FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
             pitch = math_random_float_range(0.0f,30.0f)*0.01745329424738884f;
             vec_build_spherical_offset(vars->direction,6.0f,random_turn,pitch);
-            FastVecAdd(vars->direction,vars->direction,moby+0x10);
+            FastVecAdd(vars->direction,vars->direction,moby->position);
         }
         if (vars->timer114) {
             qcopy(target,g_hero_state.target);
@@ -218,10 +218,10 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
         } else qcopy(target,vars->direction);
     }
     if (active) {
-        qcopy(position,moby+0x10);
+        qcopy(position,moby->position);
         position[2] += 2.0f;
         FastVecSub(delta,target,position);
-        turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),*(float *)(moby+0xF8));
+        turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta),delta[2]);
         if (turn > 1.5707964897155762f) turn = 1.5707964897155762f;
         else if (turn < -1.5707964897155762f) turn = -1.5707964897155762f;

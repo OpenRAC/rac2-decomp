@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_00330BE8, the USA v2.00 copy of func_0032FDD0: the same C, where the
    first axis is negated only while the byte D_US2_001A7A4C is clear, as in
@@ -12,10 +13,10 @@ extern float FastVecLength(float *stick);
 extern float g_stick_length MACRO_ADDR;
 
 /* Reads the pad stick, negates and clamps it to the unit range and stores its length (v2.00 copy). */
-void pad_read_clamped_stick_us2(char *moby)
+void pad_read_clamped_stick_us2(Moby *moby)
 {
     float stick[2];
-    char *vars = *(char **)(moby + 104);
+    char *vars = moby->pvars;
     float stick_x, stick_y, clamped_y;
 
     if (g_level_status_byte != 0) {

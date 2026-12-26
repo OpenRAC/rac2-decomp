@@ -3,6 +3,7 @@
 /* Picks the aim target: the indexed one, or the nearest candidate of four kinds (player,
  * two moby lists and a table) within range, and records it in the aim block. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_ground_check_inhibit __attribute__((sda));
 extern int weapon_is_target_in_range(char *p, char *q, float f12, float f13);
@@ -38,7 +39,7 @@ extern float *moby_get_private_value_0(char *);
 extern void vec_add_transformed_point(char *, char *, float, float, float);
 
 /* Picks what the object should aim at: a chosen target, or the best-rated one among the player, decoys, other objects in a table and a fourth group, and records it. */
-int weapon_select_aim_target(char *self, int index, Quadword *point, int force, float range, float height)
+int weapon_select_aim_target(Moby *self, int index, Quadword *point, int force, float range, float height)
 {
     float origin[4] __attribute__((aligned(16)));
     int kind;
@@ -49,13 +50,13 @@ int weapon_select_aim_target(char *self, int index, Quadword *point, int force, 
     int best_kind;
     int i;
 
-    if ((*(unsigned short *)(self + 0x34) & 0x20) == 0)
+    if ((self->flags & 0x20) == 0)
         return 0;
-    aim = *(Aim **)(*(char **)(self + 0x68) + 0xC);
+    aim = *(Aim **)(self->pvars + 0xC);
     if (point != 0)
         *(Quadword *)origin = *point;
     else
-        *(Quadword *)origin = *(Quadword *)(self + 0x10);
+        *(Quadword *)origin = *(Quadword *)self->position;
     aim->target = g_hero_state.moby;
     qcopy(&aim->position, &g_hero_state.position);
     aim->kind = 0;

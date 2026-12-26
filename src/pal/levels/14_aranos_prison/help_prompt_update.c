@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
@@ -74,16 +75,16 @@ static inline void prisonHelp(int msg, int idx)
 
 /* func_PAL_L14_003F9660, the PAL copy of func_L14_003F4F98: the same C, where the help timers
    run on the 50 Hz scale and the gadget level comes from func_00288D58. */
-void help_prompt_update_pal(char *moby)
+void help_prompt_update_pal(Moby *moby)
 {
-    PrisonHelpState *vars = *(PrisonHelpState **)(moby + 0x68);
+    PrisonHelpState *vars = moby->pvars;
     float vel[4] __attribute__((aligned(16)));
     int max_level = flag_is_byte_set() ? 5 : 2;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(short *)(moby + 0x96) = 0;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
+        moby->state_time = 0;
+        moby->update_dist = 0xFF;
         if (vars->target >= 0)
             vars->moby = D_L14_001B259C_direct + (vars->target << 8);
         else

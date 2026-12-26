@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI __attribute__((mode(TI)));
 
@@ -10,14 +11,14 @@ extern void vec_scale_to_length(float *, float *, float);
 
 /* If the object is on screen, rebuilds its camera-facing frame and asks for it to be drawn. */
 void moby_rebuild_frame_if_visible(unsigned char *moby) {
-    unsigned char *moby_bytes = moby;
-    unsigned char *vars = *(unsigned char **)(moby_bytes + 0x68);
+    Moby *moby_bytes = moby;
+    unsigned char *vars = moby_bytes->pvars;
     float sphere[4] __attribute__((aligned(16)));
     if (math_random_int_below(5) == 0)
         return;
-    qcopy(sphere, moby_bytes + 0x10);
+    qcopy(sphere, moby_bytes->position);
     sphere[3] = 4.0f;
-    if (fast_bsphere_check(sphere, IntToFloat(*(short *)(moby_bytes + 0x32))) == -1)
+    if (fast_bsphere_check(sphere, IntToFloat(moby_bytes->draw_dist)) == -1)
         return;
     moby_transform_joint_point((char *)moby_bytes, 1, (char *)(vars + 0x340));
     vec_scale_to_length((float *)(vars + 0x340), (float *)(vars + 0x340), 1.0f);

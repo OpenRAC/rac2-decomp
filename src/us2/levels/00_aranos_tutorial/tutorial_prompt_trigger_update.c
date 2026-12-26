@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_position[];
 typedef struct { char pad[0x2290]; unsigned char *moby; char pad2[0x238]; int count; } TutorialPlayer;
@@ -22,18 +22,18 @@ extern int IsPointInCuboid(void *a0, int a1);
 extern char g_hero_position[];
 
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
-void tutorial_prompt_trigger_update_us2(unsigned char *object) {
-    int *state=*(int **)(object+0x68);
-    unsigned char *other;
-    switch(object[0x20]) {
+void tutorial_prompt_trigger_update_us2(Moby *object) {
+    int *state=object->pvars;
+    Moby *other;
+    switch(object->state) {
     case 0:
-        object[0x30]=255; object[0x20]=1; break;
+        object->update_dist=255; object->state=1; break;
     case 1:
         if(!g_subtitle_history[0x48/2]) {
-            for(other=g_moby_l00_list_head;other;other=*(unsigned char **)(other+0x28)) {
-                if(*(short *)(other+0xaa)==0x326 && fast_vec_dist(other+0x10,g_hero_position)<10.0f && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x48/2] && !moby_is_state_one(other)) {
+            for(other=g_moby_l00_list_head;other;other=other->next) {
+                if(other->oclass==0x326 && fast_vec_dist(other->position,g_hero_position)<10.0f && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x48/2] && !moby_is_state_one(other)) {
                     if(g_hero_state.count<g_player_stats) subtitle_request_voice_line(0x9af,6);
-                    else if(fast_vec_dist(other+0x10,g_hero_position)<1.0f && !g_subtitle_history[0x2e8/2]) subtitle_request_voice_line(0x9e7,0x3e);
+                    else if(fast_vec_dist(other->position,g_hero_position)<1.0f && !g_subtitle_history[0x2e8/2]) subtitle_request_voice_line(0x9e7,0x3e);
                 }
             }
         }

@@ -4,6 +4,7 @@
  * at gcse; the locals' initialisers are part of that. The spawn copies use qcopy_nc:
  * the call that follows reads the copied vector itself. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -90,7 +91,7 @@ extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Per-frame update of the lightning beam weapon. It finds where the beam ends, bends a chain of 12 points toward it, builds the glowing ribbon around each point, spawns sparks, and moves three travelling light pulses along the chain. */
-void lightning_l00_beam_update(char *moby)
+void lightning_l00_beam_update(Moby *moby)
 {
     float pull[4], segment[4], spin[4], end_point[4], scratch[4];
     char *disabled[128];
@@ -102,11 +103,11 @@ void lightning_l00_beam_update(char *moby)
     Particle *particle = 0;
 
     spin[3] = 1.0f;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     *(int *)spin = 0;
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
-    vec_scale_to_length(pull, moby + 0xD0, -g_lightning_l00_segment_length_2);
+    vec_scale_to_length(pull, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
     if (*(char **)(vars + 0x10) != 0 && (target_pvars = moby_get_private_value_0(*(char **)(vars + 0x10))) != 0) {
         FastVecScale(scratch, *(char **)(vars + 0x10) + 0xE0, *(float *)(target_pvars + 0x10));
         FastVecAdd(end_point, *(char **)(vars + 0x10) + 0x10, scratch);
@@ -224,7 +225,7 @@ void lightning_l00_beam_update(char *moby)
     FastVecSub(delta, &g_lightning_beam_points[1], &g_lightning_beam_points[0]);
     vec_scale_to_length(delta, delta, g_lightning_l00_segment_length);
     if (math_random_int_below(2) == 0) {
-        vec_scale_to_length(sideways, moby + 0xD0, g_lightning_sideways_length);
+        vec_scale_to_length(sideways, moby->rot_rows[1], g_lightning_sideways_length);
         FastVecAdd(scratch, &g_lightning_beam_points[0], sideways);
         {
             Colors colors = g_lightning_beam_colors;

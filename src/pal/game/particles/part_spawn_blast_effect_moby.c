@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_0032F3B8, the PAL copy of func_0032DA58: the same C, where the small-data timers
    are ints scaled for 50 Hz, and each float goes straight to its field ahead of the next scale. */
-extern char *CreateMoby(int);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -22,26 +22,26 @@ extern int g_blast_moby_state_word __attribute__((sda)), g_blast_moby_extra_word
 char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direction, float height)
 {
     float basis[4], offset[4], sphere[4];
-    char *self = CreateMoby(0xD4E);
+    Moby *self = CreateMoby(0xD4E);
     char *state;
     int extra;
     if (self) {
-        *(unsigned char *)(self + 0x30) = 255;
-        *(short *)(self + 0x32) = 255;
-        state = *(char **)(self + 0x68);
-        *(char *)(self + 0x20) = 0;
-        qcopy(self + 0x10, position);
-        *(float *)(self + 0x1C) = 1.0f;
-        gravity_get_up_direction(self + 0x10, basis, 1);
-        qcopy(self + 0xC0, direction);
-        FastVecCross(self + 0xD0, self + 0xC0, basis);
-        vec_scale_to_length(self + 0xD0, self + 0xD0, 1.0f);
-        FastVecCross(self + 0xE0, self + 0xD0, self + 0xC0);
-        *(float *)(self + 0xCC) = *(float *)(self + 0xDC) = *(float *)(self + 0xEC) = 0.0f;
-        FastVecScale(offset, self + 0xC0, 0.5f);
-        FastVecAdd(self + 0x10, self + 0x10, offset);
+        self->update_dist = 255;
+        self->draw_dist = 255;
+        state = self->pvars;
+        self->state = 0;
+        qcopy(self->position, position);
+        self->position[3] = 1.0f;
+        gravity_get_up_direction(self->position, basis, 1);
+        qcopy(self->rot_rows, direction);
+        FastVecCross(self->rot_rows[1], self->rot_rows, basis);
+        vec_scale_to_length(self->rot_rows[1], self->rot_rows[1], 1.0f);
+        FastVecCross(self->rot_rows[2], self->rot_rows[1], self->rot_rows);
+        self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
+        FastVecScale(offset, self->rot_rows, 0.5f);
+        FastVecAdd(self->position, self->position, offset);
         if (height != 0.0f) {
-            if (g_blast_moby_height_limit * 1.5f <= *(float *)(self + 0x18) - height) height = 0.0f;
+            if (g_blast_moby_height_limit * 1.5f <= self->position[2] - height) height = 0.0f;
         }
         *(float *)(state + 0x18) = height;
         *(float *)(state + 0) = math_random_angle();
@@ -58,12 +58,12 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
         *(float *)(state + 0x2C) = 1.0f / IntToFloat(*(short *)(state + 0x28));
         *(short *)(state + 0x2A) = *(short *)(state + 0x1E) - ((s32)(g_blast_moby_first_id_c) * 5 + 2) / 6;
         *(float *)(state + 0x30) = 1.0f / IntToFloat(*(short *)(state + 0x2A));
-        if (CollLine(self + 0x10, g_camera_eye_state, 18, 0, 0)) {
+        if (CollLine(self->position, g_camera_eye_state, 18, 0, 0)) {
             *(short *)(state + 0x36) = 0;
         } else {
             *(short *)(state + 0x36) = (((int)(g_blast_moby_state_short_a) * 5 + 2) / 6);
             *(float *)(state + 0x38) = 1.0f / IntToFloat(*(short *)(state + 0x36));
-            qcopy(sphere, self + 0x10);
+            qcopy(sphere, self->position);
             sphere[3] = 1.0f;
             if (fast_bsphere_check(sphere, 128.0f) == 1) {
                 *(short *)(state + 0x34) = (((int)(g_blast_moby_state_short_b) * 5 + 2) / 6);

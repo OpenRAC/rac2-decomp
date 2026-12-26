@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
 extern int FloatToInt(float);
 extern void moby_set_state(unsigned char *, int, int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern float vec_distance_xy(void *, void *);
 extern void moby_set_flag_bit(unsigned char *, int);
 extern void moby_mark_table_entry_flagged(unsigned int);
@@ -36,26 +36,26 @@ typedef struct {
 } YeedilActivation;
 
 /* Runs the glowing floor switch (moby class 4617). When the hero stands on it, it switches on its linked objects and sets off its event. */
-void floor_l20_switch_update(unsigned char *object)
+void floor_l20_switch_update(Moby *object)
 {
     float point[4] __attribute__((aligned(16)));
-    YeedilActivation *state = *(YeedilActivation **)(object + 0x68);
+    YeedilActivation *state = object->pvars;
     int color;
     if (!state) return;
     state->angle = FastAddRotations(state->angle, 0.10471977f);
     color = FloatToInt((FastSin(state->angle) * 4.0f - 3.0f) * 128.0f);
     if (color > 128) color = 128;
     else if (color < 32) color = 32;
-    if (object[0x20] == 0) {
-        *(unsigned short *)(object + 0x34) |= 0x10;
+    if (object->state == 0) {
+        object->flags |= 0x10;
         moby_set_state(object, 1, -1);
-    } else if (object[0x20] == 1) {
+    } else if (object->state == 1) {
         float distance;
         moby_transform_joint_to_world((char *)object, 0, (char *)point);
         distance = vec_distance_xy(g_hero_state.position, point);
         state->activated = 0;
         if (g_hero_state.owner == object && g_hero_state.active &&
-            distance < *(float *)(object + 0x2C) * 0.5f / *(float *)(*(char **)(object + 0x24) + 0x24)) {
+            distance < object->scale * 0.5f / *(float *)(object->pclass + 0x24)) {
             int missing = -1;
             int enabled;
             int *entry;
@@ -76,13 +76,13 @@ void floor_l20_switch_update(unsigned char *object)
             moby_mark_table_entry_flagged(state->event);
             if (state->callback) hero_exit_vehicle_mode(0);
         }
-        *(unsigned int *)(object + 0x78) = color | (0x80 << 24);
-    } else if (object[0x20] == 2) {
+        object->glow_color = color | (0x80 << 24);
+    } else if (object->state == 2) {
         if (!state->activated) state->activated = 1;
         {
             unsigned int green = (color << 8) | (0x80 << 24);
             unsigned int blue = color << 16;
-            *(unsigned int *)(object + 0x78) = blue | green;
+            object->glow_color = blue | green;
         }
     }
 }

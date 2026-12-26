@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int fast_bsphere_check(void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -20,16 +21,16 @@ extern unsigned char *g_impact_l09_moby_table[];
    0x370 to 0x390 direction, copies 0x390 to 0x330, optionally registers func_L09_003FD7D0
    when the 1.4 * 0x434 sphere test hits, and records in 0x3AC/0x44C the last hit whose
    type is 0xCB, 0x76C or 0xEB0. Returns whether it was in range. */
-int aim_update_at_target(unsigned char *moby, int register_overlay) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+int aim_update_at_target(Moby *moby, int register_overlay) {
+    unsigned char *vars = moby->pvars;
     float vec[8] __attribute__((aligned(16)));
     int done = 0;
     int count;
     int i;
     unsigned char *hit;
 
-    if (vec_distance_xy(moby + 0x10, vars + 0x140) <
-        (float)*(short *)(moby + 0x32) * 2.0f) {
+    if (vec_distance_xy(moby->position, vars + 0x140) <
+        (float)moby->draw_dist * 2.0f) {
         unsigned char *target_point;
         unsigned char *hit_point;
         float yaw;
@@ -42,10 +43,10 @@ int aim_update_at_target(unsigned char *moby, int register_overlay) {
         FastVecSub(vec, (float *)target_point, (float *)(vars + 0x370));
         yaw = fast_arc_tan(vec[0], vec[1]);
         pitch = -fast_arc_tan(vec_length_xy(vec), vec[2]);
-        angle = fast_subtract_rotations(yaw, *(float *)(moby + 0xF8));
+        angle = fast_subtract_rotations(yaw, moby->rot[2]);
         *(float *)(vars + 0x278) = angle;
         *(float *)(vars + 0x3DC) = angle;
-        angle = fast_subtract_rotations(pitch, *(float *)(moby + 0xF4));
+        angle = fast_subtract_rotations(pitch, moby->rot[1]);
         *(float *)(vars + 0x274) = angle;
         *(float *)(vars + 0x3E0) = angle;
         qcopy(vars + 0x330, target_point);
@@ -53,7 +54,7 @@ int aim_update_at_target(unsigned char *moby, int register_overlay) {
         if (register_overlay != 0) {
             qcopy(vec + 4, hit_point);
             vec[7] = *(float *)(vars + 0x434) * 1.4f;
-            if (fast_bsphere_check(vec + 4, (float)*(short *)(moby + 0x32)) != -1) {
+            if (fast_bsphere_check(vec + 4, (float)moby->draw_dist) != -1) {
                 gfx_add_draw_callback_third(target_marker_draw, moby);
             }
         }

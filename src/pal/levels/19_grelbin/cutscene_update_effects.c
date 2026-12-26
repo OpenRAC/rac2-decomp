@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -50,24 +51,24 @@ extern void FastVecAdd(char *, char *, char *);
 void cutscene_l19_update_effects_pal(void)
 {
     Vec position, direction, axis;
-    char *actor;
+    Moby *actor;
     int i;
     anim_start_startup_animations();
     for (i = 0; i < g_cutscene_l19_state.count; i++) {
         actor = g_cutscene_l19_state.items[i];
-        if (actor && *(short *)(actor + 0xaa) == 0xe29)
-            *(unsigned short *)(actor + 0x34) |= 0x800;
+        if (actor && actor->oclass == 0xe29)
+            actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */
-        if (*(short *)(actor + 0xaa) == 0xd54)
+        if (actor->oclass == 0xd54)
             update_equipment_pieces_pal(actor);
         if (actor) {
             /* Held in a local: its longer life makes the first loop pass hoist
              * it, ahead of the items pointer. The level's 51 waits for the
              * second pass and lands after that pointer, as in retail. */
             int id = MOBY_CLASS_TV_SCREENS;
-            if (*(short *)(actor + 0xaa) == id && g_current_map_index != 51 && *(char **)(actor + 0x68))
-                math_store_angle_update_result(actor, (float *)(*(char **)(actor + 0x68) + 0xc), 0x80aaaad2, 0x80396464, 0.07330384f);
+            if (actor->oclass == id && g_current_map_index != 51 && actor->pvars)
+                math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, 0.07330384f);
         }
     }
     if (g_current_map_index == 19) {

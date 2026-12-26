@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_hero_position[];
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -23,11 +24,11 @@ extern int MemcardSave(int,int);
 #define I(p,o) (*(int *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
 /* Per-frame update for a moby of class 3125. It moves a linked object along a smooth arc between two other objects until it arrives. */
-void linked_object_mover_update(u8 *moby)
+void linked_object_mover_update(Moby *moby)
 {
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *linked_moby, *linked_vars;
     if (I(vars,0x38) > 0 && IsPointInCuboid(g_hero_position,I(vars,0x38))) {
         g_mover_current_value = F((u8 *)((I(vars,0x38) << 7) + (int)g_linked_object_table),0x38);
@@ -35,9 +36,9 @@ void linked_object_mover_update(u8 *moby)
         if (*(float *)((int)vars + (g_mover_var_index << 2)) > 0.0f)
             g_mover_current_value = *(float *)((int)vars + (g_mover_var_index << 2));
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         I(vars,0x24) = (g_moby_group_flags[I(vars,0x20) + g_current_map_index * 16] >> 7) ^ 1;
         moby_set_state(moby,1,-1);
         break;

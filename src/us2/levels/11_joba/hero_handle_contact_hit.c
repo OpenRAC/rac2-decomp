@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword word; float f[4]; } Vector;
 typedef struct {
@@ -81,7 +82,8 @@ int hero_handle_contact_hit_us2(long apply)
 {
     Vector direction;
     ContactEntry *entry;
-    u8 *object, *contact;
+    Moby *object;
+    u8 *contact;
     int special;
     if (g_hero_state.movement == 20 || g_hero_state.movement == 7) return 0;
     if (g_hero_state.state == 0x31) return 0;
@@ -89,8 +91,8 @@ int hero_handle_contact_hit_us2(long apply)
     if (g_arena_state) return 0;
     g_hero_state.contact = 0;
     object = g_hero_state.object;
-    if (object[0xa8] == 0xff) return 0;
-    entry = &g_contact_table[object[0xa8]];
+    if (object->hit_slot == 0xff) return 0;
+    entry = &g_contact_table[object->hit_slot];
     if (entry->owner != object) return 0;
     if (!(entry->flags & 9)) return 0;
     if (entry->strength != 0.0f) {

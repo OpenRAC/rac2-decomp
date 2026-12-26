@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad[0x2C8];
@@ -23,13 +24,13 @@ extern s32 g_boss_flag_a __attribute__((sda));
 
 /* Creates a small flying object next to the nearest of four marked spots and sets up the
    curved path it will follow towards the player. */
-void hrugis_launch_child_on_curve(u8 *moby) {
+void hrugis_launch_child_on_curve(Moby *moby) {
     f32 up[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 scaled[4] __attribute__((aligned(16)));
     f32 closest[4] __attribute__((aligned(16)));
     f32 correction[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *best, *record, *target, *childpos;
     s32 *index;
     f32 distance, dist, scale;
@@ -43,7 +44,7 @@ void hrugis_launch_child_on_curve(u8 *moby) {
     best = 0;
     for (index = (s32 *)(vars + 0x2A0), i = 3; i >= 0; i--, index++) {
         record = g_curve_point_records + *index * 128;
-        dist = fast_vec_dist(record + 0x30, moby + 0x10);
+        dist = fast_vec_dist(record + 0x30, moby->position);
         if (dist < distance) {
             distance = dist;
             best = record;
@@ -63,7 +64,7 @@ void hrugis_launch_child_on_curve(u8 *moby) {
     *(s32 *)(((HrugisPathState *)vars)->child + 0xEC) = 0;
     /* Retail keeps the saved position pointer live across these copies. */
     qcopy_nc(vars + 0x260, ((HrugisPathState *)vars)->child + 0x10);
-    qcopy_nc(vars + 0x270, moby + 0x10);
+    qcopy_nc(vars + 0x270, moby->position);
     dist = fast_vec_dist(vars + 0x260, vars + 0x270);
     scale = math_ease_out_quad(dist * 0.001953129889f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);

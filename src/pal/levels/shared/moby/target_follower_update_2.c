@@ -2,6 +2,7 @@
 /* func_PAL_L08_0043B2AC, the PAL copy of func_L08_004356B8: the same C, where both
    `vars+0x18` steps become `D_L08_001B1F90 * 1.2f` and 0.00029088825f becomes 0.0003490659f. */
 #include "common.h"
+#include "structs/moby.h"
 extern float g_attached_effect_scale __attribute__((sda)), g_follower_scale_max __attribute__((sda)), g_follower_near_distance __attribute__((sda)), g_follower_target_range __attribute__((sda)), g_follower_initial_value __attribute__((sda));
 extern float g_follower_base_height __attribute__((sda)), g_follower_delta_x __attribute__((sda)), g_follower_delta_y __attribute__((sda)), g_follower_delta_z __attribute__((sda));
 extern float g_follower_scale_step __attribute__((sda)), g_follower_float_param_a __attribute__((sda)), g_follower_angle_degrees __attribute__((sda));
@@ -20,19 +21,19 @@ extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 
 /* Interpolates an object between two points and turns it toward its target. */
-void target_l08_follower_update_pal(u8 *moby)
+void target_l08_follower_update_pal(Moby *moby)
 {
     float base[4] __attribute__((aligned(16)));
     float endpoint[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby+0x68);
+    u8 *vars = moby->pvars;
     u8 *target;
     float distance;
     float limit, scale;
     int result;
-    *(float *)(moby+0x2C) = *(float *)(*(u8 **)(moby+0x24)+0x24) *
+    moby->scale = *(float *)(moby->pclass+0x24) *
         (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* *(float *)(vars+0x18));
-    moby[0x23] = g_follower_moby_flag;
+    moby->alpha = g_follower_moby_flag;
     target = *(u8 **)(vars+0x10);
     if (!target || target[0x20]==0xFE || target[0x20]==0xFD) {
         DeleteMoby(moby);
@@ -57,11 +58,11 @@ void target_l08_follower_update_pal(u8 *moby)
     else if (*(float *)(vars+0x18)<0.0f) *(float *)(vars+0x18)=0.0f;
     FastVecSub(delta,base,endpoint);
     FastVecScale(delta,delta,*(float *)(vars+0x18));
-    FastVecAdd(moby+0x10,endpoint,delta);
-    *(float *)(moby+0xF8) = fast_arc_tan(*(float *)vars-*(float *)(moby+0x10),*(float *)(vars+4)-*(float *)(moby+0x14));
-    distance = vec_distance_xy(moby+0x10,vars);
-    distance = fast_arc_tan(distance,*(float *)(vars+8)-*(float *)(moby+0x18));
+    FastVecAdd(moby->position,endpoint,delta);
+    moby->rot[2] = fast_arc_tan(*(float *)vars-moby->position[0],*(float *)(vars+4)-moby->position[1]);
+    distance = vec_distance_xy(moby->position,vars);
+    distance = fast_arc_tan(distance,*(float *)(vars+8)-moby->position[2]);
     scale = g_follower_angle_degrees*0.0003490659f;
-    *(float *)(moby+0xF4) = -distance;
-    *(float *)(moby+0xF0) = FastAddRotations(*(float *)(moby+0xF0),scale);
+    moby->rot[1] = -distance;
+    moby->rot[0] = FastAddRotations(moby->rot[0],scale);
 }

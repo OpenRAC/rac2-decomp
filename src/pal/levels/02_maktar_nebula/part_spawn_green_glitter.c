@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L02_003DFD18, the PAL copy of func_L02_003DBB70: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.33333334f becomes 0.4f, 20 and 60 go through the 50 Hz scale and the
@@ -11,10 +11,8 @@
    shape as func_PAL_L08_003DC0D0. */
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef int s32;
 
 extern char *g_moby_l02_pool[] __attribute__((sda));
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_add_random_offset(float *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
@@ -27,7 +25,7 @@ extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, i
 
 /* Throws bursts of green glitter particles out from a part of the actor,
    drifting outward and upward. */
-void part_spawn_green_glitter_pal(char *actor, char *base_velocity) {
+void part_spawn_green_glitter_pal(Moby *actor, char *base_velocity) {
     float position[4];
     float velocity[4];
     float trail_velocity[4];
@@ -38,7 +36,7 @@ void part_spawn_green_glitter_pal(char *actor, char *base_velocity) {
     float z;
 
     for (n = 0; n < 30; n++) {
-        moby_transform_joint_to_world(g_moby_l02_pool[0] + (*(int *)(*(char **)(actor + 0x68) + 0x244) << 8), 4, position);
+        moby_transform_joint_to_world(g_moby_l02_pool[0] + (*(int *)(actor->pvars + 0x244) << 8), 4, position);
         vec_add_random_offset(position, 0.5f);
         position[2] += 0.25f;
         angle = math_random_angle();

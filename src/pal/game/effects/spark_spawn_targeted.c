@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
@@ -23,12 +24,12 @@ extern u8 *g_moby_pool_start MACRO_ADDR;
 
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
-void spark_spawn_targeted_pal(char *self, char *target, int count)
+void spark_spawn_targeted_pal(Moby *self, char *target, int count)
 {
     int pool = g_spark_slot_pool;
-    char *position = self + 0x10;
+    char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = *(char **)(self + 0x68);
+    char *data = self->pvars;
     char *slot;
     char *info;
     float offset[4];
@@ -131,7 +132,7 @@ static inline Class *Class31DEE8At(int index)
    position towards it. When the approach timer expires and the target is still live, it
    sends one hit packet (func_002A8C00/func_002A8E20) and marks the record; when the life
    timer expires the record is released and the owner's count drops. */
-void spark_update_targeted_pal(char *owner)
+void spark_update_targeted_pal(Moby *owner)
 {
     float offset[4];
     struct {
@@ -141,7 +142,7 @@ void spark_update_targeted_pal(char *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    char *data = *(char **)(owner + 0x68);
+    char *data = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -153,7 +154,7 @@ void spark_update_targeted_pal(char *owner)
         if (((Slot *)g_spark_slot_pool)[i].owner != owner)
             continue;
         slot = &((Slot *)g_spark_slot_pool)[i];
-        qcopy(slot->start, owner + 0x10);
+        qcopy(slot->start, owner->position);
         if (slot->time) {
             slot->ang0[0] = FastAddRotations(slot->ang0[0], slot->rate0[0] * boost);
             slot->ang0[1] = FastAddRotations(slot->ang0[1], slot->rate0[1] * boost);
@@ -197,11 +198,11 @@ void spark_update_targeted_pal(char *owner)
             make_hit_descriptor(&packet, owner, 0x210000, offset, damage);
             packet.kind = 1;
             packet.mode = 3;
-            packet.id = *(short *)(owner + 0xAA);
+            packet.id = owner->oclass;
             QueueMobyImpact(slot->target, &packet);
             slot->hit = 1;
             part_spawn_hit_sparks_pal(slot->pos, 10, 1);
-            StartAttachedEffect_pal(slot->target, 28, *(int *)(owner + 0xB8));
+            StartAttachedEffect_pal(slot->target, 28, (int)owner->parent);
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;

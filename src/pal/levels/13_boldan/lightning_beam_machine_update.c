@@ -4,6 +4,7 @@
  * 50 Hz scale on the two timers stored at state + 0x10, and 4 where v1.01 has 5.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
@@ -21,15 +22,15 @@ typedef struct {
 } __attribute__((aligned(16))) L13_Quad;
 
 /* Lightning beam machine: builds a new beam on a timer and, while its beam is alive, updates the streak and draws the electric beam. */
-void lightning_beam_machine_update_pal(u8 *self)
+void lightning_beam_machine_update_pal(Moby *self)
 {
     u8 *state;
     s32 one;
     L13_Quad v;
 
-    state = *(u8 **)(self + 0x68);
-    if (self[0x20] != 0) {
-        qcopy(&v, self + 0x10);
+    state = self->pvars;
+    if (self->state != 0) {
+        qcopy(&v, self->position);
         v.f[3] = *(f32 *)(state + 0x624);
         if (fast_bsphere_check(&v, 52.0f) < 0)
             return;
@@ -37,11 +38,11 @@ void lightning_beam_machine_update_pal(u8 *self)
     if (*(s32 *)(state + 0x628) == 0)
         return;
     one = 1;
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         lightning_beam_build_pal(self);
         *(u16 *)(state + 0x10) = (*(s32 *)(state + 0xC) * 5 + 2) / 6;
-        self[0x20] = 2;
+        self->state = 2;
         *(f32 *)(state + 0x624) = 2.5f;
         *(s16 *)(state + 8) = one;
         *(s16 *)(state + 0xA) = one;
@@ -54,7 +55,7 @@ void lightning_beam_machine_update_pal(u8 *self)
         break;
     case 2:
         if (FastDecTimer(state + 0x10) != 0) {
-            self[0x20] = 3;
+            self->state = 3;
             *(u16 *)(state + 0x10) = ((int)(*(s16 *)(state + 4)) * 5 + 2) / 6;
             lightning_beam_build_pal(self);
         }
@@ -62,7 +63,7 @@ void lightning_beam_machine_update_pal(u8 *self)
     case 3:
         if (FastDecTimer(state + 0x10) != 0) {
             if (*(s16 *)(state + 6) != 0)
-                self[0x20] = 2;
+                self->state = 2;
             *(s16 *)(state + 0x10) = 4;
         } else if (*(s16 *)(state + 0x12) == 0) {
             lightning_beam_build_pal(self);

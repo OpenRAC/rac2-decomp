@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 *g_path_zone_table[];
 extern s32 *g_path_zone_table[];
 extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
@@ -20,15 +21,15 @@ extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32
 /* Retail tests the first allocation again after its second and third calls;
  * preserve that behavior instead of changing the test to the newer pointer. */
 /* Sprays three small spark particles upward from the object (PAL: 50 Hz timings). */
-void part_spawn_three_sparks_pal(u8 *self)
+void part_spawn_three_sparks_pal(Moby *self)
 {
-    u8 *vars = *(u8 **)(self + 0x68);
+    u8 *vars = self->pvars;
     f32 pos[4];
     f32 velocity[4];
     u8 *first_spark;
     u8 *next_spark;
 
-    qcopy(pos, self + 0x10);
+    qcopy(pos, self->position);
     pos[2] = *(f32 *)(vars + 0x7C);
     math_random_planar_offset(velocity, 0.6f);
     velocity[2] = 0.10000001f;

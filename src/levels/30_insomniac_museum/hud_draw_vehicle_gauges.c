@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_vehicle_gauge_texture_left __attribute__((sda));
 extern int g_vehicle_gauge_texture_needle __attribute__((sda));
 extern int g_vehicle_gauge_texture_right __attribute__((sda));
@@ -16,8 +17,8 @@ extern float FastVecLength(void *),math_fabs(float),FastAddRotations(float,float
 extern void DrawTexturedQuad(int,int,int,int,int,int,int,int,s64,u64);
 extern void AppendRotatedSpriteQuad(float,float,float,float,float,int,int,u64,unsigned,unsigned,int,int,float,float);
 /* Draws the vehicle gauges at the bottom of the screen: two flat panels and two turning dials. */
-void hud_draw_vehicle_gauges(char *obj) {
-    char *st=*(char **)(obj+0x68);
+void hud_draw_vehicle_gauges(Moby *obj) {
+    char *st=obj->pvars;
     u64 texture=GetEffectTextureDescriptor(g_vehicle_gauge_texture_left+0x12);
     DrawTexturedQuad(FloatToInt(g_vehicle_gauge_x),g_screen_height-128,128,128,0,0,128,128,g_vehicle_gauge_color,texture);
     texture=GetEffectTextureDescriptor(g_vehicle_gauge_texture_needle+0x12);

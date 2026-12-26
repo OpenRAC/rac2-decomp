@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_0042DB94, the PAL copy of func_L12_004285A8: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_002B0A18 becomes func_PAL_002B1588; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_00429610 becomes func_PAL_L12_0042EC00; rename func_L12_004293A0 becomes func_PAL_L12_0042E990; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_L00_00326110 becomes func_PAL_L00_003281C0; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_002AB8C0 becomes func_PAL_002AC3C0. */
 #include "common.h"
+#include "structs/moby.h"
 #define F(p,o) (*(f32 *)((u8 *)(p)+(o)))
 #define I(p,o) (*(s32 *)((u8 *)(p)+(o)))
 #define H(p,o) (*(u16 *)((u8 *)(p)+(o)))
@@ -26,7 +27,6 @@ extern void moby_set_flag_bit(void *,s32);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,void *);
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
 extern void FastVecAdd(void *,void *,void *), FastVecScale(void *,void *,f32), euler_rotation_basis(void *,void *);
-extern u8 *CreateMoby(s32);
 extern void DeleteMoby(void *);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
@@ -47,7 +47,7 @@ extern f32 g_flying_boss_vec_scales[4] __attribute__((sda));
 extern s32 g_flying_boss_debris_ids[4] __attribute__((sda));
 typedef struct { u8 pad[0x74]; u8 active; u8 gap[0x13]; u8 *owner; } L12Sound;
 /* Updates a boss-like flying object. It has health, takes hits, goes through a set of moves, drops down and finally breaks into pieces (PAL: 50 Hz timings). */
-void flying_boss_update_pal(u8 *self) {
+void flying_boss_update_pal(Moby *self) {
     typedef u32 Q __attribute__((mode(TI)));
     union { Q q; f32 f[4]; } posv, vecv;
 #define pos posv.f
@@ -55,12 +55,12 @@ void flying_boss_update_pal(u8 *self) {
     u8 *vars = P(self,0x68), *other;
     f32 damage;
     s32 count;
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         H(vars,0x24)=100;
         F(vars,0x20)=100.0f;
         F(vars,0x70)=F(self,0x18)+50.0f;
-        F(vars,0x7c)=coll_probe_ground_height_below(self+0x10,0,0.5f);
+        F(vars,0x7c)=coll_probe_ground_height_below(self->position,0,0.5f);
         I(vars,0x80)=-1;
         g_flying_boss_piece_counter=0;
         moby_set_state(self,1,-1);
@@ -77,7 +77,7 @@ void flying_boss_update_pal(u8 *self) {
             u8 *other;
             count=0;
             for (other=g_moby_list_start;other<g_moby_l12_list_end;other+=0x100)
-                if (*(s16 *)(other+0xaa)==*(s16 *)(self+0xaa) && other[0x20]<2 && other!=self) count++;
+                if (*(s16 *)(other+0xaa)==self->oclass && other[0x20]<2 && other!=self) count++;
             if (!count && !g_item_enabled_flags[9]) {
                 g_item_enabled_flags[9]=1;
                 snd_play_from_global_bank(1,0,0);
@@ -92,14 +92,14 @@ void flying_boss_update_pal(u8 *self) {
             else moby_set_state(self,7,-1);
             g_flying_boss_piece_counter++;
         }
-        self[0xa8]=255;
+        self->hit_slot=255;
         break;
     }
     case 2: {
         s32 i;
         if (flag_set_first_pending(self)) {
             I(self,0x98)=0;
-            SpawnExplosion_pal(self+0x10,1,20,20,20,20,20,0,2.5f,20.0f,1,1,1,0);
+            SpawnExplosion_pal(self->position,1,20,20,20,20,20,0,2.5f,20.0f,1,1,1,0);
             PlayMobySound(0,0,self);
         }
         F(self,0xf0)+=F(vars,0x64);
@@ -122,7 +122,7 @@ void flying_boss_update_pal(u8 *self) {
             I(vars,0x68)=217; I(vars,0x6c)=0;
             g_hero_state_copy_a.value180=0.1f; g_hero_state_copy_a.value188=75;
             g_hero_state_copy_a.value160=0.2f; g_hero_state_copy_a.value168=50; g_hero_state_copy_a.value16c=0;
-            self[0x30]=255;
+            self->update_dist=255;
         }
         part_l12_spawn_spark_spray_pal(self,0);
         {
@@ -131,7 +131,7 @@ void flying_boss_update_pal(u8 *self) {
         }
         if (!fast_dec_word_timer(vars+0x68) && I(vars,0x68)<183) part_spawn_three_sparks_pal(self);
         F(self,0x18)+=F(vars,0x6c); F(vars,0x6c)+=0.00032000002f;
-        if (F(self,0x18)>F(vars,0x70) && !self[0x31]) {
+        if (F(self,0x18)>F(vars,0x70) && !self->in_view) {
             if (I(vars,0x80)!=-1) {
                 {
                     L12Sound *slot=(L12Sound *)(g_sound_state+I(vars,0x80)*0x70);
@@ -176,7 +176,7 @@ void flying_boss_update_pal(u8 *self) {
                 H(self,0x34)=(H(self,0x34)&0xffbe)|0x1000;
                 I(self,0x98)=I(P(self,0x24),0x10);
                 F(vars,0x78)=F(other,0x18);
-                qcopy(self+0x10,other+0x10);
+                qcopy(self->position,other+0x10);
                 F(self,0x18)+=60.0f; F(self,0xf0)=3.1415927410125732f;
                 F(vars,0x6c)=-0.3f;
                 moby_set_flag_bit(other,1);
@@ -221,14 +221,14 @@ void flying_boss_update_pal(u8 *self) {
             H(self,0x7c)=0x8006;
         } else {
         vecv.q=0; vec[2]=-12.27f;
-        FastVecAdd(vec,self+0x10,vec);
+        FastVecAdd(vec,self->position,vec);
         coll_sweep_from_object(self,4.0f,vec,0x10000,1000.0f,1.0f,0,1,0);
         }
         part_l12_spawn_spark_spray_pal(self,1);
         break;
     case 7:
         if (flag_set_first_pending(self)) PlayMobySound(4,0,self);
-        qcopy(pos,self+0x10);
+        qcopy(pos,self->position);
         SpawnExplosion_pal(pos,1,25,20,20,20,45,1,4.0f,20.0f,1,1,0,0);
         part_explode_object_into_pieces_pal(self,&g_explosion_piece_table_a,&g_explosion_piece_table_b,&g_explosion_piece_table_c,255,-1,g_explosion_piece_effect,15,255,255,timed_explosion_debris_update);
         part_spawn_scaled_bolts_pal(self,25,0.0f);
@@ -239,10 +239,10 @@ void flying_boss_update_pal(u8 *self) {
         for (i=0;i<3;i++) {
             other=CreateMoby(0x12e2-i);
             if (other) {
-                FastVecScale(other+0x10,self+0xe0,g_flying_boss_vec_scales[i]);
-                FastVecAdd(other+0x10,other+0x10,self+0x10);
-                qcopy_nc(other+0xf0,self+0xf0);
-                euler_rotation_basis(other+0xc0,self+0xf0);
+                FastVecScale(other+0x10,self->rot_rows[2],g_flying_boss_vec_scales[i]);
+                FastVecAdd(other+0x10,other+0x10,self->position);
+                qcopy_nc(other+0xf0,self->rot);
+                euler_rotation_basis(other+0xc0,self->rot);
                 F(other,0x2c)=F(P(other,0x24),0x24)*(F(self,0x2c)/F(P(self,0x24),0x24));
                 posv.q=0; pos[2]=0.16000001f;
                 part_spawn_masked_debris_pal(other,g_flying_boss_debris_ids[i],pos,6.0f,12.0f,6.0f,12.0f,255);

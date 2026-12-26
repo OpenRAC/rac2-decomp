@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Homing shot. The short-lived t and the int reused for the trail delta are what keep retail's copies past cprop: it is reassigned in the loop. */
 extern void FastVecScale(char *, char *, float);
@@ -36,12 +37,12 @@ extern int g_frame_l00_counter __attribute__((sda));
 extern char homing_shot_draw_trail[];
 
 /* Updates the homing shot: it steers toward its target, hits things, leaves a trail and explodes. */
-void homing_l00_shot_update_2(char *obj)
+void homing_l00_shot_update_2(Moby *obj)
 {
     float old[4], scratch[4], previous[4], delta[4], temp[4];
     unsigned char hit[48];
     float particle[4];
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     char *target;
     char *info;
     char *spark;
@@ -49,9 +50,9 @@ void homing_l00_shot_update_2(char *obj)
     float length, speed, scale;
     int temp_word, i;
 
-    qcopy(old, obj + 0x10);
-    gravity_get_up_direction(obj + 0x10, scratch, 1);
-    qcopy(previous, obj + 0x10);
+    qcopy(old, obj->position);
+    gravity_get_up_direction(obj->position, scratch, 1);
+    qcopy(previous, obj->position);
     target = *(char **)(state + 0x1C);
     if (target) {
         if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
@@ -59,7 +60,7 @@ void homing_l00_shot_update_2(char *obj)
         if (weapon_can_target_object(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, *(char **)(state + 0x1C) + 0x10, obj + 0x10);
+            FastVecSub(t, *(char **)(state + 0x1C) + 0x10, obj->position);
             tracking_delta = t; }
             info = moby_get_private_value_0(*(char **)(state + 0x1C));
             if (info) {
@@ -79,13 +80,13 @@ void homing_l00_shot_update_2(char *obj)
 clear_target:
     *(char **)(state + 0x1C) = 0;
 target_done:
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
-        FastVecAdd(obj + 0x10, obj + 0x10, state + 0x20);
-        vec_transform_or_copy(obj + 0x10, obj + 0x10);
-        *(float *)(obj + 0xF0) = FastAddRotations(*(float *)(obj + 0xF0), *(float *)(state + 0x44));
-        *(float *)(obj + 0xF4) = FastAddRotations(*(float *)(obj + 0xF4), *(float *)(state + 0x48));
-        *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8), *(float *)(state + 0x4C));
+        FastVecAdd(obj->position, obj->position, state + 0x20);
+        vec_transform_or_copy(obj->position, obj->position);
+        obj->rot[0] = FastAddRotations(obj->rot[0], *(float *)(state + 0x44));
+        obj->rot[1] = FastAddRotations(obj->rot[1], *(float *)(state + 0x48));
+        obj->rot[2] = FastAddRotations(obj->rot[2], *(float *)(state + 0x4C));
         moby_pulse_axis_scale(obj);
         *(char **)(hit + 0x10) = obj;
         *(int *)(hit + 0x14) = 0x10000;
@@ -94,36 +95,36 @@ target_done:
         qcopy(hit, state + 0x20);
         vec_scale_to_length(hit, hit, 1.0f);
         *(float *)(hit + 0xC) = 5627.925f;
-        *(short *)(hit + 0x1A) = *(unsigned short *)(obj + 0xAA);
+        *(short *)(hit + 0x1A) = (u16)obj->oclass;
         hit[0x18] = 1;
         hit[0x19] = 1;
-        if (CollLine(previous, obj + 0x10, 0, g_hero_moby, hit)) {
+        if (CollLine(previous, obj->position, 0, g_hero_moby, hit)) {
             if (!g_collision_result.target) part_l00_spawn_impact_spark_burst(g_collision_result.position, 15, 0);
             else if (*(int *)(g_collision_result.target + 0x98)) {
                 part_l00_spawn_impact_spark_burst(g_collision_result.position, 10, 1);
                 if (((WeaponStatsEntry *)((unsigned char)g_item_slot_to_record[0x1F] * 0xE0 + (char *)g_weapon_l00_table))->enabled)
-                    weapon_start_health_drain(g_collision_result.target, 0x3D, *(int *)(obj + 0xB8));
+                    weapon_start_health_drain(g_collision_result.target, 0x3D, (int)obj->parent);
                 else
-                    weapon_start_health_drain(g_collision_result.target, 0x1F, *(int *)(obj + 0xB8));
+                    weapon_start_health_drain(g_collision_result.target, 0x1F, (int)obj->parent);
             }
-            *(unsigned char *)(obj + 0x20) = 1;
+            obj->state = 1;
             *(char **)(state + 0x1C) = 0;
-            *(unsigned short *)(obj + 0x34) |= 0x41;
+            obj->flags |= 0x41;
             *(int *)(state + 0x38) = 6;
         } else if (fast_dec_word_timer(state + 0x38)) {
-            part_spawn_small_spark_burst(obj + 0x10);
-            *(unsigned char *)(obj + 0x20) = 1;
+            part_spawn_small_spark_burst(obj->position);
+            obj->state = 1;
             *(char **)(state + 0x1C) = 0;
-            *(unsigned short *)(obj + 0x34) |= 0x41;
+            obj->flags |= 0x41;
             *(int *)(state + 0x38) = 6;
         }
         temp_word = math_random_int_below(255);
-        spark = part_spawn_gravity_fade(obj + 0x10, g_default_vector, 2, 0x202080, temp_word, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        spark = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, temp_word, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
         if (spark) spark[2] = *g_effect_param_pointer_b;
-        spark = part_spawn_gravity_fade(obj + 0x10, g_default_vector, 2, 0x202080, (temp_word + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
+        spark = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, (temp_word + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
         if (spark) spark[2] = *g_effect_param_pointer_b;
         temp_word = (int)delta;
-        FastVecSub((void *)temp_word, obj + 0x10, previous);
+        FastVecSub((void *)temp_word, obj->position, previous);
         FastVecScale((char *)temp_word, (char *)temp_word, 0.1f);
         qcopy(temp, previous);
         tracking_delta = (float *)temp_word;
@@ -137,7 +138,7 @@ target_done:
             FastVecAdd(temp, temp, tracking_delta);
         }
         if (g_frame_l00_counter % 10 == 0) {
-            spark = part_spawn_gravity_fade(obj + 0x10, g_default_vector, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
+            spark = part_spawn_gravity_fade(obj->position, g_default_vector, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
             if (spark) spark[2] = *g_effect_param_pointer_a;
         }
         ref_L00_003ED198_00(homing_shot_draw_trail, obj);
@@ -150,8 +151,8 @@ target_done:
         ref_L00_003ED198_00(homing_shot_draw_trail, obj);
         break;
     }
-    if (*(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f ||
-        *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f ||
-        *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f)
+    if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
+        obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
+        obj->position[2] < 2.0f || obj->position[2] > 1021.0f)
         DeleteMoby(obj);
 }

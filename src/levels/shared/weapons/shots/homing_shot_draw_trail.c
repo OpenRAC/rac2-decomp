@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int EffectVectorWord __attribute__((mode(TI)));
 typedef union { float v[4]; EffectVectorWord word; } EffectVector;
 typedef struct {
@@ -37,13 +38,13 @@ typedef struct {
 } RibbonState;
 
 /* Draws the glowing streak behind the homing shot. */
-void homing_shot_draw_trail(char *object) {
+void homing_shot_draw_trail(Moby *object) {
     EffectPacket packet;
     EffectVector camera_delta;
     EffectVector segment;
     EffectVector midpoint;
     EffectVector normal;
-    RibbonState *state = *(RibbonState **)(object + 0x68);
+    RibbonState *state = object->pvars;
     char *position;
     int i;
 
@@ -58,7 +59,7 @@ void homing_shot_draw_trail(char *object) {
     }
     state->scroll += 0.1f;
     if (state->scroll >= 4.0f) state->scroll -= 4.0f;
-    position = object + 0x10;
+    position = object->position;
     FastVecSub(&camera_delta, position, g_camera_l00_position);
     vec_scale_to_length(&segment, &state->axis, -2.0f);
     FastVecAdd(&midpoint, position, &segment);

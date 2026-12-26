@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float direction[4];
@@ -21,11 +22,11 @@ extern void *part_spawn_limited_blast(void *, void *, int, int, int, int, int, i
 extern int coll_process_hit(void *, int, int, void *, float);
 
 /* Makes an explosion: hurts every living object in the level except a few excluded ones, then plays the blast effect. */
-void moby_explode_damage_nearby(unsigned char *object)
+void moby_explode_damage_nearby(Moby *object)
 {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     int i;
-    unsigned char *target;
+    Moby *target;
     Impact impact;
     impact.flags = 0x810000;
     impact.enabled = 1;
@@ -36,14 +37,14 @@ void moby_explode_damage_nearby(unsigned char *object)
     impact.direction[3] = 5627.9248046875f;
     impact.kind = 3;
     impact.mode = 2;
-    impact.object_class = *(u16 *)(object + 0xAA);
+    impact.object_class = (u16)object->oclass;
     for (i = 0; (target = g_target_l05_list[i]) != 0; i++) {
-        if (target[0x31] != 0 && target != 0 && target[0x20] != 0xFE &&
-            target[0x20] != 0xFD && *(s16 *)(target + 0xAA) != 0xCBE &&
-            *(s16 *)(target + 0xAA) != 0x110A)
+        if (target->in_view != 0 && target != 0 && target->state != 0xFE &&
+            target->state != 0xFD && target->oclass != 0xCBE &&
+            target->oclass != 0x110A)
             QueueMobyImpact(target, &impact);
     }
-    part_spawn_limited_blast(object + 0x10, object, 0, 50, 30, 30, 30, 40,
+    part_spawn_limited_blast(object->position, object, 0, 50, 30, 30, 30, 40,
                       1, 1, 1, 1, 67, 4.0f);
-    coll_process_hit(object + 0x10, 1, *(int *)(state + 0x20), &impact, g_moby_explode_damage_radius);
+    coll_process_hit(object->position, 1, *(int *)(state + 0x20), &impact, g_moby_explode_damage_radius);
 }

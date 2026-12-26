@@ -11,6 +11,7 @@
  * by owner ruling); a literal 1 there is shared by cse with the later D_L04_001B0A24 == 1 test.
  * `half` holds the 0.5f rounding offset per row, so loop.c does not hoist it. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_race_controller __attribute__((sda));
 extern s32 g_race_extra_ticks __attribute__((sda));
@@ -93,7 +94,7 @@ s32 DrawRaceStandingsHud_us2(void) {
     u8 *vars = *(u8 **)(controller + 0x68);
     s32 row = 0, bottom, ahead, player_seen = 0;
     s32 rank, time, y, lap, flag;
-    u8 *racer;
+    Moby *racer;
     f32 alpha, fy, angle, fade;
     char *str, *str2, *str3;
     void *sprite;
@@ -176,14 +177,14 @@ tick:
         rank = 0;
         time = 0;
         y = row * 15 - scroll;
-        if (*(s16 *)(racer + 0xAA) == 0xBBC) {
+        if (racer->oclass == 0xBBC) {
             if (y <= 138) { y = 138; g_hud_top_scroll_stopped = 1; }
             rank = *(s32 *)(vars + 0x320);
             time = g_race_time_ticks;
             player_seen = 1;
             racer = *(u8 **)(vars + 0x3A0);
-        } else if (*(s16 *)(racer + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-            u8 *rs = *(u8 **)(racer + 0x68);
+        } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
+            u8 *rs = racer->pvars;
             rank = *(u8 *)(rs + 0xA2);
             time = *(s32 *)(rs + 0x1A0);
             racer = *(u8 **)(rs + 0x1A4);

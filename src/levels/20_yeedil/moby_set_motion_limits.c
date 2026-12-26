@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -38,8 +38,8 @@ void moby_set_motion_limits(char *moby) {
 }
 
 /* Sets the motion limits of a moby like the function above, and also stores an extra range value. */
-void moby_set_motion_limits_range(char *moby, float range) {
-    char *state = *(char **)(moby + 0x68);
+void moby_set_motion_limits_range(Moby *moby, float range) {
+    char *state = moby->pvars;
 
     moby_set_controller_speed_limits(moby, g_motion_range_accel * 0.000277777785f,
                   g_motion_range_speed * 0.0166666675f,
@@ -59,12 +59,12 @@ extern void part_draw_glow_quad(char *, int);
 extern void DrawTaperedBeam(TI128 *, char *, int, int, float, float);
 
 /* Leaves a short glowing trail behind a moving moby. */
-void part_add_moby_glow_trail(char *moby) {
+void part_add_moby_glow_trail(Moby *moby) {
     TI128 position;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
-    part_draw_glow_quad(moby + 0x10, g_moby_glow_trail_texture);
-    position = *(TI128 *)(moby + 0x10);
+    part_draw_glow_quad(moby->position, g_moby_glow_trail_texture);
+    position = *(TI128 *)moby->position;
     DrawTaperedBeam(&position, state + 0x10, g_moby_glow_trail_texture, 3,
                       *(float *)(state + 0x74), 0.25f);
 }
@@ -74,12 +74,12 @@ extern float g_moby_smooth_value __attribute__((sda));
 extern void value_set_and_smooth(void *, void *, int, int, float);
 
 /* Counts up a frame counter on the moby, up to its limit, and plays its looping animation. */
-void moby_advance_frame_counter(char *moby) {
-    char *state = *(char **)(moby + 0x68);
-    unsigned short frameCount = *(unsigned short *)(moby + 0x96);
+void moby_advance_frame_counter(Moby *moby) {
+    char *state = moby->pvars;
+    unsigned short frameCount = moby->state_time;
 
     if (frameCount <= 0xFFFE) {
-        *(unsigned short *)(moby + 0x96) = frameCount + 1;
+        moby->state_time = frameCount + 1;
     }
     value_set_and_smooth(moby, state + 0x2B0, 2, 1, g_moby_smooth_value);
 }
@@ -120,19 +120,19 @@ extern void part_spawn_growing_puff(char *, char *, int, int, int, float);
 
 /* Spawns a small particle at the moby with random speed and lifetime. */
 void part_spawn_shard(char *mobyArg) {
-    char *moby = mobyArg;
+    Moby *moby = mobyArg;
     float speed;
     int lifetime;
     int colors[2];
 
     speed = math_random_float_range(g_shard_speed_min, g_shard_speed_max) * 210000.0f;
     lifetime = math_random_int_range(0x14, 0x50);
-    if (*(short *)(moby + 0xAA) == 0xB5A /* moby class 2906 */) {
+    if (moby->oclass == 0xB5A /* moby class 2906 */) {
         colors[0] = g_shard_puff_color_a;
         colors[1] = g_shard_color;
     } else {
         colors[0] = g_shard_color_a;
         colors[1] = g_shard_color_b;
     }
-    part_spawn_growing_puff(moby + 0x10, g_effect_color_table, g_shard_puff_color_a, g_shard_puff_color_b, lifetime, speed);
+    part_spawn_growing_puff(moby->position, g_effect_color_table, g_shard_puff_color_a, g_shard_puff_color_b, lifetime, speed);
 }

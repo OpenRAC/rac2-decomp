@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void tracked_target_offsets_update(void *);
 extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update(void *);
@@ -34,7 +35,7 @@ void target_spark_effect_update(char *moby) {
     qcopy_nc(moby + 0x10, g_hero_state);
     for (i = 0; i < 30; i++) {
         char *slot;
-        char *hit_moby;
+        Moby *hit_moby;
         int is_dead;
 
         if (!g_target_spark_slots[i].target)
@@ -56,9 +57,9 @@ void target_spark_effect_update(char *moby) {
             count = coll_process_hit(target + 0x10, 0, target, 0, 8.0f);
             for (j = 0; j < count; j++) {
                 hit_moby = g_target_spark_hit_mobys[j];
-                if ((*(unsigned short *)(hit_moby + 0x34) & 0x1000) && hit_moby &&
-                    *(unsigned char *)(hit_moby + 0x20) != 254 && *(unsigned char *)(hit_moby + 0x20) != 253 &&
-                    *(short *)(*(char **)(hit_moby + 0x24) + 0x46) == 5)
+                if ((hit_moby->flags & 0x1000) && hit_moby &&
+                    hit_moby->state != 254 && hit_moby->state != 253 &&
+                    *(short *)(hit_moby->pclass + 0x46) == 5)
                     goto collide;
             }
         }

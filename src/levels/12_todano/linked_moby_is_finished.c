@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L12_0041E3E8 is defined in L12_0041E3E8-update-g8.c. */
 
 /* Tells if the given moby has reached its final state. */
-s32 linked_moby_is_finished(u8 *self) {
-    return *(u8 *)(self + 0x20) == 3;
+s32 linked_moby_is_finished(Moby *self) {
+    return self->state == 3;
 }
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
@@ -16,16 +17,16 @@ extern void part_spawn_masked_debris(void *, s32, void *, f32, f32, f32, f32, s3
 
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound. */
 void linked_moby_trigger_burst(u8 *moby) {
-    u8 *self = moby;
+    Moby *self = moby;
     f32 vec[4];
     u16 raw_id;
 
-    FastVecSub(vec, (f32 *)(self + 0x10), (f32 *)g_hero_position);
+    FastVecSub(vec, self->position, (f32 *)g_hero_position);
     vec_transform_and_set_height((char *)self, (char *)vec, (char *)vec, 0, 0.0f);
     vec_scale_to_length(vec, vec, 0.10000000894069672f);
     part_spawn_masked_debris(self, 31, vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
 
-    raw_id = *(u16 *)(self + 0xB2);
+    raw_id = (u16)self->uid;
     if (raw_id & 1) {
         u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
         u8 packed = *counter;
@@ -70,15 +71,15 @@ extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
    other than the current one (+0x2B0) that it can see: both ends are raised by 0.5, and a
    zero result from the sight test means clear. Returns that point's index, or the current
    one when none is clear. */
-s32 path_find_visible_point(u8 *object)
+s32 path_find_visible_point(Moby *object)
 {
     f32 from[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     s32 *list = g_path_zone_table[*(s32 *)(state + 0x298)];
     s32 i;
 
-    qcopy(from, object + 0x10);
+    qcopy(from, object->position);
     from[2] += 0.5f;
     for (i = 0; i < list[0]; i++) {
         if (i == *(s32 *)(state + 0x2B0))
@@ -99,8 +100,8 @@ extern f32 math_fabs(f32);
 extern f32 vec_distance_xy(void *, void *);
 
 /* Looks along the path for a point at the hero's height that the hero is close to, and remembers it as the target point. */
-void path_find_nearby_point_at_hero_height(u8 *self) {
-    u8 *state = *(u8 **)(self + 0x68);
+void path_find_nearby_point_at_hero_height(Moby *self) {
+    u8 *state = self->pvars;
     s32 i = *(s32 *)(state + 0x2B4) + 1;
     u32 *entry = g_path_zone_table[*(s32 *)(state + 0x298)];
 
@@ -124,11 +125,11 @@ extern void func_L12_0031E1D0(u8 *, s32, s32);
 
 /* Waits for the hero to enter its zone, then marks the level event and moves on. */
 void zone_event_trigger_update(u8 *moby) {
-    u8 *self = moby;
+    Moby *self = moby;
     s32 *vars;
 
-    if (*(u8 *)(self + 0x20) == 0) {
-        vars = *(s32 **)(self + 0x68);
+    if (self->state == 0) {
+        vars = self->pvars;
         if (*vars != -1) {
             if (IsPointInCuboid(g_hero_position, *vars) != 0) {
                 g_zone_event_flag = 1;
@@ -148,15 +149,15 @@ extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u
 /* Retail tests the first allocation again after its second and third calls;
  * preserve that behavior instead of changing the test to the newer pointer. */
 /* Sprays three small spark particles upward from the object. */
-void part_spawn_three_sparks(u8 *self)
+void part_spawn_three_sparks(Moby *self)
 {
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     f32 pos[4];
     f32 velocity[4];
     u8 *spark1;
     u8 *spark2;
 
-    qcopy(pos, self + 0x10);
+    qcopy(pos, self->position);
     pos[2] = *(f32 *)(state + 0x7C);
     math_random_planar_offset(velocity, 0.5f);
     velocity[2] = 0.083333336f;

@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
 extern u8 g_moby_l11_script_data_2[];
 extern void func_300150(void *);
 extern void func_2F8AD0(void *, void *);
@@ -17,9 +15,9 @@ extern u8 g_music_state[];
 
 /* Ends the arena controller's frame: bumps its frame counter, runs the level script and a closing
    helper (PAL: 50 Hz timings). */
-void arena_end_frame_pal(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
-    u16 *counter = (u16 *)(obj + 0x96);
+void arena_end_frame_pal(Moby *obj) {
+    u8 *state = obj->pvars;
+    u16 *counter = (u16 *)&obj->state_time;
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(char *a, int *b, char *c);
@@ -15,25 +15,25 @@ extern void DeleteMoby(char *arg);
 extern TI128 g_hero_l00_position;
 
 /* Per-frame update of a flying shot: it moves along its velocity until a timer ends, then removes itself. (PAL: 50 Hz timings) */
-void flying_l00_shot_update_pal(char *moby)
+void flying_l00_shot_update_pal(Moby *moby)
 {
-    int *vars = *(int **)(moby + 104);
-    unsigned char state = *(unsigned char *)(moby + 32);
+    int *vars = moby->pvars;
+    unsigned char state = moby->state;
     TI128 old_position;
     char *position;
 
     switch (state) {
     case 0:
-        moby[32] = 1;
+        moby->state = 1;
     case 1:
-        position = moby + 16;
+        position = moby->position;
         *(TI128 *)&old_position = *(TI128 *)position;
         FastVecAdd(position, vars, position);
         vec_transform_or_copy(position, position);
         part_steer_effect_direction(vars[7], vars, 0);
         sheep_shot_resolve_hit_pal(moby, &old_position);
         if (fast_dec_word_timer((char *)vars + 16) != 0)
-            moby[32] = 2;
+            moby->state = 2;
         break;
     case 2:
         table_clear_entry_flag(vars[7]);

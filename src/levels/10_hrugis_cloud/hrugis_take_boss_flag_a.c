@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_boss_flag_a __attribute__((sda));
 extern s32 g_boss_flag_b __attribute__((sda));
@@ -31,7 +32,7 @@ void hrugis_init_group_states(u8 *group) {
     s32 i;
     u8 *id_list;
     u16 *id_ptr;
-    u8 *moby;
+    Moby *moby;
 
     g_boss_flag_a = 0;
     clear_ptr = (s32 *)g_group_state_buffer;
@@ -47,7 +48,7 @@ void hrugis_init_group_states(u8 *group) {
     id_ptr = (u16 *)id_list;
     do {
         moby = g_moby_pool_base + ((*id_ptr & 0x7FFF) << 8);
-        moby[0x20] = 1;
+        moby->state = 1;
         if ((s16)*id_ptr < 0)
             break;
         id_ptr++;
@@ -62,7 +63,7 @@ extern void func_0032AF78(s32 a0);
    effect slots at +0x2C4 and +0x2C0 of each record. */
 void hrugis_release_group_effects(u8 *group) {
     u16 *id_ptr;
-    u8 *moby;
+    Moby *moby;
     u8 *vars;
     u8 *id_list;
     u32 child_vars;
@@ -73,7 +74,7 @@ void hrugis_release_group_effects(u8 *group) {
     id_ptr = (u16 *)id_list;
     do {
         moby = g_moby_pool_base + ((*id_ptr & 0x7FFF) << 8);
-        vars = *(u8 **)(moby + 0x68);
+        vars = moby->pvars;
         if (*(u8 **)(vars + 0x2C4) != 0) {
             func_0032BD98((s32)*(u8 **)(vars + 0x2C4), vars + 0x370);
             func_0032BD98((s32)*(u8 **)(vars + 0x2C4), vars + 0x3B0);

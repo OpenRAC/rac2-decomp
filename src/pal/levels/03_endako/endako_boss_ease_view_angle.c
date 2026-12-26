@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 extern u8 *cam_alloc_override_slot_pal(s32 a0);
 extern f32 fast_arc_tan(f32 a, f32 b);
 extern f32 FastAddRotations(f32 a, f32 b);
@@ -17,7 +14,7 @@ extern u8 *g_endako_boss_state_ptr __attribute__((nosda));
 
 /* Eases the camera view angle toward the angle between the boss and the hero, then sets the
    camera override's tilt from it. */
-void endako_boss_ease_view_angle_pal(u8 *entity) {
+void endako_boss_ease_view_angle_pal(Moby *entity) {
     u8 *state;
     u8 *obj;
     u8 *parts;
@@ -29,8 +26,8 @@ void endako_boss_ease_view_angle_pal(u8 *entity) {
     f32 first;
     f32 local;
 
-    state = *(u8 **)(entity + 0x68);
-    if (entity[0x95] < 2)
+    state = entity->pvars;
+    if (entity->behavior < 2)
         return;
     if (*(u8 **)(state + 0x2C8) == 0)
         *(u8 **)(state + 0x2C8) = cam_alloc_override_slot_pal(5);
@@ -39,8 +36,8 @@ void endako_boss_ease_view_angle_pal(u8 *entity) {
     *(f32 *)obj = x;
     *(f32 *)(*(u8 **)(state + 0x2C8) + 4) = y; }
 
-    arg_a = *(f32 *)(entity + 0x10) - g_hero_state.x;
-    arg_b = *(f32 *)(entity + 0x14) - g_hero_state.y;
+    arg_a = entity->position[0] - g_hero_state.x;
+    arg_b = entity->position[1] - g_hero_state.y;
     parts = *(u8 **)(g_endako_boss_state_ptr + 0x70);
     first = fast_arc_tan(arg_a, arg_b);
     /* The base moves on between the two reads: combine cannot then fold the

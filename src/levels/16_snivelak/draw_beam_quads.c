@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
@@ -16,15 +17,15 @@ extern float g_quad_uv_x_table[] __attribute__((sda));
 extern float g_quad_uv_y_table[] __attribute__((sda));
 
 /* Draws the object's 25-unit beam along its heading: a wide tinted quad, then a narrow white core. */
-void DrawBeamQuads(char *object)
+void DrawBeamQuads(Moby *object)
 {
     BeamWorkspace local;
     int i, j;
-    ((float *)&local.direction)[0]=FastCos(*(float *)(object+0xf8))*25.0f;
-    ((float *)&local.direction)[1]=FastSin(*(float *)(object+0xf8))*25.0f;
+    ((float *)&local.direction)[0]=FastCos(object->rot[2])*25.0f;
+    ((float *)&local.direction)[1]=FastSin(object->rot[2])*25.0f;
     ((float *)&local.direction)[2]=0.0f;
-    FastVecAdd(&local.end,object+0x10,&local.direction);
-    FastVecSub(&local.firstSide,object+0x10,g_camera_l16_position);
+    FastVecAdd(&local.end,object->position,&local.direction);
+    FastVecSub(&local.firstSide,object->position,g_camera_l16_position);
     FastVecSub(&local.secondSide,&local.end,g_camera_l16_position);
     FastVecCross(&local.firstSide,&local.firstSide,&local.direction);
     vec_scale_to_length(&local.firstSide,&local.firstSide,0.15f);
@@ -39,16 +40,16 @@ void DrawBeamQuads(char *object)
         local.packet.uv[i][0] = g_quad_uv_x_table[i * 2];
         local.packet.uv[i][1] = g_quad_uv_y_table[i * 2];
     }
-    FastVecSub(&local.scratch,object+0x10,&local.firstSide);
+    FastVecSub(&local.scratch,object->position,&local.firstSide);
     local.packet.vertices[0]=local.scratch;
-    FastVecAdd(&local.scratch,object+0x10,&local.firstSide);
+    FastVecAdd(&local.scratch,object->position,&local.firstSide);
     local.packet.vertices[1]=local.scratch;
     FastVecSub(&local.scratch,&local.end,&local.secondSide);
     local.packet.vertices[2]=local.scratch;
     FastVecAdd(&local.scratch,&local.end,&local.secondSide);
     local.packet.vertices[3]=local.scratch;
     draw_world_quad(&local.packet,0,0);
-    FastVecSub(&local.firstSide,object+0x10,g_camera_l16_position);
+    FastVecSub(&local.firstSide,object->position,g_camera_l16_position);
     FastVecSub(&local.secondSide,&local.end,g_camera_l16_position);
     FastVecCross(&local.firstSide,&local.firstSide,&local.direction);
     vec_scale_to_length(&local.firstSide,&local.firstSide,0.05f);
@@ -63,9 +64,9 @@ void DrawBeamQuads(char *object)
         local.packet.uv[j][0] = g_quad_uv_x_table[j * 2];
         local.packet.uv[j][1] = g_quad_uv_y_table[j * 2];
     }
-    FastVecSub(&local.scratch,object+0x10,&local.firstSide);
+    FastVecSub(&local.scratch,object->position,&local.firstSide);
     local.packet.vertices[0]=local.scratch;
-    FastVecAdd(&local.scratch,object+0x10,&local.firstSide);
+    FastVecAdd(&local.scratch,object->position,&local.firstSide);
     local.packet.vertices[1]=local.scratch;
     FastVecSub(&local.scratch,&local.end,&local.secondSide);
     local.packet.vertices[2]=local.scratch;

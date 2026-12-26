@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 /* func_PAL_L00_00391958 lives in L00_00391958-g8.c. */
@@ -15,8 +15,8 @@ extern int FastTweenColor(int, int, float), FloatToInt(float);
 extern void gravity_offset_position(void *, float *, float *, float);
 extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 /* func_PAL_L00_00392250, the PAL copy of func_L00_0038F178: the same C, where the kind, duration and size take the 50 Hz scale, 0.016666668f becomes 0.020000001f and 0.0011111111f becomes 0.0016000001f. */
-void part_emit_sparkle_pal(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void part_emit_sparkle_pal(Moby *actor) {
+    char *state = actor->pvars;
     float offset[4], velocity[4], jitter[4];
     float *jitter_point, *velocity_point;
     int first_color, last_color, kind, duration, size, count;
@@ -37,8 +37,8 @@ void part_emit_sparkle_pal(char *actor) {
         kind = FloatToInt(((math_random_float_range(0.0f, 1.0f) + 1.0f) * 5.0f + 2.0f) * 0.16666667f);
         duration = FloatToInt(((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 150.0f + 2.0f) * 0.16666667f);
         size = FloatToInt(((math_random_float_range(-0.5f, 0.5f) + 1.0f) * 50.0f + 2.0f) * 0.16666667f);
-        gravity_offset_position(actor + 0x10, velocity_point, velocity_point, (float)duration * 0.0016000001f);
-        part_spawn_trail(actor + 0x10, offset, velocity_point, first_color, last_color, kind, duration, size, 0x10019);
+        gravity_offset_position(actor->position, velocity_point, velocity_point, (float)duration * 0.0016000001f);
+        part_spawn_trail(actor->position, offset, velocity_point, first_color, last_color, kind, duration, size, 0x10019);
     } while (count >= 0);
 }
 
@@ -62,24 +62,22 @@ extern void *F6eb4f363_FUN_002BF728(char *object, char *local, float amount, flo
 /* func_00304AD0 uses the profile in 00304AD0-g8-qcopy.c. */
 
 /* Sometimes spawns a small puff of bubbles on the ground under the object. */
-void part_spawn_random_bubble_pal(char *object)
+void part_spawn_random_bubble_pal(Moby *object)
 {
     char local[16];
     float base;
-    int value = *(int *)(object + 104);
+    int value = (int)object->pvars;
 
     if (F6eb4f363_FUN_002A77E0(4))
         return;
-    base = F6eb4f363_FUN_002A90F8(object + 16, local);
+    base = F6eb4f363_FUN_002A90F8(object->position, local);
     F6eb4f363_FUN_00282D30(local, value, 0.25f);
-    F6eb4f363_FUN_002BF728(object + 16, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
+    F6eb4f363_FUN_002BF728(object->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
 }
 
 
 extern int math_random_int_below(int mode);
 typedef int TI128 __attribute__((mode(TI)));
-typedef unsigned char u8;
-typedef float f32;
 typedef struct {
     u8 pad00[0x23];
     u8 field23;
@@ -101,16 +99,16 @@ extern float IntToFloat(int);
 extern int FastDecTimer(short *);
 
 /* Per-frame update of a drifting spark particle: sheds colored sparks, slows down, and removes itself when it fades or leaves the map (PAL). */
-void spark_particle_update_pal(char *object)
+void spark_particle_update_pal(Moby *object)
 {
     ParticleUpdateColors colors;
     ParticleUpdateVector direction, random;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int enabled = 1;
     if (*(int *)(state + 0x20) != 0)
         if (math_random_int_below(2))
             enabled = 0;
-    if ((*(unsigned char *)(object + 0xBC) & 1) && enabled) {
+    if ((object->unk_BC & 1) && enabled) {
         int color;
         colors = g_spark_particle_colors;
         random.quad = 0;
@@ -119,29 +117,29 @@ void spark_particle_update_pal(char *object)
         random.f[2] = math_random_float_range(-1.0f, 1.0f);
         direction.quad = random.quad;
         vec_scale_to_length(&direction, &direction, 0.020000001f);
-        if (*(unsigned char *)(object + 0xBC) & 0xFE) {
+        if (object->unk_BC & 0xFE) {
             color = gfx_swap_packed_color_channels(colors.color[math_random_int_below(4)],
-                                *(unsigned char *)(object + 0xBC) >> 1);
-            part_spawn_scaling(object + 0x10, &direction, color,
-                         gfx_swap_packed_color_channels(0x4FFF, *(unsigned char *)(object + 0xBC) >> 1),
+                                object->unk_BC >> 1);
+            part_spawn_scaling(object->position, &direction, color,
+                         gfx_swap_packed_color_channels(0x4FFF, object->unk_BC >> 1),
                          37, 50, 120, 1);
         } else {
-            part_spawn_scaling(object + 0x10, &direction, colors.color[math_random_int_below(4)],
+            part_spawn_scaling(object->position, &direction, colors.color[math_random_int_below(4)],
                          0x4FFF, 37, 50, 120, 1);
         }
     }
-    *(float *)(object + 0xF0) = FastAddRotations(*(float *)(object + 0xF0), *(float *)(state + 0x10));
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), *(float *)(state + 0x14));
-    FastVecAdd(object + 0x10, object + 0x10, state);
+    object->rot[0] = FastAddRotations(object->rot[0], *(float *)(state + 0x10));
+    object->rot[1] = FastAddRotations(object->rot[1], *(float *)(state + 0x14));
+    FastVecAdd(object->position, object->position, state);
     moby_mix_on_inner_data(object, state, state, 0.00584f);
-    if (*(float *)(object + 0x10) < 0.0f || *(float *)(object + 0x14) < 0.0f ||
-        *(float *)(object + 0x18) < 0.0f) {
+    if (object->position[0] < 0.0f || object->position[1] < 0.0f ||
+        object->position[2] < 0.0f) {
         DeleteMoby((NativeUpdate775View *)object);
         return;
     }
     if (*(short *)(state + 0x18) < *(short *)(state + 0x1A) / 4) {
         float amount = IntToFloat(*(short *)(state + 0x18));
-        *(float *)(object + 0x2C) = *(float *)(state + 0x1C) * amount /
+        object->scale = *(float *)(state + 0x1C) * amount /
                                   IntToFloat(*(short *)(state + 0x1A) / 4);
     }
     if (FastDecTimer((short *)(state + 0x18)))
@@ -174,13 +172,13 @@ extern void anim_start_blended_pal(void *, int, int, int), level_start_timed_obj
 extern char *visibomb_create_missile_pal(char *, char *, float, float);
 extern int PlayMobySound(int, int, char *);
 /* Starts the tether when the shared input and movement gates permit it. */
-void visibomb_gun_update_pal(char *actor) {
+void visibomb_gun_update_pal(Moby *actor) {
     int *state;
     int ready;
     float point[4];
     float heading, pitch;
     if (!actor) return;
-    state = *(int **)(actor + 0x68);
+    state = actor->pvars;
     ready = 1;
     fast_dec_word_timer(state);
     if (g_hero_state.level == 29) { if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0; }
@@ -193,14 +191,14 @@ void visibomb_gun_update_pal(char *actor) {
     pitch = 0.0f;
     heading = g_hero_state.heading;
     if (g_hero_state.platform == 1 || g_hero_state.special) {
-        pitch = fast_arc_tan(vec_length_xy(actor + 0xD0), *(float *)(actor + 0xD8));
+        pitch = fast_arc_tan(vec_length_xy(actor->rot_rows[1]), actor->rot_rows[1][2]);
         vec_build_spherical_offset(point, 0.6f, heading, -pitch);
-        FastVecAdd(point, point, actor + 0x10);
+        FastVecAdd(point, point, actor->position);
     } else {
         vec_build_spherical_offset(point, 0.6f, heading, -pitch);
-        FastVecAdd(point, point, actor + 0x10);
+        FastVecAdd(point, point, actor->position);
     }
-    if (*(unsigned char *)(actor + 0x43) != 3) anim_start_blended_pal(actor, 3, 0, 0);
+    if (actor->next_seq != 3) anim_start_blended_pal(actor, 3, 0, 0);
     level_start_timed_object_once_pal();
     *(char **)(state + 1) = visibomb_create_missile_pal(actor, (char *)point, heading, pitch);
     if (g_statistics_table.launches < 0xFFFF) g_statistics_table.launches++;
@@ -212,6 +210,6 @@ void visibomb_gun_update_pal(char *actor) {
 denied:
     if (g_pad_state.buttons & g_hero_state.buttons) PlayMobySound(0, 0, actor);
 finish:
-    if ((*(unsigned char *)(actor + 0x60) & 2) && *(u8 *)(actor + 0x43) != 1) anim_start_blended_pal(actor, 1, 0, 0);
-    *(unsigned short *)(actor + 0x34) |= 4;
+    if ((actor->anim_flags & 2) && actor->next_seq != 1) anim_start_blended_pal(actor, 1, 0, 0);
+    actor->flags |= 4;
 }

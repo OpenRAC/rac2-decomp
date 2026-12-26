@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char *D_L20_001B2F9C_1 __attribute__((sda));
 
 extern float g_burst_trigger_progress __attribute__((sda));
@@ -31,16 +32,16 @@ extern void DeleteMoby(char *);
 
 /* Updates moby class 4890: waits for its trigger, puts out a burst of effects and a sound, then removes itself after a short timer. */
 void triggered_l20_burst_update(char *moby_arg) {
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     char *vars;
     f32 effect_pos[4];
     f32 zero;
     f32 size;
     int value;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         func_0032F5B0(moby, 1, -1);
         break;
@@ -54,7 +55,7 @@ void triggered_l20_burst_update(char *moby_arg) {
             func_0032F5B0(moby, 2, -1);
             break;
         }
-        *(u8 *)(moby + 0xA8) = value;
+        moby->hit_slot = value;
         value = *(int *)(vars + 4);
         if (value <= 0) {
             break;
@@ -76,9 +77,9 @@ void triggered_l20_burst_update(char *moby_arg) {
         zero = 0.0f;
         size = 3.0f;
         vec_local_offset_to_world(moby, (char *)effect_pos, zero, zero, size);
-        if (*(u8 *)(moby + 0x31) != 0 && g_burst_trigger_progress < 0.9f) {
+        if (moby->in_view != 0 && g_burst_trigger_progress < 0.9f) {
             SpawnExplosionEffects(moby, g_effect_color_table, effect_pos, zero, zero, 10, 3, 16,
-                          1.0f, 0.5f, 9.0f, *(f32 *)(moby + 0x2C) * 1.3f, -1, 15.0f,
+                          1.0f, 0.5f, 9.0f, moby->scale * 1.3f, -1, 15.0f,
                           0, 1, -1, 0, 0);
             part_spawn_masked_debris(moby, 1, (float *)D_L20_001A8F20_1, size, 6.0f, size, 6.0f, 0xFF);
         } else {
@@ -90,9 +91,9 @@ void triggered_l20_burst_update(char *moby_arg) {
         break;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            *(u16 *)(moby + 0x34) |= 1;
-            *(u32 *)(moby + 0x98) = 0;
-            *(u8 *)(moby + 0x31) = 0;
+            moby->flags |= 1;
+            moby->collision = 0;
+            moby->in_view = 0;
             *(u32 *)(vars + 8) = 0x78;
         }
         if (fast_dec_word_timer(vars + 8) != 0) {

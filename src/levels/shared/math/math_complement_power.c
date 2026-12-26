@@ -1,17 +1,13 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 #define RAC2_T_V4_F36D8A248
 #define RAC2_T_M4_F36D8A248
 #define RAC2_T_SRC_F66766F2B
 #define RAC2_T_LIST_F66766F2B
 
-typedef int s32;
 
-typedef float f32;
 
-typedef unsigned char u8;
 
 typedef struct {
     f32 x, y, z, w;
@@ -76,7 +72,6 @@ typedef struct SmallSlotReset128Owner {
     int active_14c;
 } SmallSlotReset128Owner;
 
-typedef unsigned int u32;
 
 typedef struct {
     u8 prefix[0x40];
@@ -107,7 +102,6 @@ extern void func_00283788_2(M4 *, M4 *, V4 *);
 
 extern void func_002AB6D8_2(M4 *, V4 *);
 
-extern SourceView *CreateMoby(short);
 
 extern void func_0029F338_3(void *object);
 
@@ -312,19 +306,19 @@ void coll_push_vector_from_negative_axes(Quadword *basis, Quadword *vec)
 
 
 /* Tells if an object is missing or has the class 502 identity; objects that fail the engine check count as true. */
-int moby_is_missing_or_class_502(const unsigned char *moby) {
+int moby_is_missing_or_class_502(Moby *moby) {
     if (moby == 0)
         return 0;
     if (moby_is_in_special_class_range((char *)moby) != 0)
-        return *(const signed short *)(moby + 0xAA) == 0x1F6 /* moby class 502 */;
+        return *(const signed short *)&moby->oclass == 0x1F6 /* moby class 502 */;
     return 1;
 }
 
 /* One fixed ordinary scalar query. Signed halfword width, offset and
    equality constant are measured; no original class or field-name claim. */
 /* Tells if an object is an Ammo pickup. */
-int moby_is_ammo(const unsigned char *moby) {
-    return *(const signed short *)(moby + 0xAA) == MOBY_CLASS_AMMO;
+int moby_is_ammo(Moby *moby) {
+    return *(const signed short *)&moby->oclass == MOBY_CLASS_AMMO;
 }
 
 /* func_L00_003200F8 is defined in L00_003200F8.c. */

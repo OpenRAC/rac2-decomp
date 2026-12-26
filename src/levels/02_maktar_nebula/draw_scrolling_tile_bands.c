@@ -1,6 +1,7 @@
 /* func_L02_003E7B58: -G8 so D_L02_001B0A00 (a small-data table) is a MACRO_ADDR la; the
  * assembler gives it the lui/addiu pair retail rematerialises in the texture loop. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { float point[3][4][4]; } StripGeometry __attribute__((aligned(16)));
 typedef struct {
@@ -20,7 +21,7 @@ extern void moby_compute_local_point(void *, void *, float, float, float);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws the three scrolling bands of pictures on the face of the slot machine. */
-void DrawScrollingTileBands(char *actor) {
+void DrawScrollingTileBands(Moby *actor) {
     StripGeometry geometry;
     StripPacket packet;
     char *state;
@@ -28,9 +29,9 @@ void DrawScrollingTileBands(char *actor) {
     float sample[4] __attribute__((aligned(16)));
     int band, piece;
     geometry = g_slot_strip_geometry;
-    state = *(char **)(actor + 0x68);
+    state = actor->pvars;
     flip = 0.0f;
-    if (*(unsigned short *)(actor + 0x34) & 0x8000) flip = 1.0f;
+    if (actor->flags & 0x8000) flip = 1.0f;
     packet.tex0[0] = flip;
     packet.tex0[1] = 0.0f;
     packet.tex0[2] = 1.0f - flip;

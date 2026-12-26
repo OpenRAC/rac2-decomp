@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 ref_L16_0041EBE8_00(s8 *);
 extern void ref_L16_0041EBE8_01(s8 *, s32, s32);
 extern f32 ref_L16_0041EBE8_02(f32);
@@ -13,14 +14,14 @@ extern f32 g_snivelak_swing_speed;
 extern f32 g_001B3AAC __attribute__((sda));
 
 /* Swings an object to a set angle with a bounce, then stops once it has settled. */
-void swing_to_angle_update_pal(s8 *moby) {
+void swing_to_angle_update_pal(Moby *moby) {
     f32 angle;
     f32 damped_velocity;
     f32 target_angle;
     f32 velocity;
     u8 state;
 
-    state = *(u8 *)(moby + 0x20);
+    state = moby->state;
     switch (state) {
     case 0:
         if (ref_L16_0041EBE8_00(moby) != 0) {

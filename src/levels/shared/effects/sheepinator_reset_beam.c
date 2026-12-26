@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Q128 __attribute__((mode(TI)));
 
 extern int g_sheepinator_l00_beam_reset_2[] MACRO_ADDR;
@@ -18,7 +19,7 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Resets the Sheepinator beam: sets up the start points of its twelve segments and clears its sparks. */
-void sheepinator_reset_beam(char *owner)
+void sheepinator_reset_beam(Moby *owner)
 {
     char local[16] __attribute__((aligned(16)));
     char *inner;
@@ -26,13 +27,13 @@ void sheepinator_reset_beam(char *owner)
     int i;
     int j;
 
-    inner = *(char **)(owner + 0x68);
+    inner = owner->pvars;
     if (g_sheepinator_l00_beam_reset_2[0] == 0)
         return;
     g_sheepinator_l00_beam_reset_2[0] = 0;
     rate = g_sheepinator_beam_range / IntToFloat(12);
     g_sheepinator_segment_length = rate;
-    FastVecScale(&local, owner + 0xC0, -rate);
+    FastVecScale(&local, owner->rot_rows, -rate);
     qcopy(&g_sheepinator_beam_points[0], inner);
     for (i = 10; i >= 0; i--) {
         FastVecAdd(&g_sheepinator_beam_points[11 - i], &g_sheepinator_beam_offsets[11 - i], &local);

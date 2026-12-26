@@ -1,5 +1,6 @@
 /* func_PAL_L03_003E8000, the PAL copy of func_L03_003E3A00: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L03_003E8000 draws the node puzzle's overlay: the route walked so far, a marker from the
    current node towards each neighbour already in the visited list, two labels, a pulsing
@@ -127,9 +128,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Draws the node puzzle HUD: the route walked so far, the two labels, a pulsing time bar, the step cells and the corner texts (PAL: 50 Hz timings). */
-void DrawPathPuzzleHud_pal(u8 *moby)
+void DrawPathPuzzleHud_pal(Moby *moby)
 {
-    PuzzleState *puzzle = *(PuzzleState **)(moby + 0x68);
+    PuzzleState *puzzle = moby->pvars;
     int color, i;
     float numerator, denominator, half, screen_scale;
 

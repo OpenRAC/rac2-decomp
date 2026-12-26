@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 extern u8 g_attachment_records[];
@@ -57,7 +58,6 @@ typedef struct {
 
 extern Hero g_hero_state;
 
-extern void *CreateMoby(int);
 extern void moby_transform_joint_point(void *, s32, void *);
 extern void func_002A0F48(u8 *);
 extern void copy_matrix3x4(u8 *, void *);
@@ -75,7 +75,7 @@ typedef struct {
    then poses it on the hand joint and picks its animation from the hero's state. */
 void hero_update_held_object(void) {
     Scratch s;
-    u8 *obj;
+    Moby *obj;
     u8 *p;
 
     if (g_hero_state.p1860 == 0) {
@@ -84,10 +84,10 @@ void hero_update_held_object(void) {
         if (obj == 0) {
             return;
         }
-        p = obj + 0x10;
+        p = obj->position;
         qcopy(p, &g_hero_state.q080);
-        qcopy(obj + 0xF0, &g_hero_state.q090);
-        *(u16 *)(obj + 0x32) = 0x40;
+        qcopy(obj->rot, &g_hero_state.q090);
+        obj->draw_dist = 0x40;
         *(u8 *)(g_hero_state.p1860 + 0x31) = 1;
         *(u8 *)(g_hero_state.p1860 + 0x30) = 0;
         *(u16 *)(g_hero_state.p1860 + 0x34) = 0;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_hero_l12_control_mode __attribute__((nosda));
 
@@ -40,7 +40,7 @@ extern State g_trail_slice_state;
 void todano_build_trail_slice_meshes(void)
 {
     int index;
-    void *obj;
+    Moby *obj;
     float scale;
     char *srcRow;
     int i;
@@ -57,13 +57,13 @@ void todano_build_trail_slice_meshes(void)
     }
     if (index != -1 && obj != 0) {
         if (g_trail_slice_state.entries[index] != 0) {
-            char *objPos = obj + 0x10;
-            char *objRot = obj + 0xC0;
+            char *objPos = obj->position;
+            char *objRot = obj->rot_rows;
             g_trail_slice_state.mesh = (int)g_trail_slice_mesh;
             srcRow = (char *)&g_trail_slice_source;
             rowOffset = 0x20;
             i = 3;
-            scale = *(float *)(obj + 0x2C) / *(float *)(*(int *)(obj + 0x24) + 0x24);
+            scale = obj->scale / *(float *)((int)obj->pclass + 0x24);
             for (; i >= 0; i--) {
                 matrix_mul_vec3((char *)(g_trail_slice_state.mesh + rowOffset), srcRow, objRot);
                 FastVecScale((char *)(g_trail_slice_state.mesh + rowOffset),
@@ -100,41 +100,41 @@ extern float g_homing_follower_free_side_speed __attribute__((sda));
 
 /* Moby class 4945 update. Per-state step of a homing object: state 0 starts it, state 1 steers it by the thing it
    follows (or just turns it) and then spins a short delay loop. */
-void homing_follower_update(char *object) {
-    char *state = *(char **)(object + 0x68);
+void homing_follower_update(Moby *object) {
+    char *state = object->pvars;
     float targetOffset[4];
     float sideDir[4];
     float push[4];
     float sideSpeed;
     int spinCount;
 
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         *(unsigned int *)(state + 0x5C) |= 4;
-        *(short *)(object + 0x7C) = 3;
+        object->parts_left = 3;
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (*(int *)(state + 0xE0) == -1 ||
             moby_is_state_two(g_homing_follower_check_moby_base + (*(int *)(state + 0xE0) << 8)) == 0) {
-            vec_scale_to_length(state + 0x30, object + 0xD0, -(g_homing_follower_free_speed * 0.016666668f));
-            *(float *)(object + 0x48) = g_homing_follower_free_side_speed;
+            vec_scale_to_length(state + 0x30, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
+            object->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (*(int *)(state + 0xE0) << 8), object + 0x10,
-                          object + 0xF0, targetOffset, sideDir);
+            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (*(int *)(state + 0xE0) << 8), object->position,
+                          object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
-            FastVecSub(push, targetOffset, object + 0x10);
+            FastVecSub(push, targetOffset, object->position);
             *(Quadword *)targetOffset = *(Quadword *)push;
             targetOffset[2] = 0.0f;
-            sideDir[0] = FastCos(*(float *)(object + 0xF8) + 4.7123895f);
-            sideDir[1] = FastSin(*(float *)(object + 0xF8) + 4.7123895f);
+            sideDir[0] = FastCos(object->rot[2] + 4.7123895f);
+            sideDir[1] = FastSin(object->rot[2] + 4.7123895f);
             sideDir[2] = 0.0f;
             sideSpeed = FastVecDot(targetOffset, sideDir);
-            push[0] = FastCos(*(float *)(object + 0xF8)) * sideSpeed * 0.1f;
-            push[1] = FastSin(*(float *)(object + 0xF8)) * sideSpeed * 0.1f;
+            push[0] = FastCos(object->rot[2]) * sideSpeed * 0.1f;
+            push[1] = FastSin(object->rot[2]) * sideSpeed * 0.1f;
             push[2] = 0.0f;
-            mat_combine_and_store(state + 0x20, push, object + 0xF0, object + 0xF0);
-            *(float *)(object + 0x48) = sideSpeed * 59.999996f;
+            mat_combine_and_store(state + 0x20, push, object->rot, object->rot);
+            object->anim_speed = sideSpeed * 59.999996f;
         }
         spinCount = 6;
         while (--spinCount >= 0)

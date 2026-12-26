@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int PlayMobySound(int, int, char *);
 /* Observed eight GPR arguments, two FP arguments and four stack words. */
 extern void *SpawnExplosion(float, float, void *, int, int, int, int, int, int, int, int, int, int, void *);
@@ -16,12 +17,12 @@ extern int g_shot_fragment_count __attribute__((sda));
 
 /* Build a surface-aligned frame, then launch the configured number of fragments. */
 
-void shot_spawn_fragments(char *object) {
+void shot_spawn_fragments(Moby *object) {
     float basis[3][4];
     float perpendicular[4];
     float direction[4];
-    char *state = *(char **)(object + 0x68);
-    char *position = object + 0x10;
+    char *state = object->pvars;
+    char *position = object->position;
     char *fragment;
     float explosion_size = 0.7f;
     float heading;
@@ -32,7 +33,7 @@ void shot_spawn_fragments(char *object) {
 
     PlayMobySound(0, 0, object);
     for (j = 1; j >= 0; j--) {
-        SpawnExplosion(explosion_size, 20.0f, object + 0x10, 1, 14, 10, 15, 10, 20, 1,
+        SpawnExplosion(explosion_size, 20.0f, object->position, 1, 14, 10, 15, 10, 20, 1,
                        0, 1, 0, g_active_tether_object);
         explosion_size += 0.3f;
     }
@@ -58,7 +59,7 @@ void shot_spawn_fragments(char *object) {
         direction[3] = 0.0f;
         matrix_mul_vec3(direction, direction, basis);
         fragment = tumbling_debris_create(position, direction, i, *(int *)(state + 0x2C));
-        if (fragment != 0) *(int *)(fragment + 0xB8) = *(int *)(object + 0xB8);
+        if (fragment != 0) *(int *)(fragment + 0xB8) = (int)object->parent;
     }
     table_clear_entry_flag(*(int *)(state + 0x30));
 }

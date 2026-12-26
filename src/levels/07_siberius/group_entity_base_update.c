@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int FloatToInt(float);
 extern void moby_set_state(char *, int, int);
@@ -26,13 +27,13 @@ extern char g_sound_state[];
    when +0x2E is 2; and follow the platform at +0x260 unless the state byte is 8. */
 /* Sets up the group entity on its first frame, then keeps its sound, alert checks and platform
    following going. */
-void group_entity_base_update(char *moby)
+void group_entity_base_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *slot;
     float accel_step, speed_limit;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         *(unsigned char *)(vars + 0x48) = FloatToInt(15.0f);
         *(unsigned char *)(vars + 0x4A) = FloatToInt(2.4f);
         *(unsigned char *)(vars + 0x60) = 7;
@@ -55,20 +56,20 @@ void group_entity_base_update(char *moby)
         *(float *)(vars + 0x148) = speed_limit;
         *(int *)(vars + 0x158) |= 0x15;
         *(int *)(vars + 0x30) = 0;
-        qcopy(vars + 0x220, moby + 0x10);
+        qcopy(vars + 0x220, moby->position);
         if (*(short *)(vars + 0x218))
             moby_set_state(moby, 1, 0);
         else {
-            *(int *)(moby + 0x98) = 0;
-            *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+            moby->collision = 0;
+            moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby_set_state(moby, 8, 4);
         }
     }
-    if (*(unsigned char *)(moby + 0x31) && fast_vec_dist(moby + 0x10, g_hero_position_block) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_hero_position_block) < 24.0f) {
         moby_update_ground_check(moby);
-        *(unsigned char *)(moby + 0x6F) = 22;
+        moby->shadow_range = 22;
     }
-    if (*(unsigned char *)(moby + 0x95) != 4) {
+    if (moby->behavior != 4) {
         slot = g_sound_state + *(int *)(vars + 0x264) * 0x70;
         if (*(char **)(slot + 0x88) != moby || !*(unsigned char *)(slot + 0x74))
             *(int *)(vars + 0x264) = PlayMobySound(1, 4, moby);
@@ -78,6 +79,6 @@ void group_entity_base_update(char *moby)
         entity_handle_death_or_respawn(moby);
     }
     weapon_select_aim_target(moby, *(int *)(vars + 0x214), 0, 0, 0.0f, 0.0f);
-    if (*(int *)(vars + 0x260) && *(unsigned char *)(moby + 0x20) != 8)
+    if (*(int *)(vars + 0x260) && moby->state != 8)
         entity_follow_platform(moby);
 }

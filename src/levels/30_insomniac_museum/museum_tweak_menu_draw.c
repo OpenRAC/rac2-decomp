@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void func_37BB30(int, unsigned long long);
 extern void func_302298(int, int, int, int, int, int);
 extern void func_2F0670(int, int, unsigned long long, char *, int);
@@ -20,10 +21,10 @@ extern void *g_tweak_item_ptrs[];
 extern char *g_tweak_item_labels[];
 extern unsigned char g_tweak_item_types[] __attribute__((sda)) NOT_SDA;
 /* Draws the tuning menu: a box, the visible rows with their labels, the cursor, and each value as a number. */
-void museum_tweak_menu_draw(char *moby) {
+void museum_tweak_menu_draw(Moby *moby) {
     char text[256];
     int i = 0, count = 0;
-    int *vars = *(int **)(moby + 0x68);
+    int *vars = moby->pvars;
     func_37BB30(0x42, 0x8000000044ULL);
     func_302298(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
     func_2F0670(2, 8, g_museum_menu_title_color, g_str_museum_menu_title, -1);

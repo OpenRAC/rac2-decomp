@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #define I(p, o) (*(s32 *)((char *)(p) + (o)))
 #define F(p, o) (*(float *)((char *)(p) + (o)))
@@ -64,12 +65,12 @@ typedef struct {
 } LaunchData;
 
 /* Updates a moby (class 2375) that patrols a path, grabs the hero when he is in range, lifts him up and lets him go. */
-void hero_lift_update(char *obj)
+void hero_lift_update(Moby *obj)
 {
     float pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    LaunchData *data = *(LaunchData **)(obj + 0x68);
+    LaunchData *data = obj->pvars;
     s32 state = B(obj,0x20);
     switch (state) {
     case 0:
@@ -99,10 +100,10 @@ void hero_lift_update(char *obj)
         break;
     case 1:
         qcopy(pos,g_path_list[data->path] + 0x10 + data->point*16);
-        math_approach_target_with_direction_mode((float *)(obj+0xF8),fast_arc_tan(pos[0]-F(obj,0x10),pos[1]-F(obj,0x14)),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
-        vec_scale_to_length(step,obj+0xC0,0.05000000447034836f);
-        FastVecAdd(obj+0x10,obj+0x10,step);
-        if (fast_vec_dist(obj+0x10,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
+        math_approach_target_with_direction_mode(&obj->rot[2],fast_arc_tan(pos[0]-F(obj,0x10),pos[1]-F(obj,0x14)),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
+        vec_scale_to_length(step,obj->rot_rows,0.05000000447034836f);
+        FastVecAdd(obj->position,obj->position,step);
+        if (fast_vec_dist(obj->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
             data->point = (data->point+math_random_int_below(I(g_path_list[data->path],0))) % I(g_path_list[data->path],0);
             data->timeout = 600;
         }
@@ -113,10 +114,10 @@ void hero_lift_update(char *obj)
             if (data->wait == 0) {
                 F(obj,0xF4) = -1.5533431768417358f;
                 F(obj,0xF8) = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
-                euler_rotation_basis(obj+0xC0,obj+0xF0);
-                qcopy(obj+0x10,(char *)&g_hero_state+0x80);
-                vec_scale_to_length(pos,obj+0xE0,g_lift_path_offset);
-                FastVecSub(obj+0x10,obj+0x10,pos);
+                euler_rotation_basis(obj->rot_rows,obj->rot);
+                qcopy(obj->position,(char *)&g_hero_state+0x80);
+                vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
+                FastVecSub(obj->position,obj->position,pos);
                 data->speed = 0.13333334028720856f;
                 H(obj,0x34) &= 0xFFFE;
                 PlayMobySound(1,0,obj);
@@ -150,12 +151,12 @@ void hero_lift_update(char *obj)
                 data->speed -= 0.0055555556900799274f;
         }
         if (data->speed<0.03333333507180214f) {
-            vec_scale_to_length(pos,obj+0xE0,g_lift_path_offset);
-            math_approach_target_with_direction_mode((float *)(obj+0xF4),1.5533431768417358f,0.0034906589426100254f,0.0034906589426100254f,0.41887909173965454f,&data->turn,0);
-            euler_rotation_basis(obj+0xC0,obj+0xF0);
-            vec_scale_to_length(step,obj+0xE0,g_lift_path_offset);
+            vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
+            math_approach_target_with_direction_mode(&obj->rot[1],1.5533431768417358f,0.0034906589426100254f,0.0034906589426100254f,0.41887909173965454f,&data->turn,0);
+            euler_rotation_basis(obj->rot_rows,obj->rot);
+            vec_scale_to_length(step,obj->rot_rows[2],g_lift_path_offset);
             FastVecSub(delta,step,pos);
-            FastVecSub(obj+0x10,obj+0x10,delta);
+            FastVecSub(obj->position,obj->position,delta);
         }
         if (data->speed<0.0f && F(obj,0x18)<g_hero_state.height) {
             qcopy_nc(pos,(char *)&g_hero_state+0x80);

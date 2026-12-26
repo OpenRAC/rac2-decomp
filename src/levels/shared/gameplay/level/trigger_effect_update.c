@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u16 ref_L03_00408068_00 __attribute__((sda));
 extern u16 ref_L03_00408068_01 __attribute__((sda));
@@ -41,13 +42,13 @@ extern void ref_L03_00408068_12(void *, s32);
 extern void ref_L03_00408068_13(s32, s32, void *);
 
 /* Runs a simple trigger object: waits for the player to come close, then plays an effect and settles. */
-void trigger_effect_update(void *moby) {
+void trigger_effect_update(Moby *moby) {
     u8 state;
 
-    state = *(u8 *)((u8 *)moby + 0x20);
+    state = moby->state;
     switch (state) {
     case 0:
-        *(u16 *)((u8 *)moby + 0x7C) = ref_L03_00408068_00;
+        moby->parts_left = ref_L03_00408068_00;
         ref_L03_00408068_08(moby, 1, -1);
         return;
     case 1:
@@ -59,9 +60,9 @@ void trigger_effect_update(void *moby) {
         return;
     case 2:
         if (ref_L03_00408068_11(moby) != 0) {
-            *(u16 *)((u8 *)moby + 0x7C) = ref_L03_00408068_01;
+            moby->parts_left = ref_L03_00408068_01;
             ref_L03_00408068_12(moby, 1);
-            *(s32 *)((u8 *)moby + 0x9C) = 0xF;
+            moby->ray_collision = 0xF;
         }
         break;
     }

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L04_00412AA0, the PAL copy of func_L04_0040E460: the same C, where rename func_L04_0040C0C0 becomes func_PAL_L04_00410678. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_position[];
 extern signed char *g_moby_l04_pool __attribute__((sda));
@@ -126,14 +127,15 @@ static inline void CallL00_00322AC0(void *state, float rate, int level, int slot
 }
 
 /* Updates the racer boost each frame: collects nearby boost pickups, charges the boost, and keeps the boost flame, sound and camera zoom going (PAL). */
-void racer_update_boost_pal(unsigned char *moby)
+void racer_update_boost_pal(Moby *moby)
 {
     float delta[4], rotation[16];
-    unsigned char *item, *other;
+    Moby *item;
+    Moby *other;
     int red, green, blue;
     int period = 42;
     int alpha = 128;
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     unsigned char *state;
     int *data;
     float wave, active, angle, sine, radius;
@@ -155,12 +157,12 @@ void racer_update_boost_pal(unsigned char *moby)
         moby_update_transform_history_followers(vars + 0x4e0, 1);
         state = vars + 0x4e0;
     } else {
-        if ((moby[0x20] == 3 || (g_pad_pressed_flags & 10)) && *(int *)(vars + 0x338) < 25 && *(int *)(vars + 0x33c) > 0) {
+        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && *(int *)(vars + 0x338) < 25 && *(int *)(vars + 0x33c) > 0) {
             *(int *)(vars + 0x338) = 200;
             --*(int *)(vars + 0x33c);
-            if (moby[0x20] != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
+            if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
             if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x714))) {
-                if (moby[0x20] != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
+                if (moby->state != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
                 else {
                     *(int *)(vars + 0x714) = PlayMobySound(24, 5, moby);
                     snd_set_slot_field(*(int *)(vars + 0x714), 0x400);
@@ -194,7 +196,7 @@ void racer_update_boost_pal(unsigned char *moby)
         if (active > 0.5f) ApproachValue(vars + 0x28c, 97.0f, 0.96631575f);
         else ApproachValue(vars + 0x28c, 80.0f, 0.2439867f);
     }
-    if (moby[0x20] != 3) {
+    if (moby->state != 3) {
         float view_angle = *(float *)(vars + 0x28c);
         view_angle *= 0.008726647f;
         sine = FastSin(view_angle);
@@ -205,13 +207,13 @@ void racer_update_boost_pal(unsigned char *moby)
     if (*(int *)(vars + 0x25c) != -1) {
         GetFirstMobyInGroup(&item, *(int *)(vars + 0x25c), 0, 0);
         if (item) do {
-            if (*(short *)(item + 0xaa) == 0xa99) {
-                data = *(int **)(item + 0x68);
-                FastVecSub(delta, item + 0x10, moby + 0x10);
+            if (item->oclass == 0xa99) {
+                data = item->pvars;
+                FastVecSub(delta, item->position, moby->position);
                 if (*data == 0 && *(int *)(vars + 0x33c) < 3 && func_L00_002EE290(delta) < 1.0f) {
                     ++*(int *)(vars + 0x33c);
-                    if (moby[0x20] != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst_pal((L04Quad *)(item + 0x10), (L04Quad *)(vars + 0x290), 8, 0);
+                    if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
+                    part_l04_spawn_burst_pal((L04Quad *)item->position, (L04Quad *)(vars + 0x290), 8, 0);
                     *data = 250;
                 }
             }
@@ -226,30 +228,30 @@ void racer_update_boost_pal(unsigned char *moby)
             high |= green << 8;
             color = high | red;
             do {
-                if (*(short *)(other + 0xaa) == 0x474) radius = 1.25f;
-                else if (*(short *)(other + 0xaa) == 0xcef) radius = 3.75f;
+                if (other->oclass == 0x474) radius = 1.25f;
+                else if (other->oclass == 0xcef) radius = 3.75f;
                 else goto next;
-                *(unsigned short *)(other + 0x34) |= 16;
-                *(unsigned int *)(other + 0x78) = color;
-                if (!fast_dec_byte_timer(other + 0xbc)) goto next;
-                FastVecSub(delta, other + 0x10, g_hero_position);
+                other->flags |= 16;
+                other->glow_color = color;
+                if (!fast_dec_byte_timer(&other->unk_BC)) goto next;
+                FastVecSub(delta, other->position, g_hero_position);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);
-                matrix_from_basis_rows(rotation, other + 0xc0);
+                matrix_from_basis_rows(rotation, other->rot_rows);
                 transform_vector(delta, delta, rotation);
                 if (!(math_fabs(delta[0]) < 2.8f) || !(math_fabs(delta[1]) < radius) || !(math_fabs(delta[2]) < 1.5f)) goto next;
-                data = *(int **)(other + 0x68);
+                data = other->pvars;
                 *(int *)(vars + 0x278) += *data;
                 if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x714))) {
-                    if (moby[0x20] != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
+                    if (moby->state != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
                     else {
                         *(int *)(vars + 0x714) = PlayMobySound(24, 5, moby);
                         snd_set_slot_field(*(int *)(vars + 0x714), 0x400);
                     }
                 }
-                if (moby[0x20] != 3) PlayMobySound(12, 0, moby);
+                if (moby->state != 3) PlayMobySound(12, 0, moby);
                 *(int *)(vars + 0x650) = *data;
-                other[0xbc] = 50;
+                other->unk_BC = 50;
                 if (*(unsigned char **)(vars + 0x4c4)) {
                     unsigned char *child = *(unsigned char **)(vars + 0x4c4);
                     unsigned char *child_state = *(unsigned char **)(child + 0x68);

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int QuadWord __attribute__((mode(TI)));
 typedef union { QuadWord word; float v[4]; } Vector;
 typedef struct { Vector row[3]; Vector position; } Frame;
@@ -121,20 +122,20 @@ typedef int TI128 __attribute__((mode(TI)));
    created. */
 char *stream_spawn_piece(char *position, char *rotation, float scale, float phase)
 {
-    char *moby = func_328508((char *)0x1226);
+    Moby *moby = func_328508((char *)0x1226);
 
     if (moby != 0) {
         char *vars;
 
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        *(unsigned short *)(moby + 0x32) = 0x1FF;
-        *(unsigned char *)(moby + 0x31) = 1;
-        *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * scale;
-        *(unsigned short *)(moby + 0x34) =
-            (*(unsigned short *)(moby + 0x34) & 0xFFF8) | 0x100;
-        vars = *(char **)(moby + 0x68);
-        qcopy(moby + 0x10, position);
-        func_3073E0(rotation, moby + 0xC0);
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->in_view = 1;
+        moby->scale = *(float *)(moby->pclass + 0x24) * scale;
+        moby->flags =
+            (moby->flags & 0xFFF8) | 0x100;
+        vars = moby->pvars;
+        qcopy(moby->position, position);
+        func_3073E0(rotation, moby->rot_rows);
         *(float *)(vars + 0x10) = phase;
         func_32AF08(moby);
     }

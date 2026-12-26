@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct {
     char pad0[0x30];
     float f30;
@@ -35,9 +36,9 @@ extern Cfg g_hud_float_params;
 extern void SetBackgroundColor(int, int, int);
 
 /* Restores the lighting and fog settings saved by func_L00_00390E10; when full is set it also resets the view range. */
-void level_restore_lighting(char *object, int full)
+void level_restore_lighting(Moby *object, int full)
 {
-    State *st = *(State **)(object + 0x68);
+    State *st = object->pvars;
 
     g_lighting_saved_flag = 0;
     g_fog_near = st->f30;

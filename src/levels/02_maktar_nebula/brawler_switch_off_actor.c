@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003DB310 is defined in L02_003DB310-reinit-g8.c. */
 
@@ -69,15 +70,15 @@ void brawler_switch_off_actor(char *arg0) {
 #undef CHILD003DB6D8
 
 /* Stores the entity this actor is watching. */
-void brawler_set_watched_entity(char *actor, int watched) {
-    *(int *)(*(char **)(actor + 0x68) + 0x264) = watched;
+void brawler_set_watched_entity(Moby *actor, int watched) {
+    *(int *)(actor->pvars + 0x264) = watched;
 }
 
 /* Same body as func_L02_003D4990, with this function's own callees. */
 /* Moves the actor to its next damage stage the first time it runs, skipping
    stages its health has already passed. */
-void brawler_advance_damage_stage(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void brawler_advance_damage_stage(Moby *actor) {
+    char *state = actor->pvars;
 
     if (*(short *)(state + 0x280) != 0)
         return;
@@ -89,8 +90,8 @@ void brawler_advance_damage_stage(char *actor) {
 }
 
 /* Clears the flag that stops the damage stage from advancing again. */
-void brawler_clear_damage_stage_latch(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void brawler_clear_damage_stage_latch(Moby *actor) {
+    char *state = actor->pvars;
 
     if (*(short *)(state + 0x280) != 0)
         *(short *)(state + 0x280) = 0;
@@ -100,8 +101,8 @@ extern void moby_set_state();
 
 /* Tells whether the watched entity is awake and the actor's health has dropped
    below the limit for its current damage stage. */
-int brawler_is_health_below_stage(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+int brawler_is_health_below_stage(Moby *actor) {
+    char *state = actor->pvars;
     char *watched = *(char **)(state + 0x264);
     unsigned char kind;
     int result = 0;
@@ -175,15 +176,15 @@ typedef struct {
    entry D_L02_002A53B0[track][(int)(position + 9) % 9] is the wanted one and the position is less
    than 0.2 above a whole number: the mode is then 0. Once all three modes are 0 the actor changes
    state (func_002A7750 with 4). */
-void slot_machine_update_reels(char *actor) {
-    SlotReelState *st = *(SlotReelState **)(actor + 0x68);
+void slot_machine_update_reels(Moby *actor) {
+    SlotReelState *st = actor->pvars;
     int i;
 
     if (flag_set_first_pending(actor)) {
         st->timer[1] = 100;
         st->timer[0] = 50;
         st->timer[2] = 180;
-        if (*(u16 *)(actor + 0x34) & 0x8000) {
+        if (actor->flags & 0x8000) {
             st->timer[0] = 180;
             st->timer[2] = 50;
         }
@@ -257,9 +258,9 @@ extern Global g_player_stats __attribute__((sda));
    one-shot (the flag at D_001A7A00 + 0x79, func_002E5E58, func_002B0A18 and D_L02_001A903C) and
    adds 300 to D_001A79F8. Modes 1, 3, 4 and 5 call func_002E5CF8 with 2 first, any other mode
    with 3. */
-void slot_machine_award_prize(char *actor) {
+void slot_machine_award_prize(Moby *actor) {
     static void *tab[] = { &&prize_bolts, &&prize_state_five, &&prize_ammo, &&prize_spawn_effect, &&prize_jackpot };
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     float spawn_point[4];
     float random_offset[4];
     int ammo_item;
@@ -336,16 +337,16 @@ done:
 extern void func_31E6A0(char *, int, int);
 
 /* Re-arms the actor's sub-object and clears the low bits of its flags. */
-void actor_prepare_first_frame(char *actor) {
-    char *vars = *(char **)(actor + 0x68);
+void actor_prepare_first_frame(Moby *actor) {
+    char *vars = actor->pvars;
 
-    if (*(unsigned char *)(actor + 0x20) != 0)
+    if (actor->state != 0)
         return;
     *(int *)(vars + 0x5C) |= 4;
     func_31E6A0(actor, 1, -1);
-    *(int *)(actor + 0x98) = 0;
-    *(unsigned short *)(actor + 0x34) =
-        (*(unsigned short *)(actor + 0x34) & 0xEFFF) | 0x43;
+    actor->collision = 0;
+    actor->flags =
+        (actor->flags & 0xEFFF) | 0x43;
 }
 
 
@@ -387,8 +388,8 @@ extern float vec_distance_xy(char *, char *);
 
 /* Moves the actor along its path when the hero gets closer to the next or the
    previous path point, and returns the hero's distance to the closest point. */
-float path_update_progress(char *actor) {
-    State *state = *(State **)(actor + 0x68);
+float path_update_progress(Moby *actor) {
+    State *state = actor->pvars;
     Entry *entry = (Entry *)g_route_polygons[state->id];
     float current_distance = vec_distance_xy(g_hero_position, (char *)&entry->pts[state->idx]);
     float neighbor_distance;
@@ -436,7 +437,7 @@ extern char *g_route_polygons[];
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
-void path_update_hero_heading(char *actor) {
+void path_update_hero_heading(Moby *actor) {
     char *hero = *(char **)(&g_camera_l02_position + 0x50);
     char *state;
     char *hero_vars;
@@ -453,7 +454,7 @@ void path_update_hero_heading(char *actor) {
 
     if (*(short *)(hero + 0x86) != 0)
         return;
-    state = *(char **)(actor + 0x68);
+    state = actor->pvars;
     hero_vars = *(char **)(hero + 0x70);
     cam_vars = hero_vars + 0x1C0;
     dir = (float *)(hero_vars + 0x160);
@@ -501,8 +502,8 @@ extern int vec_find_nearest_point_index(void *, char *);
 /* True when D_00189EA0 is within the radius at +0x2C of the actor's position (+0x20) and also
    of one of the 16-byte points of the actor's table entry (taking every +0x40 of them); the
    point is then copied to a local vector that goes to func_L02_00348420 with the entry. */
-int path_is_hero_near_point(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+int path_is_hero_near_point(Moby *actor) {
+    char *state = actor->pvars;
     char *entry = g_route_polygons[*(int *)state];
     TI128 buf;
     int i;
@@ -529,8 +530,8 @@ extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 extern void group_sync_counter(void *, void *);
 extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object(void *, void *, int);
-extern void actor_tear_down(char *);
-extern void actor_update_loop_effect(char *);
+extern void actor_tear_down(Moby *);
+extern void actor_update_loop_effect(Moby *);
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* The actor's state: only the words this function touches are named. */
@@ -584,18 +585,18 @@ typedef struct {
    the player is within 24 units, turns the angle by the rate at +0x4CC, updates the effect,
    and for a visible actor of state 3 or more looks for the object of class 0xA03 / 0xB89 that
    it is attached to and releases it. */
-void swaying_actor_update(char *actor) {
-    St *vars = *(St **)(actor + 0x68);
+void swaying_actor_update(Moby *actor) {
+    St *vars = actor->pvars;
     float sway_angle;
 
-    if (*(u8 *)(actor + 0x20) == 0) {
+    if (actor->state == 0) {
         vars->p18 = (char *)&vars->f110;
         sway_angle = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
         vars->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
         vars->b48 = FloatToInt(15.0f);
         vars->b4A = FloatToInt(12.0f);
         if (math_random_int_below(2) == 1)
-            *(u16 *)(actor + 0x34) |= 0x8000;
+            actor->flags |= 0x8000;
         vars->f4CC = 8.0f;
         vars->f90 = 0.8f;
         vars->b70 = 10;
@@ -616,19 +617,19 @@ void swaying_actor_update(char *actor) {
         vars->s4EA = 0;
         actor_tear_down(actor);
     }
-    if (*(u8 *)(actor + 0x31) != 0) {
-        if (fast_vec_dist(actor + 0x10, &g_camera_l02_position) < 24.0f) {
+    if (actor->in_view != 0) {
+        if (fast_vec_dist(actor->position, &g_camera_l02_position) < 24.0f) {
             moby_update_ground_check(actor);
-            *(u8 *)(actor + 0x6F) = 0x16;
+            actor->shadow_range = 0x16;
         }
     }
     vars->f4BC = FastAddRotations(vars->f4BC, vars->f4CC * 0.017453294f);
     enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(actor, vars->x4DC);
-    if (*(u8 *)(actor + 0x31) != 0 && *(u8 *)(actor + 0x20) >= 3) {
+    if (actor->in_view != 0 && actor->state >= 3) {
         char *contact = moby_get_hit(actor, 0x10000, 1);
 
-        if (contact != 0 && *(char **)(contact + 0x20) != 0 && *(u8 *)(actor + 0x31) == 0 &&
+        if (contact != 0 && *(char **)(contact + 0x20) != 0 && actor->in_view == 0 &&
             (*(short *)(*(char **)(contact + 0x20) + 0xAA) == 0xA03 /* moby class 2563 */ ||
              *(short *)(*(char **)(contact + 0x20) + 0xAA) == 0xB89 /* moby class 2953 */))
             *(int *)(contact + 0x2C) = 0;
@@ -636,7 +637,7 @@ void swaying_actor_update(char *actor) {
             vars->fF0 = 0;
             vars->fF4 = 0.8377582f;
         }
-        if (*(u8 *)(actor + 0x20) >= 2 && vars->b2E == 2)
+        if (actor->state >= 2 && vars->b2E == 2)
             actor_tear_down(actor);
         actor_update_loop_effect(actor);
     }
@@ -647,13 +648,13 @@ extern void value_set_and_smooth(char *, char *, float, int, int);
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 
 /* Counts up a timer and checks the actor for hits every frame. */
-void actor_update_hit_timer(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void actor_update_hit_timer(Moby *actor) {
+    char *state = actor->pvars;
 
-    if (*(unsigned short *)(actor + 0x96) < 0xFFFF)
-        (*(unsigned short *)(actor + 0x96))++;
+    if (actor->state_time < 0xFFFF)
+        (actor->state_time)++;
     value_set_and_smooth(actor, state + 0x220, 2.5f, 7, 1);
-    coll_sweep_from_object(actor, actor + 0x10, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
 extern void mat_build_rotation_from_angles(char *, char *);
@@ -668,10 +669,10 @@ extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
 /* Starts and keeps up an effect on the actor once it reaches state 4, and
    clears the effect flag before that. */
-void actor_update_loop_effect(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void actor_update_loop_effect(Moby *actor) {
+    char *state = actor->pvars;
 
-    if (*(unsigned char *)(actor + 0x20) < 4) {
+    if (actor->state < 4) {
         *(int *)(state + 0x4B0) = 0;
         goto done;
     }
@@ -681,7 +682,7 @@ void actor_update_loop_effect(char *actor) {
             weapon_select_aim_target(actor, *(int *)(state + 0x4E4), 100.0f, 100.0f, 0, 0);
         *(int *)(state + 0x4B0) = *(int *)(state + 0x210);
     } else {
-        if (arena_take_enemy_quota(*(int *)(actor + 0xB8), *(short *)(actor + 0xAA)) == 0)
+        if (arena_take_enemy_quota((int)actor->parent, actor->oclass) == 0)
             goto done;
         *(short *)(state + 0x4EA) = 1;
         *(short *)(state + 0x4E8) =
@@ -699,8 +700,8 @@ extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void set_moby_color(void *, u8, u8, u8);
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
-void actor_revive(char *actor, int value) {
-    char *state = *(char **)(actor + 0x68);
+void actor_revive(Moby *actor, int value) {
+    char *state = actor->pvars;
     int i;
 
     *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
@@ -708,11 +709,11 @@ void actor_revive(char *actor, int value) {
     moby_set_controller_speed_limits((u8 *)actor, 0.004444444552063942f, 0.13333334028720856f,
                   0.0011635529808700085f, 0.10471977293491364f);
     moby_set_state(actor, 3, 0);
-    *(int *)(actor + 0x98) = *(int *)(*(char **)(actor + 0x24) + 0x10);
+    actor->collision = *(int *)(actor->pclass + 0x10);
     *(u8 *)(state + 0x7A) = 0;
-    *(u8 *)(actor + 0x31) = 1;
-    *(u8 *)(actor + 0x7F) = 0;
-    *(u16 *)(actor + 0x34) = (*(u16 *)(actor + 0x34) | 0x1000) & 0xFFB8;
+    actor->in_view = 1;
+    actor->unk_7F = 0;
+    actor->flags = (actor->flags | 0x1000) & 0xFFB8;
     {
         char **slot = (char **)(state + 0x4C0);
 
@@ -756,19 +757,19 @@ extern void func_41F230(char *, int, int, int, int, int, int, int, float, float,
 extern void func_366BD8(int, int, char *, int);
 
 /* Tears the actor down: stops its effect, clears its sub-objects, resets flags. */
-void actor_tear_down(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void actor_tear_down(Moby *actor) {
+    char *state = actor->pvars;
     char buffer[0x10];
     int i;
 
     if (*(short *)(state + 0x4EA) == 1)
-        func_3FC1B0(*(int *)(actor + 0xB8), 0xB22);
+        func_3FC1B0((int)actor->parent, 0xB22);
     *(short *)(state + 0x4EA) = 0;
     *(int *)(state + 0x4B0) = 0;
     *(unsigned char *)(state + 0x7A) = 0;
     *(unsigned char *)(state + 0x2E) = 1;
-    if (*(unsigned char *)(actor + 0x31) != 0) {
-        func_41F230(actor + 0x10, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
+    if (actor->in_view != 0) {
+        func_41F230(actor->position, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
         func_366BD8(0, 0, actor, 0xC3E);
         func_31EA58(buffer, 0.033333335071802139f, 0.083333335816860199f);
         func_2F1F70(buffer, buffer, state + 0xE0);
@@ -789,21 +790,21 @@ void actor_tear_down(char *actor) {
     func_31E3C0(actor, 0, 0, 3);
     func_316220(actor);
     func_31E6A0(actor, 1, 0);
-    *(unsigned char *)(actor + 0x31) = 0;
-    *(int *)(actor + 0x98) = 0;
-    *(unsigned short *)(actor + 0x34) =
-        (*(unsigned short *)(actor + 0x34) & 0xEFFF) | 0x47;
+    actor->in_view = 0;
+    actor->collision = 0;
+    actor->flags =
+        (actor->flags & 0xEFFF) | 0x47;
 }
 
 /* func_L02_003F1A88 is defined in L02_003F1A88.c. */
 
 /* Remembers the actor's current state and a byte of its data, then switches it
    to state 6. */
-void actor_save_state_and_switch(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void actor_save_state_and_switch(Moby *actor) {
+    char *state = actor->pvars;
 
-    *(short *)(state + 0x4EC) = *(unsigned char *)(actor + 0x20);
-    *(short *)(state + 0x4EE) = *(unsigned char *)(actor + 0x95);
+    *(short *)(state + 0x4EC) = actor->state;
+    *(short *)(state + 0x4EE) = actor->behavior;
     moby_set_state(actor, 6, 4);
 }
 
@@ -815,8 +816,8 @@ extern u8 g_actor_match_key;
 
 /* Appends to the actor's list of 16-bit indices (at +0x40, count at +0x80, at most 0x20) the
    index of every 0x20-byte record of the table whose byte at +0x1A equals the current key. */
-void actor_collect_matching_indices(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void actor_collect_matching_indices(Moby *actor) {
+    char *state = actor->pvars;
     s16 *tbl = (s16 *)(state + 0x40);
     u8 key = g_actor_match_key;
     char *end = g_actor_entry_table_end;

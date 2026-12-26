@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int RenderQuad __attribute__((mode(TI)));
 typedef union { RenderQuad word; float v[4]; } RenderVector;
@@ -45,7 +45,7 @@ extern float g_ring_angle_table[][2];
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
    D_001B0954. Then advances every angle. */
-void gfx_draw_shockwave_ring(char *object)
+void gfx_draw_shockwave_ring(Moby *object)
 {
     RenderPacket packet;
     RenderVec matrix[4];
@@ -56,7 +56,7 @@ void gfx_draw_shockwave_ring(char *object)
     float *u_coord, *v_coord, *uv;
     float delta, scale, wave_u, wave_v;
 
-    pvars = *(char **)(object + 0x68);
+    pvars = object->pvars;
     up.word = 0;
     up.v[2] = 1.0f;
     packet.tag[1] = GetEffectTextureDescriptor(g_shockwave_ring_texture_id);
@@ -68,14 +68,14 @@ void gfx_draw_shockwave_ring(char *object)
     gs_bits |= (long long)g_shockwave_ring_bits_high << 32;
     packet.tag[3] = gs_bits;
     packet.tag[0] = 0;
-    FastVecSub(&matrix[0], &g_camera_eye_state, object + 0x10);
+    FastVecSub(&matrix[0], &g_camera_eye_state, object->position);
     vec_scale_to_length(&matrix[0], &matrix[0], 1.0f);
     FastVecCross(&matrix[1], &matrix[0], &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
     FastVecCross(&matrix[2], &matrix[1], &matrix[0]);
-    matrix[3].x = *(float *)(object + 0x10);
-    matrix[3].y = *(float *)(object + 0x14);
-    matrix[3].z = *(float *)(object + 0x18);
+    matrix[3].x = object->position[0];
+    matrix[3].y = object->position[1];
+    matrix[3].z = object->position[2];
     matrix[3].w = 1.0f;
     packet.color[3] = g_shockwave_ring_color;
     packet.color[2] = g_shockwave_ring_color;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_path_l17_table[];
 extern s32 func_31B160(s32);
 extern f32 func_2EF0B0(s32, s32);
@@ -27,9 +28,9 @@ typedef struct {
 
 /* Walks the id list of the state's group and sets the state's mode word to 0x57 for every id
    that has an entity, stopping at the first that has none. */
-void grulch_activate_group_members_pal(u8 *obj)
+void grulch_activate_group_members_pal(Moby *obj)
 {
-    L17GroupState *state = *(L17GroupState **)(obj + 0x68);
+    L17GroupState *state = obj->pvars;
     u16 *group_ids;
     u8 *entity;
 

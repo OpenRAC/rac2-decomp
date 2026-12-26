@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L10_00418768 needs -fstrict-aliasing (config/cflags.txt): retail loads the record
    table base D_001B251C ahead of the state reload at +0x144, which the scheduler may only
@@ -27,16 +28,16 @@ extern void snd_stop_moby_effect(u8 *arg0);
 
 /* Per-frame update of the class 3982 ship: on the first frame it starts up, afterwards it plays
    its hit reaction, keeps its sound effect alive and leaves trail marks. */
-void mission_target_ship_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void mission_target_ship_update(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *actor;
     u8 *record;
     s32 effect_id;
     s32 tmp[4];
     s32 one;
 
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0xFF;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
         if (func_0037B670(moby) == 0)
             return;
         hrugis_init_flying_piece(moby);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z; } BallVec3;
 typedef struct {
@@ -43,7 +44,7 @@ extern float fast_fmod(float,float);
 extern void gravity_offset_position(void *,void *,void *,float);
 /* Adapted from RAC1 draw_nanotech_ball (GPL-3.0); RAC2 selects alternate colors and owner geometry. */
 /* Draws a nanotech ball: a glowing sphere with a pulsing halo and a shiny environment reflection. */
-void draw_nanotech_ball(unsigned char *moby) {
+void draw_nanotech_ball(Moby *moby) {
     BallQuad quad;
     float basis[4] __attribute__((aligned(16)));
     float *forward;
@@ -53,7 +54,7 @@ void draw_nanotech_ball(unsigned char *moby) {
     float view_dir[4] __attribute__((aligned(16)));
     float to_camera[4] __attribute__((aligned(16)));
     float vertex[4] __attribute__((aligned(16)));
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     unsigned char *owner;
     float pulse = *(float *)vars / g_nanotech_pulse_amp;
     u32 sphere_colors[290];
@@ -75,22 +76,22 @@ void draw_nanotech_ball(unsigned char *moby) {
     quad.texture[3] |= (u64)g_nanotech_ball_tex_bits_high << 32;
     quad.texture[0] = 0;
     VU1_addGSregister(0x47, 0x53001);
-    if (moby[0x20] == 1) {
-        unsigned char *parent = *(unsigned char **)(moby + 0xB8);
-        qcopy(moby + 0x10, parent + 0x10);
+    if (moby->state == 1) {
+        unsigned char *parent = moby->parent;
+        qcopy(moby->position, parent + 0x10);
         qcopy(vars + 0x10, parent + 0x10);
-        gravity_offset_position(moby + 0x10, vars + 0x10, vars + 0x10, -0.5f);
+        gravity_offset_position(moby->position, vars + 0x10, vars + 0x10, -0.5f);
     }
     forward = basis;
-    center[0] = *(float *)(moby + 0x10);
-    center[1] = *(float *)(moby + 0x14);
-    center[2] = *(float *)(moby + 0x18);
-    gravity_offset_position(moby + 0x10, center, center, -0.5f - *(float *)vars);
+    center[0] = moby->position[0];
+    center[1] = moby->position[1];
+    center[2] = moby->position[2];
+    gravity_offset_position(moby->position, center, center, -0.5f - *(float *)vars);
     center[3] = 1.0f;
     FastVecAdd(&center, &center, g_ball_center_offset);
     FastVecSub(&to_camera, g_camera_eye_state, &center);
     vec_scale_to_length(forward, &to_camera, 1.0f);
-    owner = *(unsigned char **)(moby + 0xB8);
+    owner = moby->parent;
     FastVecCross(&side, forward, owner + 0xE0);
     vec_scale_to_length(&side, &side, 1.0f);
     FastVecCross(&up, &side, forward);
@@ -172,12 +173,12 @@ void draw_nanotech_ball(unsigned char *moby) {
         quad.colors[0] = 0x107f7f7f;
         quad.texture[3] = 0x8000000044ULL;
         {
-            surface_owner = *(unsigned char **)(moby + 0xB8);
+            surface_owner = moby->parent;
             qcopy(basis, surface_owner + 0xC0);
             qcopy(&side, surface_owner + 0xD0);
             qcopy(&up, surface_owner + 0xE0);
         }
-        center[2] = *(float *)(moby + 0x18);
+        center[2] = moby->position[2];
 
         rows = (short *)g_nanotech_ball_rows;
         if (*(short *)(surface_owner + 0xAA) == MOBY_CLASS_NANOTECH_CRATE)

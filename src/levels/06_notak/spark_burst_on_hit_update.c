@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The bodies that reach a global through $gp live in this -G8 sibling of
    L06_0033BDC0.c; the declarations carry the sda attribute so that cc1 emits
@@ -28,16 +29,16 @@ extern char *g_moby_l06_table[] __attribute__((sda));
 /* Updates a one-shot effect object (moby class 2322): it waits, then bursts into sparks and rings when hit, and goes away. */
 void spark_burst_on_hit_update(char *moby_in)
 {
-    char *moby = moby_in;
+    Moby *moby = moby_in;
     char *vars;
     float scratch[4];
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)(vars + 4) != 0)
-            *(unsigned short *)(moby + 0x34) |= 0x8000;
+            moby->flags |= 0x8000;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -45,7 +46,7 @@ void spark_burst_on_hit_update(char *moby_in)
             if (*(int *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_explode_object_into_pieces(moby, &g_spark_explode_param_a, &g_spark_explode_param_b, &g_spark_explode_param_c,

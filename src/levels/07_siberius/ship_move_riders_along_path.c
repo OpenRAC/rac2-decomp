@@ -4,6 +4,7 @@
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
 #include "common.h"
+#include "structs/moby.h"
 extern f32 ApproachValue(void *,f32,f32);
 extern s32 PlayMobySound(s32,s32,void *);
 extern void path_sample_position(void *,s32,void *,void *,s32,f32);
@@ -32,13 +33,14 @@ typedef struct {u8 pad[0x80];f32 pos[4];u8 rest[0x31c-0x90];f32 health;u8 pad320
 extern Player g_hero_state;
 typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} State;
 /* Moves the five path riders along their path every frame and updates their sounds and effects. Also handles the player standing on one of them. */
-void ship_move_riders_along_path(u8 *moby)
+void ship_move_riders_along_path(Moby *moby)
 {
  f32 oldpos[4],oldrot[4],delta[4],relative[4];
  s32 joint_index,sound_id;
  f32 step,target,speed,bend;
- u8 *child,*state;
- u8 *vars=*(u8 **)(moby+0x68),*sound;
+ Moby *child;
+ u8 *state;
+ u8 *vars=moby->pvars,*sound;
  s32 pathid=*(s32 *)(vars+0x90);
  s32 *path;
  State *path_state=(State *)vars;
@@ -55,20 +57,20 @@ void ship_move_riders_along_path(u8 *moby)
  s32 i;
  for(i=0;i<5;i++) {
   child=path_state->objects[i];
-  state=*(u8 **)(child+0x68);
-  qcopy_nc(oldpos,child+0x10);
-  qcopy_nc(oldrot,child+0xf0);
-  path_sample_position(path,1,child+0x10,child+0xf0,0,path_state->pathpos[i]);
+  state=child->pvars;
+  qcopy_nc(oldpos,child->position);
+  qcopy_nc(oldrot,child->rot);
+  path_sample_position(path,1,child->position,child->rot,0,path_state->pathpos[i]);
   bend=g_ship_rider_bend;
-  *(f32 *)(child+0x18)+=g_ship_rider_height_step;
-  path_compute_heading_and_tilt(path,path_state->pathpos[i],child+0xf0,bend);
+  child->position[2]+=g_ship_rider_height_step;
+  path_compute_heading_and_tilt(path,path_state->pathpos[i],child->rot,bend);
   func_002A0F48(child);
   path_state->pathpos[i]+=*(f32 *)(vars+0x11c);
   if(path_state->pathpos[i]>=(f32)path[0]) path_state->pathpos[i]-=(f32)path[0];
   step=g_ship_rider_turn_step*0.000290888245f;
   for(joint_index=0;joint_index<8;joint_index++) *(f32 *)(state+0x15b4+joint_index*0x20)=FastAddRotations(*(f32 *)(state+0x15b4+joint_index*0x20),step);
-  FastVecSub(delta,child+0x10,oldpos);
-  mat_combine_and_store(state+0x20,delta,oldrot,child+0xf0);
+  FastVecSub(delta,child->position,oldpos);
+  mat_combine_and_store(state+0x20,delta,oldrot,child->rot);
   if(g_hero_state.object==child || (*(u8 **)(state+0x108) && g_hero_state.object==*(u8 **)(state+0x108)) || (*(u8 **)(state+0x10c) && g_hero_state.object==*(u8 **)(state+0x10c))) {
    g_snowfall_target_moby=child;
    snow_emitter_update_effect(path_state->pathpos[i]);
@@ -77,7 +79,7 @@ void ship_move_riders_along_path(u8 *moby)
   swingshot_nodes_update_attached(child);
   path_upload_points_to_world(child,i);
   moby_build_matrix(child);
-  if(*(s16 *)(child+0xaa)==0x11d9 /* moby class 4569 */ || *(s16 *)(child+0xaa)==0x11db /* moby class 4571 */) ship_update_attached_parts(child);
+  if(child->oclass==0x11d9 /* moby class 4569 */ || child->oclass==0x11db /* moby class 4571 */) ship_update_attached_parts(child);
   if(g_snowfall_target_moby) {
    FastVecSub(relative,g_hero_state.pos,g_snowfall_target_moby+0x10);
    vec_transform_by_object_or_given(g_snowfall_target_moby,relative,relative,0);

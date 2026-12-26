@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L13_002D5ED8 is in the sibling file L13_002D5ED8-decider.c (its own profile). */
 
@@ -129,16 +129,16 @@ extern float FastAddRotations(float, float);
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
 /* Updates a levitator pad that lifts the hero, and makes its glow pulse. */
-void levitator_l13_pad_update(char *moby)
+void levitator_l13_pad_update(Moby *moby)
 {
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     char *hero, *hero_state;
     int cam_lock, cuboid, glow;
     float turn, pulse;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x10;
+        moby->flags |= 0x10;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -168,7 +168,7 @@ void levitator_l13_pad_update(char *moby)
         }
         break;
     }
-    if (*(unsigned char *)(moby + 0x31) != 0) {
+    if (moby->in_view != 0) {
         pulse = FastAddRotations(*(float *)(pvars + 4), 0.10471977f);
         *(float *)(pvars + 4) = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
@@ -177,16 +177,12 @@ void levitator_l13_pad_update(char *moby)
         else if (glow < 0x20)
             glow = 0x20;
         if (g_unlocked_item_flags[0xC0] != 0)
-            *(int *)(moby + 0x78) = (glow << 8) | 0x80000000;
+            moby->glow_color = (glow << 8) | 0x80000000;
         else
-            *(int *)(moby + 0x78) = glow | 0x80000000;
+            moby->glow_color = glow | 0x80000000;
     }
 }
 
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern int PlayMobySound(int, int, char *);
@@ -209,16 +205,16 @@ typedef struct {
 } L13_CD48Vars;
 
 /* Keeps an enemy object alive, and when its health runs out makes a small explosion and removes it. */
-void enemy_update_explode(unsigned char *moby)
+void enemy_update_explode(Moby *moby)
 {
-    L13_CD48Vars *pvars = *(L13_CD48Vars **)(moby + 0x68);
+    L13_CD48Vars *pvars = moby->pvars;
     float explosion_pos[4] __attribute__((aligned(16)));
     float offset_axis_c0[4] __attribute__((aligned(16)));
     float offset_axis_d0[4] __attribute__((aligned(16)));
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         level_list_add_key((ObjectView *)moby);
-        moby[0x20] = 1;
+        moby->state = 1;
     }
     pvars->b6A = 2;
     pvars->fA8 = 0.01f;
@@ -228,10 +224,10 @@ void enemy_update_explode(unsigned char *moby)
         PlayMobySound(0, 0, (char *)moby);
     }
     if (pvars->health <= 0.0f) {
-        qcopy(explosion_pos, moby + 0x10);
-        vec_scale_to_length(offset_axis_d0, moby + 0xD0, -2.0f);
+        qcopy(explosion_pos, moby->position);
+        vec_scale_to_length(offset_axis_d0, moby->rot_rows[1], -2.0f);
         FastVecAdd(explosion_pos, offset_axis_d0, explosion_pos);
-        vec_scale_to_length(offset_axis_c0, moby + 0xC0, 1.5f);
+        vec_scale_to_length(offset_axis_c0, moby->rot_rows, 1.5f);
         FastVecAdd(explosion_pos, offset_axis_c0, explosion_pos);
         SpawnExplosion(explosion_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
         DeleteMoby(moby);
@@ -247,19 +243,19 @@ extern char *g_object_table_base __attribute__((section(".sdata")));
  * reads the partner state's +0x2CC, 0xEA4 its +0x2C4; any other kind is a draw). Returns
  * 2 for a draw, 1 when the object's choice wins (0 over 1, 1 over 2, 2 over 0), else 0. */
 /* Plays rock-paper-scissors for two creatures and says who wins: 2 is a draw, 1 means this one wins, 0 means it loses. */
-int rps_judge(char *object)
+int rps_judge(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
-    char *entity = g_object_table_base + (*(int *)(state + 0x2C8) << 8);
+    char *state = object->pvars;
+    Moby *entity = g_object_table_base + (*(int *)(state + 0x2C8) << 8);
     int mine;
     int other;
 
-    if (*(short *)(entity + 0xAA) == 0xEA3 /* moby class 3747 */) {
+    if (entity->oclass == 0xEA3 /* moby class 3747 */) {
         mine = *(int *)(state + 0x2CC);
-        other = *(int *)(*(char **)(entity + 0x68) + 0x2CC);
-    } else if (*(short *)(entity + 0xAA) == 0xEA4 /* moby class 3748 */) {
+        other = *(int *)(entity->pvars + 0x2CC);
+    } else if (entity->oclass == 0xEA4 /* moby class 3748 */) {
         mine = *(int *)(state + 0x2CC);
-        other = *(int *)(*(char **)(entity + 0x68) + 0x2C4);
+        other = *(int *)(entity->pvars + 0x2C4);
     } else {
         other = *(int *)(state + 0x2CC);
         mine = other;

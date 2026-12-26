@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_hero_state_target_view[];
 extern char *g_target_l00_list[];
@@ -20,7 +21,8 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     int blocked;
-    char *best = 0, *object;
+    char *best = 0;
+    Moby *object;
     int index;
     float score, bestScore = 100000000.0f;
 
@@ -28,14 +30,14 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
         matrix_from_basis_rows(matrix, g_cam_follow_matrix);
 
     for (index = 0; (object = g_target_l00_list[index]) != 0; index++) {
-        if (type != -1 && *(short *)(*(char **)(object + 0x24) + 0x46) != type)
+        if (type != -1 && *(short *)(object->pclass + 0x46) != type)
             continue;
         if (type == 5) {
             float *data = moby_get_private_value_0(object);
             if (!data || data[0] == 0.0f)
                 continue;
         }
-        if (!(*(unsigned short *)(object + 0x34) & 0x1000))
+        if (!(object->flags & 0x1000))
             continue;
 
         if (g_hero_state_target_view[0x22c3])
@@ -47,8 +49,8 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
 
         if (occlusion) {
             qcopy_nc(start, g_hero_state_target_view + 0xe0);
-            vec_scale_to_length(end, object + 0xe0, 1.0f);
-            FastVecAdd(end, end, object + 0x10);
+            vec_scale_to_length(end, object->rot_rows[2], 1.0f);
+            FastVecAdd(end, end, object->position);
             if (CollLine(start, end, 2, 0, 0))
                 continue;
         }

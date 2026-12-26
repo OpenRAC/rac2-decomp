@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* The quadword profile preserves the six aligned transfers. The effect-call
  * declaration interleaves typed integer/FP arguments while preserving each EE
  * register bank's order and the four stack words of func_L23_004256F0.
@@ -15,7 +17,6 @@ extern int g_gun_trail_effect_a;
 
 extern char *g_mothership_crowd_mobys[];
 
-extern void moby_transform_joint_to_world(char *, int, char *);
 
 extern void moby_transform_joint_point(char *, int, char *);
 
@@ -47,8 +48,8 @@ extern void *ribbon_trail_create(char *, float, char *, float, char *, float, un
                                unsigned char, short, short, int, int, int, int, int);
 
 /* Fires a shot from the gun joint at the next target in the ring, starts the beam effect and plays its sound. */
-void mothership_fire_gun_at_target(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_fire_gun_at_target(Moby *moby) {
+    char *state = moby->pvars;
     char *obj = g_mothership_crowd_mobys[g_boss_part_index];
     char *p16;
     float backOffset[4];
@@ -58,7 +59,7 @@ void mothership_fire_gun_at_target(char *moby) {
     float flatPos[4];
     int mode;
 
-    mode = *(unsigned char *)(moby + 0x20);
+    mode = moby->state;
     if (mode == 0xC || mode == 0x10)
         *(int *)(state + 0x598) = g_gun_state_value_b;
     else
@@ -77,12 +78,12 @@ void mothership_fire_gun_at_target(char *moby) {
     FastVecAdd((char *)backOffset, (char *)backOffset, (char *)dirVec);
     FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);
     if (*(unsigned char *)(obj + 0x20) != 2) {
-        *(TI128 *)(obj + 0xC0) = *(TI128 *)(moby + 0xC0);
-        *(TI128 *)(obj + 0xD0) = *(TI128 *)(moby + 0xD0);
-        *(TI128 *)(obj + 0xE0) = *(TI128 *)(moby + 0xE0);
+        *(TI128 *)(obj + 0xC0) = *(TI128 *)moby->rot_rows;
+        *(TI128 *)(obj + 0xD0) = *(TI128 *)moby->rot_rows[1];
+        *(TI128 *)(obj + 0xE0) = *(TI128 *)moby->rot_rows[2];
         *(TI128 *)p16 = *(TI128 *)jointPos;
     }
-    FastVecScale(g_gun_aim_offset, moby + 0xE0, g_gun_direction_scale);
+    FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
     FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, p16);
     if (g_gun_trail_effect_a == 0)
         g_gun_trail_effect_a = (int)ribbon_trail_create((char *)&g_gun_joint_position, 1.7f, moby, 1.9f, g_gun_aim_offset, 0.5f, 0x32,

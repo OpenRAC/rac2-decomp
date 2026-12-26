@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 struct Vecs {
@@ -26,8 +26,8 @@ extern int snd_play_from_class_bank(int, int, char *, int);
    The clear of v.c is retail's `sq $zero,0($reg)`, a scheduling barrier (-frac2-zero-ti-barrier): the 1.0f
    is made before it, as retail does, and the table base is one local, so that the `lw 0x2290` and the
    `addiu 0x80` share its register. */
-void hero_launch_hit_effect_pal(char *moby, float radius, int unused1, int side) {
-    char *vars = *(char **)(moby + 0x68);
+void hero_launch_hit_effect_pal(Moby *moby, float radius, int unused1, int side) {
+    char *vars = moby->pvars;
     struct Vecs v;
     char *base = g_hero_state;
     float one;

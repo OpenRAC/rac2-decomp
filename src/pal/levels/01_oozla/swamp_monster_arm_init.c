@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad_0[0x28], field_28, field_29, field_2a, pad_2b[3], field_2e, pad_2f;
     float field_30;
@@ -28,16 +29,16 @@ extern u32 g_path_l01_table[];
 extern u8 *g_moby_l01_table MACRO_ADDR;
 
 /* Sets up the swamp monster arm when it appears, then starts its idle or attack animation (PAL). */
-void swamp_monster_arm_init_pal(u8 *moby)
+void swamp_monster_arm_init_pal(Moby *moby)
 {
-    OozlaSpawnState *vars = *(OozlaSpawnState **)(moby + 0x68);
+    OozlaSpawnState *vars = moby->pvars;
 
     vars->field_48 = FloatToInt(5.0f);
     vars->field_4a = FloatToInt(32.0f);
     vars->field_29 = 1;
-    *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 2.5f;
-    qcopy(vars->field_80, moby + 0x10);
-    if (!g_oozla_intro_stage[0] && moby[0x21] != 255)
+    moby->scale = *(float *)(moby->pclass + 0x24) * 2.5f;
+    qcopy(vars->field_80, moby->position);
+    if (!g_oozla_intro_stage[0] && moby->group != 255)
         *vars->field_d8 = 0;
     vars->field_30 = 2.0f;
     vars->field_2a = 8;
@@ -48,16 +49,16 @@ void swamp_monster_arm_init_pal(u8 *moby)
         path_l01_compute_segment_lengths(g_path_l01_table[vars->field_b8]);
     vars->field_f0 = vars->field_e8;
     if (vars->field_dd)
-        *(u16 *)(moby + 0x34) |= 0x8000;
+        moby->flags |= 0x8000;
     if (vars->field_b4 != -1) {
         vars->field_f0 = vars->field_e0;
         if ((g_moby_l01_table + (vars->field_b4 << 8)) &&
             (g_moby_l01_table + (vars->field_b4 << 8))[0x20] != 254 &&
             (g_moby_l01_table + (vars->field_b4 << 8))[0x20] != 253) {
-            *(u16 *)(moby + 0x32) = 0x3FF;
-            moby[0x30] = 255;
+            moby->draw_dist = 0x3FF;
+            moby->update_dist = 255;
             if (vars->field_d0 > 0.0f)
-                *(float *)(moby + 0x18) = vars->field_d0;
+                moby->position[2] = vars->field_d0;
             if (vars->field_c8)
                 anim_start_immediate(moby, 8, 0);
             else
@@ -69,11 +70,11 @@ void swamp_monster_arm_init_pal(u8 *moby)
     }
     if (vars->field_b4 == -1) {
         if (vars->field_d4 > 0.0f)
-            *(float *)(moby + 0x18) = vars->field_d4;
+            moby->position[2] = vars->field_d4;
         vars->field_bc = 100;
         anim_start_immediate(moby, 0, 0);
-        *(float *)(moby + 0x48) = 0.0f;
-        *(u16 *)(moby + 0x34) &= 0xEFFF;
+        moby->anim_speed = 0.0f;
+        moby->flags &= 0xEFFF;
         moby_set_state(moby, 0, 4);
     }
 }

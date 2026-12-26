@@ -1,17 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
 
 extern u16 g_moby_init_state_value __attribute__((sda));
 
 /* Sets the object's byte at +0x95 to 9 and copies a level-wide halfword into its private data. */
-void moby_init_state_byte(u8 *moby) {
-    *(u8 *)(moby + 0x95) = 9;
-    *(u16 *)(*(u32 *)(moby + 0x68) + 0x29E) = g_moby_init_state_value;
+void moby_init_state_byte(Moby *moby) {
+    moby->behavior = 9;
+    *(u16 *)((u32)moby->pvars + 0x29E) = g_moby_init_state_value;
 }
 
 extern float FastAddRotations(float, float);
@@ -24,7 +20,7 @@ extern void moby_transform_joint_point(char *, int, void *);
 
 extern void gfx_add_draw_callback_first(void *, void *);
 
-extern void group_draw_entity_glows(u8 *);
+extern void group_draw_entity_glows(Moby *);
 
 /* The entity base and the frame counter are read bare (`lui`/`lw` in one register: `sda` sized
    over 8 bytes in a -G8 unit); the group count is a $gp scalar and the group table an ordinary
@@ -131,27 +127,27 @@ extern struct L12PairWord g_pulsing_group_tween_colors;
    set, state byte at +0x20 not 0xFE or 0xFD): the vector at D_L12_001B21E0 is turned by the
    angle at +0x344 of the entity's private block and then by its matrix at +0x240, the colour
    pair at D_L12_001B21F0 is mixed by the fraction at +0x34C, and both go to func_L00_00325AE8. */
-void group_draw_entity_glows(u8 *moby) {
+void group_draw_entity_glows(Moby *moby) {
     u16 *list_start;
     u16 *entry;
-    u8 *entity;
+    Moby *entity;
     u8 *pvars;
     float glow_position[4];
     int color;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    list_start = g_moby_l12_group_lists[moby[0x21]];
+    list_start = g_moby_l12_group_lists[moby->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; moby[0x21] != 0xFF && moby[0x21] <= D_L12_001B2EB8_a[0] && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby[0x21]]);
+    for (entry = list_start; moby->group != 0xFF && moby->group <= D_L12_001B2EB8_a[0] && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby->group]);
          entry++) {
         entity = g_moby_list_start[0] + ((*entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity[0x31] != 0 && *(s16 *)(entity + 0xAA) == 0x11EB /* moby class 4587 */ && entity[0x20] != 0xFE && entity[0x20] != 0xFD) {
-            pvars = *(u8 **)(entity + 0x68);
+        if (entity->in_view != 0 && entity->oclass == 0x11EB /* moby class 4587 */ && entity->state != 0xFE && entity->state != 0xFD) {
+            pvars = entity->pvars;
             FastVecScale(glow_position, g_pulsing_group_glow_vector, *(float *)(pvars + 0x344));
             transform_vector(glow_position, glow_position, pvars + 0x240);
             color = FastTweenColor(g_pulsing_group_tween_colors.a, g_pulsing_group_tween_colors.b, *(float *)(pvars + 0x34C));

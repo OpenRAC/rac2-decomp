@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI16 __attribute__((mode(TI)));
 
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
@@ -92,7 +93,7 @@ extern void moby_transform_joint_point(void *, int, void *);
 
 /* the boss shield: while it is down, takes the hits of the shots that reach it; while it is up,
    sums the strength of the live generators into the shield measure */
-void UpdateShieldHitsAndStrength(unsigned char *moby) {
+void UpdateShieldHitsAndStrength(Moby *moby) {
     char tmp[16];
     float vec[4];
     float mtx[16];
@@ -104,11 +105,11 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
     boss_pick_strongest_generator();
     fast_dec_word_timer(&g_boss_fight_timer);
     if (*(int *)(st + 0x60C) == -1 && *(char **)(st + 0x610) == 0) {
-        FastVecScale(tmp, moby + 0xE0, g_boss_gun_vec_scale_a);
-        FastVecAdd(tmp, tmp, moby + 0x10);
+        FastVecScale(tmp, moby->rot_rows[2], g_boss_gun_vec_scale_a);
+        FastVecAdd(tmp, tmp, moby->position);
         qcopy(&g_boss_effect_position, tmp);
         hit = moby_get_hit(moby, 0x30000, 0);
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         FastDecTimer(st + 0x26);
         if (hit != 0) {
             if (*(short *)(st + 0x26) != 0 || *(int *)(st + 0x604) != 0
@@ -120,7 +121,7 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
             if (hit != 0) {
                 st[0x147] = 0xFF;
                 gfx_start_color_fade(moby, st + 0x140);
-                if (*(unsigned short *)(moby + 0x7C) != 0) {
+                if (moby->parts_left != 0) {
                     for (i = 0; i < 4; i++) {
                         float angle;
                         float speed;
@@ -133,12 +134,12 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
                         vec[1] = FastSin(angle) * speed;
                         vec[2] = 0.0f;
                         vec[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
-                        child = cam_moby_create(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10,
-                                              moby + 0xF0, vec, 90.0f, 15.0f, 0xFF);
+                        child = cam_moby_create(moby, 1, moby->oclass, i, moby->position,
+                                              moby->rot, vec, 90.0f, 15.0f, 0xFF);
                         if (child != 0)
                             *(void **)(child + 0x64) = (void *)moby_fade_out_update;
                     }
-                    *(unsigned short *)(moby + 0x7C) = 0;
+                    moby->parts_left = 0;
                 }
                 part_l23_spawn_hit_sparks(*(char **)(hit + 0x20));
                 *(float *)(st + 0x20) -= *(float *)(hit + 0x2C);
@@ -165,7 +166,7 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
 
             moby_transform_joint_point(moby, *(int *)(st + 0x60C) + 1, mtx);
             FastVecScale(tmp, (char *)(mtx + 4), g_boss_gun_vec_scale_b);
-            FastVecAdd(tmp, tmp, moby + 0x10);
+            FastVecAdd(tmp, tmp, moby->position);
             qcopy(&g_boss_effect_position, tmp);
             for (k = 0; k < 5; k++) {
                 char *gen = ((char **)(st + 0x358))[k];
@@ -178,8 +179,8 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
                 }
             }
         } else {
-            FastVecScale(tmp, moby + 0xE0, g_boss_gun_vec_scale_a);
-            FastVecAdd(tmp, tmp, moby + 0x10);
+            FastVecScale(tmp, moby->rot_rows[2], g_boss_gun_vec_scale_a);
+            FastVecAdd(tmp, tmp, moby->position);
             qcopy(&g_boss_effect_position, tmp);
         }
         held = *(char **)(st + 0x610);
@@ -194,7 +195,7 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
                 *(short *)(st + 0x26) = 30;
             }
         }
-        if (*(unsigned short *)(moby + 0x7C) != 0)
+        if (moby->parts_left != 0)
             total += *(float *)(st + 0x324) * (float)*(short *)(st + 0x2F6);
         *(float *)(st + 0x20) = total;
     }

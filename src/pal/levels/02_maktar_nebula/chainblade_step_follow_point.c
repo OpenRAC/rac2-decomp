@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern float fast_vec_dist(char *, char *);
@@ -10,8 +10,8 @@ extern float FastCos(float);
 extern float FastSin(float);
 
 /* Moves the Chainblade's follow point towards its goal point, snapping to it when close and curving the path otherwise. */
-void chainblade_step_follow_point_pal(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_step_follow_point_pal(Moby *self) {
+    char *state = self->pvars;
     char *dst = state + 0x2D0;
     char *src = state + 0x2C0;
     float v[4];

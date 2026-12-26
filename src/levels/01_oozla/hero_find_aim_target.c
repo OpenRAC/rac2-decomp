@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
@@ -23,10 +24,12 @@ extern void vec_build_spherical_offset(void *,float,float,float);
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the target the player is aiming at: the closest visible object in front of him inside the aiming cone. Returns the target and updates the aim angles. */
-char *hero_l01_find_aim_target(char *moby,Vec *origin,float *yaw,float *pitch) {
+char *hero_l01_find_aim_target(Moby *moby,Vec *origin,float *yaw,float *pitch) {
     struct { Vec origin,offset,player; char *disabled[128]; Vec target,aim,ray,axis; } frame;
     Vec *start=&frame.origin;
-    char *vars=*(char **)(moby+0x68),*selected,*candidate,*definition,*hit;
+    char *vars=moby->pvars,*selected;
+    Moby *candidate;
+    char *definition,*hit;
     Vec *pos; int disabled_count,index,accepted,visible,tries,i;
     float best=g_aim_l01_target_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
@@ -39,15 +42,15 @@ char *hero_l01_find_aim_target(char *moby,Vec *origin,float *yaw,float *pitch) {
     }
     disabled_count=0; index=0;
     while((candidate=g_target_lists[index])!=0) {
-        if(*(unsigned char *)(candidate+0x20)==0xFE) goto next;
-        if(*(unsigned char *)(candidate+0x20)==0xFD) goto next;
-        if(*(short *)(candidate+0xAA)==MOBY_CLASS_SHEEP || *(short *)(candidate+0xAA)==MOBY_CLASS_DARK_SHEEP) goto next;
-        { Vec *target_vec=&frame.target; qcopy(target_vec,candidate+0x10); }
+        if(candidate->state==0xFE) goto next;
+        if(candidate->state==0xFD) goto next;
+        if(candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) goto next;
+        { Vec *target_vec=&frame.target; qcopy(target_vec,candidate->position); }
         definition=moby_get_private_value_0(candidate);
         if(!definition || *(unsigned char *)(definition+0xE)==3) goto next;
-        FastVecScale(&frame.aim,candidate+0xE0,*(float *)(definition+0x10));
+        FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
-        if(!candidate || !*(char **)(candidate+0x24) || *(short *)(*(char **)(candidate+0x24)+0x46)!=5) goto next;
+        if(!candidate || !candidate->pclass || *(short *)(candidate->pclass+0x46)!=5) goto next;
         accepted=0;
         heading=fast_arc_tan(frame.target.f[0]-start->f[0],frame.target.f[1]-start->f[1]);
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
@@ -55,7 +58,7 @@ char *hero_l01_find_aim_target(char *moby,Vec *origin,float *yaw,float *pitch) {
         distance=fast_vec_dist(start,&frame.target);
         if(g_hero_input_lock || g_hero_state.allowed || g_hero_input_lock_alt) {
             if(distance<2.5f) {
-            FastVecSub(&frame.ray,candidate+0x10,g_hero_state.object+0x10);
+            FastVecSub(&frame.ray,candidate->position,g_hero_state.object+0x10);
             dot=FastVecDot(&frame.ray,g_hero_state.object+0xE0);
             if(math_fabs(dot)<2.0f) {
                 FastVecScale(&frame.axis,g_hero_state.object+0xE0,dot);
@@ -68,7 +71,7 @@ char *hero_l01_find_aim_target(char *moby,Vec *origin,float *yaw,float *pitch) {
         } else {
             if(distance<2.5f) {
                 char *pobj=g_hero_state.object;
-                angle=fast_arc_tan(*(float *)(candidate+0x10)-g_hero_state.position.f[0],*(float *)(candidate+0x14)-g_hero_state.position.f[1]);
+                angle=fast_arc_tan(candidate->position[0]-g_hero_state.position.f[0],candidate->position[1]-g_hero_state.position.f[1]);
                 if(FastDiffRots(*(float *)(pobj+0xF8),angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
             }
         }

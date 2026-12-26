@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L10_00318158, the v2.00 copy of func_L10_00317528, written as its Feltzin sibling
    func_US2_L05_00315A58: the same C, with a new test of D_001A79F0 against 0x33 before the
@@ -42,14 +43,14 @@ void hrugis_update_scene_effects_us2(void)
     char *obj;
     anim_start_startup_animations();
     for (i = 0; i < g_scene_marker_state.count; i++) {
-        char *current = g_scene_marker_state.objects[i];
-        if (current && *(short *)(current + 0xAA) == 0xE29)
-            *(unsigned short *)(current + 0x34) |= 0x800;
-        if (*(short *)(current + 0xAA) == 0xD54) UpdateEquipmentPieces_us2(current);
+        Moby *current = g_scene_marker_state.objects[i];
+        if (current && current->oclass == 0xE29)
+            current->flags |= 0x800;
+        if (current->oclass == 0xD54) UpdateEquipmentPieces_us2(current);
         if (current) {
             int class_id = MOBY_CLASS_TV_SCREENS;
-            if (*(short *)(current + 0xAA) == class_id && g_current_map_index != 0x33) {
-                char *state = *(char **)(current + 0x68);
+            if (current->oclass == class_id && g_current_map_index != 0x33) {
+                char *state = current->pvars;
                 if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
             }
         }

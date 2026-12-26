@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
@@ -23,7 +23,7 @@ typedef struct {
 } Trail;
 
 /* Damages everything around a homing shot's explosion, starts an effect on each and knocks them back. */
-void homing_shot_spawn_explosion_pal(char *moby, void *direction, int node_arg)
+void homing_shot_spawn_explosion_pal(Moby *moby, void *direction, int node_arg)
 {
     Trail knockback;
     Entry262570b *entry;
@@ -35,13 +35,13 @@ void homing_shot_spawn_explosion_pal(char *moby, void *direction, int node_arg)
     FastVecScale(knockback.head, direction, -3.0f);
     entry = &g_weapon_l00_table[g_item_slot_to_record[0x1B]];
     scale = entry->scale;
-    count = coll_process_hit(entry->flag != 0 ? 3.0f : 4.0f, (int)(moby + 0x10), 0x10, (int)moby, 0);
+    count = coll_process_hit(entry->flag != 0 ? 3.0f : 4.0f, (int)moby->position, 0x10, (int)moby, 0);
     for (i = 0; i < count; i++) {
         if ((g_weapon_l00_table + g_item_slot_to_record[0x1B])->flag != 0)
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x45, *(int *)(moby + 0xB8));
+            StartAttachedEffect_pal(g_area_hit_targets[i], 0x45, (int)moby->parent);
         else
-            StartAttachedEffect_pal(g_area_hit_targets[i], 0x1B, *(int *)(moby + 0xB8));
+            StartAttachedEffect_pal(g_area_hit_targets[i], 0x1B, (int)moby->parent);
     }
-    *(TI128 *)knockback.vec = *(TI128 *)(moby + 0x10);
+    *(TI128 *)knockback.vec = *(TI128 *)moby->position;
     moby_queue_knockback_for_nodes(moby, knockback.vec, g_area_hit_targets, count, knockback.arg, 0x810000, 3, 1, scale, 1.0f, 1.0f);
 }

@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_glow_ring_camera_eye_position[];
@@ -17,15 +18,15 @@ extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float)
 
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Draws a glow ring of four pulsing sprites above the object. */
-void glow_l05_ring_draw_4(unsigned char *object)
+void glow_l05_ring_draw_4(Moby *object)
 {
-    GlowState *glow = *(GlowState **)(object + 0x68);
+    GlowState *glow = object->pvars;
     float center[4];
     float step[4];
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)(object + 0x10);
+    *(Quadword *)src = *(Quadword *)object->position;
     src[2] += 0.25f;
     FastVecSub(center, g_glow_ring_camera_eye_position, src);
     vec_scale_to_length(center, center, -0.3f);

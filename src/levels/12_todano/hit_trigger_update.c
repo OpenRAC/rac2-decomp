@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 extern double g_hit_trigger_param_a __attribute__((sda));
@@ -16,10 +16,10 @@ extern void func_00364DF8(int, int, void *);
 extern void func_00329F80(void *, int, int);
 extern void func_314008(void *);
 /* Moby class 4871 update. Waits for a hit, then plays its effect and sound. */
-void hit_trigger_update(unsigned char *a0) {
-    unsigned char *s1 = *(unsigned char **)(a0 + 0x68);
+void hit_trigger_update(Moby *a0) {
+    unsigned char *s1 = a0->pvars;
 
-    switch (a0[0x20]) {
+    switch (a0->state) {
     case 0:
         func_3248E0(a0, 1, -1);
         break;
@@ -28,7 +28,7 @@ void hit_trigger_update(unsigned char *a0) {
             func_3248E0(a0, 2, -1);
             func_00364DF8(0, 0, a0);
         }
-        a0[0xA8] = 0xFF;
+        a0->hit_slot = 0xFF;
         break;
     case 2:
         func_333240(a0, &g_hit_trigger_param_c, &g_hit_trigger_param_b, &g_hit_trigger_param_a, 0xFFFF, 0, g_hit_trigger_value, 0,

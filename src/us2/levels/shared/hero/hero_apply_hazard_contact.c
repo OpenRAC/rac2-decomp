@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI16 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x80];
@@ -74,8 +75,8 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
     TI16 vec;
     PlayerContactEntry *entry;
-    u8 *moby;
-    u8 *other;
+    Moby *moby;
+    Moby *other;
     s32 flag;
 
     if (g_hero_state.f229C == 20 || g_hero_state.f229C == 7) {
@@ -92,10 +93,10 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.f2290;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_player_contact_table[moby[0xA8]];
+    entry = &g_player_contact_table[moby->hit_slot];
     if (entry->f38 != moby) {
         return 0;
     }
@@ -131,7 +132,7 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
     switch (g_hero_state.f22B4) {
     case 0:
         other = g_hero_state.f249C;
-        if (other != 0 && (*(s16 *)(other + 0xAA) == 0x4EB || *(s16 *)(other + 0xAA) == 0x558)) {
+        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
             SetHeroMoveState_us2(0x7D, 1);
             return 1;
         }

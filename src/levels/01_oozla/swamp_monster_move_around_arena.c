@@ -7,6 +7,7 @@
    -frac2-hazard-labels keeps the forward branch into the division on its hazard nop
    (docs/build/compiler-notes.md, Labels on hazard nops). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern float vec_distance_xy(void *, void *);
 extern float fast_arc_tan(float, float);
@@ -39,16 +40,16 @@ typedef struct {
 extern u8 g_hero_state[];
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target. */
-float swamp_monster_move_around_arena(u8 *moby)
+float swamp_monster_move_around_arena(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float distance, angle, delta, magnitude;
 
     if (*(int *)(vars + 0x124) == 1) {
-        distance = vec_distance_xy(moby + 0x10, *(u8 **)(vars + 0x120) + 0x10);
+        distance = vec_distance_xy(moby->position, *(u8 **)(vars + 0x120) + 0x10);
         angle = fast_arc_tan(
-            *(float *)(moby + 0x10) - g_swamp_patrol_positions[0][*(int *)(vars + 0x2CC)].centre[0],
-            *(float *)(moby + 0x14) - g_swamp_patrol_positions[0][*(int *)(vars + 0x2CC)].centre[1]);
+            moby->position[0] - g_swamp_patrol_positions[0][*(int *)(vars + 0x2CC)].centre[0],
+            moby->position[1] - g_swamp_patrol_positions[0][*(int *)(vars + 0x2CC)].centre[1]);
         delta = fast_subtract_rotations(
             fast_arc_tan(
                 *(float *)(*(u8 **)(vars + 0x120) + 0x10) - g_swamp_patrol_positions[0][*(int *)(vars + 0x2CC)].centre[0],
@@ -56,7 +57,7 @@ float swamp_monster_move_around_arena(u8 *moby)
             angle);
         magnitude = math_fabs(delta);
         if (distance > *(float *)(vars + 0x2EC)) {
-            if (moby[0x43] != vars[0x2E1])
+            if (moby->next_seq != vars[0x2E1])
                 moby_set_animation_and_speed(moby, vars[0x2E1], 0, 20);
             if (magnitude < g_swamp_monster_arena_turn_angle * 0.017453294f) {
                 qcopy(vars + 0x2A0, *(u8 **)(vars + 0x120) + 0x10);
@@ -68,20 +69,20 @@ float swamp_monster_move_around_arena(u8 *moby)
                 *(float *)(vars + 0x2A4) += FastSin(FastAddRotations(angle, delta)) * 38.0f;
             }
             moby_l01_turn_toward_target(moby, vars + 0x2A0);
-            *(float *)(moby + 0x18) = *(float *)(vars + 0x2E8);
+            moby->position[2] = *(float *)(vars + 0x2E8);
         } else {
-            if (moby[0x43] != vars[0x2E2] && moby[0x95] != 3)
+            if (moby->next_seq != vars[0x2E2] && moby->behavior != 3)
                 moby_set_animation_and_speed(moby, vars[0x2E2], 0, 20);
-            moby_step_at_own_position_factor(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x120) + 0x10) - *(float *)(moby + 0x10),
-                                             *(float *)(*(u8 **)(vars + 0x120) + 0x14) - *(float *)(moby + 0x14)));
-            *(float *)(moby + 0x18) = *(float *)(vars + 0x2E8);
+            moby_step_at_own_position_factor(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x120) + 0x10) - moby->position[0],
+                                             *(float *)(*(u8 **)(vars + 0x120) + 0x14) - moby->position[1]));
+            moby->position[2] = *(float *)(vars + 0x2E8);
         }
         return distance;
     }
-    if (moby[0x43] != vars[0x2E2] && moby[0x95] != 3)
+    if (moby->next_seq != vars[0x2E2] && moby->behavior != 3)
         moby_set_animation_and_speed(moby, vars[0x2E2], 0, 20);
-    moby_step_at_own_position_factor(moby, fast_arc_tan(((L01HeroPositionView *)g_hero_state)->position[0] - *(float *)(moby + 0x10),
-                                     ((L01HeroPositionView *)g_hero_state)->position[1] - *(float *)(moby + 0x14)));
-    *(float *)(moby + 0x18) = *(float *)(vars + 0x2E8);
+    moby_step_at_own_position_factor(moby, fast_arc_tan(((L01HeroPositionView *)g_hero_state)->position[0] - moby->position[0],
+                                     ((L01HeroPositionView *)g_hero_state)->position[1] - moby->position[1]));
+    moby->position[2] = *(float *)(vars + 0x2E8);
     return -1000.0f;
 }

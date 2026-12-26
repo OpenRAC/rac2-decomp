@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad0[0x28], field28, field29, field2a, pad2b[3], field2e, pad2f;
@@ -28,16 +29,16 @@ extern u32 g_path_l01_table[];
 extern u8 *g_moby_l01_table MACRO_ADDR;
 
 /* Sets up the swamp monster arm when it appears, then starts its idle or attack animation. */
-void swamp_monster_arm_init(u8 *moby)
+void swamp_monster_arm_init(Moby *moby)
 {
-    OozlaSpawnState *vars = *(OozlaSpawnState **)(moby + 0x68);
+    OozlaSpawnState *vars = moby->pvars;
 
     vars->field48 = FloatToInt(5.0f);
     vars->field4a = FloatToInt(32.0f);
     vars->field29 = 1;
-    *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 2.5f;
-    qcopy(vars->field80, moby + 0x10);
-    if (!g_oozla_intro_stage[0] && moby[0x21] != 255)
+    moby->scale = *(float *)(moby->pclass + 0x24) * 2.5f;
+    qcopy(vars->field80, moby->position);
+    if (!g_oozla_intro_stage[0] && moby->group != 255)
         *vars->fieldd8 = 0;
     vars->field30 = 2.0f;
     vars->field2a = 8;
@@ -48,16 +49,16 @@ void swamp_monster_arm_init(u8 *moby)
         path_l01_compute_segment_lengths(g_path_l01_table[vars->fieldb8]);
     vars->fieldf0 = vars->fielde8;
     if (vars->fielddd)
-        *(u16 *)(moby + 0x34) |= 0x8000;
+        moby->flags |= 0x8000;
     if (vars->fieldb4 != -1) {
         vars->fieldf0 = vars->fielde0;
         if ((g_moby_l01_table + (vars->fieldb4 << 8)) &&
             (g_moby_l01_table + (vars->fieldb4 << 8))[0x20] != 254 &&
             (g_moby_l01_table + (vars->fieldb4 << 8))[0x20] != 253) {
-            *(u16 *)(moby + 0x32) = 0x3FF;
-            moby[0x30] = 255;
+            moby->draw_dist = 0x3FF;
+            moby->update_dist = 255;
             if (vars->fieldd0 > 0.0f)
-                *(float *)(moby + 0x18) = vars->fieldd0;
+                moby->position[2] = vars->fieldd0;
             if (vars->fieldc8)
                 anim_start_immediate(moby, 8, 0);
             else
@@ -69,11 +70,11 @@ void swamp_monster_arm_init(u8 *moby)
     }
     if (vars->fieldb4 == -1) {
         if (vars->fieldd4 > 0.0f)
-            *(float *)(moby + 0x18) = vars->fieldd4;
+            moby->position[2] = vars->fieldd4;
         vars->fieldbc = 120;
         anim_start_immediate(moby, 0, 0);
-        *(float *)(moby + 0x48) = 0.0f;
-        *(u16 *)(moby + 0x34) &= 0xEFFF;
+        moby->anim_speed = 0.0f;
+        moby->flags &= 0xEFFF;
         moby_set_state(moby, 0, 4);
     }
 }

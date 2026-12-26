@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_state[];
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
@@ -15,16 +16,16 @@ extern float FastAddRotations(float, float);
 
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
-void warp_ring_trigger_update_pal(char *moby)
+void warp_ring_trigger_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hero, *other;
     int cam_id, cuboid, alpha;
     float turn, pulse;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x10;
+        moby->flags |= 0x10;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -54,7 +55,7 @@ void warp_ring_trigger_update_pal(char *moby)
         }
         break;
     }
-    if (*(unsigned char *)(moby + 0x31) != 0) {
+    if (moby->in_view != 0) {
         pulse = FastAddRotations(*(float *)(vars + 4), 0.12566373f);
         *(float *)(vars + 4) = pulse;
         alpha = FloatToInt(FastSin(pulse) * 128.0f);
@@ -63,9 +64,9 @@ void warp_ring_trigger_update_pal(char *moby)
         else if (alpha < 0x20)
             alpha = 0x20;
         if (g_unlocked_item_flags[0xC0] != 0)
-            *(int *)(moby + 0x78) = (alpha << 8) | 0x80000000;
+            moby->glow_color = (alpha << 8) | 0x80000000;
         else
-            *(int *)(moby + 0x78) = alpha | 0x80000000;
+            moby->glow_color = alpha | 0x80000000;
     }
 }
 

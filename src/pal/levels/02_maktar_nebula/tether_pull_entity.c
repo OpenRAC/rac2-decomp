@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L02_003ED0D8, the PAL copy of func_L02_003E8CE8: the same C and the same unit flags,
    where the spring's 1/3600 becomes 1/2500 and the damping divisor takes PAL's 50 Hz scale,
@@ -28,8 +28,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern float ApproachValue(float *, float, float);
 
 /* Pulls the tethered entity toward the actor with a spring and damping (PAL timings). */
-void tether_pull_entity_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void tether_pull_entity_pal(Moby *moby) {
+    char *state = moby->pvars;
     char *target = g_moby_l02_pool[0] + (*(int *)state << 8);
     float point[4];
     float hero_dir[4];
@@ -41,7 +41,7 @@ void tether_pull_entity_pal(char *moby) {
     float spring_len;
     float damp_len;
 
-    *(TI128 *)point = *(TI128 *)(moby + 0x10);
+    *(TI128 *)point = *(TI128 *)moby->position;
     point[2] += g_tether_pull_height;
     if (g_hero_state.target_5c0 == target) {
         FastVecSub(hero_dir, g_hero_state.vec_e0, point);

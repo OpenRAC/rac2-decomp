@@ -1,18 +1,19 @@
 #include "names.h"
 /* Initialize the camera tracking parameters and resolve its initial target. */
 #include "common.h"
+#include "structs/moby.h"
 extern int moby_get_joint_matrix(void *, void *, int, int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_get_joint_midpoint(void *, int, void *);
 /* Sets up a new camera object's tracking values and finds its first target position. */
-void cam_moby_init_tracking(char *obj, int mode, int index, void *target, void *aim, unsigned char tag, float angle) {
+void cam_moby_init_tracking(Moby *obj, int mode, int index, void *target, void *aim, unsigned char tag, float angle) {
     char *vars;
     float target_pos[4];
-    *(int *)(obj+0x98) = 0;
-    *(unsigned short *)(obj+0x34)|=0x100;
-    vars = *(char **)(obj+0x68);
+    obj->collision = 0;
+    obj->flags|=0x100;
+    vars = obj->pvars;
     qcopy(vars, target);
     qcopy(vars+0x10, aim);
     *(float *)(vars+0x38) = 0.45f;
@@ -30,22 +31,22 @@ void cam_moby_init_tracking(char *obj, int mode, int index, void *target, void *
     switch (mode) {
         case 2:
         *(short *)(vars+0x36) = index;
-        *(short *)(obj+0x7c) = (1<<index)|0x8000;
+        obj->parts_left = (1<<index)|0x8000;
         vars[0x58] = moby_get_joint_matrix(obj, vars+0x20, *(int *)(vars+0x30), index);
-        FastVecSub(vars+0x20, vars+0x20, obj+0x10);
+        FastVecSub(vars+0x20, vars+0x20, obj->position);
         vec_transform_by_object_or_given(obj, vars+0x20, vars+0x20, 0);
         break;
         case 0: case 3:
         FastVecScale(vars+0x20, obj, 0.0009765625f);
-        *(float *)(vars+0x2c) = *(float *)(obj+0xc)*0.0009765625f;
-        FastVecSub(vars+0x20, vars+0x20, obj+0x10);
+        *(float *)(vars+0x2c) = obj->bsphere[3]*0.0009765625f;
+        FastVecSub(vars+0x20, vars+0x20, obj->position);
         vec_transform_by_object_or_given(obj, vars+0x20, vars+0x20, 0);
         break;
         case 1:
         *(short *)(vars+0x36) = index;
-        *(short *)(obj+0x7c) = (mode<<index)|0x8000;
+        obj->parts_left = (mode<<index)|0x8000;
         moby_get_joint_midpoint(obj, index, target_pos);
-        FastVecSub(vars+0x20, target_pos, obj+0x10);
+        FastVecSub(vars+0x20, target_pos, obj->position);
         vec_transform_by_object_or_given(obj, vars+0x20, vars+0x20, 0);
         break;
     }

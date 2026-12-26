@@ -2,6 +2,7 @@
    timer moves from vars + 0x20 to a global, and a new bouncer clears that timer only when it
    lies outside the current entry's period, instead of always clearing it. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad0000[0xBF8];
     char *f0BF8;
@@ -63,12 +64,12 @@ typedef struct {
 } AimState;
 
 /* Updates the Bouncer: aims the launch, fires debris while the button is held and runs the repeat and cooldown timers (US2 copy of bouncer_update). */
-void bouncer_update_us2(unsigned char *bouncer) {
+void bouncer_update_us2(Moby *bouncer) {
     float origin[4];
     float aim[4];
     AimEntry *limit_entry;
     AimEntry *entry;
-    AimState *vars = *(AimState **)(bouncer + 0x68);
+    AimState *vars = bouncer->pvars;
     char *target;
     s32 target_data;
     int allowed;
@@ -76,8 +77,8 @@ void bouncer_update_us2(unsigned char *bouncer) {
     int handle;
     float period;
 
-    if (bouncer[0x20] == 0) {
-        bouncer[0x20] = 1;
+    if (bouncer->state == 0) {
+        bouncer->state = 1;
         limit_entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
         period = 1.0f / limit_entry->rate;
         if (period < g_timer_remaining || g_timer_remaining < 0.0f) g_timer_remaining = 0.0f;
@@ -86,7 +87,7 @@ void bouncer_update_us2(unsigned char *bouncer) {
         g_bouncer_timer = 20;
     }
     if (g_hero_state.level == 1) hero_l00_set_move_state_us2(29, 1);
-    if (bouncer[0x42] == bouncer[0x43] && (bouncer[0x60] & 2)) anim_start_blended_with_flags(bouncer, 1, 0, 2, 0);
+    if (bouncer->seq == bouncer->next_seq && (bouncer->anim_flags & 2)) anim_start_blended_with_flags(bouncer, 1, 0, 2, 0);
     moby_compute_offset_point(bouncer, (char *)origin);
     target = 0;
     if (g_hero_state.target != 0 && (u8)g_hero_state.target[0x20] != 0xFE && (u8)g_hero_state.target[0x20] != 0xFD) {
@@ -109,7 +110,7 @@ void bouncer_update_us2(unsigned char *bouncer) {
         g_bouncer_timer = 20;
     }
     if (g_game_l00_mode == 0 && g_timer_remaining == 0.0f && g_hero_state.busy == 0 &&
-        (u8)bouncer[0x42] <= 1 && (g_pad_state.held & g_hero_state.buttons) && g_hero_state.resource >= 23 && allowed) {
+        (u8)bouncer->seq <= 1 && (g_pad_state.held & g_hero_state.buttons) && g_hero_state.resource >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, bouncer);
             weapon_spend_ammo(-1, 1);

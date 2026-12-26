@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* Adapted from RAC1 draw_scrolling_ribbon_colored (OpenRAC, GPL-3.0). */
 extern int g_ribbon_l14_core_texture __attribute__((sda));
 extern int g_ribbon_l14_halo_texture __attribute__((sda));
@@ -55,15 +56,15 @@ extern char g_ribbon_buffers[][0x280];
 /* Moves the ribbon's head to the object's position, eases its height and adds it to the
    head; when the state is dirty, refreshes the newest four points of the ribbon's row from
    the shape table and queues the draw callback. On the first update it resets the state. */
-void ribbon_update(char *self)
+void ribbon_update(Moby *self)
 {
-    RibbonOwnerState *st = *(RibbonOwnerState **)(self + 0x68);
+    RibbonOwnerState *st = self->pvars;
     float v[4] __attribute__((aligned(16)));
     char *src;
     int count;
     int i;
 
-    qcopy(&st->pos, self + 0x10);
+    qcopy(&st->pos, self->position);
     qcopy(&st->next, &st->pos);
     st->height += (6.0f - st->height) * 0.07f + 12.0f;
     v[0] = 0;
@@ -85,10 +86,10 @@ void ribbon_update(char *self)
         gfx_add_draw_callback_third(gfx_draw_ribbon_pair, self);
     }
 
-    if (*(unsigned char *)(self + 0x20) == 0) {
+    if (self->state == 0) {
         st->dirty = 0;
         st->handle = gfx_add_point_light((float *)&st->pos, 0.0f, 0.0f, 0);
-        *(unsigned char *)(self + 0x20) = 1;
+        self->state = 1;
         st->count = g_ribbon_l14_segment_count;
         st->coreColor = g_ribbon_l14_core_color;
         st->haloColor = g_ribbon_l14_halo_color;
@@ -99,7 +100,7 @@ void ribbon_update(char *self)
 }
 
 /* Draws a scrolled core and a camera-facing halo, with colours from the owner. */
-void DrawPrisonScrollingRibbonWithHalo(char *object, RibbonPoint *points, int alpha, int outerAlpha, int count, float coreWidth, float haloWidth, float extend)
+void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int alpha, int outerAlpha, int count, float coreWidth, float haloWidth, float extend)
 {
     RibbonVector coreVertices[4];
     RibbonMaterial core;
@@ -110,7 +111,7 @@ void DrawPrisonScrollingRibbonWithHalo(char *object, RibbonPoint *points, int al
     float length, initialLength, haloLength, firstLength, lastLength;
     /* Each pass declares its own zero constant; one shared constant changes the code. */
     const float zero = 0.0f;
-    RibbonOwnerState *state = *(RibbonOwnerState **)(object + 0x68);
+    RibbonOwnerState *state = object->pvars;
     long texture = GetEffectTextureDescriptor(g_ribbon_l14_core_texture);
 
     core.flags = 0x8000000048L;

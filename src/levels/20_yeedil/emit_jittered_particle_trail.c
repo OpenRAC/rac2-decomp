@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
@@ -16,24 +17,24 @@ extern unsigned char *g_particle_color_ptr_a;
 extern int g_frame_l20_counter[] __attribute__((sda));
 
 /* Throws glowing particles around the object and a few small ones along a line toward its target. */
-void EmitJitteredParticleTrail(unsigned char *object) {
+void EmitJitteredParticleTrail(Moby *object) {
     Vector delta, position, jitter;
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     unsigned char *particle;
     int shade = math_random_int_below(255);
     int count;
     float size;
-    particle = part_spawn_gravity_fade(object + 0x10, &g_effect_color_table, 2, 0x202080, shade, 64, 16,
+    particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 2, 0x202080, shade, 64, 16,
                             420000.0f, 420000.0f, 0.0f, 0);
     if (particle) {
         particle[2] = *g_particle_color_ptr_b;
     }
-    particle = part_spawn_gravity_fade(object + 0x10, &g_effect_color_table, 2, 0x202080, (shade + 128) % 255, 64, 16,
+    particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 2, 0x202080, (shade + 128) % 255, 64, 16,
                             420000.0f, 420000.0f, 0.0f, 0);
     if (particle) {
         particle[2] = *g_particle_color_ptr_b;
     }
-    FastVecSub(&delta, object + 0x10, state);
+    FastVecSub(&delta, object->position, state);
     FastVecScale(&delta, &delta, 0.1f);
     qcopy(&position, state);
     count = 4;
@@ -49,7 +50,7 @@ void EmitJitteredParticleTrail(unsigned char *object) {
         FastVecAdd(&position, &position, &delta);
     } while (count >= 0);
     if (g_frame_l20_counter[0] % 10 == 0) {
-        particle = part_spawn_gravity_fade(object + 0x10, &g_effect_color_table, 30, 0x202080, 0, 32, 0,
+        particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 30, 0x202080, 0, 32, 0,
                                 2100.0f, 420000.0f, 0.0f, 0);
         if (particle) {
             particle[2] = *g_particle_color_ptr_a;

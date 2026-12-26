@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void swamp_beast_collect_nearby(void *, void **, int *);
 extern void swamp_beast_clear_collected_marks(char **, int *);
 extern void moby_follow_attached_target_pal(void *);
@@ -10,8 +11,8 @@ extern void enemy_update_wander_heading_pal(void *, void *, void *);
    and clamps the 0x1B8 rate to an eighth; the speeds are put back afterwards.
    The clamp needs -ffast-math (the retail's min.s): it is in a file of its own
    because the flag changes the other bodies of a shared unit. */
-void swamp_beast_move_pal(u8 *moby, void *input) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void swamp_beast_move_pal(Moby *moby, void *input) {
+    u8 *state = moby->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
@@ -42,8 +43,8 @@ void swamp_beast_move_pal(u8 *moby, void *input) {
 extern int moby_turn_toward_target_and_step_pal(void *, void *, f32);
 
 /* The same as func_L01_003B49D8, with the extra helper call the object asks for. */
-int swamp_beast_move_with_speed_pal(u8 *moby, void *input, f32 *speed) {
-    u8 *state = *(u8 **)(moby + 0x68);
+int swamp_beast_move_with_speed_pal(Moby *moby, void *input, f32 *speed) {
+    u8 *state = moby->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003E8CE8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -33,8 +33,8 @@ extern float ApproachValue(float *, float, float);
    func_002AA2E8; the entity's position then gets a spring term (distance times 1/3600 times
    D_L02_001B0C08) and a damping term (the speed over D_L02_001B0C0C) added to the velocity at
    state+0x10, and the velocity added to the position. */
-void tether_pull_entity(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void tether_pull_entity(Moby *actor) {
+    char *state = actor->pvars;
     char *target = g_moby_l02_pool[0] + (*(int *)state << 8);
     float pos[4];
     float vec[4];
@@ -46,7 +46,7 @@ void tether_pull_entity(char *actor) {
     float distance;
     float speed;
 
-    *(TI128 *)pos = *(TI128 *)(actor + 0x10);
+    *(TI128 *)pos = *(TI128 *)actor->position;
     pos[2] += g_tether_pull_height;
     if (g_hero_state.target5C0 == target) {
         FastVecSub(vec, g_hero_state.vecE0, pos);

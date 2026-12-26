@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void scale_vector(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -30,8 +31,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern void vec_fast_helper_e(void *, unsigned long long);
 extern void FastVecScale(void *, void *, float);
 /* Builds a joint's position matrix and optional point list from the moby's animation data. Returns how many points it wrote. */
-int moby_get_joint_matrix(char *obj, char *m, char *out, int index) {
-    char *class_data = *(char **)(obj + 0x24);
+int moby_get_joint_matrix(Moby *obj, char *m, char *out, int index) {
+    char *class_data = obj->pclass;
     int cnt = *(short *)(class_data + 0x2E);
     int tab;
     char *rec;
@@ -56,7 +57,7 @@ fail:
         } while (0);
     }
     do {
-        scale = *(float *)(obj + 0x2C);
+        scale = obj->scale;
     } while (0);
     unit_scale = 0.0009765625f;
     do {
@@ -65,8 +66,8 @@ fail:
     rec = (char *)tab + record_offset;
     scale_vector(class_data, rec, scale * unit_scale);
     rec += 0x10;
-    matrix_mul_vec3(m, m, obj + 0xC0);
-    FastVecAdd(m, m, obj + 0x10);
+    matrix_mul_vec3(m, m, obj->rot_rows);
+    FastVecAdd(m, m, obj->position);
     do {
         n = *(short *)(rec + 6);
     } while (0);
@@ -76,7 +77,7 @@ fail:
             i--;
             vec_fast_helper_e(dst, *(unsigned long long *)rec);
             rec += 8;
-            FastVecScale(dst, dst, *(float *)(obj + 0x2C) * unit_scale);
+            FastVecScale(dst, dst, obj->scale * unit_scale);
             *(float *)(dst + 0xC) = 1.0f;
             dst += 0x10;
         }

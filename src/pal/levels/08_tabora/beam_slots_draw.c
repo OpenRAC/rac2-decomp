@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_beam_phases[] __attribute__((sda));
 extern int g_beam_slot_key[] __attribute__((sda));
 extern int g_beam_slot_state[] __attribute__((sda));
@@ -15,8 +16,8 @@ extern void gfx_append_vectors_to_packet(int, int, u64, int, u64);
 
 /* The spawner's per-frame draw callback: each live slot past state 1 scrolls its phase
    (wrapping at -8) and has its two 0x140-byte strips drawn. */
-void beam_slots_draw_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void beam_slots_draw_pal(Moby *moby) {
+    char *vars = moby->pvars;
     int i;
 
     VU1_addGSregister(0x47, 0x51001);

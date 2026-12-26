@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef signed int s32;
-typedef unsigned char u8;
+#include "common.h"
+#include "structs/moby.h"
+
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
 extern u8 *func_0037B670(u8 *arg0);
@@ -30,14 +29,14 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
    table D_00188660 is then looked up before its effect of kind 0xF8D is created. */
 extern void moby_handler_empty(void);
 void cloud_puff_update_pal(u8 *moby) {
-    u8 *self = moby;
-    u8 *vars = *(u8 **)(self + 0x68);
-    u8 state = self[0x20];
+    Moby *self = moby;
+    u8 *vars = self->pvars;
+    u8 state = self->state;
     u8 *sound;
 
     switch (state) {
     case 0:
-        self[0x30] = 0xFF;
+        self->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0)
             return;
         cloud_puff_init(self);

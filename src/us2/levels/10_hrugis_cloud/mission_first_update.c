@@ -5,6 +5,7 @@
  * D_L10_001B1390 / func_L10_00425888 / func_0029B3E0 block and calls func_002AD7B8 first.
  * Their own unit for -G8. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
@@ -42,11 +43,11 @@ extern void hrugis_reset_mission_state(void *);
 extern void *g_gate_first __attribute__((sda)), *g_gate_second __attribute__((sda));
 extern void DeleteMoby(void *);
 
-void mission_first_update_us2(char *object)
+void mission_first_update_us2(Moby *object)
 {
     char **objects;
     int count;
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     char *group;
     int i;
     if (!g_mission_initialized) {
@@ -104,7 +105,7 @@ void mission_second_update_us2(u8 *moby) {
     u8 **objects;
     int count;
     int i;
-    u8 *object;
+    Moby *object;
     void *group;
     int alive;
 
@@ -118,7 +119,7 @@ void mission_second_update_us2(u8 *moby) {
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
             object = objects[i];
-            switch (*(short *)(object + 0xAA)) {
+            switch (object->oclass) {
             case 0xCBE:
                 entry_spawn_list_objects_with_flag(object, 1);
                 break;

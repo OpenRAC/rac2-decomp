@@ -1,17 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L04_0041A790, the PAL copy of func_L04_00416018: the same C. */
 
-typedef unsigned char u8;
-typedef short s16;
 
 /* Collects the racers, sorts their recorded times, and records each rank and
    the next racer in the ordered list. */
-typedef unsigned int u32;
 
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 /* Eight-sample trail records; the retail loop visits 140 entries of stride 0x150. */
 typedef struct Trail {
@@ -47,19 +42,19 @@ void racer_update_trails_pal(void)
     float gravity;
     short *age;
     int i, j, count;
-    char *owner;
+    Moby *owner;
     for (i = 0; i < 140; i++) {
         trail = &g_racer_trail_pool[i];
         if (!trail->active)
             continue;
         owner = trail->owner;
         count = trail->count;
-        if (*(short *)(owner + 0xaa) == 0xbbc) {
+        if (owner->oclass == 0xbbc) {
             /* Through a pointer, as retail keeps the hero base in a register. */
             unsigned char *hero = g_hero_state;
             floor_z = *(float *)(hero + 0x318) + 0.1f;
         } else {
-            floor_z = *(float *)(owner + 0x18) - 0.25f;
+            floor_z = owner->position[2] - 0.25f;
         }
         for (j = 0; j < count; j++) {
             float width_step = 0.0009f;

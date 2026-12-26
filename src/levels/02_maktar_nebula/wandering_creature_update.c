@@ -1,6 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 typedef int Quadword __attribute__((mode(TI)));
 extern u8 *g_moby_l02_pool;
 extern int g_frame_l02_counter;
@@ -30,31 +30,31 @@ extern float g_wandering_creature_wave_angle_window __attribute__((sda));
    its pvars name, probably how excited a spectator is. In state 3 it plays animation 4 while its
    direction from the point (500, 600) lines up with an angle that turns with the frame counter,
    probably a crowd wave. */
-void wandering_l02_creature_update(u8 *moby) {
+void wandering_l02_creature_update(Moby *moby) {
     float sphere[4];
     float point[4];
-    int *state = *(int **)(moby + 0x68);
+    int *state = moby->pvars;
     u8 *controller;
     float excitement, wave_angle, moby_angle, dx;
     int animation;
     if (!moby_is_state_at_least_2(g_moby_l02_pool + *state * 0x100)) return;
     *(Quadword *)point = 0;
-    point[0] = *(float *)(moby + 0x10);
-    point[1] = *(float *)(moby + 0x14);
-    point[2] = *(float *)(moby + 0x18);
+    point[0] = moby->position[0];
+    point[1] = moby->position[1];
+    point[2] = moby->position[2];
     point[3] = 5.0f;
     *(Quadword *)sphere = *(Quadword *)point;
     if (fast_bsphere_check(sphere, 255.0f) <= 0) {
-        *(unsigned short *)(moby + 0x32) = 0;
+        moby->draw_dist = 0;
         return;
     }
-    *(unsigned short *)(moby + 0x32) = 255;
+    moby->draw_dist = 255;
     moby_start_idle_anim_variant(moby);
     controller = (u8 *)(*state * 0x100 + (int)g_moby_l02_pool);
     excitement = *(float *)(*(u8 **)(controller + 0x68) + 0x6C);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
-        if (flag_set_first_pending(moby) && moby[0x43] != math_random_int_below(2)) {
+        if (flag_set_first_pending(moby) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended(moby, animation, 0, 10);
         }
@@ -66,7 +66,7 @@ void wandering_l02_creature_update(u8 *moby) {
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            if (moby[0x43] != math_random_int_below(2) + 2) {
+            if (moby->next_seq != math_random_int_below(2) + 2) {
                 animation = math_random_int_below(2);
                 anim_start_blended(moby, animation + 2, 0, 10);
             }
@@ -81,13 +81,13 @@ void wandering_l02_creature_update(u8 *moby) {
             point[0] = 500.0f;
             point[2] = 500.0f;
             point[3] = 1.0f;
-            dx = *(float *)(moby + 0x10) - point[0];
-            moby_angle = fast_arc_tan(dx, *(float *)(moby + 0x14) - point[1]);
+            dx = moby->position[0] - point[0];
+            moby_angle = fast_arc_tan(dx, moby->position[1] - point[1]);
         }
         if (FastDiffRots(moby_angle, wave_angle) < g_wandering_creature_wave_angle_window ||
             FastDiffRots(moby_angle, FastAddRotations(wave_angle, 3.1415927f)) < g_wandering_creature_wave_angle_window) {
-            if (moby[0x43] != 4) anim_start_blended(moby, 4, 0, 10);
-        } else if ((moby[0x60] & 2) && moby[0x43] != math_random_int_below(2)) {
+            if (moby->next_seq != 4) anim_start_blended(moby, 4, 0, 10);
+        } else if ((moby->anim_flags & 2) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended(moby, animation, 0, 10);
         }

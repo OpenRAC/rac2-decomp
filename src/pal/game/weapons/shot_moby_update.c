@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
 typedef struct { char *item; } Candidate;
@@ -50,7 +51,7 @@ extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *,
                            float, float, float, int, void *);
 
 /* Updates a flying shot. It moves, damages what it touches, bursts into sparks, sets off a blast around it and then goes away (PAL: 50 Hz timings). */
-void shot_moby_update_pal(char *self)
+void shot_moby_update_pal(Moby *self)
 {
     char old[16] __attribute__((aligned(16)));
     union { char v[16]; QueryParams params; } temp __attribute__((aligned(16)));
@@ -59,35 +60,37 @@ void shot_moby_update_pal(char *self)
         struct { char *targets[4]; QueryExclude exclude; } query;
     } event __attribute__((aligned(16)));
     int count, i, j, n;
-    char *state = *(char **)(self + 0x68), *obj, *data;
+    char *state = self->pvars;
+    Moby *obj;
+    char *data;
 
-    vec_transform_or_copy(self + 0x10, self + 0x10);
-    switch (*(unsigned char *)(self + 0x20)) {
+    vec_transform_or_copy(self->position, self->position);
+    switch (self->state) {
     case 0:
-        *(unsigned char *)(self + 0x20) = 1;
+        self->state = 1;
         *(int *)(state + 0x20) = -1;
         *(int *)(state + 0x24) = -1;
     case 1:
-        qcopy(old, self + 0x10);
+        qcopy(old, self->position);
         part_steer_effect_direction(*(int *)(state + 0x44), state, 0);
-        FastVecAdd(self + 0x10, self + 0x10, state);
+        FastVecAdd(self->position, self->position, state);
         snd_set_voice_pitch_bend(*(int *)(state + 0x20), *(int *)(state + 0x24) + math_random_int_range(-200, 200));
-        n = coll_process_hit(self + 0x10, 0, self, 0, 0.45f);
+        n = coll_process_hit(self->position, 0, self, 0, 0.45f);
         for (i = 0; i < n; i++) {
             obj = ((Candidate *)g_area_hit_targets)[i].item;
             data = moby_get_private_value_0(obj);
-            if (*(short *)(obj + 0xAA) == MOBY_CLASS_PLASMA_COIL || obj == ((PlayerRef *)g_hero_state)->player
-                || !(*(short *)(obj + 0x34) & 0x1000))
+            if (obj->oclass == MOBY_CLASS_PLASMA_COIL || obj == ((PlayerRef *)g_hero_state)->player
+                || !((s16)obj->flags & 0x1000))
                 continue;
             if (data) {
-                qcopy(self + 0x10, obj + 0x10);
+                qcopy(self->position, obj->position);
                 gravity_get_dir_at_object(obj, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(data + 0x10));
-                FastVecAdd(self + 0x10, self + 0x10, temp.v);
+                FastVecAdd(self->position, self->position, temp.v);
             }
             *(char **)(state + 0x38) = obj;
             *(int *)(state + 0x10) = 12;
-            *(unsigned char *)(self + 0x20) = 2;
+            self->state = 2;
             qcopy(temp.v, state);
             vec_clear_128(state);
             vec_scale_to_length(temp.v, temp.v, 0.040000003f);
@@ -95,30 +98,30 @@ void shot_moby_update_pal(char *self)
                           ((DamageClass *)g_weapon_l00_table)[((DamageClasses *)g_item_slot_to_record)->entry].value);
             *(unsigned char *)(event.raw + 24) = 1;
             *(unsigned char *)(event.raw + 25) = 3;
-            *(short *)(event.raw + 26) = *(short *)(self + 0xAA);
+            *(short *)(event.raw + 26) = self->oclass;
             QueueMobyImpact(obj, event.raw);
-            part_spawn_hit_sparks_pal(self + 0x10, 10, 1);
-            StartAttachedEffect_pal(obj, 28, *(int *)(self + 0xB8));
+            part_spawn_hit_sparks_pal(self->position, 10, 1);
+            StartAttachedEffect_pal(obj, 28, (int)self->parent);
             break;
         }
         if (!*(char **)(state + 0x38)) {
             int hit;
-            if (CollLine(old, self + 0x10, 2, self, 0))
+            if (CollLine(old, self->position, 2, self, 0))
                 hit = 1;
             else
-                hit = coll_test_point(self + 0x10, 2, self, 0.1f) != 0;
+                hit = coll_test_point(self->position, 2, self, 0.1f) != 0;
             if (hit == 1) {
-                qcopy(self + 0x10, g_hero_l00_position);
+                qcopy(self->position, g_hero_l00_position);
                 FastVecScale(temp.v, g_hero_l00_position + 0x20, 0.0009765625f);
                 vec_scale_to_length(temp.v, temp.v, 0.1f);
-                FastVecAdd(self + 0x10, temp.v, self + 0x10);
+                FastVecAdd(self->position, temp.v, self->position);
                 *(int *)(state + 0x10) = 12;
-                *(unsigned char *)(self + 0x20) = 2;
-                part_spawn_hit_sparks_pal(self + 0x10, 15, 0);
+                self->state = 2;
+                part_spawn_hit_sparks_pal(self->position, 15, 0);
             }
         }
         if (fast_dec_word_timer(state + 0x10)) {
-            *(unsigned char *)(self + 0x20) = 4;
+            self->state = 4;
             *(int *)(state + 0x10) = 134;
         }
         break;
@@ -129,14 +132,14 @@ void shot_moby_update_pal(char *self)
             if (info) {
                 gravity_get_dir_at_object(*(char **)(state + 0x38), temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(self + 0x10, temp.v, *(char **)(state + 0x38) + 0x10);
+                FastVecAdd(self->position, temp.v, *(char **)(state + 0x38) + 0x10);
             }
         }
         if (fast_dec_word_timer(state + 0x10)) {
-            *(unsigned char *)(self + 0x20) = 4;
+            self->state = 4;
             temp.params = g_thrown_shot_query_params;
             event.query.exclude = (QueryExclude){*(char **)(state + 0x38), 0};
-            SelectBestTargetInCone(self + 0x10, self + 0xC0, 6.2831855f, 6.2831855f, &count,
+            SelectBestTargetInCone(self->position, self->rot_rows, 6.2831855f, 6.2831855f, &count,
                           event.query.targets, 3, &event.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &temp.params);
             for (i = 0; i < count; i++) {
@@ -160,19 +163,19 @@ void shot_moby_update_pal(char *self)
             if (info) {
                 gravity_get_dir_at_object(*(char **)(state + 0x38), temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(self + 0x10, temp.v, *(char **)(state + 0x38) + 0x10);
+                FastVecAdd(self->position, temp.v, *(char **)(state + 0x38) + 0x10);
             }
         }
         if (!*(int *)(state + 0x1C)) {
             spark_destroy_moby_free_slot(self);
             if (!*(char **)(state + 0x38)) {
-                part_spawn_hit_sparks_pal(self + 0x10, 10, 1);
+                part_spawn_hit_sparks_pal(self->position, 10, 1);
                 PlayMobySound(2, 0, self);
             }
         }
     }
     }
-    if (*(unsigned char *)(self + 0x20) != 4) {
+    if (self->state != 4) {
         if (!snd_is_voice_playing_for_owner(self, *(int *)(state + 0x20)))
             *(int *)(state + 0x20) = PlayMobySound(0, 4, self);
         if (*(int *)(state + 0x24) == -1) {

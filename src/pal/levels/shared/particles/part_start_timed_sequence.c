@@ -1,7 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L18_003FDF30, the PAL copy of func_L18_003F9E50: the same C, where rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; scale *(s32 *)((char *)&D_L18_001B04E0 + (*(s16 *)(state + 0xAE) << 2)). */
-typedef short s16;
-typedef int s32;
 
 extern s32 g_camera_pose_table __attribute__((sda));
 extern s32 g_camera_pose_target_table __attribute__((sda));
@@ -16,8 +16,8 @@ extern void cam_set_state_rotation(char *a0);
 extern s32 hero_l18_set_move_state_pal(s32 a0, s32 a1);
 
 /* Points the camera at a stored pose for the object and starts a timed camera mode (PAL: 50 Hz timings). */
-void part_start_timed_sequence_pal(char *object) {
-    char *state = *(char **)(object + 0x68);
+void part_start_timed_sequence_pal(Moby *object) {
+    char *state = object->pvars;
 
     SetCamera5Pose((char *)&g_camera_pose_table + (*(s16 *)(state + 0xAE) << 4),
                 (char *)&g_camera_pose_target_table + (*(s16 *)(state + 0xAE) << 4), 1, 0, 0);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L04_0040CF60, the v2.00 copy of func_L04_0040BA68: the same C, where the 0x840
    pad test is skipped on the frame that opens the selection (accept). */
@@ -32,7 +33,7 @@ extern int race_get_course_win_count(int);
    0x840 takes the entry if its flag is set or func_L04_0040A1D0 of the previous entry
    is positive (sound 4, else 5), and 0x10 ends through func_L04_0040AC30. loop.c
    reverses the count-up slot loop, so its counter is set after the hoisted -1. */
-void race_selection_menu_update_us2(char *moby, char *racer)
+void race_selection_menu_update_us2(Moby *moby, char *racer)
 {
     int done = 0;
     int accept = 1;
@@ -82,12 +83,12 @@ void race_selection_menu_update_us2(char *moby, char *racer)
         if ((g_race_challenge_table.entry[g_selected_race_index].flags&0x10000000) || (g_selected_race_index>0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
             snd_play_from_global_bank(4,0,0); done=1;
             g_current_race_index=g_selected_race_index;
-            moby[0xbc]=2;
+            moby->unk_BC=2;
         } else snd_play_from_global_bank(5,0,0);
     } else if (S32_AT(g_pad_state,0x1c4)&0x10) {
         snd_play_from_global_bank(4,0,0);done=1;
         racer_release_link_state(moby,racer);
-        S32_AT(racer,0x320)=-1;moby[0x20]=4;
+        S32_AT(racer,0x320)=-1;moby->state=4;
     }
     if (done) {
         snd_send_cmd23(0x5d);music_Unpause();snd_Pump();

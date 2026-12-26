@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern float g_tethered_body_param_a __attribute__((sda));
 extern float g_tethered_body_param_b __attribute__((sda));
@@ -85,18 +86,18 @@ s32 hud_l20_draw_timer_bar_pal(void)
 
 /* The three floats of case 1 are read through $gp, and the two 128-bit copies are
    qcopy (retail materialises both addresses: addiu; lq 0; sq 0). */
-void tethered_body_update_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void tethered_body_update_pal(Moby *moby) {
+    char *state = moby->pvars;
     TI128 pos;
     TI128 rot;
     TI128 out;
 
-    qcopy(&pos, moby + 0x10);
-    qcopy(&rot, moby + 0xF0);
+    qcopy(&pos, moby->position);
+    qcopy(&rot, moby->rot);
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u16 *)(moby + 0x34) |= 0x1000;
+        moby->flags |= 0x1000;
         *(f32 *)(state + 0x84) = 7.0f;
         *(int *)(state + 0xDC) |= 1;
         *(f32 *)(state + 0x88) = *(f32 *)(state + 0xE4);
@@ -107,6 +108,6 @@ void tethered_body_update_pal(char *moby) {
                           g_tethered_body_param_c, *(s32 *)(state + 0xE0));
         break;
     }
-    FastVecSub(&out, moby + 0x10, &pos);
-    mat_combine_and_store(state + 0xA0, (char *)&out, (char *)&rot, moby + 0xF0);
+    FastVecSub(&out, moby->position, &pos);
+    mat_combine_and_store(state + 0xA0, (char *)&out, (char *)&rot, moby->rot);
 }

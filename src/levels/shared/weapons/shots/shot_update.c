@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
@@ -24,46 +25,46 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Per-frame update of a moving shot (moby class 3545): flies it forward, explodes it on a hit or after
    240 frames, adds glow effects, and draws it. */
-void shot_l11_update(u8 *object) {
+void shot_l11_update(Moby *object) {
     EffectVector destination;
     struct CollisionFilter filter;
     EffectVector backward, light;
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     float size, growth, size2, growth2;
     *(int *)(vars + 0x24) += 1;
     if (*(int *)(vars + 0x24) > 240) {
-        coll_sweep_from_object(object, 0.6f, (float *)(object + 0x10), 0x10001, *(float *)(vars + 0x14), 0.0f, 0, 1, 0);
+        coll_sweep_from_object(object, 0.6f, object->position, 0x10001, *(float *)(vars + 0x14), 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        FastVecAdd(&destination, object + 0x10, vars);
+        FastVecAdd(&destination, object->position, vars);
         make_hit_descriptor((char *)&filter, (int)object, 1, *(float *)(vars + 0x14), (Quad16 *)vars);
-        filter.objectType = *(u16 *)(object + 0xAA);
-        if (CollLine(object + 0x10, &destination, 0, object, &filter) || coll_test_point(object + 0x10, 0, object, 0.3f)) {
+        filter.objectType = (u16)object->oclass;
+        if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (!g_hit_l11_result || g_hit_l11_result != *(char **)(vars + 0x10)) {
-                coll_sweep_from_object(object, 0.6f, (float *)(object + 0x10), 0x10001, *(float *)(vars + 0x14), 0.0f, 0, 1, 0);
+                coll_sweep_from_object(object, 0.6f, object->position, 0x10001, *(float *)(vars + 0x14), 0.0f, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }
         }
-        qcopy(object + 0x10, &destination);
+        qcopy(object->position, &destination);
         FastVecScale(&backward, vars, -0.5f);
         if (g_glow_flare_disabled) {
             vec_scale_to_length(&light, vars, 0.5f);
-            FastVecAdd(&light, object + 0x10, &light);
+            FastVecAdd(&light, object->position, &light);
             size = math_random_float_range(1.2f, 1.45f) * 210000.0f;
             growth = math_random_float_range(0.1f, 0.2f);
             part_spawn_gravity_fade(&light, &backward, 2, g_shot_light_sprite, 3, 127, 47, size, growth * 210000.0f, 0.0f, 0);
             vec_scale_to_length(&light, vars, -0.03f);
-            FastVecAdd(&light, object + 0x10, &light);
+            FastVecAdd(&light, object->position, &light);
             size2 = math_random_float_range(0.7f, 0.9f) * 210000.0f;
             growth2 = math_random_float_range(0.1f, 0.3f);
             part_spawn_gravity_fade(&light, &backward, 2, g_shot_light_sprite, 7, 127, 47, size2, growth2 * 210000.0f, 0.0f, 0);
         }
         break;
     case 1:
-        SpawnExplosion(object + 0x10, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0.25f, 20.0f);
+        SpawnExplosion(object->position, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0.25f, 20.0f);
         DeleteMoby(object);
         return;
     }

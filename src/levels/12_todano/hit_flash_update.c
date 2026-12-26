@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 extern double ref_L12_00420838_00 __attribute__((sda));
@@ -15,10 +15,10 @@ extern void func_314008(void *);
 
 /* Hand-adapted from func_L12_00388090. */
 /* Waits until the hero hits it, then plays a flash, a sound and an effect. */
-void hit_l12_flash_update(unsigned char *self) {
-    unsigned char *vars = *(unsigned char **)(self + 0x68);
+void hit_l12_flash_update(Moby *self) {
+    unsigned char *vars = self->pvars;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         func_3248E0(self, 1, -1);
         break;
@@ -27,7 +27,7 @@ void hit_l12_flash_update(unsigned char *self) {
             func_3248E0(self, 2, -1);
             func_00364DF8(0, 0, self);
         }
-        self[0xA8] = 0xFF;
+        self->hit_slot = 0xFF;
         break;
     case 2:
         func_333240(self, &ref_L12_00420838_02, &ref_L12_00420838_01, &ref_L12_00420838_00, 0xFFFF, 0, ref_L12_00420838_03, 0,

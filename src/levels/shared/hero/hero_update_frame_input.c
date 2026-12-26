@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *memset(void *, int, unsigned int);
 extern float g_hero_position[4];
@@ -365,13 +366,13 @@ void protopet_start_turn_toward_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *targe
 }
 
 /* Tells if the object has run out of time or steps. */
-int protopet_is_action_finished(void *moby) {
+int protopet_is_action_finished(Moby *moby) {
     int result;
     void *vars;
 
     result = 0;
-    vars = *(void **)((unsigned char *)moby + 0x68);
-    if (((unsigned short) (*(unsigned short *)((unsigned char *)moby + 0x96)) >= 0xF1U) || ((*(short *)((unsigned char *)vars + 0x294)) >= (*(short *)((unsigned char *)vars + 0x2A4)))) {
+    vars = moby->pvars;
+    if (((unsigned short) (moby->state_time) >= 0xF1U) || ((*(short *)((unsigned char *)vars + 0x294)) >= (*(short *)((unsigned char *)vars + 0x2A4)))) {
         result = 1;
     }
     return result;
@@ -401,15 +402,15 @@ extern float FastDiffRots(float, float);
 /* Tells if the target is close and in front of the object. */
 int protopet_is_target_close_front(char *self, float *point)
 {
-    char *moby = self;
+    Moby *moby = self;
     float *target = point;
     int result = 0;
 
-    if (*(unsigned char *)(moby + 0x31) != 0) {
-        if (vec_distance_xy(moby + 0x10, point) < 3.2f) {
-            if (FastDiffRots(*(float *)(moby + 0xF8),
-                             fast_arc_tan(target[0] - *(float *)(moby + 0x10),
-                                           target[1] - *(float *)(moby + 0x14))) < 1.5707965f)
+    if (moby->in_view != 0) {
+        if (vec_distance_xy(moby->position, point) < 3.2f) {
+            if (FastDiffRots(moby->rot[2],
+                             fast_arc_tan(target[0] - moby->position[0],
+                                           target[1] - moby->position[1])) < 1.5707965f)
                 result = 1;
         }
     }
@@ -442,14 +443,14 @@ extern void protopet_reset_to_idle(BatchA_A18_u8 *a0);
 /* Ends the object's current action: clears its state and either hands off to the next step or removes it. */
 void protopet_end_action(void *self, void *immediate_arg)
 {
-    char *moby = self;
+    Moby *moby = self;
     int immediate = (int)immediate_arg;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     short remaining;
 
     *(int *)(vars + 0x20) = 0;
     moby_set_state(moby, 0x13, 0);
-    *(unsigned short *)(moby + 0x34) &= 0xEFFF;
+    moby->flags &= 0xEFFF;
     *(unsigned short *)(vars + 0x292) -= 1;
     remaining = *(unsigned short *)(vars + 0x292);
     if (remaining != -1 || *(short *)(vars + 0x296) == 0xE) {
@@ -492,7 +493,7 @@ extern int g_max_l18_group_index[] __attribute__((sda));
    0xFE and 0xFD before testing it for 1. */
 u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
     unsigned short *entry;
-    unsigned char *entity;
+    Moby *entity;
     unsigned char *last;
     BatchA_A18_s32 *count = (BatchA_A18_s32 *)count_out;
 
@@ -507,7 +508,7 @@ u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
         entity = (unsigned char *)(g_moby_l18_table[0] + ((*entry & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        if (*(short *)(entity + 0xAA) == MOBY_CLASS_PROTOPET && entity[0x20] != 0xFE && entity[0x20] != 0xFD && entity[0x20] == 1) {
+        if (entity->oclass == MOBY_CLASS_PROTOPET && entity->state != 0xFE && entity->state != 0xFD && entity->state == 1) {
             (*count)++;
             last = entity;
         }
@@ -690,10 +691,10 @@ static __inline__ int L18_GroupId(unsigned char *pvars, int i) {
    handler of its kind (0xD5C, 0x11CC, 0xD9B, 0x11CF or 0xB69), clears the entity's word at +0x98
    and sets bits 0 and 1 of its flags at +0x34; then stores -1 at +0x88 of the object. */
 /* Wakes every member of the object's eight groups and resets them. */
-void protopet_wake_group_members(unsigned char *owner) {
-    unsigned char *vars = *(unsigned char **)(owner + 0x68);
+void protopet_wake_group_members(Moby *owner) {
+    unsigned char *vars = owner->pvars;
     unsigned short *entry;
-    unsigned char *entity;
+    Moby *entity;
     int i;
 
     for (i = 0; i < 8; i++) {
@@ -704,14 +705,14 @@ void protopet_wake_group_members(unsigned char *owner) {
             entity = (unsigned char *)(g_moby_l18_table[0] + ((*entry & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (*(short *)(entity + 0xAA) == MOBY_CLASS_TRAIN_WITH_RAIL || *(short *)(entity + 0xAA) == 0x11CC /* moby class 4556 */ ||
-                *(short *)(entity + 0xAA) == MOBY_CLASS_TRAIN || *(short *)(entity + 0xAA) == 0x11CF /* moby class 4559 */) {
+            if (entity->oclass == MOBY_CLASS_TRAIN_WITH_RAIL || entity->oclass == 0x11CC /* moby class 4556 */ ||
+                entity->oclass == MOBY_CLASS_TRAIN || entity->oclass == 0x11CF /* moby class 4559 */) {
                 moby_reset_to_saved_transform(entity);
-            } else if (*(short *)(entity + 0xAA) == MOBY_CLASS_PROTOPET) {
+            } else if (entity->oclass == MOBY_CLASS_PROTOPET) {
                 protopet_reset_to_spawn(entity);
             }
-            *(int *)(entity + 0x98) = 0;
-            *(unsigned short *)(entity + 0x34) |= 3;
+            entity->collision = 0;
+            entity->flags |= 3;
         }
     }
     *(int *)(vars + 0x88) = -1;
@@ -797,10 +798,10 @@ extern const int D_L18_001B2838_1[] __attribute__((sda));
    entity in it, clears its word at +0x98 and sets bits 0, 1 and 6 of its flags at +0x34 while
    clearing bit 12. */
 /* Resets every member of the object's eight groups and turns on their flags. */
-void protopet_reset_group_members(unsigned char *owner) {
-    unsigned char *vars = *(unsigned char **)(owner + 0x68);
+void protopet_reset_group_members(Moby *owner) {
+    unsigned char *vars = owner->pvars;
     unsigned short *entry;
-    unsigned char *entity;
+    Moby *entity;
     int i;
 
     for (i = 0; i < 8; i++) {
@@ -811,8 +812,8 @@ void protopet_reset_group_members(unsigned char *owner) {
             entity = (unsigned char *)(D_L18_001B281C_1[0] + ((*entry & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            *(int *)(entity + 0x98) = 0;
-            *(unsigned short *)(entity + 0x34) = (*(unsigned short *)(entity + 0x34) & 0xEFFF) | 0x43;
+            entity->collision = 0;
+            entity->flags = (entity->flags & 0xEFFF) | 0x43;
         }
     }
 }
@@ -844,12 +845,12 @@ static __inline__ int L18_SelectionGroupId(char *pvars, int i, int base) {
 
 /* Selects the source, secondary member and target from the owner's three group
    lists. The first target scan prefers entries passing the flag and distance tests. */
-int SelectGroupMembersAndTarget(char *owner, int slot) {
+int SelectGroupMembersAndTarget(Moby *owner, int slot) {
     char *secondary[2];
-    char *state = *(char **)(owner + 0x68);
+    char *state = owner->pvars;
     char *source = 0;
     char *selected = 0;
-    char *entity;
+    Moby *entity;
     int i;
 
     memset(secondary, 0, 8);
@@ -862,9 +863,9 @@ int SelectGroupMembersAndTarget(char *owner, int slot) {
               entry == g_condition_target_lists[L18_SelectionGroupId(state, slot, 0)]); entry++) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
-            if (entity != 0 && *(unsigned char *)(entity + 0x20) != 0xfe &&
-                *(unsigned char *)(entity + 0x20) != 0xfd &&
-                (*(unsigned short *)(entity + 0x34) & 1) != 0) {
+            if (entity != 0 && entity->state != 0xfe &&
+                entity->state != 0xfd &&
+                (entity->flags & 1) != 0) {
                 source = entity;
                 break;
             }
@@ -882,9 +883,9 @@ int SelectGroupMembersAndTarget(char *owner, int slot) {
                 entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
                 if (entity == 0) break;
                 if (entity != secondary[0] && entity != 0 &&
-                    *(unsigned char *)(entity + 0x20) != 0xfe &&
-                    *(unsigned char *)(entity + 0x20) != 0xfd &&
-                    (*(unsigned short *)(entity + 0x34) & 1) != 0) {
+                    entity->state != 0xfe &&
+                    entity->state != 0xfd &&
+                    (entity->flags & 1) != 0) {
                     secondary[i] = entity;
                     break;
                 }
@@ -901,8 +902,8 @@ int SelectGroupMembersAndTarget(char *owner, int slot) {
               entry == g_condition_target_lists[L18_SelectionGroupId(state, slot, 0x10)]); entry++) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
-            if (*(unsigned char *)(entity + 0x31) != 0 &&
-                vec_distance_squared_xy(g_hero_position, entity + 0x10) > 16.0f &&
+            if (entity->in_view != 0 &&
+                vec_distance_squared_xy(g_hero_position, entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
@@ -28,15 +29,15 @@ extern char *receiver_bot_spawn_streak_projectile(void *, void *, void *, int, i
    spawns an explosion there and sends a hit record to nearby objects; otherwise it
    launches a projectile along the facing, aimed at the target's height unless the
    byte at 0xBC is set. */
-u8 *shooter_fire_shot(unsigned char *moby, int side) {
-    unsigned char *pvars = *(unsigned char **)(moby + 0x68);
+u8 *shooter_fire_shot(Moby *moby, int side) {
+    unsigned char *pvars = moby->pvars;
     float range = g_shot_range_default;
     float speed = g_shot_speed_default;
     int mask;
     float muzzle_pos[4] __attribute__((aligned(16)));
     struct { float vec[4]; void *owner; int flags; unsigned char a, b; unsigned short kind; float value; int one; } hit __attribute__((aligned(16)));
 
-    switch (*(short *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */: func_002C27F0(g_shooter_class_data, 0xEC0 /* moby class 3776 */); break;
     case MOBY_CLASS_RECEIVER_BOT: range = g_shot_range_receiver; speed = g_shot_speed_receiver; break;
     case 0xED4 /* moby class 3796 */:
@@ -44,7 +45,7 @@ u8 *shooter_fire_shot(unsigned char *moby, int side) {
     }
     func_0032C5E0(moby, side + 2, muzzle_pos);
     mask = 1;
-    if (!moby[0xBC])
+    if (!moby->unk_BC)
         mask = 0x10000;
     if (func_00336F00(moby, muzzle_pos, mask, 1, 3, 0, 0.35f, (float)pvars[0x34], g_shot_hit_height)) {
         hit.owner = moby;
@@ -56,13 +57,13 @@ u8 *shooter_fire_shot(unsigned char *moby, int side) {
         hit.vec[3] = 5627.925f;
         hit.a = 2;
         hit.b = 3;
-        hit.kind = *(unsigned short *)(moby + 0xAA);
+        hit.kind = (u16)moby->oclass;
         func_0033A400(moby, g_shooter_explosion_table, muzzle_pos, 0.0f, 0.0f, 5, 2, 9, 0.0f, 0.0f, 9.0f, 1.1f, enemy_get_kind_index(moby), 0.0f, 0, 1, -2, 0, 0x810001);
         func_002FB998(muzzle_pos, 16, moby, &hit, 1.0f);
     } else {
         speed *= 0.016666668f;
-        func_00308BD8(hit.vec, moby + 0xC0, speed);
-        if (!moby[0xBC]) {
+        func_00308BD8(hit.vec, moby->rot_rows, speed);
+        if (!moby->unk_BC) {
             float flight_frames = func_00308AD0(muzzle_pos, pvars + 0x220) / speed;
             hit.vec[2] = (*(float *)(pvars + 0x228) - muzzle_pos[2]) / flight_frames;
         }

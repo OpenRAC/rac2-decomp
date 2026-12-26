@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
 extern void small_enemy_part_update(u8 *), turret_l16_aim_at_hero(u8 *), EmitSnivelakBoneParticles(u8 *);
 extern int math_random_int_below(int), math_random_int_range(int, int), FastDecTimer(short *);
@@ -15,14 +16,12 @@ extern DispatchFlags moby_dispatch_action_by_kind(
 extern void vec_random_direction(void *, float, float), FastVecAdd(void *, void *, void *);
 extern float math_fabs(float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern u8 *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
-extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *), hero_copy_field_to_moby(void *), moby_fade_out_update(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern char *part_l13_spawn_flash(void *, int, int, int, int, int, int, int, float, int, int);
 extern void SetDeathBits(void *, int, int), DeleteMoby(void *);
 extern int math_is_value_within_step(void *, float);
 extern void FastVecSub(void *, void *, void *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
 extern int path_check_entry_for_moby(char *, int);
@@ -40,20 +39,20 @@ extern struct {
 } D_L16_001B99C0;
 
 /* Updates the object's activation states, death debris and timed aiming sequence. */
-void UpdateSnivelakActivationAndDebris(u8 *moby)
+void UpdateSnivelakActivationAndDebris(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     float velocity[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
     DispatchFlags flags;
     u8 *child;
     int i;
     small_enemy_part_update(moby);
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 0:
         *(short *)(state + 0x23e) = math_random_int_below(30);
         if (*(int *)(state + 0x240) == 1 && FastDecTimer((short *)(state + 0x23e))) {
-            if (moby[0x43] != 1) anim_start_blended(moby, 1, 0, 10);
+            if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, 2);
             break;
         }
@@ -83,15 +82,15 @@ void UpdateSnivelakActivationAndDebris(u8 *moby)
                 velocity[2] = math_fabs(velocity[2]);
                 velocity[2] *= 1.5f;
                 FastVecAdd(velocity, velocity, g_particle_template);
-                child = cam_moby_create(moby, 1, *(short *)(moby + 0xaa), i,
-                    moby + 0x10, moby + 0xf0, velocity, 255, 30.0f, 15.0f);
+                child = cam_moby_create(moby, 1, moby->oclass, i,
+                    moby->position, moby->rot, velocity, 255, 30.0f, 15.0f);
                 *(void (**)(void *))(child + 0x64) = moby_fade_out_update;
             }
             child = CreateMoby(0x10ce);
             moby_init_child_from_parent(child, moby);
-            *(float *)(child + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
+            *(float *)(child + 0x18) = coll_probe_ground_height_below(moby->position, 0, 0.5f);
             hero_copy_field_to_moby(child);
-            part_l13_spawn_flash(moby + 0x10, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
+            part_l13_spawn_flash(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
             g_camera_l16_state.lifetime = 90;
             g_camera_l16_state.strength = 0.2f;
             g_camera_l16_state.duration = 60;
@@ -103,8 +102,8 @@ void UpdateSnivelakActivationAndDebris(u8 *moby)
             velocity[2] = math_fabs(velocity[2]);
             velocity[2] *= 3.0f;
             FastVecAdd(velocity, velocity, g_particle_template);
-            child = cam_moby_create(moby, 3, 0xecb, 0, moby + 0x10,
-                moby + 0xf0, velocity, 255, 180.0f, 25.0f);
+            child = cam_moby_create(moby, 3, 0xecb, 0, moby->position,
+                moby->rot, velocity, 255, 180.0f, 25.0f);
             hero_copy_field_to_moby(child);
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);
@@ -112,7 +111,7 @@ void UpdateSnivelakActivationAndDebris(u8 *moby)
         }
         if ((flags & 2UL) == 2UL) {
             if (*(int *)(state + 0x240) == 1 || *(int *)(state + 0x354) == 1) {
-                if (moby[0x43] != 1) anim_start_blended(moby, 1, 0, 10);
+                if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
                 moby_set_state(moby, 3, 2);
             } else {
                 moby_set_state(moby, 2, 1);
@@ -121,7 +120,7 @@ void UpdateSnivelakActivationAndDebris(u8 *moby)
         }
         break;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
     case 1:
     case 2:
@@ -135,16 +134,16 @@ void UpdateSnivelakActivationAndDebris(u8 *moby)
         }
         if (*(int *)(state + 0x24c) != -1)
             path_check_entry_for_moby((char *)moby, *(int *)(state + 0x24c));
-        if (*(unsigned short *)(moby + 0x96) > 180) {
-            if (moby[0x43]) anim_start_blended(moby, 0, 0, 10);
+        if (moby->state_time > 180) {
+            if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
         if (*(int *)(state + 0x24c) != -1)
             path_check_entry_for_moby((char *)moby, *(int *)(state + 0x24c));
-        if (*(unsigned short *)(moby + 0x96) > 180) {
-            if (moby[0x43] != 1) anim_start_blended(moby, 1, 0, 10);
+        if (moby->state_time > 180) {
+            if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 10);
             moby_set_state(moby, 3, -1);
         }
         break;

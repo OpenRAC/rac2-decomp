@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void ref_L00_003DC3E0_00(int, int, char *);
 extern void ref_L00_003DC3E0_01(float *, char *, float);
 extern void ref_L00_003DC3E0_02(float *, char *, char *);
@@ -21,12 +22,12 @@ extern float math_random_angle(void);
 
 
 /* Starts a burst of particles and sparks in a direction from a point (PAL: 50 Hz timings). */
-void EmitRingAndDirectionalParticles_pal(char *object, int unused, char *pos, char *direction)
+void EmitRingAndDirectionalParticles_pal(Moby *object, int unused, char *pos, char *direction)
 {
     float a[4], b[4], c[4], d[4];
     struct C3PairGlobal colors;
     float e[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float angle, scale;
     int i;
     ref_L00_003DC3E0_00(0, 0, object);

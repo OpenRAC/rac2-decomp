@@ -17,7 +17,7 @@ typedef struct Moby {
     /* 0x22 */ u8 class_slot;
     /* 0x23 */ u8 alpha; /* 0x80 by default */
     /* 0x24 */ void *pclass;
-    /* 0x28 */ u8 unk_28[4];
+    /* 0x28 */ struct Moby *next; /* the next one of its class or group */
     /* 0x2C */ f32 scale;
     /* 0x30 */ u8 update_dist; /* how far away it is updated, 0xFF: always (rac1-decomp's meaning, assumed) */
     /* 0x31 */ u8 in_view; /* (assumed) */
@@ -29,10 +29,11 @@ typedef struct Moby {
     /* 0x41 */ u8 next_frame;
     /* 0x42 */ u8 seq; /* 0xFF: a kept pose */
     /* 0x43 */ u8 next_seq;
-    /* 0x44 */ u8 unk_44[4];
+    /* 0x44 */ f32 anim_time; /* 0 to 1: how far it is from frame to next_frame (assumed) */
     /* 0x48 */ f32 anim_speed;
     /* 0x4C */ f32 blend_rate;
-    /* 0x50 */ u8 unk_50[8];
+    /* 0x50 */ void *anim_slots; /* animations of some joints over its own (rac1-decomp's meaning, assumed) */
+    /* 0x54 */ void *manips; /* joints that its code turns (rac1-decomp's meaning, assumed) */
     /* 0x58 */ void *cur_frame_data;
     /* 0x5C */ void *next_frame_data;
     /* 0x60 */ u8 anim_flags; /* MOBY_ANIM_ENDED */
@@ -49,21 +50,25 @@ typedef struct Moby {
     /* 0x74 */ f32 height_max;
     /* 0x78 */ s32 glow_color;
     /* 0x7C */ u16 parts_left; /* a bit for each part that has not broken off (assumed) */
-    /* 0x7E */ u8 unk_7E[0x16];
+    /* 0x7E */ u8 unk_7E;
+    /* 0x7F */ u8 unk_7F; /* set to 0 for a new child and for an enemy that is put back to its start */
+    /* 0x80 */ u8 unk_80[0x14];
     /* 0x94 */ u8 prev_state;
     /* 0x95 */ u8 behavior; /* set with the state by moby_set_state */
     /* 0x96 */ u16 state_time; /* frames in this state */
     /* 0x98 */ u32 collision;
-    /* 0x9C */ u8 unk_9C[4];
+    /* 0x9C */ s32 ray_collision; /* rays meet it while this is not negative (rac3-decomp's meaning, assumed) */
     /* 0xA0 */ u32 free_until; /* of a deleted moby: the frame from which its slot is used again */
     /* 0xA4 */ u8 grid_bounds[4];
     /* 0xA8 */ u8 hit_slot; /* 0xFF: none */
     /* 0xA9 */ u8 unk_A9;
     /* 0xAA */ s16 oclass; /* MOBY_CLASS_* */
     /* 0xAC */ s32 pose_key;
-    /* 0xB0 */ u8 unk_B0[2];
+    /* 0xB0 */ u8 mission; /* its place in g_moby_group_flags, 0xFF: none */
+    /* 0xB1 */ u8 bolt_source; /* (rac1-decomp's meaning, assumed) */
     /* 0xB2 */ s16 uid; /* its id in the level (record_find_by_id); part_draw_glow_quads reads a flicker here */
-    /* 0xB4 */ u8 unk_B4[4];
+    /* 0xB4 */ s16 bolts; /* how many bolts it drops; a spawner shares its own with what it spawns */
+    /* 0xB6 */ s16 full_bolts; /* how many it was placed with (rac1-decomp's meaning, assumed) */
     /* 0xB8 */ struct Moby *parent; /* (assumed) */
     /* 0xBC */ u8 unk_BC; /* its use depends on the class */
     /* 0xBD */ u8 shadow_light;

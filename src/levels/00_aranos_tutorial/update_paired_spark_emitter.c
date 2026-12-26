@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -25,31 +26,31 @@ extern float g_exhaust_rate_b __attribute__((sda));
 extern float g_exhaust_angle_degrees __attribute__((sda));
 
 /* Spawns glowing exhaust particles behind the object while it is active. */
-void UpdatePairedSparkEmitter(unsigned char *obj) {
+void UpdatePairedSparkEmitter(Moby *obj) {
     struct {
         Vec velocity, forward, position, up, side;
     } frame;
-    char *ctx = *(char **)(obj + 0x68), *first, *second, *child;
-    if ((unsigned char)obj[0x20] == 0) {
+    char *ctx = obj->pvars, *first, *second, *child;
+    if ((unsigned char)obj->state == 0) {
         *(int *)(ctx + 0x10) = math_random_int_below(40);
-        obj[0x20] = 1;
-        obj[0x30] = 100;
+        obj->state = 1;
+        obj->update_dist = 100;
         *(int *)(ctx + 0x18) = 0;
-        *(float *)(ctx + 0x28) = *(float *)(obj + 0x18);
+        *(float *)(ctx + 0x28) = obj->position[2];
     }
-    if ((unsigned char)obj[0x20] == 1) {
-        if (fast_dec_word_timer(ctx + 0x10)) obj[0x20] = 2;
+    if ((unsigned char)obj->state == 1) {
+        if (fast_dec_word_timer(ctx + 0x10)) obj->state = 2;
         {
             int angle;
-            vec_scale_to_length(&frame.velocity, obj + 0xC0, -0.15f);
+            vec_scale_to_length(&frame.velocity, obj->rot_rows, -0.15f);
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            qcopy(&frame.position, obj + 0x10);
-            vec_scale_to_length(&frame.forward, obj + 0xC0, -2.3f);
+            qcopy(&frame.position, obj->position);
+            vec_scale_to_length(&frame.forward, obj->rot_rows, -2.3f);
             FastVecAdd(&frame.position, &frame.position, &frame.forward);
-            vec_scale_to_length(&frame.up, obj + 0xE0, 0.75f);
+            vec_scale_to_length(&frame.up, obj->rot_rows[2], 0.75f);
             FastVecAdd(&frame.position, &frame.position, &frame.up);
-            vec_scale_to_length(&frame.side, obj + 0xD0, 0.25f);
+            vec_scale_to_length(&frame.side, obj->rot_rows[1], 0.25f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
@@ -87,7 +88,7 @@ void UpdatePairedSparkEmitter(unsigned char *obj) {
             }
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            vec_scale_to_length(&frame.side, obj + 0xD0, -0.5f);
+            vec_scale_to_length(&frame.side, obj->rot_rows[1], -0.5f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
@@ -125,7 +126,7 @@ void UpdatePairedSparkEmitter(unsigned char *obj) {
             }
         }
     }
-    if ((unsigned char)obj[0x20] == 2) {
+    if ((unsigned char)obj->state == 2) {
         math_update_wrapped_angle_offset(obj, ctx + 0xC, ctx, g_exhaust_angle_a,
             g_exhaust_angle_b * 0.00029088825f, *(float *)(ctx + 0x28));
         moby_scale_owner_words_by_angles(obj, ctx + 4, ctx + 8,
@@ -133,15 +134,15 @@ void UpdatePairedSparkEmitter(unsigned char *obj) {
             g_exhaust_rate_b * 0.00029088825f);
         {
             int angle;
-            vec_scale_to_length(&frame.velocity, obj + 0xC0, -0.15f);
+            vec_scale_to_length(&frame.velocity, obj->rot_rows, -0.15f);
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            qcopy(&frame.position, obj + 0x10);
-            vec_scale_to_length(&frame.forward, obj + 0xC0, -2.3f);
+            qcopy(&frame.position, obj->position);
+            vec_scale_to_length(&frame.forward, obj->rot_rows, -2.3f);
             FastVecAdd(&frame.position, &frame.position, &frame.forward);
-            vec_scale_to_length(&frame.up, obj + 0xE0, 0.75f);
+            vec_scale_to_length(&frame.up, obj->rot_rows[2], 0.75f);
             FastVecAdd(&frame.position, &frame.position, &frame.up);
-            vec_scale_to_length(&frame.side, obj + 0xD0, 0.25f);
+            vec_scale_to_length(&frame.side, obj->rot_rows[1], 0.25f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
@@ -179,7 +180,7 @@ void UpdatePairedSparkEmitter(unsigned char *obj) {
             }
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            vec_scale_to_length(&frame.side, obj + 0xD0, -0.5f);
+            vec_scale_to_length(&frame.side, obj->rot_rows[1], -0.5f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             first = SpawnSpinningSparkParticle(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);

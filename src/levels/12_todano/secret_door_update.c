@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -17,20 +18,20 @@ extern float math_step_value_toward_target(void *, void *, float, float, float, 
 extern void FastVecScale(float, void *, void *);
 
 /* Slides the door open while the hero or buddy is near its switch, and closes it again a moment after they leave. */
-void secret_door_update(u8 *self)
+void secret_door_update(Moby *self)
 {
-    s32 *vars = *(s32 **)(self + 0x68);
-    int state = self[0x20];
+    s32 *vars = self->pvars;
+    int state = self->state;
     f32 vec[4];
 
     switch (state) {
     case 0:
-        qcopy((u8 *)vars + 0x10, self + 0x10);
+        qcopy((u8 *)vars + 0x10, self->position);
         moby_set_state(self, 1, -1);
-        self[0x30] = 0x7F;
+        self->update_dist = 0x7F;
         break;
     case 1:
-        if (vec_distance_xy(self + 0x10, g_moby_list_start + (vars[0] << 8) + 0x10) < 5.0f) {
+        if (vec_distance_xy(self->position, g_moby_list_start + (vars[0] << 8) + 0x10) < 5.0f) {
             vars[0xB] = state;
             vars[8] = 0x3C;
         } else if ((IsPointInCuboid(g_hero_position, vars[1]) && vars[0xB] != 0) ||
@@ -45,9 +46,9 @@ void secret_door_update(u8 *self)
             *(TI128 *)vec = 0;
             vec[0] = 1.0f;
             vec[2] = 3.0f;
-            matrix_mul_vec3(vec, vec, self + 0xC0);
+            matrix_mul_vec3(vec, vec, self->rot_rows);
             FastVecScale(*(f32 *)((u8 *)vars + 0x24), vec, vec);
-            FastVecAdd(self + 0x10, (u8 *)vars + 0x10, vec);
+            FastVecAdd(self->position, (u8 *)vars + 0x10, vec);
             if (vars[0xC] % 120 == 0)
                 PlayMobySound(0, 0, (s32)self);
             vars[0xC]++;

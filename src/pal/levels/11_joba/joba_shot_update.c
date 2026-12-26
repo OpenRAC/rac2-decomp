@@ -8,6 +8,7 @@
  * at the call, as in the v1.01 copy.
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
@@ -50,34 +51,34 @@ extern int g_joba_shot_duration SDATA(D_L11_001B1FA4);
 typedef struct { float x,y,z; } FadeColor;
 extern FadeColor g_joba_shot_fade_color;
 /* Per-frame update of the Joba bouncing shot (moby class 3616): it flies and bounces with a spark trail, fades, then explodes (PAL: 50 Hz timings). */
-void joba_shot_update_pal(char *p) {
- char *q=*(char **)(p+0x68),*other,*entry;
+void joba_shot_update_pal(Moby *p) {
+ char *q=p->pvars,*other,*entry;
  union { struct { float a[4],b[4],c[4]; } v; char damage[48]; } scratch;
  float f; int i,n; unsigned int r,g,blue;
- switch(*(u8 *)(p+0x20)) {
+ switch(p->state) {
  case 0: {
   *(u8 *)(q+0x148)=FloatToInt(15);*(u8 *)(q+0x14A)=FloatToInt(4);
   {float speed, max, damping, turn, gravity, limit;
   *(float *)(q+0x160)=math_random_float_range(-*(float *)(q+0x160),*(float *)(q+0x160))*0.017453294f;
-  *(u8 *)(p+0x30)=128;*(int *)(q+0x24)=0;
+  p->update_dist=128;*(int *)(q+0x24)=0;
   speed=0.3f;max=0.75f;damping=0.5f;turn=1.134464144706726f;gravity=0.004f;limit=0.523598849773407f;
   *(u8 *)(q+0x128)=3;*(int *)(q+0x130)=0;
   *(float *)(q+0x4C)=gravity;
   *(float *)(q+0x20)=speed;*(float *)(q+0x28)=max;*(float *)(q+0x2C)=damping;*(float *)(q+0x30)=turn;*(float *)(q+0x50)=limit;*(float *)(q+0x54)=0.1f;
-  *(int *)(q+0x58)|=0x14;*(float *)(p+0x2C)*=g_joba_shot_speed_scale;*(int *)(q+0x170)=-1;
-  *(u16 *)(p+0x34)=(*(u16 *)(p+0x34)&0xEFFF)|0x41;*(int *)(p+0x98)=0;
+  *(int *)(q+0x58)|=0x14;p->scale*=g_joba_shot_speed_scale;*(int *)(q+0x170)=-1;
+  p->flags=(p->flags&0xEFFF)|0x41;p->collision=0;
   }
   moby_set_state(p,1,-1);return;
  }
  case 2:case 3:
-  FastVecAdd(scratch.v.a,p+0x10,q+0xC0);
+  FastVecAdd(scratch.v.a,p->position,q+0xC0);
   *(float *)(q+0xC8)-=*(float *)(q+0x4C);
-  if(*(u8 *)(p+0x20)==3 && *(float *)(q+0xC8)<0) *(u8 *)(p+0x20)=2;
+  if(p->state==3 && *(float *)(q+0xC8)<0) p->state=2;
   FastDecTimer(q+0x16C);
   if(*(s16 *)(q+0x16C)) {
    Quad *axis=&g_identity_l11_matrix;
    for(i=0;i<3;i++) {float third=0.3333f,scale=45000; /* FAKEMATCH: set-once copies so loop pass 1 hoists both */
-    {Quad *c=(Quad *)scratch.v.c;*c=*(Quad *)(p+0x10);LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
+    {Quad *c=(Quad *)scratch.v.c;*c=*(Quad *)p->position;LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
     f=IntToFloat((g_joba_shot_lifetime*5+2)/6);
     {
@@ -88,18 +89,18 @@ void joba_shot_update_pal(char *p) {
     }
    }
   }
-  if(CollLine(p+0x10,scratch.v.a,0,p,0) && !func_IsOwnerClass(g_collision_l11_result.hit,q)) qcopy(p+0x10,g_collision_l11_result.point);
-  else qcopy(p+0x10,scratch.v.a);
-  if(!coll_test_point(p+0x10,0,p,g_joba_shot_probe_distance))break;
-  if(*(u8 *)(p+0x20)!=2) {Collision *col=&g_collision_l11_result;if(!(*(float *)(p+0x18)-col->point[2]<0))break;}
+  if(CollLine(p->position,scratch.v.a,0,p,0) && !func_IsOwnerClass(g_collision_l11_result.hit,q)) qcopy(p->position,g_collision_l11_result.point);
+  else qcopy(p->position,scratch.v.a);
+  if(!coll_test_point(p->position,0,p,g_joba_shot_probe_distance))break;
+  if(p->state!=2) {Collision *col=&g_collision_l11_result;if(!(p->position[2]-col->point[2]<0))break;}
   {Collision *col=&g_collision_l11_result;
   if(func_IsOwnerClass(col->hit,q))break;}
   vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal,g_joba_shot_probe_distance);
-  FastVecAdd(p+0x10,g_collision_l11_result.point,scratch.v.b);
+  FastVecAdd(p->position,g_collision_l11_result.point,scratch.v.b);
   reflect_vector(q+0xC0,q+0xC0,g_collision_l11_result.normal);
   PlayMobySound(1,0,p);
-  if(*(u8 *)(p+0x20)==2) {float bounce;*(u8 *)(p+0x20)=3;bounce=g_joba_shot_bounce_scale;(*(u16 *)(q+0x16E))++;FastVecScale(q+0xC0,q+0xC0,bounce);}
-  if(*(s16 *)(q+0x16E)>=g_joba_shot_max_bounces) *(u8 *)(p+0x20)=5;
+  if(p->state==2) {float bounce;p->state=3;bounce=g_joba_shot_bounce_scale;(*(u16 *)(q+0x16E))++;FastVecScale(q+0xC0,q+0xC0,bounce);}
+  if(*(s16 *)(q+0x16E)>=g_joba_shot_max_bounces) p->state=5;
   break;
  case 4: {
   float f;
@@ -111,38 +112,38 @@ void joba_shot_update_pal(char *p) {
   color|=0xFF000000;
   color|=g<<8;
   color|=r;
-  *(unsigned int *)(p+0x78)=color;}
+  p->glow_color=color;}
   if(fast_dec_word_timer(q+0x150))moby_set_state(p,6,-1);
   break;
  }
  case 5: {
   float f,t;
   if(flag_set_first_pending(p)) {
-   p[0xBC]=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
+   p->unk_BC=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
    t=g_joba_shot_float_param;
    *(float *)(q+0x160)=f;moby_set_controller_speed_limits(p,(t+t)*0.0004000000189989805f,t*0.020000001415610313f,0.0016755163669586182f,0.12566372752189636f);
-  } else if(!*(u8 *)(p+0xBC)) {
-   other=arena_get_center_point(*(void **)(p+0xB8));
-   if(*(float *)(p+0x18)<*(float *)(other+8)+g_joba_shot_height_offset) {
-    float *height=(float *)(p+0x18);
-    other=arena_get_center_point(*(void **)(p+0xB8));
+  } else if(!p->unk_BC) {
+   other=arena_get_center_point(p->parent);
+   if(p->position[2]<*(float *)(other+8)+g_joba_shot_height_offset) {
+    float *height=&p->position[2];
+    other=arena_get_center_point(p->parent);
     math_step_value_toward_target(height,q+0xC8,*(float *)(other+8)+g_joba_shot_height_offset,*(float *)(q+0x40),*(float *)(q+0x40),*(float *)(q+0x48));
-   }else p[0xBC]=1;
-  }else if(*(u8 *)(p+0xBC)==1) {
-   if(*(u8 *)(p+0x31))moby_turn_toward_target_and_step(p,*(char **)(q+0x164)+16,*(float *)(q+0x160));
-   other=arena_get_center_point(*(void **)(p+0xB8));*(float *)(p+0x18)=*(float *)(other+8)+g_joba_shot_height_offset;
-   if(*(u8 *)(p+0x31)) {f=vec_distance_squared_xy(p+0x10,*(char **)(q+0x164)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
+   }else p->unk_BC=1;
+  }else if(p->unk_BC==1) {
+   if(p->in_view)moby_turn_toward_target_and_step(p,*(char **)(q+0x164)+16,*(float *)(q+0x160));
+   other=arena_get_center_point(p->parent);p->position[2]=*(float *)(other+8)+g_joba_shot_height_offset;
+   if(p->in_view) {f=vec_distance_squared_xy(p->position,*(char **)(q+0x164)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(p,4,-1);}
   }
   if(!snd_is_voice_playing_for_owner(p,*(int *)(q+0x170))) *(int *)(q+0x170)=PlayMobySound(2,4,p);
   break;
  }
  case 6:
   if(flag_set_first_pending(p)) {
-   SpawnExplosion(p+16,1,10,10,2,20,60,1,g_joba_shot_explosion_size,0,1,1,0,0);
+   SpawnExplosion(p->position,1,10,10,2,20,60,1,g_joba_shot_explosion_size,0,1,1,0,0);
    PlayMobySound(0,0,p);part_init_effect_record(scratch.damage,p,0x810001,*(float *)(q+0x158));
-   scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=*(u16 *)(p+0xAA);
-   coll_process_hit(g_joba_shot_hit_damage,p+16,16,p,scratch.damage);
-   *(int *)(p+0x98)=0;*(u16 *)(p+0x34)=(*(u16 *)(p+0x34)|0x41)&0xEFFF;moby_set_state(p,1,-1);
+   scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=(u16)p->oclass;
+   coll_process_hit(g_joba_shot_hit_damage,p->position,16,p,scratch.damage);
+   p->collision=0;p->flags=(p->flags|0x41)&0xEFFF;moby_set_state(p,1,-1);
   if(snd_is_voice_playing_for_owner(p,*(int *)(q+0x170))) {
    int sound=*(int *)(q+0x170);if(sound!=-1){entry=g_sound_state+sound*0x70;if(*(char **)(entry+0x88)==p&&*(u8 *)(entry+0x74))snd_stop_voice(sound);}
    *(int *)(q+0x170)=-1;
@@ -157,12 +158,12 @@ void joba_shot_update_pal(char *p) {
   f=vec_length_xy(q+0xC0);min=0.004000000189989805f;max=0.12000000476837158f;
   if(f<min)f=min;if(f>max)f=max;
   f=f-min;
-  *(float *)(p+0xF4)=FastAddRotations(
+  p->rot[1]=FastAddRotations(
     ({float fraction=f/0.11600000411272049f;
-      (fraction*7+1)*0.017453294f;}),*(float *)(p+0xF4));
+      (fraction*7+1)*0.017453294f;}),p->rot[1]);
  }
- if(*(u8 *)(p+0x20)>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,p);
- if(*(void **)(p+0xB8)) {other=arena_get_center_point(*(void **)(p+0xB8));if(*(float *)(p+0x18)<*(float *)(other+8)-1){*(int *)(p+0x98)=0;*(u16 *)(p+0x34)=(*(u16 *)(p+0x34)|0x41)&0xEFFF;moby_set_state(p,1,-1);}}
+ if(p->state>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,p);
+ if(p->parent) {other=arena_get_center_point(p->parent);if(p->position[2]<*(float *)(other+8)-1){p->collision=0;p->flags=(p->flags|0x41)&0xEFFF;moby_set_state(p,1,-1);}}
  if(moby_get_hit(p,0x10000,0))moby_set_state(p,6,-1);
- *(u8 *)(p+0xA8)=255;if(*(u16 *)(p+0x96)<0xFFFF)(*(u16 *)(p+0x96))++;
+ p->hit_slot=255;if(p->state_time<0xFFFF)(p->state_time)++;
 }

@@ -1,20 +1,20 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void *CreateMoby(int id);
 extern void func_002A0F48(char *object);
 
 /* Finds the object with the fixed id, marks it and gives it the caller's position. */
 void *moby_place_fixed_id_object(void *object)
 {
-    void *found = CreateMoby(0x3EF /* moby class 1007 */);
+    Moby *found = CreateMoby(0x3EF /* moby class 1007 */);
 
     if (found != 0) {
-        *(unsigned short *)((char *)found + 0x34) |= 0x41;
-        *(unsigned char *)((char *)found + 0x30) = 0xFF;
-        *(TI128 *)((char *)found + 0x10) = *(TI128 *)object;
+        found->flags |= 0x41;
+        found->update_dist = 0xFF;
+        *(TI128 *)found->position = *(TI128 *)object;
         func_002A0F48(found);
     }
     return (int)found;
@@ -28,13 +28,12 @@ typedef struct {
     int pad28, pad2C;
 } Slot;
 
-extern void moby_transform_joint_to_world(void *a, int b, void *c);
 extern Slot g_part_trail_entry_table[];
 
 /* Takes the first free entry of the table for the object and counts it. */
-void part_add_trail_entry(void *obj, void *other)
+void part_add_trail_entry(Moby *obj, void *other)
 {
-    char *vars = *(char **)((char *)obj + 0x68);
+    char *vars = obj->pvars;
     TI128 local;
     int i;
 

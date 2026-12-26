@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
 extern void func_0032B890(int, int, int);
 
@@ -43,30 +42,30 @@ int moby_is_state_two(u8 *object) {
 }
 
 /* Copies the sub-object's byte 0x40 down to its byte 0x25. */
-void moby_copy_sub_byte_40_to_25(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void moby_copy_sub_byte_40_to_25(Moby *object) {
+    u8 *vars = object->pvars;
     *(u8 *)(vars + 0x25) = *(u8 *)(vars + 0x40);
 }
 
 /* Advance the captured child's rising and settling states. */
-void capture_lift_update(u8 *object)
+void capture_lift_update(Moby *object)
 {
-    CaptureState *state=*(CaptureState **)(object+0x68);
+    CaptureState *state=object->pvars;
     if (state->child && moby_is_state_six(state->child)) {
         state->child=0;
         state->speed=0;
     }
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         state->child=0;
         state->speed=0;
         moby_set_state(object,1,-1);
-        if(object[0x43]) anim_start_blended(object,0,0,7);
+        if(object->next_seq) anim_start_blended(object,0,0,7);
         return;
     case 2:
         if (flag_set_first_pending(object)) {
-            if(object[0x43]!=1) anim_start_blended(object,1,0,7);
-            *(float *)(object+0x48)=1;
+            if(object->next_seq!=1) anim_start_blended(object,1,0,7);
+            object->anim_speed=1;
         }
         if (!state->child) {
             moby_set_state(object,4,-1);
@@ -74,11 +73,11 @@ void capture_lift_update(u8 *object)
         }
         *(float *)(state->child+0x18)+=state->speed;
         *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
-        if (!(object[0x60]&2)) return;
+        if (!(object->anim_flags&2)) return;
         moby_set_state(object,3,-1);
         return;
     case 3:
-        if (flag_set_first_pending(object)) *(float *)(object+0x48)=0;
+        if (flag_set_first_pending(object)) object->anim_speed=0;
         if (!state->child) {
             moby_set_state(object,4,-1);
             return;
@@ -88,20 +87,20 @@ void capture_lift_update(u8 *object)
             *(float *)(state->child+0x18)+=state->speed;
             *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
             *(int *)(data+0xAC)=2;
-            if (!(*(float *)(state->child+0x18)>*(float *)(object+0x18)+0.2f)) return;
+            if (!(*(float *)(state->child+0x18)>object->position[2]+0.2f)) return;
             *(int *)(data+0xAC)=8;
         }
         moby_set_state(object,4,-1);
         return;
     case 4:
         if (flag_set_first_pending(object)) {
-            if(object[0x43]!=2) anim_start_blended(object,2,0,7);
-            *(float *)(object+0x48)=1;
+            if(object->next_seq!=2) anim_start_blended(object,2,0,7);
+            object->anim_speed=1;
         }
-        if (!(object[0x60]&2)) return;
+        if (!(object->anim_flags&2)) return;
         if (state->child) state->height=*(float *)(state->child+0x18);
         moby_set_state(object,1,-1);
-        if(object[0x43]) anim_start_blended(object,0,0,7);
+        if(object->next_seq) anim_start_blended(object,0,0,7);
         return;
     case 1:
         if (!state->child) return;
@@ -116,13 +115,13 @@ void capture_lift_update(u8 *object)
 /* func_L02_00416720 is defined in L02_00410450-qcopy.c. */
 
 /* True when the record is in state 1 and its sub-object holds a cleared origin. */
-int moby_is_state_one_cleared_vars(void *object) {
+int moby_is_state_one_cleared_vars(Moby *object) {
     int result;
     void *vars;
 
     result = 0;
-    vars = *(void **)((unsigned char *)object + 0x68);
-    if (((*(unsigned char *)((unsigned char *)object + 0x20)) == 1) && ((*(int *)vars) == 0) && ((*(float *)((unsigned char *)vars + 4)) == 0.0f)) {
+    vars = object->pvars;
+    if (((object->state) == 1) && ((*(int *)vars) == 0) && ((*(float *)((unsigned char *)vars + 4)) == 0.0f)) {
         result = 1;
     }
     return result;
@@ -134,9 +133,9 @@ int moby_is_state_one_cleared_vars(void *object) {
 /* func_L02_00422270 is defined in L02_00422270-g8.c. */
 
 /* Rebuilds the sub-object's frame from the record's own transform. */
-void moby_rebuild_frame_from_transform(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
-    u8 *position = object + 0x10;
+void moby_rebuild_frame_from_transform(Moby *object) {
+    u8 *vars = object->pvars;
+    u8 *position = object->position;
 
     func_002F1F70(vars, position, vars + 0x40);
     func_002F20A0(vars, vars, position);
@@ -172,16 +171,16 @@ void gfx_draw_beam_effect_passes(u8 *object) {
 /* Restarts the record's resident effect once it has settled, picking the
    variant by the resident query and the record's own byte 0x43. */
 void moby_start_idle_anim_variant(u8 *object) {
-    u8 *self = object;
+    Moby *self = object;
 
-    if (*(u8 *)(self + 0x20) != 0)
+    if (self->state != 0)
         return;
     func_0031E6A0(self, 1, -1);
     if (func_0031E770(2) != 0) {
-        if (*(u8 *)(self + 0x43) != 0)
+        if (self->next_seq != 0)
             func_0031E3C0(self, 0, 0, 0xA);
     } else {
-        if (*(u8 *)(self + 0x43) != 1)
+        if (self->next_seq != 1)
             func_0031E3C0(self, 1, 0, 0xA);
     }
 }
@@ -191,21 +190,21 @@ void moby_start_idle_anim_variant(u8 *object) {
 
 /* Picks the evasive state the object should take while the resident timer runs. */
 void moby_pick_evasive_anim_state(u8 *object) {
-    u8 *self = object;
-    u8 *vars = *(u8 **)(self + 0x68);
+    Moby *self = object;
+    u8 *vars = self->pvars;
     int nextMode;
 
     if (func_002F1BE0(vars + 0x48) == 0)
         return;
     if (*(int *)(vars + 0x44) != 0 || func_0031E808(0.0f, 1.0f) < 0.8f) {
-        if (*(u8 *)(self + 0x42) != 1)
+        if (self->seq != 1)
             nextMode = 1;
         else
             nextMode = 2;
-        if (*(u8 *)(self + 0x43) != nextMode)
+        if (self->next_seq != nextMode)
             func_0031E3C0(self, nextMode, 0, 0x1E);
     } else {
-        if (*(u8 *)(self + 0x43) != 0)
+        if (self->next_seq != 0)
             func_0031E3C0(self, 0, 0, 0x1E);
     }
     *(short *)(vars + 0x48) = func_002F3158(func_0031E808(135.0f, 225.0f));

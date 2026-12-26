@@ -5,6 +5,7 @@
    fade duration D * 60 is scaled to 50 Hz as (D * 300 + 2) / 6, and D is read from PAL's own copy
    of the value, not the one func_PAL_L06_004042F8 reads, so it has a name of its own. */
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_l06_table;
 extern char g_hero_l06_position[];
 extern float fast_vec_dist(char *,char *);
@@ -28,8 +29,8 @@ extern int g_ripple_grid_duration,g_ripple_grid_fade_start;
 typedef unsigned int Quad57 __attribute__((mode(TI)));
 
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away (PAL). */
-void gfx_l06_draw_ribbon_effect_pal(u8 *moby) {
-    char *data = (*(char **)(moby + 0x68));
+void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
+    char *data = (moby->pvars);
     char *base = *(char **)((*(int *)(data + 0xc) << 8) + (int)g_moby_l06_table + 0x68);
     char scratch[(unsigned int)*(int *)(data + 4) * 0x40];
     struct {
@@ -53,7 +54,7 @@ void gfx_l06_draw_ribbon_effect_pal(u8 *moby) {
     float *matrix2, *uv1, *uv2;
 
     {
-        float distance = fast_vec_dist(moby + 0x10, g_hero_l06_position);
+        float distance = fast_vec_dist(moby->position, g_hero_l06_position);
         if (distance > 48.0f) fade = (80.0f - distance) * 0.03125f;
         else fade = 1.0f;
     }
@@ -65,9 +66,9 @@ void gfx_l06_draw_ribbon_effect_pal(u8 *moby) {
     {
         int n;
         for (n = 0; n < *(int *)(data + 4); n++) {
-            euler_to_matrix(scratch + n * 0x40, moby + 0xf0);
+            euler_to_matrix(scratch + n * 0x40, moby->rot);
             multiply_matrix(scratch + n * 0x40, scratch + n * 0x40, buffers.rotation);
-            *(Quad57 *)(scratch + n * 0x40 + 0x30) = *(Quad57 *)(moby + 0x10);
+            *(Quad57 *)(scratch + n * 0x40 + 0x30) = *(Quad57 *)moby->position;
             *(float *)(scratch + n * 0x40 + 0x38) += IntToFloat(n + 1) * *(float *)(data + 8);
         }
     }
@@ -128,7 +129,7 @@ void gfx_l06_draw_ribbon_effect_pal(u8 *moby) {
                 color = (color & 0xffffff) +
                         (FloatToInt(fade * fade *
                          IntToFloat((int)color >> 24)) << 24);
-                if (moby[0x20] == 2) {
+                if (moby->state == 2) {
                     float alpha = IntToFloat(*(int *)(data + 0x34));
                     float duration;
                     alpha *= 255.0f;

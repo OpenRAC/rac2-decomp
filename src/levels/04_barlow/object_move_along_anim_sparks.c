@@ -1,11 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float fast_arc_tan(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float moby_get_anim_value(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void vec_random_direction(void *, float, float);
@@ -16,7 +17,7 @@ extern int moby_l01_turn_toward_target(void *, void *);
 extern float g_object_anim_sparks_table[];
 
 /* Moves the object along its animation toward a target point and turns it to face that point. On two key frames it also sprays a burst of sparks. */
-void object_move_along_anim_sparks(char *moby, float *targetPos)
+void object_move_along_anim_sparks(Moby *moby, float *targetPos)
 {
     float step[4], pos[4], vel[4], random[4], spawn[4];
     float frame, frameStart, brightness;
@@ -24,7 +25,7 @@ void object_move_along_anim_sparks(char *moby, float *targetPos)
     unsigned short lifetime;
     char *particle, *particleData;
 
-    if ((unsigned char)moby[0x42] != (unsigned char)moby[0x43]) {
+    if ((unsigned char)(s8)moby->seq != (unsigned char)(s8)moby->next_seq) {
         moby_l01_turn_toward_target(moby, targetPos);
         return;
     }
@@ -34,12 +35,12 @@ void object_move_along_anim_sparks(char *moby, float *targetPos)
         int nextIndex = frameIndex + 1;
         frameStart = IntToFloat(frameIndex);
         frame -= frameStart;
-        FastVecScale(step, moby + 0xc0,
+        FastVecScale(step, moby->rot_rows,
                       g_object_anim_sparks_table[frameIndex] + (g_object_anim_sparks_table[nextIndex] - g_object_anim_sparks_table[frameIndex]) * frame);
     }
-    FastVecAdd(moby + 0x10, step, moby + 0x10);
-    moby_step_at_own_position_factor(moby, fast_arc_tan(targetPos[0] - *(float *)(moby + 0x10), targetPos[1] - *(float *)(moby + 0x14)));
-    *(float *)(moby + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
+    FastVecAdd(moby->position, step, moby->position);
+    moby_step_at_own_position_factor(moby, fast_arc_tan(targetPos[0] - moby->position[0], targetPos[1] - moby->position[1]));
+    moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
     if (frameIndex != 5 && frameIndex != 15) {
         return;
     }
@@ -48,7 +49,7 @@ void object_move_along_anim_sparks(char *moby, float *targetPos)
     } else {
         moby_transform_joint_to_world(moby, 2, pos);
     }
-    FastVecScale(vel, moby + 0xc0, 0.5f);
+    FastVecScale(vel, moby->rot_rows, 0.5f);
     FastVecAdd(pos, pos, vel);
     pos[2] -= 0.2f;
     lifetime = 60;

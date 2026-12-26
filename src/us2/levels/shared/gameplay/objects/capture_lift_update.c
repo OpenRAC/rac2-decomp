@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L02_00417BEC, the USA v2.00 copy of func_L02_004164A8: the same C, with the released child's
    save records cleared. */
@@ -16,9 +17,9 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 
 /* Advance the captured child's rising and settling states. */
-void capture_lift_update_us2(u8 *moby)
+void capture_lift_update_us2(Moby *moby)
 {
-    CaptureState *capture=*(CaptureState **)(moby+0x68);
+    CaptureState *capture=moby->pvars;
     if (capture->child && moby_is_state_six(capture->child)) {
         int map_offset=g_current_map_index<<10;
         unsigned short save_index;
@@ -35,17 +36,17 @@ void capture_lift_update_us2(u8 *moby)
         capture->child=0;
         capture->speed=0;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         capture->child=0;
         capture->speed=0;
         moby_set_state(moby,1,-1);
-        if(moby[0x43]) anim_start_blended(moby,0,0,7);
+        if(moby->next_seq) anim_start_blended(moby,0,0,7);
         return;
     case 2:
         if (flag_set_first_pending(moby)) {
-            if(moby[0x43]!=1) anim_start_blended(moby,1,0,7);
-            *(float *)(moby+0x48)=1;
+            if(moby->next_seq!=1) anim_start_blended(moby,1,0,7);
+            moby->anim_speed=1;
         }
         if (!capture->child) {
             moby_set_state(moby,4,-1);
@@ -53,11 +54,11 @@ void capture_lift_update_us2(u8 *moby)
         }
         *(float *)(capture->child+0x18)+=capture->speed;
         *(float *)(capture->child+0xF8)=FastAddRotations(*(float *)(capture->child+0xF8),capture->turn);
-        if (!(moby[0x60]&2)) return;
+        if (!(moby->anim_flags&2)) return;
         moby_set_state(moby,3,-1);
         return;
     case 3:
-        if (flag_set_first_pending(moby)) *(float *)(moby+0x48)=0;
+        if (flag_set_first_pending(moby)) moby->anim_speed=0;
         if (!capture->child) {
             moby_set_state(moby,4,-1);
             return;
@@ -67,20 +68,20 @@ void capture_lift_update_us2(u8 *moby)
             *(float *)(capture->child+0x18)+=capture->speed;
             *(float *)(capture->child+0xF8)=FastAddRotations(*(float *)(capture->child+0xF8),capture->turn);
             *(int *)(child_vars+0xAC)=2;
-            if (!(*(float *)(capture->child+0x18)>*(float *)(moby+0x18)+0.2f)) return;
+            if (!(*(float *)(capture->child+0x18)>moby->position[2]+0.2f)) return;
             *(int *)(child_vars+0xAC)=8;
         }
         moby_set_state(moby,4,-1);
         return;
     case 4:
         if (flag_set_first_pending(moby)) {
-            if(moby[0x43]!=2) anim_start_blended(moby,2,0,7);
-            *(float *)(moby+0x48)=1;
+            if(moby->next_seq!=2) anim_start_blended(moby,2,0,7);
+            moby->anim_speed=1;
         }
-        if (!(moby[0x60]&2)) return;
+        if (!(moby->anim_flags&2)) return;
         if (capture->child) capture->height=*(float *)(capture->child+0x18);
         moby_set_state(moby,1,-1);
-        if(moby[0x43]) anim_start_blended(moby,0,0,7);
+        if(moby->next_seq) anim_start_blended(moby,0,0,7);
         return;
     case 1:
         if (!capture->child) return;

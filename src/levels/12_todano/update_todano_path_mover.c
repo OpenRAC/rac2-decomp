@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; s32 owner; } SoundAnchor;
 extern u8 g_sound_state[];
@@ -26,10 +27,10 @@ extern s32 flag_set_first_pending(void *), snd_play_from_class_bank(s32, s32, vo
 extern u32 PulseColor(u32, u32, f32);
 typedef struct { u8 pad[0x78]; u32 color; } ColorActor;
 /* Moves a platform along its path towards a node, pulses its colour, and carries the hero with it. */
-void UpdateTodanoPathMover(u8 *self) {
+void UpdateTodanoPathMover(Moby *self) {
     f32 oldpos[4], oldrot[4], temp[4], delta[4];
-    u8 *st = *(u8 **)(self + 0x68);
-    u16 flag = *(u16 *)(self + 0xb2);
+    u8 *st = self->pvars;
+    u16 flag = (u16)self->uid;
     s32 saved_bits;
     if (g_object_flags.flags[(s16)flag] ||
         ((saved_bits = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
@@ -37,33 +38,33 @@ void UpdateTodanoPathMover(u8 *self) {
         DeleteMoby(self);
         return;
     }
-    qcopy(oldpos, self + 0x10);
-    qcopy(oldrot, self + 0xf0);
-    switch (self[0x20]) {
+    qcopy(oldpos, self->position);
+    qcopy(oldrot, self->rot);
+    switch (self->state) {
     case 0:
-        *(u16 *)(self + 0x34) |= 0x1000;
+        self->flags |= 0x1000;
         *(s32 *)(st + 0xdc) |= 1;
-        self[0x20] = 1;
+        self->state = 1;
         g_debris_sound_handle = 0;
         break;
     case 1:
         pushable_moby_update(self, st + 0x50, 1.5f, 1.5f, 0.1f, *(s32 *)(st + 0xec));
         if (*(s32 *)(st + 0xe0) != -1) {
             qcopy(temp, g_path_waypoint_table[*(s32 *)(st + 0xe0)].position);
-            if (vec_distance_xy(self + 0x10, temp) < 1.0f) {
-                *(u16 *)(self + 0x34) &= 0xefff;
+            if (vec_distance_xy(self->position, temp) < 1.0f) {
+                self->flags &= 0xefff;
                 *(f32 *)(st + 0xf0) = FastVecLength(st + 0x50);
-                self[0x20] = 2;
+                self->state = 2;
             }
         }
         break;
     case 2: {
         f32 angle;
-        FastVecSub(delta, g_path_waypoint_table[*(s32 *)(st + 0xe0)].position, self + 0x10);
+        FastVecSub(delta, g_path_waypoint_table[*(s32 *)(st + 0xe0)].position, self->position);
         angle = FastVecLength(delta);
         math_approach_target_with_braking(angle, 0.0055555557f, 0.0055555557f, 0.06666667f, st + 0xf0);
         vec_scale_to_length(temp, delta, *(f32 *)(st + 0xf0));
-        FastVecAdd(self + 0x10, self + 0x10, temp);
+        FastVecAdd(self->position, self->position, temp);
         if (angle < 0.001f) moby_set_state(self, 3, -1);
         break;
     }
@@ -71,21 +72,21 @@ void UpdateTodanoPathMover(u8 *self) {
         if (flag_set_first_pending(self)) snd_play_from_class_bank(2, 0, self, 0x10e9);
         break;
     }
-    if (self[0x31] && self[0x20] != 3 && self[0x20] != 4) {
+    if (self->in_view && self->state != 3 && self->state != 4) {
         f32 phase = IntToFloat(D_L12_001B29C8_gp % 60);
         f32 period = IntToFloat(60);
         phase *= 6.28318548f;
         phase /= period;
         ((ColorActor *)self)->color = PulseColor(D_L12_001B1E00_gp, g_pulse_color_a1, phase - 3.14159274f);
     }
-    if (self[0x31] && self[0x20] == 3) {
+    if (self->in_view && self->state == 3) {
         f32 phase = IntToFloat(g_frame_l12_counter % 60);
         f32 period = IntToFloat(60);
         phase *= 6.28318548f;
         phase /= period;
         ((ColorActor *)self)->color = PulseColor(D_L12_001B1E08_gp, g_pulse_color_b1, phase - 3.14159274f);
     }
-    if (self[0x31] && self[0x20] == 4) {
+    if (self->in_view && self->state == 4) {
         f32 phase = IntToFloat(g_frame_l12_counter % 60);
         f32 period = IntToFloat(60);
         phase *= 6.28318548f;
@@ -99,6 +100,6 @@ void UpdateTodanoPathMover(u8 *self) {
         }
         }
     }
-    FastVecSub(temp, self + 0x10, oldpos);
-    mat_combine_and_store(st + 0xa0, temp, oldrot, self + 0xf0);
+    FastVecSub(temp, self->position, oldpos);
+    mat_combine_and_store(st + 0xa0, temp, oldrot, self->rot);
 }

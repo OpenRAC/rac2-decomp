@@ -1,5 +1,6 @@
 /* func_PAL_L09_003B20E8, the PAL copy of func_L09_003AE8C8: the same C, where scale func_00283CF0(ticks). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L09_003B20E8 needs -g (its divisions keep their two-nop hazard pairs). */
 
@@ -18,7 +19,6 @@ typedef struct {
     int a, b;
 } ProjectileState;
 
-extern char *CreateMoby(int);
 extern char g_hero_state_block[];
 extern float g_projectile_spawn_factor __attribute__((sda));
 extern void FastVecCross(void *, void *, void *);
@@ -36,22 +36,22 @@ extern void func_002A0F48(char *);
 char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, float c, void *dir, int a,
                         int b, float d)
 {
-    char *obj = CreateMoby(0x5DE /* moby class 1502 */);
+    Moby *obj = CreateMoby(0x5DE /* moby class 1502 */);
 
     if (obj) {
         float length, ticks, factor;
-        ProjectileState *st = *(ProjectileState **)(obj + 0x68);
+        ProjectileState *st = obj->pvars;
 
-        *(unsigned char *)(obj + 0x30) = 255;
-        *(short *)(obj + 0x34) = 256;
-        *(unsigned char *)(obj + 0x20) = 0;
+        obj->update_dist = 255;
+        obj->flags = 256;
+        obj->state = 0;
         qcopy(&st->direction, dir);
-        qcopy(obj + 0x10, pos);
+        qcopy(obj->position, pos);
         st->range = range;
-        qcopy(obj + 0xC0, &st->direction);
-        FastVecCross(obj + 0xD0, obj + 0xC0, g_hero_state_block);
-        vec_scale_to_length(obj + 0xD0, obj + 0xD0, -1.0f);
-        FastVecCross(obj + 0xE0, obj + 0xD0, obj + 0xC0);
+        qcopy(obj->rot_rows, &st->direction);
+        FastVecCross(obj->rot_rows[1], obj->rot_rows, g_hero_state_block);
+        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], -1.0f);
+        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
         length = FastVecLength(dir);
         ticks = st->range / length;
         st->ticks = (((int)(FloatToInt(ticks)) * 5 + 2) / 6);
@@ -63,8 +63,8 @@ char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, flo
         st->b = b;
         st->inverse_ticks = 1.0f / length;
         st->c = c;
-        *(float *)(obj + 0x2C) = *(float *)(*(char **)(obj + 0x24) + 0x24) * factor;
-        *(unsigned char *)(obj + 0x20) = 0;
+        obj->scale = *(float *)(obj->pclass + 0x24) * factor;
+        obj->state = 0;
         st->d = d;
         projectile_init_direction(obj);
         PlayMobySound(0, 0, obj);

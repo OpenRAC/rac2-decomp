@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_turret_health_aim_scale __attribute__((sda));
 extern u32 g_hero_state[] __attribute__((nosda));
 extern void moby_set_state(char *, int, int);
@@ -11,24 +12,24 @@ extern float ApproachValue(float *, float, float);
 extern void turret_death_burst_pal(char *);
 
 /* Handles the turret's health and aim target: sets it up on the first frame, takes damage from hits, and blows up when its health reaches zero. */
-void turret_update_health_aim_pal(char *moby) {
+void turret_update_health_aim_pal(Moby *moby) {
     char *state;
     char *p;
     u32 *q;
     short t;
     float f;
 
-    state = *(char **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x20) == 0) {
+    state = moby->pvars;
+    if (moby->state == 0) {
         moby_set_state(moby, 1, -1);
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
-        *(int *)(moby + 0x98) = 0;
-        qcopy((state + 0x180), (moby + 0x10));
-        *(float *)(moby + 0x2C) =
-            *(float *)(*(u32 *)(moby + 0x24) + 0x24) * g_turret_health_aim_scale;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        qcopy((state + 0x180), moby->position);
+        moby->scale =
+            *(float *)((u32)moby->pclass + 0x24) * g_turret_health_aim_scale;
         *(int *)(state + 0x1B8) = -1;
     }
-    if (*(u8 *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         return;
     }
     p = moby_get_hit(moby, 0x10000, 0);
@@ -43,15 +44,15 @@ void turret_update_health_aim_pal(char *moby) {
     }
     f = moby_update_aim_target_strength_pal(moby, p);
     ApproachValue((float *)(state + 0x20), 0.0f, f);
-    *(u8 *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     if (*(float *)(state + 0x20) == 0.0f) {
         turret_death_burst_pal(moby);
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         moby_set_state(moby, 1, -1);
-        *(int *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
     }
-    if (*(u8 *)(moby + 0x20) == 5) {
+    if (moby->state == 5) {
         return;
     }
     {
@@ -83,25 +84,25 @@ extern void part_queue_ground_shadow(char *, float);
 extern void turret_turn_toward_target_pal(char *);
 
 /* Ends each turret frame: counts the frame, bobs the turret up and down, and turns its aim. */
-void turret_update_bob_aim_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
-    u16 n = *(u16 *)(moby + 0x96);
+void turret_update_bob_aim_pal(Moby *moby) {
+    char *state = moby->pvars;
+    u16 n = moby->state_time;
     float r;
 
-    *(u16 *)(moby + 0x96) = n + 1;
-    if (*(u8 *)(moby + 0x31)) {
-        qcopy((moby + 0x10), (state + 0x180));
+    moby->state_time = n + 1;
+    if (moby->in_view) {
+        qcopy(moby->position, (state + 0x180));
         r = g_turret_bob_phase;
         r = FastAddRotations(*(float *)(state + 0x1A0), r * 0.0003490659f);
         *(float *)(state + 0x1A0) = r;
         r = FastSin(r);
         {
             float amount = g_turret_bob_amount;
-            *(float *)(moby + 0x18) = *(float *)(moby + 0x18) + g_turret_bob_amplitude * r;
+            moby->position[2] = moby->position[2] + g_turret_bob_amplitude * r;
             part_queue_ground_shadow(moby, amount);
         }
     }
-    if (((*(u16 *)(moby + 0x34)) ^ 1) & 1) {
+    if (((moby->flags) ^ 1) & 1) {
         turret_turn_toward_target_pal(moby);
     }
 }
@@ -117,10 +118,10 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
-float turret_move_toward_target_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+float turret_move_toward_target_pal(Moby *moby) {
+    char *state = moby->pvars;
     char *v = state + 0x180;
-    char *src = moby + 0x10;
+    char *src = moby->position;
     float b0[4] __attribute__((aligned(16)));
     float b1[4] __attribute__((aligned(16)));
     float speed;

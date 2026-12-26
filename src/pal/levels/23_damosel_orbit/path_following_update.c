@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L23_003C3B70, the PAL copy of func_L23_003C02C8: the same C, where both 0x26E timer stores
  * take the 50 Hz scale, the speed step becomes 1/50 and the fourth argument of func_PAL_L23_003C3868
@@ -40,11 +41,11 @@ extern int moby_check_target_point_from_offset(char *,void *);
 extern int moby_copy_vector_to_child(char *,Quad *);
 extern void enemy_snap_to_ground_pal(char *,int);
 /* Moves an enemy toward its target: dodges obstacles ahead, otherwise follows the path nodes toward the target and steers the moby and its child. (PAL) */
-void path_following_update_pal(u8 *moby)
+void path_following_update_pal(Moby *moby)
 {
     float destination[4] __attribute__((aligned(16))),reference[4] __attribute__((aligned(16))),node[4] __attribute__((aligned(16))),direction[4] __attribute__((aligned(16)));
     float *target;
-    u8 *vars=*(u8 **)(moby+0x68),*path;
+    u8 *vars=moby->pvars,*path;
     int arrived,allow,mode,choice,index,path_index,next,base;
     unsigned short allow_mode;
     float side,first,second;
@@ -55,7 +56,7 @@ void path_following_update_pal(u8 *moby)
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=*(float **)(vars+0x320);
-    arrived=target==g_hero_position ? S(vars,0x324) : IsPathClear(moby,moby+0x10,target);
+    arrived=target==g_hero_position ? S(vars,0x324) : IsPathClear(moby,moby->position,target);
     if (arrived==0 && S(vars,0x2B0)==0 && S(vars,0x26C)==0) S(vars,0x2B0)=1;
     if (S(vars,0x26C)!=0) goto timer;
     allow=1;
@@ -70,7 +71,7 @@ void path_following_update_pal(u8 *moby)
     if (allow) {
         if (enemy_probe_ahead_point_pal(moby)) {
             qcopy(destination, (vars+0x2D0));
-            qcopy((vars+0x2E0), (moby+0x10));
+            qcopy((vars+0x2E0), moby->position);
             S(vars,0x26E)=((s32)(g_enemy_timer_base+math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2))*5+2)/6;
             goto follow;
         }
@@ -78,9 +79,9 @@ void path_following_update_pal(u8 *moby)
     }
     {
         ((L23PathState *)vars)->probeHit=0;
-        FastVecScale(node,moby+0xC0,g_enemy_probe_length);
-        FastVecAdd(node,node,moby+0x10);
-    if (CollLine(moby+0x10,node,17,moby,0) && g_tether_l23_hit_result && *(s16 *)(g_tether_l23_hit_result+0xAA)==0x7E5) {
+        FastVecScale(node,moby->rot_rows,g_enemy_probe_length);
+        FastVecAdd(node,node,moby->position);
+    if (CollLine(moby->position,node,17,moby,0) && g_tether_l23_hit_result && *(s16 *)(g_tether_l23_hit_result+0xAA)==0x7E5) {
         choice=math_random_int_below(3);
         switch (choice) {
         case 0: side=1.0f; S(vars,0x26C)=1; break;
@@ -93,10 +94,10 @@ void path_following_update_pal(u8 *moby)
         }
         }
         if (side!=0.0f) {
-            FastVecScale(direction,moby+0xD0,side);
-            FastVecAdd(direction,direction,moby+0xC0);
+            FastVecScale(direction,moby->rot_rows[1],side);
+            FastVecAdd(direction,direction,moby->rot_rows);
             FastVecScale(direction,direction,12.0f);
-            FastVecAdd(vars+0x2D0,moby+0x10,direction);
+            FastVecAdd(vars+0x2D0,moby->position,direction);
             mothership_project_point_onto_surface((char *)vars+0x2D0,0.0f);
         }
         base=g_enemy_timer_base;
@@ -131,32 +132,32 @@ follow:
             second=fast_vec_dist(path+0x20,reference);
             if (second<first) {
                 ((L23PathState *)vars)->direction=1;
-                coll_project_point_on_segment((float *)(vars+0x2C0),node,(float *)(path+0x20+S(vars,0x2B6)*16),(float *)(moby+0x10));
+                coll_project_point_on_segment((float *)(vars+0x2C0),node,(float *)(path+0x20+S(vars,0x2B6)*16),moby->position);
             } else { Quad saved_node=*(Quad *)node; ((L23PathState *)vars)->direction=-1; *(Quad *)(vars+0x2C0)=saved_node; }
         } else if (index==I(path,0)-1) {
             second=fast_vec_dist(path+(I(path,0)*16-4*4),reference);
             if (second<first) {
                 ((L23PathState *)vars)->direction=-1;
-                coll_project_point_on_segment((float *)(vars+0x2C0),node,(float *)(path+S(vars,0x2B6)*16),(float *)(moby+0x10));
+                coll_project_point_on_segment((float *)(vars+0x2C0),node,(float *)(path+S(vars,0x2B6)*16),moby->position);
             } else { Quad saved_node=*(Quad *)node; ((L23PathState *)vars)->direction=1; *(Quad *)(vars+0x2C0)=saved_node; }
         } else {
             direction[0]=fast_vec_dist(path+index*16,reference);
             direction[1]=fast_vec_dist(path+0x20+S(vars,0x2B6)*16,reference);
             if (direction[0]<direction[1]) ((L23PathState *)vars)->direction=-1; else ((L23PathState *)vars)->direction=1;
-            coll_project_point_on_segment((float *)(vars+0x2C0),node,(float *)(path+0x10+((L23PathState *)vars)->direction*16),(float *)(moby+0x10));
+            coll_project_point_on_segment((float *)(vars+0x2C0),node,(float *)(path+0x10+((L23PathState *)vars)->direction*16),moby->position);
         }
         mothership_project_point_onto_surface((char *)vars+0x2C0,0.0f);
         goto update;
     }
     case 2: {
         float *path_target=(float *)(vars+0x2C0);
-        if (fast_vec_dist(moby+0x10,path_target)<2.0f) { S(vars,0x2B0)=3; goto update; }
+        if (fast_vec_dist(moby->position,path_target)<2.0f) { S(vars,0x2B0)=3; goto update; }
         qcopy(destination,path_target);
         goto update;
     }
     case 3: {
         if (fast_vec_dist(vars+0x300,reference)<20.0f && arrived) { S(vars,0x2B0)=4; goto update; }
-        if (fast_vec_dist(moby+0x10,vars+0x2C0)<2.0f) {
+        if (fast_vec_dist(moby->position,vars+0x2C0)<2.0f) {
             next=S(vars,0x2B6)+((L23PathState *)vars)->direction;
             if (next<0) path_choose_next_piece((char *)moby,g_path_end_masks[g_path_piece_table[S(vars,0x2B4)]].first,1,1);
             else {
@@ -179,7 +180,7 @@ load_path:
     default: goto update;
     }
 update:
-    FastVecSub(node,destination,moby+0x10);
+    FastVecSub(node,destination,moby->position);
     vec_scale_to_length(node,node,F(vars,0x2A8)*0.020000001f);
     moby_check_target_point_from_offset((char *)moby,destination);
     moby_copy_vector_to_child((char *)moby,(Quad *)node);

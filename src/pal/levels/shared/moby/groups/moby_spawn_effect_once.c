@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_current_map_index;
 extern char *moby_get_motion_data(char *object);
 extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
@@ -9,9 +10,9 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 /* Spawns the object's effect once its guards clear, then runs the timer and marks the run.
  * The two words of the effect's parameters are the same in both calls, so the compiler
  * loads the constant once and copies it into the two argument registers. */
-void moby_spawn_effect_once_pal(char *obj)
+void moby_spawn_effect_once_pal(Moby *obj)
 {
-    char *s1 = *(char **)(obj + 0x68);
+    char *s1 = obj->pvars;
     char *r;
 
     r = moby_get_motion_data(obj);
@@ -21,7 +22,7 @@ void moby_spawn_effect_once_pal(char *obj)
         return;
     if (*(int *)(s1 + 0x1B8) != 0)
         return;
-    if (*(unsigned char *)(obj + 0x20) == 1) {
+    if (obj->state == 1) {
         if (g_current_map_index == 0xF)
             SpawnSpaceProjectile(obj, 0x60008000, 1, 0, 0.6f, 2.0f, 1.0f, 1.0f, 0, -1, 0);
         else

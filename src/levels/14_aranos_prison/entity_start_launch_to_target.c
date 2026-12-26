@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L14_003C96E0_00(s8 *, s32, s32);
 extern f32 ref_L14_003C96E0_01(f32);
@@ -31,7 +32,7 @@ extern void ref_L14_003C96E0_02(s8 *, s8 *, s8 *);
 extern void ref_L14_003C96E0_03(s8 *, s8 *, f32);
 
 /* Starts a launch toward a target: works out the aim direction and the speeds from the heights and ranges, and puts the object into state 0x16. */
-void entity_start_launch_to_target(s8 *moby, s8 *target, f32 apex_z, f32 range_a, f32 range_b) {
+void entity_start_launch_to_target(Moby *moby, s8 *target, f32 apex_z, f32 range_a, f32 range_b) {
     f32 scaled_angle;
     f32 height_delta;
     f32 total_angle;
@@ -39,12 +40,12 @@ void entity_start_launch_to_target(s8 *moby, s8 *target, f32 apex_z, f32 range_a
     s8 *vars;
     s8 *aim_vector;
 
-    vars = *(s8 **)(moby + 0x68);
+    vars = moby->pvars;
     ref_L14_003C96E0_00(moby, 0x16, 7);
-    height_delta = apex_z - *(f32 *)(moby + 0x18);
+    height_delta = apex_z - moby->position[2];
     height_delta = height_delta + height_delta; aim_vector = vars + 0x1B0; total_angle = ref_L14_003C96E0_01(height_delta / range_a);
     total_angle = total_angle + ref_L14_003C96E0_01((2.0f * (apex_z - *(f32 *)(target + 8))) / range_b);
-    ref_L14_003C96E0_02(aim_vector, target, moby + 0x10);
+    ref_L14_003C96E0_02(aim_vector, target, moby->position);
     ref_L14_003C96E0_03(aim_vector, aim_vector, 1.0f / total_angle);
     scaled_angle = ref_L14_003C96E0_01(height_delta * range_a);
     *(f32 *)(vars + 0x394) = range_a;

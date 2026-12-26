@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef int s32;
 
 extern void func_2EEF88(void *);
 extern void func_2EEFE0(void *, void *, void *);
@@ -45,7 +39,7 @@ extern void func_2E77F0(void *fn, void *entity);
 extern void endako_boss_move_along_path(u8 *entity);
 extern void endako_boss_update_attachment(u8 *entity);
 extern void endako_boss_ease_view_angle(u8 *entity);
-extern void endako_boss_blend_parts(u8 *entity);
+extern void endako_boss_blend_parts(Moby *entity);
 extern void endako_wake_objects_low_counters(u8 *entity);
 extern void endako_boss_draw_target_markers(u8 *entity);
 extern void gfx_draw_beam_quad_packets(u8 *entity);
@@ -104,8 +98,8 @@ extern s32 g_object_group_count[] __attribute__((sda));
  * boot steps with 13 (func_002AD860 returns a value that the caller drops; declaring it that way
  * is what fixes the register choice of the table address), then hands every entity of the
  * state's group (word 0x80) to func_0029F338 and ends with func_0029B3E0(0, -1). */
-void endako_boss_start_area_objects(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void endako_boss_start_area_objects(Moby *entity) {
+    u8 *state = entity->pvars;
     u16 *p;
     u8 *e;
 
@@ -135,8 +129,8 @@ void endako_boss_start_area_objects(u8 *entity) {
 /* Runs the boss's helper steps every frame and counts up its frame timer. */
 /* ticks the entity's sub-states, feeds the 0x95 counter to the engine and
  * re-arms its 200-second timer */
-void endako_boss_update_helpers(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void endako_boss_update_helpers(Moby *entity) {
+    u8 *state = entity->pvars;
     u32 timer;
 
     func_320318(entity, state + 0x70);
@@ -145,14 +139,14 @@ void endako_boss_update_helpers(u8 *entity) {
     endako_boss_blend_parts(entity);
     endako_wake_objects_low_counters(entity);
     endako_boss_update_attachment(entity);
-    if (*(u8 *)(entity + 0x95) >= 2)
+    if (entity->behavior >= 2)
         func_2FD088(5, 0, *(float *)(state + 0x20) / func_2F0148(*(s16 *)(state + 0x24)));
     if (*(s32 *)(state + 0x3BC) != 0)
         func_2E77F0(endako_boss_draw_target_markers, entity);
-    if (*(u8 *)(entity + 0x31) != 0)
+    if (entity->in_view != 0)
         func_2E77F0(gfx_draw_beam_quad_packets, entity);
-    timer = *(u16 *)(entity + 0x96);
-    if (timer <= 0xFFFE) *(u16 *)(entity + 0x96) = (u16)(timer + 1);
+    timer = entity->state_time;
+    if (timer <= 0xFFFE) entity->state_time = (u16)(timer + 1);
 }
 
 /* func_L03_003F62C8 lives in L03_003F09C0-g8.c (it reaches D_L03_001B108C
@@ -160,8 +154,8 @@ void endako_boss_update_helpers(u8 *entity) {
 
 /* Picks a new random pose for the boss that differs from the current one. */
 /* draws a value distinct from the state's current one and stores the table word it names */
-void endako_boss_pick_pose(u8 *entity, s32 selector) {
-    PickerState *state = *(PickerState **)(entity + 0x68);
+void endako_boss_pick_pose(Moby *entity, s32 selector) {
+    PickerState *state = entity->pvars;
     s32 value;
 
     do {
@@ -179,8 +173,8 @@ void endako_boss_pick_pose(u8 *entity, s32 selector) {
 
 /* Blends the boss body parts and animation speed each frame. */
 /* steps the entity's two blend channels and its rate */
-void endako_boss_blend_parts(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void endako_boss_blend_parts(Moby *entity) {
+    u8 *state = entity->pvars;
 
     if (*(u8 *)(state + 0xD1) == 0) func_312550(entity, 7, state + 0xD0);
     func_2EFD00(state + 0xE0, 2, *(float *)(state + 0x338));
@@ -191,8 +185,8 @@ void endako_boss_blend_parts(u8 *entity) {
 
 /* Passes each object in the boss's linked group to the engine. */
 /* hands every record of the stream at slot 0xAC to func_3A2F48 */
-void endako_boss_process_group(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void endako_boss_process_group(Moby *entity) {
+    u8 *state = entity->pvars;
     s32 index = *(s32 *)(state + 0xAC);
     StreamEntry *entry;
 
@@ -210,8 +204,8 @@ void endako_boss_process_group(u8 *entity) {
 
 /* Adds a target to the boss's list of up to 30 targets. */
 /* appends one word to the level state's 30-entry table */
-void endako_boss_add_target(u8 *entity, u32 value) {
-    LevelState *state = *(LevelState **)(entity + 0x68);
+void endako_boss_add_target(Moby *entity, u32 value) {
+    LevelState *state = entity->pvars;
 
     if (state->count < 30) {
         state->entries[state->count] = value;
@@ -220,8 +214,8 @@ void endako_boss_add_target(u8 *entity, u32 value) {
 }
 
 /* Removes one entry from the table by copying the last entry over it. */
-void endako_boss_remove_target(u8 *entity, s32 index) {
-    LevelState *state = *(LevelState **)(entity + 0x68);
+void endako_boss_remove_target(Moby *entity, s32 index) {
+    LevelState *state = entity->pvars;
 
     state->entries[index] = state->entries[--state->count];
 }
@@ -246,10 +240,10 @@ extern L03VoiceState g_music_state;
 /* Starts a boss voice line unless one is already playing. */
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */
-void endako_boss_start_voice_line(u8 *entity, s32 requested) {
+void endako_boss_start_voice_line(Moby *entity, s32 requested) {
     L03VoiceState *voice = &g_music_state;
     s32 slotIndex = requested;
-    u8 *vars = *(u8 **)(entity + 0x68);
+    u8 *vars = entity->pvars;
     u8 *slot;
     s32 *row;
     u32 slotWord;
@@ -293,7 +287,7 @@ void endako_boss_start_voice_line(u8 *entity, s32 requested) {
 void sweeper_bot_reset_delays(u8 *entity) {
     StreamEntry *entry;
     StreamEntry *p;
-    u8 *record;
+    Moby *record;
 
     if (entity[0x21] == 0xFF) return;
     entry = (StreamEntry *)g_entity_id_lists[entity[0x21]];
@@ -301,9 +295,9 @@ void sweeper_bot_reset_delays(u8 *entity) {
     p = entry;
     do {
         record = g_moby_record_base + ((p->raw & 0x7FFF) << 8);
-        if (*(signed char *)(record + 0x20) >= 0) {
-            if (*(short *)(record + 0xAA) == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
-                u8 *owner = *(u8 **)(record + 0x68);
+        if ((signed char)record->state >= 0) {
+            if (record->oclass == MOBY_CLASS_MEGACORP_SWEEPER_BOT) {
+                u8 *owner = record->pvars;
 
                 *(int *)(owner + 0x2D8) = func_31BA30(0x28, 0x32);
             }
@@ -315,9 +309,9 @@ void sweeper_bot_reset_delays(u8 *entity) {
 
 /* Checks whether the actor has reached its path point; 1 means it did. */
 /* asks the current entry to resolve; 1 when it consumed the query */
-u32 path_check_point_reached(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
-    u8 *sub = entity + 0x10;
+u32 path_check_point_reached(Moby *entity) {
+    u8 *state = entity->pvars;
+    u8 *sub = entity->position;
     Entry *entry = g_path_l03_entry_table[*(s32 *)(state + 0x290)];
     u32 local[4];
 
@@ -335,8 +329,8 @@ u32 path_check_point_reached(u8 *entity) {
 /* Moves a path robot along its path and plays its engine sound. */
 /* Projects the state position onto its path, clamps lateral displacement,
  * advances the path blend nearby, and maintains its movement sound. */
-void rivet_bot_move_along_path(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void rivet_bot_move_along_path(Moby *entity) {
+    u8 *state = entity->pvars;
     u8 *entry = (u8 *)g_path_l03_entry_table[*(int *)(state + 0x210)];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
@@ -362,7 +356,7 @@ void rivet_bot_move_along_path(u8 *entity) {
         float target = (side < 0.0f);
         func_31EBA8(state + 0x340, target, 0.016666668f);
     }
-    if (func_2EF158(entity + 0x10, point) >= 0.5f) {
+    if (func_2EF158(entity->position, point) >= 0.5f) {
         u8 *sound = g_sound_l03_slot_table + *(int *)(state + 0x350) * 0x70;
         if (*(u8 **)(sound + 0x88) != entity || !sound[0x74])
             *(int *)(state + 0x350) = func_360A80(0, 4, entity);
@@ -389,21 +383,21 @@ void rivet_bot_move_along_path(u8 *entity) {
 
 /* Updates the actor's small timers and effects every frame. */
 /* re-arms the entity's two channel counters and its 200-second timer */
-void robot_update_timers(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void robot_update_timers(Moby *entity) {
+    u8 *state = entity->pvars;
     u32 timer;
 
     func_320318(entity, state + 0x50);
     func_2EEC20(state + 0x320);
     func_2EEC20(state + 0x322);
-    timer = *(u16 *)(entity + 0x96);
-    if (timer <= 0xFFFE) *(u16 *)(entity + 0x96) = (u16)(timer + 1);
+    timer = entity->state_time;
+    if (timer <= 0xFFFE) entity->state_time = (u16)(timer + 1);
     func_326730(entity, state + 0x200, 0, 1, 2.0f);
 }
 
 /* Switches the entity to state 6 and stores a value in its private data. */
-void robot_set_speed_state(u8 *entity, u32 value) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void robot_set_speed_state(Moby *entity, u32 value) {
+    u8 *state = entity->pvars;
 
     func_31B920(entity, 6, 2);
     *(u32 *)(state + 0x338) = value;

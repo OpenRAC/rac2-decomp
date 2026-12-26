@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_004278D8 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
@@ -54,15 +55,15 @@ extern void moby_fade_out_update(void);
    most ten, fewer the more of the timer is left. */
 /* Handles hits on the boss part. It takes damage, ignores some hits, and throws out small
    pieces as it loses health. */
-void boss_part_handle_hit(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void boss_part_handle_hit(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *hit;
     s32 piece_count;
     s32 i;
     float vec[3];
 
     hit = moby_get_hit(moby, 0x30000, 1);
-    moby[0xA8] = 0xFF;
+    moby->hit_slot = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
         if (mothership_is_attack_state() == 0 || *(s16 *)(vars + 0x26) != 0 ||
@@ -81,13 +82,13 @@ void boss_part_handle_hit(u8 *moby) {
             part_l23_spawn_hit_sparks(*(u8 **)(hit + 0x20));
             if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) != 0x118F)
                 *(s16 *)(vars + 0x26) = 0x14;
-            if (*(u16 *)(moby + 0x7C) != 0) {
+            if (moby->parts_left != 0) {
                 float health_ratio;
 
                 health_ratio = *(float *)(vars + 0x20) / g_mothership_max_health;
                 piece_count = 10 - (s32)(health_ratio * 10.0f);
                 for (i = 0; i < piece_count; i++) {
-                    s32 mask = *(u16 *)(moby + 0x7C);
+                    s32 mask = moby->parts_left;
 
                     if ((mask >> i) & 1) {
                         float angle, speed;
@@ -97,7 +98,7 @@ void boss_part_handle_hit(u8 *moby) {
                         float per_tick = 0.016666668f;
                         float to_rad = 0.017453294f;
 
-                        *(u16 *)(moby + 0x7C) = mask & ~(1 << i);
+                        moby->parts_left = mask & ~(1 << i);
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                               *(float *)(base + 0x158));
                         speed = math_random_float_range(2.0f, 4.0f) * per_tick;
@@ -105,7 +106,7 @@ void boss_part_handle_hit(u8 *moby) {
                         vec[1] = FastSin(angle) * speed;
                         vec[2] = 0.0f;
                         vec[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
-                        piece = cam_moby_create(moby, 1, *(s16 *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,
+                        piece = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot,
                                           vec, spread, 15.0f, 0xFF);
                         if (piece != 0)
                             *(void (**)(void))(piece + 0x64) = moby_fade_out_update;

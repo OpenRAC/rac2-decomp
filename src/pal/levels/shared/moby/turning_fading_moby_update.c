@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 
@@ -14,9 +14,9 @@ extern void weapon_update_hit_sweep_pal(char *object);
 /* Dispatches on a byte mode at object+32: mode 0 updates two float angles from a linked node and runs a follow-up call; mode 1 refreshes a 16-byte block and a node copy then calls a final update. */
 void turning_fading_moby_update_pal(char *object)
 {
-    char *moby = object;
-    unsigned char mode = *(unsigned char *)(moby + 32);
-    char *vars = *(char **)(moby + 104);
+    Moby *moby = object;
+    unsigned char mode = moby->state;
+    char *vars = moby->pvars;
     float result;
 
     switch (mode) {
@@ -26,14 +26,14 @@ void turning_fading_moby_update_pal(char *object)
         } else {
             projectile_l00_falling_update_pal(moby);
         }
-        result = FastAddRotations(*(float *)(moby + 240), 0.04188791f);
-        *(float *)(moby + 240) = result;
-        result = FastAddRotations(*(float *)(moby + 244), 0.15707967f);
-        *(float *)(moby + 244) = result;
+        result = FastAddRotations(moby->rot[0], 0.04188791f);
+        moby->rot[0] = result;
+        result = FastAddRotations(moby->rot[1], 0.15707967f);
+        moby->rot[1] = result;
         moby_fade_colour_by_countdown_pal(moby);
         break;
     case 1:
-        vec_transform_or_copy((char *)(moby + 16), (char *)(moby + 16));
+        vec_transform_or_copy((char *)moby->position, (char *)moby->position);
         shop_trigger_current_state_effect(vars, vars);
         weapon_update_hit_sweep_pal(moby);
         break;

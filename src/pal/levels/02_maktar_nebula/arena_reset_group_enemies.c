@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-#include "moby_classes.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
 extern char *g_moby_l02_pool __attribute__((sda));
 extern u32 g_entity_group_lists[];
 extern void enemy_release_effect_record(char *);
@@ -28,8 +24,8 @@ extern s16 moby_get_vars_counter(char *);
 
 /* Walks the 16-bit stream the object's table entry points at and calls the handler of the
    entity type each word names; a negative word ends the stream. */
-void arena_reset_group_enemies_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void arena_reset_group_enemies_pal(Moby *moby) {
+    char *state = moby->pvars;
     u32 index = *(u32 *)(state + 0x40);
     u32 entry;
     short *entry_ptr;

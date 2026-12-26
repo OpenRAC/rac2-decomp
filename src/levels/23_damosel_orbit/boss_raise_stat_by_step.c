@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_state[];
 
@@ -21,8 +21,8 @@ extern char g_hud_counters[];
  * entry word again after the stores to the globals; built with -fno-gcse, as here, this cc1
  * does too (gcse otherwise keeps the earlier load across those stores). The stores through
  * $gp and through $at are retail's two forms of the same globals. */
-int boss_raise_stat_by_step(char *obj, int unused, int mode, int flag) {
-    char *state = *(char **)(obj + 0x68);
+int boss_raise_stat_by_step(Moby *obj, int unused, int mode, int flag) {
+    char *state = obj->pvars;
     char *entry = g_hud_counters + flag * 16;
     int result = 0;
 

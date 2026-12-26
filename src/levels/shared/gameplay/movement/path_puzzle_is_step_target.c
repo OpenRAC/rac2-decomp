@@ -3,14 +3,15 @@
    controller's current entry names: kinds 1 and 2 keep one target per step, kind 3 two
    fixed ones (only at step 0). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_path_puzzle_step_count __attribute__((sda));
 extern s32 g_path_entries[];
 
 /* Says whether the given object is one of the targets the current puzzle step asks for. */
-s32 path_puzzle_is_step_target(char *moby, s32 candidate)
+s32 path_puzzle_is_step_target(Moby *moby, s32 candidate)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     s32 entry_offset;
     s32 kind;
     s32 i;

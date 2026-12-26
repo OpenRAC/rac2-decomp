@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef short s16;
 extern u8 *g_moby_l04_pool;
 extern u8 *g_route_path_table[];
 extern int g_current_lap[] __attribute__((sda));
@@ -12,9 +10,9 @@ extern int FloatToInt(float);
 
 /* Collects the racers, sorts their recorded times, and records each rank and
    the next racer in the ordered list. */
-void race_sort_racers_by_finish_time_pal(u8 *object) {
+void race_sort_racers_by_finish_time_pal(Moby *object) {
     u8 *list[24], **out;
-    u8 *state = *(u8 **)(object + 0x68), *obj, *p, *route;
+    u8 *state = object->pvars, *obj, *p, *route;
     int *slot = (int *)(state + 0x1E4);
     int i, j, n = 1, a, b, k;
     float length, distance;

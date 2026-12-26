@@ -1,12 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef signed int s32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef float f32;
 extern s32 func_003062A0(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
 extern u8 **func_00379EB8(void);
@@ -34,11 +29,11 @@ extern u8 *g_moby_pool_base;
 extern s32 g_sdata_word_unused_a __attribute__((sda));
 
 /* Sets up a target spawner: marks it active and resets its timers. */
-void feltzin_target_spawner_init_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void feltzin_target_spawner_init_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    *(u16 *)(moby + 0x34) |= 0x100;
-    moby[0x20] = 1;
+    moby->flags |= 0x100;
+    moby->state = 1;
     *(s32 *)((u8 *)func_00379CA0(moby) + 0x148) = 0xA;
     func_0037AEC0(moby, 1);
     *(s32 *)(vars + 0x26C) = 0;

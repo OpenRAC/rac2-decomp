@@ -1,11 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef int s32;
 extern u8 g_beam_target_vec[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
@@ -24,10 +21,10 @@ extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
                            s32 arg12, s32 arg13);
 
 /* Destroys a piece and its three linked parts, stops its sound, and makes an explosion. */
-void extermibot_destroy_piece_and_parts_pal(u8 *moby) {
+void extermibot_destroy_piece_and_parts_pal(Moby *moby) {
     u8 *vars;
     s32 voice_slot;
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     voice_slot = *(s32 *)(vars + 0x7F0);
     if (voice_slot != -1) {
         u8 *record = g_data_block_base - 0x79A0 + voice_slot * 0x70;
@@ -37,7 +34,7 @@ void extermibot_destroy_piece_and_parts_pal(u8 *moby) {
     }
 end:
     *(s32 *)(vars + 0x7F0) = -1;
-    SpawnExplosion(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+    SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);
     if (*(u32 *)(vars + 0x7C0)) {
         DeleteMoby(*(void **)(vars + 0x7C0));

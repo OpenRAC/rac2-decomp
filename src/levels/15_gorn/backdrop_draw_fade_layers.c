@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int GornQuad __attribute__((mode(TI)));
 typedef union { GornQuad q; float f[4]; } GornVector;
 typedef struct { GornVector position[4]; unsigned int color[4]; float uv[8]; char draw[32]; } GornLayer;
@@ -14,11 +15,11 @@ extern void draw_world_quad(void *, void *, int);
 /* Draws the backdrop's scrolling translucent layers on one quad, with alpha set by the tracked
    moby's height. Two layers are always drawn; two more only while that moby is below height 465
    and the fade layers are enabled. */
-void backdrop_draw_fade_layers(char *moby)
+void backdrop_draw_fade_layers(Moby *moby)
 {
     GornLayer layer_v, layer_u, low_layer_v, low_layer_u;
     GornVector center, up, side, corner;
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     char *tracked_moby = g_moby_base + (*(int *)pvars << 8);
     int alpha, fade;
     unsigned int color;

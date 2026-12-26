@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -30,15 +31,15 @@
 extern void ref_L12_0041BDF8_00(void *);
 
 /* Gives the two beam helper objects back their normal collision. */
-void beam_restore_child_collision(s8 *object) {
+void beam_restore_child_collision(Moby *object) {
     s8 *vars;
     s8 **slot;
     s32 remaining;
-    s8 *child;
+    Moby *child;
 
     if (object != NULL) {
-        if (*(s16 *)(object + 0xAA) == 0xFAE /* moby class 4014 */) {
-            vars = *(s8 **)(object + 0x68);
+        if (object->oclass == 0xFAE /* moby class 4014 */) {
+            vars = object->pvars;
             ref_L12_0041BDF8_00(object);
             slot = (s8 **)(vars + 8);
             remaining = 1;
@@ -46,7 +47,7 @@ void beam_restore_child_collision(s8 *object) {
                 child = *slot;
                 remaining -= 1;
                 if (child != NULL) {
-                    *(s32 *)(child + 0x98) = *(s32 *)(*(s8 **)(child + 0x24) + 0x10);
+                    child->collision = *(s32 *)(child->pclass + 0x10);
                 }
                 slot += 1;
             } while (remaining >= 0);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern char *g_moby_base __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
@@ -17,8 +18,8 @@ extern int snd_play_from_class_bank(int,int,void *,int);
 extern void hero_apply_damage_pal(float);
 
 /* Updates the scrolling grid backdrop: on a timer spawns effects around the tracked object, and hurts the hero with sparks and a sound when the object is at either edge of its range. */
-void gorn_backdrop_grid_update_pal(char *self) {
- char *state=*(char **)(self+0x68);
+void gorn_backdrop_grid_update_pal(Moby *self) {
+ char *state=self->pvars;
  char *target_moby,*basis,*pos,*axis;
  float start_pos[4],end_pos[4],hit_pos[4];
  float distance;

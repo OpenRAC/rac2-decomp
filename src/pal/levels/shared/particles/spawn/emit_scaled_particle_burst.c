@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L05_0039C0D8, the PAL copy of func_L05_00399268: the same C, with the five random
  * lifetimes scaled for 50 Hz and four rates raised to match. */
@@ -28,12 +29,12 @@ typedef struct {
 } __attribute__((packed)) ParticleColors99268;
 extern ParticleColors99268 g_record_particle_colors;
 
-void emit_scaled_particle_burst_pal(char *obj)
+void emit_scaled_particle_burst_pal(Moby *obj)
 {
     float pos[4];
     float vel[4];
     ParticleColors99268 colors;
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     int i, j, k, sign;
     float angle;
     char *p, *d;
@@ -44,9 +45,9 @@ void emit_scaled_particle_burst_pal(char *obj)
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         life = func_332AF8(30, 50);
-        pos[0] = *(float *)(obj + 0x10) + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
-        pos[1] = *(float *)(obj + 0x14) + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
-        pos[2] = *(float *)(obj + 0x18) + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
+        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
+        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
+        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
         scale = func_332B50(0.6f, 1.0f) * *(float *)(vars + 0x14);
         func_332C60(vel, 0.06f, 0.1f);
         func_352B28(pos, vel, (life * 5 + 2) / 6, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0028000001f);
@@ -58,23 +59,23 @@ void emit_scaled_particle_burst_pal(char *obj)
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         life = func_332AF8(30, 50);
-        pos[0] = *(float *)(obj + 0x10) + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
-        pos[1] = *(float *)(obj + 0x14) + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
-        pos[2] = *(float *)(obj + 0x18) + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
+        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
+        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
+        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.1f) * *(float *)(vars + 0x14);
         scale = func_332B50(0.75f, 1.5f) * *(float *)(vars + 0x14);
         func_332C60(vel, 0.5f, 0.8f);
         func_352B28(pos, vel, (life * 5 + 2) / 6, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, *(float *)(vars + 0x14) * 2100.0f, 0.00584f);
     }
 
-    angle = func_306CD0(g_camera_l05_state.pos[0] - *(float *)(obj + 0x10), g_camera_l05_state.pos[1] - *(float *)(obj + 0x14));
+    angle = func_306CD0(g_camera_l05_state.pos[0] - obj->position[0], g_camera_l05_state.pos[1] - obj->position[1]);
     sign = 1;
     for (k = 0; (float)k < (float)*(int *)(vars + 0x2C) * 3.0f + (float)(*(int *)(vars + 0x3C) * 10); k++) {
         float scale, a, b;
 
-        pos[0] = *(float *)(obj + 0x10) + func_332BB0(0.0f, 0.5f) * *(float *)(vars + 0x14);
+        pos[0] = obj->position[0] + func_332BB0(0.0f, 0.5f) * *(float *)(vars + 0x14);
         sign = -sign;
-        pos[1] = *(float *)(obj + 0x14) + func_332BB0(0.0f, 0.5f) * *(float *)(vars + 0x14);
-        pos[2] = *(float *)(obj + 0x18) + func_332BB0(0.0f, 0.5f) * *(float *)(vars + 0x14);
+        pos[1] = obj->position[1] + func_332BB0(0.0f, 0.5f) * *(float *)(vars + 0x14);
+        pos[2] = obj->position[2] + func_332BB0(0.0f, 0.5f) * *(float *)(vars + 0x14);
         scale = func_332B50(0.020000001f, 0.030000001f) * *(float *)(vars + 0x14);
         a = func_332BB0(0.0f, 1.396263599395752f);
         b = func_332BB0(0.0f, 1.5707964897155762f);

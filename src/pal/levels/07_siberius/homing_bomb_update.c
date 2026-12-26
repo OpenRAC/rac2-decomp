@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 func_2E5318(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
@@ -51,7 +52,7 @@ extern void homing_bomb_move_to_target_pal(u8 *self, float *target);
 extern void part_spawn_falling_puff_pal(u8 *a0);
 
 /* Updates the homing bomb: it flies toward the player and, when it touches something, explodes with a sound and damage, then waits to be reset. */
-void homing_bomb_update_pal(u8 *moby)
+void homing_bomb_update_pal(Moby *moby)
 {
     u8 *vars;
     u8 *hit_ptr;
@@ -60,29 +61,29 @@ void homing_bomb_update_pal(u8 *moby)
     f32 direction[4];
     s32 hit_count, hit_index;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] != 1)
+    vars = moby->pvars;
+    if (moby->state != 1)
         homing_bomb_tick_fuse_pal(moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 2:
-        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * g_bomb_scale;
+        moby->scale = *(f32 *)(moby->pclass + 0x24) * g_bomb_scale;
         homing_bomb_move_to_target_pal(moby, (float *)g_hero_position);
         part_spawn_falling_puff_pal(moby);
-        hit_count = coll_process_hit(moby + 0x10, 0.333f, 0, (char *)moby, 0);
+        hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
         if (hit_count > 0) {
             hit_ptr = (u8 *)g_hit_object_list;
             for (hit_index = hit_count; hit_index != 0; hit_index--, hit_ptr += 4) {
                 u8 *hit = *(u8 **)hit_ptr;
                 if (hit == moby)
                     continue;
-                if (hit != *(u8 **)(moby + 0xB8))
+                if (hit != moby->parent)
                     moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
         snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
-        position = (char *)moby + 0x10;
+        position = moby->position;
         coll_sweep_from_object((char *)moby, position, 0x10000, 6.0f, 5.0f, 1.0f, 0, 1, 0);
         coll_sweep_from_object((char *)moby, position, 1, 4.0f, (f32)vars[0x34], 1.0f, 0, 1, 0);
         FastVecSub(direction, g_hero_position_block, position);
@@ -94,8 +95,8 @@ void homing_bomb_update_pal(u8 *moby)
         *(f32 *)(tuning + 0x160) = 0.2f;
         *(s32 *)(tuning + 0x168) = 0x32;
         *(s32 *)(tuning + 0x16C) = 0;
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
         break;
     }

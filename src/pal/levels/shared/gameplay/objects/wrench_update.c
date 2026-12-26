@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
 typedef struct {
@@ -46,7 +47,6 @@ extern void ref_L00_0038BF18_00(void *, void *);
 extern void UpdateTrailStrips(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void weapon_sync_anim_to_hero_pal(char *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
@@ -88,7 +88,7 @@ extern float *moby_get_private_value_0(char *);
 extern void LerpVector4(void *, void *, void *, float);
 extern void part_l00_spawn_spark_pairs_pal(void *, int);
 
-void wrench_update_pal(char *m)
+void wrench_update_pal(Moby *m)
 {
     f32 vec[8][4] __attribute__((aligned(16)));
     char *pv;
@@ -118,14 +118,14 @@ void wrench_update_pal(char *m)
     int done;
     int far;
 
-    pv = *(char **)(m + 0x68);
+    pv = m->pvars;
     ((Hero *)g_hero_state)->b[0x123C] = 0;
     if (((Hero *)g_hero_state)->i[0x1244 / 4] == 3) {
         return;
     }
-    switch (*(u8 *)(m + 0x20)) {
+    switch (m->state) {
     case 0:
-        *(void **)(m + 0xB8) = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
+        m->parent = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
         if ((((Hero *)g_hero_state)->i[0x2294 / 4] == 1 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D)
             && (*(u16 *)((char *)((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x34) & 1)) {
             hud_add_moby_marker(m, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f);
@@ -134,46 +134,46 @@ void wrench_update_pal(char *m)
             ref_L00_0038BF18_00(UpdateTrailStrips, m);
         }
         if (g_current_weapon_channel == 0) {
-            *(u16 *)(m + 0x34) &= ~0x10;
+            m->flags &= ~0x10;
         } else {
-            *(u32 *)(m + 0x78) = 0x80909090;
-            *(u16 *)(m + 0x34) |= 0x10;
+            m->glow_color = 0x80909090;
+            m->flags |= 0x10;
         }
-        if (*(u8 *)(m + 0x43) != 0) {
-            if (*(u8 *)(m + 0x43) == 0xE) {
-                if (*(u8 *)(m + 0x60) & 2) {
+        if (m->next_seq != 0) {
+            if (m->next_seq == 0xE) {
+                if (m->anim_flags & 2) {
                     anim_start_blended_pal(m, 1, 0, 4);
                 }
                 return;
             }
             if (((Hero *)g_hero_state)->b[0x22BE] != 0) {
-                if ((u8)(*(u8 *)(m + 0x43) - 0xF) >= 2) {
+                if ((u8)(m->next_seq - 0xF) >= 2) {
                     anim_start_blended_pal(m, 0xF, 0, 3);
-                } else if ((*(u8 *)(m + 0x60) & 2) && *(u8 *)(m + 0x43) == 0xF) {
+                } else if ((m->anim_flags & 2) && m->next_seq == 0xF) {
                     anim_start_blended_pal(m, 0x10, 0, 4);
                 }
                 return;
             }
-            if ((u8)(*(u8 *)(m + 0x43) - 0xF) < 2) {
+            if ((u8)(m->next_seq - 0xF) < 2) {
                 anim_start_blended_pal(m, 0xE, 0, 2);
                 return;
             }
         }
-        if ((*(u8 *)(m + 0x60) & 2) && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x37 && ((Hero *)g_hero_state)->i[0x229C / 4] != 0x22
-            && *(u8 *)(m + 0x43) != 1) {
+        if ((m->anim_flags & 2) && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x37 && ((Hero *)g_hero_state)->i[0x229C / 4] != 0x22
+            && m->next_seq != 1) {
             anim_start_blended_pal(m, 1, 0, 4);
         }
         weapon_sync_anim_to_hero_pal(m);
         if (((Hero *)g_hero_state)->i[0x2294 / 4] != 0x13 && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x20 && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x2A
             && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x6D && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x14
-            && *(u8 *)(m + 0x43) >= 3 && *(u8 *)(m + 0x43) < 6) {
+            && m->next_seq >= 3 && m->next_seq < 6) {
             anim_start_blended_pal(m, 1, 0, 3);
         }
         t = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
         if (*(u8 *)(t + 0x43) != *(u8 *)(t + 0x42) || *(u8 *)(t + 0x41) - *(u8 *)(t + 0x40) >= 3) {
             *(u16 *)(pv + 0x74) += 1;
         }
-        *(f32 *)(m + 0x48) = ((Hero *)g_hero_state)->f[0xC20 / 4];
+        m->anim_speed = ((Hero *)g_hero_state)->f[0xC20 / 4];
         cm = &g_hero_l00_action_table[((Hero *)g_hero_state)->h[0xBFC / 2]];
         if (((Hero *)g_hero_state)->i[0x229C / 4] != 6 && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x2A) {
             return;
@@ -296,7 +296,7 @@ void wrench_update_pal(char *m)
             vec[0][2] = 1.0f;
             vec[0][3] = 5627.9248f;
             ((CollQuery *)vec[0])->b19 = 1;
-            ((CollQuery *)vec[0])->h1A = *(u16 *)(m + 0xAA);
+            ((CollQuery *)vec[0])->h1A = (u16)m->oclass;
             ((CollQuery *)vec[0])->b18 = 0;
             if (((Hero *)g_hero_state)->b[0x22C3] != 0) {
                 qzero_nc(vec[3]);
@@ -342,9 +342,9 @@ void wrench_update_pal(char *m)
     case 10:
     case 11: {
         moby_update_transform_history_followers(&((Hero *)g_hero_state)->b[0x1A30], 0);
-        *(void **)(m + 0xB8) = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
+        m->parent = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
         ((Hero *)g_hero_state)->b[0x123C] = 2;
-        if (*(u8 *)(m + 0x20) == 10) {
+        if (m->state == 10) {
             snd = (char *)g_sound_state + ((Hero *)g_hero_state)->i[0x2430 / 4] * 0x70;
             if (*(void **)(snd + 0x88) != ((Hero *)g_hero_state)->ptr[0x2290 / 4] || *(u8 *)(snd + 0x74) == 0) {
                 ((Hero *)g_hero_state)->i[0x2430 / 4] = PlayMobySound(0xB, 4, ((Hero *)g_hero_state)->ptr[0x2290 / 4]);
@@ -354,21 +354,21 @@ void wrench_update_pal(char *m)
         if (((Hero *)g_hero_state)->h[0xBFE / 2] != 0 && fast_dec_word_timer(pv + 0x6C) != 0) {
             ((Hero *)g_hero_state)->h[0xBFE / 2] = 0;
         }
-        pos = m + 0x10;
+        pos = m->position;
         if (((Hero *)g_hero_state)->b[0x22C3] == 0) {
             top = coll_probe_ground_height_below(pos, 0, 0.5f);
-            zf = *(f32 *)(m + 0x18);
+            zf = m->position[2];
             if (zf - top < 0.8f) {
                 top = top + 0.55f;
                 if (zf < top) {
-                    ApproachValue((f32 *)(m + 0x18), top, 0.080000006f);
+                    ApproachValue(&m->position[2], top, 0.080000006f);
                 } else {
-                    ApproachValue((f32 *)(m + 0x18), top, 0.020000001f);
+                    ApproachValue(&m->position[2], top, 0.020000001f);
                 }
             }
         }
         qcopy(vec[0], pos);
-        if (*(u8 *)(m + 0x20) == 10) {
+        if (m->state == 10) {
             qcopy(vec[1], &((Hero *)g_hero_state)->b[0x150]);
             FastVecScale(vec[1], vec[1], 0.98f);
             FastVecAdd(pos, pos, vec[1]);
@@ -377,7 +377,7 @@ void wrench_update_pal(char *m)
             *(f32 *)(pv + 0x64) = *(f32 *)(pv + 0x64) + 0.00136f;
             ApproachValue((f32 *)(pv + 0x60), 0.0f, *(f32 *)(pv + 0x64));
             if (*(f32 *)(pv + 0x60) == 0.0f) {
-                *(u8 *)(m + 0x20) = 11;
+                m->state = 11;
             }
         } else {
             qcopy(vec[1], &((Hero *)g_hero_state)->b[0x150]);
@@ -389,7 +389,7 @@ void wrench_update_pal(char *m)
             *(f32 *)(pv + 0x64) = *(f32 *)(pv + 0x64) + 0.00036f;
             *(f32 *)(pv + 0x60) = *(f32 *)(pv + 0x60) + *(f32 *)(pv + 0x64);
             d = FastVecLength(vec[1]);
-            if (d / *(f32 *)(pv + 0x60) < 4.0f && *(u8 *)(m + 0x43) != 1) {
+            if (d / *(f32 *)(pv + 0x60) < 4.0f && m->next_seq != 1) {
                 anim_start_blended_pal(m, 1, 0, 4);
             }
             if (d <= *(f32 *)(pv + 0x60)) {
@@ -426,7 +426,7 @@ void wrench_update_pal(char *m)
                 ((Hero *)g_hero_state)->i[0x2430 / 4] = -1;
                 level_release_slot_list(&((Hero *)g_hero_state)->b[0x1A30]);
                 ((Hero *)g_hero_state)->b[0x123A] = 0;
-                *(u8 *)(m + 0x20) = 0;
+                m->state = 0;
             }
         }
         hit = 0;
@@ -441,14 +441,14 @@ void wrench_update_pal(char *m)
                 ((Hero *)g_hero_state)->h[0xBFE / 2] = 1;
                 PlayMobySound(2, 0, m);
             }
-            if (*(u8 *)(m + 0x20) == 10) {
+            if (m->state == 10) {
                 part_spawn_weapon_impact_sparks_pal(m);
                 *(f32 *)(pv + 0x60) = *(f32 *)(pv + 0x60) * 0.5f;
-                *(u8 *)(m + 0x20) = 11;
+                m->state = 11;
             }
         }
         k = 1.2f;
-        if (*(u8 *)(m + 0x20) == 11) {
+        if (m->state == 11) {
             k = -0.37f;
         }
         vec_scale_to_length(vec[4], pv + 0x40, k);

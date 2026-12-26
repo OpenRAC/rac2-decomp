@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 extern s32 g_frame_l18_counter __attribute__((sda));
 extern s32 g_banner_x __attribute__((sda));
@@ -35,8 +32,8 @@ extern void math_update_wrapped_angle_offset(u8 *, f32 *, f32 *, f32, f32, f32);
    every frame while it is live turns the frame counter into a phase over 60 frames, eases the
    rise and the two path samples from it, and queues the three updaters; finally hands the
    state's two coordinates to the shared mover. */
-void banner_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void banner_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     f32 phase;
     f32 rise;
     s32 color_a;
@@ -46,13 +43,13 @@ void banner_update_pal(u8 *moby) {
     s32 banner_y;
     f32 to_camera[4];
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         *(f32 *)(vars + 0x150) = math_random_angle();
-        *(TI128 *)(vars + 0x140) = *(TI128 *)(moby + 0x10);
+        *(TI128 *)(vars + 0x140) = *(TI128 *)moby->position;
         ribbon_init_emitters_pal(moby);
         moby_set_state(moby, 1, -1);
     }
-    if (moby[0x31] != 0) {
+    if (moby->in_view != 0) {
         period = 50;
         phase = IntToFloat(g_frame_l18_counter % period);
         rise = IntToFloat(50);
@@ -65,12 +62,12 @@ void banner_update_pal(u8 *moby) {
         *(f32 *)(vars + 0x158) = rise * 0.5f + 0.5f;
         color_a = PulseColor(banner_x, banner_y, phase);
         color_b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
-        FastVecSub(to_camera, g_camera_l18_position, moby + 0x10);
+        FastVecSub(to_camera, g_camera_l18_position, moby->position);
         vec_scale_to_length(to_camera, to_camera, 1.0f);
-        rise = math_fabs(FastVecDot(to_camera, moby + 0xC0));
+        rise = math_fabs(FastVecDot(to_camera, moby->rot_rows));
         rise = rise * rise;
         *(f32 *)(vars + 0x15C) = rise;
-        *(s32 *)(moby + 0x78) = math_lerp_int_fraction(color_b, color_a, rise);
+        moby->glow_color = math_lerp_int_fraction(color_b, color_a, rise);
         banner_pick_table_vectors_pal(moby);
         gfx_add_draw_callback_first(ribbon_draw_with_bursts, moby);
         gfx_add_draw_callback_first(probe_place_at_height, moby);

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L03_002FEB58, the USA v2.00 copy of func_L03_002FDE30: the same C, with quad_a
    level test (0x33) added around the 0xFA0 objects' update, and the moby list read
@@ -29,13 +30,12 @@ extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces_us2(void *);
 extern void math_store_angle_update_result(void *, void *, u32, u32, f32);
 extern void EmitScaledObjectParticles(void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 
 /* Per-frame pass over the level's objects: starts the startup animations, updates special objects, and drives the Endako intro objects and particles. */
 void level_update_objects_us2(void)
 {
     EndakoState *level_state;
-    u8 *moby;
+    Moby *moby;
     s32 i;
     Quad quad_a, quad_b;
 
@@ -43,12 +43,12 @@ void level_update_objects_us2(void)
     for (i = 0; i < g_endako_state.count; i++) {
         u8 *base = (u8 *)&g_endako_state;
         moby = *(u8 **)(base + i * 4 + 0x18C);
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29)
-            *(u16 *)(moby + 0x34) |= 0x800;
-        if (*(s16 *)(moby + 0xAA) == 0xD54)
+        if (moby != 0 && moby->oclass == 0xE29)
+            moby->flags |= 0x800;
+        if (moby->oclass == 0xD54)
             UpdateEquipmentPieces_us2(moby);
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
-            u8 *vars = *(u8 **)(moby + 0x68);
+        if (moby != 0 && moby->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
+            u8 *vars = moby->pvars;
             if (vars != 0)
                 math_store_angle_update_result(moby, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
         }

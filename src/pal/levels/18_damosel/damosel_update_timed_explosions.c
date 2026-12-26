@@ -8,6 +8,7 @@
  * takes the shake stores in channel order, and the scene, table and id locals, whose longer
  * lifetimes let loop.c hoist those values in its first pass. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -63,7 +64,8 @@ void damosel_update_timed_explosions_pal(void)
 {
     float position[4] __attribute__((aligned(16)));
     int i, j, k;
-    unsigned char *object, *state;
+    Moby *object;
+    unsigned char *state;
     SceneMoby *moby;
     ExplosionSpot *spot, *table;
     Scene18 *scene;
@@ -71,17 +73,17 @@ void damosel_update_timed_explosions_pal(void)
     anim_start_startup_animations();
     for (i = 0; i < g_scene_movables_state.count; i++) {
         object = g_scene_movables_state.objects[i];
-        if (object && *(short *)(object + 0xAA) == 0xE29) {
-            *(unsigned short *)(object + 0x34) |= 0x800;
+        if (object && object->oclass == 0xE29) {
+            object->flags |= 0x800;
         }
-        if (*(short *)(object + 0xAA) == 0xD54) {
+        if (object->oclass == 0xD54) {
             update_equipment_pieces_pal(object);
         }
         if (object) {
             int type = MOBY_CLASS_TV_SCREENS;
 
-            if (*(short *)(object + 0xAA) == type && g_current_map_index != 51) {
-                state = *(unsigned char **)(object + 0x68);
+            if (object->oclass == type && g_current_map_index != 51) {
+                state = object->pvars;
                 if (state) {
                     math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
                 }

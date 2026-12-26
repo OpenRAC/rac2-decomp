@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     int a;
     float b;
@@ -40,11 +41,11 @@ extern D_0018C750_t g_progress_statistics;
 
 /* Sets up a looping effect and keeps it swaying (PAL). */
 void looping_effect_update_pal(char *moby_arg) {
-    char *moby = moby_arg;
-    char *vars = *(char **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    char *vars = moby->pvars;
     Quad params;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         qzero_nc(&params);
         if (*(int *)(vars + 0x120) != 0)
@@ -66,14 +67,14 @@ void looping_effect_update_pal(char *moby_arg) {
 /* func_PAL_L26_0040C130, the PAL copy of func_L26_004070F8: the same C, where 0x1A5E0 becomes
    0x15F90, the frame counter is scaled to 50 Hz and 0x4B1 becomes 0x3E9. */
 void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
-    char *moby = moby_arg;
-    char *vars = *(char **)(moby + 0x68);
-    u8 kind = *(u8 *)(moby + 0x20);
+    Moby *moby = moby_arg;
+    char *vars = moby->pvars;
+    u8 kind = moby->state;
     unsigned int mask;
 
     switch (kind) {
     case 0:
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         *(int *)(vars + 0x4) = 0;
         *(int *)(vars + 0x10) = 0;
         moby_set_state(moby, 1, -1);

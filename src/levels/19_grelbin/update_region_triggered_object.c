@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void DeleteMoby(void *);
 
@@ -20,28 +21,28 @@ extern struct {
 } D_L19_0021EA30;
 
 /* Waits for the player to come near, then marks the object as used in the level's saved data and moves to its finished state. */
-void UpdateRegionTriggeredObject(char *moby)
+void UpdateRegionTriggeredObject(Moby *moby)
 {
     char *class_info_a, *class_info_b;
-    int vars = *(int *)(moby + 0x68);
+    int vars = (int)moby->pvars;
 
     if (vars == 0) {
         DeleteMoby(moby);
         return;
     }
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
-        *(unsigned char *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         break;
     case 2:
     default:
         break;
     case 1:
         if (IsPointInCuboid(g_hero_position, *(int *)vars) != 0) {
-            int uid = *(unsigned short *)(moby + 0xB2);
+            int uid = (u16)moby->uid;
             if (uid & 1) {
                 unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (D_001A79F0_gp << 10)];
                 if (((*counter_byte >> 4) & 7) != 7) {
@@ -53,14 +54,14 @@ void UpdateRegionTriggeredObject(char *moby)
                     *counter_byte += 1;
                 }
             }
-            *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-            class_info_a = *(char **)(moby + 0x24);
-            *(int *)(moby + 0x98) = *(int *)(class_info_a + 0x10);
-            *(int *)(moby + 0x98) = *(int *)(class_info_a + 0x10);
+            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            class_info_a = moby->pclass;
+            moby->collision = *(int *)(class_info_a + 0x10);
+            moby->collision = *(int *)(class_info_a + 0x10);
             moby_set_state(moby, 2, -1);
         }
         {
-            int uid = *(unsigned short *)(moby + 0xB2);
+            int uid = (u16)moby->uid;
 
             if (g_trigger_active_table.state[(short)uid] == 0) {
                 int saved_count = g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index[0] << 10)];
@@ -69,10 +70,10 @@ void UpdateRegionTriggeredObject(char *moby)
                     return;
             }
         }
-        *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-        class_info_b = *(char **)(moby + 0x24);
-        *(int *)(moby + 0x98) = *(int *)(class_info_b + 0x10);
-        *(int *)(moby + 0x98) = *(int *)(class_info_b + 0x10);
+        moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+        class_info_b = moby->pclass;
+        moby->collision = *(int *)(class_info_b + 0x10);
+        moby->collision = *(int *)(class_info_b + 0x10);
         moby_set_state(moby, 2, -1);
         break;
     }

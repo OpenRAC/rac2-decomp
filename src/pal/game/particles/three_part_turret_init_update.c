@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_0031D2E8, the PAL copy of func_0031BCC8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* -G8 unit for func_PAL_0031D2E8, which reads D_001B1B5C absolutely
    (003173B0-g8.c declares it sda). */
@@ -23,14 +24,12 @@ extern void three_part_turret_alert_group(char *);
 extern unsigned short *g_moby_group_lists[];
 extern char *g_moby_pool_start;
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern char g_coll_hit_position[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern char *g_vec_record_table;
-extern char *CreateMoby(int);
 extern float g_turret_part_scale __attribute__((sda));
 extern void func_002A0F48(void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
@@ -54,7 +53,7 @@ void three_part_turret_init_update_pal(unsigned char *self)
     char *origin;
     int state;
     unsigned short *member;
-    char *other;
+    Moby *other;
     char *other_data;
     if ((unsigned char)self[0x20] == 0) {
         *(char **)(data + 0x18) = data + 0x110;
@@ -172,14 +171,14 @@ void three_part_turret_init_update_pal(unsigned char *self)
             member = g_moby_group_lists[(unsigned char)self[0x21]];
             for (;;) {
                 other = g_moby_pool_start + ((*member & 0x7FFF) << 8);
-                if (*(short *)(other + 0xAA) == 0x9B4) {
-                    other_data = *(char **)(other + 0x68);
+                if (other->oclass == 0x9B4) {
+                    other_data = other->pvars;
                     if (*(int *)(other_data + 0x2A4) == 0) {
                         *(int *)(other_data + 0x2A4) = 1;
                         break;
                     }
-                } else if (*(short *)(other + 0xAA) == 0x9B5) {
-                    other_data = *(char **)(other + 0x68);
+                } else if (other->oclass == 0x9B5) {
+                    other_data = other->pvars;
                     if (*(int *)(other_data + 0x264) == 0) {
                         *(int *)(other_data + 0x264) = 1;
                         goto group_done_0;
@@ -196,14 +195,14 @@ void three_part_turret_init_update_pal(unsigned char *self)
             member = g_moby_group_lists[(unsigned char)self[0x21]];
             for (;;) {
                 other = g_moby_pool_start + ((*member & 0x7FFF) << 8);
-                if (*(short *)(other + 0xAA) == 0x9B4) {
-                    other_data = *(char **)(other + 0x68);
+                if (other->oclass == 0x9B4) {
+                    other_data = other->pvars;
                     if (*(int *)(other_data + 0x2A4) == 0) {
                         *(int *)(other_data + 0x2A4) = 1;
                         break;
                     }
-                } else if (*(short *)(other + 0xAA) == 0x9B5) {
-                    other_data = *(char **)(other + 0x68);
+                } else if (other->oclass == 0x9B5) {
+                    other_data = other->pvars;
                     if (*(int *)(other_data + 0x264) == 0) {
                         *(int *)(other_data + 0x264) = 1;
                         goto group_done_1;

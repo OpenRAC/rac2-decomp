@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003E9040 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -45,7 +45,7 @@ extern void vec_clear_128(void *);
 
 /* Sets up the tether strand points the first time it runs, laying them out in
    a straight line and clearing their motion. */
-void tether_reset_strands(char *actor) {
+void tether_reset_strands(Moby *actor) {
     char *state;
     float span[4];
     float stepVec[4];
@@ -53,7 +53,7 @@ void tether_reset_strands(char *actor) {
     int j;
     short minusOne;
 
-    state = *(char **)(actor + 0x68);
+    state = actor->pvars;
     if (g_tether_strands_dirty != 0) {
         g_tether_l02_state_word = g_tether_reset_value;
         g_tether_strands_dirty = 0;

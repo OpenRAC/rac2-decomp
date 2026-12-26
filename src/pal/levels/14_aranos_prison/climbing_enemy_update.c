@@ -2,6 +2,7 @@
 
 /* func_PAL_L14_0042E5F8, the PAL copy of func_L14_00428E68: the same C, with the timers at 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 
 #define W(p, o) (*(int *)((char *)(p) + (o)))
 #define B(p, o) (*(u8 *)((char *)(p) + (o)))
@@ -34,7 +35,6 @@ extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_step_at_own_position_pal(void *);
 extern void moby_l14_set_state_value(void *, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void climbing_enemy_update_parts_pal(void *);
 
 extern float g_climbing_enemy_rate_a __attribute__((sda));
@@ -50,9 +50,9 @@ extern char *g_climbing_enemy_moby_list[];
 
 /* Per-frame update of a climbing enemy: picks its next action, climbs up or down towards the hero, swings its arms and
    mauls the player, and dies when hit. (PAL: 50 Hz timings) */
-void climbing_enemy_update_pal(char *moby)
+void climbing_enemy_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int result, i;
     float angle, anim_frame;
     union {
@@ -116,12 +116,12 @@ void climbing_enemy_update_pal(char *moby)
             if (W(vars, 0x2B8) == -1)
                 break;
             if (W(vars, 0x31C) && ((Hero *)g_hero_state)->position[2] + 2.0f < F(moby, 0x18) &&
-                vec_distance_xy(moby + 0x10, (((Hero *)g_hero_state)->position)) < 16.0f) {
+                vec_distance_xy(moby->position, (((Hero *)g_hero_state)->position)) < 16.0f) {
                 moby_set_state(moby, 2, -1);
                 break;
             }
             if (!W(vars, 0x31C) && F(moby, 0x18) < ((Hero *)g_hero_state)->position[2] - 2.0f &&
-                vec_distance_xy(moby + 0x10, (((Hero *)g_hero_state)->position)) < 8.0f)
+                vec_distance_xy(moby->position, (((Hero *)g_hero_state)->position)) < 8.0f)
                 moby_set_state(moby, 3, -1);
         } else {
             angle = fast_arc_tan(((Hero *)g_hero_state)->position[0] - F(moby, 0x10),

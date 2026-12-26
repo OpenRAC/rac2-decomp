@@ -1,17 +1,15 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef float f32;
 
 extern int math_random_int_below(int);
 extern int g_space_ship_max_health;
 extern int *g_space_ship_pickup_slots;
 
 /* Restores one of three stats on the object, picking one at random and topping up the first one that is below its maximum. */
-void stat_restore_random(u8 *obj)
+void stat_restore_random(Moby *obj)
 {
-    u8 *vars = *(u8 **)(obj + 0x68);
+    u8 *vars = obj->pvars;
     int choice = math_random_int_below(3);
     int limit = g_space_ship_max_health;
     int *stats;

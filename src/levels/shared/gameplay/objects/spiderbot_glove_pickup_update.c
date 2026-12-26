@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int fast_dec_word_timer(char *);
 extern char g_hero_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
@@ -32,12 +32,12 @@ extern int g_pad_held_flags NOT_SDA;
 /* Updates the Spiderbot Glove: traces where a thrown bot would land and marks the throw blocked
    when the hero's state or what it would hit forbids it. A button press then spends ammo and, 12
    frames later, spawns a spider bot. */
-void spiderbot_glove_pickup_update(char *moby) {
+void spiderbot_glove_pickup_update(Moby *moby) {
     float pos[4], velocity_storage[4], normal[4];
     float *launch_velocity;
     char *hit;
     int aux;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int result, state, ready;
     float height;
 
@@ -89,10 +89,10 @@ timer:
         } else
             *(int *)(hero + 0x2534) = 40;
     }
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         g_active_pickup_object = (OBJ2 *)moby;
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
         *(int *)(vars + 0x28) = 1;
         *(int *)(vars + 0x24) = 0;
         /* falls through */
@@ -106,7 +106,7 @@ timer:
                 ForceClaimNotice(6, 0, 1);
                 *(short *)(hero + 0x1D2) = 0;
                 start_equipped_item_animation();
-                *(unsigned char *)(moby + 0x20) = 2;
+                moby->state = 2;
                 *(int *)(vars + 0x20) = 12;
                 *(int *)(vars + 0x28) = 0;
             } else
@@ -122,13 +122,13 @@ timer:
                 *(char **)(bot + 0xB8) = moby;
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation();
-            *(unsigned char *)(moby + 0x20) = 3;
+            moby->state = 3;
             *(int *)(vars + 0x20) = 5;
         }
         break;
     case 3:
         if (fast_dec_word_timer(vars + 0x20))
-            *(unsigned char *)(moby + 0x20) = 1;
+            moby->state = 1;
         break;
     }
     ref_L00_003B7D48_00(helper_update_hit_test, moby);

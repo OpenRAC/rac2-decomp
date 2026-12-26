@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } GlowQuad;
 extern float g_camera_l18_position[4];
@@ -17,11 +18,11 @@ extern void transform_vector(void *, void *, void *);
 extern u64 GetEffectTextureDescriptor(s32);
 extern void draw_world_quad(void *, void *, s32);
 /* Draws a glowing flat square that always faces the camera at the object effect point. */
-void gfx_draw_glow_quad(u8 *object)
+void gfx_draw_glow_quad(Moby *object)
 {
     float basis[4][4], up[4], offset[4];
     GlowQuad packet;
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float *source;
     float *vertex;
     s32 i;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(char *,s32,s32);
 extern void FastVecSub(char *,char *,char *);
@@ -30,7 +31,6 @@ extern s32 IsPointInCuboid(char *,s32);
 extern f32 FastVecLength(char *);
 extern void math_approach_target_with_braking(f32 *,f32,f32,f32,f32);
 extern void vec_scale_to_length(char *,char *,f32);
-extern void moby_transform_joint_to_world(s32,s32,void *);
 extern void FastVecAdd(char *,char *,char *);
 extern int path_push_point_away(s32,char *,char *,f32);
 extern s32 GetCollHitMaterial(void);
@@ -65,7 +65,7 @@ typedef struct {
    &p->displacement and &p->velocity are written out each time: gcse keeps the first computation
    in a saved register. */
 /* Updates an explosive crate: rests, falls when it loses its ground, flashes, blows up and respawns later. (PAL: 50 Hz timings) */
-void explosive_crate_update_pal(char *object)
+void explosive_crate_update_pal(Moby *object)
 {
     char buf[0x10] __attribute__((aligned(16)));
     char direction[0x10] __attribute__((aligned(16)));
@@ -193,7 +193,7 @@ void explosive_crate_update_pal(char *object)
                 moby_set_state(object,1,-1);
                 actor->drawFlags=vars->drawFlags;
                 actor->flags=(actor->flags&~0x41)|0x1000;
-                actor->collision=*(s32 *)(*(char **)(object+0x24)+0x10);
+                actor->collision=*(s32 *)(object->pclass+0x10);
                 moby_fuse_linked_objects(object,(char *)&vars->home,(char *)actor->rotation,0,0);
                 actor->alpha=255;
             } else vars->respawnDelay=25;

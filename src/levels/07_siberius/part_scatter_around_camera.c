@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_position_block[];
 extern void FastVecAdd(void *, void *, void *);
@@ -8,12 +9,12 @@ extern void math_random_planar_offset(float *, float);
 extern char *part_spawn_snow(float *, float *, s32, s32);
 
 /* Scatter 200 particles around the camera target, then set the moby's position 4 ahead of it. */
-void part_scatter_around_camera(u8 *moby)
+void part_scatter_around_camera(Moby *moby)
 {
     f32 pos[4] __attribute__((aligned(16)));
     f32 vel[4] __attribute__((aligned(16)));
     f32 ahead[4] __attribute__((aligned(16)));
-    f32 *vars = *(f32 **)(moby + 0x68);
+    f32 *vars = moby->pvars;
     s32 i;
 
     for (i = 0; i < 200; i++) {

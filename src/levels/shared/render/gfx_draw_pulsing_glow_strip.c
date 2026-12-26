@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L13_0041FBE0 (-G64, split addresses, -g, -fno-cse-skip-blocks).
    The color table D_L13_001B1A90 and texture pair D_L13_001B1A40 are read
@@ -38,7 +39,7 @@ extern void gfx_transform_and_draw_entries(void *, int, void *, int, void *);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Draws a pulsing glowing strip made of layered quads whose edges fade out. */
-void gfx_draw_pulsing_glow_strip(char *object) {
+void gfx_draw_pulsing_glow_strip(Moby *object) {
     float transform[16];
     Vector direction;
     DrawPacket packet[7];
@@ -49,7 +50,7 @@ void gfx_draw_pulsing_glow_strip(char *object) {
     Vector subtract_offsets[2];
     Vector offsets[2];
     float rotation_matrix[12];
-    char *private = *(char **)(object + 0x68);
+    char *private = object->pvars;
     unsigned int main_color;
     unsigned int trim_color;
     float one;
@@ -58,13 +59,13 @@ void gfx_draw_pulsing_glow_strip(char *object) {
     float fade_b;
     int i;
     int corner;
-    copy_matrix_rotation(transform, object + 0xC0);
-    qcopy(transform + 12, object + 0x10);
+    copy_matrix_rotation(transform, object->rot_rows);
+    qcopy(transform + 12, object->position);
     one = 1.0f;
     transform[15] = one;
     vec_scale_to_length(transform, transform, 4.0f);
     vec_scale_to_length(transform + 4, transform + 4, 10.0f);
-    FastVecSub(&direction, g_camera_l13_position, object + 0x10);
+    FastVecSub(&direction, g_camera_l13_position, object->position);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f) FastVecScale(transform, transform, -1.0f);
     amount = FastSin(*(float *)(private + 0x20)) * 0.5f + 0.5f;

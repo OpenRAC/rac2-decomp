@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The init call goes to a different copy of the same body per level
  * (02: func_L00_003DA2B0 at 0x422690, 11: func_L00_003C1D30 at 0x4336F0),
@@ -28,13 +29,13 @@ extern void transform_vector(void *,void *,void *);
 extern void draw_world_quad(void *,int,int);
 
 /* Build the three textured strips around the effect's two endpoints. */
-void gfx_l02_draw_beam_strips(u8 *moby)
+void gfx_l02_draw_beam_strips(Moby *moby)
 {
     EffectPacket middle_strip,outer_strip,core_strip;
     u64 texture;
     Vector frame[4];
     Vector middle_edge,outer_edge,core_edge;
-    u8 *vars=*(u8 **)(moby+0x68);
+    u8 *vars=moby->pvars;
     u64 setup=0xFF9000000260ULL;
     u64 state=0x8000000048ULL;
     middle_strip.texture=GetEffectTextureDescriptor(16);

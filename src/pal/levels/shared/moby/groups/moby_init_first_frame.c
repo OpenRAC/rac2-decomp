@@ -2,16 +2,17 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_002E6EF8(void (*f)(char *), char *arg);
 
 /* shared native body of family af5b3bc3a678ed5c */
 /* Sets the starting values of a new object the first time it runs. (PAL: 50 Hz values) */
 void moby_init_first_frame_pal(char *object)
 {
-    char *o = object;
-    int *vars = *(int **)(o + 104);
+    Moby *o = object;
+    int *vars = o->pvars;
 
-    if (*(unsigned char *)(o + 32))
+    if (o->state)
         return;
 
     vars[2] = 53;
@@ -19,9 +20,9 @@ void moby_init_first_frame_pal(char *object)
     vars[0] = 0;
     vars[3] = -1;
     vars[5] = 0;
-    *(unsigned char *)(o + 32) = 1;
+    o->state = 1;
     vars[6] = -1;
 
-    *(float *)(o + 44) = *(float *)(*(int *)(o + 36) + 36) * 0.8f;
+    o->scale = *(float *)((int)o->pclass + 36) * 0.8f;
 }
 

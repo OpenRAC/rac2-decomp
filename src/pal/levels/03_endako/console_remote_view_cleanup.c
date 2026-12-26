@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int MemcardSave(s32 a0, s32 a1);
 extern s32  func_32AB10(char *a0);
 extern s32  func_360A80(s32 a0, s32 a1, char *a2);
@@ -28,15 +29,15 @@ extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
    spawned, queues the follow-up script request and saves the game. */
 void console_remote_view_cleanup_pal(char *moby)
 {
-    char *obj = moby;
-    char *vars = *(char **)(obj + 0x68);
+    Moby *obj = moby;
+    char *vars = obj->pvars;
     char *game_state;
     void *linked;
 
     hero_reset_carried_objects(0);
     game_state = g_hero_state_record;
     *(u16 *)(game_state + 0x24FC) = 0;
-    moby_mark_table_entry_flagged(*(u8 *)(obj + 0xB0));
+    moby_mark_table_entry_flagged(obj->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
        (retail's lui $at,0x1A; sb form), as in 0033CB18.c. */
@@ -46,13 +47,13 @@ void console_remote_view_cleanup_pal(char *moby)
     *(u8 *)0x1A7B84 = 1;
     *(u8 *)0x1A7BBC = 1;
     *(u8 *)0x1A7B82 = 1;
-    hero_reset_position_and_direction_pal(obj + 0x10, obj + 0xF0, 0, 1);
+    hero_reset_position_and_direction_pal(obj->position, obj->rot, 0, 1);
     linked = *(void **)(vars + 0x2C);
     if (linked != 0) {
         DeleteMoby(linked);
     }
     DeleteMoby(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
-    *(s32 *)(obj + 0x78) = 0x80468CDC;
+    obj->glow_color = 0x80468CDC;
     script_queue_keyed_request(*(s32 *)(vars + 0x24), -1);
     level_capture_checkpoint_state(game_state + 0x80, game_state + 0x90);
     MemcardSave(0, -1);

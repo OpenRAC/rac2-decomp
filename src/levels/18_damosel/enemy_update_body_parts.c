@@ -1,14 +1,8 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
 
 extern int math_random_int_below(int);
 extern u8 *part_spawn_gravity_fade(void *, void *, int, unsigned, int, int, int,
@@ -36,31 +30,30 @@ extern u8 g_beam_target_vec[];
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit
    flags, and switches it to a new state when the hero's spot is close. */
 void enemy_update_body_parts(u8 *moby) {
-    u8 *thisMoby = moby;
-    u8 *vars = *(u8 **)(thisMoby + 0x68);
+    Moby *thisMoby = moby;
+    u8 *vars = thisMoby->pvars;
     func_0033A0B0(moby, vars + 0x50);
     func_0033DD38(thisMoby, vars + 0x680, 1, 0.029999999329447746f,
                   0.30000001192092896f);
     func_0033DD38(thisMoby, vars + 0x600, 0, 0.029999999329447746f,
                   0.30000001192092896f);
     func_00340BD8(thisMoby, vars + 0x770, 2, 1, 2.5f);
-    if (*(u16 *)(thisMoby + 0x96) <= 0xFFFEu) {
-        *(u16 *)(thisMoby + 0x96) = *(u16 *)(thisMoby + 0x96) + 1;
+    if (thisMoby->state_time <= 0xFFFEu) {
+        thisMoby->state_time = thisMoby->state_time + 1;
     }
     *(u16 *)(vars + 0x766) = 0;
     *(u16 *)(vars + 0x768) = 0;
     *(u16 *)(vars + 0x76A) = 0;
-    if (*(u8 *)(thisMoby + 0x31) != 0) {
-        if (func_00308A98(thisMoby + 0x10, g_beam_target_vec) < 24.0f) {
+    if (thisMoby->in_view != 0) {
+        if (func_00308A98(thisMoby->position, g_beam_target_vec) < 24.0f) {
             func_00337920(thisMoby);
-            *(u8 *)(thisMoby + 0x6F) = 0x16;
+            thisMoby->shadow_range = 0x16;
         }
     }
 }
 
 extern void gfx_draw_billboard_quad(void *arg0, s32 arg1, u32 arg2, s32 arg3, float arg4,
                           float arg5, float arg6);
-extern void moby_transform_joint_to_world(s32 arg0, s32 arg1, void *arg2);
 
 /* Spawns two quick glow flashes at one of the object's joints. */
 void part_spawn_joint_glow_flashes(u8 *moby) {
@@ -103,20 +96,20 @@ typedef struct {
    of its entities (state other than 0xFE and 0xFD) has bit 0 of its halfword at +0x34 clear, and
    then drops the ids of list b whose flag is set. */
 /* Checks whether the door's open condition is met. */
-s32 door_check_open_condition(u8 *moby, u8 *heroPos)
+s32 door_check_open_condition(Moby *moby, u8 *heroPos)
 {
-    DamosElState *state = *(DamosElState **)(moby + 0x68);
+    DamosElState *state = moby->pvars;
     s32 i;
     s32 all_clear;
     s32 has_group;
     u16 *id_entry;
-    u8 *entity;
+    Moby *entity;
 
     if (state->f74 == -1)
         return 0;
     if (state->f74 == 1)
         return 1;
-    if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80)
+    if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)
         return 1;
     for (i = 0; i < 4; i++) {
         if (state->a[i] == -1)
@@ -141,9 +134,9 @@ s32 door_check_open_condition(u8 *moby, u8 *heroPos)
             entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (entity[0x20] != 0xFE) {
-                if (entity[0x20] != 0xFD) {
-                    if ((*(u16 *)(entity + 0x34) ^ 1) & 1) {
+            if (entity->state != 0xFE) {
+                if (entity->state != 0xFD) {
+                    if ((entity->flags ^ 1) & 1) {
                         all_clear = 0;
                         break;
                     }
@@ -164,20 +157,20 @@ s32 door_check_open_condition(u8 *moby, u8 *heroPos)
    is 1 or the table byte has bit 7 set, 1 when func_002ACBC8 accepts one of the unflagged ids of
    list a, and the group walk of func_L18_003FDAB8 over the unflagged ids of list b. */
 /* Checks whether the door's close condition is met. */
-s32 door_check_close_condition(u8 *moby, u8 *heroPos)
+s32 door_check_close_condition(Moby *moby, u8 *heroPos)
 {
-    DamosElState *state = *(DamosElState **)(moby + 0x68);
+    DamosElState *state = moby->pvars;
     s32 i;
     s32 all_clear;
     s32 has_group;
     u16 *id_entry;
-    u8 *entity;
+    Moby *entity;
 
     if (state->f74 == -1)
         return 1;
     if (state->f74 == 1)
         return 0;
-    if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80)
+    if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)
         return 0;
     for (i = 0; i < 4; i++) {
         if (state->a[i] == -1)
@@ -202,9 +195,9 @@ s32 door_check_close_condition(u8 *moby, u8 *heroPos)
             entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (entity[0x20] != 0xFE) {
-                if (entity[0x20] != 0xFD) {
-                    if ((*(u16 *)(entity + 0x34) ^ 1) & 1) {
+            if (entity->state != 0xFE) {
+                if (entity->state != 0xFD) {
+                    if ((entity->flags ^ 1) & 1) {
                         all_clear = 0;
                         break;
                     }
@@ -231,12 +224,12 @@ extern int *g_path_l18_table[];
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
 /* Wakes the leader after its trigger fires and sends it moving. */
-void leader_start_moving(u8 *moby) {
+void leader_start_moving(Moby *moby) {
     s32 *classDef;
-    if (*(u8 *)(moby + 0x20) != 1) return;
-    classDef = *(s32 **)(moby + 0x24);
-    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    *(s32 *)(moby + 0x98) = classDef[4];
+    if (moby->state != 1) return;
+    classDef = moby->pclass;
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->collision = classDef[4];
     moby_set_state(moby, 3, -1);
 }
 
@@ -252,8 +245,8 @@ extern void extermibot_update_parts(u8 *a0);
 
 /* Runs the boss each frame: sets it up in state 0, does nothing in state 1,
    and otherwise runs its four sub-updates. */
-void extermibot_update_subsystems(u8 *moby) {
-    u8 state = *(u8 *)(moby + 0x20);
+void extermibot_update_subsystems(Moby *moby) {
+    u8 state = moby->state;
     if (state == 0) {
         extermibot_init_parts(moby);
         return;
@@ -277,11 +270,11 @@ void extermibot_update_subsystems(u8 *moby) {
 extern float fast_arc_tan(float, float);
 
 /* Picks the aim mode (1 or 2) and stores the angle from the object to the given point. */
-void extermibot_set_aim_toward_point(u8 *moby, float *target, s32 flag) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void extermibot_set_aim_toward_point(Moby *moby, float *target, s32 flag) {
+    u8 *vars = moby->pvars;
     *(u16 *)(vars + 0x808) = (flag != 0) ? 2 : 1;
-    *(float *)(vars + 0x7A4) = fast_arc_tan(target[0] - *(float *)(moby + 0x10),
-                                           target[1] - *(float *)(moby + 0x14));
+    *(float *)(vars + 0x7A4) = fast_arc_tan(target[0] - moby->position[0],
+                                           target[1] - moby->position[1]);
 }
 
 extern float vec_distance_xy(u8 *arg0);
@@ -293,9 +286,9 @@ s32 extermibot_is_position_short(u8 *moby) {
 }
 
 /* Returns the length of the object's position vector, less 30 or less 10 depending on a flag. */
-float extermibot_get_position_length_offset(u8 *moby) {
-    float length = vec_distance_xy(moby + 0x10);
-    if (*(s16 *)(*(u8 **)(moby + 0x68) + 0x7FC) != 0) return length - 30.0f;
+float extermibot_get_position_length_offset(Moby *moby) {
+    float length = vec_distance_xy(moby->position);
+    if (*(s16 *)(moby->pvars + 0x7FC) != 0) return length - 30.0f;
     return length - 10.0f;
 }
 
@@ -306,30 +299,30 @@ extern float func_003099E8(float arg0, float arg1);
    compile to the same code: cross-jumping after scheduling merges them, and only
    the flag's lh (unused in retail) and the separately scheduled blocks remain. */
 /* Returns the angle the target must turn to face the given point (minus a quarter turn). */
-float extermibot_get_turn_angle_to_point(u8 *moby, float *point)
+float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *target;
+    u8 *vars = moby->pvars;
+    Moby *target;
     float angle;
 
     if (*(s16 *)(vars + 0x7FC) != 0) {
         target = *(u8 **)(vars + 0x7C0);
-        angle = func_00308FB0(point[0] - *(float *)(target + 0x10), point[1] - *(float *)(target + 0x14));
-        angle = func_003099E8(*(float *)(target + 0xF8), angle);
+        angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
+        angle = func_003099E8(target->rot[2], angle);
         return angle - 1.5707964897155762f;
     }
     target = *(u8 **)(vars + 0x7C0);
-    angle = func_00308FB0(point[0] - *(float *)(target + 0x10), point[1] - *(float *)(target + 0x14));
-    angle = func_003099E8(*(float *)(target + 0xF8), angle);
+    angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
+    angle = func_003099E8(target->rot[2], angle);
     return angle - 1.5707964897155762f;
 }
 
 extern s32 CollLine(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Returns 1 when nothing blocks the line from the linked part to the given point. */
-s32 extermibot_is_path_to_point_clear(u8 *moby, s32 point) {
+s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
     s32 partPos[4];
-    moby_transform_joint_to_world(*(s32 *)(*(s32 *)(moby + 0x68) + 0x7C8), 0, partPos);
+    moby_transform_joint_to_world(*(s32 *)((s32)moby->pvars + 0x7C8), 0, partPos);
     return CollLine(partPos, (void *)point, 0x16, 0, 0) == 0;
 }
 
@@ -346,10 +339,10 @@ done:
 }
 
 /* Returns 1 when the target is facing the given point within a small angle. */
-s32 extermibot_is_facing_point(u8 *moby, float *point) {
-    float angle = func_00308FB0(point[0] - *(float *)(moby + 0x10),
-                            point[1] - *(float *)(moby + 0x14));
-    u8 *vars = *(u8 **)(moby + 0x68);
+s32 extermibot_is_facing_point(Moby *moby, float *point) {
+    float angle = func_00308FB0(point[0] - moby->position[0],
+                            point[1] - moby->position[1]);
+    u8 *vars = moby->pvars;
     if (*(s16 *)(vars + 0x7FC) != 0) {
         return func_003099E8(*(float *)(*(u8 **)(vars + 0x7C0) + 0xF8), angle) <
                0.03490658849477768f;
@@ -369,11 +362,11 @@ extern s32 g_max_l18_group_index[] __attribute__((sda));
    the two states 0xFE and 0xFD and with bit 0 of its halfword at +0x34 clear, nearest to the
    object (the callee measures the distance between the two +0x10 positions); keeps it in the
    state's +0x7B8 word and tells whether there is one. A group word of -1 means no group. */
-s32 extermibot_find_nearest_protopet(u8 *moby)
+s32 extermibot_find_nearest_protopet(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u16 *id_entry;
-    u8 *entity;
+    Moby *entity;
     u8 *nearest;
     float nearest_distance;
     float distance;
@@ -389,11 +382,11 @@ s32 extermibot_find_nearest_protopet(u8 *moby)
         entity = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(s16 *)(entity + 0xAA) == MOBY_CLASS_PROTOPET) {
-            if (entity[0x20] != 0xFE) {
-                if (entity[0x20] != 0xFD) {
-                    if ((*(u16 *)(entity + 0x34) ^ 1) & 1) {
-                        distance = ((float (*)(u8 *, u8 *))vec_distance_xy)(moby + 0x10, entity + 0x10);
+        if (entity->oclass == MOBY_CLASS_PROTOPET) {
+            if (entity->state != 0xFE) {
+                if (entity->state != 0xFD) {
+                    if ((entity->flags ^ 1) & 1) {
+                        distance = ((float (*)(u8 *, u8 *))vec_distance_xy)(moby->position, entity->position);
                         if (distance < nearest_distance) {
                             nearest = entity;
                             nearest_distance = distance;
@@ -428,10 +421,10 @@ extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
                            s32 arg12, s32 arg13);
 
 /* Destroys a piece and its three linked parts, stops its sound, and makes an explosion. */
-void extermibot_destroy_piece_and_parts(u8 *moby) {
+void extermibot_destroy_piece_and_parts(Moby *moby) {
     u8 *vars;
     s32 voiceSlot;
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     voiceSlot = *(s32 *)(vars + 0x7F0);
     if (voiceSlot != -1) {
         u8 *voice = g_data_block_base - 0x79A0 + voiceSlot * 0x70;
@@ -441,7 +434,7 @@ void extermibot_destroy_piece_and_parts(u8 *moby) {
     }
 end:
     *(s32 *)(vars + 0x7F0) = -1;
-    SpawnExplosion(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+    SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);
     if (*(u32 *)(vars + 0x7C0)) {
         DeleteMoby(*(void **)(vars + 0x7C0));
@@ -459,28 +452,28 @@ end:
 }
 
 /* If the piece is in state 4, changes it to its next states and clears its counter. */
-void extermibot_release_group_piece(u8 *moby) {
+void extermibot_release_group_piece(Moby *moby) {
     u8 *vars;
-    if (*(u8 *)(moby + 0x20) != 4) return;
-    vars = *(u8 **)(moby + 0x68);
+    if (moby->state != 4) return;
+    vars = moby->pvars;
     moby_set_state(moby, 6, 1);
     moby_set_state(moby, 5, -1);
     *(u16 *)(vars + 0x7FA) = 0;
 }
 
 /* Shrinks a piece and its three linked parts to half size, turns off their collision, and puts the piece in state 2. */
-void extermibot_shrink_piece_and_parts(u8 *object, int reason) {
+void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
     u8 *state;
 
-    if (object[0x20] == 2)
+    if (object->state == 2)
         return;
-    state = *(u8 **)(object + 0x68);
+    state = object->pvars;
     *(int *)(state + 0x7EC) = reason;
-    *(u16 *)(object + 0x34) = (*(u16 *)(object + 0x34) & 0xFFBE) | 0x1000;
-    *(int *)(object + 0x98) = *(int *)(*(u8 **)(object + 0x24) + 0x10);
-    *(u16 *)(object + 0x34) &= 0xFFFD;
+    object->flags = (object->flags & 0xFFBE) | 0x1000;
+    object->collision = *(int *)(object->pclass + 0x10);
+    object->flags &= 0xFFFD;
     *(float *)(state + 0x7E8) = 0.5f;
-    *(float *)(object + 0x2C) = *(float *)(*(u8 **)(object + 0x24) + 0x24) * 0.5f;
+    object->scale = *(float *)(object->pclass + 0x24) * 0.5f;
     if ((*(u8 **)(state + 0x7C0))) {
         *(u16 *)((*(u8 **)(state + 0x7C0)) + 0x34) &= 0xFFBE;
         *(u16 *)((*(u8 **)(state + 0x7C0)) + 0x34) |= 0x1000;
@@ -509,33 +502,33 @@ void extermibot_shrink_piece_and_parts(u8 *object, int reason) {
                                  *(float *)(state + 0x7E8);
     }
     moby_set_state(object, 2, 1);
-    *(u16 *)(object + 0x34) &= 0xEFFF;
+    object->flags &= 0xEFFF;
     *(short *)(state + 0x7FA) = 0;
 }
 
 
 /* If the piece is in state 2, moves it to state 3 and makes it visible. */
-void extermibot_advance_piece_to_state(u8 *moby) {
+void extermibot_advance_piece_to_state(Moby *moby) {
     u8 *vars;
-    if (*(u8 *)(moby + 0x20) != 2) return;
-    vars = *(u8 **)(moby + 0x68);
+    if (moby->state != 2) return;
+    vars = moby->pvars;
     moby_set_state(moby, 3, 1);
-    *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x1000;
+    moby->flags = moby->flags | 0x1000;
     *(u16 *)(vars + 0x7FA) = 0;
 }
 
 /* Calls extermibot_release_group_piece on every entity in the moby's group (the group number is
    byte 0x21; 0xFF means no group). */
-void extermibot_release_all_group_pieces(u8 *moby)
+void extermibot_release_all_group_pieces(Moby *moby)
 {
     u16 *id_entry;
     u8 *piece;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    id_entry = g_condition_target_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_max_l18_group_index[0] && id_entry != 0 &&
-           ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_condition_target_lists[moby[0x21]])) {
+    id_entry = g_condition_target_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_max_l18_group_index[0] && id_entry != 0 &&
+           ((id_entry != 0 && (s16)id_entry[-1] >= 0) || id_entry == g_condition_target_lists[moby->group])) {
         piece = g_moby_l18_table[0] + ((*id_entry & 0x7FFF) << 8);
         if (piece == 0)
             break;
@@ -545,13 +538,13 @@ void extermibot_release_all_group_pieces(u8 *moby)
 }
 
 /* Returns 1 when the object is in one of its attack states. */
-s32 extermibot_is_in_attack_state(u8 *moby) {
-    s32 state = *(u8 *)(moby + 0x20);
+s32 extermibot_is_in_attack_state(Moby *moby) {
+    s32 state = moby->state;
     s32 result = 0;
     if ((state & 0xFF) == 8) goto one;
     if ((state & 0xFF) == 13) goto one;
     if ((u32)(state - 9) >= 4) goto done;
-    if (*(u8 *)(moby + 0x94) != 8) goto done;
+    if (moby->prev_state != 8) goto done;
 one:
     result = 1;
 done:
@@ -561,9 +554,9 @@ done:
 extern void func_00335388(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Plays the same animation on the object and its two linked parts unless they already show it. */
-void extermibot_set_anim_on_parts(u8 *moby, s32 animId, s32 a2, s32 a3) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x43) != animId) {
+void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
+    u8 *vars = moby->pvars;
+    if (moby->next_seq != animId) {
         func_00335388(moby, animId, a2, a3);
     }
     if (*(u8 **)(vars + 0x7C0) != 0) {
@@ -584,8 +577,8 @@ extern void gfx_draw_beam_from_bone_point(u8 *a0, s32 a1);
 extern void part_spawn_spark_second_bone(u8 *a0, s32 a1);
 
 /* Runs the update helpers for the object's two linked parts. */
-void extermibot_update_linked_parts(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void extermibot_update_linked_parts(Moby *moby) {
+    u8 *vars = moby->pvars;
     if (*(u8 **)(vars + 0x7C0) != 0) {
         part_spawn_spark_first_bone_alt(moby);
         if ((*(u16 *)(*(u8 **)(vars + 0x7C0) + 0x7C) & 2) != 0) {
@@ -601,10 +594,10 @@ void extermibot_update_linked_parts(u8 *moby) {
 }
 
 /* Fires a shot: spawns two sparkles, then a projectile aimed toward a target point, with a sound. */
-void extermibot_fire_shot_at_target(u8 *moby)
+void extermibot_fire_shot_at_target(Moby *moby)
 {
     float pos[4], delta[4], end[4], vel[4];
-    u8 *vars = *(u8 **)(moby + 0x68), *shot, *particle;
+    u8 *vars = moby->pvars, *shot, *particle;
     int colorSeed;
     float launchHeight;
 

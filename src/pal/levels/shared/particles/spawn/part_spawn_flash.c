@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -48,7 +48,7 @@ extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     Vector128 direction[1], up[1], sphere[1], difference[1];
-    char *object = CreateMoby(0xEAE);
+    Moby *object = CreateMoby(0xEAE);
     SpawnState *state;
     SpawnObject *moby;
     char *camera;
@@ -56,19 +56,19 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
     if (object != 0) {
         moby = (SpawnObject *)object;
         state = moby->state;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
         camera = g_camera_l00_state + 0x140;
-        FastVecSub(direction, camera, object + 0x10);
+        FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         moby->forward[3] = moby->right[3] = moby->up[3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 50;
@@ -83,7 +83,7 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
         state->control = control;
         state->flags = flags;
         state->size = size;
-        qcopy(sphere, object + 0x10);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
@@ -95,7 +95,7 @@ char *part_l13_spawn_flash_pal(float size, char *position, int trigger, int kind
                 *(volatile int *)(manager + 0x168) = 33;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)

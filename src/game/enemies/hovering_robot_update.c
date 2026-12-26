@@ -7,6 +7,7 @@
  * retail's `li.s $f12; li $v0,1; li.s $f13` before it.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 
@@ -56,11 +57,11 @@ extern void robot_update_timers_limbs(char *);
 extern void robot_draw_glow_effects(char *);
 
 /* Updates a hovering robot enemy each frame: picks a behaviour from its state, chases and attacks the player, and blows up when destroyed. */
-void hovering_robot_update(char *self)
+void hovering_robot_update(Moby *self)
 {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
 
     if (robot_init_check_health(self) != 0) {
         DeleteMoby(self);
@@ -68,28 +69,28 @@ void hovering_robot_update(char *self)
     }
 
     if (g_current_game_mode == 2) {
-        *(u16 *)(self + 0x34) |= 0x41;
-        *(u16 *)(self + 0x34) &= ~0x1000;
-        *(int *)(self + 0x98) = 0;
+        self->flags |= 0x41;
+        self->flags &= ~0x1000;
+        self->collision = 0;
         return;
     }
 
-    *(u16 *)(self + 0x34) &= ~0x41;
-    *(u16 *)(self + 0x34) |= 0x1000;
-    *(int *)(self + 0x98) = *(int *)(*(char **)(self + 0x24) + 0x10);
+    self->flags &= ~0x41;
+    self->flags |= 0x1000;
+    self->collision = *(int *)(self->pclass + 0x10);
 
-    switch (*(u8 *)(self + 0x95)) {
+    switch (self->behavior) {
     case 0:
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0
-            && math_fabs(*(float *)(self + 0x18) - *(float *)(vars + 0x238)) < 2.0f && g_current_game_mode != 2) {
+            && math_fabs(self->position[2] - *(float *)(vars + 0x238)) < 2.0f && g_current_game_mode != 2) {
             moby_set_state(self, 0xB, 4);
-            if (*(u8 *)(self + 0x43) != 1)
+            if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 4);
             if (*(int *)(vars + 0x288) != -1) {
                 moby_set_state(self, 0xA, 1);
-                if (*(u8 *)(self + 0x43) != 0x1A)
+                if (self->next_seq != 0x1A)
                     anim_start_blended(self, 0x1A, 0, 4);
             }
         } else if (*(s16 *)(vars + 0x276) != 0) {
@@ -105,13 +106,13 @@ void hovering_robot_update(char *self)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2B0) == 0) {
             moby_set_state(self, 5, -1);
-            if (*(u8 *)(self + 0x43) != 0x19)
+            if (self->next_seq != 0x19)
                 anim_start_blended(self, 0x19, 0, 4);
             *(int *)(vars + 0x2B0) = 1;
         } else if (*(s16 *)(vars + 0x276) != 0 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2B0) == 0) {
             *(s16 *)(vars + 0x276) = 0;
             moby_set_state(self, 5, -1);
-            if (*(u8 *)(self + 0x43) != 0x19)
+            if (self->next_seq != 0x19)
                 anim_start_blended(self, 0x19, 0, 4);
             *(int *)(vars + 0x2B0) = 1;
         }
@@ -122,14 +123,14 @@ void hovering_robot_update(char *self)
             *(s16 *)(vars + 0x26) = 0xF;
             if (*(int *)(vars + 0x2B0) == 0) {
                 moby_set_state(self, 5, -1);
-                if (*(u8 *)(self + 0x43) != 0x19)
+                if (self->next_seq != 0x19)
                     anim_start_blended(self, 0x19, 0, 4);
                 *(int *)(vars + 0x2B0) = 1;
             }
             if (*(float *)(vars + 0x20) <= 0.0f)
                 moby_set_state(self, 0xF, 5);
         }
-        qcopy(*(char **)(vars + 0x2AC) + 0x10, self + 0x10);
+        qcopy(*(char **)(vars + 0x2AC) + 0x10, self->position);
         break;
     }
     case 3:
@@ -137,11 +138,11 @@ void hovering_robot_update(char *self)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         if ((*(int *)(vars + 0x258) == 1 || *(int *)(vars + 0x25C) == 1) && *(int *)(vars + 0x294) != 0) {
             moby_set_state(self, 0xB, 4);
-            if (*(u8 *)(self + 0x43) != 1)
+            if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 4);
         } else if (*(s16 *)(vars + 0x270) == 0) {
             moby_set_state(self, 2, 0);
-            if (*(u8 *)(self + 0x43) != 3)
+            if (self->next_seq != 3)
                 anim_start_blended(self, 3, 0, 0xA);
         }
         break;
@@ -149,9 +150,9 @@ void hovering_robot_update(char *self)
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f);
         if (*(int *)(vars + 0x258) != 1 && *(int *)(vars + 0x25C) != 1) {
-            if (*(u8 *)(self + 0x20) != 5) if (*(u8 *)(self + 0x20) != 4) {
+            if (self->state != 5) if (self->state != 4) {
                 moby_set_state(self, 9, 3);
-                if (*(u8 *)(self + 0x43) != 6)
+                if (self->next_seq != 6)
                     anim_start_blended(self, 6, 0, 0xA);
                 *(s16 *)(vars + 0x270) = math_random_int_range(580, 600);
             }
@@ -174,11 +175,11 @@ void hovering_robot_update(char *self)
                 DeleteMoby(child);
             *(Quadword *)v = 0;
             v[2] = 0.75f;
-            *(u16 *)(self + 0x34) |= 0x41;
-            *(u16 *)(self + 0x34) &= ~0x1000;
-            *(int *)(self + 0x98) = 0;
-            matrix_mul_vec3(v, v, self + 0xC0);
-            FastVecAdd(v, v, self + 0x10);
+            self->flags |= 0x41;
+            self->flags &= ~0x1000;
+            self->collision = 0;
+            matrix_mul_vec3(v, v, self->rot_rows);
+            FastVecAdd(v, v, self->position);
             SpawnExplosion(v, 0, 5, 5, 5, 0, 0, 0, 0.5f, 20.0f, 1, 0, 0, 0);
             robot_spawn_death_debris(self);
             SetDeathBits(self, 0, 3);
@@ -188,11 +189,11 @@ void hovering_robot_update(char *self)
         if (flags & 2) {
             if (*(int *)(vars + 0x258) == 1 || *(int *)(vars + 0x25C) == 1) {
                 moby_set_state(self, 0xC, 4);
-                if (*(u8 *)(self + 0x43) != 0x1C)
+                if (self->next_seq != 0x1C)
                     anim_start_blended(self, 0x1C, 0, 0xA);
             } else {
                 moby_set_state(self, 9, 3);
-                if (*(u8 *)(self + 0x43) != 6)
+                if (self->next_seq != 6)
                     anim_start_blended(self, 6, 0, 0xA);
                 *(s16 *)(vars + 0x270) = math_random_int_range(580, 600);
             }
@@ -201,7 +202,7 @@ void hovering_robot_update(char *self)
     }
     }
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 1:
         if (*(int *)(vars + 0x2BC) == 0)
             moby_step_at_own_position(self);
@@ -217,12 +218,12 @@ void hovering_robot_update(char *self)
         if (*(char **)(slot + 0x88) != self || slot[0x74] == 0)
             *(int *)(vars + 0x2C0) = PlayMobySound(0xD, 4, self);
         moby_turn_toward_position(self, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(self + 0xF4, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal(self + 0xF0, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        height = coll_probe_ground_height_below(self + 0x10, 0, 0.5f);
-        y = *(float *)(self + 0x18);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(self->rot, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        height = coll_probe_ground_height_below(self->position, 0, 0.5f);
+        y = self->position[2];
         if (y - height > 0.05f) {
-            *(float *)(self + 0x18) = y - height * 0.00025f;
+            self->position[2] = y - height * 0.00025f;
         } else {
             int index = *(int *)(vars + 0x2C0);
             if (index != -1) {
@@ -232,12 +233,12 @@ void hovering_robot_update(char *self)
             }
             *(int *)(vars + 0x2C0) = -1;
             moby_set_state(self, 8, -1);
-            if (*(u8 *)(self + 0x43) != 0xE)
+            if (self->next_seq != 0xE)
                 anim_start_blended(self, 0xE, 0, 3);
         }
-        if (*(u8 *)(self + 0x60) & 2) {
+        if (self->anim_flags & 2) {
             moby_set_state(self, 4, -1);
-            if (*(u8 *)(self + 0x43) != 0x1A)
+            if (self->next_seq != 0x1A)
                 anim_start_blended(self, 0x1A, 0, 0xF);
         }
         break;
@@ -247,13 +248,13 @@ void hovering_robot_update(char *self)
         float above;
         *(int *)(vars + 0x2A0) += 1;
         moby_turn_toward_position(self, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(self + 0xF4, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal(self + 0xF0, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        height = coll_probe_ground_height_below(self + 0x10, 0, 0.5f);
-        above = *(float *)(self + 0x18) - height;
+        math_spring_float_to_goal(&self->rot[1], 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(self->rot, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        height = coll_probe_ground_height_below(self->position, 0, 0.5f);
+        above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(self + 0x18, vars + 0x280, height, 0.016666668f, 0.16333334f, 0.16666667f);
+            math_step_value_toward_target(&self->position[2], vars + 0x280, height, 0.016666668f, 0.16333334f, 0.16666667f);
         } else {
             int index;
             char *child;
@@ -266,111 +267,111 @@ void hovering_robot_update(char *self)
             }
             *(int *)(vars + 0x2C0) = -1;
             moby_set_state(self, 8, -1);
-            if (*(u8 *)(self + 0x43) != 0xE)
+            if (self->next_seq != 0xE)
                 anim_start_blended(self, 0xE, 0, 3);
-            *(int *)(self + 0x98) = *(int *)(*(char **)(self + 0x24) + 0x10);
+            self->collision = *(int *)(self->pclass + 0x10);
             child = *(char **)(vars + 0x2AC);
             if (*(s16 *)(child + 0xAA) == 0xAB7 /* moby class 2743 */)
                 DeleteMoby(child);
             *(float *)(vars + 0x30) = 0.5f;
-            *(u16 *)(self + 0x34) |= 0x1000;
+            self->flags |= 0x1000;
         }
         break;
     }
     case 6:
-        if (*(u8 *)(self + 0x60) & 2) {
+        if (self->anim_flags & 2) {
             moby_set_state(self, 7, -1);
-            if (*(u8 *)(self + 0x43) != 0xD)
+            if (self->next_seq != 0xD)
                 anim_start_blended(self, 0xD, 0, 0xF);
         }
         break;
     case 7: {
         float height;
         float above;
-        math_spring_float_to_goal(self + 0xF4, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        euler_rotation_basis(self + 0xC0, self + 0xF0);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        euler_rotation_basis(self->rot_rows, self->rot);
         moby_turn_toward_position(self, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        height = coll_probe_ground_height_below(self + 0x10, 0, 0.5f);
-        above = *(float *)(self + 0x18) - height;
+        height = coll_probe_ground_height_below(self->position, 0, 0.5f);
+        above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(self + 0x18, vars + 0x280, height, 0.025000002f, 0.16333334f, 0.25f);
+            math_step_value_toward_target(&self->position[2], vars + 0x280, height, 0.025000002f, 0.16333334f, 0.25f);
         } else {
             moby_set_state(self, 8, -1);
-            if (*(u8 *)(self + 0x43) != 0xE)
+            if (self->next_seq != 0xE)
                 anim_start_blended(self, 0xE, 0, 3);
         }
         break;
     }
     case 8:
-        if (*(u8 *)(self + 0x60) & 2) {
+        if (self->anim_flags & 2) {
             moby_set_state(self, 0xC, 4);
-            if (*(u8 *)(self + 0x43) != 0x1C)
+            if (self->next_seq != 0x1C)
                 anim_start_blended(self, 0x1C, 0, 0xF);
-            *(float *)(self + 0x18) = coll_probe_ground_height_below(self + 0x10, 0, 0.5f);
+            self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
         }
         break;
     case 10:
         qcopy(v, vars + 0x380);
         v[2] -= 3.0f;
-        FastVecSub(w, v, self + 0x10);
-        *(float *)(self + 0xF8) = fast_arc_tan(w[0], w[1]);
-        *(float *)(self + 0xF4) = fast_arc_tan(vec_length_xy(w), w[2]);
-        euler_rotation_basis(self + 0xC0, self + 0xF0);
-        vec_spring_to_target(self + 0x10, v, vars + 0x280, 0.016666668f, 0.0f, 0.33333334f);
-        if (fast_vec_dist(self + 0x10, v) < 0.4f) {
-            if (*(u8 *)(self + 0x43) != 0xD)
+        FastVecSub(w, v, self->position);
+        self->rot[2] = fast_arc_tan(w[0], w[1]);
+        self->rot[1] = fast_arc_tan(vec_length_xy(w), w[2]);
+        euler_rotation_basis(self->rot_rows, self->rot);
+        vec_spring_to_target(self->position, v, vars + 0x280, 0.016666668f, 0.0f, 0.33333334f);
+        if (fast_vec_dist(self->position, v) < 0.4f) {
+            if (self->next_seq != 0xD)
                 anim_start_blended(self, 0xD, 0, 0xA);
             moby_set_state(self, 7, -1);
         }
         break;
     case 11:
         moby_step_at_own_position(self);
-        if (*(u8 *)(self + 0x60) & 2) {
+        if (self->anim_flags & 2) {
             moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
             moby_set_state(self, 0xC, -1);
-            if (*(u8 *)(self + 0x43) != 0x1C)
+            if (self->next_seq != 0x1C)
                 anim_start_blended(self, 0x1C, 0, 0xF);
         }
         break;
     case 12:
         moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
-        if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) < 2.8f
-            && FastDiffRots(*(float *)(self + 0xF8),
-                             fast_arc_tan(*(float *)(vars + 0x230) - *(float *)(self + 0x10),
-                                           *(float *)(vars + 0x234) - *(float *)(self + 0x14))) < 0.38397247f) {
-        } else if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) > 2.8f) {
+        if (vec_distance_xy(self->position, *(char **)(vars + 0x240) + 0x10) < 2.8f
+            && FastDiffRots(self->rot[2],
+                             fast_arc_tan(*(float *)(vars + 0x230) - self->position[0],
+                                           *(float *)(vars + 0x234) - self->position[1])) < 0.38397247f) {
+        } else if (vec_distance_xy(self->position, *(char **)(vars + 0x240) + 0x10) > 2.8f) {
             moby_turn_toward_target_and_step(self, vars + 0x230, *(float *)(vars + 0x284));
         } else {
             char *target = *(char **)(vars + 0x240);
-            moby_step_controller(self, self + 0x10,
-                          fast_arc_tan(*(float *)(target + 0x10) - *(float *)(self + 0x10),
-                                        *(float *)(target + 0x14) - *(float *)(self + 0x14)));
+            moby_step_controller(self, self->position,
+                          fast_arc_tan(*(float *)(target + 0x10) - self->position[0],
+                                        *(float *)(target + 0x14) - self->position[1]));
         }
-        if (*(u8 *)(self + 0x42) == 0x1C)
+        if (self->seq == 0x1C)
             part_spawn_joint_hit_effects(*(float *)(vars + 0x298), self, g_default_effect_vector, 4);
         break;
     case 13: {
         char *target;
-        if (*(u8 *)(self + 0x42) == 0xF)
+        if (self->seq == 0xF)
             gfx_register_overlay_draw_callback(robot_draw_joint_flash, self);
         target = *(char **)(vars + 0x240);
-        moby_step_controller(self, self + 0x10,
-                      fast_arc_tan(*(float *)(target + 0x10) - *(float *)(self + 0x10),
-                                    *(float *)(target + 0x14) - *(float *)(self + 0x14)));
+        moby_step_controller(self, self->position,
+                      fast_arc_tan(*(float *)(target + 0x10) - self->position[0],
+                                    *(float *)(target + 0x14) - self->position[1]));
         break;
     }
     case 14:
-        if (*(u8 *)(self + 0x60) & 2) {
-            if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) > 4.0f) {
+        if (self->anim_flags & 2) {
+            if (vec_distance_xy(self->position, *(char **)(vars + 0x240) + 0x10) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f);
                 moby_set_state(self, 0xC, -1);
-                if (*(u8 *)(self + 0x43) != 0x1C)
+                if (self->next_seq != 0x1C)
                     anim_start_blended(self, 0x1C, 0, 0xA);
             } else {
                 moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
                 moby_set_state(self, 0xC, -1);
-                if (*(u8 *)(self + 0x43) != 7)
+                if (self->next_seq != 7)
                     anim_start_blended(self, 7, 0, 0xA);
             }
         }

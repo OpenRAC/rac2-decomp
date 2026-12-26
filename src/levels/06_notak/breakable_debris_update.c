@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
@@ -22,16 +23,16 @@ extern char g_effect_vector[] MACRO_ADDR;
 extern int g_debris_piece_color __attribute__((sda));
 
 /* Updates a breakable object: once hit it throws out debris and sparks, then removes itself. */
-void breakable_l06_debris_update(char *obj)
+void breakable_l06_debris_update(Moby *obj)
 {
     float pos[4], vec_a[4], vec_b[4], vec_c[4];
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *hit;
-    int state = *(unsigned char *)(obj + 0x20);
+    int state = obj->state;
     int i;
 
     *(Quad *)vec_a = 0;
-    vec_a[2] = *(float *)(obj + 0x2C) * 21.5f;
+    vec_a[2] = obj->scale * 21.5f;
     *(Quad *)pos = *(Quad *)vec_a;
     switch (state) {
     case 0:
@@ -66,7 +67,7 @@ void breakable_l06_debris_update(char *obj)
             vec_b[0] = (i / 2 * 2 - 1) * 0.0166666675f;
             vec_b[1] = (i % 2 * 2 - 1) * 0.0166666675f;
             vec_b[2] = 0.1166666746f;
-            matrix_mul_vec3(vec_b, vec_b, obj + 0xC0);
+            matrix_mul_vec3(vec_b, vec_b, obj->rot_rows);
             SpawnTintedEffects(obj, vec_a, 3, 0, 1, vec_b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
         }
         func_00350388(obj);

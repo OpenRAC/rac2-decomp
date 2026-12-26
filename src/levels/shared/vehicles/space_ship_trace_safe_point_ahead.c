@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 extern int math_random_int_below(int);
@@ -15,9 +16,9 @@ extern int CollLine(void *, void *, int, int, int);
 extern float g_planet_radius __attribute__((sda));
 
 /* Sends a short test line ahead of the ship. If it hits a surface, it works out a safe point to steer toward and returns 1. */
-int space_ship_trace_safe_point_ahead(char *obj) {
+int space_ship_trace_safe_point_ahead(Moby *obj) {
     struct { Quadword start, end, axis, direction, projection, epsilon, offset, blended; } v;
-    char *st = *(char **)(obj + 0x68);
+    char *st = obj->pvars;
     v.end = 0;
     *(float *)((char *)&v.end + 8) = *(float *)(st + 0x114) + *(float *)(st + 0x110);
     v.axis = 0;
@@ -26,10 +27,10 @@ int space_ship_trace_safe_point_ahead(char *obj) {
     *(float *)((char *)&v.axis + 4) = (float)math_random_int_below(8) * 0.4285714626312256f + -1.5f;
     *(float *)((char *)&v.axis + 8) = *(float *)(st + 0x114) + *(float *)(st + 0x110);
     v.end = v.axis;
-    FastVecScale(&v.start, obj + 0xE0, *(float *)((char *)&v.start + 8));
-    FastVecAdd(&v.start, &v.start, obj + 0x10);
-    matrix_mul_vec3(&v.end, &v.end, obj + 0xC0);
-    FastVecAdd(&v.end, &v.end, obj + 0x10);
+    FastVecScale(&v.start, obj->rot_rows[2], *(float *)((char *)&v.start + 8));
+    FastVecAdd(&v.start, &v.start, obj->position);
+    matrix_mul_vec3(&v.end, &v.end, obj->rot_rows);
+    FastVecAdd(&v.end, &v.end, obj->position);
     if (CollLine(&v.start, &v.end, 0x12, 0, 0)) {
         qcopy(&v.axis, &g_trace_axis);
         v.epsilon = 0;
@@ -45,7 +46,7 @@ int space_ship_trace_safe_point_ahead(char *obj) {
         }
         FastVecSub(&v.offset, &v.direction, &v.projection);
         vec_scale_to_length(&v.offset, &v.offset, -30.0f);
-        FastVecAdd(st + 0x390, obj + 0x10, &v.offset);
+        FastVecAdd(st + 0x390, obj->position, &v.offset);
         FastVecSub(&v.blended, st + 0x390, g_camera_position);
         vec_scale_to_length(&v.blended, &v.blended, g_planet_radius);
         FastVecAdd(&v.blended, &v.blended, g_camera_position);

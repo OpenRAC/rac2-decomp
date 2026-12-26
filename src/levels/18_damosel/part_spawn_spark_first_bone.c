@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L18_003FB620 is in L18_003FB620-particles.c (-G32 settings record). */
 
@@ -23,28 +24,28 @@ extern void FastVecAdd(void *arg0, void *arg1, void *arg2);
 extern void gfx_l00_draw_billboard_quad(void *arg0, s32 arg1, float arg2, float arg3);
 
 /* Spawns a spark effect at the first bone point of the object, using the first set of effect values. */
-void part_spawn_spark_first_bone(u8 *moby) {
+void part_spawn_spark_first_bone(Moby *moby) {
     u8 buf[0x50];
     u8 *bone_pos = buf + 0x10;
-    moby_transform_joint_point(*(s32 *)(*(u8 **)(moby + 0x68) + 0x7C0), 1, bone_pos);
+    moby_transform_joint_point(*(s32 *)(moby->pvars + 0x7C0), 1, bone_pos);
     transform_vector(buf, &g_spark_local_offset, bone_pos);
     FastVecAdd(buf, buf, buf + 0x40);
     gfx_l00_draw_billboard_quad(buf, g_spark_l18_quad_color, g_spark_quad_width, g_spark_quad_height);
 }
 /* Spawns a spark effect at the first bone point of the object, using the second set of effect values. */
-void part_spawn_spark_first_bone_alt(u8 *moby) {
+void part_spawn_spark_first_bone_alt(Moby *moby) {
     u8 buf[0x50];
     u8 *bone_pos = buf + 0x10;
-    moby_transform_joint_point(*(s32 *)(*(u8 **)(moby + 0x68) + 0x7C0), 1, bone_pos);
+    moby_transform_joint_point(*(s32 *)(moby->pvars + 0x7C0), 1, bone_pos);
     transform_vector(buf, &g_spark_alt_local_offset, bone_pos);
     FastVecAdd(buf, buf, buf + 0x40);
     gfx_l00_draw_billboard_quad(buf, g_spark_alt_quad_color, g_spark_alt_quad_width, g_spark_alt_quad_height);
 }
 /* Spawns a spark effect at the chosen point of the second bone, using a third set of effect values. */
-void part_spawn_spark_second_bone(u8 *moby, s32 bone_index) {
+void part_spawn_spark_second_bone(Moby *moby, s32 bone_index) {
     u8 buf[0x50];
     u8 *bone_pos = buf + 0x10;
-    moby_transform_joint_point(*(s32 *)(*(u8 **)(moby + 0x68) + 0x7C4), bone_index, bone_pos);
+    moby_transform_joint_point(*(s32 *)(moby->pvars + 0x7C4), bone_index, bone_pos);
     transform_vector(buf, &g_spark_second_local_offset, bone_pos);
     FastVecAdd(buf, buf, buf + 0x40);
     gfx_l00_draw_billboard_quad(buf, g_spark_second_quad_color, g_spark_second_quad_width, g_spark_second_quad_height);
@@ -84,12 +85,12 @@ void gfx_draw_beams_both_tables(u8 *moby)
 }
 
 /* Draws a glowing beam from a point on the object, but only when it is long enough to see. */
-void gfx_draw_beam_from_bone_point(u8 *moby, s32 bone_index) {
+void gfx_draw_beam_from_bone_point(Moby *moby, s32 bone_index) {
     u8 buf[0x70];
     float distance;
     u8 *bone_pos = buf + 0x10;
 
-    moby_transform_joint_point(*(s32 *)(*(u8 **)(moby + 0x68) + 0x7C4), bone_index, bone_pos);
+    moby_transform_joint_point(*(s32 *)(moby->pvars + 0x7C4), bone_index, bone_pos);
     func_00308DE0(buf, g_beam_local_offset, bone_pos);
     func_003088F0(buf, buf, buf + 0x40);
     func_00308920(buf + 0x50, g_beam_target_vec, buf);

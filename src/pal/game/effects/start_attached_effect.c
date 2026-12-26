@@ -3,6 +3,7 @@
    effect table. Its own unit because the slot array has its real type here, where 00327038.c
    only has an opaque search view of it. D_001A7A80 is reached by an unsplit lui/addiu pair. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Declarations */
 extern s32 part_find_effect_slot_by_object(void *object);
@@ -51,7 +52,7 @@ static __inline__ int EffectThird(int kind)
 
 /* Starts a timed effect on an object in the first free slot, with a colour taken from the
    object; returns 0 when started (PAL: 50 Hz tick counts). */
-int StartAttachedEffect_pal(char *self, int index, int arg)
+int StartAttachedEffect_pal(Moby *self, int index, int arg)
 {
     int kind = g_weapon_table[index].kind;
     int result = 1, alternate;
@@ -62,10 +63,10 @@ int StartAttachedEffect_pal(char *self, int index, int arg)
     if (!(g_movie_seen_flags[kind] & 8)) return result;
     alternate = 0;
     if (EffectAlternate(kind) || EffectThird(kind)) alternate = 1;
-    if (*(short *)(*(char **)(self + 0x24) + 0x46) != 5) return 1;
-    if (!(*(unsigned short *)(self + 0x34) & 0x1000)) return 1;
-    if (*(signed char *)(self + 0x20) < 0) return 1;
-    if (!*(int *)(self + 0x98)) return 1;
+    if (*(short *)(self->pclass + 0x46) != 5) return 1;
+    if (!(self->flags & 0x1000)) return 1;
+    if ((signed char)self->state < 0) return 1;
+    if (!self->collision) return 1;
     health = moby_get_private_value_0(self);
     if (!health || *health <= 0.0f) return 1;
     if (part_find_effect_slot_by_object(self) != -1) return 1;
@@ -80,9 +81,9 @@ int StartAttachedEffect_pal(char *self, int index, int arg)
         slot->object = self;
         slot->remaining = g_effect_params_table[alternate][index].ticks * 50;
         slot->rate = g_effect_params_table[alternate][index].scale * 0.01666667f;
-        flags = *(unsigned short *)(self + 0x34);
+        flags = self->flags;
         if (flags & 0x20) {
-            char *colour = *(char **)(*(char **)(self + 0x68) + 0x10);
+            char *colour = *(char **)(self->pvars + 0x10);
             if (colour && *(short *)colour) {
                 r = *(unsigned char *)(colour + 4);
                 g = *(unsigned char *)(colour + 5);

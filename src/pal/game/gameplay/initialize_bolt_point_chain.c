@@ -2,6 +2,7 @@
 /* func_PAL_0030DEC0, the PAL copy of func_0030CAD0: the same C, where the D_001AF040 copy is scaled for 50 Hz
    after the two stores of zero, and D_001B24A0 and D_001B24A4 trade sda and absolute access. */
 #include "common.h"
+#include "structs/moby.h"
 extern short g_lock_on_param_c[] MACRO_ADDR;
 extern short g_lock_on_param_d[] MACRO_ADDR;
 extern short g_lock_on_param_h[] MACRO_ADDR;
@@ -29,9 +30,9 @@ extern Vec g_beam_ribbon_vecs[];
 extern int g_beam_ribbon_ints_a[];
 extern int g_beam_ribbon_ints_b[];
 /* Same family as func_0030A188 (RAC1 initialize_electric_water_bolt_effect). */
-void initialize_bolt_point_chain_pal(char *obj) {
+void initialize_bolt_point_chain_pal(Moby *obj) {
     Vec delta, step;
-    Vec *state = *(Vec **)(obj + 0x68);
+    Vec *state = obj->pvars;
     int i;
     Vec *points;
     if (g_current_map_index == 1 && g_current_game_mode == 2) state = g_beam_level_params_first;

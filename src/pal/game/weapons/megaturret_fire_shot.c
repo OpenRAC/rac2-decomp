@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef float V4_F307808[4] __attribute__((aligned(16)));
 extern u8 g_item_slot_to_record[];
 extern char g_weapon_table[];
 extern s32 g_megaturret_shot_param __attribute__((sda));
-extern void moby_transform_joint_to_world(char *, s32, void *);
 extern void moby_get_facing_direction(char *, void *);
 extern char *moby_get_private_value_0(char *);
 extern void FastVecScale(void *, char *, float);
@@ -17,10 +17,10 @@ extern char *shot_moby_create_pal(void *, void *, float, float, float, float, un
 #define ENTRY() (D_00239BA0 + D_00139568[0x29] * 0xE0)
 
 /* One step of an object's launch routine: fires the pending shot and counts it down. */
-void megaturret_fire_shot_pal(char *moby)
+void megaturret_fire_shot_pal(Moby *moby)
 {
     V4_F307808 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *target_info;
     char *target;
     float speed;
@@ -28,7 +28,7 @@ void megaturret_fire_shot_pal(char *moby)
     char *effect;
 
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
-    moby_get_facing_direction(moby + 0x10, up_dir);
+    moby_get_facing_direction(moby->position, up_dir);
     if (*(float *)(vars + 0x5C) == 0.0f) {
         if (*(s32 *)(vars + 0x50) != 0) {
             if (*(char **)(vars + 0x64) != 0) {
@@ -50,7 +50,7 @@ void megaturret_fire_shot_pal(char *moby)
                 *(s32 *)(vars + 0x40) = ((s32)(g_megaturret_shot_param) * 5 + 2) / 6;
                 *(s32 *)(vars + 0x44) = 5;
                 if (--*(s32 *)(vars + 0x60) <= 0)
-                    *(u8 *)(moby + 0x20) = 8;
+                    moby->state = 8;
                 *(float *)(vars + 0x5C) = 0.6666667f;
             }
         }

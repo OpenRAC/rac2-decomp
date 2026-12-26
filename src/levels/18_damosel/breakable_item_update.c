@@ -1,16 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 g_fireball_lifetime_frames __attribute__((sda));
 
 extern float g_fireball_size_factor __attribute__((sda));
 
-extern void *CreateMoby(short a);
 
 extern float fast_arc_tan(float a, float b);
 
@@ -35,9 +31,9 @@ extern float g_item_piece_speed_range __attribute__((sda));
 extern float g_item_piece_spread_range __attribute__((sda));
 
 /* A breakable object: it waits to be hit, then releases a burst of items and an explosion and disappears. */
-void breakable_item_update(u8 *moby) {
-    s32 state = moby[0x20];
-    u8 *vars = *(u8 **)(moby + 0x68);
+void breakable_item_update(Moby *moby) {
+    s32 state = moby->state;
+    u8 *vars = moby->pvars;
     s32 one = 1;
     switch (state) {
     case 0:
@@ -47,14 +43,14 @@ void breakable_item_update(u8 *moby) {
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         s32 mask = 0xFFFF;
         part_explode_object_into_pieces(moby, &g_item_piece_spread_range, &g_item_piece_speed_range,
                           &g_item_piece_offset, 0xFFFF, 0, -1, 0, mask, 0xFF, 0);
-        SpawnExplosion(moby + 0x10, 0, 5, 5, 5, 5, 5, 0,
-                      *(float *)(moby + 0x2C) * 10.0f, 20.0f, one, 0, one, 0);
+        SpawnExplosion(moby->position, 0, 5, 5, 5, 5, 5, 0,
+                      moby->scale * 10.0f, 20.0f, one, 0, one, 0);
         DeleteMoby(moby);
         break;
     }

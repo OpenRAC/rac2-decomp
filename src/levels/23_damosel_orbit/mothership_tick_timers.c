@@ -1,13 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed short s16;
 
-typedef unsigned short u16;
 
-typedef signed int s32;
 
-typedef unsigned long long u64;
 
 /* func_L23_00416388 is matched in L23_00416388-boss-g8.c. */
 
@@ -18,13 +14,13 @@ extern int fast_dec_word_timer(char *);
 extern int FastDecTimer(char *);
 
 /* Refreshes two measured state pairs and advances the two counters under their limits. */
-void mothership_tick_timers(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_tick_timers(Moby *moby) {
+    char *state = moby->pvars;
 
     fast_dec_word_timer(state + 0x348);
     FastDecTimer(state + 0x34C);
-    if (*(u16 *)(moby + 0x96) <= 0xFFFE)
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state_time <= 0xFFFE)
+        moby->state_time = moby->state_time + 1;
     if (*(s32 *)(state + 0x5AC) <= 0xFFFE)
         *(s32 *)(state + 0x5AC) = *(s32 *)(state + 0x5AC) + 1;
 }
@@ -68,8 +64,8 @@ extern char g_path_end_masks[];
 
 /* Returns 0 when bit arg of the slot's first mask is set; otherwise tests the second mask and
    returns the slot's count minus one. */
-s32 mothership_test_path_end_mask(char *moby, s32 index, s32 arg) {
-    s32 *slots = (s32 *)(*(char **)(moby + 0x68) + 0x230);
+s32 mothership_test_path_end_mask(Moby *moby, s32 index, s32 arg) {
+    s32 *slots = (s32 *)(moby->pvars + 0x230);
     s32 *slot = &slots[index];
     s32 slotId;
     s32 lastIndex;
@@ -86,8 +82,8 @@ s32 mothership_test_path_end_mask(char *moby, s32 index, s32 arg) {
 s32 math_get_mask_bit(u64 value, s32 shift) { return (s32)((value >> shift) & 1); }
 
 /* Advances the three-slot ring at +0x398, storing the previous value of +0x394. */
-void mothership_push_path_history(char *moby, s16 newValue) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_push_path_history(Moby *moby, s16 newValue) {
+    char *state = moby->pvars;
     s16 ringPos = *(s16 *)(state + 0x39E);
     u16 oldValue = *(u16 *)(state + 0x394);
     int byteOffset;
@@ -156,8 +152,8 @@ s32 mothership_call_helper_return_true(void) {
 extern float math_fabs(float);
 
 /* Relatches the first measure when the incoming one has moved at least a tenth away. */
-void mothership_relatch_first_measure(char *moby, float *newMeasure) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
+    char *state = moby->pvars;
 
     if (!(math_fabs(*(float *)(state + 0x5D0) - *newMeasure) < 0.1f)) {
         *(float *)(state + 0x5D0) = *newMeasure;
@@ -167,8 +163,8 @@ void mothership_relatch_first_measure(char *moby, float *newMeasure) {
 }
 
 /* Clears three words of the state at +0x68. */
-void mothership_clear_measure_flags(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_clear_measure_flags(Moby *moby) {
+    char *state = moby->pvars;
 
     *(s32 *)(state + 0x5CC) = 0;
     *(s32 *)(state + 0x5C8) = 0;
@@ -181,8 +177,8 @@ extern float math_step_value_toward_target(float *, float *, float, float, float
 
 /* Springs the second measure toward its target, doubles the word at +0x74, and latches the
  * measure once it is within a tenth of the target. */
-void mothership_spring_second_measure(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_spring_second_measure(Moby *moby) {
+    char *state = moby->pvars;
 
     if (*(s32 *)(state + 0x5D8) != 0)
         return;
@@ -196,8 +192,8 @@ void mothership_spring_second_measure(char *moby) {
 }
 
 /* The same relatch as the first measure, for the second one and its own flags. */
-void mothership_relatch_second_measure(char *moby, float *newMeasure) {
-    char *state = *(char **)(moby + 0x68);
+void mothership_relatch_second_measure(Moby *moby, float *newMeasure) {
+    char *state = moby->pvars;
 
     if (!(math_fabs(*(float *)(state + 0x5D4) - *newMeasure) < 0.1f)) {
         *(float *)(state + 0x5D4) = *newMeasure;
@@ -297,8 +293,8 @@ extern s32 g_effect_pools[3][60];
  * The row pointer is taken after the count store: taken first, it trades the registers of
  * the 0xF0 factor and the count array; and an explicit row (rather than D[i][j] in the inner
  * loop) keeps the multiply ahead of the counter increment, so the counter stays in place. */
-void part_reset_effect_pools(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void part_reset_effect_pools(Moby *moby) {
+    char *state = moby->pvars;
     s32 i, j;
 
     g_effect_pool_total = 0;
@@ -330,14 +326,14 @@ void part_reset_effect_pools(char *moby) {
  * func_L22_003A65E0): with only two cases cc1 emits a comparison chain, and the third label is
  * what makes it build the decision tree rooted on 0xE3B. */
 /* Returns a size value from the moby private data, picked by its object class. */
-float moby_get_scale_by_class(char *moby) {
-    switch (*(s16 *)(moby + 0xAA)) {
+float moby_get_scale_by_class(Moby *moby) {
+    switch (moby->oclass) {
     case 0xE3A: /* moby class 3642 */
-        return *(float *)(*(char **)(moby + 0x68) + 0x2C);
+        return *(float *)(moby->pvars + 0x2C);
     case 0xE3B: /* moby class 3643 */
-        return *(float *)(*(char **)(moby + 0x68) + 0x44);
+        return *(float *)(moby->pvars + 0x44);
     case 0xE3C: /* moby class 3644 */
     default:
-        return *(float *)(*(char **)(moby + 0x68) + 0x44);
+        return *(float *)(moby->pvars + 0x44);
     }
 }

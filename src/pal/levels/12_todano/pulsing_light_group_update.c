@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L12_004294CC, the PAL copy of func_L12_00424078: the same C, where the period in word 8
    is scaled to 50 Hz and the frame counter is read with lui/lw instead of through $gp. The scale
@@ -32,8 +33,8 @@ static inline int pulse_colour(int *vars) {
  * group member whose +0x31 flag is set; states 1 and 2 set it on the counted targets. The colour
  * comes from func_L01_0031BC68 with words 10 and 11 and a phase angle of D_L12_001B29C8 modulo
  * the period in word 8. */
-void pulsing_l12_light_group_update_pal(u8 *moby) {
-    int *vars = *(int **)(moby + 0x68);
+void pulsing_l12_light_group_update_pal(Moby *moby) {
+    int *vars = moby->pvars;
     int i;
     int target_count;
     int first;
@@ -41,7 +42,7 @@ void pulsing_l12_light_group_update_pal(u8 *moby) {
     s16 *ids;
     u8 *member;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         target_count = 0;
         first = vars[3] << 24; first |= vars[2] << 16; first |= vars[1] << 8; first |= vars[0];
@@ -58,16 +59,16 @@ void pulsing_l12_light_group_update_pal(u8 *moby) {
             } while (1);
         }
         if (vars[9]) {
-            STUB_printf(g_str_pulsing_light_debug_a, *(s16 *)(moby + 0xB2));
+            STUB_printf(g_str_pulsing_light_debug_a, moby->uid);
             func_L12_0031E1D0(moby, 2, -1);
         } else {
-            STUB_printf(g_str_pulsing_light_debug_b, *(s16 *)(moby + 0xB2));
+            STUB_printf(g_str_pulsing_light_debug_b, moby->uid);
             func_L12_0031E1D0(moby, 1, -1);
         }
         break;
     case 1:
-        if (moby_count_group_not_in_state(moby[0x21], -1) >= 2) {
-            ids = g_moby_l12_group_lists[moby[0x21]];
+        if (moby_count_group_not_in_state(moby->group, -1) >= 2) {
+            ids = g_moby_l12_group_lists[moby->group];
             do {
                 member = g_moby_list_start[0] + ((*(u16 *)ids & 0x7FFF) << 8);
                 if (member[0x31]) {

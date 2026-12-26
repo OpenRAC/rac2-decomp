@@ -2,6 +2,7 @@
 /* func_PAL_L19_003D6F70, the PAL copy of func_L19_003D2E38: the same C at 50 Hz, with the callees'
    PAL names, the frame counts and tuning values scaled by 5/6 and the per-frame steps by 6/5. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
 extern int g_hero_l19_mode[] __attribute__((sda));
@@ -58,25 +59,25 @@ typedef struct {
     int sound;
 } GrelbinState;
 
-void infiltrator_ball_update_pal(char *moby)
+void infiltrator_ball_update_pal(Moby *moby)
 {
     GrelbinState *puzzle;
     int i, sound, kind;
 
-    puzzle = *(GrelbinState **)(moby + 0x68);
+    puzzle = moby->pvars;
     if (g_hero_l19_mode[0] != 7) {
-        if (*(unsigned char *)(moby + 0x20))
+        if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
     }
     ApproachValue(g_infiltrator_ball_value, 0.0f, 0.20000002f);
     g_infiltrator_state_flags[0] = 1;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
         path_puzzle_init_pal(moby);
-        *(unsigned short *)(moby + 0x34) |= 0x100;
+        moby->flags |= 0x100;
         ComputePathPuzzleTurn(moby);
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;
@@ -151,24 +152,24 @@ void infiltrator_ball_update_pal(char *moby)
         break;
     case 5:
         if (flag_set_first_pending(moby))
-            *(unsigned short *)(moby + 0x96) = 100;
-        if (!*(unsigned short *)(moby + 0x96)) {
+            moby->state_time = 100;
+        if (!moby->state_time) {
             g_infiltrator_ball_id = 65535;
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
             goto destroy;
         }
-        (*(unsigned short *)(moby + 0x96))--;
+        (moby->state_time)--;
         break;
     }
     if (g_pad_held_flags & 16) {
-        if (*(unsigned char *)(moby + 0x20) == 5)
+        if (moby->state == 5)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
     destroy:
         request_end_slot(0, 0);
         DeleteMoby(moby);
         return;
     }
-    if (*(unsigned char *)(moby + 0x20) != 5 && puzzle->field6a)
+    if (moby->state != 5 && puzzle->field6a)
         FastDecTimer(&puzzle->field68);
     if (puzzle->field6a && puzzle->field68) {
         char *s = g_sound_state + puzzle->sound * 0x70;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_transform_joint_to_world(void *, int, void *);
+#include "structs/moby.h"
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
@@ -10,7 +10,6 @@ extern s32 PlayMobySound(s32, s32, void *);
 extern void snd_stop_voice(int);
 extern char g_sound_state[], g_hero_position[];
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(float *, const float *, const float *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -39,7 +38,7 @@ extern char g_hero_position[];
 extern void snd_stop_voice(int);
 
 /* Runs the Extermibot's electric beam: it charges, shoots out to the target, sticks to what it hits, and then pulls back. It also throws sparks where the beam lands. (PAL: 50 Hz timings) */
-void extermibot_beam_update_pal(u8 *obj) {
+void extermibot_beam_update_pal(Moby *obj) {
  float beam_start[4] __attribute__((aligned(16))),beam_end[4] __attribute__((aligned(16))),dir[4] __attribute__((aligned(16)));
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
  u8 *vars=P(obj,0x68),*other;float frac;
@@ -81,7 +80,7 @@ void extermibot_beam_update_pal(u8 *obj) {
    qcopy(vars+0x6c0,vars+0x620);
    FastVecSub(dir,vars+0x620,vars+0x610);vec_scale_to_length(dir,dir,0.040000003f);
    make_hit_descriptor(&hit,obj,0x210001,dir,(float)vars[0x34]);
-   hit.type=5;hit.flags=3;hit.id=*(u16 *)(obj+0xaa);
+   hit.type=5;hit.flags=3;hit.id=(u16)obj->oclass;
    if(CollLine(vars+0x610,vars+0x620,0,obj,&hit)) {
     part_spawn_large_spark_smoke_pal(vars+0x620,15);qcopy(vars+0x760,vars+0x620);H(vars,0x804)=0;
     if(g_hero_ground_hit.object) {

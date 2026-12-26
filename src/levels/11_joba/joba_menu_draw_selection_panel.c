@@ -1,6 +1,7 @@
 #include "names.h"
 /* Draws the menu panel: header box, value line, count line and labels. */
 #include "common.h"
+#include "structs/moby.h"
 extern void joba_menu_draw_help_prompts(void *,int);
 extern int arena_get_challenge_title_text_id(int), arena_get_challenge_flag_index(int), func_L11_00442958(int), flag_is_byte_set(void);
 extern char *GetLocalizedString(int);
@@ -78,12 +79,12 @@ static __inline__ int hud_coord(float value, float scale, float half)
    number line (hidden for the first two challenges until their flag is set), the flag's count,
    previous and next hints and three further button hints. The next hint only shows when a later
    challenge is available. */
-void joba_menu_draw_selection_panel(unsigned char *moby) {
+void joba_menu_draw_selection_panel(Moby *moby) {
     unsigned char window[32]; char buffer[64];
     unsigned char *state; char *text,*label,*unit,*line_text,*label_text,*next_hint_text,*t3,*t4,*t5; int i,value,value_y,count_y,prev_hint_y,next_hint_y,hint_y1,hint_y2,hint_y3,one,window_x,window_y,window_height; u64 header_color,value_color,count_color,prev_hint_color,next_hint_color,hint_color1,hint_color2,hint_color3; float half;
     one=1;
     joba_menu_draw_help_prompts(moby,1);
-    state=*(unsigned char **)(moby+0x68);
+    state=moby->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_title_text_id(SEL)));
     window_x=hud_coord((float)g_selection_panel_x, g_hud_label_y_param, 0.5f);
     window_y=hud_coord((float)g_selection_panel_y, g_hud_label_y_param, 0.5f);

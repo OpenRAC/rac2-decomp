@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003DBB70 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -8,7 +8,6 @@
 typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_moby_l02_pool[] __attribute__((sda));
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_add_random_offset(float *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
@@ -21,7 +20,7 @@ extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, i
 
 /* Throws bursts of green glitter particles out from a part of the actor,
    drifting outward and upward. */
-void part_spawn_green_glitter(char *actor, char *baseVel) {
+void part_spawn_green_glitter(Moby *actor, char *baseVel) {
     float startPos[4];
     float vel[4];
     float endVel[4];
@@ -34,7 +33,7 @@ void part_spawn_green_glitter(char *actor, char *baseVel) {
     int colorB;
 
     for (burst = 0; burst < 30; burst++) {
-        moby_transform_joint_to_world(g_moby_l02_pool[0] + (*(int *)(*(char **)(actor + 0x68) + 0x244) << 8), 4, startPos);
+        moby_transform_joint_to_world(g_moby_l02_pool[0] + (*(int *)(actor->pvars + 0x244) << 8), 4, startPos);
         vec_add_random_offset(startPos, 0.5f);
         startPos[2] += 0.25f;
         angle = math_random_angle();

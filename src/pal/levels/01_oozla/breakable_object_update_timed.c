@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern int counter_abs __asm__("D_L01_001AEC38");
 extern int active_abs __asm__("D_L01_001B3468");
@@ -21,12 +22,12 @@ typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x
 /* Breakable object with a timed wind-down: waits for a hit, scatters debris and bolts, then hides and deletes itself after a short count (PAL copy). */
 void breakable_object_update_timed_pal(char *arg)
 {
-    char *moby = arg;
+    Moby *moby = arg;
     char *vars = *(char **)(arg + 0x68);
     float velocity[4];
     int active_count;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         g_oozla_intro_timer = g_oozla_intro_timer + 1;
         moby_set_state(moby, 1, -1);
@@ -36,11 +37,11 @@ void breakable_object_update_timed_pal(char *arg)
             g_oozla_intro_timer = counter_abs - 1;
             moby_set_state(moby, 2, -1);
         }
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         return;
     case 2:
-        FastVecScale((char *)velocity, moby + 0xD0, -0.120000005f);
-        if (*(u8 *)(moby + 0x31) != 0 && g_breakable_alpha_check_a < 0.9f &&
+        FastVecScale((char *)velocity, moby->rot_rows[1], -0.120000005f);
+        if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f &&
             g_breakable_alpha_check_b < 0.9f && (active_count = g_breakable_count, active_count < g_breakable_active_limit)) {
             part_spawn_masked_debris_pal(moby, 0x3FF, velocity, 1.0f, 3.0f, 2.0f, 4.0f, 0xFF);
         } else {

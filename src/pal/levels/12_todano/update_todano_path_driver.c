@@ -1,6 +1,7 @@
 /* func_PAL_L12_0041E358, the PAL copy of func_L12_004190A8: the same C, where rename func_L12_00418D20 becomes func_PAL_L12_0041DFD0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L12_003E0858 becomes func_PAL_L12_003E4AC8; rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002A6C58 becomes func_PAL_002A7650. */
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad[0x50];
@@ -225,9 +226,9 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         effect_slot = moby_get_hit(self,0x10000,0);
         if (effect_slot) {
-            u8 *owner = *(u8 **)(effect_slot+0x20);
+            Moby *owner = *(u8 **)(effect_slot+0x20);
             accepted = 0;
-            if (owner && (*(s16 *)(owner+0xAA) == MOBY_CLASS_PROTOPET || *(s16 *)(owner+0xAA) == 0xF9E /* moby class 3998 */))
+            if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xF9E /* moby class 3998 */))
                 accepted = 1;
             if (!accepted) {
                 SpawnExplosionEffects_pal(self,self->position,0,0,0,10,3,9,4,2,9,0,-1,15,1,1,-1,0,0x810001);

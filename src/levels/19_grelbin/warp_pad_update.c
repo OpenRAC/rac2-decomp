@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad[0x1E0];
@@ -22,34 +23,34 @@ extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void snd_stop_voice(int);
 
 /* Per-frame update for a warp pad (class 3804). It shows a prompt near the hero, and when the button is pressed it fades out, moves the hero to the target spot, and fades back in. */
-void warp_pad_update(char *moby)
+void warp_pad_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *target;
     unsigned timer;
     int waiting;
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x30) = 255;
+    if (moby->state == 0) {
+        moby->update_dist = 255;
         moby_set_state(moby, 1, -1);
         *(int *)(vars + 0x18) = -1;
     }
-    if (*(u8 *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         if (hero_is_current_selected_id(moby)) {
             if (*(int *)(vars + 8) == 0) TryClaimNotice(8, 0x27FA, 1);
             else if (*(int *)(vars + 8) == 1) TryClaimNotice(8, 0x27FC, 1);
             else TryClaimNotice(8, 0x27F9, 1);
             if ((g_pad_held_flags[0] & 0x10) && g_warp_state == 8 && g_hero_state.state == 0 && *(short *)(g_hero_ptr_table[0]+0x86) != 5) {
-                *(u16 *)(moby + 0x96) = 0;
+                moby->state_time = 0;
                 g_hero_state.state = 2;
                 moby_set_state(moby, 2, -1);
             }
         }
     }
-    if (*(u8 *)(moby + 0x20) == 2) {
+    if (moby->state == 2) {
         ApproachValue(&g_warp_pad_glow_amount, 1.0f, 0.033333335f);
-        timer = *(u16 *)(moby + 0x96);
+        timer = moby->state_time;
         waiting = timer++ < 0x20;
-        *(u16 *)(moby + 0x96) = timer;
+        moby->state_time = timer;
         if (!waiting) {
             target = g_linked_object_table + (*(int *)(vars + 4)<<7);
             g_hero_state.a = 0;
@@ -60,7 +61,7 @@ void warp_pad_update(char *moby)
             moby_set_state(moby, 3, -1);
         } else g_hero_state.state = 2;
     }
-    if (*(u8 *)(moby + 0x20) == 3) {
+    if (moby->state == 3) {
         ApproachValue(&g_warp_pad_glow_amount, 0.0f, 0.033333335f);
         if (g_warp_pad_glow_amount <= 0.0f) {
             g_warp_pad_glow_amount = 0.0f;

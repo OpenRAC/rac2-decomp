@@ -1,13 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00418DC0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef int s32;
-typedef short s16;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void FastVecSub(float *, const float *, const float *);
@@ -27,19 +25,19 @@ extern s32 mothership_is_value_not_in_slots(s32 arg0);
 /* Finds the point, over the 47 listed path pieces, nearest to a probe point 4 units from the
    moby on its far side from the hero. Each closer point found pushes its piece into the history
    and stores the point number at pvars+0x396; onlyAllowed skips pieces held in other slots. */
-void mothership_pick_nearest_path_point(char *moby, s32 onlyAllowed) {
+void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
     extern void mothership_push_path_history();
     struct {
         TI128 a;
         float b[4];
     } probe;
-    char *position = moby + 0x10;
+    char *position = moby->position;
     char *pvars;
     char *piece_ids;
     float best_distance;
     s32 i;
 
-    pvars = *(char **)(moby + 0x68);
+    pvars = moby->pvars;
     probe.a = *(TI128 *)position;
     FastVecSub(probe.b, (float *)position, (float *)g_hero_position);
     piece_ids = pvars + 0x230;

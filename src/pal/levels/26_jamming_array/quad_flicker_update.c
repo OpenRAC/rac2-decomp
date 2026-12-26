@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 extern void moby_set_state(unsigned char *, int, int);
 extern float math_random_float_range(float, float);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -12,14 +11,14 @@ typedef struct { float f[2]; float g[2]; } Counters;
 
 /* Flickers a pair of quads: in state 1 it advances two counters at the flicker rate and draws the double layer quad mesh (PAL: 50 Hz timing). */
 void quad_flicker_update_pal(char *moby_arg) {
-    char *moby = moby_arg;
-    char *vars = *(char **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    char *vars = moby->pvars;
     int i;
     int j;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         moby_set_state((unsigned char *)moby, 1, -1);
         *(int *)vars = 0;
         *(float *)(vars + 4) = 0.5f;

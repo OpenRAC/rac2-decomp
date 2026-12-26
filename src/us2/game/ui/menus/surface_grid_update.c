@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef int s32;
-typedef unsigned char u8;
 typedef struct { float x, y, z, w; } V4;
 extern s32 log2dim(s32 value);
 typedef struct {
@@ -38,9 +36,9 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
 
 
 /* Resolve the player onto the surface grid and blend their height into it. */
-void surface_grid_update_us2(char *object)
+void surface_grid_update_us2(Moby *object)
 {
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     float center, ceiling, blend;
     int index;
     if (*(int *)(state+0x98)==-1) {

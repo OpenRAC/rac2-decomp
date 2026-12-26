@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_003EEDC0, the PAL copy of func_L09_003EA798: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Its caller func_L09_003EAA18 is in L09_002B7238-g8.c; this unit of its own keeps that
    call external, since PAL has func_L09_003EAA18 in C but not this function. */
@@ -82,13 +83,13 @@ typedef struct {
    The store order is the one sched1 (stores ending a constant's life first) and sched2
    (stores with more dependants first, 0x50 being the 34th memory reference) turn into
    retail's sequence. */
-void walker_init_pal(char *object) {
-    DobboMoverState *state = *(DobboMoverState **)(object + 0x68);
-    char *pos = object + 0x10;
+void walker_init_pal(Moby *object) {
+    DobboMoverState *state = object->pvars;
+    char *pos = object->position;
     int entry;
 
     qcopy((char *)state + 0x330, pos);
-    qcopy((char *)state + 0x340, object + 0xF0);
+    qcopy((char *)state + 0x340, object->rot);
     state->f48 = FloatToInt(25.0f);
     state->f4A = FloatToInt(19.2f);
     state->f1EC = 4;

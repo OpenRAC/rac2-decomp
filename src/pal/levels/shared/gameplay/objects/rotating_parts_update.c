@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_003EF3D8, the PAL copy of func_L00_003EB0C0: the same C at 50 Hz (rates scale
    by 6/5), where the entry count goes from 80 to 79 and the freed last slot, entries + 79 * 0x50,
@@ -48,22 +48,22 @@ typedef struct {
 } State;
 
 /* Updates an object made of several parts that spin, and keeps its parts turning (PAL: 50 Hz rates). */
-void rotating_parts_update_pal(char *self)
+void rotating_parts_update_pal(Moby *self)
 {
     float angles[4];
     char mat[48];
-    State *vars = *(State **)(self + 0x68);
+    State *vars = self->pvars;
     int i;
     int last;
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         if (vars->id == -1)
             break;
         {
             /* An int, not a byte constant: reload would otherwise reuse the -1 still in $v0. */
             int alpha = 255;
-            *(unsigned char *)(self + 0x30) = alpha;
+            self->update_dist = alpha;
         }
         BuildObjectAttachmentTransforms(self, vars->entries, 79, *((int *)&vars->id + 1), *(int *)&vars->id, vars->flags, 7, 0);
         if (!vars->present) {
@@ -72,14 +72,14 @@ void rotating_parts_update_pal(char *self)
         }
         if (!vars->mode) {
             vars->update = 1;
-            *(unsigned short *)(self + 0x34) |= 0x104;
-            euler_rotation_basis(self + 0xC0, self + 0xF0);
+            self->flags |= 0x104;
+            euler_rotation_basis(self->rot_rows, self->rot);
         }
-        vars->height = *(float *)(self + 0x18);
+        vars->height = self->position[2];
         if (vars->firstAngle != 0.0f)
             vars->firstAngle *= 0.01745329424738884f;
         vars->firstVelocity = FastSin(vars->firstAngle) * vars->firstSpeed;
-        self[0x20] = 1;
+        self->state = 1;
         break;
     case 1:
         if (g_tutorial_points != vars->level)
@@ -91,16 +91,16 @@ void rotating_parts_update_pal(char *self)
             moby_scale_owner_words_by_angles(self, vars->secondSpeed * 0.01745329424738884f, &vars->secondAngle,
                           vars->secondStep * 0.0003490659f, &vars->secondVelocity, 0.0069813184f);
             if (vars->update)
-                euler_rotation_basis(self + 0xC0, self + 0xF0);
+                euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (!vars->mode) {
             angles[0] = vars->angles[0] * 0.0003490659f;
             angles[1] = vars->angles[1] * 0.0003490659f;
             angles[2] = vars->angles[2] * 0.0003490659f;
             euler_rotation_basis(mat, angles);
-            multiply_matrix3x3(self + 0xC0, self + 0xC0, mat);
+            multiply_matrix3x3(self->rot_rows, self->rot_rows, mat);
             if (vars->secondStep > 0.0f)
-                mat_get_euler_angles(self + 0xC0, self + 0xF0);
+                mat_get_euler_angles(self->rot_rows, self->rot);
         } else {
             i = 0;
             do {

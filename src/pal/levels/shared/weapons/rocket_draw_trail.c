@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char *level_get_slot_body(int id, int index);
 extern void table_clear_entry_flag(int index);
@@ -25,7 +25,7 @@ extern int FloatToInt(float a);
    the object's record. */
 void rocket_draw_trail_pal(void *moby)
 {
-    unsigned char *self = moby;
+    Moby *self = moby;
     unsigned char *rec;
     int handle;
     int flags;
@@ -35,7 +35,7 @@ void rocket_draw_trail_pal(void *moby)
     unsigned int c1;
     unsigned int c2;
 
-    rec = *(unsigned char **)(self + 0x68);
+    rec = self->pvars;
     handle = level_get_slot_body(*(int *)(rec + 0x50), *(int *)(rec + 0x3C));
     if (handle == 0) {
         table_clear_entry_flag(*(int *)(rec + 0x6C));

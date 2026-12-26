@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 extern float FastVecLength(void *);
@@ -22,14 +23,14 @@ extern u8 g_exhaust_particle_settings_alt[16] __attribute__((sda));
 extern u8 g_exhaust_particle_settings[16] __attribute__((sda));
 /* Sprays two kinds of exhaust particles from a spot on the object; the faster it
    moves, the more it makes. */
-void part_l18_spawn_exhaust(u8 *moby,void *offset) {
+void part_l18_spawn_exhaust(Moby *moby,void *offset) {
  float direction[4],velocity[4],position[4],drift[4];
  float speed;
  int i;
- matrix_mul_vec3(position,offset,moby+0xc0);
- FastVecAdd(position,moby+0x10,position);
- qcopy(direction,moby+0xc0);
- speed=FastVecLength(*(u8 **)(moby+0x68)+0x80);
+ matrix_mul_vec3(position,offset,moby->rot_rows);
+ FastVecAdd(position,moby->position,position);
+ qcopy(direction,moby->rot_rows);
+ speed=FastVecLength(moby->pvars+0x80);
  { float r=math_random_float_range(0.0f,0.1f); speed*=5.0f; speed/=g_leader_exhaust_speed*0.0166666675f; speed+=r; }
  if(speed>1.0f) speed=1.0f;
  else if(speed<0.0f) speed=0.0f;

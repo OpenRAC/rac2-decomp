@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
@@ -32,7 +33,6 @@ extern void DrawShrinkingMobyRings(char *);
 extern int IsPointInCuboid(void *, int);
 extern void moby_show_with_linked_parts(char *), level_apply_table_entry(char *), moby_position_carried_objects(char *);
 extern void moby_set_state(char *, int, int);
-extern char *CreateMoby(int);
 extern float FastAddRotations(float, float);
 extern int PlayMobySound(int, int, char *);
 extern void hero_start_target_state(void *, int, float);
@@ -56,13 +56,13 @@ typedef struct {
  int x38, x3C, x40, x44, x48, x4C, x50;
 } CarryData;
 /* Updates the Teleporter: spawns three spinning child objects, waits for the hero to press the button at the pad, then moves the hero to the linked teleporter. */
-void teleporter_l01_update(char *moby)
+void teleporter_l01_update(Moby *moby)
 {
- CarryData *vars = *(CarryData **)(moby+0x68);
+ CarryData *vars = moby->pvars;
  int done=0, i, result;
  char **p;
  float v[4];
- unsigned short flags = *(u16 *)(moby+0xB2);
+ unsigned short flags = (u16)moby->uid;
  if (g_level_save_state_backup.disabled[(short)flags]) goto completed;
  {
   int saved_bits = (u8)g_moby_nibble_table[((short)flags>>1)+(g_current_map_index<<10)];
@@ -76,33 +76,33 @@ flags_checked:
  done=!!done;
  if (vars->event!=-1 && !done && IsPointInCuboid(g_hero_position,vars->event)) {
   done=1; moby_increment_saved_switch_counter(moby); moby_show_with_linked_parts(moby);
-  if (*(u8 *)(moby+0x20)==5) moby_set_state(moby,1,-1);
+  if (moby->state==5) moby_set_state(moby,1,-1);
  }
  if (vars->x3C) {
   if (!g_player_stats[0xA]) {
-   *(u16 *)(moby+0x34)|=0x41;
-   *(int *)(moby+0x98)=0;
+   moby->flags|=0x41;
+   moby->collision=0;
    return;
   }
-  *(int *)(moby+0x98)=*(int *)(*(char **)(moby+0x24)+0x10);
-  *(u16 *)(moby+0x34)&=0xFFBE;
+  moby->collision=*(int *)(moby->pclass+0x10);
+  moby->flags&=0xFFBE;
  }
- if (*(u16 *)(moby+0x96)<0x7FFD) ++*(u16 *)(moby+0x96);
- switch (*(u8 *)(moby+0x20)) {
+ if (moby->state_time<0x7FFD) ++moby->state_time;
+ switch (moby->state) {
  case 0: {
   int i;
   char **p;
-  *(u8 *)(moby+0x30)=255;
+  moby->update_dist=255;
   for(i=0;i<3;i++) {
    char **p=vars->children+i;
    *p=CreateMoby(0x13B /* moby class 315 */);
    if(*p) {
     *(u16 *)(*p+0x32)=0x40; *(u8 *)(*p+0x31)=1;
     *(u64 *)(*p+0x38)=*(u64 *)(g_hero_state.model+0x38);
-    *(u16 *)(*p+0x34)=*(u16 *)(moby+0x34);
-    qcopy_nc(*p+0x10, moby+0x10);
-    qcopy_nc(*p+0xF0, moby+0xF0);
-    *(u8 *)(*p+0x30)=*(u8 *)(moby+0x30);
+    *(u16 *)(*p+0x34)=moby->flags;
+    qcopy_nc(*p+0x10, moby->position);
+    qcopy_nc(*p+0xF0, moby->rot);
+    *(u8 *)(*p+0x30)=moby->update_dist;
     if(*(char **)(*p+0x68)) **(char ***)(*p+0x68)=moby;
     *(float *)(*p+0xF8)=FastAddRotations(*(float *)(*p+0xF8),i*2.0943954f);
    }
@@ -115,7 +115,7 @@ flags_checked:
 }
  }
  case 6:
-  if(*(u8 *)(moby+0x21)!=255) moby_set_state_in_list(*(u8 *)(moby+0x21),1);
+  if(moby->group!=255) moby_set_state_in_list(moby->group,1);
   moby_set_state(moby,1,-1);
   
  case 1:
@@ -128,8 +128,8 @@ flags_checked:
   if(!(g_pad_held_flags&0x10)) break;
   PlayMobySound(0,0,moby); moby_set_state(moby,2,-1);
   vars->x2C=0; vars->x30=-1; vars->x28=0;
-  hero_start_target_state(moby+0x10,0,*(float *)(moby+0xF8));
-  coll_sweep_from_object(moby,moby+0x10,0x10000,0,1,0,1.5f,20.0f,1.0f);
+  hero_start_target_state(moby->position,0,moby->rot[2]);
+  coll_sweep_from_object(moby,moby->position,0x10000,0,1,0,1.5f,20.0f,1.0f);
   break;
  case 7:
   if(vars->x20<1.0f) {
@@ -154,7 +154,7 @@ flags_checked:
   } else if(!(mode==4 && vars->x20>0.25f)) {
    if(result==2) { vars->x34=1.95f; moby_set_state(moby,3,-1); }
    else if(!result) moby_set_state(moby,4,-1);
-   else if(*(u16 *)(moby+0x96)>=361) { hero_set_move_state_by_speed(); vars->x34=1.95f; moby_set_state(moby,3,-1); }
+   else if(moby->state_time>=361) { hero_set_move_state_by_speed(); vars->x34=1.95f; moby_set_state(moby,3,-1); }
    }
   }
   moby_position_carried_objects(moby);

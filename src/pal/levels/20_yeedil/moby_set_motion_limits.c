@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float g_motion_limit_speed __attribute__((sda));
 extern float g_motion_limit_accel __attribute__((sda));
@@ -21,8 +21,8 @@ extern float g_motion_range_angle __attribute__((sda));
 extern float g_motion_range_small_angle __attribute__((sda));
 
 /* Sets the motion limits of a moby like the function above, and also stores an extra range value. (PAL) */
-void moby_set_motion_limits_range_pal(char *moby, float chase_range) {
-    char *state = *(char **)(moby + 0x68);
+void moby_set_motion_limits_range_pal(Moby *moby, float chase_range) {
+    char *state = moby->pvars;
 
     moby_set_controller_speed_limits(moby, g_motion_range_accel * 0.00040000002f,
                   g_motion_range_speed * 0.020000001f,

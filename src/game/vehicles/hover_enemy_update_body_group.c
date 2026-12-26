@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 #define H(p,o) (*(u16 *)((char *)(p)+(o)))
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 extern void hover_enemy_init(void *), moby_update_ground_check(void *), moby_transform_joint_point(void *,int,void *), vec_clear_128(void *), transform_vector(void *,void *,void *), FastVecAdd(void *,void *,void *), mat_get_euler_angles(void *,void *), moby_rotate_about_point(void *,void *,float,float,float), SetDeathBits(void *,int,int), DeleteMoby(void *), hover_enemy_alert_group(void *), group_pick_nearest_target(void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern float fast_vec_dist(void *,void *),coll_probe_ground_height_below(void *,int,float);
 extern int moby_apply_damage_to_object(void *,void *,int),CollLine(void *,void *,int,void *,int),moby_count_group_not_in_state(int,int);
@@ -26,7 +26,7 @@ void hover_enemy_update_body_group(char *self)
     float height;
     int result,kind,mode;
     short *list;
-    char *moby;
+    Moby *moby;
     if(B(self,0x20)==0) hover_enemy_init(self);
     if(B(self,0x31) && fast_vec_dist(self+0x10,g_camera_eye_state)<24.0f) {
         moby_update_ground_check(self);
@@ -77,7 +77,7 @@ void hover_enemy_update_body_group(char *self)
             list=g_moby_group_lists[B(self,0x21)];
             do {
                 moby=g_moby_pool_start+((*list&0x7FFF)<<8);
-                if(*(short *)(moby+0xAA)==0x9B4 /* moby class 2484 */ && I(P(moby,0x68),0x2A4)==0) {
+                if(moby->oclass==0x9B4 /* moby class 2484 */ && I(P(moby,0x68),0x2A4)==0) {
                     I(P(moby,0x68),0x2A4)=1;
                     goto done_list;
                 }

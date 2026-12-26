@@ -2,6 +2,7 @@
 /* func_PAL_L01_003DE970, the PAL copy of func_L01_003DA3F0: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "common.h"
+#include "structs/moby.h"
 extern int g_explosion_outer_count __attribute__((sda));
 extern int g_explosion_inner_count __attribute__((sda));
 extern int g_explosion_particle_life __attribute__((sda));
@@ -33,18 +34,18 @@ extern int FloatToInt(float);
 extern void *part_spawn_trail(void *,void *,void *,int,int,int,int,int,int);
 extern void SpawnExplosionEffects(void *,void *,int,int,int,int,int,int,int,int,int, int, float, float,float, float,float, float,float);
 /* Emits randomized particle trails, then the owner's explosion effect. */
-void part_l01_spawn_explosion_particles_pal(u8 *moby, void *direction)
+void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     int i, j, color_a, color_b, life;
     float angle, speed, rise, spread, scale, lifetime, maximum;
     u8 *position;
 
     for (i = 0; i < g_explosion_outer_count; i++) {
-        position = moby + 0x10;
+        position = moby->position;
         qcopy(pos, position);
         vec_add_random_offset(pos, g_explosion_pos_offset_a);
         pos[2] += 0.25f;

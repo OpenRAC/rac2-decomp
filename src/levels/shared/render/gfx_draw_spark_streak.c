@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword bits; float f[4]; } Vector4;
@@ -28,11 +29,11 @@ extern unsigned int g_spark_streak_outer_color __attribute__((sda));
 /* The func_L09_003AF9E8 spark with its colours from two level words (the second one's
    edge masked to RGB) and the owner's scale at +0x60. */
 /* Draws a short bright spark streak starting at a point, with a wider glow behind it. */
-void gfx_draw_spark_streak(char *object, Vector4 *start)
+void gfx_draw_spark_streak(Moby *object, Vector4 *start)
 {
     Beam first, second;
     Vector4 basis[4], end, nearSize, farSize;
-    char *work = *(char **)(object + 0x68);
+    char *work = object->pvars;
     float width;
     unsigned long test;
 

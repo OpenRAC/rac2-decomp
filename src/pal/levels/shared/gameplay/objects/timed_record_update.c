@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void part_update_scrolling_effect(char *object);
 extern void FastVecAdd(char *out, char *first, char *second);
 extern void projectile_check_hit_explode_pal(char *a0, char *a1);
@@ -12,22 +13,22 @@ extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
  * state-1 body (a 16-byte copy of the record's vector, the pair update and the shared sub-object
  * test that promotes the record to state 2); state 2 destroys the record and returns; every other
  * state, and the end of the state-1 body, re-arms the record through the level callback. */
-void timed_record_update_pal(char *moby)
+void timed_record_update_pal(Moby *moby)
 {
-    char *handle = *(char **)(moby + 0x68);
+    char *handle = moby->pvars;
     char local[16];
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
     case 1: {
-        char *p = moby + 0x10;
+        char *p = moby->position;
 
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode_pal(moby, local);
         if (fast_dec_word_timer(handle + 0x10) != 0)
-            *(unsigned char *)(moby + 0x20) = 2;
+            moby->state = 2;
         break;
     }
     case 2:

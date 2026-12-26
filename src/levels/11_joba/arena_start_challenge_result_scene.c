@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_game_flag_table[0x100];
 
@@ -46,8 +46,8 @@ extern int MemcardSave(int, int);
    func_L00_0030C7F8(0x168). For a1 == 10
    with the once-only byte clear it sets it, starts func_002E5E58 and raises D_001A903C. */
 /* Starts the scene that follows a finished challenge and records that the challenge was done. */
-void arena_start_challenge_result_scene(char *obj, int challengeIndex) {
-    char *state = *(char **)(obj + 0x68);
+void arena_start_challenge_result_scene(Moby *obj, int challengeIndex) {
+    char *state = obj->pvars;
     int saved;
     int score;
 

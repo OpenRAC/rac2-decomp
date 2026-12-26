@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vec73E8;
@@ -22,7 +23,7 @@ extern void draw_world_quad(void *, void *, int);
    The spelling of each access picks retail's addresses: `p + i` keeps the frame offset out of
    the index sum, `&p[i + 1]` folds it into the base, and one `side` array (left edge, then right
    edge) shares its base, so the right-edge store joins the points' induction variable. */
-void racer_draw_trail(u8 *obj)
+void racer_draw_trail(Moby *obj)
 {
     Packet73E8 pkt;
     float cam[12];
@@ -34,7 +35,7 @@ void racer_draw_trail(u8 *obj)
     Vec73E8 normal;
     Vec73E8 tangent;
     Vec73E8 d;
-    u8 *vars = *(u8 **)(obj + 0x68);
+    u8 *vars = obj->pvars;
     int point_count;
     int i;
     int j;
@@ -49,7 +50,7 @@ void racer_draw_trail(u8 *obj)
     point_count = *(short *)(vars + 0x32);
     if (point_count > 30)
         point_count = 30;
-    pts[0].quad = *(Quad *)(obj + 0x10);
+    pts[0].quad = *(Quad *)obj->position;
     off.quad = *(Quad *)vars;
     for (j = 1; j < point_count; j++) {
         (pts + j)->quad = pts[j - 1].quad;

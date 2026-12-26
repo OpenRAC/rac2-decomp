@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 extern char g_hero_state[];
 extern char *g_carried_marker_cam_slot __attribute__((sda));
@@ -97,16 +98,16 @@ extern void level_capture_checkpoint_state(char *a0, char *a1);
 extern int MemcardSave(s32 a0, s32 a1);
 
 /* Per-frame update for a warp trigger (class 4711). When triggered it fades the screen and moves the hero to a linked spot. (PAL version) */
-void warp_trigger_update_pal(char *moby)
+void warp_trigger_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     u8 id;
 
     moby_reset_matching_effects(moby);
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         if (g_warp_trigger_flags[0] != 0) {
             DeleteMoby(moby);
         } else {
@@ -128,8 +129,8 @@ void warp_trigger_update_pal(char *moby)
     case 2:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode == 2) {
-            *(u8 *)(moby + 0x31) = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (game_is_either_mode_two() == 0) {
             g_glow_state_flags[1] = 0;
@@ -137,10 +138,10 @@ void warp_trigger_update_pal(char *moby)
             snd_play_indexed_pal(0x14);
             hero_reset_position_and_direction_pal(g_linked_object_table[0] + (*(s32 *)(vars + 0x120) << 7) + 0x30,
                         g_linked_object_table[0] + (*(s32 *)(vars + 0x120) << 7) + 0x70, 0, 1);
-            *(u16 *)(moby + 0x34) &= 0xFFFE;
-            *(u8 *)(moby + 0x31) = 1;
-            if (*(u8 *)(moby + 0xB0) != 0xFF) {
-                id = *(u8 *)(moby + 0xB0);
+            moby->flags &= 0xFFFE;
+            moby->in_view = 1;
+            if (moby->mission != 0xFF) {
+                id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     moby_mark_table_entry_flagged(id);
                 level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);

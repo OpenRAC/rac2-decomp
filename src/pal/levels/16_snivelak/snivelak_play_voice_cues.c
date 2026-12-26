@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef signed short s16;
-typedef signed int s32;
+#include "common.h"
+#include "structs/moby.h"
+
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
 extern s32 g_snivelak_attach_offset __attribute__((sda));
 extern s32 g_snivelak_voice_cue_count __attribute__((sda));
@@ -22,13 +20,13 @@ extern s32 math_random_int_range(s32, s32);
 
 /* Raises the level's one-shot flag while the counter is low, then hands the sub-object
    its tail record. */
-void snivelak_play_voice_cues_pal(u8 *moby)
+void snivelak_play_voice_cues_pal(Moby *moby)
 {
     u8 *state;
     u8 *hero;
     u8 *cues;
 
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     hero = g_hero_l16_moby;
     if (*(s32 *)(hero + 0x2294) == 0x39) {
         if (*(s32 *)(hero + 0x1B8) == 0) {

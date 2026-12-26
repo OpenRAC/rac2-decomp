@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L01_003E0710, the PAL copy of func_L01_003DC078: the same C, where speeds and
    accelerations grow by 6/5, and particle lifetimes take (x * 5 + 2) / 6 for 50 Hz. */
@@ -12,35 +13,34 @@ extern f32 math_random_float_range(f32, f32);
 extern f32 fast_arc_tan(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 FastAddRotations(f32, f32);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern s32 func_001163B0(void);
 extern s32 FloatToInt(f32);
 extern u8 *part_spawn_trail(void *, void *, void *, u32, u32, s32, s32, s32, s32);
 
-void muckdweller_fire_spit_shot_pal(u8 *moby, s32 skip) {
+void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 end[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
     f32 particle_pos[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(moby + 0x10, *(u8 **)(state + 0x2F0) + 0x10);
-    height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - *(f32 *)(moby + 0x18);
-    angle = fast_subtract_rotations(fast_arc_tan(distance, height), *(f32 *)(moby + 0xF4));
+    distance = vec_distance_xy(moby->position, *(u8 **)(state + 0x2F0) + 0x10);
+    height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - moby->position[2];
+    angle = fast_subtract_rotations(fast_arc_tan(distance, height), moby->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
-    angle = FastAddRotations(angle, *(f32 *)(moby + 0xF4));
-    yaw = *(f32 *)(moby + 0xF8);
+    angle = FastAddRotations(angle, moby->rot[1]);
+    yaw = moby->rot[2];
 
     moby_transform_joint_to_world(moby, 0, pos);
-    vec_scale_to_length(offset, moby + 0xC0, -0.4f);
+    vec_scale_to_length(offset, moby->rot_rows, -0.4f);
     FastVecAdd(pos, pos, offset);
-    vec_scale_to_length(offset, moby + 0xE0, 0.3f);
+    vec_scale_to_length(offset, moby->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, offset);
 
     if (*(s16 *)(*(u8 **)(state + 0x2F0) + 0xAA) == 0xB1A) {

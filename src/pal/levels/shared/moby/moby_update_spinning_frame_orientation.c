@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float g_spinning_moby_rot_rate __attribute__((sda));
 extern void vec_scale_to_length(void *, void *, float);
@@ -12,10 +12,10 @@ extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_beam_effect_passes(int);
 
 /* Rebuilds the record's second frame and folds the resident angle step in. */
-void moby_update_spinning_frame_orientation_pal(char *moby) {
+void moby_update_spinning_frame_orientation_pal(Moby *moby) {
     float buf[4];
-    char *vars = *(char **)(moby + 0x68);
-    char *moby_pos = moby + 0x10;
+    char *vars = moby->pvars;
+    char *moby_pos = moby->position;
     char *vars_pos = vars + 0x10;
 
     vec_scale_to_length(buf, vars + 0x40, 1.0f);

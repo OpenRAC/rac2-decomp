@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_hero_position[];
 extern u32 g_current_map_index MACRO_ADDR;
 extern s32 g_bolt_amount_by_level[];
@@ -48,7 +49,8 @@ void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int 
                        float radius, float speed, float low_scale, float high_scale)
 {
     Vector velocity, position, rotation, random_rotation;
-    char *effect, *payload;
+    Moby *effect;
+    char *payload;
     int kind, variant;
     int r, g, b, t;
     u32 packed;
@@ -71,14 +73,14 @@ void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int 
         effect = cam_moby_create_pal(owner, kind, 0x43e, variant, &position, &rotation, &velocity,
                                0xff, 180.0f, life);
         if (effect != 0) {
-            *(void (**)(char *))(effect + 0x64) = glow_fade_update_pal;
+            *(void (**)(char *))&effect->update = glow_fade_update_pal;
             r = color & 0xff;
             t = (unsigned int)color >> 24;
-            *(float *)(effect + 0x2c) = *(float *)(*(char **)(effect + 0x24) + 0x24)
+            effect->scale = *(float *)(effect->pclass + 0x24)
                                         * math_random_float_range(low_scale, high_scale);
             b = (color >> 16) & 0xff;
             g = (color >> 8) & 0xff;
-            payload = *(char **)(effect + 0x68);
+            payload = effect->pvars;
             set_moby_color(effect, r, g, b);
             ((unsigned char *)effect)[0x23] = t;
             if (r != g || r != b)

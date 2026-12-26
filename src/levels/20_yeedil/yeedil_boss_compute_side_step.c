@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char reserved00[0x30]; float point[4]; char reserved40[0x40]; } HeadingReference;
 extern HeadingReference *g_linked_moby_table;
@@ -12,18 +13,18 @@ extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Works out a spot beside a path point, to the side of the direction toward the hero, for the enemy to walk to. */
-void yeedil_boss_compute_side_step(char *object, float *output)
+void yeedil_boss_compute_side_step(Moby *object, float *output)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float towardHero, heading;
     unsigned int index;
     float y;
     HeadingReference *reference;
-    towardHero = fast_arc_tan(g_hero_state.position[0] - *(float *)(object + 0x10),
-        g_hero_state.position[1] - *(float *)(object + 0x14));
+    towardHero = fast_arc_tan(g_hero_state.position[0] - object->position[0],
+        g_hero_state.position[1] - object->position[1]);
     index = *(unsigned int *)(state + 0x230);
-    heading = fast_arc_tan(g_linked_moby_table[index].point[0] - *(float *)(object + 0x10),
-        g_linked_moby_table[index].point[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_linked_moby_table[index].point[0] - object->position[0],
+        g_linked_moby_table[index].point[1] - object->position[1]);
     if (0.0f < fast_subtract_rotations(towardHero, heading))
         heading = fast_subtract_rotations(heading, 1.5707964f);
     else

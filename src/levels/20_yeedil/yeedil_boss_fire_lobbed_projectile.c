@@ -4,6 +4,7 @@
    right, so it cannot stay in L20_0043ECB0.c, whose other functions build
    without the flag. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 extern float FastAddRotations(float, float);
@@ -23,9 +24,9 @@ extern char g_hero_position[];
    constants are 0x3F490FDC and 0x3F060A93, one ulp above the nearest floats
    to pi/4 and pi/6, so they are written 0.78539825f and 0.52359885f. */
 /* Throws a projectile at the hero. The throw angle is kept inside a fixed range and a little randomness is added. */
-char *yeedil_boss_fire_lobbed_projectile(char *moby)
+char *yeedil_boss_fire_lobbed_projectile(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     float launch_pos[4];
     float launch_velocity[4];
     float spread[4];
@@ -46,7 +47,7 @@ char *yeedil_boss_fire_lobbed_projectile(char *moby)
         else if (aim_angle < 0.52359885f)
             aim_angle = 0.52359885f;
     }
-    heading = FastAddRotations(aim_angle, *(float *)(moby + 0xF8));
+    heading = FastAddRotations(aim_angle, moby->rot[2]);
     launch_velocity[0] = FastCos(heading) * 0.16666667f;
     launch_velocity[1] = FastSin(heading) * 0.16666667f;
     launch_velocity[2] = -0.033333335f;

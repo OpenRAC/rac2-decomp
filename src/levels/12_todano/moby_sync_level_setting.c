@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_todano_frame_counter;
 extern s8 ref_L12_003A6EF8_01[];
@@ -30,13 +31,13 @@ extern void ref_L12_003A6EF8_02(void *, void *, s32 *);
 
 /* Checks a level-wide setting and, when it differs from the one this object remembers, saves
    the new one and calls a callback for the object. */
-void moby_sync_level_setting(void *moby) {
+void moby_sync_level_setting(Moby *moby) {
     s32 *current;
     s8 *vars;
 
-    if (*(u8 *)((s8 *)moby + 0x21) != 0xFF) {
+    if (moby->group != 0xFF) {
         s32 wanted  = g_todano_frame_counter;
-        vars = *(s8 **)((s8 *)moby + 0x68);
+        vars = moby->pvars;
         if (wanted != 0) {
             current = *(s32 **)(vars + 8);
             if (wanted != *current) {

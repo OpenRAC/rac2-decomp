@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 typedef int Quadword __attribute__((mode(TI)));
@@ -22,7 +22,7 @@ extern GameState g_hero_state;
 
 /* Hand-adapted from func_002AE8C0. */
 /* Moves a wandering enemy: picks a new heading when its timer runs out, turns away from walls and edges, and turns away from the hero when close. */
-void enemy_update_wander_heading(char *obj, char *wander, char *context)
+void enemy_update_wander_heading(Moby *obj, char *wander, char *context)
 {
     char *selfPos;
     float probePoint[4];
@@ -35,23 +35,23 @@ void enemy_update_wander_heading(char *obj, char *wander, char *context)
         *(short *)(wander + 0x2A) = math_random_int_range(*(short *)(wander + 0x2C), *(short *)(wander + 0x2E));
         *(short *)(wander + 0x28) = 1;
     } else {
-        StepAngleTowardTarget((float *)(obj + 0xF8), 0, *(float *)(wander + 0x24), *(float *)(wander + 0x18));
+        StepAngleTowardTarget(&obj->rot[2], 0, *(float *)(wander + 0x24), *(float *)(wander + 0x18));
         if (FastDecTimer(wander + 0x2A) != 0)
             *(short *)(wander + 0x28) = 0;
     }
-    selfPos = obj + 0x10;
+    selfPos = obj->position;
     *(Quadword *)probePoint = *(Quadword *)selfPos;
     amount = *(float *)(context + 0x28);
     *(float *)(context + 0x28) = *(float *)(wander + 0x14);
-    probePoint[0] = probePoint[0] + FastCos(*(float *)(obj + 0xF8)) * 2.0f;
-    probePoint[1] = probePoint[1] + FastSin(*(float *)(obj + 0xF8)) * 2.0f;
+    probePoint[0] = probePoint[0] + FastCos(obj->rot[2]) * 2.0f;
+    probePoint[1] = probePoint[1] + FastSin(obj->rot[2]) * 2.0f;
     *(float *)(context + 0x28) = amount;
     blocked = moby_l01_turn_toward_target(obj, probePoint);
-    *(float *)(obj + 0x18) = coll_probe_ground_height_below(selfPos, 0, 0.5f);
+    obj->position[2] = coll_probe_ground_height_below(selfPos, 0, 0.5f);
     amount = vec_distance_xy(selfPos, wander);
     if (blocked != 0 || *(float *)(wander + 0x1C) < amount) {
-        *(float *)(wander + 0x24) = fast_arc_tan(*(float *)(wander + 0x0) - *(float *)(obj + 0x10),
-                                              *(float *)(wander + 0x4) - *(float *)(obj + 0x14));
+        *(float *)(wander + 0x24) = fast_arc_tan(*(float *)(wander + 0x0) - obj->position[0],
+                                              *(float *)(wander + 0x4) - obj->position[1]);
         *(short *)(wander + 0x2A) = math_random_int_range(30, 90);
         *(short *)(wander + 0x28) = 1;
     } else {
@@ -62,8 +62,8 @@ void enemy_update_wander_heading(char *obj, char *wander, char *context)
         if (amount < limit) {
             amount = amount / limit;
             *(float *)(wander + 0x24) = math_move_angle_toward_target(*(float *)(wander + 0x24),
-                    fast_arc_tan(*(float *)(obj + 0x10) - g_hero_state.pos[0],
-                                  *(float *)(obj + 0x14) - g_hero_state.pos[1]), amount);
+                    fast_arc_tan(obj->position[0] - g_hero_state.pos[0],
+                                  obj->position[1] - g_hero_state.pos[1]), amount);
         }
     }
 }

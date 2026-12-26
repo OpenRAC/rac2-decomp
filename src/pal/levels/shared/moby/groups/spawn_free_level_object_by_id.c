@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_level_object_count __attribute__((sda));
 extern char *g_feltzin_target_mobys;
@@ -15,10 +15,10 @@ char *SpawnFreeLevelObjectById_pal(int id, int flag)
     char *spawned = 0;
 
     for (i = 0; i < g_level_object_count; i++) {
-        char *obj = (char *)g_level_object_list[i];
-        if (*(short *)(obj + 0xAA) == id) {
+        Moby *obj = (char *)g_level_object_list[i];
+        if (obj->oclass == id) {
             short *entry;
-            int list = g_spawn_list_table[*(unsigned char *)(obj + 0x21)];
+            int list = g_spawn_list_table[obj->group];
             if (list == 0)
                 return 0;
             entry = (short *)list;

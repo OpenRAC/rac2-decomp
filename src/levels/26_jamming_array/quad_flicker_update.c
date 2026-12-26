@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Kind 0 arms the record; kind 1 advances the two wrapped counters by a sixtieth of the
    frame time, re-rolling the second one whenever the first wraps. */
-typedef unsigned char u8;
 
 extern void moby_set_state(unsigned char *, int, int);
 extern float math_random_float_range(float, float);
@@ -18,14 +17,14 @@ typedef struct { float f[2]; float g[2]; } Counters;
 /* Per-frame update for the moby of class 3217: it advances two pairs of cycling values that drive
    the flicker of the double-layer quad mesh, then asks for that mesh to be drawn. */
 void quad_flicker_update(char *moby) {
-    char *obj = moby;
-    char *vars = *(char **)(obj + 0x68);
+    Moby *obj = moby;
+    char *vars = obj->pvars;
     int i;
     int next;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
-        *(u8 *)(obj + 0x30) = 0xFF;
+        obj->update_dist = 0xFF;
         moby_set_state((unsigned char *)obj, 1, -1);
         *(int *)vars = 0;
         *(float *)(vars + 4) = 0.5f;

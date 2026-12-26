@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
@@ -23,7 +24,6 @@ extern int fast_dec_word_timer(void *);
 extern int fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int);
 extern int get_ammo(int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern int PlayMobySound(int, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_compute_aim_direction(char *, char *, float, float, float);
@@ -36,20 +36,20 @@ extern void vec_rotate_by_quaternion(void *, void *, void *);
 /* Updates the HK-22 moby (class 3310). When the fire button is pressed and the weapon is
    ready, it fires three shots in a small spread, aimed at the locked-on target if there is
    one, and starts the cooldown. */
-void hk22_update(unsigned char *object) {
-    char *state = *(char **)(object + 0x68);
+void hk22_update(Moby *object) {
+    char *state = object->pvars;
     ShotVector aim, velocity, position, direction, rotation, rotated;
     char *spawn, *target;
     unsigned int color;
     int allowed;
     float speed;
     ShotTuning *entry;
-    if (object[0x20] == 0)
-        object[0x20] = 1;
+    if (object->state == 0)
+        object->state = 1;
     ReleaseDeadOrExpiredSlots(H->ptr[2212]);
-    if (object[0x42] == object[0x43] && (object[0x60] & 2))
+    if (object->seq == object->next_seq && (object->anim_flags & 2))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
-    *(float *)(object + 0x2C) = *(float *)(*(char **)(object + 0x24) + 0x24) * g_hk22_speed_scale;
+    object->scale = *(float *)(object->pclass + 0x24) * g_hk22_speed_scale;
     g_weapon_effect_scale[0] = 0.1f;
     if (H->i[2213] == 1)
         hero_l00_set_move_state(0x1D, 1);
@@ -72,7 +72,7 @@ void hk22_update(unsigned char *object) {
             anim_start_blended_with_flags(object, 2, 0, 2, 0);
             speed = (g_weapon_l00_table + g_item_slot_to_record[0x18])->speed * 0.016666668f;
             if (H->h[4726] == 1) {
-                vec_scale_to_length(&velocity, object + 0xD0, -speed);
+                vec_scale_to_length(&velocity, object->rot_rows[1], -speed);
                 qcopy(&position, &aim);
             } else {
                 vec_scale_to_length(&velocity, &(*(ShotVector *)&H->b[0x760]), speed);
@@ -91,7 +91,7 @@ void hk22_update(unsigned char *object) {
             if (H->h[420] != 0)
                 qcopy(&direction, H->ptr[2212] + 0xE0);
             else
-                gravity_get_up_direction((char *)object + 0x10, (char *)&direction, 1);
+                gravity_get_up_direction(object->position, (char *)&direction, 1);
             math_build_axis_angle_quat(&rotation, (int)&direction, -0.122173056f);
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby(&position, &rotated, object, target);

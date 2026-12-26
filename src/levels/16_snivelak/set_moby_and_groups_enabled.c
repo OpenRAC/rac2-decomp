@@ -6,6 +6,7 @@
  * of the later walks. The $gp form in retail is only the assembler's delay-slot macro load.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct GroupPartModel {
     u8 pad00[0x10];
@@ -38,10 +39,10 @@ extern u8 g_game_flag_table[];
 #define CHILD(off) ((GroupPart *)*(u8 **)(state + (off)))
 
 /* Turns this moby, its three linked parts and its three moby groups on or off. */
-void SetMobyAndGroupsEnabled(u8 *self, s32 enable)
+void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
 {
     GroupPart *moby = (GroupPart *)self;
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     GroupPart *part;
 
     if (enable) {

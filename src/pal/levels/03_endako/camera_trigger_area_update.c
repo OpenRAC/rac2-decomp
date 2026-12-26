@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern s32  func_31BA30(s32 a0, s32 a1);
@@ -50,9 +51,9 @@ extern f32 math_approach_target_with_direction_mode(char *a0, f32 *a1, f32 a3, f
 extern void cam_set_state_rotation(char *a0);
 extern void cam_set_mode_state(s32 a0);
 
-void camera_trigger_area_update_pal(char *moby)
+void camera_trigger_area_update_pal(Moby *moby)
 {
-    L03_22C8State *vars = *(L03_22C8State **)(moby + 0x68);
+    L03_22C8State *vars = moby->pvars;
     f32 aim_pos[4] __attribute__((aligned(16)));
     f32 aim_angles[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
@@ -64,7 +65,7 @@ void camera_trigger_area_update_pal(char *moby)
     if (g_camera_trigger_active != 0) {
         return;
     }
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         if (vars->index == -1) {

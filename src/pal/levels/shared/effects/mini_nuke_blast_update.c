@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 typedef int TI4BF0 __attribute__((mode(TI)));
@@ -48,28 +49,28 @@ extern void mini_nuke_blast_draw(void *);
 typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 
 /* Updates the Mini-Nuke blast: it grows, hurts everything inside its radius, shakes the camera, then fades out and removes itself (PAL: 50 Hz timings). */
-void mini_nuke_blast_update_pal(char *object)
+void mini_nuke_blast_update_pal(Moby *object)
 {
     Vec4BF0 center, offset, query, direction;
     struct { Vec4BF0 point; char pad[8]; unsigned char type, flags; short id; int unused; int active; } hit;
     int allocation;
     int *timer;
-    State4BF0 *data = *(State4BF0 **)(object+0x68);
+    State4BF0 *data = object->pvars;
     float scale;
-    if (*(unsigned char *)(object+0x20) && !save_is_record_value(*(short *)(object+0xAA),data->handle)) goto destroy;
-    vec_transform_or_copy(object+0x10,object+0x10);
-    switch (*(unsigned char *)(object+0x20)) {
+    if (object->state && !save_is_record_value(object->oclass,data->handle)) goto destroy;
+    vec_transform_or_copy(object->position,object->position);
+    switch (object->state) {
     case 0: {
         int i;
         char *mem;
-        *(unsigned char *)(object+0x20)=1;
+        object->state=1;
         data->phase=0;
         data->timer=17;
         data->rate=0.8000001f;
         data->alpha=127;
         data->count=111;
         data->handle=AcquireEntitySlot(object,0,&allocation);
-        mem=level_get_slot_body(*(short *)(object+0xAA),data->handle);
+        mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_effect_records=mem;
         g_blast_l00_pool=(char *)mem_align_size_16((int)(mem+0x50));
         g_blast_l00_ripple_particles[0]=(int *)mem_align_size_16((int)(g_blast_l00_pool+0xA000));
@@ -78,12 +79,12 @@ void mini_nuke_blast_update_pal(char *object)
         { char *p = g_blast_l00_pool+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
         *(int *)(D_L00_001B2B50_1+0x30)=0;
-        qcopy(center,object+0x10);
-        gravity_get_up_direction(object+0x10,offset,1);
-        FastVecAdd(center,object+0x10,offset);
+        qcopy(center,object->position);
+        gravity_get_up_direction(object->position,offset,1);
+        FastVecAdd(center,object->position,offset);
         part_spawn_explosion_with_sparks_pal(object,center,-1,2.0f,20.0f);
-        blast_init_effect_record(object,17,object+0x10,data,0.20000002f);
-        part_spawn_blast_sparks_pal(object,object+0x10);
+        blast_init_effect_record(object,17,object->position,data,0.20000002f);
+        part_spawn_blast_sparks_pal(object,object->position);
         qcopy(query,center);
         query[3]=2.0f;
         if(fast_bsphere_check(query,100.0f)!=-1) {
@@ -101,10 +102,10 @@ void mini_nuke_blast_update_pal(char *object)
         timer=&data->timer;
         scale=1.0f-IntToFloat(*timer)/IntToFloat(17);
         scale*=8.0f;
-        count=coll_process_hit(object+0x10,0,object,0,scale+0.001f);
+        count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
             if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero_state.target && *(short *)(g_area_hit_targets[i]+0xAA)!=0xA5A) {
-                FastVecSub(direction,g_area_hit_targets[i]+0x10,object+0x10);
+                FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
                 make_hit_descriptor(((Weapon4BF0 *)((unsigned int)g_weapon_l00_table + g_item_slot_to_record[0x2A] * sizeof(Weapon4BF0)))->damage,&hit,object,0x830000,direction);
@@ -113,11 +114,11 @@ void mini_nuke_blast_update_pal(char *object)
                 hit.point[3]=5627.925f;
                 hit.id=*(short *)(g_area_hit_targets[i]+0xAA);
                 QueueMobyImpact(g_area_hit_targets[i],&hit);
-                StartAttachedEffect_pal(g_area_hit_targets[i],71,*(int *)(object+0xB8));
+                StartAttachedEffect_pal(g_area_hit_targets[i],71,(int)object->parent);
             }
         }
         if(fast_dec_word_timer(timer)) {
-            *(unsigned char *)(object+0x20)=2;
+            object->state=2;
             data->timer=33;
         }
         break;
@@ -125,10 +126,10 @@ void mini_nuke_blast_update_pal(char *object)
     case 2:
         data->phase+=data->rate;
         scale=IntToFloat(data->timer)*0.025f;
-        if(data->timer==20) part_spawn_blast_sparks_pal(object,object+0x10);
+        if(data->timer==20) part_spawn_blast_sparks_pal(object,object->position);
         if(fast_dec_word_timer(&data->timer)) {
             if(data->alpha) --data->alpha;
-            else { data->alpha=0; *(unsigned char *)(object+0x20)=6; }
+            else { data->alpha=0; object->state=6; }
         } else data->alpha=FloatToInt(IntToFloat(127)*scale);
         break;
     case 6:

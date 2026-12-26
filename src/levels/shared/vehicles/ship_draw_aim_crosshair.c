@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { s16 vertex, texture; } SpriteIndex;
 typedef struct {
@@ -31,9 +32,9 @@ extern void draw_world_quad(void *, void *, int);
 /* Draws the object's four textured quads, each with four corners taken from the index table,
    in a basis facing the camera. */
 /* Draws the ship's aiming mark as four small sprites facing the camera. */
-void ship_draw_aim_crosshair(unsigned char *object)
+void ship_draw_aim_crosshair(Moby *object)
 {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     SpritePacket packet;
     float matrix[4][4];
     int i, j;

@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_pickup_glow_away_point[];
@@ -17,15 +18,15 @@ extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float)
 
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Draws four pulsing red glow sprites trailing behind the pickup. */
-void space_pickup_draw_red_glow(unsigned char *moby)
+void space_pickup_draw_red_glow(Moby *moby)
 {
-    GlowState *glow = *(GlowState **)(moby + 0x68);
+    GlowState *glow = moby->pvars;
     float position[4];
     float step[4];
     float origin[4];
     int i;
 
-    *(Quadword *)origin = *(Quadword *)(moby + 0x10);
+    *(Quadword *)origin = *(Quadword *)moby->position;
     origin[2] += 0.25f;
     FastVecSub(position, g_pickup_glow_away_point, origin);
     vec_scale_to_length(position, position, -0.3f);

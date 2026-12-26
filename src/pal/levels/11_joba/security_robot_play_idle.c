@@ -1,21 +1,22 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_32C9E0();
 extern void func_32C700();
 extern s32 func_441868(s32 a0, s32 a1);
 extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 
 /* Starts the idle animation: one pose while the robot holds an item, another without. */
-void security_robot_play_idle_pal(char *object)
+void security_robot_play_idle_pal(Moby *object)
 {
-    if (*(s32 *)(*(char **)(object + 0x68) + 0x354) != 0) {
+    if (*(s32 *)(object->pvars + 0x354) != 0) {
         func_32C9E0(object, 4, 2);
-        if (*(u8 *)(object + 0x43) != 0)
+        if (object->next_seq != 0)
             func_32C700(object, 0, 0, 0x8);
     } else {
         func_32C9E0(object, 5, 2);
-        if (*(u8 *)(object + 0x43) != 1)
+        if (object->next_seq != 1)
             func_32C700(object, 1, 0, 0x8);
     }
 }
@@ -35,9 +36,9 @@ extern char g_hero_position[];
 /* Picks the attack variant the actor plays against its target: the aim vector comes from the
    state's target record, or the shared default, and a close and well aimed target starts one
    of three attacks. */
-int security_robot_try_start_attack_pal(char *object)
+int security_robot_try_start_attack_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float v[4];
     float tmp[4];
     float ang;
@@ -51,25 +52,25 @@ int security_robot_try_start_attack_pal(char *object)
     else
         *(Rac2TI128 *)v = *(Rac2TI128 *)g_hero_position;
     if (*(short *)(state + 0x36E) != 0) {
-        FastVecSub(tmp, v, object + 0x10);
+        FastVecSub(tmp, v, object->position);
         ang = vec_get_heading_angle(object, tmp, state + 0x2F0);
     } else {
-        ang = FastDiffRots(fast_arc_tan(v[0] - *(float *)(object + 0x10), v[1] - *(float *)(object + 0x14)),
-                            *(float *)(object + 0xF8));
+        ang = FastDiffRots(fast_arc_tan(v[0] - object->position[0], v[1] - object->position[1]),
+                            object->rot[2]);
     }
-    if (fast_vec_dist(object + 0x10, v) < 4.0f) {
+    if (fast_vec_dist(object->position, v) < 4.0f) {
         if (ang < 0.26179942f) {
             if (math_random_int_below(4) == 0) {
                 moby_set_state(object, 0xC, 5);
-                if (*(unsigned char *)(object + 0x43) != 7)
+                if (object->next_seq != 7)
                     anim_start_blended_pal(object, 7, 0, 0x8);
             } else if (*(int *)(state + 0x354) != 0) {
                 moby_set_state(object, 0xE, 6);
-                if (*(unsigned char *)(object + 0x43) != 9)
+                if (object->next_seq != 9)
                     anim_start_blended_pal(object, 9, 8, 0xC);
             } else {
                 moby_set_state(object, 0xD, 6);
-                if (*(unsigned char *)(object + 0x43) != 8)
+                if (object->next_seq != 8)
                     anim_start_blended_pal(object, 8, 8, 0xC);
             }
             return 1;

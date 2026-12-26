@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* The shared state record supplies the active player and current mode. */
 typedef struct {
@@ -25,7 +25,7 @@ extern void water_update_ripple_patches(void *);
 extern void water_add_splash_entry(void *, float);
 
 /* Runs the shared per-frame code for an object that belongs to a group, calling a different routine for each of its states. */
-void grouped_object_update_by_state(char *moby)
+void grouped_object_update_by_state(Moby *moby)
 {
     char *vars;
     L04DispatchGlobals *globals = &g_hero_state;
@@ -33,7 +33,7 @@ void grouped_object_update_by_state(char *moby)
     if (player && *(short *)(player + 0xAA) == 0x45 &&
         (unsigned char)player[0x20] != 0xFE && (unsigned char)player[0x20] != 0xFD &&
         globals->mode == 0x31) return;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     if (vars) {
         int groupIndex = *(int *)(vars + 0x18);
         int slotCount = 1;
@@ -54,7 +54,7 @@ void grouped_object_update_by_state(char *moby)
             callArgs[11] = (int)group_run_shared_routine;
             callArgs[12] = (int)gfx_add_draw_callback_third;
             callArgs[10] = (int)moby;
-            switch ((unsigned char)moby[0x20]) {
+            switch ((unsigned char)(s8)moby->state) {
             case 0:
                 water_init_object(callArgs);
                 water_add_splash_entry(moby, *(float *)(vars + 0x28));

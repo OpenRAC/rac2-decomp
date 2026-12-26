@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L03_003E6CA8, the PAL copy of func_L03_003E26C8: the same C, where the starting timer
    is a word scaled to 50 Hz and set last, with the length cleared first. The function reads the
@@ -50,8 +51,8 @@ extern void path_puzzle_choose_next_node(u8 *);
    0.5, or above -0.1 when none of the node's components is zero); then sets the orientation
    from the angles at +0xF0, builds the path (func_L03_003E2968, func_L03_003E2C08) and the
    choice list, and starts the walk at node 0 with the starting timer. */
-void path_puzzle_init_pal(u8 *moby) {
-    PuzzlePath *path = *(PuzzlePath **)(moby + 0x68);
+void path_puzzle_init_pal(Moby *moby) {
+    PuzzlePath *path = moby->pvars;
     u8 *position;
     u8 *rotation;
     PuzzleNode *node;
@@ -63,8 +64,8 @@ void path_puzzle_init_pal(u8 *moby) {
         path->facing[k] = 255;
     }
     path->facing[14] = 255;
-    rotation = moby + 0xC0;
-    position = moby + 0xF0;
+    rotation = moby->rot_rows;
+    position = moby->rot;
 
     for (row = 0; row < 14; row++)
         for (col = 0; col < 6; col++)

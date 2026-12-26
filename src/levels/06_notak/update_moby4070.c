@@ -2,6 +2,7 @@
  * Both func_0029F338(self); return; tails are written out: jump2 cross-jumps them after sched2, and
  * until then the second a0 set in case 14's block gives a0 = self its extra dependent. */
 #include "common.h"
+#include "structs/moby.h"
 #define NULL ((void *)0)
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
@@ -31,7 +32,6 @@ extern float vec_distance_xy(void *, void *);
 extern float fast_arc_tan(float, float);
 extern int FloatToInt(float);
 extern void DeleteMoby(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended(void *, int, int, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
@@ -71,7 +71,7 @@ extern int group_is_member_in_state_range(void *, int, int);
 #define F(p, o) (*(float *)((u8 *)(p) + (o)))
 
 /* Updates a Notak walking creature: it wanders, chases the player when it spots them, grabs and carries them, and removes itself if it leaves the map. */
-void UpdateMoby4070(u8 *self) {
+void UpdateMoby4070(Moby *self) {
     Hit hit;
     Vector vec_head, vec_delta, vec_tmp1, vec_tmp2, vec_prev_pos, vec_target;
     u8 *vars;
@@ -85,7 +85,7 @@ void UpdateMoby4070(u8 *self) {
     int new_mode;
     float float_a, float_b, float_c;
 
-    if (self != NULL && (vars = *(u8 **)(self + 0x68)) != NULL) {
+    if (self != NULL && (vars = self->pvars) != NULL) {
         part_update_attached_scale(self, 0, vars + 0x140, 2.20000005f);
         if (B(self, 0x20) == 0) {
             if (spawn_record_resolve_links(self, vars) != 0) {
@@ -105,7 +105,7 @@ void UpdateMoby4070(u8 *self) {
         } else {
             path_data = *(u8 **)(vars + 0x138);
             ray_hit = point_in_path_xy(g_hero_position, path_data + 0x10, *(int *)path_data) != 0;
-            if (vec_distance_xy(self + 0x10, g_hero_position) < 30.0f) {
+            if (vec_distance_xy(self->position, g_hero_position) < 30.0f) {
                 hit.obj = *(void **)(g_hero_position + 0x2210);
                 qcopy(&hit.pos, g_hero_position);
                 qcopy(&hit.v30, g_hero_position + 0x10);
@@ -123,7 +123,7 @@ void UpdateMoby4070(u8 *self) {
         }
         if (W(vars, 0x100) != 0) {
             path_data = *(u8 **)(vars + 0x118);
-            point_in_path_xy(self + 0x10, path_data + 0x10, *(int *)path_data);
+            point_in_path_xy(self->position, path_data + 0x10, *(int *)path_data);
         }
         old_mode = B(self, 0xBC);
         next_state = 0xFF;
@@ -151,7 +151,7 @@ void UpdateMoby4070(u8 *self) {
             if (B(self, 0x20) == 0xE || B(self, 0x20) == 0xC) {
                 float_a *= 2.0f;
             }
-            self_pos_a = self + 0x10;
+            self_pos_a = self->position;
             if (vec_distance_xy(self_pos_a, g_trace_start_pos) > 0.5f) {
                 float_b = vec_distance_xy(self_pos_a, g_trace_start_pos) * 2.0f;
             } else {
@@ -169,7 +169,7 @@ void UpdateMoby4070(u8 *self) {
             }
         }
         if (F(vars, 0x13C) >= 1.0f) {
-            *(Quad *)g_hero_position = *(Quad *)(self + 0x10);
+            *(Quad *)g_hero_position = *(Quad *)self->position;
         }
         cur_index = W(vars, 0x108);
         if (cur_index != -1 && B(*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68), 0x14) != 0) {
@@ -247,7 +247,7 @@ void UpdateMoby4070(u8 *self) {
             } else {
                 MobySpringTurn(self, F(vars, 0x12C), vars + 0x110, 0.000484813732f, 0.00126051577f, 0.029088825f);
                 F(self, 0xF4) = math_turn_angle_toward_target(vars + 0x114, F(self, 0xF4), 0.0f, 0.000484813732f, 0.00126051577f, 0.029088825f);
-                if (timer_expired != 0 && IsPointInCuboid(self + 0x10, W(vars, 0x104)) != 0) {
+                if (timer_expired != 0 && IsPointInCuboid(self->position, W(vars, 0x104)) != 0) {
                     if (B(self, 0x43) != 0) {
                         anim_start_blended(self, 0, 0, 0xA);
                     }
@@ -279,7 +279,7 @@ void UpdateMoby4070(u8 *self) {
             }
             break;
         case 4:
-            self_pos_b = self + 0x10;
+            self_pos_b = self->position;
             close_enough = 1;
             float_c = fast_arc_tan(hit.pos.f[0] - F(self, 0x10), hit.pos.f[1] - F(self, 0x14));
             MobySpringTurn(self, float_c, vars + 0x110, 0.00349065894f, 0.0f, 0.209439546f);
@@ -318,7 +318,7 @@ void UpdateMoby4070(u8 *self) {
             }
             break;
         case 5:
-            self_pos_c = self + 0x10;
+            self_pos_c = self->position;
             moby_transform_joint_to_world(self, 0, vec_head.f);
             FastVecSub(&vec_delta, vec_head.f, self_pos_c);
             float_b = fast_arc_tan(hit.pos.f[0] - vec_head.f[0], hit.pos.f[1] - vec_head.f[1]);
@@ -394,7 +394,7 @@ void UpdateMoby4070(u8 *self) {
             } else {
                 MobySpringTurn(self, F(vars, 0x12C), vars + 0x110, 0.000218166184f, 0.000436332368f, 0.0130899716f);
                 F(self, 0xF4) = math_turn_angle_toward_target(vars + 0x114, F(self, 0xF4), 0.0f, 0.000218166184f, 0.000436332368f, 0.0130899716f);
-                if (timer_expired != 0 && IsPointInCuboid(self + 0x10, W(vars, 0x104)) != 0) {
+                if (timer_expired != 0 && IsPointInCuboid(self->position, W(vars, 0x104)) != 0) {
                     if (B(self, 0x43) != 3) {
                         anim_start_blended(self, 3, 0, 0xA);
                     }
@@ -426,7 +426,7 @@ void UpdateMoby4070(u8 *self) {
         case 10:
             float_a = fast_arc_tan(hit.pos.f[0] - F(self, 0x10), hit.pos.f[1] - F(self, 0x14));
             MobySpringTurn(self, float_a, vars + 0x110, 0.000218166184f, 0.000436332368f, 0.0130899716f);
-            if (actor_adjust_speed_facing(self, vars, float_a, 0.52359885f, 0.00111111114f, 1.57079649f, 0.00249999994f, 0.0250000022f, 0.0166666675f) != 0 && vec_distance_xy(self + 0x10, &hit) < 1.89999998f && B(self, 0x20) != 0xA) {
+            if (actor_adjust_speed_facing(self, vars, float_a, 0.52359885f, 0.00111111114f, 1.57079649f, 0.00249999994f, 0.0250000022f, 0.0166666675f) != 0 && vec_distance_xy(self->position, &hit) < 1.89999998f && B(self, 0x20) != 0xA) {
                 if (B(self, 0x43) != 5) {
                     anim_start_blended(self, 5, 0, 2);
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Own unit: the 32-byte D_L14_001B03B8 table is gp-relative only under -G32. */
 typedef int Quad128 __attribute__((mode(TI)));
@@ -27,16 +28,16 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws a four-corner billboard that shows one frame of a strip of pictures. */
-void gfx_draw_flipbook_billboard(char *self) {
+void gfx_draw_flipbook_billboard(Moby *self) {
     float mtx[16] __attribute__((aligned(16)));
     DrawPacket packet __attribute__((aligned(16)));
     int frame, i;
     float angle, u, u_coord;
     float *vertex, *tex_coord, *uv_table, *u_table;
-    frame = moby_get_count_in_state_two(g_moby_l14_pool[0] + (*(int *)(*(char **)(self + 0x68) + 4) << 8));
-    copy_matrix_rotation(mtx, self + 0xC0);
-    func_L03_002EFB60(mtx, mtx, *(float *)(self + 0x2C) / *(float *)(*(char **)(self + 0x24) + 0x24));
-    qcopy(mtx + 12, self + 0x10);
+    frame = moby_get_count_in_state_two(g_moby_l14_pool[0] + (*(int *)(self->pvars + 4) << 8));
+    copy_matrix_rotation(mtx, self->rot_rows);
+    func_L03_002EFB60(mtx, mtx, self->scale / *(float *)(self->pclass + 0x24));
+    qcopy(mtx + 12, self->position);
     mtx[15] = 1.0f;
     gfx_init_quad_packet_state(packet.pos, g_flipbook_quad_flags, 0, 0x80);
     uv_table = g_flipbook_uv_table;

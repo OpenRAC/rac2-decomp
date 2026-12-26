@@ -23,11 +23,12 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 *ref_L12_0041A578_00[];
 
 /* Finds the next point on the route, after the given one, that is marked as a stopping point. Returns the last point if none is marked. */
-s32 path_find_next_stop_point(s8 *moby, s32 start_index) {
+s32 path_find_next_stop_point(Moby *moby, s32 start_index) {
     s32 i  = start_index + 1;
     f32 zero  = 0.0f;
     s32 **tables  = (s32 **)ref_L12_0041A578_00;
@@ -37,7 +38,7 @@ s32 path_find_next_stop_point(s8 *moby, s32 start_index) {
     s32 last_index;
     f32 *flag_ptr;
 
-    path = (s8 *)tables[*(s32 *)(*(s8 **)(moby + 0x68) + 0x110)];
+    path = (s8 *)tables[*(s32 *)(moby->pvars + 0x110)];
     count = *(s32 *)path;
     last_index = count - 1;
     flag_ptr = (f32 *)(byte_offset + (s32)path);

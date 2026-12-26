@@ -1,6 +1,7 @@
 #include "names.h"
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
@@ -40,9 +41,9 @@ extern int g_arena_challenge_table_2 __attribute__((sda));
 #define H(o) (*(short *)(state+(o)))
 
 /* Handles the challenge menu: moving up and down the list, picking a challenge, and cancelling. */
-void arena_update_challenge_menu(u8 *object)
+void arena_update_challenge_menu(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;

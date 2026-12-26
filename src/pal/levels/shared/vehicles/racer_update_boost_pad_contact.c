@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
@@ -22,23 +23,23 @@ extern int FastDecTimer(short *);
 void racer_update_boost_pad_contact_pal(unsigned char *object, unsigned char *state) {
     EffectVector delta;
     EffectMatrix4 inverse;
-    unsigned char *nearby;
+    Moby *nearby;
     unsigned char *contact;
     int kind;
     float distance;
     if (*(int *)(state + 0x80) == -1) return;
     GetFirstMobyInGroup(&nearby, *(int *)(state + 0x80), 0, 0);
     while (nearby) {
-        kind = *(short *)(nearby + 0xAA);
+        kind = nearby->oclass;
         if (kind == 0x474 || kind == 0xCEF) {
-            FastVecSub(&delta, nearby + 0x10, object + 0x10);
+            FastVecSub(&delta, nearby->position, object + 0x10);
             distance = FastVecDot(&delta, &delta);
             if (!(20.0f < distance)) {
                 set_identity_matrix(&inverse);
-                matrix_from_basis_rows(&inverse, nearby + 0xC0);
+                matrix_from_basis_rows(&inverse, nearby->rot_rows);
                 transform_vector(&delta, &delta, &inverse);
                 if (math_fabs(delta.f[0]) < 2.8f && math_fabs(delta.f[1]) < 1.25f && math_fabs(delta.f[2]) < 1.5f) {
-                    contact = *(unsigned char **)(nearby + 0x68);
+                    contact = nearby->pvars;
                     if (*(short *)(state + 0x140) == 0 && (*(unsigned char **)(state + 0x164))[0x20] != 3)
                         PlayMobySound(0, 0, (char *)nearby);
                     *(unsigned short *)(state + 0x140) = *(unsigned short *)contact;
@@ -71,13 +72,13 @@ extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern int FloatToInt(float);
 extern void *moby_spawn_at_parent_pose(unsigned char *a0, void *a1, float f12);
 
-void racer_reset_for_race_pal(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void racer_reset_for_race_pal(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     float rank_step;
     unsigned char *route;
     vars[0xA2] = vars[0x9C];
-    *(Quadword *)(moby+0x10) = *(Quadword *)(vars+0xB0);
-    *(Quadword *)(moby+0xF0) = *(Quadword *)(vars+0xC0);
+    *(Quadword *)moby->position = *(Quadword *)(vars+0xB0);
+    *(Quadword *)moby->rot = *(Quadword *)(vars+0xC0);
     vars[0xA0] = 0;
     rank_step = IntToFloat(vars[0xA2]-1);
     *(float *)(vars+0x134) = 0.44300002f - rank_step * 0.014f - (1.0f - (float)*(int *)(vars+0x1A8)*0.1f)*0.040000003f;
@@ -116,24 +117,24 @@ void racer_reset_for_race_pal(unsigned char *moby) {
     *(float *)(vars+0x16C)=func_002A7878_range(-1.5f,1.5f);
     *(int *)(vars+0x174)=FloatToInt((func_002A7878_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
     *(int *)(vars+0x170)=0;
-    *(int *)(moby+0x98)=*(int *)(*(unsigned char **)(moby+0x24)+0x10);
-    *(unsigned short *)(moby+0x34)=(*(unsigned short *)(moby+0x34)&0xFFBE)|0x1400;
+    moby->collision=*(int *)(moby->pclass+0x10);
+    moby->flags=(moby->flags&0xFFBE)|0x1400;
     if (!*(void **)(vars+0x8C)) {
         *(void **)(vars+0x8C)=moby_spawn_at_parent_pose(moby,(void *)MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
         if (!*(void **)(vars+0x8C)) goto done;
     }
     {
-    unsigned char *child=*(unsigned char **)(vars+0x8C);
-    *(unsigned short *)(child+0x34)&=0xFFBE;
+    Moby *child=*(unsigned char **)(vars+0x8C);
+    child->flags&=0xFFBE;
     }
-    *(Quadword *)(*(unsigned char **)(vars+0x8C)+0x10)=*(Quadword *)(moby+0x10);
-    *(Quadword *)(*(unsigned char **)(vars+0x8C)+0xF0)=*(Quadword *)(moby+0xF0);
+    *(Quadword *)(*(unsigned char **)(vars+0x8C)+0x10)=*(Quadword *)moby->position;
+    *(Quadword *)(*(unsigned char **)(vars+0x8C)+0xF0)=*(Quadword *)moby->rot;
     (*(unsigned char **)(vars+0x8C))[0x30]=0;
     func_PAL_002A0F68(*(void **)(vars+0x8C));
     func_002A0F48(*(void **)(vars+0x8C));
 done:
     *(short *)(vars+0x17E)=0; *(short *)(vars+0x17C)=-1;
-    *(int *)(vars+0x180)=0; moby[0x20]=2;
+    *(int *)(vars+0x180)=0; moby->state=2;
     *(int *)(vars+0x120)=-1;
     *(int *)(vars+0x240)=*(int *)(vars+0x1C0)=*(int *)(vars+0x124)=
     *(int *)(vars+0x11C)=*(int *)(vars+0x1AC)=*(int *)(vars+0x1A0)=*(int *)(vars+0x19C)=0;

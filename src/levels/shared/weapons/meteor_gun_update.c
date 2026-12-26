@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad_000[0xBF8];
@@ -49,16 +49,15 @@ extern int PlayMobySound(int, int, char *);
 extern int AcquireEntitySlot(char *, int, void *);
 extern unsigned char *level_get_slot_body(int, int);
 extern void vec_clear_128(void *), matrix_mul_vec3(void *, void *, void *);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern char *projectile_spawn_small(char *, int, void *, void *);
 extern void ref_L00_003EA540_00(void *, char *);
 
 /* Updates the Meteor Gun weapon: fires a shot when the player presses the button and the gun is ready. */
-void meteor_gun_update(char *self)
+void meteor_gun_update(Moby *self)
 {
     float v[4];
     int tmp[4];
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int ready = 1;
     char *shot;
 
@@ -68,19 +67,19 @@ void meteor_gun_update(char *self)
     } else {
         g_hero_state.cooldown = 40;
     }
-    if (*(unsigned char *)(self + 0x42) == *(unsigned char *)(self + 0x43) &&
-        (*(unsigned char *)(self + 0x60) & 2))
+    if (self->seq == self->next_seq &&
+        (self->anim_flags & 2))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
     if (g_hero_state.selectedWeapon)
         g_hero_state.heldWeapon = g_hero_state.selectedWeapon;
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
-        self[0x20] = 1;
+        self->state = 1;
         *(int *)(vars + 0xC) = 0;
         *(int *)vars = 0;
         *(int *)(vars + 4) = AcquireEntitySlot(self, 0, tmp);
-        *(int *)(vars + 8) = level_get_slot_body(*(short *)(self + 0xAA), *(int *)(vars + 4));
+        *(int *)(vars + 8) = level_get_slot_body(self->oclass, *(int *)(vars + 4));
         /* Fall through. */
     case 1:
         if (fast_dec_float_timer(vars) && ready && g_hero_state.frameCount >= 23 &&
@@ -88,13 +87,13 @@ void meteor_gun_update(char *self)
             !g_hero_state.locked && weapon_spend_ammo(-1, 1)) {
             vec_clear_128(v);
             v[1] = -1.0f;
-            matrix_mul_vec3(v, v, self + 0xC0);
+            matrix_mul_vec3(v, v, self->rot_rows);
             moby_transform_joint_to_world(self, 0, g_meteor_gun_muzzle);
             shot = projectile_spawn_small(self, *(int *)(vars + 4), g_meteor_gun_muzzle, v);
             PlayMobySound(0, 0, self);
-            if (*(unsigned char *)(self + 0x43) != 2)
+            if (self->next_seq != 2)
                 anim_start_blended(self, 2, 0, 0);
-            *(float *)(self + 0x48) = 2.0f;
+            self->anim_speed = 2.0f;
             if (shot)
                 *(char **)(shot + 0xB8) = self;
             {

@@ -1,5 +1,6 @@
 /* func_PAL_L14_003E6618, the PAL copy of func_L14_003E22A8: the same C, where scale *(int *)(v + 0x78); scale *(int *)(v + 0x70). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -136,9 +137,9 @@ extern int g_group_link_limit __attribute__((sda));
 /* func_L14_003E1E78 is in its -g8 unit. */
 
 /* Returns how far the energy field has faded in, from 0 (off) to 1 (on), by its state and timer. (PAL: 50 Hz timings) */
-float moby_get_state_progress_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
-    unsigned int state = *(unsigned char *)(moby + 0x20);
+float moby_get_state_progress_pal(Moby *moby) {
+    char *vars = moby->pvars;
+    unsigned int state = moby->state;
 
     if (state == 4) {
         return (float)*(int *)(vars + 0x7C) / (float)(((int)(*(int *)(vars + 0x78)) * 5 + 2) / 6);

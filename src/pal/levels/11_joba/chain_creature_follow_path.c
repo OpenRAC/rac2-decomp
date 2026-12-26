@@ -1,5 +1,6 @@
 /* func_PAL_L11_0043E660, the PAL copy of func_L11_004390D0: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes func_002E59F8. */
 #include "common.h"
+#include "structs/moby.h"
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
 /* A path stores its point count in a 16-byte header, followed by vectors. */
 struct RotorPath {
@@ -103,9 +104,9 @@ extern void vec_random_direction(float *, float, float);
 /* Emits a projectile from the next enabled record, with a fifteen-frame delay. */
 /* Chooses the state-dependent path, then finds its nearest point. */
 /* Follows the current path, steers toward its next point and releases the sound at the end. */
-int chain_creature_follow_path_pal(char *object)
+int chain_creature_follow_path_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float target[4], direction[4], aim[4], old[4];
     float speed, duration;
 
@@ -128,10 +129,10 @@ int chain_creature_follow_path_pal(char *object)
     duration = IntToFloat(8);
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
     ApproachValue((float *)(state + 0x32C), speed * (0.020000001f), 0.008f);
-    FastVecSub(direction, target, (float *)(object + 0x10));
+    FastVecSub(direction, target, object->position);
     vec_scale_to_length((char *)direction, (char *)direction, *(float *)(state + 0x32C));
-    FastVecAdd(object + 0x10, object + 0x10, (char *)direction);
-    FastVecSub(old, (float *)(state + 0x50), (float *)(object + 0x10));
+    FastVecAdd(object->position, object->position, (char *)direction);
+    FastVecSub(old, (float *)(state + 0x50), object->position);
     vec_scale_to_length((char *)old, (char *)old, 1.0f);
     vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
@@ -143,7 +144,7 @@ int chain_creature_follow_path_pal(char *object)
         chain_creature_turn_to_face(object, (char *)aim, 0.010053098f,
                          0.010053098f, 0.5026549f);
     }
-    if (fast_vec_dist(object + 0x10, target) < 4.0f)
+    if (fast_vec_dist(object->position, target) < 4.0f)
         (*(short *)(state + 0x370))++;
     if (*(short *)(state + 0x370) < **(int **)(state + 0x324) - 1)
         return 0;

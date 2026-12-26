@@ -7,6 +7,7 @@
  * list head.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u16 *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));
@@ -29,7 +30,7 @@ u8 *ActivateGroupMemberAt(int group, const float position[4], const float veloci
     float delta[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     u16 *entry;
-    u8 *actor;
+    Moby *actor;
     u8 *state;
     u16 flags;
 
@@ -40,33 +41,33 @@ u8 *ActivateGroupMemberAt(int group, const float position[4], const float veloci
         actor = g_group_l20_member_table[*entry & 0x7FFF];
         if (actor == 0)
             break;
-        if (actor[0x20] == 6) {
-            qcopy(actor + 0x10, position);
-            *(float *)(actor + 0xF8) = fast_arc_tan(
-                g_hero_state.position[0] - *(float *)(actor + 0x10),
-                g_hero_state.position[1] - *(float *)(actor + 0x14));
-            flags = *(u16 *)(actor + 0x34);
+        if (actor->state == 6) {
+            qcopy(actor->position, position);
+            actor->rot[2] = fast_arc_tan(
+                g_hero_state.position[0] - actor->position[0],
+                g_hero_state.position[1] - actor->position[1]);
+            flags = actor->flags;
             flags = (flags & 0xFFBE) | 0x1000;
-            *(u16 *)(actor + 0x34) = flags;
-            *(int *)(actor + 0x98) = *(int *)(*(char **)(actor + 0x24) + 0x10);
-            *(u16 *)(actor + 0x34) = flags & 0xEFFF;
+            actor->flags = flags;
+            actor->collision = *(int *)(actor->pclass + 0x10);
+            actor->flags = flags & 0xEFFF;
             anim_start_immediate((s8 *)actor, 7, 0);
             moby_set_state(actor, 7, 3);
             func_002A0F48(actor);
             set_vector_unit_z(origin);
             FastVecCross(delta, origin, velocity);
             vec_set_direction_with_complement(delta, delta, 0.10471977293491364f);
-            state = *(u8 **)(actor + 0x68);
-            *(u8 **)(actor + 0x68) = state + 0x210;
+            state = actor->pvars;
+            actor->pvars = state + 0x210;
             cam_moby_init_tracking(actor, 3, 0, velocity, delta, 0xFF, 15.0f);
-            *(u8 **)(actor + 0x68) = state;
+            actor->pvars = state;
             *(float *)(state + 0x288) = lifetime;
             {
-                int cycle = *(int *)(*(u8 **)(actor + 0x24) + 0x10);
-                u16 control = *(u16 *)(actor + 0x34) | 0x1000;
-                *(int *)(actor + 0x9C) = 1;
-                *(int *)(actor + 0x98) = cycle;
-                *(u16 *)(actor + 0x34) = control;
+                int cycle = *(int *)(actor->pclass + 0x10);
+                u16 control = actor->flags | 0x1000;
+                actor->ray_collision = 1;
+                actor->collision = cycle;
+                actor->flags = control;
             }
             return actor;
         }

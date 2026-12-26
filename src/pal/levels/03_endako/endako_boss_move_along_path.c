@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
 extern float fast_vec_dist(void *,void *);
@@ -22,8 +23,8 @@ extern float g_endako_boss_path_step_rate __attribute__((sda)), g_endako_boss_pa
 
 /* Moves the Endako boss along its path with braking, bobs it up and down, and turns and tilts it
    toward where it is going (PAL: 50 Hz rates). */
-void endako_boss_move_along_path_pal(u8 *entity) {
-    u8 *state = *(u8 **)(entity+0x68);
+void endako_boss_move_along_path_pal(Moby *entity) {
+    u8 *state = entity->pvars;
     float delta[4];
     int next;
     float distance, target, tilt, blend, rate, speed, remaining, wave, step;
@@ -43,7 +44,7 @@ void endako_boss_move_along_path_pal(u8 *entity) {
             if (*(u8 **)(sound+0x88)!=entity || !sound[0x74]) *(int *)(state+0x3CC)=PlayMobySound(0,4,entity);
         }
     }
-    switch(entity[0x95]) {
+    switch(entity->behavior) {
     case 3:
         distance=g_height_threshold-155.0f;
         if(distance>1.5f) distance=1.5f;
@@ -63,23 +64,23 @@ void endako_boss_move_along_path_pal(u8 *entity) {
         ApproachValue(state+0x300,g_endako_boss_path_speed_target,0.010000001f);
         ApproachValue(state+0x304,g_endako_boss_path_tilt_target,0.030000001f);
     }
-    qcopy(entity+0x10,state+0x290);
+    qcopy(entity->position,state+0x290);
     wave=FastSin(*(float *)(state+0x2C0));
     step=g_endako_boss_path_step_rate*0.0003490659f;
-    *(float *)(entity+0x18)+=*(float *)(state+0x300)*wave+*(float *)(state+0x304);
+    entity->position[2]+=*(float *)(state+0x300)*wave+*(float *)(state+0x304);
     *(float *)(state+0x2C0)=FastAddRotations(*(float *)(state+0x2C0),step);
-    if(entity[0x95]==0 && vec_length_xy(delta)>0.020000001f) {
+    if(entity->behavior==0 && vec_length_xy(delta)>0.020000001f) {
         tilt=0.17453295f;
         target=fast_arc_tan(delta[0],delta[1]);
     } else {
-        target=fast_arc_tan(*(float *)(state+0x50)-*(float *)(entity+0x10),*(float *)(state+0x54)-*(float *)(entity+0x14));
+        target=fast_arc_tan(*(float *)(state+0x50)-entity->position[0],*(float *)(state+0x54)-entity->position[1]);
         tilt=0;
         blend=*(float *)(state+0x2D0)*4.9999995f-0.1f;
         if(blend>1) blend=1;
         else if(blend<0) blend=0;
         if(blend!=0) {
-            if(entity[0x95]!=4) {
-                if(fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),*(float *)(entity+0xF8))<0)
+            if(entity->behavior!=4) {
+                if(fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),entity->rot[2])<0)
                     speed=-(g_endako_boss_path_turn_speed*0.017453294f);
                 else speed=g_endako_boss_path_turn_speed*0.017453294f;
                 target=FastAddRotations(target,speed*blend);
@@ -88,8 +89,8 @@ void endako_boss_move_along_path_pal(u8 *entity) {
         }
     }
     rate=0.0025132746f;
-    if(entity[0x95]==3) rate=0;
+    if(entity->behavior==3) rate=0;
     math_approach_target_with_direction_mode(state+0x2A4,state+0x3C8,tilt,rate,0.0025132746f,0.25132746f,0);
     math_approach_target_with_direction_mode(state+0x2A8,state+0x3C4,target,rate,0.0025132746f,0.25132746f,0);
-    qcopy(entity+0xF0,state+0x2A0);
+    qcopy(entity->rot,state+0x2A0);
 }

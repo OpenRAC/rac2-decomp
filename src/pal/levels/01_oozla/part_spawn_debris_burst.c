@@ -2,6 +2,7 @@
 /* func_PAL_L01_003DED38, the PAL copy of func_L01_003DA740: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_debris_sprite_a __attribute__((sda));
 extern s32 g_debris_sprite_b __attribute__((sda));
 extern f32 g_debris_color_a_base __attribute__((sda));
@@ -35,11 +36,11 @@ extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern u8 *part_spawn_trail(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 extern s32 func_001163B0(void);
 /* Spawns the debris particle burst for the object, thrown in the direction of its velocity (PAL: 50 Hz rates). */
-void part_spawn_debris_burst_pal(u8 *moby) {
+void part_spawn_debris_burst_pal(Moby *moby) {
     f32 vel[4] __attribute__((aligned(16)));
     f32 accel[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby+0x68);
+    u8 *state = moby->pvars;
     f32 yaw, pitch, speed, angle;
     s32 i, life_a, life_b, life_c;
     u8 *particle;
@@ -51,7 +52,7 @@ void part_spawn_debris_burst_pal(u8 *moby) {
     pitch=-fast_arc_tan(vec_length_xy(state),*(f32 *)(state+8));
     for(i=0;i<g_debris_count_a;i++) {
         dest=pos;
-        position=moby+0x10;
+        position=moby->position;
         {
             qcopy(dest,position);
         }
@@ -74,7 +75,7 @@ void part_spawn_debris_burst_pal(u8 *moby) {
     vel[3]=g_debris_second_vel_w;
     accel[3]=g_debris_second_accel_w;
     for(i=0;i<g_debris_count_b;i++) {
-        qcopy(pos,moby+0x10);
+        qcopy(pos,moby->position);
         pos[0]+=math_random_float_range(-0.2f,0.2f);
         pos[1]+=math_random_float_range(-0.2f,0.2f);
         pos[2]+=math_random_float_range(-0.2f,0.2f);

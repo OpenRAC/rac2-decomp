@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *, void *, float);
@@ -24,16 +25,16 @@ extern float g_breakable_piece_spin[2] SDATA(D_L03_001B1AA8) __attribute__((sda)
 extern float g_breakable_piece_speeds[2] SDATA(D_L03_001B1AA0) __attribute__((sda));
 
 /* Waits for a hit, then blows up with sparks and flying bits. */
-void endako_breakable_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void endako_breakable_update(Moby *moby) {
+    u8 *vars = moby->pvars;
     float point[4] __attribute__((aligned(16)));
     Quad zero = 0;
     float zero_vec[4] __attribute__((aligned(16)));
     float center[4] __attribute__((aligned(16)));
     int i;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        vec_scale_to_length(point, moby+0xE0, *(float *)(moby+0x2C)*20.0f);
+        vec_scale_to_length(point, moby->rot_rows[2], moby->scale*20.0f);
         part_spawn_object_following_effect(point, moby, 0x28208080, -1, 0, -1, 0, 0x60, 367500.0f, 0.0f);
         part_spawn_object_following_effect(point, moby, 0x20208080, -1, 1, -1, 0, 0x60, 325500.0f, 0.75f);
         if (*(int *)vars)
@@ -45,26 +46,26 @@ void endako_breakable_update(u8 *moby) {
             --g_arc_effect_count;
             moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 255;
+        moby->hit_slot = 255;
         break;
     case 2:
         part_explode_object_into_pieces(moby, g_breakable_piece_lifetimes, g_breakable_piece_spin, g_breakable_piece_speeds, 127, 0, g_breakable_flag_bit, 1, 65535, 255, 0);
         part_spawn_scaled_bolts(moby, 1, 3.0f);
         *(Quad *)zero_vec = zero;
-        moby_compute_local_point(moby, point, 0, 0, *(float *)(moby+0x2C)*20.0f);
+        moby_compute_local_point(moby, point, 0, 0, moby->scale*20.0f);
         SpawnExplosion(point, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20.0f);
         SpawnExplosionEffects(moby, zero_vec, point, 0.0f, 0.0f, 15, 0, 0, 0.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, 9.0f, 1.0f, 0.0f);
-        moby_compute_local_point(moby, center, 0, 0, *(float *)(moby+0x2C)*20.0f);
+        moby_compute_local_point(moby, center, 0, 0, moby->scale*20.0f);
         for (i = 0; i < 4; i++) {
             float velocity[4] __attribute__((aligned(16)));
             velocity[0] = (i / 2 * 2 - 1) * 0.033333335f;
             velocity[1] = (i % 2 * 2 - 1) * 0.033333335f;
             velocity[2] = 0.06666667f;
-            matrix_mul_vec3(velocity, velocity, moby+0xC0);
+            matrix_mul_vec3(velocity, velocity, moby->rot_rows);
             SpawnTintedEffects(0.25f, moby, center, 6, 1, velocity, 0x50404040, 0, 5, 0.75f, 1.25f);
         }
         if (g_breakable_flag_bit >= 0) {
-            *(u16 *)(moby+0x7C)=(1<<g_breakable_flag_bit)|0x8000;
+            moby->parts_left=(1<<g_breakable_flag_bit)|0x8000;
             moby_set_state(moby, 3, -1);
         } else {
             DeleteMoby(moby);

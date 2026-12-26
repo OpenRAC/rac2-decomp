@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_rotor_spin_speed __attribute__((sda));
 extern f32 g_rotor_roll_speed __attribute__((sda));
 extern f32 g_rotor_speed_table[2] __attribute__((sda));
@@ -18,15 +19,15 @@ extern s32  PlayMobySound(s32 object, s32 a1, char *a2);
 /* Updates a spinning rotor: spins and wobbles it, draws it, fades it out when hit, and loops its sound. (PAL) */
 void rotor_update_pal(char *object)
 {
-    char *moby = object;
-    SpinState *vars = *(SpinState **)(moby + 0x68);
+    Moby *moby = object;
+    SpinState *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(f32 *)(moby + 0x2C) = *(f32 *)(*(s32 *)(moby + 0x24) + 0x24) * vars->scale;
+        moby->scale = *(f32 *)((s32)moby->pclass + 0x24) * vars->scale;
         moby_set_state(moby, 1, -1);
-        *(u16 *)(moby + 0x34) |= 1;
-        *(u8 *)(moby + 0x31) = 0;
+        moby->flags |= 1;
+        moby->in_view = 0;
         vars->fade = 1.0f;
         break;
     case 1: {
@@ -47,13 +48,13 @@ void rotor_update_pal(char *object)
             ApproachValue(&vars->fade, 0.0f, 0.040000003f);
             if (vars->fade <= 0.0f) {
                 moby_set_state(moby, 2, -1);
-                *(s32 *)(moby + 0x98) = 0;
+                moby->collision = 0;
             }
         }
         break;
     }
     }
-    if (*(u8 *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         char *ptr = g_sound_l03_slot_table + vars->slot * 0x70;
 
         if (*(char **)(ptr + 0x88) != moby || *(u8 *)(ptr + 0x74) == 0)

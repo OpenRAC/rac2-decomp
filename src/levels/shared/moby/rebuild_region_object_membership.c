@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char *g_region_group_table[] __attribute__((sda));
 /* Only the two entry words and the byte count are needed by the reset. */
@@ -22,7 +23,7 @@ extern void AppendIndexedObjectRecord(unsigned char *, int, int);
 /* Rebuild each live region's resident/object membership lists for this frame. */
 void RebuildRegionObjectMembership(void) {
     int region, index;
-    unsigned char *object;
+    Moby *object;
     /* Match the integer table-address arithmetic in func_L00_003296C0. */
     for (region = 0; region < *(int *)g_region_group_table[0]; ++region) {
         RegionMembers **members = (RegionMembers **)(region * 4 + (unsigned int)g_region_members_table[0]);
@@ -34,9 +35,9 @@ void RebuildRegionObjectMembership(void) {
             AppendIndexedObjectRecord(*(unsigned char **)(g_hero_state + 0x2290), region, 1);
         for (index = 1; index <= g_decoy_moby_index_list[0]; ++index) {
             object = g_moby_array_base[0] + (g_decoy_moby_index_list[index] << 8);
-            if (object && *(short *)(object + 0xAA) == MOBY_CLASS_DECOY &&
-                object[0x20] != 0xFE && object[0x20] != 0xFD && object[0x20] == 3) {
-                if (coll_point_inside_region(object + 0x10, region))
+            if (object && object->oclass == MOBY_CLASS_DECOY &&
+                object->state != 0xFE && object->state != 0xFD && object->state == 3) {
+                if (coll_point_inside_region(object->position, region))
                     AppendIndexedObjectRecord(object, region, 2);
             }
         }
@@ -49,9 +50,9 @@ void RebuildRegionObjectMembership(void) {
         }
         for (index = 1; index <= g_dark_sheep_moby_index_list[0]; ++index) {
             object = g_moby_array_base[0] + (g_dark_sheep_moby_index_list[index] << 8);
-            if (object && *(short *)(object + 0xAA) == MOBY_CLASS_DARK_SHEEP &&
-                object[0x20] != 0xFE && object[0x20] != 0xFD) {
-                if (coll_point_inside_region(object + 0x10, region))
+            if (object && object->oclass == MOBY_CLASS_DARK_SHEEP &&
+                object->state != 0xFE && object->state != 0xFD) {
+                if (coll_point_inside_region(object->position, region))
                     AppendIndexedObjectRecord(object, region, 4);
             }
         }

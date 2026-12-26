@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef unsigned char u8;
 extern s32 fast_dec_word_timer(u8 *a0);
 extern void FadeToBlack(s32 a0);
 extern char *GetLocalizedString(s32 a0);
@@ -13,9 +11,9 @@ extern s32 g_feltzin_failure_flag __attribute__((sda));
 
 /* Either shuts the level's spawn state down and marks the reset flag, or asks the shared
    gadget lookup for one of the two fixed item strings and forwards it to the dispatcher. */
-void feltzin_mission_handle_failure_pal(u8 *actor, s32 mission)
+void feltzin_mission_handle_failure_pal(Moby *actor, s32 mission)
 {
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
 
     if (fast_dec_word_timer(state + 0x48) == 0) {
         if (mission == 1)
@@ -33,9 +31,6 @@ void feltzin_mission_handle_failure_pal(u8 *actor, s32 mission)
     }
 }
 
-typedef signed short s16;
-typedef unsigned int u32;
-typedef float f32;
 extern void music_Unpause(void);
 extern void hero_set_state_value_a(s32 a0);
 extern u8 **level_get_object_list(void);
@@ -44,7 +39,7 @@ extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
 extern void moby_scatter_group_on_radius(u8 *a0, u8 *a1, f32 f12);
 extern void moby_set_group_random_push(u8 *a0, u8 *a1, f32 f12);
 extern void feltzin_mission_reward_update_pal(u8 *a0, s32 a1);
-extern void feltzin_mission_handle_failure_pal(u8 *a0, s32 a1);
+extern void feltzin_mission_handle_failure_pal(Moby *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern s32 g_feltzin_mission_index __attribute__((sda));
 typedef struct { s32 count; u8 pad04[12]; s32 active; u8 pad14[24]; s32 reset; } FeltzinState;
@@ -53,9 +48,9 @@ extern u8 g_feltzin_timer[] __attribute__((section(".sdata")));
 extern u8 *g_feltzin_enemy_table;
 
 /* Second Feltzin mission: on the first frame starts the timer and spawns the listed objects, then watches for success or running out of time. */
-void feltzin_mission_two_update_pal(u8 *actor)
+void feltzin_mission_two_update_pal(Moby *actor)
 {
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
     u8 **list;
     u32 count;
     s32 index;

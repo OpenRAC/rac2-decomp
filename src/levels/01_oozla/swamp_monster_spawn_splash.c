@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Needs the quadword copy (-frac2-qcopy with the barrier) and -fno-gcse. The table base is an `sda` incomplete array so the assembler expands it as one `la` in the loop instead of cc1 hoisting the %hi out of it. */
 
@@ -25,7 +24,7 @@ extern float g_water_l01_height[] __attribute__((sda));
 
 
 /* Makes a water splash with bubbles and drops where the swamp monster hits the water. It will not repeat for a few frames. */
-void swamp_monster_spawn_splash(char *object, int bubbles, int drops, int splash)
+void swamp_monster_spawn_splash(Moby *object, int bubbles, int drops, int splash)
 {
     float velocity[4], position[4];
     float height, angle, radius, size;
@@ -34,19 +33,19 @@ void swamp_monster_spawn_splash(char *object, int bubbles, int drops, int splash
     int *timer = 0;
     int dropCount = drops;
     int currentFrame;
-    if (*(short *)(object + 0xAA) == MOBY_CLASS_SWAMP_MONSTER_I_ARM) {
-        timer = (int *)(*(char **)(object + 0x68) + 0xF4);
-    } else if (*(short *)(object + 0xAA) == MOBY_CLASS_SWAMP_MONSTER_I_EYE) {
-        timer = (int *)(*(char **)(object + 0x68) + 0xC8);
+    if (object->oclass == MOBY_CLASS_SWAMP_MONSTER_I_ARM) {
+        timer = (int *)(object->pvars + 0xF4);
+    } else if (object->oclass == MOBY_CLASS_SWAMP_MONSTER_I_EYE) {
+        timer = (int *)(object->pvars + 0xC8);
     }
     if (timer == 0)
-        func_002A6CF0(g_str_swamp_splash, *(short *)(object + 0xAA), *(short *)(object + 0xB2));
+        func_002A6CF0(g_str_swamp_splash, object->oclass, object->uid);
     currentFrame = g_oozla_intro_stage;
     if (currentFrame - *timer < 11)
         return;
     height = level_get_water_height();
     if (splash) {
-        *(OozlaQuad *)velocity = *(OozlaQuad *)(object + 0x10);
+        *(OozlaQuad *)velocity = *(OozlaQuad *)object->position;
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 4.0f);
         if (effect)
@@ -56,8 +55,8 @@ void swamp_monster_spawn_splash(char *object, int bubbles, int drops, int splash
       i = bubbles;
       do {
         --i;
-        velocity[0] = *(float *)(object + 0x10) + math_random_float_range(-0.3f, 0.3f);
-        velocity[1] = *(float *)(object + 0x14) + math_random_float_range(-0.3f, 0.3f);
+        velocity[0] = object->position[0] + math_random_float_range(-0.3f, 0.3f);
+        velocity[1] = object->position[1] + math_random_float_range(-0.3f, 0.3f);
         velocity[2] = height;
         size = math_random_float_range(0.5f, 0.9f);
         type = ((math_random_int_below(6) + 20) << 24) | 0x5060;
@@ -73,8 +72,8 @@ void swamp_monster_spawn_splash(char *object, int bubbles, int drops, int splash
         velocity[0] = FastCos(angle) * radius;
         velocity[1] = FastSin(angle) * radius;
         velocity[2] = math_random_float_range(0.0500000045f, 0.13333334f);
-        position[0] = *(float *)(object + 0x10) + velocity[0] * 8.0f;
-        position[1] = *(float *)(object + 0x14) + velocity[0] * 8.0f;
+        position[0] = object->position[0] + velocity[0] * 8.0f;
+        position[1] = object->position[1] + velocity[0] * 8.0f;
         position[2] = height - math_random_float_range(0.0f, 0.2f);
         type = math_random_int_below(2);
         lifetime = math_random_int_range(90, 120);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *D_L09_001B285C_1;
 extern u16 *g_track_entry_table[];
 extern int math_random_int_below(int a);
@@ -22,8 +23,8 @@ extern u8 g_level_progress_flags[];
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 
 /* Update for the Giant Clank Pad (moby class 3712): it picks a light colour and turns its spinning light (PAL: 50 Hz rates). */
-void giant_l09_clank_pad_update_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void giant_l09_clank_pad_update_pal(Moby *moby) {
+    char *vars = moby->pvars;
     char *basis;
     float spin_vec[3];
     int n;
@@ -35,18 +36,18 @@ void giant_l09_clank_pad_update_pal(char *moby) {
         light_id = D_L09_001B15B8_4[1];
     }
     moby_set_light_color(moby, light_id);
-    basis = moby + 0xC0;
+    basis = moby->rot_rows;
     *(float *)(vars + 0x10) = FastAddRotations(*(float *)(vars + 0x10), g_dobbo_spin_turn_rate * 0.0003490659f);
     spin_vec[0] = FastCos(*(float *)(vars + 0x10)) * g_dobbo_spin_radius;
     spin_vec[1] = FastSin(*(float *)(vars + 0x10)) * g_dobbo_spin_radius;
     spin_vec[2] = 0;
     count = (float)g_dobbo_spin_scale;
-    *(float *)(moby + 0xF0) = spin_vec[0];
-    *(float *)(moby + 0xF4) = spin_vec[1];
+    moby->rot[0] = spin_vec[0];
+    moby->rot[1] = spin_vec[1];
     n = FloatToInt(count * (*(float *)vars + *(float *)(vars + 4)) * 0.5f);
-    *(u8 *)(moby + 0x23) = g_dobbo_spin_angle_base + n + math_random_int_range(-9, 9);
-    *(u16 *)(moby + 0x34) |= 0x800;
-    euler_rotation_basis(basis, moby + 0xF0);
+    moby->alpha = g_dobbo_spin_angle_base + n + math_random_int_range(-9, 9);
+    moby->flags |= 0x800;
+    euler_rotation_basis(basis, moby->rot);
     vec_scale_to_length(*(float *)vars, basis, basis);
-    vec_scale_to_length(*(float *)(vars + 4), moby + 0xD0, moby + 0xD0);
+    vec_scale_to_length(*(float *)(vars + 4), moby->rot_rows[1], moby->rot_rows[1]);
 }

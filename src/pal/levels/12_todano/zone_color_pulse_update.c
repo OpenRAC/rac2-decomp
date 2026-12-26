@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
 extern f32 g_burst_piece_params_b[] SDATA(D_L12_001B1F58);
 extern f32 g_burst_piece_params_c[] SDATA(D_L12_001B1F60);
@@ -23,17 +24,16 @@ extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_explosion_piece_table_c[] SDATA(D_L12_001B2280);
 extern f32 g_explosion_piece_table_b[] SDATA(D_L12_001B2288);
 extern f32 g_explosion_piece_offsets[] SDATA(D_L12_001B22B0);
-extern u8 *CreateMoby(int);
 
 /* Pulses the colour of a linked moby. When the hero walks into its zone, it turns the linked moby off and wakes up a third one (PAL: 50 Hz timings). */
-void zone_color_pulse_update_pal(u8 *moby)
+void zone_color_pulse_update_pal(Moby *moby)
 {
-    s32 *vars = *(s32 **)(moby + 0x68);
+    s32 *vars = moby->pvars;
     u8 *linked;
     u8 *target;
     f32 phase, period;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;

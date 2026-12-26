@@ -2,6 +2,7 @@
    0.20000002f; 0.000290888245f becomes 0.0003490659f; and the two timer values stored at 0x440 take
    the 50 Hz scale. */
 #include "common.h"
+#include "structs/moby.h"
 extern void func_2E4340(void *,void *,void *);
 extern void func_31B090(void *,void *,void *,s32);
 extern void func_313DD8(void *,f32,f32);
@@ -33,13 +34,13 @@ extern Target g_hero_l07_state_block;
 typedef struct {u8 pad[0x38];f32 value;u8 rest[0x80-0x3c];} Record;
 extern Record *g_shooter_mount_table;
 /* Works out where a flying enemy should drift next. In one mode it follows its parent; in the other it picks a new circling direction around the player every so often and bobs up and down (PAL: 50 Hz timings). */
-void flyer_steer_pal(u8 *moby)
+void flyer_steer_pal(Moby *moby)
 {
  f32 offset[4];
- u8 *vars=*(u8 **)(moby+0x68);
+ u8 *vars=moby->pvars;
  s32 change;
  f32 distance,angle,step;
- if (!moby[0x95]) {
+ if (!moby->behavior) {
   func_2E4340(offset,vars+0x140,*(u8 **)(vars+0x418)+0x10);
   func_31B090(*(u8 **)(vars+0x418),offset,offset,0);
   if (*(s32 *)(vars+0x420)) func_313DD8(vars+0x3e0,offset[0]-g_flyer_offset_range,0.20000002f);
@@ -51,9 +52,9 @@ void flyer_steer_pal(u8 *moby)
   else if (*(f32 *)(vars+0x3e4)<-5.0f) *(f32 *)(vars+0x3e4)=-5.0f;
  } else {
   if (*(s32 *)(vars+0x440)<0) *(s32 *)(vars+0x440)=-*(s32 *)(vars+0x440);
-  else if (func_2E4508(moby+0x10,vars+0x3e0)<2.0f) {
+  else if (func_2E4508(moby->position,vars+0x3e0)<2.0f) {
    change=0;
-   distance=func_2E4508(vars+0x140,moby+0x10);
+   distance=func_2E4508(vars+0x140,moby->position);
    if(distance<g_flyer_min_distance) change=1;
    else if(distance>g_flyer_max_distance) change=1;
    if(func_2E3F80((s32 *)(vars+0x440))) {
@@ -63,7 +64,7 @@ void flyer_steer_pal(u8 *moby)
    }
    if(change) {
     step=func_310B30(10.0f,40.0f)*0.017453294f;
-    angle=func_2E49C8(*(f32 *)(moby+0x10)-g_hero_l07_state_block.pos[0],*(f32 *)(moby+0x14)-g_hero_l07_state_block.pos[1]);
+    angle=func_2E49C8(moby->position[0]-g_hero_l07_state_block.pos[0],moby->position[1]-g_hero_l07_state_block.pos[1]);
     if(func_2E5360(angle,g_hero_l07_state_block.angle)*step>0.0f) step=-step;
     angle=func_2E5318(g_hero_l07_state_block.angle,step);
     *(f32 *)(vars+0x3e0)=func_2E4900(angle)*g_flyer_l07_speed;

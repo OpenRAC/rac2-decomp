@@ -2,6 +2,7 @@
 /* The state timer is a 16-bit field incremented through a wider local; its old value decides
    case 4. The rest is the door pair: a child object at index s+8 and an optional push volume. */
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_record_base[] MACRO_ADDR;
 extern u8 *D_L03_001B2A1C_gp SDATA(D_L03_001B2A1C);
 typedef struct { u8 pad[0x2294]; int state; } PlayerState;
@@ -39,18 +40,18 @@ extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
 extern void clamp_vector_length(void *,void *,float);
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door. */
-void slim_cognito_button_update(u8 *moby) {
+void slim_cognito_button_update(Moby *moby) {
  float vec[4], angle, delta, interpolated[4];
- u8 *vars=*(u8 **)(moby+0x68), *other, *camera_block, *camera_record;
+ u8 *vars=moby->pvars, *other, *camera_block, *camera_record;
  int link_index;
- switch(moby[0x20]) {
+ switch(moby->state) {
  case 0:
   if (*(int *)vars) {moby_set_state(moby,3,-1);break;}
   moby_set_state(moby,1,-1);
-  {u8 *base=g_moby_record_base[0]; u8 *child;
-  *(int *)(moby+0x98)=0; *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xefff;
+  {u8 *base=g_moby_record_base[0]; Moby *child;
+  moby->collision=0; moby->flags=(moby->flags|0x41)&0xefff;
   child=base+(*(int *)(vars+8)<<8);
-  *(int *)(child+0x98)=0; *(u16 *)(child+0x34)=(*(u16 *)(child+0x34)|0x41)&0xefff;}
+  child->collision=0; child->flags=(child->flags|0x41)&0xefff;}
   break;
  case 1:
   level_set_bit_in_flag_table(g_current_map_index[0],1);
@@ -65,20 +66,20 @@ void slim_cognito_button_update(u8 *moby) {
     if(link_index!=-1 && req_push_queue(g_str_clank_scene_key,link_index)) {req_launch_queued(g_str_clank_scene_key);g_game_flag_table[0x8c]=1;moby_set_state(moby,4,-1);}
    }
   }
-  *(int *)(moby+0x98)=0; *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xefff;
+  moby->collision=0; moby->flags=(moby->flags|0x41)&0xefff;
   break;
  case 2:
   if(flag_set_first_pending(moby)) {
-   vec_scale_to_length(vec,moby+0xc0,3.0f);FastVecAdd(vec,vec,moby+0x10);
-   angle=FastAddRotations(*(float *)(moby+0xf8),3.1415927f);hero_start_target_state(vec,0,angle);
+   vec_scale_to_length(vec,moby->rot_rows,3.0f);FastVecAdd(vec,vec,moby->position);
+   angle=FastAddRotations(moby->rot[2],3.1415927f);hero_start_target_state(vec,0,angle);
   }
   camera_record=*(u8 **)(g_hero_l03_state_alias.camera+0x70);camera_block=camera_record+0x1c0;
   *(int *)(camera_block+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
-  interpolated[0]=fast_subtract_rotations(*(float *)(moby+0xf8),angle);
+  interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,(float *)(vars+0x10),0,0.00096962746f,0.00096962746f,0.05817765f);
   *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-*(float *)(vars+0x10);
-  delta=FastDiffRots(g_hero_l03_state_alias.yaw,*(float *)(moby+0xf8));
+  delta=FastDiffRots(g_hero_l03_state_alias.yaw,moby->rot[2]);
   other=g_moby_record_base[0]+(*(int *)(vars+8)<<8);
   if(delta>1.5707964f)moby_start_drop(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
@@ -86,20 +87,20 @@ void slim_cognito_button_update(u8 *moby) {
   } else if((unsigned)(g_hero_current_state-0x62)>=3)moby_set_state(moby,1,-1);
   break;
  case 4:
-  {unsigned timer=*(u16 *)(moby+0x96),old=timer++;
-  *(u16 *)(moby+0x96)=timer;
+  {unsigned timer=moby->state_time,old=timer++;
+  moby->state_time=timer;
   if(old>20 && !g_hero_l03_mode[0]) {
    moby_start_drop(g_moby_record_base[0]+(*(int *)(vars+8)<<8),1);request_begin_slot(5,1,moby,0,0);
   }}break;
  case 3:
-  if(g_hero_l03_mode[0]==2){moby[0x31]=0;*(u16 *)(moby+0x34)|=1;}
-  else {moby[0x31]=1;*(u16 *)(moby+0x34)&=0xfffe;}
+  if(g_hero_l03_mode[0]==2){moby->in_view=0;moby->flags|=1;}
+  else {moby->in_view=1;moby->flags&=0xfffe;}
   break;
  }
  link_index=*(int *)(vars+0x14);
  if(link_index!=-1 && g_hero_current_state!=0x31) {
   other=D_L03_001B2A1C_gp+(link_index<<8)+0x10;
-  FastVecSub(vec,other,moby+0x10);
+  FastVecSub(vec,other,moby->position);
   if(FastVecLength(vec)<20.0f){if(vec[0]!=0.0f)vec[0]=20.0f/vec[0];if(vec[1]!=0.0f)vec[1]=20.0f/vec[1];vec[2]=0.0f;clamp_vector_length(vec,vec,1.0f/6.0f);FastVecAdd(other,other,vec);}
  }
 }

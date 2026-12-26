@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad00[0x1830]; unsigned char *player;
     char pad1834[0xA60]; int mode;
@@ -25,7 +26,7 @@ typedef struct {
 } Context;
 
 /* Runs a group of effect objects for the owner: sets them up, updates each step and hides them when the hero is too close. */
-void effect_group_update_pal(unsigned char *obj)
+void effect_group_update_pal(Moby *obj)
 {
     char *vars;
     Context context;
@@ -33,7 +34,7 @@ void effect_group_update_pal(unsigned char *obj)
     int count, id, allowed;
     unsigned char *player = g_hero_state.player;
     if (player && *(short *)(player + 0xAA) == 0x45 && player[0x20] != 254 && player[0x20] != 253 && g_hero_state.mode == 49) return;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     if (!vars) return;
     count = 1;
     if (*(int *)(vars + 0x18) != -1) count = g_effect_group_counts[*(int *)(vars + 0x18)];
@@ -56,14 +57,14 @@ void effect_group_update_pal(unsigned char *obj)
         }
         *(int *)(vars + 0x38) = -1;
     }
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         water_init_object_pal(&context);
         water_add_splash_entry((char *)obj, *(float *)(vars + 0x34));
         if (*(int *)(vars + 0x28) != -1) {
             int alpha = 255;
 
-            obj[0x30] = alpha;
+            obj->update_dist = alpha;
         }
         /* fall through */
     case 1:
@@ -71,8 +72,8 @@ void effect_group_update_pal(unsigned char *obj)
         break;
     case 2:
         water_advance_controller_state(&context);
-        if (math_fabs(*(float *)(obj + 0x18) - *(float *)(vars + 0x2C)) <= 2 && *(int *)(vars + 0x18) != -1)
-            math_step_value_toward_target((char *)obj + 0x18, vars + 0x30, *(float *)(vars + 0x2C), 0.0024f, 0.0024f, 0.120000005f);
+        if (math_fabs(obj->position[2] - *(float *)(vars + 0x2C)) <= 2 && *(int *)(vars + 0x18) != -1)
+            math_step_value_toward_target(&obj->position[2], vars + 0x30, *(float *)(vars + 0x2C), 0.0024f, 0.0024f, 0.120000005f);
         break;
     }
     water_update_ripple_patches(&context);

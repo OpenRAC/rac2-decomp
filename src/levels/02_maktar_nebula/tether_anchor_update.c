@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -21,16 +22,16 @@ typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 /* Pulses the part's color, then springs it in and out along its axis until it
    settles. */
-void tether_anchor_update(char *actor) {
-    StateA180 *vars = *(StateA180 **)(actor + 0x68);
+void tether_anchor_update(Moby *actor) {
+    StateA180 *vars = actor->pvars;
     Quadword offset;
     int brightness;
     float direction;
 
-    switch (*(u8 *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
         vars->angle = math_random_angle();
-        qcopy(vars, actor + 0x10);
+        qcopy(vars, actor->position);
         moby_set_state(actor, 1, -1);
         break;
     case 1:
@@ -70,9 +71,9 @@ void tether_anchor_update(char *actor) {
             }
         }
         direction = -1.0f;
-        if (*(short *)(actor + 0xAA) == 0xAAC /* moby class 2732 */) direction = 1.0f;
-        vec_scale_to_length(actor + 0x10, actor + 0xC0, direction * vars->position);
-        FastVecAdd(actor + 0x10, actor + 0x10, vars);
+        if (actor->oclass == 0xAAC /* moby class 2732 */) direction = 1.0f;
+        vec_scale_to_length(actor->position, actor->rot_rows, direction * vars->position);
+        FastVecAdd(actor->position, actor->position, vars);
         break;
     }
     }

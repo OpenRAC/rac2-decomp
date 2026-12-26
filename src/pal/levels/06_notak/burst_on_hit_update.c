@@ -38,27 +38,28 @@ void burst_on_hit_update_pal(char *moby)
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern int cam_moby_update(char *);
 extern void moby_set_state(char *, int, int);
 extern void DeleteMoby(char *);
 extern void flying_fragment_update(unsigned char *);
 
 /* A fragment flying through the air; it fades out and is removed. */
-void flying_fragment_update_pal(unsigned char *moby)
+void flying_fragment_update_pal(Moby *moby)
 {
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (cam_moby_update((char *)moby) != 0) {
             moby_set_state((char *)moby, 1, -1);
-            *(unsigned short *)(moby + 0x34) |= 0x2800;
+            moby->flags |= 0x2800;
         }
         break;
     case 1:
         cam_moby_update((char *)moby);
-        if (moby[0x23] < 2) {
+        if (moby->alpha < 2) {
             DeleteMoby((char *)moby);
         } else {
-            moby[0x23] -= 2;
+            moby->alpha -= 2;
         }
         break;
     }
@@ -86,38 +87,38 @@ extern void part_emit_facing_pal(char *);
 
 /* func_PAL_L06_00461504, the PAL copy of func_L06_0045C3E8: the same C, where the three
    countdowns written to state take the 50 Hz scale. */
-void particle_l06_emitter_update_pal(char *moby)
+void particle_l06_emitter_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hit;
     float pos[4];
-    *(unsigned char *)(moby + 0x23) = 0x80;
+    moby->alpha = 0x80;
     if (!vars) {
         return;
     }
     hit = (char *)func_0035CBA0(moby, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
-        if (*(unsigned char *)(moby + 0x20) == 1) {
-            moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 0);
+        if (moby->state == 1) {
+            moby_set_byte_on_group(moby->group, 0);
         }
         func_003A0948(1, 0, moby);
         *(NotakQuad *)pos = 0;
         pos[2] = 1.0f;
-        FastVecAdd(pos, pos, moby + 0x10);
+        FastVecAdd(pos, pos, moby->position);
         SpawnExplosion_pal(pos, 1, 25, 20, 20, 20, 45, 1, 1.25f, 20.0f, 1, 1, 0, 0);
         part_spawn_masked_debris_pal(moby, 0x7F, g_effect_vector, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
         func_00350388(moby);
     }
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x23) = 0x80;
+        moby->alpha = 0x80;
         *(int *)vars = ((s32)(math_random_int_range(40, 250)) * 5 + 2) / 6;
-        moby[0x20] = 2;
+        moby->state = 2;
         *(int *)(vars + 8) = -1;
         break;
     case 1:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 32.0f) {
+        if (vec_distance_xy(moby->position, g_hero_position) < 32.0f) {
             part_emit_facing_pal(moby);
         }
         if (fast_dec_word_timer(vars + 4)) {
@@ -129,24 +130,24 @@ void particle_l06_emitter_update_pal(char *moby)
                 }
             }
             *(int *)(vars + 8) = -1;
-            moby[0x20] = 2;
-            moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 0);
+            moby->state = 2;
+            moby_set_byte_on_group(moby->group, 0);
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars) && *(unsigned char *)(moby + 0xBC) == 0) {
+        if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
             char *snd;
             *(int *)(vars + 4) = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
             snd = g_sound_state + *(int *)(vars + 8) * 0x70;
             if (*(char **)(snd + 0x88) != moby || !*(unsigned char *)(snd + 0x74)) {
                 *(int *)(vars + 8) = func_003A0948(0, 4, moby);
             }
-            moby[0x20] = 1;
-            moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 1);
+            moby->state = 1;
+            moby_set_byte_on_group(moby->group, 1);
         }
         break;
     }
-    *(unsigned char *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
 }
 
 

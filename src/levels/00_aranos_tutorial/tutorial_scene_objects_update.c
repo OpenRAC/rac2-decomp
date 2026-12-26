@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
 } Context;
@@ -18,11 +19,11 @@ void tutorial_scene_objects_update(void) {
     int i;
     anim_start_startup_animations();
     for(i=0;i<g_tutorial_probe_context.count;i++) {
-            char *obj=(char *)g_tutorial_probe_context.objects[i];
-            if (obj && *(short *)(obj+0xAA)==0xE29 /* moby class 3625 */) *(unsigned short *)(obj+0x34)|=0x800;
-            if (*(short *)(obj+0xAA)==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(obj);
-            if (obj && *(short *)(obj+0xAA)==MOBY_CLASS_TV_SCREENS && *(char **)(obj+0x68)) {
-                math_store_angle_update_result(obj,*(char **)(obj+0x68)+12,0x80AAAAD2,0x80396464,0.061086535f);
+            Moby *obj=(char *)g_tutorial_probe_context.objects[i];
+            if (obj && obj->oclass==0xE29 /* moby class 3625 */) obj->flags|=0x800;
+            if (obj->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(obj);
+            if (obj && obj->oclass==MOBY_CLASS_TV_SCREENS && obj->pvars) {
+                math_store_angle_update_result(obj,obj->pvars+12,0x80AAAAD2,0x80396464,0.061086535f);
             }
     }
     if(g_current_map_index[0]==0) {

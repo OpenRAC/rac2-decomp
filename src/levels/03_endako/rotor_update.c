@@ -1,6 +1,7 @@
 #include "names.h"
 /* State update: advances the spin and two wobble angles, fades out on its trigger and keeps the sound slot. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32 g_rotor_spin_speed __attribute__((sda));
 extern f32 g_rotor_roll_speed __attribute__((sda));
@@ -19,15 +20,15 @@ extern s32  PlayMobySound(s32 moby, s32 a1, char *a2);
 /* Updates the spinning, wobbling rotor object. It keeps turning, fades out when its trigger is on, and looks after its looping sound. */
 void rotor_update(char *moby)
 {
-    char *self = moby;
-    SpinState *state = *(SpinState **)(self + 0x68);
+    Moby *self = moby;
+    SpinState *state = self->pvars;
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
-        *(f32 *)(self + 0x2C) = *(f32 *)(*(s32 *)(self + 0x24) + 0x24) * state->scale;
+        self->scale = *(f32 *)((s32)self->pclass + 0x24) * state->scale;
         moby_set_state(self, 1, -1);
-        *(u16 *)(self + 0x34) |= 1;
-        *(u8 *)(self + 0x31) = 0;
+        self->flags |= 1;
+        self->in_view = 0;
         state->fade = 1.0f;
         break;
     case 1: {
@@ -48,13 +49,13 @@ void rotor_update(char *moby)
             ApproachValue(&state->fade, 0.0f, 0.0333333351f);
             if (state->fade <= 0.0f) {
                 moby_set_state(self, 2, -1);
-                *(s32 *)(self + 0x98) = 0;
+                self->collision = 0;
             }
         }
         break;
     }
     }
-    if (*(u8 *)(self + 0x20) == 1) {
+    if (self->state == 1) {
         char *sound_slot = g_sound_l03_slot_table + state->slot * 0x70;
 
         if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0)

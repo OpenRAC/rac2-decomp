@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 extern int FastTweenColor(int, int, float);
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
@@ -29,26 +30,26 @@ extern void draw_world_quad(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
 /* Draws the laser beam as glowing strips with a fading trail and plays its sound. */
-void DrawBeamQuadsAndRingTrail(u8 *obj)
+void DrawBeamQuadsAndRingTrail(Moby *obj)
 {
     BeamQuad q[2];
     VecF720 cross, delta, side, start, end;
     u8 hit[0x30] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     int j, k, n, c, trail, mask;
     float alpha, scale, w;
 
     g_laser_bot_beam_end[0] = *(float *)(state + 0x33C);
-    matrix_mul_vec3(&start, &g_laser_bot_beam_origin, obj + 0xC0);
-    FastVecAdd(&start, &start, obj + 0x10);
-    matrix_mul_vec3(&end, &g_laser_bot_beam_end, obj + 0xC0);
-    FastVecAdd(&end, &end, obj + 0x10);
+    matrix_mul_vec3(&start, &g_laser_bot_beam_origin, obj->rot_rows);
+    FastVecAdd(&start, &start, obj->position);
+    matrix_mul_vec3(&end, &g_laser_bot_beam_end, obj->rot_rows);
+    FastVecAdd(&end, &end, obj->position);
     {
         VecF720 *verts = q[0].v;
         int i;
 
         mask = 1;
-        if (obj[0x95] == 2) mask = 0x10001;
+        if (obj->behavior == 2) mask = 0x10001;
         make_hit_descriptor(hit, obj, mask, &g_effect_descriptor_default, (float)state[0x34]);
         {
             int found = CollLine(&start, &end, 0, obj, hit);
@@ -149,11 +150,12 @@ extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spi
    2. States 2 and 3 spawn rows of three explosions at rising heights on a timer, then state 3 raises
    the counter (up to 7), sets subtitle row 60's key to 0xFFFF, scatters the object's pieces and removes it. The row
    pointer is set at the store so the table keeps its own lui/addiu base, as retail has it. */
-void endako_exploding_barrier_update(u8 *obj)
+void endako_exploding_barrier_update(Moby *obj)
 {
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     u8 pos[16] __attribute__((aligned(16)));
-    u8 *hit, *other;
+    u8 *hit;
+    Moby *other;
     u16 *p;
     int i, j, index, bits;
     u8 *counter;
@@ -163,7 +165,7 @@ void endako_exploding_barrier_update(u8 *obj)
         DeleteMoby(obj);
         return;
     }
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0: {
         int group;
 
@@ -173,12 +175,12 @@ void endako_exploding_barrier_update(u8 *obj)
                     ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->entries[j] = 0;
             ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->active = 0;
         }
-        index = *(s16 *)(obj + 0xB2);
+        index = obj->uid;
         if (g_trigger_l03_flags.entries[index]) {
             DeleteMoby(obj);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];
-            if (*(u16 *)(obj + 0xB2) & 1) {
+            if ((u16)obj->uid & 1) {
                 if ((bits >> 4) & 7) DeleteMoby(obj);
                 else moby_set_state(obj, 1, -1);
             } else {
@@ -190,17 +192,17 @@ void endako_exploding_barrier_update(u8 *obj)
     }
     case 1:
         hit = moby_get_hit(obj, 0x10000, 0);
-        if (hit && (other = *(u8 **)(hit + 0x20)) && *(s16 *)(other + 0xAA) == 0xCFC /* moby class 3324 */ &&
-            *(float *)(obj + 0x18) <= *(float *)(other + 0x18) + 0.5f) {
-            for (p = g_entity_id_lists[obj[0x21]];
-                 obj[0x21] != 0xFF && obj[0x21] <= g_object_group_count && p != 0 &&
-                 ((p != 0 && (s16)p[-1] >= 0) || p == g_entity_id_lists[obj[0x21]]); p++) {
+        if (hit && (other = *(u8 **)(hit + 0x20)) && other->oclass == 0xCFC /* moby class 3324 */ &&
+            obj->position[2] <= other->position[2] + 0.5f) {
+            for (p = g_entity_id_lists[obj->group];
+                 obj->group != 0xFF && obj->group <= g_object_group_count && p != 0 &&
+                 ((p != 0 && (s16)p[-1] >= 0) || p == g_entity_id_lists[obj->group]); p++) {
                 other = g_moby_record_base + ((*p & 0x7FFF) << 8);
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }
         }
-        obj[0xA8] = 0xFF;
+        obj->hit_slot = 0xFF;
         break;
     case 2:
         if (flag_set_first_pending(obj)) {
@@ -225,11 +227,11 @@ void endako_exploding_barrier_update(u8 *obj)
             vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 25.0f);
             SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);
         }
-        if (*(u16 *)(obj + 0xB2) & 1) {
-            counter = g_moby_nibble_table + ((*(s16 *)(obj + 0xB2) >> 1) + (g_current_map_index << 10));
+        if ((u16)obj->uid & 1) {
+            counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));
             if (((*counter >> 4) & 7) != 7) *counter += 16;
         } else {
-            counter = g_moby_nibble_table + ((*(s16 *)(obj + 0xB2) >> 1) + (g_current_map_index << 10));
+            counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));
             if ((*counter & 7) != 7) *counter += 1;
         }
         rows = g_subtitle_history;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad[0x1A0];
     unsigned int f1A0;
@@ -17,29 +18,29 @@ extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void museum_info_stand_advance_state(char *);
 
 /* Updates a museum info stand: waits for the player to look at it and press the button, then moves the hero to the exhibit and back. */
-void museum_info_stand_update_us2(char *object) {
+void museum_info_stand_update_us2(Moby *object) {
     char *hero;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int id;
 
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         if (*(int *)(state + 4) != 0) {
-            *(unsigned char *)(object + 0x20) = 1;
-            if (*(unsigned char *)(object + 0x43) != 0)
+            object->state = 1;
+            if (object->next_seq != 0)
                 anim_start_blended(object, 0, 0, 5);
         } else {
-            *(unsigned char *)(object + 0x20) = 3;
-            if (*(unsigned char *)(object + 0x43) != 2)
+            object->state = 3;
+            if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
         }
         break;
     case 1:
         break;
     case 2:
-        if (*(unsigned char *)(object + 0x60) & 2) {
-            *(unsigned char *)(object + 0x20) = 5;
-            if (*(unsigned char *)(object + 0x43) != 2)
+        if (object->anim_flags & 2) {
+            object->state = 5;
+            if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
             if (*(int *)(state + 0xC) != -1)
                 cam_reset_entry(*(int *)(state + 0xC));
@@ -80,7 +81,7 @@ void museum_info_stand_update_us2(char *object) {
             *(unsigned char *)(h + 0x22B5) = 0;
             hero_reset_position_and_direction(h + 0x80, h + 0x90, 0, 0);
         }
-        *(unsigned char *)(object + 0x20) = 3;
+        object->state = 3;
         break;
     }
     }

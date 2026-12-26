@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_003C4B98 needs -fno-sched-interblock (config/cflags.txt): retail's inner-loop
    arms keep the index load common to both and the increments at the join. The basis pointer
@@ -51,7 +52,7 @@ typedef struct {
    colour, then draws 32 quads whose corners are D_L00_00293EB0 points picked by D_L00_002944B0,
    corners 0-1 scaled by D_L00_001AFF30 and corners 2-3 by that times D_L00_001AFF34. */
 /* Draws the glowing sphere effect: a ring of lit points facing the camera, then 32 soft quads around it. */
-void gfx_draw_glow_sphere(char *owner)
+void gfx_draw_glow_sphere(Moby *owner)
 {
     struct {
         Quad4B98 quad;
@@ -59,7 +60,7 @@ void gfx_draw_glow_sphere(char *owner)
         float position[4], delta[4], up[4], point[4];
         unsigned int colors[290];
     } frame __attribute__((aligned(16)));
-    Context4B98 *ctx = *(Context4B98 **)(owner + 0x68);
+    Context4B98 *ctx = owner->pvars;
     float (*basis)[4];
     unsigned int rgba, rim;
     int i, j, k;

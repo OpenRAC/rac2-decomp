@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void anim_start_immediate(char *, int, int);
 extern float FastDiffRots(float, float);
@@ -14,7 +14,7 @@ void oscillating_height_update_pal(char *object)
 {
     char *state = *(char **)(object + 0x68);
     int advance;
-    char *parent;
+    Moby *parent;
     float wave;
     if (state == 0)
         return;
@@ -28,7 +28,7 @@ void oscillating_height_update_pal(char *object)
     advance = 1;
     if (*(int *)state > 0) {
         parent = g_moby_l06_table + (*(int *)state << 8);
-        if (parent != 0 && *(unsigned char *)(*(char **)(parent + 0x68) + 0x14) != 0)
+        if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }
     if (FastDiffRots(*(float *)(state + 0xc), 0.0f) < g_oscillation_speed * 0.0003490659f ||

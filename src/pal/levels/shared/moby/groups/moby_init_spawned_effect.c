@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_feltzin_enemy_table __attribute__((sda));
 extern int g_feltzin_challenge_state[];
 extern char *moby_get_motion_data(char *object);
@@ -12,14 +13,14 @@ extern void FastVecAdd(char *dst, char *src, char *src2);
 
 /* Spawns the object's effect: marks the object, takes one record of the shared
    128-byte table by the global index and gives it a random position. */
-void moby_init_spawned_effect_pal(char *object)
+void moby_init_spawned_effect_pal(Moby *object)
 {
-    char *sub = *(char **)(object + 0x68);
+    char *sub = object->pvars;
     char *table;
     float radius, yaw, pitch;
 
-    *(unsigned char *)(object + 0x20) = 1;
-    *(unsigned short *)(object + 0x34) = *(unsigned short *)(object + 0x34) | 0x100;
+    object->state = 1;
+    object->flags = object->flags | 0x100;
     *(int *)(moby_get_motion_data(object) + 0x148) = 1;
     moby_init_spawned_sub_object_pal(object, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
@@ -30,10 +31,10 @@ void moby_init_spawned_effect_pal(char *object)
     radius = math_random_float_range(0.0f, *(float *)table);
     yaw = math_random_angle();
     pitch = math_random_angle();
-    vec_build_spherical_offset(object + 0x10, radius, yaw, pitch);
-    FastVecAdd(object + 0x10, table + 0x30, object + 0x10);
+    vec_build_spherical_offset(object->position, radius, yaw, pitch);
+    FastVecAdd(object->position, table + 0x30, object->position);
     *(int *)(sub + 0x1B8) = 0;
-    *(float *)(object + 0x2C) = 0.02f;
+    object->scale = 0.02f;
 }
 
 

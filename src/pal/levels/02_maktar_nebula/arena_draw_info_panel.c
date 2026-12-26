@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void arena_draw_menu_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
@@ -48,7 +48,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
    L02_003FF6E8-g8.c) with this release's data and text ids; the first x is taken per language
    from D_PAL_L02_001B14D0. Its data is named D_PAL_L02_<PAL address>: several D_L02_ spellings
    of these addresses already name other data in functions linked into this level. */
-void arena_draw_info_panel_pal(char *moby) {
+void arena_draw_info_panel_pal(Moby *moby) {
     char buf1[0x20];
     char buf2[0x70];
     char *state;
@@ -59,7 +59,7 @@ void arena_draw_info_panel_pal(char *moby) {
 
     arena_draw_menu_help_prompts(moby, 0);
     half = 0.5f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     text = (char *)GetLocalizedString(0xE6A);
     one = 1;
     s = g_text_l02_layout_scale;
@@ -99,9 +99,6 @@ void arena_draw_info_panel_pal(char *moby) {
 
 extern void moby_set_state(char *, int, int);
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 moby_is_state_six(char *);
@@ -130,7 +127,7 @@ extern s32 PadPressedWithin(s32, s32, s32 *);
 extern s32 arena_get_challenge_save_index(s32);
 extern s32 flag_is_byte_set(void);
 extern void arena_cancel_challenge_menu_pal(char *);
-extern void arena_draw_info_panel_pal(char *);
+extern void arena_draw_info_panel_pal(Moby *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
@@ -145,8 +142,8 @@ extern s32 fast_dec_word_timer(void *);
    D_L02_00264A70 that D_00139568[0x1E] (0x2A) names.  The pick is kept in the state and in
    D_001395B8[0x3C].  Otherwise, when func_L00_0032EF10(0x10, 0x3C, 0) holds, func_PAL_L02_004011D8
    runs; if neither test holds the callback func_PAL_L02_00403FF0 is registered for the object. */
-void menu_select_next_usable_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void menu_select_next_usable_pal(Moby *moby) {
+    char *state = moby->pvars;
     s32 i;
     Record *r;
 

@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(char *, char *, int);
@@ -40,27 +40,27 @@ extern Vector128 g_hero_l00_position;
 char *spark_effect_spawn_pal(Vector128 *position, int kind, char *parent)
 {
     Vector128 direction[1], up[1];
-    char *object = CreateMoby(0x139E /* moby class 5022 */);
+    Moby *object = CreateMoby(0x139E /* moby class 5022 */);
     if (object != 0) {
         SpawnObject *self = (SpawnObject *)object;
         AttachedSpawnState *state = (AttachedSpawnState *)self->state;
-        char *first = object + 0x10;
+        char *first = object->position;
         char *second;
         char *third;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
         qcopy(first, position);
-        *(float *)(object + 0x1c) = 1.0f;
-        second = object + 0xc0;
+        object->position[3] = 1.0f;
+        second = object->rot_rows;
         FastVecSub(direction, g_camera_l00_state + 0x140, first);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(first, (char *)up, 1);
         qcopy(second, direction);
-        third = object + 0xd0;
+        third = object->rot_rows[1];
         FastVecCross(third, second, up);
         vec_scale_to_length(third, third, 1.0f);
-        FastVecCross(object + 0xe0, third, second);
+        FastVecCross(object->rot_rows[2], third, second);
         self->forward[3] = self->right[3] = self->up[3] = 0.0f;
         state->life = 50;
         state->kind = kind;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 typedef struct { u8 initial, maximum, minimum, rise, fall; } ColorCycle;
@@ -62,20 +63,20 @@ extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, floa
         } \
     } }
 /* Updates a configured animated point light: radius, RGB cycles and attachment. */
-void UpdateAnimatedPointLight(u8 *actor) {
+void UpdateAnimatedPointLight(Moby *actor) {
     LightState *s;
     Vector sphere, origin, offset;
     u8 startup;
     int radiusReset, index;
     float low, high, intensity;
     if (!actor) return;
-    s = *(LightState **)(actor + 0x68);
+    s = actor->pvars;
     radiusReset = 0;
     if (!s) return;
-    if (!(u8)actor[0x20]) {
-        actor[0x30] = 0xFF;
-        startup = *((u8 *)&s->origin + 12); actor[0xBC] = startup;
-        qcopy(&s->origin, (actor + 0x10));
+    if (!(u8)actor->state) {
+        actor->update_dist = 0xFF;
+        startup = *((u8 *)&s->origin + 12); actor->unk_BC = startup;
+        qcopy(&s->origin, actor->position);
         s->light = -1;
         *((u8 *)&s->origin + 12) = startup;
         *(u32 *)&s->offset.f[3] = s->flags;
@@ -91,14 +92,14 @@ void UpdateAnimatedPointLight(u8 *actor) {
         if (index != -1) s->parent = g_moby_array_base[0] + index * 0x100;
         if (s->radiusRise < 0) s->radiusRise = -s->radiusRise;
         if (s->radiusFall < 0) s->radiusFall = -s->radiusFall;
-        actor[0x20] = 1;
+        actor->state = 1;
     }
-    if ((u8)actor[0xBC]) { --((u8 *)actor)[0xBC]; return; }
+    if ((u8)actor->unk_BC) { --((u8 *)actor)[0xBC]; return; }
     if (s->lifetime != -1 && fast_dec_word_timer(&s->lifetime)) {
         if (s->light != -1) { gfx_free_point_light(s->light); s->light = -1; }
         DeleteMoby(actor); return;
     }
-    qcopy(&sphere, (actor + 0x10)); sphere.f[3] = s->radius;
+    qcopy(&sphere, actor->position); sphere.f[3] = s->radius;
     if (fast_bsphere_check(&sphere, 255) == -1) goto hidden;
     if (s->parent) qcopy(&origin, (s->parent + 0x10));
     else qcopy(&origin, &s->origin);
@@ -118,8 +119,8 @@ void UpdateAnimatedPointLight(u8 *actor) {
             qcopy(&offset, &s->offset); *(u32 *)&s->offset.f[3] = saved;
         }
         if ((s->flags & 0x400000) && s->parent) matrix_mul_vec3(&offset, &offset, s->parent + 0xC0);
-        FastVecAdd(actor + 0x10, &origin, &offset);
-    } else qcopy((actor + 0x10), &origin);
+        FastVecAdd(actor->position, &origin, &offset);
+    } else qcopy(actor->position, &origin);
     if (s->interval[3] && FastDecTimer(&s->timer[3])) {
         s->timer[3] = s->interval[3];
         if (s->flags & 4) { radiusReset = 1; s->radius = s->minimumRadius; s->flags &= ~8; }
@@ -151,10 +152,10 @@ void UpdateAnimatedPointLight(u8 *actor) {
     UPDATE_COLOR(1, 0x20000, 0x30000000000ULL, 0x20000000000ULL, 0x200, 0x800, 0x100, 0x400);
     UPDATE_COLOR(2, 0x40000, 0x300000000000ULL, 0x200000000000ULL, 0x2000, 0x8000, 0x1000, 0x4000);
     if (s->light == -1) {
-        s->light = part_l00_alloc_effect_slot_2(actor + 0x10, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
+        s->light = part_l00_alloc_effect_slot_2(actor->position, s->radius * 0.8f, IntToFloat(s->intensity) * 0.01f, s->rgb[0], s->rgb[1], s->rgb[2]);
     } else {
         Vector *entry = g_light_table[s->light];
-        qcopy(&entry[1], (actor + 0x10));
+        qcopy(&entry[1], actor->position);
         entry[1].f[3] = s->radius * 0.8f;
         entry[0].f[0] = s->rgb[0]; entry[0].f[1] = s->rgb[1]; entry[0].f[2] = s->rgb[2];
         entry[0].f[3] = IntToFloat(s->intensity) * 0.01f;

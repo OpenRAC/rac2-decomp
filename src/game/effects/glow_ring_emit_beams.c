@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_0031E560 in its own -g unit: the angle division carries the
    statement-boundary padding. */
@@ -26,7 +26,7 @@ extern void gfx_draw_two_strip_beam(void *, void *, int, int, int, int, float, f
 
 /* For every ring entry of the object (64 slots), steps its angle round the full
    turn and emits one spark at the entry's offset with a pulsing brightness. */
-void glow_ring_emit_beams(char *object)
+void glow_ring_emit_beams(Moby *object)
 {
     float v[4] __attribute__((aligned(16)));
     Ring *e;
@@ -43,9 +43,9 @@ void glow_ring_emit_beams(char *object)
         vec_scale_to_length(v, e, e->scale);
         k = IntToFloat(math_random_int_range(0x30, 0x50));
         n = FloatToInt(FastCos(e->angle - 3.1415927f) * (k * 0.5f) + k * 0.5f);
-        vars = *(char **)(object + 0x68);
-        FastVecAdd(v, v, object + 0x10);
-        gfx_draw_two_strip_beam(object + 0x10, v, 0x800000, n, 0x2F, 2, *(float *)(vars + 0x18) * 0.25f, 0.0f,
+        vars = object->pvars;
+        FastVecAdd(v, v, object->position);
+        gfx_draw_two_strip_beam(object->position, v, 0x800000, n, 0x2F, 2, *(float *)(vars + 0x18) * 0.25f, 0.0f,
                       e->size);
     }
 }

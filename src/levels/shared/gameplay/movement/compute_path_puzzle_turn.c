@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -44,15 +45,15 @@ extern void multiply_quaternions(void *, void *, void *);
    furthest along the basis's third row). Both turns are composed onto the orientation
    D_L03_001B36B0 into D_L03_001B36C0; the matrix at +0xC0, turned for the tests, is rebuilt
    from D_L03_001B36B0. */
-void ComputePathPuzzleTurn(u8 *moby) {
+void ComputePathPuzzleTurn(Moby *moby) {
     f32 matrix[12];
     Vec4 neg, v, axis, turn, test;
-    PuzzlePath *path_state = *(PuzzlePath **)(moby + 0x68);
+    PuzzlePath *path_state = moby->pvars;
     f32 angle = -1.0f;
     f32 best, x, y;
     int i, n;
 
-    matrix_mul_vec3(&v, &g_puzzle_node_directions[path_state->current], moby + 0xC0);
+    matrix_mul_vec3(&v, &g_puzzle_node_directions[path_state->current], moby->rot_rows);
     FastVecScale(&neg, &g_moby_basis_matrix[0], angle);
     best = angle;
     FastVecCross(&axis, &v, &neg);
@@ -61,14 +62,14 @@ void ComputePathPuzzleTurn(u8 *moby) {
     vec_scale_to_length(&axis, &axis, FastSin(angle));
     axis.w = FastCos(angle);
     quaternion_to_rotation_basis(&axis, matrix);
-    multiply_matrix3x3(moby + 0xC0, matrix, moby + 0xC0);
+    multiply_matrix3x3(moby->rot_rows, matrix, moby->rot_rows);
 
     if (path_state->facing[path_state->length] == 255) {
         i = 0;
         do {
             n = g_path_puzzle_adjacency[path_state->current][i];
             if (n != -1) {
-                matrix_mul_vec3(&test, &g_puzzle_node_directions[n], moby + 0xC0);
+                matrix_mul_vec3(&test, &g_puzzle_node_directions[n], moby->rot_rows);
                 x = FastVecDot(&test, &g_moby_basis_matrix[2]);
                 y = FastVecDot(&test, &g_moby_basis_matrix[1]);
                 if (x > best) {
@@ -80,7 +81,7 @@ void ComputePathPuzzleTurn(u8 *moby) {
         } while (++i < 6);
     }
 
-    matrix_mul_vec3(&test, &g_puzzle_node_directions[path_state->facing[path_state->length]], moby + 0xC0);
+    matrix_mul_vec3(&test, &g_puzzle_node_directions[path_state->facing[path_state->length]], moby->rot_rows);
     x = FastVecDot(&test, &g_moby_basis_matrix[2]);
     y = FastVecDot(&test, &g_moby_basis_matrix[1]);
     angle = fast_arc_tan(x, y) * 0.5f;
@@ -88,5 +89,5 @@ void ComputePathPuzzleTurn(u8 *moby) {
     turn.w = FastCos(angle);
     multiply_quaternions(&g_puzzle_target_quat, &g_puzzle_rotation_quat, &axis);
     multiply_quaternions(&g_puzzle_target_quat, &g_puzzle_target_quat, &turn);
-    quaternion_to_rotation_basis(&g_puzzle_rotation_quat, moby + 0xC0);
+    quaternion_to_rotation_basis(&g_puzzle_rotation_quat, moby->rot_rows);
 }

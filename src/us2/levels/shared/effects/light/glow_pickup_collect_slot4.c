@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_glow_ring_draw_target_moby __attribute__((sda));
 extern int g_current_map_index;
 extern float fast_vec_dist(void *, void *);
@@ -13,13 +14,13 @@ extern void glow_l05_ring_draw_4(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
-void glow_pickup_collect_slot4_us2(char *object)
+void glow_pickup_collect_slot4_us2(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float distance;
 
     if (g_glow_ring_draw_target_moby != 0) {
-        char *pos = object + 0x10;
+        char *pos = object->position;
         char *aim;
         float scaled;
         float capped;
@@ -30,12 +31,12 @@ void glow_pickup_collect_slot4_us2(char *object)
                           0.008888889f, 0.0033333333f, 1.0666667f);
         } else {
             if (distance < 60.0f) {
-                aim = *(char **)(object + 0x24);
+                aim = object->pclass;
                 scaled = *(float *)(aim + 0x24) * 0.022222222f * distance;
-                *(float *)(object + 0x2C) = scaled;
+                object->scale = scaled;
                 capped = *(float *)(aim + 0x24) * 0.3f;
                 if (capped > scaled)
-                    *(float *)(object + 0x2C) = capped;
+                    object->scale = capped;
                 vec_spring_to_target(pos, (char *)g_glow_ring_draw_target_moby + 0x10, state + 0x40,
                               0.0055555556f, 0.0016666667f, 0.5f);
             }
@@ -48,6 +49,6 @@ void glow_pickup_collect_slot4_us2(char *object)
             return;
         }
     }
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.04f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
     glow_l05_ring_draw_4(object);
 }

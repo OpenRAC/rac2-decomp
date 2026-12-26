@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
@@ -61,11 +62,11 @@ extern int subtitle_request_voice_line(int, int);
 
 /* Frees the object at 0xD8 of the object at 0x68 and clears its 0xDC flag. */
 /* Gives back the shared attack slot this monster was holding, if any. */
-void swamp_monster_release_attack_slot(u8 *moby)
+void swamp_monster_release_attack_slot(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
-    if (moby[0x21] != 0xFF && *(u8 *)(vars + 0xDC) != 0)
+    if (moby->group != 0xFF && *(u8 *)(vars + 0xDC) != 0)
         fast_dec_word_timer(*(void **)(vars + 0xD8));
     *(u8 *)(vars + 0xDC) = 0;
 }
@@ -76,13 +77,13 @@ void swamp_monster_release_attack_slot(u8 *moby)
 /* Cleans up the swamp monster arm timers when it is removed. */
 void swamp_monster_release_arm_timers(u8 *moby)
 {
-    u8 *moby_alias = moby;
-    u8 *vars = *(u8 **)(moby_alias + 0x68);
+    Moby *moby_alias = moby;
+    u8 *vars = moby_alias->pvars;
 
     if (*(s32 *)(vars + 0x74) == 0)
         fast_dec_word_timer(vars + 0xC0);
-    if (*(u16 *)(moby_alias + 0x96) < 0xFFFE)
-        *(u16 *)(moby_alias + 0x96) = *(u16 *)(moby_alias + 0x96) + 1;
+    if (moby_alias->state_time < 0xFFFE)
+        moby_alias->state_time = moby_alias->state_time + 1;
     fast_dec_word_timer(vars + 0xBC);
     fast_dec_word_timer(vars + 0xC4);
     FastDecTimer(vars + 0x26);
@@ -114,28 +115,28 @@ extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 
 
 /* While the owner's kind (+0x95) is 6, serves the two entities whose ids lie at +0xA0 and +0xA4. */
 /* Shares health between this body and its two linked parts. When it runs out, both play their death moves. */
-s32 swamp_monster_sync_linked_parts_health(u8 *moby)
+s32 swamp_monster_sync_linked_parts_health(Moby *moby)
 {
     u8 *vars;
-    u8 *part;
+    Moby *part;
     u8 *part_vars;
     s32 *part_ids;
     s32 i;
     u8 *path_table;
     s32 shared_value;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (moby[0x95] == 6)
+    vars = moby->pvars;
+    if (moby->behavior == 6)
         return 0;
     part_ids = (s32 *)(vars + 0xA0);
     for (i = 0; i < 2; i++) {
         if (part_ids[i] == -1)
             continue;
         part = D_L01_001B255C_sda[0] + (part_ids[i] << 8);
-        part_vars = *(u8 **)(part + 0x68);
-        if (moby[0x95] == 4 && *(s32 *)(part_vars + 0x74) == 1)
+        part_vars = part->pvars;
+        if (moby->behavior == 4 && *(s32 *)(part_vars + 0x74) == 1)
             script_queue_keyed_request(*(s32 *)(vars + 0xD0), *(s32 *)(vars + 0xD8));
-        if (part[0x95] == 8)
+        if (part->behavior == 8)
             continue;
         shared_value = *(s32 *)(part_vars + 0xC0);
         if (shared_value < *(s32 *)(vars + 0xBC))
@@ -143,13 +144,13 @@ s32 swamp_monster_sync_linked_parts_health(u8 *moby)
         *(s32 *)(vars + 0xBC) = shared_value;
         *(s32 *)(part_vars + 0xC0) = shared_value;
         if (*(f32 *)(vars + 0x20) <= 0.0f) {
-            if (moby[0x43] != 5)
+            if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
             *(f32 *)(vars + 0x20) = 0.0f;
             *(f32 *)(part_vars + 0x20) = 0.0f;
-            if (part[0x43] != 4 && part[0x42] != 4)
+            if (part->next_seq != 4 && part->seq != 4)
                 anim_start_blended(part, 4, 0, 10);
-            part[0x95] = 8;
+            part->behavior = 8;
             moby_set_state(moby, 0, 6);
         }
         qcopy(vars + 0x80, part_vars + 0x60);
@@ -206,12 +207,12 @@ void swamp_monster_init_linked_body_part(u8 *moby)
 
 /* Releases the three sub-objects at 0xBC, 0xB4 and 0x26, first bumping the counter at 0x96. */
 /* Cleans up the part timers when it is removed. */
-void swamp_monster_release_timers(u8 *moby)
+void swamp_monster_release_timers(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
-    if (*(u16 *)(moby + 0x96) < 0xFFFE)
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state_time < 0xFFFE)
+        moby->state_time = moby->state_time + 1;
     fast_dec_word_timer(vars + 0xBC);
     fast_dec_word_timer(vars + 0xB4);
     FastDecTimer(vars + 0x26);
@@ -243,9 +244,9 @@ extern void hud_start_overlay(s32, s32, f32);
    the second `p != 0` guard of the walk; func_L01_003CDB40 returns a word, and the retail
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 /* Handles damage to a body part, then switches it to a hit or death animation and pushes it away. */
-void swamp_monster_apply_damage(u8 *moby)
+void swamp_monster_apply_damage(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u8 *attacker;
     u8 *hit_source;
     u8 *group_member;
@@ -256,19 +257,19 @@ void swamp_monster_apply_damage(u8 *moby)
     s32 hit_duration;
     u16 class_id;
 
-    if (moby[0x95] >= 5 && moby[0x95] <= 6 && 0.0f < *(f32 *)(state + 0x20)) {
+    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < *(f32 *)(state + 0x20)) {
         attacker = moby_get_hit(moby, 0x10000, 0);
         hit_source = attacker;
         if (*(short *)(state + 0x26) >= 1)
             hit_source = 0;
         damage = moby_update_aim_target_strength(moby, hit_source);
         if (hit_source != 0 && 0.0f < damage) {
-            if (moby[0x21] != 0xFF && *(s32 *)(state + 0xA0) != -1) {
+            if (moby->group != 0xFF && *(s32 *)(state + 0xA0) != -1) {
                 class_id = *(u16 *)(*(u8 **)(hit_source + 0x20) + 0xAA);
                 hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
-                for (member_list = g_group_list_table[moby[0x21]];
-                     moby[0x21] != 0xFF && moby[0x21] <= g_swamp_monster_thresholds[0] && member_list != 0 &&
-                     ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_group_list_table[moby[0x21]]);
+                for (member_list = g_group_list_table[moby->group];
+                     moby->group != 0xFF && moby->group <= g_swamp_monster_thresholds[0] && member_list != 0 &&
+                     ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_group_list_table[moby->group]);
                      member_list++) {
                     group_member = D_L01_001B255C_sda[0] + ((*member_list & 0x7FFF) << 8);
                     if (group_member == 0)
@@ -287,26 +288,26 @@ void swamp_monster_apply_damage(u8 *moby)
                 *(f32 *)(state + 0x20) = *(f32 *)(state + 0x20) - damage;
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         if (*(f32 *)(state + 0x20) < 0.0f) {
             if (*(s32 *)(state + 0xCC) != -1)
                 DeleteMoby(D_L01_001B255C_sda[0] + (*(s32 *)(state + 0xCC) << 8));
             *(s32 *)(state + 0xCC) = -1;
-            if (moby[0x43] != 5)
+            if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
             *(f32 *)(state + 0x20) = 0.0f;
             moby_set_state(moby, 0, 6);
-            *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) & 0xEFFF;
+            moby->flags = moby->flags & 0xEFFF;
         } else {
             if (1.0f <= damage) {
                 *(s32 *)(state + 0xBC) = 0xF0;
-                if (moby[0x43] != 4)
+                if (moby->next_seq != 4)
                     anim_start_blended(moby, 4, 0, 3);
-                *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) & 0xEFFF;
+                moby->flags = moby->flags & 0xEFFF;
                 moby_set_state(moby, 0, 6);
             }
             if (0.1f < damage) {
-                FastVecSub(state + 0x90, moby + 0x10, g_hero_position);
+                FastVecSub(state + 0x90, moby->position, g_hero_position);
                 push_strength = (damage + damage + 3.0f) * 0.016666668f;
                 if (0.20000002f < push_strength)
                     push_strength = 0.20000002f;
@@ -315,10 +316,10 @@ void swamp_monster_apply_damage(u8 *moby)
             }
         }
     } else {
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
     }
     swamp_monster_sync_linked_parts_health(moby);
-    if (moby[0x95] >= 5 && moby[0x95] <= 6)
+    if (moby->behavior >= 5 && moby->behavior <= 6)
         hud_start_overlay(1, 0, *(f32 *)(state + 0x20) / IntToFloat(*(short *)(state + 0x24)));
 }
 
@@ -333,23 +334,23 @@ void swamp_monster_apply_damage(u8 *moby)
    timer of entry 16 (TryQueueSubtitleSelection 0x9B9 after 180 frames) and frees the moby.
    The timer's three loads keep their retail order only when the frame counter is read last. */
 /* Cutscene trigger. When the hero walks into its zone it plays a movie, runs the level event and removes itself. */
-void cutscene_trigger_update(u8 *moby)
+void cutscene_trigger_update(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68), *anchor;
+    u8 *vars = moby->pvars, *anchor;
     int screen_mode;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (g_swamp_cutscene_flag) {
             DeleteMoby(moby);
             break;
         }
-        *(float *)(moby + 0x18) += 0.75f;
-        *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 1.5f;
+        moby->position[2] += 0.75f;
+        moby->scale = *(float *)(moby->pclass + 0x24) * 1.5f;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), 0.078539826f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
         if (IsPointInCuboid(g_hero_position, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
@@ -357,15 +358,15 @@ void cutscene_trigger_update(u8 *moby)
                 moby_set_state(moby, 2, -1);
             }
         }
-        if (moby[0x31])
+        if (moby->in_view)
             part_spawn_sparkles_and_glow_rings(moby);
         break;
     case 2:
         screen_mode = g_hero_l01_control_mode;
-        (*(u16 *)(moby + 0x96))++;
+        (moby->state_time)++;
         if (screen_mode == 2) {
-            moby[0x31] = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;

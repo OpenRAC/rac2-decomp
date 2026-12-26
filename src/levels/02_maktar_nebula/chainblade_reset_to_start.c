@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003D47B0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -31,8 +31,8 @@ extern Hero g_hero_state;
 extern int g_chainblade_start_waypoint __attribute__((sda));
 
 /* Puts the Chainblade back at its start spot facing the hero and resets its timers and phase. */
-void chainblade_reset_to_start(char *self, int hitCooldown) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_reset_to_start(Moby *self, int hitCooldown) {
+    char *state = self->pvars;
     float randomAngle;
     Hero *hero;
 
@@ -48,22 +48,22 @@ void chainblade_reset_to_start(char *self, int hitCooldown) {
     chainblade_pick_idle_anim(self, 1);
     *(unsigned char *)(state + 0x7A) = 0;
     *(unsigned char *)(state + 0x2E) = 1;
-    *(unsigned char *)(self + 0x31) = 1;
-    *(unsigned short *)(self + 0x34) = *(unsigned short *)(self + 0x34) & 0xFFFE;
-    *(int *)(self + 0x98) = *(int *)(*(char **)(self + 0x24) + 0x10);
-    *(unsigned short *)(self + 0x34) = (*(unsigned short *)(self + 0x34) | 0x1000) & 0xFFFD;
-    *(unsigned char *)(self + 0x7F) = 0;
+    self->in_view = 1;
+    self->flags = self->flags & 0xFFFE;
+    self->collision = *(int *)(self->pclass + 0x10);
+    self->flags = (self->flags | 0x1000) & 0xFFFD;
+    self->unk_7F = 0;
     /* The destination is named so that its address is formed first, as in retail: written
        inline, the source's small-data address goes into a register while the right-hand side
        is expanded, before the destination's, and the two address registers swap. */
     {
-        TI128 *dst = (TI128 *)(self + 0x10);
+        TI128 *dst = (TI128 *)self->position;
 
         *dst = *(TI128 *)&g_chainblade_start_waypoint;
     }
     hero = &g_hero_state;
-    *(float *)(self + 0xF8) = fast_arc_tan(hero->x - *(float *)(self + 0x10),
-                                            hero->y - *(float *)(self + 0x14));
+    self->rot[2] = fast_arc_tan(hero->x - self->position[0],
+                                            hero->y - self->position[1]);
     *(int *)(state + 0x310) = 0;
     *(short *)(state + 0x318) = 0;
     *(short *)(state + 0x31A) = 0;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     TI128 a;
@@ -9,13 +10,12 @@ typedef struct {
     void *owner;
     int pad28, pad2C;
 } Slot;
-extern void moby_transform_joint_to_world(void *a, int b, void *c);
 extern Slot g_part_trail_entry_table[];
 
 /* Takes the first free entry of the table for the object and counts it. */
-void part_add_trail_entry_pal(void *obj, void *other)
+void part_add_trail_entry_pal(Moby *obj, void *other)
 {
-    char *vars = *(char **)((char *)obj + 0x68);
+    char *vars = obj->pvars;
     TI128 joint_pos;
     int i;
 

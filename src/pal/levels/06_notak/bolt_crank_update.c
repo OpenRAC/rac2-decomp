@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } V;
 #define F(p,o) (*(float *)((char *)(p)+(o)))
@@ -87,7 +88,7 @@ extern float coll_probe_ground_height_below(void *,int,float);
 extern void FastMemZero16(void *,int);
 
 /* Bolt crank interaction, completion tracking and player motion around the crank. */
-void bolt_crank_update_pal(char *obj)
+void bolt_crank_update_pal(Moby *obj)
 {
     float matrix[16];
     V input, motion, facing, axis, temp, delta;
@@ -109,21 +110,21 @@ void bolt_crank_update_pal(char *obj)
     case 0:
         F(ctx,0x3C)=F(obj,0x18); U(obj,0x20)=1; break;
     case 1:
-        id=*(unsigned short *)(obj+0xB2);
+        id=(u16)obj->uid;
         if (g_level_collected_flags.collected[(short)id]) goto used;
         packed=U(g_moby_nibble_table,((short)id>>1)+(g_current_map_index<<10));
         if ((id&1) ? ((packed>>4)&7) : (packed&7)) {
 used:
             U(obj,0x20)=5; F(obj,0x18)-=0.5f; F(ctx,0)=1.0f; break;
         }
-        if (vec_distance_xy(obj+0x10,g_hero_state.position)<1.75f && !g_hero_state.interactBusy && !g_hero_state.disabled
+        if (vec_distance_xy(obj->position,g_hero_state.position)<1.75f && !g_hero_state.interactBusy && !g_hero_state.disabled
             && FastDiffRots(g_hero_state.yaw,fast_arc_tan(F(obj,0x10)-g_hero_state.position[0],F(obj,0x14)-g_hero_state.position[1]))<1.5707965f
             && math_fabs(g_hero_state.position[2]-0.3f-F(obj,0x18))<0.2f && g_hero_state.groundState==10
             && g_hero_state.canInteract && PadPressedWithin(0x80,6,0) && (unsigned)I(ctx,0x14)>=26
             && F(obj,0x18)==F(ctx,0x3C) && F(ctx,0)<1.0f) {
             I(ctx,0x14)=0; clear=1; g_hero_spring_distance=0;
             for(i=0,nearby=g_target_l06_list[0]; nearby; nearby=g_target_l06_list[++i]) {
-                if(fast_vec_dist(obj+0x10,nearby+0x10)<3.25f) {clear=0;break;}
+                if(fast_vec_dist(obj->position,nearby+0x10)<3.25f) {clear=0;break;}
             }
             if(clear) {
                 hero_l00_set_move_state_pal(0x37,1);
@@ -159,7 +160,7 @@ used:
             else
             if(F(ctx,0)==1.0f) {
                 record_add_or_update_entry(ctx,4,obj,2,g_record_label); U(obj,0x20)=4;
-                id=*(unsigned short *)(obj+0xB2);
+                id=(u16)obj->uid;
                 if(id&1) {
                     save=(unsigned char *)g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));
                     if(((*save>>4)&7)!=7) *save+=16;
@@ -199,7 +200,7 @@ used:
         heroZ=g_hero_state.position[2]; FastVecAdd(g_hero_state.position,g_hero_state.position,&motion);
         turn=fast_arc_tan(g_hero_state.position[0]-F(obj,0x10),g_hero_state.position[1]-F(obj,0x14));
         motion.f[0]=FastCos(turn)*1.05f; motion.f[1]=FastSin(turn)*1.05f; I(&motion,8)=0;
-        FastVecAdd(&temp,obj+0x10,&motion); FastVecSub(&delta,&temp,g_hero_state.position);
+        FastVecAdd(&temp,obj->position,&motion); FastVecSub(&delta,&temp,g_hero_state.position);
         I(&delta,8)=0; distance=-vec_length_xy(&delta);
         math_spring_float_to_goal(&distance,&g_hero_spring_distance,0.0f,0.0216f,0.43200004f,0.14000002f);
         vec_scale_to_length(&delta,&delta,g_hero_spring_distance); FastVecAdd(g_hero_state.position,g_hero_state.position,&delta);
@@ -218,7 +219,7 @@ used:
         if(player->position[2]<groundHeight) {player->position[2]=groundHeight; I(ctx,0x24)=0;}
         if(U(player->moby,0x43)!=0x44) {
             targetYaw=FastAddRotations(0.26179942f,turn);
-            StepAngleTowardTarget(obj+0xF8,targetYaw,0,0.062831864f);
+            StepAngleTowardTarget(&obj->rot[2],targetYaw,0,0.062831864f);
             if(fast_subtract_rotations(F(obj,0xF8),targetYaw)>1.0471977f) F(obj,0xF8)=fast_subtract_rotations(F(obj,0xF8),1.0471977f);
             else if(fast_subtract_rotations(F(obj,0xF8),targetYaw)< -1.0471977f) F(obj,0xF8)=FastAddRotations(F(obj,0xF8),1.0471977f);
         }

@@ -23,30 +23,31 @@ void moby_apply_active_effect_pal(AnalysisOwner *owner)
 }
 
 #include "common.h"
+#include "structs/moby.h"
 extern void BuildObjectAttachmentTransforms();
 extern void moby_update_attached_transforms(unsigned char *, unsigned char *);
 extern float FastAddRotations(float, float);
 
 /* Per-frame update of an object that follows attached transforms and spins about one axis (PAL: 50 Hz rate). */
 void tracked_state_update_pal(unsigned char *moby) {
-    unsigned char *self = moby;
-    unsigned char *state = *(unsigned char **)(self + 0x68);
-    switch (self[0x20]) {
+    Moby *self = moby;
+    unsigned char *state = self->pvars;
+    switch (self->state) {
     case 0:
         if (*(long long *)state == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
-            *(unsigned char *)(self + 0x30) = stamp;
+            self->update_dist = stamp;
         }
         BuildObjectAttachmentTransforms(self, state + 0x30, 0x64, *(int *)(state + 4), *(int *)state, -1, 7, 0);
         state[0xC5A] = 1;
-        self[0x20] = 1;
+        self->state = 1;
         break;
     case 1:
-        *(float *)(self + 0xF4) = FastAddRotations(
-            *(float *)(self + 0xF4), *(float *)(state + 8) * 0.0003490659f);
+        self->rot[1] = FastAddRotations(
+            self->rot[1], *(float *)(state + 8) * 0.0003490659f);
         moby_update_attached_transforms(self, state + 0x30);
         break;
     }

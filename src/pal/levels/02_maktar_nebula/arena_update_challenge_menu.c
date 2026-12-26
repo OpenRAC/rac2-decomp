@@ -3,6 +3,7 @@
    becomes func_PAL_L00_002C4480; 15 becomes 12; func_L02_003FCA80 becomes func_PAL_L02_004011D8;
    60 becomes 50. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
@@ -43,9 +44,9 @@ extern int g_arena_challenge_table_2 __attribute__((sda));
 /* Handles the challenge menu input: up/down moves the selection to the next usable entry, cross
    starts the challenge, triangle cancels, and the four-button cheat combination switches state.
    Otherwise draws the menu panel (PAL: 50 Hz timings). */
-void arena_update_challenge_menu_pal(u8 *object)
+void arena_update_challenge_menu_pal(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;

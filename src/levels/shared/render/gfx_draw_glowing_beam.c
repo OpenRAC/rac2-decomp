@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef struct BeamPacket0AE0 {
     float pos[4][4];
@@ -28,15 +29,15 @@ extern int D_L03_001B05E0_gp[] SDATA(D_L03_001B05E0);
 /* Emits four particles at the actor, then builds two quads and draws them once per D_L03_001B05D0
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam: puffs of sparks at the object, then two scrolling strips that fade out along their length. */
-void gfx_l03_draw_glowing_beam(char *moby)
+void gfx_l03_draw_glowing_beam(Moby *moby)
 {
     float matrix[4][4] __attribute__((aligned(16)));
     BeamPacket0AE0 beam[2] __attribute__((aligned(16)));
     float phase[2];
     float ends[2][4] __attribute__((aligned(16)));
     float temp[2][4] __attribute__((aligned(16)));
-    char *vars=*(char **)(moby+0x68);
-    char *pos=moby+0x10;
+    char *vars=moby->pvars;
+    char *pos=moby->position;
     int color;
     float rotation,step,alpha;
     color=FastTweenColor(0x50103080,0x60103080,math_random_float_range(0,1));

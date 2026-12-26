@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_00335DD0, the PAL copy of func_00334160: the same C, where the timer and the effect
    value take the 50 Hz scale, 0.0016666668f becomes 0.002f, and slot->state is cleared before the
@@ -63,7 +64,7 @@ static __inline__ int IsEffect3_1271(int id)
 }
 /* Starts draining health from a moby hit by the given weapon: finds a free slot, sets its timer and
  * colour, and queues a kill hit when health runs out (PAL: 50 Hz timings). */
-int weapon_start_health_drain_pal(char *object,int id,int owner)
+int weapon_start_health_drain_pal(Moby *object,int id,int owner)
 {
     float backwards[4] __attribute__((aligned(16)));
     Hit damage __attribute__((aligned(16)));
@@ -76,8 +77,8 @@ int weapon_start_health_drain_pal(char *object,int id,int owner)
     mode=IsEffect1271(mapped) || IsEffect3_1271(mapped);
     {
         if(H(P(object,0x24),0x46)!=5) return 1;
-        if(!(*(unsigned short *)(object+0x34)&0x1000)) return 1;
-        if(*(signed char *)(object+0x20)<0) return 1;
+        if(!(object->flags&0x1000)) return 1;
+        if((signed char)object->state<0) return 1;
         if(!I(object,0x98)) return 1;
         {
             float *health=moby_get_private_value_0(object);

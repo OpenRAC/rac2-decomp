@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecScale(void *, void *, float);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
@@ -15,7 +16,7 @@ extern char g_default_vector[] __attribute__((sda));
 #include "common.h"
 
 /* Throws out bright particles in a short line from an object's position (PAL: 50 Hz timings). */
-void part_spawn_line_at_moby_pal(char *moby) {
+void part_spawn_line_at_moby_pal(Moby *moby) {
     float a[3];
     float b[3];
     float c[3];
@@ -27,17 +28,17 @@ void part_spawn_line_at_moby_pal(char *moby) {
     float big;
     int i;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     { float *p = (float *)(vars + 0x14);
     a[0] = p[0];
     a[1] = p[1];
     a[2] = p[2]; }
     a[3] = 0.0f;
-    FastVecScale(b, moby + 0xD0, -0.1f);
+    FastVecScale(b, moby->rot_rows[1], -0.1f);
     FastVecAdd(a, a, b);
-    FastVecScale(c, moby + 0xE0, 0.15f);
+    FastVecScale(c, moby->rot_rows[2], 0.15f);
     FastVecAdd(a, a, c);
-    FastVecScale(c, moby + 0xE0, -0.033333335f);
+    FastVecScale(c, moby->rot_rows[2], -0.033333335f);
     definitions = g_part_tex_l00_by_type;
     for (i = 8; i >= 0; i--) {
         d[0] = a[0] + math_random_signed_float_range(0.0f, 0.1f);

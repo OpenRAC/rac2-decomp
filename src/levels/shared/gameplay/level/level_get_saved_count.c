@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
@@ -93,14 +94,14 @@ static __inline__ void CopyTarget(L08Target *dst, L08Target *src)
 /* Per-frame target tracker: a vehicle mode places a marker ahead of the vehicle; on foot
    record [1] replaces record [0] once it has been nearest for long enough, a marker
    follows record [0]'s owner, and [1] is shifted into [2] and cleared for the next frame. */
-void lock_on_target_tracker_update(u8 *moby)
+void lock_on_target_tracker_update(Moby *moby)
 {
     float offset[4] __attribute__((aligned(16)));
     u8 *vehicle;
-    int *vars = *(int **)(moby + 0x68);
+    int *vars = moby->pvars;
     int hold_frames;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         memset(&g_lock_on_targets[0], 0, 48);
         memset(&g_lock_on_targets[1], 0, 48);
@@ -112,7 +113,7 @@ void lock_on_target_tracker_update(u8 *moby)
         g_lock_on_targets[2].dist = 100000.0f;
         g_lock_on_targets[2].unk18 = 65535;
         g_lock_on_marker = 0;
-        moby[0x20] = 1;
+        moby->state = 1;
         return;
     case 1:
         break;

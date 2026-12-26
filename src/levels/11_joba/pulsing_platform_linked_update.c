@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 
@@ -18,17 +19,17 @@ extern void snd_stop_voice(s32);
 void pulsing_platform_linked_update(u8 *moby_arg) {
     f32 offset[4] __attribute__((aligned(16)));
     u8 *moby_table = g_moby_l11_table;
-    u8 *entity = moby_arg;
-    u8 *state = *(u8 **)(entity + 0x68);
+    Moby *entity = moby_arg;
+    u8 *state = entity->pvars;
     u8 *target = moby_table + *(s32 *)(state + 0x68) * 256;
-    switch (*(u8 *)(entity + 0x20)) {
+    switch (entity->state) {
     case 0:
         *(u32 *)(state + 0x5C) |= 4;
-        *(u8 *)(entity + 0x20) = 1;
+        entity->state = 1;
         *(f32 *)(state + 0x6C) = 3.1415927410125732f;
         *(s32 *)(state + 0x70) = 0;
         g_pulsing_platform_linked_counter = 0;
-        qcopy(state + 0x80, entity + 0x10);
+        qcopy(state + 0x80, entity->position);
         /* fall through */
     case 1: {
         u8 *sound_slot;
@@ -40,7 +41,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
             } else {
                 *(s32 *)(state + 0x74) = PlayMobySound(0, 4, entity);
             }
-            *(u8 *)(entity + 0x20) = 2;
+            entity->state = 2;
             *(f32 *)(state + 0x6C) = 3.1415927410125732f;
             *(s32 *)(state + 0x70) = 0;
         }
@@ -57,10 +58,10 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
                     snd_stop_voice(*(s32 *)(state + 0x74));
             }
             *(s32 *)(state + 0x74) = -1;
-            *(u8 *)(entity + 0x20) = 3;
+            entity->state = 3;
         } else {
-            vec_scale_to_length(offset, entity + 0xD0, -(FastCos(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
-            FastVecAdd(entity + 0x10, offset, state + 0x80);
+            vec_scale_to_length(offset, entity->rot_rows[1], -(FastCos(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
+            FastVecAdd(entity->position, offset, state + 0x80);
         }
         break;
     }
@@ -74,7 +75,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
             } else {
                 *(s32 *)(state + 0x74) = PlayMobySound(0, 4, entity);
             }
-            *(u8 *)(entity + 0x20) = 4;
+            entity->state = 4;
         }
         break;
     }
@@ -89,16 +90,16 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
                     snd_stop_voice(*(s32 *)(state + 0x74));
             }
             *(s32 *)(state + 0x74) = -1;
-            *(u8 *)(entity + 0x20) = 1;
+            entity->state = 1;
             *(f32 *)(state + 0x6C) = 3.1415927410125732f;
             *(s32 *)(state + 0x70) = 0;
-            qcopy(entity + 0x10, state + 0x80);
+            qcopy(entity->position, state + 0x80);
         } else {
-            vec_scale_to_length(offset, entity + 0xD0, -(FastCos(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
-            FastVecAdd(entity + 0x10, offset, state + 0x80);
+            vec_scale_to_length(offset, entity->rot_rows[1], -(FastCos(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
+            FastVecAdd(entity->position, offset, state + 0x80);
         }
         break;
     }
     }
-    mat_combine_and_store(state + 0x20, &g_identity_l11_matrix, entity + 0xF0, entity + 0xF0);
+    mat_combine_and_store(state + 0x20, &g_identity_l11_matrix, entity->rot, entity->rot);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define I(p,o) (*(int *)((p)+(o)))
 #define B(p,o) (*(unsigned char *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
@@ -47,7 +48,8 @@ static __inline__ unsigned int L06StatLevelMask(unsigned int flags, int level)
 /* Watches the hero inside the Notak trigger zones and awards the matching skill point or stat when its conditions are met. */
 void skill_point_zone_update(char *obj)
 {
-    char *vars = *(char **)(obj+0x68), *other;
+    char *vars = *(char **)(obj+0x68);
+    Moby *other;
     unsigned short slot_index;
     int slot_bits;
     unsigned int now;
@@ -96,8 +98,8 @@ void skill_point_zone_update(char *obj)
         if(IsPointInCuboid((char *)HERO->position,I(vars,8))) {
             if(HERO->move_state==0x37) I(vars,0x2c)=1;
             if(I(vars,0x2c) && HERO->move_state!=0x37) {
-                for(other=g_moby_l06_list_head;other;other=*(char **)(other+0x28)) {
-                    if(*(short *)(other+0xaa)==0xb57 /* moby class 2903 */ && fast_vec_dist(other+0x10,(char *)HERO->position)<3.0f && F(*(char **)(other+0x68),0)!=1.0f && I(vars,0x2c)) {
+                for(other=g_moby_l06_list_head;other;other=other->next) {
+                    if(other->oclass==0xb57 /* moby class 2903 */ && fast_vec_dist(other->position,(char *)HERO->position)<3.0f && F(other->pvars,0)!=1.0f && I(vars,0x2c)) {
                         I(vars,0x2c)=0;
                         I(vars,0x10)++;
                         if(I(vars,0x10)==3 || I(vars,0x10)==6) subtitle_request_voice_line(0x9e2,0x39);

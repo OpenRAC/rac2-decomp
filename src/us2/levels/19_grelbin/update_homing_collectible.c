@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L19_00424878, the USA v2.00 copy of func_L19_00423548: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern char g_hero_position[];
@@ -37,34 +38,34 @@ extern int text_sum_subtitle_lengths(void);
 extern void value_set_entry_by_index_us2(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives (USA v2.00 copy). */
-void UpdateHomingCollectible_us2(u8 *object)
+void UpdateHomingCollectible_us2(Moby *object)
 {
     float direction[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float distance, movement, threshold;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x23] = 0x80;
-        *(u32 *)(object + 0x78) = 0xFFAAAAAA;
-        *(u16 *)(object + 0x34) |= 0x800;
-        object[0x20] = 1;
-        if (object[0x43]) anim_start_blended(object, 0, 0, 0);
+        object->alpha = 0x80;
+        object->glow_color = 0xFFAAAAAA;
+        object->flags |= 0x800;
+        object->state = 1;
+        if (object->next_seq) anim_start_blended(object, 0, 0, 0);
         break;
     case 1:
-        if (vec_distance_xy(object + 0x10, g_hero_position) < g_warp_trigger_radius &&
-            math_fabs(*(float *)(object + 0x18) - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
+        if (vec_distance_xy(object->position, g_hero_position) < g_warp_trigger_radius &&
+            math_fabs(object->position[2] - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
             *(float *)state = g_warp_trigger_reset_value;
-            if (object[0x43] != 1) anim_start_blended(object, 1, 0, 20);
-            *(float *)(object + 0x48) = *(float *)state + *(float *)state;
-            object[0x20] = 2;
+            if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
+            object->anim_speed = *(float *)state + *(float *)state;
+            object->state = 2;
         }
-        if (object[0x31]) EmitGrelbinGlowSprites(object);
+        if (object->in_view) EmitGrelbinGlowSprites(object);
         break;
     case 2:
-        if (object[0x43] != 1) anim_start_blended(object, 1, 0, 20);
+        if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
         *(float *)state += (1.0f - *(float *)state) * g_warp_trigger_blend_rate;
-        *(float *)(object + 0x48) = *(float *)state + *(float *)state;
-        FastVecSub(direction, g_hero_position, object + 0x10);
+        object->anim_speed = *(float *)state + *(float *)state;
+        FastVecSub(direction, g_hero_position, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
@@ -75,11 +76,11 @@ void UpdateHomingCollectible_us2(u8 *object)
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
-        FastVecAdd(object + 0x10, object + 0x10, direction);
-        if (*(float *)(object + 0x2C) > 0.1f || distance < threshold || distance < movement)
-            *(float *)(object + 0x2C) -= g_warp_trigger_lift_rate * *(float *)(*(u8 **)(object + 0x24) + 0x24);
+        FastVecAdd(object->position, object->position, direction);
+        if (object->scale > 0.1f || distance < threshold || distance < movement)
+            object->scale -= g_warp_trigger_lift_rate * *(float *)(object->pclass + 0x24);
         if ((distance < movement &&
-             *(float *)(object + 0x2C) < *(float *)(*(u8 **)(object + 0x24) + 0x24) * 0.01f) ||
+             object->scale < *(float *)(object->pclass + 0x24) * 0.01f) ||
             g_hero_state.mode == 0x14 || g_hero_state.mode == 0x19 ||
             g_hero_state.state == 0x39 || g_hero_state.state == 0x6F) {
             if (*(u8 **)(state + 4)) {

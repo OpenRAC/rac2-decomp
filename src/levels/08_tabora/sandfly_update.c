@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #define FIELD(base, type, offset) (*(type *)((base) + (offset)))
 
@@ -20,7 +21,6 @@ extern void sandfly_pick_flight_target(void *);
 extern int sandfly_move_toward_target(void *, float, float, float, float, float, float, float, float);
 extern void sandfly_pick_random_target(void *);
 extern float vec_distance_xy(void *, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int coll_sweep_from_object(void *, void *, float, float, float, int, int, int, int);
 extern void snd_stop_queued(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -94,9 +94,9 @@ void sandfly_update(char *actor) {
     case 0: {
         int id = *(int *)(vars + 0x184);
         if (id != -1) {
-            char *other = (char *)g_moby_array + (id << 8);
-            if (*(unsigned char *)(other + 0xB0) != 255) {
-                unsigned short tag = *(unsigned short *)(other + 0xB2);
+            Moby *other = (char *)g_moby_array + (id << 8);
+            if (other->mission != 255) {
+                unsigned short tag = (u16)other->uid;
                 if (g_moby_spawn_state_flags_b.flags[(short)tag] ||
                     ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
                     unsigned short ownTag = *(unsigned short *)(actor + 0xB2);

@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef float f32;
-typedef unsigned char u8;
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned short u16;
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
 extern void func_31A718(u8 *);
@@ -40,23 +35,23 @@ extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
 
 /* Platform that sinks 6 units once its trigger moby reaches state 2, with a sound. */
-void rising_l13_platform_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        *(u16 *)(moby + 0x34) |= 0x800;
-        *(f32 *)(vars + 0x8) = *(f32 *)(moby + 0x18);
-        *(f32 *)(vars + 0x4) = *(f32 *)(moby + 0x18) - 6.0f;
-        moby[0x20] = 1;
+void rising_l13_platform_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        *(f32 *)(vars + 0x8) = moby->position[2];
+        *(f32 *)(vars + 0x4) = moby->position[2] - 6.0f;
+        moby->state = 1;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         u8 state_value = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
         if (state_value == 2) {
             PlayMobySound(0, 0, moby);
-            moby[0x20] = state_value;
+            moby->state = state_value;
         }
     }
-    if (moby[0x20] == 2) {
-        math_step_value_toward_target((f32 *)(moby + 0x18), (f32 *)(vars + 0xC), *(f32 *)(vars + 0x4),
+    if (moby->state == 2) {
+        math_step_value_toward_target(&moby->position[2], (f32 *)(vars + 0xC), *(f32 *)(vars + 0x4),
                       0.0024f, 0.0024f, 0.24000001f);
     }
 }
@@ -66,23 +61,23 @@ extern void STUB_printf(u8 *);
 extern void STUB_printf(u8 *);
 
 /* Platform that sinks 6 units once its trigger moby reaches state 2 (silent variant that only prints). */
-void rising_platform_sound_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        *(u16 *)(moby + 0x34) |= 0x800;
-        *(f32 *)(vars + 0x8) = *(f32 *)(moby + 0x18);
-        *(f32 *)(vars + 0x4) = *(f32 *)(moby + 0x18) - 6.0f;
-        moby[0x20] = 1;
+void rising_platform_sound_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        *(f32 *)(vars + 0x8) = moby->position[2];
+        *(f32 *)(vars + 0x4) = moby->position[2] - 6.0f;
+        moby->state = 1;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         u8 state_value = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
         if (state_value == 2) {
-            moby[0x20] = state_value;
+            moby->state = state_value;
             STUB_printf(g_str_rising_platform_sound);
         }
     }
-    if (moby[0x20] == 2) {
-        math_step_value_toward_target((f32 *)(moby + 0x18), (f32 *)(vars + 0xC), *(f32 *)(vars + 0x4),
+    if (moby->state == 2) {
+        math_step_value_toward_target(&moby->position[2], (f32 *)(vars + 0xC), *(f32 *)(vars + 0x4),
                     0.0024f, 0.0024f, 0.24000001f);
     }
 }

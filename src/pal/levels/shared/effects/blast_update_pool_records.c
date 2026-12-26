@@ -3,6 +3,7 @@
    -fno-rerun-loop-opt: the scale's divisor 6 stays in the loop. The first loop pass rejects
    it (threshold 60 * life 3 < 183 insns); a second pass would hoist it into a saved register. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } Vector;
 typedef struct {
@@ -31,7 +32,8 @@ void blast_update_pool_records_pal(char *owner)
 {
     Vector displacement, velocity;
     Effect *record;
-    char *object, *data;
+    Moby *object;
+    char *data;
     float numerator, denominator, fraction, first, second, curve;
     int i;
 
@@ -66,9 +68,9 @@ interpolate:
             if (record->kind != 1)
                 FastVecAdd(record, &displacement, record);
             object = *(char **)(record->owner + 0x30);
-            data = *(char **)(object + 0x68);
+            data = object->pvars;
             record->phase = FastAddRotations(record->phase, record->spin);
-            if (*(unsigned char *)(object + 0x20) == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
+            if (object->state == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
                 record->state = 1;
                 record->duration = record->remaining = ((s32)(math_random_int_range(30, 45)) * 5 + 2) / 6;
                 record->sizeStart = record->size;

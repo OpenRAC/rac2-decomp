@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-#include "moby_classes.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
 extern s32 func_002F3220(char *, float);
 extern s32 func_003D77F8(char *);
 extern s32 moby_is_state_two_no_children(char *);
@@ -44,29 +38,29 @@ extern u8 g_game_flag_table[];
    test: the handlers may change it).  Each live, unflagged one that passes the screen
    against the two bounds is handed to the handler of its type.  Afterwards the follow-up is
    called unless the resident record passes the screen. */
-void arena_update_group_enemies_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void arena_update_group_enemies_pal(Moby *moby) {
+    char *state = moby->pvars;
     u16 *entry_ptr;
-    char *member;
+    Moby *member;
     u8 state_byte;
 
     FOR_EACH_ID(entry_ptr, 0x40) {
         member = g_moby_l02_pool + ((*entry_ptr & 0x7FFF) << 8);
         if (member == 0)
             break;
-        state_byte = *(u8 *)(member + 0x20);
+        state_byte = member->state;
         if (state_byte == 0xFE)
             continue;
         if (state_byte == 0xFD)
             continue;
         if (state_byte < 3)
             continue;
-        if (*(u16 *)(member + 0x34) & 2)
+        if (member->flags & 2)
             continue;
-        if (coll_point_inside_record_volume(member + 0x10, *(s32 *)(state + 0x80)) == 0 &&
-            coll_point_inside_record_volume(member + 0x10, *(s32 *)(state + 0x7C)) != 0)
+        if (coll_point_inside_record_volume(member->position, *(s32 *)(state + 0x80)) == 0 &&
+            coll_point_inside_record_volume(member->position, *(s32 *)(state + 0x7C)) != 0)
             continue;
-        switch (*(s16 *)(member + 0xAA)) {
+        switch (member->oclass) {
         case 0x9CA:
             armed_enemy_drop_held_and_reset(member, 0, 0);
             break;
@@ -107,8 +101,8 @@ extern int g_arena_challenge_index __attribute__((sda));
    releases the object held at +0xC0 and, by a per-slot flag, hands a vector whose third float
    is -1.59 or 2.16, with the matching 128-byte record, to func_L00_002B9D60; ends by setting
    D_L02_001AA1B0 to -1. */
-void arena_cancel_challenge_menu_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void arena_cancel_challenge_menu_pal(Moby *moby) {
+    char *vars = moby->pvars;
     float facing[4];
 
     arena_start_announcer_message(moby, math_random_int_below(2) + 0x25);

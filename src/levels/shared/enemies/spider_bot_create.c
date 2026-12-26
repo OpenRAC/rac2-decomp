@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_004005B0 is a unit of its own: it needs the opt-in quadword-copy profile and
    its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which
@@ -10,7 +9,6 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern char *CreateMoby(int id);
 extern void euler_rotation_basis(char *a, char *b);
 extern int slot_alloc_for_object(char *a, int b);
 extern void vec_clear_128(char *a);
@@ -25,29 +23,29 @@ extern int g_object_effect_slot;
 /* Creates the Turret Spider Bot (moby class 3705) at the given position with the given starting speed, and returns it. */
 char *spider_bot_create(char *position, char *velocity)
 {
-    char *obj = CreateMoby(MOBY_CLASS_TURRET_SPIDER_BOT);
+    Moby *obj = CreateMoby(MOBY_CLASS_TURRET_SPIDER_BOT);
     char *rec;
     TI128 tmp;
     int iv;
     unsigned short v;
 
     if (obj != 0) {
-        rec = *(char **)(obj + 0x68);
+        rec = obj->pvars;
 
         v = 0xFF;
-        *(unsigned short *)(obj + 0x32) = v;
-        *(unsigned char *)(obj + 0x30) = v;
-        *(TI128 *)(obj + 0x10) = *(TI128 *)position;
+        obj->draw_dist = v;
+        obj->update_dist = v;
+        *(TI128 *)obj->position = *(TI128 *)position;
         *(TI128 *)rec = *(TI128 *)velocity;
 
-        *(float *)(obj + 0x2C) = *(float *)(obj + 0x2C) * 0.25f;
-        *(unsigned short *)(obj + 0x34) = *(unsigned short *)(obj + 0x34) | 0x100;
-        obj[0x20] = 0;
+        obj->scale = obj->scale * 0.25f;
+        obj->flags = obj->flags | 0x100;
+        obj->state = 0;
 
-        *(float *)(obj + 0xF0) = g_hero_state[0x24];
-        *(float *)(obj + 0xF4) = g_hero_state[0x25];
-        *(float *)(obj + 0xF8) = g_hero_state[0x26];
-        euler_rotation_basis(obj + 0xC0, obj + 0xF0);
+        obj->rot[0] = g_hero_state[0x24];
+        obj->rot[1] = g_hero_state[0x25];
+        obj->rot[2] = g_hero_state[0x26];
+        euler_rotation_basis(obj->rot_rows, obj->rot);
 
         *(int *)(rec + 0x5C) = 0x7F000000;
         g_global_object_data = obj;

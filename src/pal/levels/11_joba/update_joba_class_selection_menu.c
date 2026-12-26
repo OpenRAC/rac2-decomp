@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
 extern int arena_get_challenge_flag_index(unsigned int);
@@ -39,9 +40,9 @@ extern int g_arena_challenge_table __attribute__((sda));
 /* Per-frame update of the Joba class selection menu: D-pad up/down moves the highlighted
    challenge to the next unlocked one, X confirms it, triangle resets the encounter, and the
    panel is drawn through a draw callback (PAL: 50 Hz timings). */
-void UpdateJobaClassSelectionMenu_pal(u8 *object)
+void UpdateJobaClassSelectionMenu_pal(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;

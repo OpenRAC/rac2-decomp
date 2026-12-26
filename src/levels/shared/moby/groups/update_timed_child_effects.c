@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(void *, int, int);
 extern void SpawnEffectParticleRing(char *);
@@ -12,13 +13,13 @@ extern float g_glow_approach_rate[] __attribute__((sda));
 extern void DrawEffectQuad(char *);
 
 /* Advance the two timers, initialize the effect once, and release four children. */
-void UpdateTimedChildEffects(char *obj)
+void UpdateTimedChildEffects(Moby *obj)
 {
-    char *sub = *(char **)(obj + 0x68);
+    char *sub = obj->pvars;
     char **list;
     int count;
     float one;
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         break;

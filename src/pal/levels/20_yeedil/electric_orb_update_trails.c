@@ -3,6 +3,7 @@
 /* func_PAL_L20_003A28D8 is a unit of its own: the history-copy loop needs -frac2-mult-add-no-flatten
    (docs/build/compiler-notes.md) so its source cursor keeps retail's i*400 + (D - 16) grouping. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecScale(void *, const void *, float);
@@ -29,18 +30,18 @@ extern float g_electric_trail_param __attribute__((sda));
 extern unsigned char g_orb_trail_levels[];
 
 /* Updates and draws the eight lightning trails of the electric orb, adding sparks at their tips. */
-void electric_orb_update_trails_pal(unsigned char *object) {
+void electric_orb_update_trails_pal(Moby *object) {
     Vector points[25];
     Vector origin, offset, rotation;
     int i = 0;
     int *counts = g_orb_trail_counts;
     unsigned char *level = g_orb_trail_levels;
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     unsigned char *particle;
     int j, last;
     float length, limit;
-    FastVecScale(&offset, object + 0xE0, g_electric_trail_offset_scale);
-    FastVecAdd(&origin, object + 0x10, &offset);
+    FastVecScale(&offset, object->rot_rows[2], g_electric_trail_offset_scale);
+    FastVecAdd(&origin, object->position, &offset);
     for (; i < 8; ++i) {
         if (level_is_resident_flag_clear()) {
             Vector *head;

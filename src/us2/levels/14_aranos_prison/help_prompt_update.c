@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L14_003F64DC, the USA v2.00 copy of func_L14_003F4F98: the same C, where the gadget
    level limit 2 becomes limit = func_00288D58() ? 5 : 2, and the two-armed func_00287FF8 call
@@ -83,19 +84,19 @@ static inline void prisonHelp(int msg, int idx)
 
 /* Drives the prison's help prompts: links the target moby, plays the hints at the trigger zones
    and records which help messages were already shown. */
-void help_prompt_update_us2(char *moby)
+void help_prompt_update_us2(Moby *moby)
 {
-    PrisonHelpState *vars = *(PrisonHelpState **)(moby + 0x68);
+    PrisonHelpState *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     int limit = 2;
 
     if (flag_is_byte_set())
         limit = 5;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(short *)(moby + 0x96) = 0;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
+        moby->state_time = 0;
+        moby->update_dist = 0xFF;
         if (vars->target >= 0)
             vars->moby = D_L14_001B259C_direct + (vars->target << 8);
         else

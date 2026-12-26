@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 extern void endako_boss_start_voice_line_pal(u8 *, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
@@ -16,16 +15,16 @@ extern float g_endako_boss_health_ratio __attribute__((sda));
 
 /* Picks which boss voice line to play from what the boss and the hero are doing and from the
    boss's health dropping past 80, 60, 40 and 20 percent. */
-void endako_boss_play_voice_lines_pal(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void endako_boss_play_voice_lines_pal(Moby *entity) {
+    u8 *state = entity->pvars;
     float ratio = *(float *)(state + 0x20) / (float)*(short *)(state + 0x24);
-    if (entity[0x20] == 2 && !state[0x41D]) endako_boss_start_voice_line_pal(entity, 13);
-    if (entity[0x20] == 6 && !*(unsigned short *)(state + 0x410)) {
+    if (entity->state == 2 && !state[0x41D]) endako_boss_start_voice_line_pal(entity, 13);
+    if (entity->state == 6 && !*(unsigned short *)(state + 0x410)) {
         if (math_random_float_range(0, 1) > 0.3f) endako_boss_start_voice_line_pal(entity, 1);
         else endako_boss_start_voice_line_pal(entity, 0);
     }
-    if (entity[0x20] >= 6) {
-        if (entity[0x20] == 15 && !state[0x413]) endako_boss_start_voice_line_pal(entity, 3);
+    if (entity->state >= 6) {
+        if (entity->state == 15 && !state[0x413]) endako_boss_start_voice_line_pal(entity, 3);
         if (g_hero_state.action == 0x39 && !g_hero_state.busy) {
             int choice = math_random_int_below(3);
             if (choice == 0) endako_boss_start_voice_line_pal(entity, 8);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Typed views cover the fields this update reads; unknown fields retain their offsets. */
 typedef union {
@@ -59,32 +60,32 @@ extern void moby_set_flag_bit(void *,int);
 extern void moby_start_or_forward_anim(void *,int,int,float);
 extern int TryClaimNotice(int,int,int);
 /* Refreshes targeting and combat reactions, including the player capture transition. */
-void receiver_bot_update_targeting(u8 *moby) {
-    EnemyStateView *state = *(EnemyStateView **)(moby + 0x68);
+void receiver_bot_update_targeting(Moby *moby) {
+    EnemyStateView *state = moby->pvars;
     int hit;
-    if (!moby[0x95]) {
+    if (!moby->behavior) {
         state->i[0x3F0/4] = -1;
         if (shooter_init(moby)) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (moby[0x31] && fast_vec_dist(moby+0x10, &g_camera_l18_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, &g_camera_l18_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 22;
+        moby->shadow_range = 22;
     }
-    if (!(state->b[0x3B1] & 0x80) || *(s16 *)(moby+0xAA) != MOBY_CLASS_RECEIVER_BOT) {
+    if (!(state->b[0x3B1] & 0x80) || moby->oclass != MOBY_CLASS_RECEIVER_BOT) {
         state->f[0x2B0/4] = 0.0f;
         moby_update_eased_node(moby, state->b+0x240,4,1.0f,1.0f);
     } else if (g_player_bolts[0x4F]) {
         state->f[0x2B0/4] = 0.5f / g_enemy_smooth_time;
         moby_update_eased_node(moby,state->b+0x240,4,1.0f,1.0f);
     }
-    if (moby[0x95] != 8 && moby[0xBC] != 1 && moby[0x95] != 7 && !g_hero_frozen_flag && g_hero_state.i[0x2294/4] != 111) {
+    if (moby->behavior != 8 && moby->unk_BC != 1 && moby->behavior != 7 && !g_hero_frozen_flag && g_hero_state.i[0x2294/4] != 111) {
         hit = moby_apply_damage_to_object(moby,state->b+0x50,0);
         if (hit) {
             moby_apply_pending_speed_limits(moby);
-            shooter_flag_group(moby,moby[0x21]);
+            shooter_flag_group(moby,moby->group);
             if (hit == 4) {
                 SetDeathBits(moby,0,3);
                 spawner_activate_nearest_enemy(moby);
@@ -97,8 +98,8 @@ void receiver_bot_update_targeting(u8 *moby) {
             int id = *(s16 *)(state->p[0x230/4]+0xAA);
             state->b[0x3B3] = id == 0xEC0 /* moby class 3776 */ || id == 0xED4 /* moby class 3796 */ || id == MOBY_CLASS_RECEIVER_BOT;
         }
-        if (!moby[0xBC] && moby[0x95] != 7 && flag_is_third_pending_set(moby)) {
-            moby[0x30] = 255;
+        if (!moby->unk_BC && moby->behavior != 7 && flag_is_third_pending_set(moby)) {
+            moby->update_dist = 255;
             level_store_value_pair(0,0);
             moby_apply_pending_speed_limits(moby);
             SetCamera5Pose(&g_camera_l18_position,g_camera_l18_position.b+0x10,1,0,0);
@@ -107,7 +108,7 @@ void receiver_bot_update_targeting(u8 *moby) {
             if (g_hero_state.i[0x2294/4] == 1 || g_hero_state.i[0x2294/4] == 29)
                 hero_l18_set_move_state(0, 1);
             g_hero_state.h[0x1E0/2] = 20;
-            state->f[0x3B8/4] = (vec_distance_xy(moby+0x10,&g_camera_l18_position)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
+            state->f[0x3B8/4] = (vec_distance_xy(moby->position,&g_camera_l18_position)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
             if (g_statistics_table.uh[0x294/2] < 65535)
                 ++g_statistics_table.uh[0x294/2];
             if (g_frame_counter[0] > g_statistics_table.ui[0x298/4])
@@ -121,14 +122,14 @@ void receiver_bot_update_targeting(u8 *moby) {
             moby_set_state(moby,0,7);
         }
     }
-    moby[0xA8] = 255;
+    moby->hit_slot = 255;
     if (!state->i[0x1D8/4])
         moby_set_state(moby, 12, 10);
-    if (state->b[0x3E9] && (g_moby_group_flags[moby[0xB0]+(D_001A79F0_gp<<4)] & 0x80))
+    if (state->b[0x3E9] && (g_moby_group_flags[moby->mission+(D_001A79F0_gp<<4)] & 0x80))
         moby_set_state(moby, 12, 10);
     if (state->b[0x2E] == 2) {
         moby_apply_pending_speed_limits(moby);
-        shooter_flag_group(moby,moby[0x21]);
+        shooter_flag_group(moby,moby->group);
         spawner_activate_nearest_enemy(moby);
         moby_set_state(moby,11,10);
     }

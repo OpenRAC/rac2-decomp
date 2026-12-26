@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(int, int, int);
 extern void *jtbl_002B5960[];
 extern int flag_set_first_pending(char *);
@@ -17,19 +18,19 @@ extern int PlayMobySound(int, int, char *);
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
 /* Updates a platform that rises when a switch is pressed and plays a sound as it starts moving (USA v2.00). */
-void switch_platform_update_us2(char *moby) {
+void switch_platform_update_us2(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
     char *vars;
     unsigned char sel;
 
-    sel = *(unsigned char *)(moby + 0x20);
-    vars = *(char **)(moby + 0x68);
+    sel = moby->state;
+    vars = moby->pvars;
     if (sel >= 5) {
         goto end;
     }
     goto *jtbl_002B5960[sel];
 c0:
-    *(float *)(vars + 0x10) = *(float *)(moby + 0x10);
+    *(float *)(vars + 0x10) = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -43,7 +44,7 @@ c2:
         *(int *)(vars + 0x14) = 0;
         PlayMobySound(0, 0, moby);
     }
-    math_step_value_toward_target(moby + 0x10, vars + 0x14,
+    math_step_value_toward_target(moby->position, vars + 0x14,
                   *(float *)(vars + 0x10) - *(float *)(vars + 0x0),
                   *(float *)(vars + 0x8), *(float *)(vars + 0x8),
                   *(float *)(vars + 0xC));
@@ -59,7 +60,7 @@ c4:
         PlayMobySound(0, 0, moby);
         *(int *)(vars + 0x14) = 0;
     }
-    math_step_value_toward_target(moby + 0x10, vars + 0x14, *(float *)(vars + 0x10),
+    math_step_value_toward_target(moby->position, vars + 0x14, *(float *)(vars + 0x10),
                   *(float *)(vars + 0x8), *(float *)(vars + 0x8),
                   *(float *)(vars + 0xC));
     goto out;

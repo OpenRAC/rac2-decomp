@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0041E5C8, the PAL copy of func_L05_00419888: the same C, where rename func_L05_0041A218 becomes func_PAL_L05_0041EF70; rename func_L05_00419F10 becomes func_PAL_L05_0041EC50. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(void *a, void *b, void *c);
 
@@ -39,31 +40,31 @@ extern u8 *g_nearby_l05_mobys[];
 extern float g_equipment_trigger_radius __attribute__((sda));
 
 /* Updates the shot: moves it, removes it when it leaves the world or expires, tests for hits on the hero and other objects, and queues its draw callback. */
-void UpdateFeltzinProjectile_pal(u8 *actor)
+void UpdateFeltzinProjectile_pal(Moby *actor)
 {
     Vector previous;
     Impact impact __attribute__((aligned(16)));
     Vector point, delta, closest;
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
     int count, i;
 
-    qcopy(&previous, actor + 0x10);
+    qcopy(&previous, actor->position);
     stub_l05_empty_pal(actor);
-    FastVecAdd(actor + 0x10, actor + 0x10, state + 0x10);
+    FastVecAdd(actor->position, actor->position, state + 0x10);
     if (fast_dec_word_timer(state) != 0) {
         DeleteMoby(actor);
         return;
     }
-    if (*(float *)(actor + 0x10) < 2.0f || *(float *)(actor + 0x10) > 1021.0f ||
-        *(float *)(actor + 0x14) < 2.0f || *(float *)(actor + 0x14) > 1021.0f ||
-        *(float *)(actor + 0x18) < 2.0f || *(float *)(actor + 0x18) > 1021.0f) {
+    if (actor->position[0] < 2.0f || actor->position[0] > 1021.0f ||
+        actor->position[1] < 2.0f || actor->position[1] > 1021.0f ||
+        actor->position[2] < 2.0f || actor->position[2] > 1021.0f) {
         if (*(int *)(state + 0x38) == 0) {
             DeleteMoby(actor);
             return;
         }
     }
     if (*(int *)(state + 0x38) != 0) {
-        if (vec_distance_xy(actor + 0x10, g_camera_l05_state + 0x140) < 2.0f) {
+        if (vec_distance_xy(actor->position, g_camera_l05_state + 0x140) < 2.0f) {
             DeleteMoby(actor);
             return;
         }
@@ -82,10 +83,10 @@ void UpdateFeltzinProjectile_pal(u8 *actor)
     impact.kind = 1;
     impact.mode = 1;
     impact.direction[3] = 5627.9248046875f;
-    impact.object_class = *(u16 *)(actor + 0xAA);
+    impact.object_class = (u16)actor->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
     *(float *)(state + 0x3C) += *(float *)(state + 0x40);
-    if (CollLine(&previous, actor + 0x10, 0, *(void **)(state + 4), &impact) != 0 &&
+    if (CollLine(&previous, actor->position, 0, *(void **)(state + 4), &impact) != 0 &&
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
         part_spawn_sprite_pair_burst_pal(g_projectile_target_pos, 20, *(u32 *)(state + 0x24), actor);
@@ -93,7 +94,7 @@ void UpdateFeltzinProjectile_pal(u8 *actor)
         return;
     }
     if (*(s16 *)(*(u8 **)(state + 4) + 0xAA) != 0xFBF) {
-        coll_project_point_on_segment(&point, &previous, actor + 0x10, g_camera_l05_state + 0x140);
+        coll_project_point_on_segment(&point, &previous, actor->position, g_camera_l05_state + 0x140);
         if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
             {
@@ -111,12 +112,12 @@ destroy:
         DeleteMoby(actor);
         return;
     }
-    lerp_vector(&point, &previous, actor + 0x10, 0.5f);
-    FastVecSub(&delta, actor + 0x10, &previous);
+    lerp_vector(&point, &previous, actor->position, 0.5f);
+    FastVecSub(&delta, actor->position, &previous);
     count = coll_process_hit(&point, 1, *(void **)(state + 4), 0, FastVecLength(&delta));
     if (count != 0) {
         for (i = 0; i < count; i++) {
-            coll_project_point_on_segment(&closest, &previous, actor + 0x10, g_nearby_l05_mobys[i] + 0x10);
+            coll_project_point_on_segment(&closest, &previous, actor->position, g_nearby_l05_mobys[i] + 0x10);
             FastVecSub(&delta, g_nearby_l05_mobys[i] + 0x10, &closest);
             if (FastVecLength(&delta) < *(float *)(state + 0x3C)) {
                 snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);

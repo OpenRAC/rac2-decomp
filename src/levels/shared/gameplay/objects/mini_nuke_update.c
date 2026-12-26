@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_L00_003C2FC8: the twin of func_L00_003EE4C0 (aim-assist target query) with its own
  * tuning block; the fire test checks the allowed flag first, state+0x28 is cleared on arming
  * and the state byte is not re-stored. Same -g unit reasons as the twin. */
@@ -26,7 +27,6 @@ extern float g_nuke_launch_angle __attribute__((sda));
 extern float g_nuke_move_speed __attribute__((sda));
 extern float g_nuke_fall_speed __attribute__((sda));
 extern int g_nuke_fire_held;
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern char *moby_get_private_value_0(unsigned char *);
 extern int fast_dec_word_timer(void *);
@@ -46,8 +46,8 @@ extern void moby_apply_active_effect(void *);
 extern void ref_L00_003C2FC8_00(void (*)(void *), void *);
 
 /* Updates the Mini-Nuke moby: picks an aim target and fires when the player presses the button. */
-void mini_l00_nuke_update(unsigned char *object) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+void mini_l00_nuke_update(Moby *object) {
+    unsigned char *state = object->pvars;
     unsigned char *target;
     char *info;
     AimVector position;
@@ -55,7 +55,7 @@ void mini_l00_nuke_update(unsigned char *object) {
     AimVector scratch;
     int allowed;
     moby_transform_joint_to_world((char *)object, 0, (char *)&position);
-    if (object[0x42] == object[0x43] && (object[0x60] & 2))
+    if (object->seq == object->next_seq && (object->anim_flags & 2))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     target = 0;
     if (H->ptr[0x1450 / 4] && H->ptr[0x1450 / 4][0x20] != 0xFE && H->ptr[0x1450 / 4][0x20] != 0xFD) {
@@ -79,9 +79,9 @@ void mini_l00_nuke_update(unsigned char *object) {
                    g_nuke_fall_speed * 0.016666668f, g_nuke_move_speed * 0.00027777778f);
     *(int *)(state + 0x24) = coll_trace_projectile_to_impact(&position, &config, state, state + 0x10, object, 0, 0,
                                           g_nuke_move_speed * 0.00027777778f);
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x20] = 1;
+        object->state = 1;
         *(int *)(state + 0x2C) = -1;
         *(float *)(state + 0x20) = 0.0f;
         *(int *)(state + 0x28) = 0;

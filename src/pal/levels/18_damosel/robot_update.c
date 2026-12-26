@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_3F7CD8(s32);
 extern void func_3F7EF8(s32);
 extern void func_3F80A0(s32);
@@ -40,8 +41,8 @@ extern void protopet_reset_to_start_anim(u8 *);
 extern void moby_set_state(u8 *, int, int);
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. (PAL version) */
-void robot_init_pal(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void robot_init_pal(Moby *object) {
+    u8 *state = object->pvars;
     float rate, spin;
 
     state[0x70] = 9;
@@ -77,7 +78,7 @@ void robot_init_pal(u8 *object) {
             *(int *)(state + 0x71C), state + 0x200, 0x20);
     *(short *)(state + 0x76C) = math_random_int_below(2);
     *(float *)(state + 0x72C) = math_random_float_range(5.0f, 7.0f);
-    *(u16 *)(object + 0x7C) |= 1 << math_random_int_below(6);
+    object->parts_left |= 1 << math_random_int_below(6);
     switch (*(short *)(state + 0x764)) {
     case 1:
         protopet_reset_to_start_anim(object);
@@ -100,9 +101,9 @@ extern void gfx_add_draw_callback_third(void *, char *);
 extern char g_robot_draw_callback[];
 
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. (PAL version) */
-void robot_handle_hits_pal(char *moby)
+void robot_handle_hits_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hit = moby_get_hit(moby, 0x10000, 1);
     int old_state;
     float position[4] __attribute__((aligned(16)));
@@ -111,16 +112,16 @@ void robot_handle_hits_pal(char *moby)
     if (hit && *(char **)(hit + 0x20)) {
         int class_id = *(short *)(*(char **)(hit + 0x20) + 0xAA);
         if (class_id == MOBY_CLASS_PROTOPET) {
-            if (*(unsigned char *)(moby + 0x31)) *(float *)(hit + 0x2C) = 4.0f;
+            if (moby->in_view) *(float *)(hit + 0x2C) = 4.0f;
             else *(float *)(hit + 0x2C) = 0;
         } else if (class_id == MOBY_CLASS_EXTERMIBOT_LEGS || class_id == 0xF9E) *(float *)(hit + 0x2C) = 0;
     }
-    old_state = *(unsigned char *)(moby + 0x94);
+    old_state = moby->prev_state;
     moby_apply_damage_to_object_pal(moby, vars + 0x60, 0);
-    if (*(unsigned char *)(moby + 0x20) == 9 &&
-        (*(unsigned char *)(moby + 0x94) == 9 || *(unsigned char *)(moby + 0x94) == 4 || *(unsigned char *)(moby + 0x94) == 3))
-        *(unsigned char *)(moby + 0x94) = old_state;
-    if (*(float *)(moby + 0x18) < 90.0f) {
+    if (moby->state == 9 &&
+        (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
+        moby->prev_state = old_state;
+    if (moby->position[2] < 90.0f) {
         SetDeathBits_pal(moby, 0, 3);
         DeleteMoby(moby);
         return;
@@ -128,7 +129,7 @@ void robot_handle_hits_pal(char *moby)
     *(u128 *)zero = 0;
     zero[2] = *(float *)(vars + 0x114) + *(float *)(vars + 0x110);
     *(u128 *)temp = *(u128 *)zero;
-    FastVecAdd(position, moby + 0x10, temp);
+    FastVecAdd(position, moby->position, temp);
     coll_sweep_from_object(moby, position, *(float *)(vars + 0x110) + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
-    if (*(unsigned char *)(moby + 0x20) >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
+    if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

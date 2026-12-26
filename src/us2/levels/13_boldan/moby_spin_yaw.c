@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef float f32;
-typedef unsigned char u8;
 extern f32 FastAddRotations(f32, f32);
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
@@ -20,13 +18,13 @@ extern u8 g_game_flag_table[];
 extern u8 g_str_rising_platform_sound[];
 
 /* Spins the object a small step around its vertical axis each frame. */
-void moby_spin_yaw_us2(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.017453296f);
+void moby_spin_yaw_us2(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
 
 
 /* Spins the object a small step around its vertical axis each frame. */
-void moby_spin_yaw_alt_us2(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4), 0.017453296f);
+void moby_spin_yaw_alt_us2(Moby *moby) {
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.017453296f);
 }
 

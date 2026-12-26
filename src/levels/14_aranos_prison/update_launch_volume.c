@@ -3,6 +3,7 @@
  * The flight-time stages share source lines to preserve the measured -g division padding.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
@@ -25,12 +26,12 @@ extern char g_hero_state[];
 struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; };
 
 /* Pushes group members and the player up through the launch volume when they step into it. */
-void UpdateLaunchVolume(char *self) {
+void UpdateLaunchVolume(Moby *self) {
     float mtx[16] __attribute__((aligned(16)));
     float local_offset[4] __attribute__((aligned(16)));
     float projected[4] __attribute__((aligned(16)));
     float launch_velocity[4] __attribute__((aligned(16)));
-    struct OwnerPrefix *state = *(struct OwnerPrefix **)(self + 0x68);
+    struct OwnerPrefix *state = self->pvars;
     unsigned short *list_entry;
     unsigned char *member;
     char *hero_base;
@@ -41,7 +42,7 @@ void UpdateLaunchVolume(char *self) {
     float fall_height;
     float duration;
 
-    matrix_from_basis_rows(mtx, self + 0xC0);
+    matrix_from_basis_rows(mtx, self->rot_rows);
     for (list_entry = g_group_entity_lists[state->groupIndex];
          (state->groupIndex & 0xFF) != 0xFF && state->groupIndex <= g_group_link_limit &&
          list_entry != 0 && ((list_entry != 0 && (short)list_entry[-1] >= 0) || list_entry == g_group_entity_lists[state->groupIndex]);
@@ -51,7 +52,7 @@ void UpdateLaunchVolume(char *self) {
             break;
         if (member[0x20] != 0xFE) {
             if (member[0x20] != 0xFD) {
-                FastVecSub(local_offset, member + 0x10, self + 0x10);
+                FastVecSub(local_offset, member + 0x10, self->position);
                 vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
                 local_offset[3] = 1.0f;
                 local_offset[0] = local_offset[0] + 2.0f;
@@ -69,7 +70,7 @@ void UpdateLaunchVolume(char *self) {
     hero_base = g_hero_state;
     if ((*(char **)(hero_base + 0x33C) == self && *(int *)(hero_base + 0x340) != 0) ||
         *(float *)(hero_base + 0x31C) < 0.5f) {
-        FastVecSub(local_offset, g_hero_state + 0x80, self + 0x10);
+        FastVecSub(local_offset, g_hero_state + 0x80, self->position);
         vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
         local_offset[3] = 1.0f;
         local_offset[0] = local_offset[0] + 2.0f;

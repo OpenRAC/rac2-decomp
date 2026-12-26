@@ -7,6 +7,7 @@
  * locals and func_00300A00's bank-preserving argument order (x before colour) are allowed by
  * owner rulings (2026-11-08/09). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad[0x1a0];
@@ -66,7 +67,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Draws the help prompts of the Joba menu: the two button labels and the arrows for the previous and next entry. */
-void joba_menu_draw_help_prompts(u8 *moby, int enabled)
+void joba_menu_draw_help_prompts(Moby *moby, int enabled)
 {
     u8 *state;
     int label, phase, i, one, k3, entry;
@@ -75,7 +76,7 @@ void joba_menu_draw_help_prompts(u8 *moby, int enabled)
     if (g_help_prompt_table == 0) return;
     gfx_append_draw_list_packet_c();
     entry = 0x8710;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     half = 0.5f;
 
     label = table_find_by_id(g_help_prompt_table + entry, 0x49);

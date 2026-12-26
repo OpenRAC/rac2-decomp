@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 typedef struct {
@@ -144,10 +145,8 @@ extern void func_002A0F48(void *a0);
 
 extern void gfx_add_draw_callback_first(void *a0, void *a1);
 
-extern char *CreateMoby(int);
 extern void moby_init_child_from_parent(char *, char *);
 extern int IsPointInCuboid(void *, int);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern void transform_vector(void *, void *, void *);
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern float FastAddRotations(float, float);
@@ -213,8 +212,8 @@ extern int moby_spawn_linked(char *, int, float, float);
 
 extern char g_sound_state[];
 
-extern void fighter_reset_to_idle(char *);
-extern void fighter_update_lock_on(char *);
+extern void fighter_reset_to_idle(Moby *);
+extern void fighter_update_lock_on(Moby *);
 extern void joba_ring_effect_draw_sprites(void);
 
 /* func_L11_00453358 lives in L11_00453358-state-g8.c. */
@@ -222,9 +221,9 @@ extern void joba_ring_effect_draw_sprites(void);
 /* func_L11_00454508 lives in the sibling small-data unit (L11_00453358-g8.c). */
 
 /* Keeps the actor's timer going: re-arms its effect once a timer reaches zero, and counts the frames it has lived. */
-void drone_update_timer(char *moby)
+void drone_update_timer(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     unsigned short frame_count;
 
     gfx_update_color_fade(moby, vars + 0x50);
@@ -236,9 +235,9 @@ void drone_update_timer(char *moby)
     } else {
         *(short *)(vars + 0x1FE) = 0;
     }
-    frame_count = *(unsigned short *)(moby + 0x96);
+    frame_count = moby->state_time;
     if (frame_count <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) = frame_count + 1;
+        moby->state_time = frame_count + 1;
 }
 
 extern void func_002A7750_4b60();
@@ -246,10 +245,10 @@ extern int func_002B3BA8_4b60(void *, u32, float, float, int, int);
 
 /* Same body as func_L02_0040CF68, with this function's own callees. */
 /* Checks whether the actor still has a target to lock on to, and sends it back to patrolling when it loses it. */
-void drone_update_lock_on(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void drone_update_lock_on(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    if (moby[0x20] < 4) {
+    if (moby->state < 4) {
         *(u16 *)(vars + 0x1EC) = 0;
         *(s32 *)(vars + 0x1C4) = 0;
     } else {
@@ -257,13 +256,13 @@ void drone_update_lock_on(u8 *moby) {
             *(s16 *)(vars + 0x1EA) = func_002B3BA8_4b60(moby, *(u32 *)(vars + 0x1E4), 100.0f, 100.0f, 0, 0);
             *(s32 *)(vars + 0x1C4) = *(s32 *)(vars + 0x160);
         } else {
-            if (moby[0x31] != 0 && arena_consume_waiting_fighter(*(void **)(moby + 0xB8), *(s16 *)(moby + 0xAA)) != 0) {
+            if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
                 *(u16 *)(vars + 0x1EC) = 1;
                 *(s16 *)(vars + 0x1EA) = func_002B3BA8_4b60(moby, *(u32 *)(vars + 0x1E4), 100.0f, 100.0f, 0, 0);
                 *(s32 *)(vars + 0x1C4) = *(s32 *)(vars + 0x160);
             } else {
                 *(u16 *)(vars + 0x1EC) = 0;
-                if (moby[0x20] == 0xB || moby[0x20] == 8) {
+                if (moby->state == 0xB || moby->state == 8) {
                     if (*(s32 *)(vars + 0x1C0) != -1)
                         func_002A7750_4b60(moby, 7, 3);
                     else
@@ -276,9 +275,9 @@ void drone_update_lock_on(u8 *moby) {
 
 
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
-void drone_init_state(char *moby, int delay, int mode)
+void drone_init_state(Moby *moby, int delay, int mode)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *definition;
     unsigned short flags;
     int cache;
@@ -289,22 +288,22 @@ void drone_init_state(char *moby, int delay, int mode)
     *(short *)(vars + 0x1EC) = 0;
     *(unsigned char *)(vars + 0x2E) = 1;
     *(float *)(vars + 0x20) = value;
-    if (*(unsigned char *)(moby + 0x43) != 0)
+    if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
-    flags = *(unsigned short *)(moby + 0x34);
-    *(unsigned char *)(moby + 0x7F) = 0;
-    *(unsigned short *)(moby + 0x34) = (flags | 0x1000) & 0xFFB9;
-    definition = *(char **)(moby + 0x24);
+    flags = moby->flags;
+    moby->unk_7F = 0;
+    moby->flags = (flags | 0x1000) & 0xFFB9;
+    definition = moby->pclass;
     cache = *(int *)(definition + 0x10);
-    *(int *)(moby + 0x98) = cache;
+    moby->collision = cache;
     if (*(short *)(vars + 0x1FC) != 0) {
         moby_set_state(moby, 7, 3);
-        *(unsigned short *)(moby + 0x34) |= 0x100;
+        moby->flags |= 0x100;
         moby_spawn_linked(moby, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(moby, 3, 1);
-        *(unsigned char *)(moby + 0x31) = 1;
-        *(unsigned short *)(moby + 0x34) &= 0xFEFE;
+        moby->in_view = 1;
+        moby->flags &= 0xFEFE;
     }
     vec_clear_128(vars + 0x1B0);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
@@ -318,9 +317,9 @@ void drone_init_state(char *moby, int delay, int mode)
 }
 
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
-void drone_reset_to_idle(char *moby)
+void drone_reset_to_idle(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int slot = *(int *)(vars + 0x1DC);
     char *entry;
 
@@ -332,18 +331,18 @@ void drone_reset_to_idle(char *moby)
     *(int *)(vars + 0x1DC) = -1;
     if (*(short *)(vars + 0x1EC) == 1) {
         *(short *)(vars + 0x1EC) = 0;
-        arena_add_waiting_fighter(*(char **)(moby + 0xB8), *(short *)(moby + 0xAA));
+        arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
-    if (*(unsigned char *)(moby + 0x31) != 0) {
-        SpawnExplosion(moby + 0x10, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
+    if (moby->in_view != 0) {
+        SpawnExplosion(moby->position, 0, 10, 30, 0, 10, 45, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xDF7);
     }
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xEFFF) | 0x47;
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned char *)(moby + 0x31) = 0;
+    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->collision = 0;
+    moby->in_view = 0;
     *(short *)(vars + 0x1EC) = 0;
     *(int *)(vars + 0x1C4) = 0;
 }
@@ -405,23 +404,23 @@ void fighter_update_contacts(JobaObject *obj)
 }
 
 /* Counts one more frame for the object and checks what it touches. */
-void fighter_count_frame_check_contact(char *moby)
+void fighter_count_frame_check_contact(Moby *moby)
 {
-    unsigned short frame_count = *(unsigned short *)(moby + 0x96);
+    unsigned short frame_count = moby->state_time;
 
     if (frame_count < 0xFFFF)
-        *(unsigned short *)(moby + 0x96) = frame_count + 1;
-    coll_sweep_from_object(moby, moby + 0x10, 0x4000000, 1.6f, 1.0f, 1.0f, 0, 1, 0);
+        moby->state_time = frame_count + 1;
+    coll_sweep_from_object(moby, moby->position, 0x4000000, 1.6f, 1.0f, 1.0f, 0, 1, 0);
 }
 
 extern int func_002B3BA8_6378(char *, int, float, float, int, int);
 
 /* Same body as func_L02_003F16F0, with this function's own callees. */
 /* Starts or stops the lock-on on the target depending on the object's state. */
-void fighter_update_lock_on(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void fighter_update_lock_on(Moby *moby) {
+    char *state = moby->pvars;
 
-    if (*(unsigned char *)(moby + 0x20) < 4) {
+    if (moby->state < 4) {
         *(int *)(state + 0x240) = 0;
         goto done;
     }
@@ -431,7 +430,7 @@ void fighter_update_lock_on(char *moby) {
             func_002B3BA8_6378(moby, *(int *)(state + 0x24C), 100.0f, 100.0f, 0, 0);
         *(int *)(state + 0x240) = *(int *)(state + 0x220);
     } else {
-        if (arena_consume_waiting_fighter(*(int *)(moby + 0xB8), *(short *)(moby + 0xAA)) == 0)
+        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
         *(short *)(state + 0x256) = 1;
         *(short *)(state + 0x254) =
@@ -446,35 +445,35 @@ done:
 
 
 /* Retires the state's counter and drops the object to its idle flag block. */
-void fighter_reset_to_idle(char *moby)
+void fighter_reset_to_idle(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     if (*(short *)(vars + 0x256) == 1) {
-        arena_add_waiting_fighter(*(char **)(moby + 0xB8), 0xDF9 /* moby class 3577 */);
+        arena_add_waiting_fighter(moby->parent, 0xDF9 /* moby class 3577 */);
     }
     *(short *)(vars + 0x256) = 0;
     *(int *)(vars + 0x240) = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xEFFF) | 0x47;
-    *(char *)(moby + 0x31) = 0;
+    moby->collision = 0;
+    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->in_view = 0;
 }
 
 /* Same body as func_L02_003F1A88, with this function's own callees. */
 /* Picks a random goal spot about eight units from the target and stores it. */
-void fighter_pick_goal_near_target(char *moby, char *target_pos) {
+void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
     char *state;
     float angle;
     float radius;
 
-    angle = fast_arc_tan(*(float *)(moby + 0x10) - *(float *)target_pos,
-                          *(float *)(moby + 0x14) - *(float *)(target_pos + 4));
+    angle = fast_arc_tan(moby->position[0] - *(float *)target_pos,
+                          moby->position[1] - *(float *)(target_pos + 4));
     angle += math_random_float_range(-0.78539824f, 0.78539824f);
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     qcopy(state + 0x230, target_pos);
     *(float *)(state + 0x230) += radius * FastCos(angle);
     *(float *)(state + 0x234) += radius * FastSin(angle);
@@ -683,10 +682,10 @@ void vec_l11_scale_four_2(char *vectors, float scale)
 }
 
 /* Switches the object off: clears its flags and puts it in the idle state. */
-void moby_disable_to_idle(char *moby)
+void moby_disable_to_idle(Moby *moby)
 {
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby_set_state(moby, 1, -1);
 }
 

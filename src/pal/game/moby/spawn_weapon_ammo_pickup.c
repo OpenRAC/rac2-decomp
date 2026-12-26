@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int AmmoSpawnQuad __attribute__((mode(TI)));
 typedef struct {
@@ -46,7 +46,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
     AmmoSpawnWeapon *weapons;
     int stride;
     char *hero;
-    char *spawn;
+    Moby *spawn;
     AmmoSpawnData *data;
     float spread, speed;
 
@@ -71,9 +71,9 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
     spawn = cam_moby_create_pal(*(char **)(hero + 0x2290), 2, 0xCDB /* moby class 3291 */, 0, position, rotation, velocity,
                           255, spread, speed);
     if (spawn) {
-        spawn[0x20] = 1;
-        *(void (**)(void *))(spawn + 0x64) = UpdateWeaponAmmoPickup_pal;
-        data = *(AmmoSpawnData **)(spawn + 0x68);
+        spawn->state = 1;
+        *(void (**)(void *))&spawn->update = UpdateWeaponAmmoPickup_pal;
+        data = spawn->pvars;
         if (amount == -1)
             data->amount = ((AmmoSpawnWeapon *)((char *)weapons
                 + slots[stub_empty_19(weapon)] * stride))->pickup_amount;
@@ -85,9 +85,9 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
         data->unk_6C = (float)extra;
         data->unk_70 = 13;
         if (g_ground_check_inhibit)
-            data->ground_z = gravity_get_center_distance((float *)(spawn + 0x10));
+            data->ground_z = gravity_get_center_distance(spawn->position);
         else
-            data->ground_z = *(float *)(spawn + 0x18);
+            data->ground_z = spawn->position[2];
         func_002A0F48(spawn);
         hero_copy_field_to_moby(spawn);
     }

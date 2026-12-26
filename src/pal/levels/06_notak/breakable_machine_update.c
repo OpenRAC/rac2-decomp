@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
@@ -29,18 +30,18 @@ extern struct { char pad[0x160]; float f160; int pad164, n168, n16c; char pad170
 /* The two height tests read their own values: with -frac2-gcse-unsplit-edges gcse leaves both
    loads in place, and reorg skips the second ground load on the first test's failure edge. */
 /* Updates a Notak breakable machine: it takes damage until its health runs out, tips over with smoke and sparks, then falls and crashes (PAL: 50 Hz timings). */
-void breakable_machine_update_pal(char *moby) {
+void breakable_machine_update_pal(Moby *moby) {
  float pos[4],vec[4];
- char *vars=*(char **)(moby+0x68);
+ char *vars=moby->pvars;
  float damage,step;
  int i;
- switch(*(unsigned char *)(moby+0x20)) {
+ switch(moby->state) {
  case 0:
  *(short *)(vars+0x24)=6; *(float *)(vars+0x20)=6; *(int *)(vars+0x80)=0;
  *(Quad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
  *(Quad *)pos=*(Quad *)vec;
  func_002A0F48(moby);
- matrix_mul_vec3(vars+0x70,pos,moby+0xC0);
+ matrix_mul_vec3(vars+0x70,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
  case 1:
  damage=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x230000,0));
@@ -53,14 +54,14 @@ void breakable_machine_update_pal(char *moby) {
  gfx_update_color_fade_pal(moby,vars+0x50); ((unsigned char *)moby)[0xA8]=255; break;
  case 2:
  if(flag_set_first_pending(moby)) {
- SpawnExplosion_pal(moby+0x10,1,25,20,20,20,45,1,1,20,1,1,0,0);
+ SpawnExplosion_pal(moby->position,1,25,20,20,20,45,1,1,20,1,1,0,0);
  PlayMobySound(1,0,moby);
  }
  gfx_update_color_fade_pal(moby,vars+0x50);
  *(float *)(vars+0x68)+=0.0004188791f;
- *(float *)(moby+0xF4)=FastAddRotations(*(float *)(moby+0xF4),*(float *)(vars+0x68));
- if(*(float *)(moby+0xF4)>0.628318548f && g_hero_current_state!=140) {
- *(int *)(moby+0x98)=0;
+ moby->rot[1]=FastAddRotations(moby->rot[1],*(float *)(vars+0x68));
+ if(moby->rot[1]>0.628318548f && g_hero_current_state!=140) {
+ moby->collision=0;
  for(i=0;i<6;i++) {
  step=i*0.2f;
  moby_compute_local_point(moby,step*1.5f+(-0.5f),0,step*7+2,pos);
@@ -69,7 +70,7 @@ void breakable_machine_update_pal(char *moby) {
  moby_compute_local_point(moby,g_breakable_local_point,D_L06_001B1D70_4[1],D_L06_001B1D70_4[2],pos);
  coll_sweep_from_object(moby,pos,2.5f,4,1,0x4030000,0,1,0);
  }
- if(*(float *)(moby+0xF4)>1.2566371f) moby_set_state(moby,3,-1);
+ if(moby->rot[1]>1.2566371f) moby_set_state(moby,3,-1);
  break;
  case 3:
  if(flag_set_first_pending(moby)) {
@@ -82,17 +83,17 @@ void breakable_machine_update_pal(char *moby) {
  g_camera_state.f160=0.2f;
  g_camera_state.n168=50;
  g_camera_state.n16c=0;
- *(unsigned short *)(moby+0x7C)=0x8100;
- matrix_mul_vec3(vec,&g_breakable_local_point,moby+0xC0);
- FastVecAdd(moby+0x10,moby+0x10,vec);
+ moby->parts_left=0x8100;
+ matrix_mul_vec3(vec,&g_breakable_local_point,moby->rot_rows);
+ FastVecAdd(moby->position,moby->position,vec);
  }
- coll_sweep_from_object(moby,moby+0x10,2.5f,4,1,0x4030000,0,1,0);
- FastVecAdd(moby+0x10,moby+0x10,vars+0x70);
+ coll_sweep_from_object(moby,moby->position,2.5f,4,1,0x4030000,0,1,0);
+ FastVecAdd(moby->position,moby->position,vars+0x70);
  *(float *)(vars+0x78)-=0.0043200003f;
- if (!*(int *)(vars+0x80) && *(float *)(moby+0x18) < *(float *)(vars+0x6C)) {
+ if (!*(int *)(vars+0x80) && moby->position[2] < *(float *)(vars+0x6C)) {
      part_spawn_crash_debris_pal(moby);
      *(int *)(vars+0x80)=1;
- } else if (*(float *)(moby+0x18) < *(float *)(vars+0x6C)-4.0f)
+ } else if (moby->position[2] < *(float *)(vars+0x6C)-4.0f)
      DeleteMoby(moby);
  break;
  }

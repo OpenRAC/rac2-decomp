@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 FloatToInt(f32 a0);
 extern u8 *g_moby_l11_table;
@@ -21,26 +22,26 @@ extern s32 g_pulsing_platform_trigger_counter __attribute__((sda));
 void pulsing_platform_trigger_update(u8 *moby_arg) {
     f32 offset[4];
     u8 *moby_table = g_moby_l11_table;
-    u8 *self = moby_arg;
-    u8 *vars = *(u8 **)(self+0x68);
+    Moby *self = moby_arg;
+    u8 *vars = self->pvars;
     u8 *target = moby_table + *(s32 *)(vars+8)*256;
     u8 *sound_slot;
     s16 *victims;
     s16 *group_list;
-    u8 *victim;
-    switch (*(u8 *)(self+0x20)) {
+    Moby *victim;
+    switch (self->state) {
     case 0:
-        *(u8 *)(self+0x20) = 1;
+        self->state = 1;
         *(f32 *)(vars+0xC) = 3.1415927410125732f;
         *(s32 *)(vars+0x10) = 0;
         g_pulsing_platform_trigger_counter = 0;
-        qcopy(vars+0x20,self+0x10);
+        qcopy(vars+0x20,self->position);
         *(s32 *)(vars+0x1C) = 0;
         /* fall through */
     case 1:
         if (*(s32 *)vars && *(u8 *)(target+0x20) == 2 &&
             g_pulsing_platform_trigger_counter == FloatToInt(*(f32 *)(vars+4)*15.0f)) {
-            *(u8 *)(self+0x20) = 2;
+            self->state = 2;
             *(f32 *)(vars+0xC) = 3.1415927410125732f;
             *(s32 *)(vars+0x10) = 0;
         }
@@ -55,7 +56,7 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
             *(s32 *)(vars+0x30) = PlayMobySound(0,4,self);
         if (*(f32 *)(vars+0x10) >= 6.2831854820251465f) {
             if (*(u8 *)(target+0x20) != 2) {
-                *(u8 *)(self+0x20) = 1;
+                self->state = 1;
                 if (*(s32 *)(vars+0x30) != -1) {
                     u8 *sound = g_sound_l11_slot_table + *(s32 *)(vars+0x30)*0x70;
                     if (*(u8 **)(sound+0x88) == self && *(u8 *)(sound+0x74))
@@ -65,10 +66,10 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
             }
             *(s32 *)(vars+0x10) = 0;
             *(f32 *)(vars+0xC) = 3.1415927410125732f;
-            qcopy(self+0x10,vars+0x20);
+            qcopy(self->position,vars+0x20);
         } else {
-            vec_scale_to_length(offset,self+0xD0,-(FastCos(*(f32 *)(vars+0xC))+1.0f)*2.2f);
-            FastVecAdd(self+0x10,offset,vars+0x20);
+            vec_scale_to_length(offset,self->rot_rows[1],-(FastCos(*(f32 *)(vars+0xC))+1.0f)*2.2f);
+            FastVecAdd(self->position,offset,vars+0x20);
         }
         break;
     }
@@ -78,34 +79,34 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
             if (*(s32 *)(vars+0x1C) == 0) {
                 *(s32 *)(vars+0x1C) = 1;
                 if (*(s32 *)(vars+0x14) == 255 || (group_list = g_group_id_lists[*(s32 *)(vars+0x14)]) == 0) {
-                    *(u8 *)(self+0x20) = 4;
+                    self->state = 4;
                     return;
                 }
                 victims = group_list;
                 do {
                     victim = g_moby_l11_table + ((*victims & 0x7FFF) << 8);
-                    if (*(s8 *)(victim+0x20) >= 0) {
-                        s32 kind = *(s16 *)(victim+0xAA);
-                        if (kind == MOBY_CLASS_JOBA_TRIBESMAN) *(u8 *)(victim+0x95) = 1;
-                        else if (kind == 0xCF6 /* moby class 3318 */) *(u8 *)(victim+0x95) = 1;
-                        else if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) *(u8 *)(victim+0x95) = 1;
+                    if ((s8)victim->state >= 0) {
+                        s32 kind = victim->oclass;
+                        if (kind == MOBY_CLASS_JOBA_TRIBESMAN) victim->behavior = 1;
+                        else if (kind == 0xCF6 /* moby class 3318 */) victim->behavior = 1;
+                        else if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) victim->behavior = 1;
                     }
                 } while (*victims++ >= 0);
                 if (*(s32 *)(vars+0x18) == 255 || (group_list = g_group_id_lists[*(s32 *)(vars+0x18)]) == 0) {
-                    *(u8 *)(self+0x20) = 4;
+                    self->state = 4;
                     return;
                 }
                 victims = group_list;
                 do {
                     victim = g_moby_l11_table + ((*victims & 0x7FFF) << 8);
-                    if (*(s8 *)(victim+0x20) >= 0) {
-                        s32 kind = *(s16 *)(victim+0xAA);
-                        if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) *(u8 *)(victim+0x95) = 1;
-                        else if (kind == 0xCF6 /* moby class 3318 */) *(u8 *)(victim+0x95) = 1;
-                        else if (kind == MOBY_CLASS_JOBA_TRIBESMAN) *(u8 *)(victim+0x95) = 1;
+                    if ((s8)victim->state >= 0) {
+                        s32 kind = victim->oclass;
+                        if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) victim->behavior = 1;
+                        else if (kind == 0xCF6 /* moby class 3318 */) victim->behavior = 1;
+                        else if (kind == MOBY_CLASS_JOBA_TRIBESMAN) victim->behavior = 1;
                     }
                 } while (*victims++ >= 0);
-                *(u8 *)(self+0x20) = 4;
+                self->state = 4;
             }
             if (++g_pulsing_platform_trigger_counter > 104) g_pulsing_platform_trigger_counter = 0;
         } else g_pulsing_platform_trigger_counter = 0;

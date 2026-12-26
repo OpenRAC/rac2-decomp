@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s8 ref_L26_003DC048_00[];
 extern void ref_L26_003DC048_01(s8 *);
@@ -31,16 +32,16 @@ extern f32 ref_L26_003DC048_03(f32, f32);
 extern void ref_L26_003DC048_04(s8 *, s8 *, s32, s8 *, f32);
 
 /* Counts down two timers, eases a turning angle towards its goal and keeps the age counter going up. */
-void creature_tick_timers(s8 *moby) {
+void creature_tick_timers(Moby *moby) {
     s8 *vars;
     f32 angle;
     u16 age;
 
-    vars = *(s8 **)(moby + 0x68);
+    vars = moby->pvars;
     ref_L26_003DC048_01(vars + 0x220);
     ref_L26_003DC048_01(vars + 0x222);
     ref_L26_003DC048_02(moby, vars + 0x278);
-    if (*(u8 *)(moby + 0x95) == 2) {
+    if (moby->behavior == 2) {
         angle = ref_L26_003DC048_03(*(f32 *)(vars + 0x27C), 0.209439546f);
         *(f32 *)(vars + 0x27C) = angle;
         ref_L26_003DC048_04(moby, vars + 0x270, 1, ref_L26_003DC048_00, angle);
@@ -49,8 +50,8 @@ void creature_tick_timers(s8 *moby) {
         *(f32 *)(vars + 0x27C) = angle;
         ref_L26_003DC048_04(moby, vars + 0x270, 0, ref_L26_003DC048_00, angle);
     }
-    age = *(u16 *)(moby + 0x96);
+    age = moby->state_time;
     if (age <= 0xFFFE) {
-        *(u16 *)(moby + 0x96) = age + 1;
+        moby->state_time = age + 1;
     }
 }

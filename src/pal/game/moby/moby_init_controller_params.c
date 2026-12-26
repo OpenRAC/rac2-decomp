@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(void *, void *, void *);
 typedef int Quadword __attribute__((mode(TI)));
@@ -9,7 +9,7 @@ extern float math_random_angle(void);
 extern void matrix_mul_vec3(void *, void *, void *);
 
 /* Fills in a movement controller block, using the given values or built-in defaults for each setting (PAL). */
-void moby_init_controller_params_pal(char *moby, char *controller, char *origin, char *rotation, float *setting_4, float *setting_5, float *setting_6, float *setting_7,
+void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin, char *rotation, float *setting_4, float *setting_5, float *setting_6, float *setting_7,
                    float *setting_8, float *setting_9, float *setting_10)
 {
     Vec3 v0, v1, v2, v3, v4, v5, v6;
@@ -22,19 +22,19 @@ void moby_init_controller_params_pal(char *moby, char *controller, char *origin,
     v3 = g_controller_param_vec_d;
     v4 = g_controller_param_vec_e;
     v5 = g_controller_param_vec_d;
-    *(unsigned short *)(moby + 0x34) |= 0x100;
+    moby->flags |= 0x100;
     v6 = g_controller_param_vec_f;
     if (origin != 0) {
-        matrix_mul_vec3(controller, origin, moby + 0xC0);
-        FastVecAdd(controller, controller, moby + 0x10);
+        matrix_mul_vec3(controller, origin, moby->rot_rows);
+        FastVecAdd(controller, controller, moby->position);
         *(Quadword *)(controller + 0x10) = *(Quadword *)origin;
     } else {
-        *(Quadword *)controller = *(Quadword *)(moby + 0x10);
+        *(Quadword *)controller = *(Quadword *)moby->position;
     }
     if (rotation != 0) {
         *(Quadword *)(controller + 0x20) = *(Quadword *)rotation;
     } else {
-        *(Quadword *)(controller + 0x20) = *(Quadword *)(moby + 0xF0);
+        *(Quadword *)(controller + 0x20) = *(Quadword *)moby->rot;
     }
     src_f = (float *)&v5;
     src_g = (float *)&v6;

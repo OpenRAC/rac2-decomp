@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int L06_7270TI __attribute__((mode(TI)));
 extern void moby_set_state(unsigned char *, int, int);
 extern void mat_apply_offset_to_object(void *, float, float, float);
@@ -11,10 +12,10 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(void *);
 
 /* A trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
-void rotating_trigger_burst_update_pal(unsigned char *moby)
+void rotating_trigger_burst_update_pal(Moby *moby)
 {
-    int *vars = *(int **)(moby + 0x68);
-    int state = moby[0x20];
+    int *vars = moby->pvars;
+    int state = moby->state;
     float impulse[4] __attribute__((aligned(16)));
     unsigned char *effect_slot;
     unsigned char *hit_moby;
@@ -34,7 +35,7 @@ void rotating_trigger_burst_update_pal(unsigned char *moby)
             }
             moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         *(L06_7270TI *)impulse = 0;
@@ -43,7 +44,7 @@ void rotating_trigger_burst_update_pal(unsigned char *moby)
         } else {
             impulse[0] = 0.20000002f;
         }
-        matrix_mul_vec3(impulse, impulse, moby + 0xC0);
+        matrix_mul_vec3(impulse, impulse, moby->rot_rows);
         part_spawn_masked_debris_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         DeleteMoby(moby);

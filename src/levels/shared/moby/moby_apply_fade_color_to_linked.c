@@ -1,17 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef unsigned int u32;
 
-typedef short s16;
 
-typedef int s32;
 
-typedef float f32;
 
 /* func_L04_00417308 is defined in L04_00417308-hud-g8.c. */
 
@@ -49,9 +43,9 @@ extern void set_moby_color(void *a, u8 b, u8 c, u8 d);
 extern void func_002A10E8(void *a);
 
 /* Applies the fade size and colour of a linked object to the object it follows. */
-void moby_apply_fade_color_to_linked(char *moby)
+void moby_apply_fade_color_to_linked(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *linked;
     char *linked2;
     char *linked3;
@@ -148,18 +142,18 @@ extern void func_345860(char *a0, int a1, float f12, float f13, float f14, float
 extern void func_3317E8(char *a0);
 
 /* Waits for a trigger, then plays a short effect sequence once it has fired. */
-void triggered_effect_update(char *moby)
+void triggered_effect_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         func_33B9B0(moby, 1, -1);
         break;
     case 1:
         if (func_33E6B0(moby, 0x4010000, 0) != 0 && *(int *)vars == 0)
             func_33B9B0(moby, 2, -1);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         func_348788(moby, 1, 0.0f);

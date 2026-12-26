@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -32,11 +33,11 @@ extern float math_fabs(float);
    pair takes 0.000290888245f (arcseconds to radians) times the shared 0x1B0330 word, with the
    record's own 0x12C float as the third argument in the type-3 arm and -1.0f otherwise; the
    0x120/0x124 pair then takes the other two scaled words. */
-void platform_update_bob_sway(char *moby)
+void platform_update_bob_sway(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
-    if (*(u8 *)(moby + 0x20) == 3) {
+    if (moby->state == 3) {
         math_update_wrapped_angle_offset(moby, state + 0x11C, state + 0x118, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.000290888245f,
                       *(f32 *)(state + 0x12C));
@@ -52,19 +53,19 @@ void platform_update_bob_sway(char *moby)
 /* Transforms the level's fixed point through the object's own matrix, then through the
    object's second matrix, and keeps the result when both coordinates stay inside the
    shared bound and the object's own height is within two of the fixed point's. */
-int platform_is_player_inside_footprint(char *moby)
+int platform_is_player_inside_footprint(Moby *moby)
 {
     float local_point[4];
     float matrix[12];
 
-    FastVecSub(local_point, g_hero_position, moby + 0x10);
-    invert_rotation_matrix(matrix, moby + 0xC0);
+    FastVecSub(local_point, g_hero_position, moby->position);
+    invert_rotation_matrix(matrix, moby->rot_rows);
     matrix_mul_vec3(local_point, local_point, matrix);
     if (!(math_fabs(local_point[0]) <= g_platform_footprint_half_size))
         return 0;
     if (!(math_fabs(local_point[1]) <= g_platform_footprint_half_size))
         return 0;
-    if (math_fabs(g_hero_position[2] - *(float *)(moby + 0x18)) < 2.0f)
+    if (math_fabs(g_hero_position[2] - moby->position[2]) < 2.0f)
         return 1;
     return 0;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
@@ -83,7 +84,7 @@ typedef struct {
 /* Per-frame update of a kilonoid: it follows the hero, runs its shooting helpers while it has
    shots left, then fades out and frees its slot. A jump of the hero too large for one frame also
    removes it, except on map 7 next to a moby of class 4569. */
-void kilonoid_update(unsigned char *moby)
+void kilonoid_update(Moby *moby)
 {
     float scratch[4];
     KilonoidQuad zero;
@@ -92,7 +93,7 @@ void kilonoid_update(unsigned char *moby)
     float f;
     if (!moby)
         return;
-    vars = *(char **)(moby+0x68);
+    vars = moby->pvars;
     if (!vars)
         return;
     if (g_game_l00_mode) {
@@ -101,17 +102,17 @@ void kilonoid_update(unsigned char *moby)
         return;
     }
     if (*(short *)(vars+0x46) == 1) ((KilonoidObjectView *)moby)->flags &= 0xffbe;
-    *(float *)(moby+0x2c) += (*(float *)(*(char **)(moby+0x24)+0x24)-*(float *)(moby+0x2c))*0.1f;
-    switch (moby[0x20]) {
+    moby->scale += (*(float *)(moby->pclass+0x24)-moby->scale)*0.1f;
+    switch (moby->state) {
     case 0:
         qzero_nc(vars);
         qzero_nc(vars+0x10);
         vars[0x26] = 0;
         *(int *)(vars+0x20) = 0;
         *(short *)(vars+0x46) = 0;
-        if (moby[0x43]) ref_L00_003D4A20_00(moby, 0, 0, 10);
-        moby[0x30] = 255;
-        *(short *)(moby+0x32) = 255;
+        if (moby->next_seq) ref_L00_003D4A20_00(moby, 0, 0, 10);
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
         vars[0x25] = 0;
         *(int *)(vars+0x30) = 0;
         *(int *)(vars+0x2c) = g_kilonoid_state_value;
@@ -130,10 +131,10 @@ void kilonoid_update(unsigned char *moby)
         *(float *)(vars+0x4c) = ref_L00_003D4A20_02();
         *(float *)(vars+0x54) = ref_L00_003D4A20_02();
         *(int *)(vars+0x50) = 0;
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
-        if ((moby[0x60]&2) && moby[0x43] != 1) ref_L00_003D4A20_00(moby, 1, 0, 10);
+        if ((moby->anim_flags&2) && moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, 10);
         {
             unsigned char *current = g_sound_state + (signed char)vars[0x27] * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
@@ -148,19 +149,19 @@ void kilonoid_update(unsigned char *moby)
         if (displaced) {
             if (g_current_map_index == 7 && g_hero_state.attached && *(short *)(g_hero_state.attached+0xaa) == 0x11d9 /* moby class 4569 */) {
                 ref_L00_003D4A20_04(scratch, g_hero_state.position, vars+0x60);
-                ref_L00_003D4A20_05(moby+0x10, moby+0x10, scratch);
+                ref_L00_003D4A20_05(moby->position, moby->position, scratch);
             } else {
                 ReleaseSound((signed char)vars[0x27], moby);
                 vars[0x27] = -1;
-                moby[0x23] = 128;
+                moby->alpha = 128;
                 qzero_nc(vars+0x10);
                 goto destroy;
             }
         }
         *(KilonoidQuad *)(vars+0x60) = *(KilonoidQuad *)g_hero_state.position;
-        if (*(int *)(vars+0x20)>20 && (moby[0x60]&2)) {
-            if (moby[0x43] != 1) ref_L00_003D4A20_00(moby, 1, 0, ref_L00_003D4A20_07(7, 12));
-            *(float *)(moby+0x48) = ref_L00_003D4A20_08(0.95f, 1.05f);
+        if (*(int *)(vars+0x20)>20 && (moby->anim_flags&2)) {
+            if (moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, ref_L00_003D4A20_07(7, 12));
+            moby->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
         }
         if ((unsigned char)vars[0x25]<*(int *)(vars+0x40) && g_hero_state.mode != 22 && g_hero_state.mode != 20 && !g_hero_state.flag) {
             ref_L00_003D4A20_09(moby, vars);
@@ -171,7 +172,7 @@ void kilonoid_update(unsigned char *moby)
             ReleaseSound((signed char)vars[0x27], moby);
             vars[0x27] = -1;
             ref_L00_003D4A20_01(2, 0, moby);
-            moby[0x20] = 2;
+            moby->state = 2;
         }
         ref_L00_003D4A20_11(moby, vars);
         break;
@@ -181,7 +182,7 @@ void kilonoid_update(unsigned char *moby)
         if (ref_L00_003D4A20_12(vars+0x20)) {
             ReleaseSound((signed char)vars[0x27], moby);
             vars[0x27] = -1;
-            moby[0x23] = 128;
+            moby->alpha = 128;
             qzero_nc(vars+0x10);
 destroy:
             ((KilonoidObjectView *)moby)->flags &= 0xfdff;
@@ -191,7 +192,7 @@ destroy:
             return;
         }
         zero = 0;
-        qcopy(scratch, moby+0x10);
+        qcopy(scratch, moby->position);
         ref_L00_003D4A20_14(scratch, g_kilonoid_vector_scale);
         r = (func_001163B0()+48)&63;
         g = (func_001163B0()+32)&63;
@@ -205,13 +206,13 @@ destroy:
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);
         ref_L00_003D4A20_15(scratch, n, color, 2, spin_direction, &zero, 0, f, 0.001f, g_kilonoid_effect_size*0.00027777778f);
         ((KilonoidObjectView *)moby)->flags |= 0x200;
-        moby[0x23] -= 128/g_kilonoid_fade_frames;
-        *(float *)(moby+0xf8) = ref_L00_003D4A20_16(*(float *)(moby+0xf8), 0.41887909f);
+        moby->alpha -= 128/g_kilonoid_fade_frames;
+        moby->rot[2] = ref_L00_003D4A20_16(moby->rot[2], 0.41887909f);
         break;
     }
-    if (!moby[0x20]) goto basis;
+    if (!moby->state) goto basis;
     {
-        unsigned char *position = moby+0x10;
+        unsigned char *position = moby->position;
         if (!g_active_tether_object) {
             if (g_hero_state.state == 39) ref_L00_003D4A20_05(position, position, g_hero_state.displacement);
             else {
@@ -227,30 +228,30 @@ destroy:
 basis:
     hero_moby = g_hero_state.moby;
     /* Take the hero's orientation, then turn it by the angles at +0xF0 to +0xF8. */
-    qcopy(moby+0xc0, hero_moby+0xc0);
-    qcopy(moby+0xd0, hero_moby+0xd0);
-    qcopy(moby+0xe0, hero_moby+0xe0);
+    qcopy(moby->rot_rows, hero_moby+0xc0);
+    qcopy(moby->rot_rows[1], hero_moby+0xd0);
+    qcopy(moby->rot_rows[2], hero_moby+0xe0);
     if (g_hero_state.mode == 15) {
-        qcopy(moby+0xc0, hero_moby+0xd0);
-        ref_L00_003D4A20_22(moby+0xd0, hero_moby+0xc0, -1.0f);
+        qcopy(moby->rot_rows, hero_moby+0xd0);
+        ref_L00_003D4A20_22(moby->rot_rows[1], hero_moby+0xc0, -1.0f);
     }
-    f = *(float *)(moby+0xf8);
+    f = moby->rot[2];
     if (ref_L00_003D4A20_23(f)>0.00001f) {
-        ref_L00_003D4A20_24(scratch, moby+0xe0, f);
-        ref_L00_003D4A20_25(moby+0xc0, moby+0xc0, scratch);
-        ref_L00_003D4A20_25(moby+0xd0, moby+0xd0, scratch);
+        ref_L00_003D4A20_24(scratch, moby->rot_rows[2], f);
+        ref_L00_003D4A20_25(moby->rot_rows, moby->rot_rows, scratch);
+        ref_L00_003D4A20_25(moby->rot_rows[1], moby->rot_rows[1], scratch);
     }
-    f = *(float *)(moby+0xf4);
+    f = moby->rot[1];
     if (ref_L00_003D4A20_23(f)>0.00001f) {
-        ref_L00_003D4A20_24(scratch, moby+0xd0, f);
-        ref_L00_003D4A20_25(moby+0xc0, moby+0xc0, scratch);
-        ref_L00_003D4A20_25(moby+0xe0, moby+0xe0, scratch);
+        ref_L00_003D4A20_24(scratch, moby->rot_rows[1], f);
+        ref_L00_003D4A20_25(moby->rot_rows, moby->rot_rows, scratch);
+        ref_L00_003D4A20_25(moby->rot_rows[2], moby->rot_rows[2], scratch);
     }
-    f = *(float *)(moby+0xf0);
+    f = moby->rot[0];
     if (ref_L00_003D4A20_23(f)>0.00001f) {
-        ref_L00_003D4A20_24(scratch, moby+0xc0, f);
-        ref_L00_003D4A20_25(moby+0xd0, moby+0xd0, scratch);
-        ref_L00_003D4A20_25(moby+0xe0, moby+0xe0, scratch);
+        ref_L00_003D4A20_24(scratch, moby->rot_rows, f);
+        ref_L00_003D4A20_25(moby->rot_rows[1], moby->rot_rows[1], scratch);
+        ref_L00_003D4A20_25(moby->rot_rows[2], moby->rot_rows[2], scratch);
     }
     ((KilonoidObjectView *)moby)->w0 = ((KilonoidObjectView *)moby)->w1 = ((KilonoidObjectView *)moby)->w2 = 0.0f;
     return;

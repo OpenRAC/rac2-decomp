@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void path_apply_move_step_copy(void *);
 extern int moby_push_away_from_hit(void *);
@@ -20,14 +21,14 @@ extern void reflect_vector(void *, void *, void *);
 extern float g_coll_hit_normal[];
 
 /* Moves a physical camera object that bumps into walls, slows down and plays a bump sound. */
-int cam_moby_update_colliding(char *object)
+int cam_moby_update_colliding(Moby *object)
 {
     float delta[4];
     float direction[4];
     float scaled[4];
     float correction[4];
     float length;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *orientation;
     float distance, step, factor;
     int sound;
@@ -38,7 +39,7 @@ int cam_moby_update_colliding(char *object)
         vec_scale_to_length(1.0f, g_coll_hit_normal, g_coll_hit_normal);
         FastVecCross(delta, g_coll_hit_normal, state);
         coll_clamp_movement_vector(object, orientation, delta);
-        gravity_get_up_direction(object + 0x10, direction, 1);
+        gravity_get_up_direction(object->position, direction, 1);
         if (FastVecDot(direction, g_coll_hit_normal) > 0.7f) {
             distance = FastVecDot(state, g_coll_hit_normal);
             step = distance * 0.5f;

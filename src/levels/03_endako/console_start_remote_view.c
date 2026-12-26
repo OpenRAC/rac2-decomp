@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_324168(s32 a0, s32 a1);
@@ -79,24 +80,24 @@ typedef struct {
 /* func_L03_003C72A8 is defined in L03_003C72A8-g8.c. */
 
 /* Starts the console's remote view: clears its counters and moves it to state 2. */
-void console_start_remote_view(char *moby)
+void console_start_remote_view(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     *(u16 *)(vars + 0x106) = 0;
     *(s32 *)(vars + 0x100) = 0;
-    *(u16 *)(moby + 0x34) |= 0x400;
+    moby->flags |= 0x400;
     moby_set_state(moby, 2, -1);
-    *(s32 *)(moby + 0x9C) = 0;
+    moby->ray_collision = 0;
 }
 
 /* Marks the console as finished with its remote view. */
-void console_end_remote_view(char *moby)
+void console_end_remote_view(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     *(u16 *)(vars + 0x106) = 1;
-    *(s32 *)(moby + 0x9C) = 1;
+    moby->ray_collision = 1;
 }
 
 /* func_L03_003C7AA0 is matched in its own unit, src/levels/03_endako/moby_copy_position_and_height.c (-frac2-qcopy). */
@@ -110,14 +111,14 @@ void console_end_remote_view(char *moby)
    The mode is kept in $v0 across the call, so the store lands in the call's
    delay slot. */
 /* Stores a mode in the object, builds its mode record and then releases the object. */
-void object_store_mode_release(char *moby, s32 mode)
+void object_store_mode_release(Moby *moby, s32 mode)
 {
     char buf[0x10];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     *(s32 *)(vars + 0xA0) = mode;
     func_312898(mode, 2, buf);
-    func_2EEFE0(vars + 0x90, moby + 0x10, buf);
+    func_2EEFE0(vars + 0x90, moby->position, buf);
     func_31B920(moby, 2, -1);
 }
 
@@ -139,10 +140,10 @@ void object_store_mode_release(char *moby, s32 mode)
 /* Turns a spinning object toward a random heading and keeps its sound playing while it is active. */
 void ant_ring_update(char *moby)
 {
-    char *self = moby;
-    char *vars = *(char **)(self + 0x68);
+    Moby *self = moby;
+    char *vars = self->pvars;
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         func_31B920(self, 1, -1);
         *(f32 *)(vars + 4) = func_31BAE8(60.0f, 90.0f) * 0.000290888245f;
@@ -157,7 +158,7 @@ void ant_ring_update(char *moby)
             if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0)
                 *(s32 *)(vars + 8) = func_360A80(0, 4, self);
         }
-        *(f32 *)(self + 0xF8) = func_2F0000(*(f32 *)(self + 0xF8),
+        self->rot[2] = func_2F0000(self->rot[2],
             *(f32 *)(vars + 4));
         break;
     }
@@ -169,19 +170,19 @@ void ant_ring_update(char *moby)
 /* func_L03_003CF0C0 is defined in L03_003CF0C0-g8.c. */
 
 /* Tells whether the object is in state 2, 3 or 4. */
-s32 actor_is_in_states_two_to_four(u8 *moby)
+s32 actor_is_in_states_two_to_four(Moby *moby)
 {
-    return (u8)(moby[0x20] - 2) < 3;
+    return (u8)(moby->state - 2) < 3;
 }
 
 /* func_L03_003CF7C8 is in L03_003CF7C8.c. */
 
 /* Sets up an object on its first frame and then keeps updating its attached effect. */
-void attached_effect_update(char *moby)
+void attached_effect_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         *(s32 *)(vars + 0x5C) |= 1;
         func_32C010(moby, vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -196,11 +197,11 @@ void attached_effect_update(char *moby)
 /* func_L03_003D0300 is defined in L03_003D0300-g8.c. */
 
 /* Waits until the object is hit or triggered, then runs its break routine and releases it. */
-void break_on_hit_update(char *moby)
+void break_on_hit_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         *(s32 *)(vars + 0x5C) |= 8;
         moby_set_state(moby, 1, -1);
@@ -216,7 +217,7 @@ void break_on_hit_update(char *moby)
             func_360A80(0, 0, moby);
             func_311758(moby);
         } else {
-            *(u8 *)(moby + 0xA8) = 0xFF;
+            moby->hit_slot = 0xFF;
         }
         break;
     }
@@ -231,9 +232,9 @@ void break_on_hit_update(char *moby)
 
 
 /* Ends a scripted scene: restores the linked object so it shows and can be hit again. */
-void object_restore_linked_after_scene(char *moby)
+void object_restore_linked_after_scene(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     func_324168(*(s32 *)(vars + 0x18), *(s32 *)(vars + 0x1C));
     func_30D710(0, -1);
@@ -250,15 +251,15 @@ extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
 /* Cleans up when the remote view ends: gives control back to the player and resets the camera. */
 void console_remote_view_cleanup(char *moby)
 {
-    char *self = moby;
-    char *vars = *(char **)(self + 0x68);
+    Moby *self = moby;
+    char *vars = self->pvars;
     char *hero;
     void *linked;
 
     func_2B8510(0);
     hero = g_hero_state_record;
     *(u16 *)(hero + 0x24FC) = 0;
-    func_313378(*(u8 *)(self + 0xB0));
+    func_313378(self->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
        (retail's lui $at,0x1A; sb form), as in 0033CB18.c. */
@@ -268,13 +269,13 @@ void console_remote_view_cleanup(char *moby)
     *(u8 *)0x001A7AFC = 1;
     *(u8 *)0x001A7B34 = 1;
     *(u8 *)0x001A7AFA = 1;
-    func_2BEE78(self + 0x10, self + 0xF0, 0, 1);
+    func_2BEE78(self->position, self->rot, 0, 1);
     linked = *(void **)(vars + 0x2C);
     if (linked != 0) {
         func_311758(linked);
     }
     func_311758(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
-    *(s32 *)(self + 0x78) = 0x80468CDC;
+    self->glow_color = 0x80468CDC;
     func_32F140(*(s32 *)(vars + 0x24), -1);
     func_359FD0(hero + 0x80, hero + 0x90);
     func_30D710(0, -1);
@@ -286,7 +287,6 @@ void console_remote_view_cleanup(char *moby)
 
 
 /* Spawns object class 0xB1B owned by `owner` and fills its 0x10E state record. */
-extern void *CreateMoby(int);
 extern void func_002A0F48(void *);
 
 /* Creates an object of moby class 0xB1B at position, fully opaque and owned by owner. Its
@@ -296,17 +296,17 @@ extern void func_002A0F48(void *);
 u8 *object_spawn_and_init(char *owner, void *position, void *velocity, void *second_velocity,
                         u8 a, u8 b, u8 c, f32 x, f32 y, f32 z)
 {
-    u8 *object;
+    Moby *object;
     u8 *pvars;
 
     object = CreateMoby(0xB1B /* moby class 2843 */);
     if (object != 0) {
-        qcopy(object + 0x10, position);
-        object[0x30] = *(u16 *)(object + 0x32) = 0xFF;
-        *(f32 *)(object + 0x2C) = 0.015f;
-        *(char **)(object + 0xB8) = owner;
-        object[0x20] = 0;
-        pvars = *(u8 **)(object + 0x68);
+        qcopy(object->position, position);
+        object->update_dist = object->draw_dist = 0xFF;
+        object->scale = 0.015f;
+        object->parent = owner;
+        object->state = 0;
+        pvars = object->pvars;
         qcopy(pvars, velocity);
         qcopy(pvars + 0x10, second_velocity);
         *(f32 *)(pvars + 0x64) = z;

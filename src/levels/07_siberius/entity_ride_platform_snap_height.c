@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -27,9 +28,9 @@ extern char g_default_hit_direction[] __attribute__((sda));
    11 use func_002AD470) and, in mode 3, recompute its height on it. In that branch the position
    and +0xF0 vector are written `arg + 0x10` / `arg + 0xF0` at each use, without a variable:
    gcse then shares them through the copies retail has. */
-void entity_ride_platform_snap_height(char *moby)
+void entity_ride_platform_snap_height(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float probe_start[4] __attribute__((aligned(16)));
     float probe_end[4] __attribute__((aligned(16)));
     float local_offset[4] __attribute__((aligned(16)));
@@ -37,7 +38,7 @@ void entity_ride_platform_snap_height(char *moby)
     char *pos;
 
     if (platform == 0) {
-        pos = moby + 0x10;
+        pos = moby->position;
         *(Quad *)probe_start = *(Quad *)pos;
         *(Quad *)probe_end = *(Quad *)pos;
         probe_start[2] += 2.0f;
@@ -48,27 +49,27 @@ void entity_ride_platform_snap_height(char *moby)
                 FastVecSub(local_offset, pos, *(char **)(vars + 0x314) + 0x10);
                 vec_transform_by_object_or_given(*(char **)(vars + 0x314), local_offset, local_offset, 0);
                 *(float *)(vars + 0x318) = local_offset[2] - 1.0f;
-                moby_get_attachment_rotation_angles(moby, *(char **)(vars + 0x314), pos, moby + 0xF0, vars + 0x2F0, vars + 0x300);
+                moby_get_attachment_rotation_angles(moby, *(char **)(vars + 0x314), pos, moby->rot, vars + 0x2F0, vars + 0x300);
             }
             *(int *)(vars + 0x88) |= 0x100;
         }
     } else {
-        *(Quad *)(vars + 0x2E0) = *(Quad *)(moby + 0x10);
-        if (*(unsigned char *)(moby + 0x20) == 7 || *(unsigned char *)(moby + 0x20) == 11)
-            coll_apply_push_to_object(moby, platform, vars + 0x2F0, vars + 0x300, moby + 0x10, moby + 0xF0);
+        *(Quad *)(vars + 0x2E0) = *(Quad *)moby->position;
+        if (moby->state == 7 || moby->state == 11)
+            coll_apply_push_to_object(moby, platform, vars + 0x2F0, vars + 0x300, moby->position, moby->rot);
         else
-            moby_transform_point_and_rotation_by_parent(moby, platform, moby + 0x10, moby + 0xF0, moby + 0x10, moby + 0xF0);
-        euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-        mat_align_to_dir(moby + 0xC0, *(char **)(vars + 0x314) + 0xE0, 0);
-        mat_get_euler_angles(moby + 0xC0, moby + 0xF0);
-        if (*(unsigned char *)(moby + 0x95) == 3) {
-            FastVecSub(probe_start, moby + 0x10, *(char **)(vars + 0x314) + 0x10);
+            moby_transform_point_and_rotation_by_parent(moby, platform, moby->position, moby->rot, moby->position, moby->rot);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+        mat_align_to_dir(moby->rot_rows, *(char **)(vars + 0x314) + 0xE0, 0);
+        mat_get_euler_angles(moby->rot_rows, moby->rot);
+        if (moby->behavior == 3) {
+            FastVecSub(probe_start, moby->position, *(char **)(vars + 0x314) + 0x10);
             vec_transform_by_object_or_given(*(char **)(vars + 0x314), probe_start, probe_start, 0);
             probe_start[2] = *(float *)(vars + 0x318);
             matrix_mul_vec3(probe_start, probe_start, *(char **)(vars + 0x314) + 0xC0);
             *(float *)(vars + 0x180) = probe_start[2] + *(float *)(*(char **)(vars + 0x314) + 0x18);
-            if (*(float *)(moby + 0x18) < *(float *)(vars + 0x180))
-                moby_queue_hit(moby, g_hero_moby, 0x10000, moby + 0x10, g_default_hit_direction, 7.0f);
+            if (moby->position[2] < *(float *)(vars + 0x180))
+                moby_queue_hit(moby, g_hero_moby, 0x10000, moby->position, g_default_hit_direction, 7.0f);
         }
     }
 }

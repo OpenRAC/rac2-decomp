@@ -7,6 +7,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_0040DF58 is in L00_0040DF58-g8.c. */
 
@@ -21,9 +22,9 @@
 /* Reads the halfword at +0x1A of the object's node and grades it: 4 at or above 90, 3 above 60,
    2 above 30, else 1. The two lower bounds stay in variables, which is what keeps them in
    registers instead of an immediate compare. */
-int object_value_to_grade_pal(char *object)
+int object_value_to_grade_pal(Moby *object)
 {
-    int value = *(short *)(*(int *)(object + 0x68) + 0x1A);
+    int value = *(short *)((int)object->pvars + 0x1A);
     int upper = 0x32;
     int lower = 0x19;
     int result = 1;

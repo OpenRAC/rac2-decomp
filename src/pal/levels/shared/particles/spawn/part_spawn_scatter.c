@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L22_003A99D8, the PAL copy of func_L22_003A6640: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_002A7820(1, 10)); scale two arguments; rewrap func_002A7820((((int)(D_L22_001AF374) * 5 + 2) / 6),D; rewrap 0x44; rewrap (particle != 0). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct HrugisEffectCamera {
     char pad00[0x140];
@@ -10,7 +11,6 @@ typedef struct HrugisEffectCamera {
 extern HrugisEffectCamera g_camera_l22_state;
 extern int g_scatter_particle_value_min __attribute__((sda));
 extern int g_scatter_particle_value_max __attribute__((sda));
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
@@ -23,7 +23,7 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 
 /* Spawns one randomly placed and aimed scatter particle around a moby or a joint of it. (PAL: 50 Hz timings) */
-void part_spawn_scatter_pal(char *moby, int joint, int position_arg, float radius) {
+void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     unsigned char *particle;
@@ -35,10 +35,10 @@ void part_spawn_scatter_pal(char *moby, int joint, int position_arg, float radiu
         if (position_arg != 0)
             qcopy(initial, &position_arg);
         else
-            qcopy(initial, moby + 0x10);
+            qcopy(initial, moby->position);
     }
-    heading = fast_arc_tan(g_camera_l22_state.position[0] - *(float *)(moby + 0x10),
-                            g_camera_l22_state.position[1] - *(float *)(moby + 0x14));
+    heading = fast_arc_tan(g_camera_l22_state.position[0] - moby->position[0],
+                            g_camera_l22_state.position[1] - moby->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
@@ -14,13 +15,13 @@ extern float g_beam_l19_uv_u_table[] __attribute__((sda));
 extern float g_beam_l19_uv_v_table[] __attribute__((sda));
 
 /* Draws the object's 25-unit beam along its heading: a wide tinted quad, then a narrow white core. */
-void gfx_draw_beam_along_heading(char *moby)
+void gfx_draw_beam_along_heading(Moby *moby)
 {
     BeamWorkspace beam;
     int i, j;
-    vec_scale_to_length(&beam.direction,moby+0xe0,*(float *)(*(char **)(moby+0x68)+0xc));
-    FastVecAdd(&beam.end,moby+0x10,&beam.direction);
-    FastVecSub(&beam.firstSide,moby+0x10,g_hero_origin_vec);
+    vec_scale_to_length(&beam.direction,moby->rot_rows[2],*(float *)(moby->pvars+0xc));
+    FastVecAdd(&beam.end,moby->position,&beam.direction);
+    FastVecSub(&beam.firstSide,moby->position,g_hero_origin_vec);
     FastVecSub(&beam.secondSide,&beam.end,g_hero_origin_vec);
     FastVecCross(&beam.firstSide,&beam.firstSide,&beam.direction);
     vec_scale_to_length(&beam.firstSide,&beam.firstSide,0.15f);
@@ -35,16 +36,16 @@ void gfx_draw_beam_along_heading(char *moby)
         beam.packet.uv[i][0] = g_beam_l19_uv_u_table[i * 2];
         beam.packet.uv[i][1] = g_beam_l19_uv_v_table[i * 2];
     }
-    FastVecSub(&beam.scratch,moby+0x10,&beam.firstSide);
+    FastVecSub(&beam.scratch,moby->position,&beam.firstSide);
     beam.packet.vertices[0]=beam.scratch;
-    FastVecAdd(&beam.scratch,moby+0x10,&beam.firstSide);
+    FastVecAdd(&beam.scratch,moby->position,&beam.firstSide);
     beam.packet.vertices[1]=beam.scratch;
     FastVecSub(&beam.scratch,&beam.end,&beam.secondSide);
     beam.packet.vertices[2]=beam.scratch;
     FastVecAdd(&beam.scratch,&beam.end,&beam.secondSide);
     beam.packet.vertices[3]=beam.scratch;
     draw_world_quad(&beam.packet,0,0);
-    FastVecSub(&beam.firstSide,moby+0x10,g_hero_origin_vec);
+    FastVecSub(&beam.firstSide,moby->position,g_hero_origin_vec);
     FastVecSub(&beam.secondSide,&beam.end,g_hero_origin_vec);
     FastVecCross(&beam.firstSide,&beam.firstSide,&beam.direction);
     vec_scale_to_length(&beam.firstSide,&beam.firstSide,0.05f);
@@ -59,9 +60,9 @@ void gfx_draw_beam_along_heading(char *moby)
         beam.packet.uv[j][0] = g_beam_l19_uv_u_table[j * 2];
         beam.packet.uv[j][1] = g_beam_l19_uv_v_table[j * 2];
     }
-    FastVecSub(&beam.scratch,moby+0x10,&beam.firstSide);
+    FastVecSub(&beam.scratch,moby->position,&beam.firstSide);
     beam.packet.vertices[0]=beam.scratch;
-    FastVecAdd(&beam.scratch,moby+0x10,&beam.firstSide);
+    FastVecAdd(&beam.scratch,moby->position,&beam.firstSide);
     beam.packet.vertices[1]=beam.scratch;
     FastVecSub(&beam.scratch,&beam.end,&beam.secondSide);
     beam.packet.vertices[2]=beam.scratch;

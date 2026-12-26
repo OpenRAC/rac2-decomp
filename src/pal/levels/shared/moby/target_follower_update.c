@@ -3,6 +3,7 @@
  * The same C as func_PAL_L02_003D3388.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Rac2TI128 __attribute__((mode(TI)));
 
@@ -49,7 +50,6 @@ extern Vec g_follower_color_vec __attribute__((sda));
 extern s32 g_follower_scatter_params[2] __attribute__((sda));
 extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
-extern u8 *CreateMoby(s32);
 extern void moby_init_child_from_parent(void *, void *);
 extern void BuildObjectAttachmentTransforms(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
@@ -74,9 +74,9 @@ extern void moby_update_attached_transforms(void *, void *);
 
 /* Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby,
    then follows the target and blows up when hit (PAL: 50 Hz rates). */
-void target_l00_follower_update_pal(u8 *self)
+void target_l00_follower_update_pal(Moby *self)
 {
-    State *state = *(State **)(self + 0x68);
+    State *state = self->pvars;
     Vec cols[2];
     Vec here;
     u16 *id_ptr;
@@ -93,13 +93,13 @@ void target_l00_follower_update_pal(u8 *self)
 
     if (state->gate >= 0 && g_tutorial_points != state->gate)
         return;
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (*(long long *)&state->group == -1)
             break;
         {
             u8 stamp = 0xFF;
-            self[0x30] = stamp;
+            self->update_dist = stamp;
         }
         if (state->spawn != 0) {
             moby = CreateMoby(0xE9B);
@@ -133,10 +133,10 @@ void target_l00_follower_update_pal(u8 *self)
                 }
             }
         }
-        qcopy_nc(state->home, self + 0x10);
+        qcopy_nc(state->home, self->position);
         state->home[3] = state->x44;
-        state->base_z = *(f32 *)(self + 0x18);
-        self[0x20] = 1;
+        state->base_z = self->position[2];
+        self->state = 1;
         break;
     case 1:
         if (state->moby != 0 && (tie_matrix = state->target) != 0) {
@@ -155,7 +155,7 @@ void target_l00_follower_update_pal(u8 *self)
                 ScatterObjectPieces_pal(state->moby, cols, g_follower_scatter_params, g_follower_scatter_params_b, 0, 0, -1, 1, 0xFFFE, 0xFF, 0);
                 part_spawn_bolt_pickups_pal(state->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
                 snd_play_from_class_bank(0, 0, state->moby, 0xE9B);
-                here = *(Vec *)(self + 0x10);
+                here = *(Vec *)self->position;
                 part_spawn_random_spark_rays((char *)state->moby, (char *)&here, 1.5f, 0.14000002f);
                 SpawnExplosion_pal(state->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
                 for (clear_ptr = g_level_reloc_record[state->group];
@@ -188,7 +188,7 @@ void target_l00_follower_update_pal(u8 *self)
         if (state->x3C > 0.0f)
             moby_scale_owner_words_by_angles(self, &state->x28, &state->x2C, state->x38 * 0.017453294f, state->x3C * 0.0003490659f,
                           0.0069813184f);
-        *(f32 *)(self + 0xF8) = FastAddRotations(*(f32 *)(self + 0xF8), state->spin * 0.0003490659f);
+        self->rot[2] = FastAddRotations(self->rot[2], state->spin * 0.0003490659f);
         state->angle = FastAddRotations(state->angle, state->spin * 0.0003490659f);
         moby_update_attached_transforms(self, state->track);
         break;

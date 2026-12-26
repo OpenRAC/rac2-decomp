@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef float RippleVector[4] __attribute__((aligned(16)));
 typedef struct {
     RippleVector vertices[4];
@@ -43,7 +44,7 @@ extern void draw_world_quad(void *, int, int);
    a pseudo at its declaration, and PRE's reaching registers take their stack slots in the order of
    the hash of the base register, so these declarations decide the order of the spill slots. */
 /* Draws the rippling inner blast shell as 143 quads and starts a spark effect on each quad that faces the camera. */
-void blast_draw_ripple_mesh(char *object)
+void blast_draw_ripple_mesh(Moby *object)
 {
     RippleQuad quad;
     RippleVector matrix[3];
@@ -59,7 +60,7 @@ void blast_draw_ripple_mesh(char *object)
     int i;
     char *self = object;
     int index = 0;
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     tex_index = g_blast_ripple_texture_index;
     tex_reg = GetEffectTextureDescriptor(tex_index);
     quad.gs[1] = tex_reg;
@@ -89,7 +90,7 @@ void blast_draw_ripple_mesh(char *object)
     colour = base_colour + brightness;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = colour;
     do {
-        char *moby = self;
+        Moby *moby = self;
         for (i = 0; i < 4; i++) {
             vertex_index = g_blast_ripple_quad_indices[index][i][0];
             uv_index = g_blast_ripple_quad_indices[index][i][1];
@@ -115,12 +116,12 @@ void blast_draw_ripple_mesh(char *object)
             quad.vertices[i][2] += swell;
             lift = *(float *)(vars + 16) * 0.15f;
             quad.vertices[i][2] += lift;
-            matrix_mul_vec3(quad.vertices[i], quad.vertices[i], moby + 192);
-            px = *(float *)(moby + 16);
+            matrix_mul_vec3(quad.vertices[i], quad.vertices[i], moby->rot_rows);
+            px = moby->position[0];
             quad.vertices[i][0] += px;
-            py = *(float *)(moby + 20);
+            py = moby->position[1];
             quad.vertices[i][1] += py;
-            pz = *(float *)(moby + 24);
+            pz = moby->position[2];
             quad.vertices[i][2] += pz;
             FastVecAdd(center, center, quad.vertices[i]);
         }
@@ -135,10 +136,10 @@ void blast_draw_ripple_mesh(char *object)
         facing = FastVecDot(normal, center);
         if (facing > 0.0f) {
             if (g_blast_l00_ripple_particles[index] == 0) {
-                if (*(unsigned char *)(moby + 32) != 6)
+                if (moby->state != 6)
                     g_blast_l00_ripple_particles[index] = AllocateOwnedEffectParticle(g_blast_effect_records, 1, 0.0f, 0.0f, saved_center);
             } else if (*(int *)(g_blast_l00_ripple_particles[index] + 124) == 0) {
-                if (*(unsigned char *)(moby + 32) != 6)
+                if (moby->state != 6)
                     g_blast_l00_ripple_particles[index] = AllocateOwnedEffectParticle(g_blast_effect_records, 1, 0.0f, 0.0f, saved_center);
                 else
                     g_blast_l00_ripple_particles[index] = 0;

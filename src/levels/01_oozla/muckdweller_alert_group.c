@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_moby_l01_table __attribute__((sda));
 
@@ -42,8 +43,8 @@ extern float vec_distance_xy(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
-void muckdweller_find_farthest_anchor(u8 *moby, u8 *out) {
-    s32 *index_ptr = (s32 *)(*(u32 *)(moby + 0x68) + 0x3C4);
+void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
+    s32 *index_ptr = (s32 *)((u32)moby->pvars + 0x3C4);
     TI128 point;
     int count = 3;
     f32 distance;

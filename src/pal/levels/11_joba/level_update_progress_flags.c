@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(u8 *a0, u8 a1, s32 a2);
 extern int snd_play_from_global_bank(int a0, unsigned int a1, void *a2);
 extern void value_set_entry_by_index_pal(int a0, int a1);
@@ -16,14 +17,14 @@ extern u8 g_level_progress_flag_b NOT_SDA;
    no riders left, and again after 12 bursts, it plays a sound and sets the level progress flag
    once each. */
 void level_update_progress_flags_pal(u8 *object) {
-    u8 *moby = object;
-    int state = moby[0x20];
+    Moby *moby = object;
+    int state = moby->state;
     int enabled;
 
     if (state != 1) {
         if (state < 2) {
             if (state == 0) {
-                moby[0x30] = 0xFF;
+                moby->update_dist = 0xFF;
                 g_creature_burst_count = 0;
                 moby_set_state(moby, 1, -1);
             }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32  func_32AB10(char *a0);
 extern s32  func_360A80(s32 a0, s32 a1, char *a2);
 extern f32  func_31BAE8(f32 a0, f32 a1);
@@ -17,7 +18,6 @@ extern u8   g_unused_byte_d;
 extern u8   g_unused_byte_b;
 extern u8   g_unused_byte_e;
 extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
-extern void *CreateMoby(int);
 extern void func_002A0F48(void *);
 
 /* Spawns a kind-0xB1B object owned by OWNER at POSITION: opaque, a 0.015 rate, its state
@@ -26,17 +26,17 @@ extern void func_002A0F48(void *);
 u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *second,
                         u8 a, u8 b, u8 c, f32 x, f32 y, f32 z)
 {
-    u8 *object;
+    Moby *object;
     u8 *state;
 
     object = CreateMoby(0xB1B);
     if (object != 0) {
-        qcopy(object + 0x10, position);
-        object[0x30] = *(u16 *)(object + 0x32) = 0xFF;
-        *(f32 *)(object + 0x2C) = 0.015f;
-        *(char **)(object + 0xB8) = owner;
-        object[0x20] = 0;
-        state = *(u8 **)(object + 0x68);
+        qcopy(object->position, position);
+        object->update_dist = object->draw_dist = 0xFF;
+        object->scale = 0.015f;
+        object->parent = owner;
+        object->state = 0;
+        state = object->pvars;
         qcopy(state, first);
         qcopy(state + 0x10, second);
         *(f32 *)(state + 0x64) = z;

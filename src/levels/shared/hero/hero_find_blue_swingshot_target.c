@@ -7,6 +7,7 @@
  * decide loop.c's hoisting (threshold * savings * lifetime >= loop insns): 0x99D moves in
  * the first loop pass, then the &D_00189E20 copy, 1 and 0x1D in the rerun, as in retail. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad0[0x80]; float position[4];
     unsigned char pad1[8]; float heading;
@@ -26,7 +27,8 @@ extern int CollLine(void *, void *, int, void *, int);
  * the closest one that is in view, and says if the hero can reach it. */
 int hero_find_blue_swingshot_target(void)
 {
-    unsigned char *node, *best;
+    Moby *node;
+    unsigned char *best;
     float score, closest;
     float first[4], second[4];
     int blocked;
@@ -39,8 +41,8 @@ int hero_find_blue_swingshot_target(void)
         do {
             float horizontal, vertical, heading;
             int flags, active;
-            if (*(short *)(node + 0xAA) != MOBY_CLASS_BLUE_SWINGSHOT_TARGET) continue;
-            flags = *(unsigned short *)(node + 0x34);
+            if (node->oclass != MOBY_CLASS_BLUE_SWINGSHOT_TARGET) continue;
+            flags = node->flags;
             if (flags & 1) continue;
             if (flag_is_third_pending_set(node)) continue;
             horizontal = 0.5235988497734069824f;
@@ -51,11 +53,11 @@ int hero_find_blue_swingshot_target(void)
             if (g_hero_state.state == 0xF) heading = g_hero_state.alternate_heading;
             score = hero_score_target_by_heading((char *)node, heading, 30.0f, &blocked, horizontal, vertical);
             if (blocked != 0) continue;
-            if (vec_distance_xy(g_hero_state.position, node + 0x10) < 4.0f) continue;
-            active = node[0x31];
+            if (vec_distance_xy(g_hero_state.position, node->position) < 4.0f) continue;
+            active = node->in_view;
             if (active == 0) score += 10.0f;
             if (score < closest) { closest = score; best = node; }
-        } while ((node = *(unsigned char **)(node + 0x28)) != 0);
+        } while ((node = node->next) != 0);
     }
     if (best) {
         g_hero_state.selected_b10 = best;

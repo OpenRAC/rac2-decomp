@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int qword __attribute__((mode(TI)));
 extern float g_enemy_path_speed __attribute__((sda));
 extern u8 g_path_zone_table[];
@@ -12,8 +13,8 @@ extern float fast_vec_dist(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Moves the enemy along a path toward the next point and says when it has reached the end (PAL: 50 Hz step). */
-int AdvanceAlongPath_pal(u8 *moby, u8 *path) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+int AdvanceAlongPath_pal(Moby *moby, u8 *path) {
+    u8 *vars = moby->pvars;
     u8 *zone = *(u8 **)(g_path_zone_table + (*(s32 *)(vars + 0x158) << 2));
     float entry[4];
     float dir[4];
@@ -36,16 +37,16 @@ int AdvanceAlongPath_pal(u8 *moby, u8 *path) {
         len = FastVecLength(dir);
         if (g_enemy_path_speed * 0.020000001f < len)
             vec_scale_to_length(dir, dir, g_enemy_path_speed * 0.020000001f);
-        FastVecAdd(moby + 0x10, moby + 0x10, dir);
+        FastVecAdd(moby->position, moby->position, dir);
     } else {
         FastVecSub(rot, zone + 0x10, path + (*(s32 *)path << 4));
         *(qword *)dir = *(qword *)rot;
         len = FastVecLength(dir);
         if (g_enemy_path_speed * 0.020000001f < len)
             vec_scale_to_length(dir, dir, g_enemy_path_speed * 0.020000001f);
-        FastVecAdd(moby + 0x10, moby + 0x10, dir);
+        FastVecAdd(moby->position, moby->position, dir);
     }
-    if (fast_vec_dist(moby + 0x10, entry) <= 0.5f) {
+    if (fast_vec_dist(moby->position, entry) <= 0.5f) {
         s32 index = *(s32 *)(vars + 0x168);
 
         if (index == -1)

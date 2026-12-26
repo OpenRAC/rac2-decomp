@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *moby_get_motion_data(char *);
 extern void follower_set_push_vector(char *, char *);
@@ -8,15 +9,15 @@ extern int g_path_pointer_table[];
 
 /* Starts the entity the object's record names: places the object at the
    record's pose, builds the entity's matrix from it and sets its timer. */
-void path_start_following(char *moby)
+void path_start_following(Moby *moby)
 {
-    char *pos = moby + 0x10;
+    char *pos = moby->position;
     char *ent;
     char *rec;
     char *src;
     char *mat;
 
-    rec = *(char **)(moby + 0x68);
+    rec = moby->pvars;
     ent = moby_get_motion_data(moby);
     *(int *)(rec + 0x26C) = 0;
     src = (char *)g_path_pointer_table[*(int *)(rec + 0x268)];

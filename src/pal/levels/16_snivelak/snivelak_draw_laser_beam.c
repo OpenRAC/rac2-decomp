@@ -1,5 +1,6 @@
 /* func_PAL_L16_004176B0, the PAL copy of func_L16_00412560: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; rename func_002C6DD8 becomes func_PAL_002C7B18; scale func_002A7820(D_L16_001B1840_GP, D_L16_001B1840[1]). */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { int word[4]; } BeamDamageData __attribute__((aligned(16)));
 typedef struct {
     float position[4][4];
@@ -44,7 +45,7 @@ extern void *part_spawn_trail_2_pal(void *, void *, int, float);
 extern void vec_random_direction(void *, float, float);
 
 /* Draws the boss's laser beam from its body to its target, hurts whatever it hits and sprays sparks along the beam. */
-void snivelak_draw_laser_beam_pal(u8 *moby)
+void snivelak_draw_laser_beam_pal(Moby *moby)
 {
     BeamBatch batch[2];
     float bone[16] __attribute__((aligned(16)));
@@ -58,7 +59,7 @@ void snivelak_draw_laser_beam_pal(u8 *moby)
     float delta[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float sample[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u8 *object;
     int j, k, texture, seed;
     float size, speed;
@@ -90,7 +91,7 @@ void snivelak_draw_laser_beam_pal(u8 *moby)
         qcopy(target, (object + 0x10));
         target[2] = turret_get_horizontal_speed((char *)object);
     } else qcopy(target, (state + 0x210));
-    FastVecSub(end, moby + 0x10, target);
+    FastVecSub(end, moby->position, target);
     end[2] = drop;
     length = *(float *)(state + 0x250);
     vec_set_length_xy(end, end, length);

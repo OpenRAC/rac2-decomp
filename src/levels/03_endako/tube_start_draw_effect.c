@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void copy_matrix_rotation(void *moby, void *a1);
@@ -14,16 +15,16 @@ extern f32  g_tube_quad_data[];
 
 /* Builds the actor's effect object: the track the level keeps, the two vectors
    the aim is folded into, and the level's own tables. */
-void tube_start_draw_effect(char *moby)
+void tube_start_draw_effect(Moby *moby)
 {
     u8 packet[0x1A0];
     s32 vars;
     s32 color;
     f32 fade;
 
-    vars = *(s32 *)(moby + 0x68);
-    copy_matrix_rotation(packet + 0x150, moby + 0xC0);
-    qcopy(packet + 0x180, moby + 0x10);
+    vars = (s32)moby->pvars;
+    copy_matrix_rotation(packet + 0x150, moby->rot_rows);
+    qcopy(packet + 0x180, moby->position);
     *(TI128 *)(packet + 0x190) = 0;
     *(f32 *)(packet + 0x18C) = 1.0f;
     *(f32 *)(packet + 0x198) = 0.19634954f;

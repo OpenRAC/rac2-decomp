@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern char *CreateMoby(s32);
+#include "structs/moby.h"
 extern void moby_init_child_from_parent(char *, char *);
 extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(f32 *);
@@ -11,24 +11,24 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
    and damage, aimed along its velocity. Returns the new moby or 0. */
 char *trail_projectile_spawn_pal(char *parent, char *position, f32 *velocity, s32 damage)
 {
-    char *moby = CreateMoby(0xA02);
+    Moby *moby = CreateMoby(0xA02);
     char *vars;
 
     if (moby != 0) {
-        vars = *(char **)(moby + 0x68);
+        vars = moby->pvars;
         moby_init_child_from_parent(moby, parent);
-        qcopy(moby + 0x10, position);
+        qcopy(moby->position, position);
         qcopy(vars, velocity);
-        *(f32 *)(moby + 0xF8) = fast_arc_tan(velocity[0], velocity[1]);
+        moby->rot[2] = fast_arc_tan(velocity[0], velocity[1]);
         {
             f32 xy_length = vec_length_xy(velocity);
             f32 angle = -fast_arc_tan(xy_length, velocity[2]);
             f32 scale = g_trail_projectile_scale;
 
-            *(f32 *)(moby + 0xF4) = angle;
+            moby->rot[1] = angle;
             *(s32 *)(vars + 0x30) = 0x64;
             *(s32 *)(vars + 0x38) = damage;
-            *(f32 *)(moby + 0x2C) = *(f32 *)(*(u32 *)(moby + 0x24) + 0x24)
+            moby->scale = *(f32 *)((u32)moby->pclass + 0x24)
                 * scale;
         }
     }

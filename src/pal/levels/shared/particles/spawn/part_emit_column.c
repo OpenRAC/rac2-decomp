@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L22_003F9B18, the PAL copy of func_L22_003F5688: the same C, where the kind and
  * duration take the 50 Hz scale, the constant 60 becomes 50, and the duration's bounds are
@@ -35,10 +36,10 @@ extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int,
 /* Spawn func_002BAA28 entries along the object's height: the count scales with the
  * height and the level's density (a fifth of it unless fullDensity), each at a
  * random spread transformed into the object's frame, with random colours and size. */
-void part_emit_column_pal(u8 *object, int full_density)
+void part_emit_column_pal(Moby *object, int full_density)
 {
     EmissionVector position, scratch, to;
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float height = *(float *)(state + 0xA0);
     float count = (height * 7.2900004386901855f) * D_L22_001B0A20_gp[0];
     float step;
@@ -63,8 +64,8 @@ void part_emit_column_pal(u8 *object, int full_density)
             scratch.f[1] = math_random_signed_float_range(zero, spread);
             scratch.f[2] = progress;
             position.q = scratch.q;
-            matrix_mul_vec3(position.f, position.f, object + 0xC0);
-            FastVecAdd(position.f, position.f, object + 0x10);
+            matrix_mul_vec3(position.f, position.f, object->rot_rows);
+            FastVecAdd(position.f, position.f, object->position);
             first_color = FastTweenColor(D_L22_001B0A28_gp[0], g_column_color_table[1],
                                        math_random_float_range(zero, 1.0f));
             second_color = FastTweenColor(g_column_color_table[2], g_column_color_table[3],

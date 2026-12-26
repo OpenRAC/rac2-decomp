@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -208,21 +209,21 @@ extern void STUB_printf(void *, ...);
    handles damage and keeps a target, falling back to D_0018C0B0 when the record has none. */
 /* Sets up a Smolgian creature the first time it updates (speeds, turn rates, timers),
    then checks for hits and picks the target it will chase. */
-void grulch_init_state_check_hits(u8 *obj)
+void grulch_init_state_check_hits(Moby *obj)
 {
-    L17Vars *vars = *(L17Vars **)(obj + 0x68);
+    L17Vars *vars = obj->pvars;
     u8 *hit;
     u8 *target;
     int result;
 
-    obj[0x23] = 128;
-    if (obj[0x20] == 0) {
-        float ground = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-        float radius = F(*(u8 **)(obj + 0x24), 0x24);
+    obj->alpha = 128;
+    if (obj->state == 0) {
+        float ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+        float radius = F(obj->pclass, 0x24);
 
         F(obj, 0x18) = ground;
         F(obj, 0x2C) = radius;
-        qzero_nc(obj + 0xF0);
+        qzero_nc(obj->rot);
         if (vars->i428 != -1) {
             F(obj, 0x18) = F((u8 *)g_moby_l17_pool + vars->i428 * 256, 0x18) + 1.4f;
             H(obj, 0x34) |= 0x41;
@@ -259,7 +260,7 @@ void grulch_init_state_check_hits(u8 *obj)
         vars->t140.f04 = g_grulch_frame_scalar;
         vars->t140.f24 = vars->f40C * (1.0f / 60.0f);
         if (vars->v3D0.f[3] != 12439.4f) {
-            vars->v3D0.q = *(Quad *)(obj + 0x10);
+            vars->v3D0.q = *(Quad *)obj->position;
             vars->v3D0.f[3] = 12439.4f;
         }
         qcopy_nc(&vars->v110, &vars->v3D0);
@@ -274,18 +275,18 @@ void grulch_init_state_check_hits(u8 *obj)
         vars->p310 = g_grulch_init_bytes;
         vars->f430 = (float)vars->b34;
         moby_set_state(obj, 1, 0);
-        if (obj[0x43])
+        if (obj->next_seq)
             anim_start_blended(obj, 0, 0, 0);
         vars->i450 = vars->i428;
     }
-    if (obj[0x31] && fast_vec_dist(obj + 0x10, g_tether_origin_pos) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_tether_origin_pos) < 24.0f) {
         moby_update_ground_check(obj);
-        obj[0x6F] = 22;
+        obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
-        obj[0x20] = 9;
-        obj[0xBC] = 4;
+        obj->state = 9;
+        obj->unk_BC = 4;
     }
     result = moby_apply_damage_to_object(obj, vars->ai, 0);
     if (result) {
@@ -363,9 +364,9 @@ typedef struct {
    counts the id in its save nibble and passes the linked record to func_L00_003294F0.
    With the player inside its cuboid in mode 0x82 it calls func_L13_002CEF00(6, 1). */
 /* A glowing pad that pulses its colour and reacts when the player targets it. */
-void target_pad_update(u8 *obj)
+void target_pad_update(Moby *obj)
 {
-    L17PadVars *pad_vars = *(L17PadVars **)(obj + 0x68);
+    L17PadVars *pad_vars = obj->pvars;
     s32 shade, nibble;
     u16 id;
     u8 *counter;
@@ -376,17 +377,17 @@ void target_pad_update(u8 *obj)
         shade = 128;
     else if (shade < 32)
         shade = 32;
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         if (flag_set_first_pending(obj))
-            *(u16 *)(obj + 0x34) |= 0x10;
+            obj->flags |= 0x10;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
         flag_set_first_pending(obj);
         if (g_hero_state.target == obj) {
             if (pad_vars->group != -1) {
-                id = *(u16 *)(obj + 0xB2);
+                id = (u16)obj->uid;
                 if (!g_level_l17_save_state.collected[(s16)id]) {
                     nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
@@ -394,7 +395,7 @@ void target_pad_update(u8 *obj)
                         u16 slot;
 
                         cam_lock_entry(pad_vars->group);
-                        slot = *(u16 *)(obj + 0xB2);
+                        slot = (u16)obj->uid;
                         if (slot & 1) {
                             counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
                             if (((*counter >> 4) & 7) != 7)
@@ -411,12 +412,12 @@ void target_pad_update(u8 *obj)
                 }
             }
             ForceClaimNotice(12, 0x27F7, 1);
-            *(s32 *)(obj + 0x78) = (0x80 << 24) | (shade << 8);
+            obj->glow_color = (0x80 << 24) | (shade << 8);
             g_hero_state.status = 2;
             if (pad_vars->speed != 0)
                 g_hero_state.speed = pad_vars->speed;
         } else
-            *(s32 *)(obj + 0x78) = (0x80 << 24) | shade;
+            obj->glow_color = (0x80 << 24) | shade;
         break;
     }
     if (pad_vars->cuboid >= 0 && IsPointInCuboid(g_hero_state.pos, pad_vars->cuboid)
@@ -442,22 +443,22 @@ typedef struct { u8 header[0x10]; f32 x, y, z, w; } L17PathPoint;
    its path that equals the marker. */
 /* A glowing switch that pulses until the player targets it, then lights up and opens
    its path. */
-void switch_l17_update(u8 *obj)
+void switch_l17_update(Moby *obj)
 {
-    L17SwitchVars *vars = *(L17SwitchVars **)(obj + 0x68);
+    L17SwitchVars *vars = obj->pvars;
     s32 shade;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0: {
         s32 level;
 
         vars->phase = math_random_angle();
         level = g_current_map_index;
-        *(f32 *)(obj + 0x18) -= 0.35f;
-        if (g_moby_group_flags[obj[0xB0] + level * 16] & 0x80) {
-            obj[0xBC] = 2;
-            *(u32 *)(obj + 0x78) = 0x80208020;
-            obj[0x20] = 2;
+        obj->position[2] -= 0.35f;
+        if (g_moby_group_flags[obj->mission + level * 16] & 0x80) {
+            obj->unk_BC = 2;
+            obj->glow_color = 0x80208020;
+            obj->state = 2;
             if (vars->path != -1) {
                 s32 i;
 
@@ -467,7 +468,7 @@ void switch_l17_update(u8 *obj)
                 }
             }
         } else
-            obj[0x20] = 1;
+            obj->state = 1;
         break;
     }
     case 1:
@@ -480,13 +481,13 @@ void switch_l17_update(u8 *obj)
         {
             u32 green = (shade << 8) | (0x80 << 24);
 
-            *(u32 *)(obj + 0x78) = ((shade << 16) | green) | shade;
+            obj->glow_color = ((shade << 16) | green) | shade;
         }
         if ((g_hero_state.target == obj && !g_hero_state.state)
-            || (vars->trigger && (g_moby_group_flags[obj[0xB0] + g_current_map_index * 16] & 0x80))) {
-            obj[0x20] = 2;
-            obj[0xBC] = 1;
-            *(u32 *)(obj + 0x78) = 0x80208020;
+            || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
+            obj->state = 2;
+            obj->unk_BC = 1;
+            obj->glow_color = 0x80208020;
             PlayMobySound(0, 0, obj);
             if (vars->path != -1) {
                 s32 i;

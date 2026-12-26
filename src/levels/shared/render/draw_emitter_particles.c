@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* DrawEmitterParticles, the render callback that func_L04_003C3BA0
  * (L04-particle-emitter-g8.c) registers. It builds a basis facing the camera and its
@@ -54,13 +55,13 @@ static inline void TransformVertex(RPoint *vertex, EVec *matrix)
 }
 /* Render callback for a particle emitter: draws each particle in the emitter's range facing the
    camera, as a two-faced sprite or a fading quad, then the emitter's own six-face box. */
-void DrawEmitterParticles(char *moby) {
+void DrawEmitterParticles(Moby *moby) {
     EVec position,up,basis[4],mirrored_basis[4];
     struct {
         RPoint vertices[4];
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
     } packet;
-    char *pvars=*(char **)(moby+0x68);
+    char *pvars=moby->pvars;
     char *emitter_matrix=g_linked_record_table+EI(pvars,4)*128;
     u32 alpha=(u32)EB(pvars,0x5C)<<24;
     u32 rgb=(EB(pvars,0x5F)<<16)|(EB(pvars,0x5E)<<8)|EB(pvars,0x5D);
@@ -68,7 +69,7 @@ void DrawEmitterParticles(char *moby) {
     int i,j,k,corner,opacity;
     RPoint *vertex;
     float scale_y,scale_z,uv_scroll;
-    qcopy(&position,moby+0x10);
+    qcopy(&position,moby->position);
     up.q=0;
     position.f[3]=1.0f; up.f[2]=1.0f;
     FastVecSub(&basis[0],g_camera_l04_position,&position);

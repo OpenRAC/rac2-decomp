@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_position[];
 extern char *g_linked_moby_base;
 extern float g_platform_path_reach_dist __attribute__((sda));
@@ -12,15 +13,15 @@ extern void func_002EEF40(void *, void *, float);
 extern void func_002EEEB8(void *, void *, void *);
 /* Puts a platform on its path at the spot that matches its travel timer, easing in and out. If
    the player is blocking it, the timer winds back by one frame instead. */
-void platform_move_along_path_by_timer(char *moby, int *path, float duration) {
-    char *vars = *(char **)(moby + 0x68);
+void platform_move_along_path_by_timer(Moby *moby, int *path, float duration) {
+    char *vars = moby->pvars;
     float eased, fraction, phase;
     int index;
     float delta[4];
     if (*(int *)(vars + 0xCC) != -1 && *(int *)(vars + 0xAC) == 1 &&
         func_003221C8(g_hero_position, *(int *)(vars + 0xCC)) &&
-        *(float *)(g_hero_position + 8) <= *(float *)(moby + 0x18) + 0.05f &&
-        func_002EF0B0(moby + 0x10, g_linked_moby_base + *(int *)(vars + 0xCC) * 128 + 0x30) <= g_platform_path_reach_dist) {
+        *(float *)(g_hero_position + 8) <= moby->position[2] + 0.05f &&
+        func_002EF0B0(moby->position, g_linked_moby_base + *(int *)(vars + 0xCC) * 128 + 0x30) <= g_platform_path_reach_dist) {
         *(float *)(vars + 0x9C) -= 1.0f;
         goto done;
     }
@@ -29,11 +30,11 @@ void platform_move_along_path_by_timer(char *moby, int *path, float duration) {
     index = func_002F00C0(func_002F00B0(path[0] - 1) * eased);
     fraction = func_002F00B0(path[0] - 1) * eased - func_002F00B0(index);
     if (index == path[0] - 1) {
-        qcopy(moby + 0x10, (char *)path + index * 16 + 0x10);
+        qcopy(moby->position, (char *)path + index * 16 + 0x10);
     } else {
         func_002EEEE8(delta, (char *)path + (index * 16 + 0x20), (char *)path + (index * 16 + 0x10));
         func_002EEF40(delta, delta, fraction);
-        func_002EEEB8(moby + 0x10, delta, (char *)path + (index * 16 + 0x10));
+        func_002EEEB8(moby->position, delta, (char *)path + (index * 16 + 0x10));
     }
 done:;
 }

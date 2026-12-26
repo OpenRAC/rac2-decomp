@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad0[476];
     short f1dc;
@@ -51,7 +52,8 @@ extern void FastVecAdd(void *, void *, void *);
 int hero_try_grab_object_us2(int apply)
 {
     float v[4] __attribute__((aligned(16)));
-    char *obj, *slot, *p;
+    Moby *obj;
+    char *slot, *p;
     int special;
     float scale;
 
@@ -67,9 +69,9 @@ int hero_try_grab_object_us2(int apply)
         return 0;
     g_hero_state.f249c = 0;
     obj = g_hero_state.f2290;
-    if ((unsigned char)obj[0xa8] == 255)
+    if ((unsigned char)(s8)obj->hit_slot == 255)
         return 0;
-    slot = g_grab_slot_table + (unsigned char)obj[0xa8] * 64;
+    slot = g_grab_slot_table + (unsigned char)(s8)obj->hit_slot * 64;
     if (*(char **)(slot + 0x38) != obj || !(SI(0x24) & 9))
         return 0;
     if (SF(0x2c) != 0.0f) {

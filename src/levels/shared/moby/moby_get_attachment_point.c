@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 extern void gfx_set_clamped_view_distance(float value);
@@ -82,24 +80,24 @@ extern void *part_spawn_cloud(float *, float *, int, int, unsigned int, int,
 
 /* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Finds where a point on a moving part of an object is in the world. */
-void moby_get_attachment_point(char *moby, int jointIndex, char *outPoint, char *localPoint)
+void moby_get_attachment_point(Moby *moby, int jointIndex, char *outPoint, char *localPoint)
 {
     char jointMatrices[48];
     char tempBuffer[16];
     int lookup;
     float scale;
 
-    scale = *(float *)(moby + 44) * 0.0009765625f;
+    scale = moby->scale * 0.0009765625f;
     lookup = jointIndex;
     get_moby_joint_matrices(moby, 1, &lookup, jointMatrices);
     func_00282D30_3(outPoint, tempBuffer, scale);
     func_00282CC0_4(outPoint, outPoint, localPoint);
-    func_00283098_2(outPoint, outPoint, moby + 192);
-    func_00282CC0_4(outPoint, outPoint, moby + 16);
+    func_00283098_2(outPoint, outPoint, moby->rot_rows);
+    func_00282CC0_4(outPoint, outPoint, moby->position);
 }
 
 /* Slides an object back and forth along one axis and shrinks it near both ends. */
-void sweeping_scale_update(char *moby)
+void sweeping_scale_update(Moby *moby)
 {
     float posY;
     float absPosY;
@@ -108,20 +106,20 @@ void sweeping_scale_update(char *moby)
     float sizeFactor;
     int *modelInfo;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x32) = 0xAF0;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->draw_dist = 0xAF0;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         gfx_set_clamped_view_distance(3000.0f);
     }
-    if (*(unsigned char *)(moby + 0x20) != 1)
+    if (moby->state != 1)
         return;
     if (g_game_l00_mode == 2)
         return;
 
-    posY = *(float *)(moby + 0x14);
+    posY = moby->position[1];
     posY = posY - 1.6666667f;
-    *(float *)(moby + 0x14) = posY;
+    moby->position[1] = posY;
     absPosY = math_fabs(posY);
 
     distFromEnd = 3000.0f - absPosY;
@@ -132,10 +130,10 @@ void sweeping_scale_update(char *moby)
     if (sizeFactor < 0.0f)
         sizeFactor = 0.0f;
 
-    modelInfo = *(int **)(moby + 0x24);
-    *(float *)(moby + 0x2C) = *(float *)((char *)modelInfo + 0x24) * sizeFactor;
-    if (*(float *)(moby + 0x14) <= -3000.0f)
-        *(float *)(moby + 0x14) = 3000.0f;
+    modelInfo = moby->pclass;
+    moby->scale = *(float *)((char *)modelInfo + 0x24) * sizeFactor;
+    if (moby->position[1] <= -3000.0f)
+        moby->position[1] = 3000.0f;
 }
 
 
@@ -244,34 +242,34 @@ void miniturret_glove_draw(AnalysisOwner *owner)
 }
 
 /* Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. */
-void collectible_pickup_update(char *object) {
-    int *state = *(int **)(object + 0x68);
+void collectible_pickup_update(Moby *object) {
+    int *state = object->pvars;
     int result, index, shift;
     unsigned char *entry;
 
     if (!IsPointInCuboid(g_hero_position, state[1]))
         return;
-    g_hero_position[0x2246] = *(unsigned char *)(object + 0xB0);
+    g_hero_position[0x2246] = object->mission;
     if (state[2])
         return;
-    if ((g_moby_group_flags[*(unsigned char *)(object + 0xB0) + g_current_map_index * 16] >>
-         (*(unsigned char *)(object + 0xB1) * 2)) & 3)
+    if ((g_moby_group_flags[object->mission + g_current_map_index * 16] >>
+         (object->bolt_source * 2)) & 3)
         return;
     state[2] = 1;
-    result = level_get_difficulty_scaled(*(unsigned char *)(object + 0xB0));
-    index = (*(unsigned char *)(object + 0xB0) & 15) + g_current_map_index * 16;
-    shift = (*(unsigned char *)(object + 0xB1) & 3) * 2;
+    result = level_get_difficulty_scaled(object->mission);
+    index = (object->mission & 15) + g_current_map_index * 16;
+    shift = (object->bolt_source & 3) * 2;
     entry = g_moby_group_flags + index;
     if (!((*entry >> shift) & 3)) {
         *entry = (*entry & ~(3 << shift)) | (result << shift);
-        g_player_state_shorts += g_collectible_value_table[*(unsigned char *)(object + 0xB0) & 15]
-                                   [*(unsigned char *)(object + 0xB1) & 3];
-        g_collectible_total += g_collectible_bonus_table[*(unsigned char *)(object + 0xB0) & 15]
-                                   [*(unsigned char *)(object + 0xB1) & 3];
+        g_player_state_shorts += g_collectible_value_table[object->mission & 15]
+                                   [object->bolt_source & 3];
+        g_collectible_total += g_collectible_bonus_table[object->mission & 15]
+                                   [object->bolt_source & 3];
     }
     STUB_printf(g_str_collectible_debug,
-        g_collectible_value_table[*(unsigned char *)(object + 0xB0)][*(unsigned char *)(object + 0xB1)],
-        g_collectible_bonus_table[*(unsigned char *)(object + 0xB0)][*(unsigned char *)(object + 0xB1)]);
+        g_collectible_value_table[object->mission][object->bolt_source],
+        g_collectible_bonus_table[object->mission][object->bolt_source]);
 }
 
 extern int g_tutorial_points;
@@ -315,22 +313,22 @@ typedef struct {
 } State;
 
 /* Updates an object made of several parts that spin, and keeps its parts turning. */
-void rotating_parts_update(char *self)
+void rotating_parts_update(Moby *self)
 {
     float angles[4];
     char rotation[48];
-    State *st = *(State **)(self + 0x68);
+    State *st = self->pvars;
     int i;
     int isLast;
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         if (st->id == -1)
             break;
         {
             /* An int, not a byte constant: reload would otherwise reuse the -1 still in $v0. */
             int alpha = 255;
-            *(unsigned char *)(self + 0x30) = alpha;
+            self->update_dist = alpha;
         }
         BuildObjectAttachmentTransforms(self, st->entries, 0x50, *((int *)&st->id + 1), *(int *)&st->id, st->flags, 7, 0);
         if (!st->present) {
@@ -339,13 +337,13 @@ void rotating_parts_update(char *self)
         }
         if (!st->mode) {
             st->update = 1;
-            *(unsigned short *)(self + 0x34) |= 0x104;
-            euler_rotation_basis(self + 0xC0, self + 0xF0);
+            self->flags |= 0x104;
+            euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (st->firstAngle != 0.0f)
             st->firstAngle *= 0.01745329424738884f;
         st->firstVelocity = FastSin(st->firstAngle) * st->firstSpeed;
-        self[0x20] = 1;
+        self->state = 1;
         break;
     case 1:
         if (g_tutorial_points != st->level)
@@ -357,16 +355,16 @@ void rotating_parts_update(char *self)
             moby_scale_owner_words_by_angles(self, st->secondSpeed * 0.01745329424738884f, &st->secondAngle,
                           st->secondStep * 0.0002908882452175021f, &st->secondVelocity, 0.00581776537001133f);
             if (st->update)
-                euler_rotation_basis(self + 0xC0, self + 0xF0);
+                euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (!st->mode) {
             angles[0] = st->angles[0] * 0.0002908882452175021f;
             angles[1] = st->angles[1] * 0.0002908882452175021f;
             angles[2] = st->angles[2] * 0.0002908882452175021f;
             euler_rotation_basis(rotation, angles);
-            multiply_matrix3x3(self + 0xC0, self + 0xC0, rotation);
+            multiply_matrix3x3(self->rot_rows, self->rot_rows, rotation);
             if (st->secondStep > 0.0f)
-                mat_get_euler_angles(self + 0xC0, self + 0xF0);
+                mat_get_euler_angles(self->rot_rows, self->rot);
         } else {
             i = 0;
             do {
@@ -398,16 +396,16 @@ extern int g_str_object_group_toggle_b[];
    list of each of the four ids names and arm D_L00_001B0720; wait again, clear those bits
    and arm D_L00_001B0738. */
 /* Switches a group of objects on and off in two steps, waiting for the level data each time. */
-void object_group_toggle_update(char *self)
+void object_group_toggle_update(Moby *self)
 {
     int i;
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
 
-    if (*(unsigned char *)(self + 0x20) == 0) {
+    if (self->state == 0) {
         if (IsPointInCuboid(g_hero_position, *(int *)(state + 0x10)))
-            *(unsigned char *)(self + 0x20) = 1;
+            self->state = 1;
     }
-    if (*(unsigned char *)(self + 0x20) == 1) {
+    if (self->state == 1) {
         int i;
         for (i = 0; i < 4; i++) {
             int groupId;
@@ -430,13 +428,13 @@ void object_group_toggle_update(char *self)
             } while ((short)*idList++ >= 0);
         }
         STUB_printf(g_str_object_group_toggle_a);
-        *(unsigned char *)(self + 0x20) = 2;
+        self->state = 2;
     }
-    if (*(unsigned char *)(self + 0x20) == 2) {
+    if (self->state == 2) {
         if (IsPointInCuboid(g_hero_position, *(int *)(state + 0x10)) == 0)
-            *(unsigned char *)(self + 0x20) = 3;
+            self->state = 3;
     }
-    if (*(unsigned char *)(self + 0x20) == 3) {
+    if (self->state == 3) {
         int i;
         for (i = 0; i < 4; i++) {
             int groupId;
@@ -459,7 +457,7 @@ void object_group_toggle_update(char *self)
             } while ((short)*idList++ >= 0);
         }
         STUB_printf(g_str_object_group_toggle_b);
-        *(unsigned char *)(self + 0x20) = 0;
+        self->state = 0;
     }
 }
 

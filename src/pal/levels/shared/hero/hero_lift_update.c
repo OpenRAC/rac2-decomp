@@ -1,5 +1,6 @@
 /* func_PAL_L09_003C4454, the PAL copy of func_L06_00403710: the same C as func_PAL_L06_00407488. */
 #include "common.h"
+#include "structs/moby.h"
 
 #define I(p, o) (*(s32 *)((char *)(p) + (o)))
 #define F(p, o) (*(float *)((char *)(p) + (o)))
@@ -66,12 +67,12 @@ typedef struct {
 
 /* Updates the hero lift: wanders on its path until the hero stands on it, then carries the hero up
    and launches it (PAL: 50 Hz timings). */
-void hero_l09_lift_update_pal(char *moby)
+void hero_l09_lift_update_pal(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    LaunchData *data = *(LaunchData **)(moby + 0x68);
+    LaunchData *data = moby->pvars;
     s32 state = B(moby,0x20);
     switch (state) {
     case 0:
@@ -101,10 +102,10 @@ void hero_l09_lift_update_pal(char *moby)
         break;
     case 1:
         qcopy(pos,g_path_list[data->path] + 0x10 + data->point*16);
-        math_approach_target_with_direction_mode((float *)(moby+0xF8),fast_arc_tan(pos[0]-F(moby,0x10),pos[1]-F(moby,0x14)),0.0012566373f,0.0012566373f,0.062831864f,&data->turn,0);
-        vec_scale_to_length(step,moby+0xC0,0.060000002f);
-        FastVecAdd(moby+0x10,moby+0x10,step);
-        if (fast_vec_dist(moby+0x10,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
+        math_approach_target_with_direction_mode(&moby->rot[2],fast_arc_tan(pos[0]-F(moby,0x10),pos[1]-F(moby,0x14)),0.0012566373f,0.0012566373f,0.062831864f,&data->turn,0);
+        vec_scale_to_length(step,moby->rot_rows,0.060000002f);
+        FastVecAdd(moby->position,moby->position,step);
+        if (fast_vec_dist(moby->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
             data->point = (data->point+math_random_int_below(I(g_path_list[data->path],0))) % I(g_path_list[data->path],0);
             data->timeout = 500;
         }
@@ -115,10 +116,10 @@ void hero_l09_lift_update_pal(char *moby)
             if (data->wait == 0) {
                 F(moby,0xF4) = -1.5533431768417358f;
                 F(moby,0xF8) = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
-                euler_rotation_basis(moby+0xC0,moby+0xF0);
-                qcopy(moby+0x10,(char *)&g_hero_state+0x80);
-                vec_scale_to_length(pos,moby+0xE0,g_lift_path_offset);
-                FastVecSub(moby+0x10,moby+0x10,pos);
+                euler_rotation_basis(moby->rot_rows,moby->rot);
+                qcopy(moby->position,(char *)&g_hero_state+0x80);
+                vec_scale_to_length(pos,moby->rot_rows[2],g_lift_path_offset);
+                FastVecSub(moby->position,moby->position,pos);
                 data->speed = 0.16000001f;
                 H(moby,0x34) &= 0xFFFE;
                 PlayMobySound(1,0,moby);
@@ -152,12 +153,12 @@ void hero_l09_lift_update_pal(char *moby)
                 data->speed -= 0.008f;
         }
         if (data->speed<0.040000003f) {
-            vec_scale_to_length(pos,moby+0xE0,g_lift_path_offset);
-            math_approach_target_with_direction_mode((float *)(moby+0xF4),1.5533431768417358f,0.005026549f,0.005026549f,0.5026549f,&data->turn,0);
-            euler_rotation_basis(moby+0xC0,moby+0xF0);
-            vec_scale_to_length(step,moby+0xE0,g_lift_path_offset);
+            vec_scale_to_length(pos,moby->rot_rows[2],g_lift_path_offset);
+            math_approach_target_with_direction_mode(&moby->rot[1],1.5533431768417358f,0.005026549f,0.005026549f,0.5026549f,&data->turn,0);
+            euler_rotation_basis(moby->rot_rows,moby->rot);
+            vec_scale_to_length(step,moby->rot_rows[2],g_lift_path_offset);
             FastVecSub(delta,step,pos);
-            FastVecSub(moby+0x10,moby+0x10,delta);
+            FastVecSub(moby->position,moby->position,delta);
         }
         if (data->speed<0.0f && F(moby,0x18)<g_hero_state.height) {
             qcopy_nc(pos,(char *)&g_hero_state+0x80);

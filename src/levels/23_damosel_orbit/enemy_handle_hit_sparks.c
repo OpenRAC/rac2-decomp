@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_004160B0 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line label in front of the division makes the assembler pad it with retail's two nops
@@ -60,15 +61,15 @@ extern void moby_fade_out_update(void);
    particle per set bit (at most ten, fewer the fuller the value at +0x20 is), each launched at
    a random angle and speed, and clears the bit. */
 /* Handles hits on this object: loses health, plays hit effects, and throws out sparks as it gets more damaged. */
-void enemy_handle_hit_sparks(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void enemy_handle_hit_sparks(Moby *moby) {
+    char *vars = moby->pvars;
     char *hit;
     int particle_count;
     int i;
     float velocity[3];
 
     hit = moby_get_hit(moby, 0x30000, 1);
-    *(unsigned char *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
         if (*(short *)(vars + 0x26) != 0 || (g_mothership_boss_moby != 0 && mothership_is_held() != 0)) {
@@ -91,7 +92,7 @@ void enemy_handle_hit_sparks(char *moby) {
             *(float *)(vars + 0x20) = g_mothership_hit_damage_floor;
         if (*(short *)(*(char **)(hit + 0x20) + 0xAA) != 0x118F /* moby class 4495 */)
             *(short *)(vars + 0x26) = 0x14;
-        if (*(unsigned short *)(moby + 0x7C) != 0) {
+        if (moby->parts_left != 0) {
             float damage_ratio;
 
             damage_ratio = *(float *)(vars + 0x20) / g_mothership_hit_damage_scale;
@@ -99,7 +100,7 @@ void enemy_handle_hit_sparks(char *moby) {
             if (*(float *)(vars + 0x20) <= g_mothership_hit_damage_floor)
                 particle_count = 10;
             for (i = 0; i < particle_count; i++) {
-                int mask = *(unsigned short *)(moby + 0x7C);
+                int mask = moby->parts_left;
 
                 if ((mask >> i) & 1) {
                     float angle, speed;
@@ -109,7 +110,7 @@ void enemy_handle_hit_sparks(char *moby) {
                     float per_tick = 0.016666668f;
                     float to_rad = 0.017453294f;
 
-                    *(unsigned short *)(moby + 0x7C) = mask & ~(1 << i);
+                    moby->parts_left = mask & ~(1 << i);
                     angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                           *(float *)(base + 0x158));
                     speed = math_random_float_range(2.0f, 4.0f) * per_tick;
@@ -117,7 +118,7 @@ void enemy_handle_hit_sparks(char *moby) {
                     velocity[1] = FastSin(angle) * speed;
                     velocity[2] = 0.0f;
                     velocity[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
-                    particle = cam_moby_create(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,
+                    particle = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot,
                                       velocity, spread, 15.0f, 0xFF);
                     if (particle != 0)
                         *(void (**)(void))(particle + 0x64) = moby_fade_out_update;

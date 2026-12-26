@@ -2,7 +2,7 @@
 
 
 #include "common.h"
-extern void *CreateMoby(int id);
+#include "structs/moby.h"
 extern float fast_arc_tan(float x, float y);
 extern float vec_length_xy(char *a);
 extern void func_002A0F48(char *a);
@@ -11,31 +11,31 @@ extern char *part_spawn_sized(char *object, int direction, u32 position, int a3,
 /* Creates a small moving effect object at a position, aims it along a direction and returns it. */
 char *moby_spawn_aimed_effect_pal(char *object, char *direction, char *position, float speed)
 {
-    char *spawned = CreateMoby(0x3A6 /* moby class 934 */);
+    Moby *spawned = CreateMoby(0x3A6 /* moby class 934 */);
     char *vars;
     float length;
 
     if (spawned != 0) {
-        *(u8 *)(spawned + 0x30) = 0xFF;
-        *(u16 *)(spawned + 0x32) = 0xFF;
-        *(u8 *)(spawned + 0x31) = 1;
-        *(u8 *)(spawned + 0x20) = 0;
-        *(u64 *)(spawned + 0x38) = *(u64 *)(object + 0x38);
-        qcopy(spawned + 0x10, position);
-        vars = *(char **)(spawned + 0x68);
+        spawned->update_dist = 0xFF;
+        spawned->draw_dist = 0xFF;
+        spawned->in_view = 1;
+        spawned->state = 0;
+        spawned->light = *(u64 *)(object + 0x38);
+        qcopy(spawned->position, position);
+        vars = spawned->pvars;
         qcopy(vars, direction);
         *(char **)(vars + 0x3C) = object;
         *(u32 *)(vars + 0x38) = 0xC8;
         *(float *)(vars + 0x40) = speed;
-        *(float *)(spawned + 0xF8) = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
+        spawned->rot[2] = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
         length = vec_length_xy(direction);
-        *(float *)(spawned + 0xF4) =
+        spawned->rot[1] =
             -fast_arc_tan(length, *(float *)(direction + 8));
         *(char **)(vars + 0x48) =
             part_spawn_sized(spawned, -1, 0xF0208080, 0x60, 0.1f, 0.01f);
         func_002A0F48(spawned);
-        *(u8 *)(spawned + 0x31) = 0;
-        *(u16 *)(spawned + 0x34) |= 1;
+        spawned->in_view = 0;
+        spawned->flags |= 1;
     }
     return spawned;
 }

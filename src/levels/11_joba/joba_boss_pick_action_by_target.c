@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[0x2A0]; short counters[17]; } JobaCounters46020;
 extern int g_hero_state[];
@@ -7,16 +8,16 @@ extern int math_random_int_below(int);
 extern int arena_queue_voice_line(char *, int);
 
 /* Selects an available action from the class-specific counter table, then dispatches it. */
-void joba_boss_pick_action_by_target(char *moby) {
+void joba_boss_pick_action_by_target(Moby *moby) {
     int action;
-    char *state = *(char **)(moby + 0x68);
-    char *target = *(char **)(state + 0x180);
+    char *state = moby->pvars;
+    Moby *target = *(char **)(state + 0x180);
 
     if (target != 0) {
         action = -1;
-        if (*(short *)(target + 0xAA) != MOBY_CLASS_ARACHNOID) {
-            if (*(short *)(target + 0xAA) == 0xD4A /* moby class 3402 */) {
-                char *targetState = *(char **)(target + 0x68);
+        if (target->oclass != MOBY_CLASS_ARACHNOID) {
+            if (target->oclass == 0xD4A /* moby class 3402 */) {
+                char *targetState = target->pvars;
                 if ((float)g_hero_state[0x933] <= 0.0f) {
                     action = math_random_int_below(3) + 0xC;
                     if (((JobaCounters46020 *)state)->counters[action] != 0) {
@@ -37,7 +38,7 @@ void joba_boss_pick_action_by_target(char *moby) {
                 }
             }
         } else {
-            char *targetState = *(char **)(target + 0x68);
+            char *targetState = target->pvars;
             if ((float)g_hero_state[0x933] <= 0.0f) {
                 action = math_random_int_below(2) + 6;
                 if (((JobaCounters46020 *)state)->counters[action] != 0) {

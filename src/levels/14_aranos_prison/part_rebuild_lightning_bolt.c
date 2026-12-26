@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
@@ -57,7 +58,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 /* Rebuilds a lightning bolt along its path: each point gets a random jitter
  * (core), a copy of it is displaced by a travelling wave (wave), and every
  * second segment spawns a spark effect. */
-void part_rebuild_lightning_bolt(char *object)
+void part_rebuild_lightning_bolt(Moby *object)
 {
     Vector position;
     Vector direction;
@@ -72,7 +73,7 @@ void part_rebuild_lightning_bolt(char *object)
     float scale = g_lightning_length / (float)g_ribbon_l14_segment_count;
     int i;
 
-    state = *(BoltState **)(object + 0x68);
+    state = object->pvars;
     g_lightning_random_angle = math_random_angle();
     g_lightning_l14_horizontal_phase = math_random_angle();
     g_lightning_vertical_phase = FastAddRotations(g_lightning_vertical_phase, g_lightning_vertical_speed);
@@ -113,7 +114,7 @@ void part_rebuild_lightning_bolt(char *object)
         FastVecAdd(&wave[i], &wave[i], &perpendicular);
         if (i > 1 && (i == g_ribbon_l14_segment_count - 1 || !(i & 1))) {
             make_hit_descriptor(effect, object, 1, 0.0f, g_identity_l14_matrix);
-            *(unsigned short *)(effect + 26) = *(unsigned short *)(object + 0xaa);
+            *(unsigned short *)(effect + 26) = (u16)object->oclass;
             if (CollLine(&path->points[i - 2], &path->points[i], 17, object, effect)) {
                 if (g_projectile_l14_collision.owner == g_hero_state.moby) {
                     g_hero_state.f5B0 = 0.0f;

@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern float FastAddRotations(float, float);
 extern float math_fabs(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -18,13 +19,13 @@ extern int FastDecTimer(void *);
 extern char g_sound_state[];
 
 /* Turns the three attached parts toward the target and throws sparks from them while active. It keeps a looping sound going, and stops it when the object is not active (PAL: 50 Hz timings). */
-void three_part_turret_update_parts_pal(char *object)
+void three_part_turret_update_parts_pal(Moby *object)
 {
     float axis[4];
-    char *state = *(char **)(object + 0x68);
-    if (*(unsigned char *)(object + 0x95) != 0 &&
-        *(unsigned char *)(object + 0x20) != 3 &&
-        *(unsigned char *)(object + 0x95) != 5 &&
+    char *state = object->pvars;
+    if (object->behavior != 0 &&
+        object->state != 3 &&
+        object->behavior != 5 &&
         *(int *)(state + 0x294) == 0) {
         *(float *)(state + 0x27C) = FastAddRotations(*(float *)(state + 0x27C), 0.3141593039035797f);
         if (0.00001f <= math_fabs(*(float *)(state + 0x27C))) {
@@ -77,7 +78,7 @@ void three_part_turret_update_parts_pal(char *object)
     gfx_update_color_fade_pal(object, state + 0x50);
     FastDecTimer(state + 0x240);
     FastDecTimer(state + 0x242);
-    if (*(unsigned short *)(object + 0x96) < 0xFFFF)
-        *(unsigned short *)(object + 0x96) += 1;
+    if (object->state_time < 0xFFFF)
+        object->state_time += 1;
 }
 

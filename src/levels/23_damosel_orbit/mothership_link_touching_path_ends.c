@@ -1,13 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_004196B8 is a unit of its own: it copies 16 bytes through register addresses with
    lq/sq (-frac2-qcopy), and the copy is a scheduling barrier (-frac2-qcopy-barrier), as
    retail's copy macro was. */
 
-typedef signed int s32;
 
-typedef unsigned long long u64;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -32,8 +30,8 @@ extern float fast_vec_dist(char *, char *);
  * other list's end point. Retail's register order needs a counter of its own for the second
  * loop, and the other list's first point written out at each use: given a name, that pointer
  * lands in the third callee-saved register where retail has it in the first. */
-void mothership_link_touching_path_ends(char *moby) {
-    State *pvars = *(State **)(moby + 0x68);
+void mothership_link_touching_path_ends(Moby *moby) {
+    State *pvars = moby->pvars;
     float distance[4];
     s32 i, j, k, m;
 

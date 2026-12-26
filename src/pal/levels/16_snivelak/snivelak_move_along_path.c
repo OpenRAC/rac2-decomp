@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_path_l16_table[];
 extern float g_snivelak_path_move_speed __attribute__((sda));
 extern void FastVecSub(void *, void *, void *);
@@ -14,18 +15,18 @@ extern int coll_test_hit_at_bone(void *, float, int, int, float, float, int, int
 extern void snivelak_pick_next_path_segment(u8 *);
 
 /* Walks the boss toward its next path point at a smooth speed, turns it to face the way it walks and updates the path points when it arrives. */
-void snivelak_move_along_path_pal(u8 *moby, float dt)
+void snivelak_move_along_path_pal(Moby *moby, float dt)
 {
     float point[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u8 *path = g_path_l16_table[*(int *)(state + 0x170)];
     int final_point = 1;
     float distance, heading;
     float *orientation;
-    *(float *)(moby + 0x48) = *(float *)(state + 0x230) * 2.4999998f;
-    *(float *)(*(u8 **)(state + 0x1f0) + 0x48) = *(float *)(moby + 0x48);
+    moby->anim_speed = *(float *)(state + 0x230) * 2.4999998f;
+    *(float *)(*(u8 **)(state + 0x1f0) + 0x48) = moby->anim_speed;
     if (*(int *)(state + 0x220) == *(int *)(state + 0x1f4) && *(int *)(state + 0x224) == *(int *)(state + 0x1f8)) {
         qcopy(point, (state + 0x200));
     } else {
@@ -35,15 +36,15 @@ void snivelak_move_along_path_pal(u8 *moby, float dt)
         qcopy(point, (path + *(int *)(state + 0x228) * 16 + 16));
         final_point = 0;
     }
-    orientation = (float *)(moby + 0xf8);
-    FastVecSub(delta, point, moby + 0x10);
+    orientation = &moby->rot[2];
+    FastVecSub(delta, point, moby->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
     math_approach_target_with_braking((float *)(state + 0x230), distance, g_snivelak_path_move_speed * 0.00040000002f, g_snivelak_path_move_speed * 0.00040000002f, dt);
     heading = fast_arc_tan(delta[0], delta[1]);
     math_approach_target_with_direction_mode(orientation, (float *)(state + 0x234), 0, heading, 0.0025132746f, 0.0025132746f, 0.12566373f);
     vec_scale_to_length(step, delta, *(float *)(state + 0x230));
-    FastVecAdd(moby + 0x10, moby + 0x10, step);
+    FastVecAdd(moby->position, moby->position, step);
     if (!*(int *)(state + 0x26c)) {
         coll_test_hit_at_bone(moby, 6.0f, 0, 0x90000, 50.0f, 1.0f, 0, 1, 0);
         coll_test_hit_at_bone(moby, 6.0f, 1, 0x90000, 50.0f, 1.0f, 0, 1, 0);

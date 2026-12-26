@@ -1,9 +1,6 @@
-typedef float f32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
 extern s32 g_enemy_timer_threshold __attribute__((sda));
 extern s32 g_enemy_timer_min __attribute__((sda));
 extern s32 g_enemy_timer_max __attribute__((sda));
@@ -22,10 +19,6 @@ extern s32 g_fade_burst_particle_scale __attribute__((sda));
 extern f32 g_fade_burst_flare_size __attribute__((sda));
 extern f32 math_lerp_float(f32, f32, f32);
 extern s32 FloatToInt(f32);
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 extern void vec_random_direction(void *, f32, f32);
 extern int math_random_int_below(int);
 extern void matrix_mul_vec3(void *, const void *, const void *);
@@ -37,9 +30,9 @@ extern f32 g_ribbon_emitter_spread_a __attribute__((sda));
 extern f32 g_ribbon_emitter_spread_b __attribute__((sda));
 
 /* Gives each of the two ribbon emitters random directions and a random start offset around the object (PAL). */
-void ribbon_init_emitters_pal(u8 *moby)
+void ribbon_init_emitters_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     f32 offset[4] __attribute__((aligned(16)));
     s32 i;
 
@@ -52,8 +45,8 @@ void ribbon_init_emitters_pal(u8 *moby)
         vec_random_direction(emitter + 0x90, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
         qcopy(vars, vars + 0x140);
         qcopy(vars + 0xA0, vars + 0x140);
-        matrix_mul_vec3(offset, g_emitter_offset_vectors + math_random_int_below(6) * 16, moby + 0xC0);
-        FastVecAdd(offset, moby + 0x10, offset);
+        matrix_mul_vec3(offset, g_emitter_offset_vectors + math_random_int_below(6) * 16, moby->rot_rows);
+        FastVecAdd(offset, moby->position, offset);
         qcopy(vars + 0x10, offset);
     }
 }

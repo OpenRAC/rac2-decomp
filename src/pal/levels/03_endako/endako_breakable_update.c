@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, int, int, int, float, float);
@@ -21,16 +22,16 @@ extern float g_breakable_piece_spin[2] SDATA(D_L03_001B1AA8) __attribute__((sda)
 extern float g_breakable_piece_speeds[2] SDATA(D_L03_001B1AA0) __attribute__((sda));
 
 /* Breakable object: spawns glow effects, then explodes into pieces and bolts (PAL). */
-void endako_breakable_update_pal(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void endako_breakable_update_pal(Moby *moby) {
+    u8 *state = moby->pvars;
     float a[4] __attribute__((aligned(16)));
     Quad zero = 0;
     float b[4] __attribute__((aligned(16)));
     float c[4] __attribute__((aligned(16)));
     int i;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        vec_scale_to_length(a, moby+0xE0, *(float *)(moby+0x2C)*20.0f);
+        vec_scale_to_length(a, moby->rot_rows[2], moby->scale*20.0f);
         part_spawn_object_following_effect(a, moby, 0x28208080, -1, 0, -1, 0, 0x60, 367500.0f, 0.0f);
         part_spawn_object_following_effect(a, moby, 0x20208080, -1, 1, -1, 0, 0x60, 325500.0f, 0.75f);
         if (*(int *)state)
@@ -42,26 +43,26 @@ void endako_breakable_update_pal(u8 *moby) {
             --g_arc_effect_count;
             moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 255;
+        moby->hit_slot = 255;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, g_breakable_piece_lifetimes, g_breakable_piece_spin, g_breakable_piece_speeds, 127, 0, g_breakable_flag_bit, 1, 65535, 255, 0);
         part_spawn_scaled_bolts_pal(moby, 1, 3.0f);
         *(Quad *)b = zero;
-        moby_compute_local_point(moby, a, 0, 0, *(float *)(moby+0x2C)*20.0f);
+        moby_compute_local_point(moby, a, 0, 0, moby->scale*20.0f);
         SpawnExplosion_pal(a, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20.0f);
         SpawnExplosionEffects_pal(moby, b, a, 0.0f, 0.0f, 15, 0, 0, 0.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, 9.0f, 1.0f, 0.0f);
-        moby_compute_local_point(moby, c, 0, 0, *(float *)(moby+0x2C)*20.0f);
+        moby_compute_local_point(moby, c, 0, 0, moby->scale*20.0f);
         for (i = 0; i < 4; i++) {
             float d[4] __attribute__((aligned(16)));
             d[0] = (i / 2 * 2 - 1) * 0.040000003f;
             d[1] = (i % 2 * 2 - 1) * 0.040000003f;
             d[2] = 0.080000006f;
-            matrix_mul_vec3(d, d, moby+0xC0);
+            matrix_mul_vec3(d, d, moby->rot_rows);
             part_spawn_glow_fade_effects_pal(0.25f, moby, c, 6, 1, d, 0x50404040, 0, 5, 0.75f, 1.25f);
         }
         if (g_breakable_flag_bit >= 0) {
-            *(u16 *)(moby+0x7C)=(1<<g_breakable_flag_bit)|0x8000;
+            moby->parts_left=(1<<g_breakable_flag_bit)|0x8000;
             moby_set_state(moby, 3, -1);
         } else {
             DeleteMoby(moby);

@@ -2,6 +2,7 @@
 /* func_PAL_L01_0039BF70, the PAL copy of func_L01_00398B50: the same C, where 0.01666666753590107f
    becomes 0.020000001f. */
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(void *, void *, void *);
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define F(p,o) (*(float *)((char *)(p)+(o)))
@@ -31,18 +32,18 @@ extern void gfx_transform_and_draw_entries(void *,int,void *,int,void *);
 /* Draws the moby's fading ring: four quads, one per row, repeated 32 times around it by the
  * batched draw, fading and growing as the radius in its vars shrinks. Row 0 takes the first
  * colour and the others the second. Adapted from RAC1 draw_moby_radius_ring (GPL-3.0). */
-void DrawShrinkingMobyRings_pal(char *moby)
+void DrawShrinkingMobyRings_pal(Moby *moby)
 {
     RingQuad quads[4];
     float mat[12];
     float pos[4];
     float transform[12];
     float rot[4];
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     float alpha,ring_height;
     int j,k;
-    copy_matrix_rotation(mat,moby+0xc0);
-    qcopy(pos,moby+0x10);
+    copy_matrix_rotation(mat,moby->rot_rows);
+    qcopy(pos,moby->position);
     for(j=0;j<4;j++) {
         quads[j].g[1]=GetEffectTextureDescriptor(g_shrink_ring_texture_id);
         quads[j].g[2]=0xFF9000000260L;
@@ -58,7 +59,7 @@ void DrawShrinkingMobyRings_pal(char *moby)
     if(F(vars,0x34)<1.15f) {
         float grow, shrink;
         char *hero;
-        FastVecSub(g_hero_vector_block,moby+0x10,g_hero_vector_block-0x80);
+        FastVecSub(g_hero_vector_block,moby->position,g_hero_vector_block-0x80);
         hero=g_hero_vector_block-0x100;
         I(hero,0x108)=0;
         vec_clamp_length(g_hero_vector_block,0.020000001f);

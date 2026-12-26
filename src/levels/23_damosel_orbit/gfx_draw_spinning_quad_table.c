@@ -6,6 +6,7 @@
    address stay live through to func_L22_002F3B38's third argument. */
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -50,7 +51,7 @@ extern void draw_world_quad(void *, void *, s32);
 
 /* Advances the spin angle and pulsing alpha, then draws the 40 quads of the level's quad table,
    oriented with the boss moby and lifted along its up axis. Does nothing without a boss. */
-void gfx_draw_spinning_quad_table(u8 *moby) {
+void gfx_draw_spinning_quad_table(Moby *moby) {
     Quad quad;
     float matrix[12];
     float position[4];
@@ -68,11 +69,11 @@ void gfx_draw_spinning_quad_table(u8 *moby) {
     s32 uv_index;
 
     if (g_mothership_boss_moby != 0) {
-        pvars = *(Vars **)(moby + 0x68);
+        pvars = moby->pvars;
         g_spinning_quad_scale = g_mothership_scale_factor * 1.1f;
         pvars->angle = FastAddRotations(pvars->angle, (float)g_spinning_quad_turn_speed * 0.00029088825f);
         period = g_spinning_quad_period;
-        wave = FastSin((float)(s32)(*(u16 *)(moby + 0x96) % period) * (1.0f / (float)period) * 3.1415927f);
+        wave = FastSin((float)(s32)(moby->state_time % period) * (1.0f / (float)period) * 3.1415927f);
         alpha_value = g_spinning_quad_alpha_base;
         base_alpha = alpha_value;
         alpha_value = (s32)(wave * g_spinning_quad_alpha_scale) + base_alpha;
@@ -85,9 +86,9 @@ void gfx_draw_spinning_quad_table(u8 *moby) {
         quad.w[2] = 0xFF9000000260ULL;
         quad.w[0] = 0;
         VU1_addGSregister(0x47, 0x53001);
-        qcopy(matrix, moby + 0xC0);
-        qcopy(matrix + 4, moby + 0xD0);
-        qcopy(matrix + 8, moby + 0xE0);
+        qcopy(matrix, moby->rot_rows);
+        qcopy(matrix + 4, moby->rot_rows[1]);
+        qcopy(matrix + 8, moby->rot_rows[2]);
         qcopy_nc(matrix, g_mothership_boss_moby + 0xC0);
         qcopy_nc(matrix + 4, g_mothership_boss_moby + 0xD0);
         qcopy_nc(matrix + 8, g_mothership_boss_moby + 0xE0);

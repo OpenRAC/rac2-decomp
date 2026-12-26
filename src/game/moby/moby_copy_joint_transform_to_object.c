@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_transform_joint_point(char *, int, char *);
@@ -10,7 +12,7 @@ extern void mat_normalize_columns(char *);
 extern void func_002A10E8(char *);
 
 /* Copies the position and facing of a joint of one object onto another, flipping axes as asked. */
-void moby_copy_joint_transform_to_object(char *source, char *dest, int jointIndex, int flipMask) {
+void moby_copy_joint_transform_to_object(Moby *source, char *dest, int jointIndex, int flipMask) {
     TI128 jointMatrix[4];
 
     moby_transform_joint_point(source, jointIndex, (char *)&jointMatrix[0]);
@@ -31,7 +33,7 @@ void moby_copy_joint_transform_to_object(char *source, char *dest, int jointInde
     copy_matrix3x4(dest + 0xC0, (char *)&jointMatrix[0]);
     mat_normalize_columns(dest + 0xC0);
     func_002A10E8(dest);
-    if (*(unsigned short *)(source + 0x34) & 1) {
+    if (source->flags & 1) {
         *(unsigned short *)(dest + 0x34) |= 0x41;
     } else {
         *(unsigned short *)(dest + 0x34) &= 0xFFBE;

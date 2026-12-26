@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003BEE68, the PAL copy of func_L00_003BB1F8: the same C, where rename func_L00_003BD510 becomes func_PAL_L00_003C11A0; scale (char *)func_002A7820_1(8, 20); rename func_002EE178_1 becomes func_00282D30; rename func_802EE3D0_1 becomes func_00282F20; rename func_802EE138_1 becomes func_00282CF0; rename func_002A7878_2 becomes func_002A7878; rename func_002A7820_1 becomes func_002A7820. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -62,7 +63,7 @@ char *spark_move_projectile_pal(char *self)
     float remainder[4] __attribute__((aligned(16)));
     char *ctx = *(char **)(self + 0x68);
     char *hit = 0;
-    char *collided;
+    Moby *collided;
     EffectLightRecord *light;
     int light_index;
     float amount;
@@ -79,8 +80,8 @@ char *spark_move_projectile_pal(char *self)
         mat_build_rotation_toward_vector(ctx, ctx, ctx + 0x20, 0, 0.075f);
     if (coll_test_point(self + 0x10, 0, self, *(float *)(ctx + 0x4C))) {
         collided = g_hit_l00_result;
-        if (collided && collided != g_hero_moby && *(short *)(collided + 0xAA) != 0x5CA)
-            hit = (*(unsigned short *)(collided + 0x34) & 0x1000) ? collided : 0;
+        if (collided && collided != g_hero_moby && collided->oclass != 0x5CA)
+            hit = (collided->flags & 0x1000) ? collided : 0;
         qcopy(self + 0x10, g_collision_position);
         func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
         func_802EE3D0_1(normal, normal, 1.0f);

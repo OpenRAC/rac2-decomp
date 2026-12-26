@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } RingVertex;
 typedef struct { RingVertex vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } RingPacket __attribute__((aligned(16)));
@@ -17,11 +18,11 @@ extern void draw_world_quad(void *, void *, int);
 
 /* Draws the growing glowing ring effect of the warp ring as a circle of flat strips. */
 void DrawMobyRadiusRing(void *opaque) {
-    char *object = opaque;
+    Moby *object = opaque;
     int uvIndex;
     RingPacket packet;
     float matrix[16] __attribute__((aligned(16)));
-    char *private = *(char **)(object + 0x68);
+    char *private = object->pvars;
     float thickness;
     float radius;
     float fade;
@@ -30,8 +31,8 @@ void DrawMobyRadiusRing(void *opaque) {
     int j;
     int next;
     RingVertex *vertex;
-    copy_matrix_rotation(matrix, object + 0xC0);
-    qcopy(matrix + 12, object + 0x10);
+    copy_matrix_rotation(matrix, object->rot_rows);
+    qcopy(matrix + 12, object->position);
     packet.state[1] = GetEffectTextureDescriptor(g_ring_texture);
     {
         long long state = g_ring_tex_flags_table[0];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -111,22 +112,22 @@ void moby_glow_all_same_class(L19Thing *ref_moby)
    purchases for the quantity at D_001A79F8[9] (states 1-2 and 4-5, each followed by a movie in
    state 3 or 6), then buys the remaining quantity back at 30000 or 3000 each (states 7-8). */
 /* Runs a trader's talk. It offers two purchases, plays a short movie after each, then buys the player's leftover items for bolts. */
-void UpdateTwoItemTraderNpc(u8 *moby)
+void UpdateTwoItemTraderNpc(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *companion;
     int remaining;
 
     moby_glow_all_same_class((L19Thing *)moby);
     if (g_frame_l19_counter[0] == 5)
         text_sum_subtitle_lengths();
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (game_is_either_mode_two())
             break;
         if (g_glow_class_flags & 0x4000000) {
             H(moby, 0x34) = (H(moby, 0x34) & 0xFFBE) | 0x1000;
-            I(moby, 0x98) = I(*(u8 **)(moby + 0x24), 0x10);
+            I(moby, 0x98) = I(moby->pclass, 0x10);
             if (g_game_flag_table[0x89]) {
                 text_sum_subtitle_lengths();
                 if (QUANTITY < 1)
@@ -141,7 +142,7 @@ void UpdateTwoItemTraderNpc(u8 *moby)
         } else if (g_glow_class_flags & 0x1000000) {
             text_sum_subtitle_lengths();
             H(moby, 0x34) = (H(moby, 0x34) & 0xFFBE) | 0x1000;
-            I(moby, 0x98) = I(*(u8 **)(moby + 0x24), 0x10);
+            I(moby, 0x98) = I(moby->pclass, 0x10);
             if (QUANTITY < PRICE_A)
                 moby_set_state(moby, 1, -1);
             else
@@ -176,7 +177,7 @@ void UpdateTwoItemTraderNpc(u8 *moby)
     case 3:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode[0] == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             H(moby, 0x34) |= 1;
         }
         if (I(vars, 0x80) != -1 && g_hero_l19_mode[0] == 2) {
@@ -186,10 +187,10 @@ void UpdateTwoItemTraderNpc(u8 *moby)
         }
         if (!game_is_either_mode_two()) {
             g_glow_state_flags[1] = 0;
-            moby[0x31] = 1;
+            moby->in_view = 1;
             H(moby, 0x34) &= 0xFFFE;
-            if (moby[0x21] != 0xFF)
-                moby_set_byte_on_group(moby[0x21], 1);
+            if (moby->group != 0xFF)
+                moby_set_byte_on_group(moby->group, 1);
             if (I(vars, 0x80) != -1) {
                 DeleteMoby(g_moby_l19_array + I(vars, 0x80) * 0x100);
                 I(vars, 0x80) = -1;
@@ -226,15 +227,15 @@ void UpdateTwoItemTraderNpc(u8 *moby)
     case 6:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode[0] == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             H(moby, 0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_glow_state_flags[1] = 0;
-            moby[0x31] = 1;
+            moby->in_view = 1;
             H(moby, 0x34) &= 0xFFFE;
-            if (moby[0x21] != 0xFF)
-                moby_set_byte_on_group(moby[0x21], 1);
+            if (moby->group != 0xFF)
+                moby_set_byte_on_group(moby->group, 1);
             g_game_flag_table[0x89] = 1;
             value_set_entry_by_index(0x1294, -1);
             remaining = 2;

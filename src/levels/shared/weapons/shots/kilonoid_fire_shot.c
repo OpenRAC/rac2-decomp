@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_003D40D8 has a unit of its own: -g keeps retail's padding before its final div.s
  * (config/cflags.txt). */
@@ -50,10 +51,10 @@ typedef struct {
 /* Per-frame fire step: on its cooldown and frame slot, looks for a target (skipping some
  * classes), aims, spawns two particles, fires one of two shot kinds (the first while charges
  * remain) and restarts the cooldown from the weapon table's rate at +0x54. */
-void kilonoid_fire_shot(unsigned char *moby, EffectLauncherState *state)
+void kilonoid_fire_shot(Moby *moby, EffectLauncherState *state)
 {
     float pos[4], delta[4], target[4], step[4], velocity[4];
-    char *obj;
+    Moby *obj;
     int hue;
     float angle;
 
@@ -68,25 +69,25 @@ void kilonoid_fire_shot(unsigned char *moby, EffectLauncherState *state)
                               g_kilonoid_shot_float_param,
                               g_kilonoid_aim_yaw_degrees * 0.017453294f, g_kilonoid_aim_pitch_degrees * 0.017453294f);
     if (obj) {
-        if ((*(short *)(obj + 0xaa) == MOBY_CLASS_RECEIVER_BOT || *(short *)(obj + 0xaa) == 0xec0 /* moby class 3776 */
-             || *(short *)(obj + 0xaa) == 0xed4 /* moby class 3796 */)
-            && *(unsigned char *)(*(char **)(obj + 0x68) + 0x3b1) == 255) {
+        if ((obj->oclass == MOBY_CLASS_RECEIVER_BOT || obj->oclass == 0xec0 /* moby class 3776 */
+             || obj->oclass == 0xed4 /* moby class 3796 */)
+            && *(unsigned char *)(obj->pvars + 0x3b1) == 255) {
             state->target = 0;
             return;
         }
-        if (*(short *)(obj + 0xaa) == 0xef4 /* moby class 3828 */) {
+        if (obj->oclass == 0xef4 /* moby class 3828 */) {
             state->target = 0;
             return;
         }
         state->target = obj;
-        if ((unsigned char)moby[0x43] != 2)
+        if ((unsigned char)moby->next_seq != 2)
             ref_L00_003D40D8_03(moby, 2, 0, 5);
-        ref_L00_003D40D8_04(delta, moby + 0x10, g_hero_position);
-        angle = ref_L00_003D40D8_05(delta, moby + 0xe0);
-        if (g_game_l00_mode == 2 || moby[0x42] != moby[0x43] || (unsigned char)moby[0x42] != 2
+        ref_L00_003D40D8_04(delta, moby->position, g_hero_position);
+        angle = ref_L00_003D40D8_05(delta, moby->rot_rows[2]);
+        if (g_game_l00_mode == 2 || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
             || !(angle > 1.1f))
             return;
-        qcopy(target, obj + 0x10);
+        qcopy(target, obj->position);
         {
             char *v = ref_L00_003D40D8_06(obj);
 

@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 
@@ -11,8 +12,8 @@ typedef struct { char prefix[0x30]; Quad position; char rest[0x40]; } PointPoolR
 extern PointPoolRecord128 *g_beam_definition_table __attribute__((nosda));
 typedef struct { int pointIndex; int objectIndex; } PositionChoice;
 /* Looks up the position of the launch target, either a point or an object, and copies it out. */
-void moby_get_launch_target_pos(char *object, Vector *destination) {
-    PositionChoice *choice=*(PositionChoice **)(object+0x68);
+void moby_get_launch_target_pos(Moby *object, Vector *destination) {
+    PositionChoice *choice=object->pvars;
     int index=choice->objectIndex;
     if (index==-1)
         destination->q=g_beam_definition_table[choice->pointIndex].position;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 extern int g_current_map_index;
@@ -119,14 +120,14 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    or the player has moved to the other side of the object, start the turn (states 5 and 6),
    which steps func_L14_003DE360 until the angle at 0x80 reaches 0 or pi/2 and then stops the
    object's sound. */
-void swinging_mover_update(char *self)
+void swinging_mover_update(Moby *self)
 {
     float pos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     float movement[4] __attribute__((aligned(16)));
     float offset_from_pivot[4] __attribute__((aligned(16)));
     float end_offset_from_pivot[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     char **child_slot;
     float *child_distance;
     int i;
@@ -134,22 +135,22 @@ void swinging_mover_update(char *self)
     int side;
     unsigned char *sound;
 
-    qcopy(pos, self + 0x10);
-    qcopy(rot, self + 0xF0);
+    qcopy(pos, self->position);
+    qcopy(rot, self->rot);
 
-    switch ((unsigned char)self[0x20]) {
+    switch ((unsigned char)(s8)self->state) {
     case 0:
-        *(unsigned short *)(self + 0x34) |= 0x100;
+        self->flags |= 0x100;
         *(float *)(vars + 0x7C) = 0.0087266471f;
         *(int *)(vars + 0x78) = -1;
         *(int *)(vars + 0x5C) |= 1;
         if (*(int *)(vars + 0x70) != 0) {
-            qcopy(vars + 0x90, self + 0x10);
+            qcopy(vars + 0x90, self->position);
             qcopy(vars + 0xA0, vars + 0x60);
             *(float *)(vars + 0x80) = 1.5707964f;
             moby_set_state(self, 4, -1);
         } else {
-            qcopy(vars + 0xA0, self + 0x10);
+            qcopy(vars + 0xA0, self->position);
             qcopy(vars + 0x90, vars + 0x60);
             *(float *)(vars + 0x80) = 0.0f;
             moby_set_state(self, 3, -1);
@@ -170,7 +171,7 @@ void swinging_mover_update(char *self)
                 *child_slot = g_moby_l14_pool + (*(int *)(child_distance - 8) << 8);
                 FastVecSub(offset_from_pivot, *child_slot + 0x10, vars + 0xB0);
                 distance = FastVecLength(offset_from_pivot);
-                if ((unsigned char)self[0x20] == 4) {
+                if ((unsigned char)(s8)self->state == 4) {
                     child_distance[0] = distance;
                     child_distance[4] = *(float *)(vars + 0x84) - *(float *)(vars + 0x88) + distance;
                 } else {
@@ -203,17 +204,17 @@ void swinging_mover_update(char *self)
         }
         fast_dec_word_timer((int *)(vars + 0x8C));
         if (hero_is_current_selected_id(self) == 0) {
-            if (!(fast_vec_dist(g_hero_position, self + 0x10) < 30.0f)) {
+            if (!(fast_vec_dist(g_hero_position, self->position) < 30.0f)) {
                 break;
             }
             /* Which end the player is nearer; the object's own nearer end must differ. */
             side = fast_vec_dist(g_hero_position, vars + 0x90) > fast_vec_dist(g_hero_position, vars + 0xA0);
-            if ((side ^ (fast_vec_dist(self + 0x10, vars + 0x90) > fast_vec_dist(self + 0x10, vars + 0xA0))) == 0) {
+            if ((side ^ (fast_vec_dist(self->position, vars + 0x90) > fast_vec_dist(self->position, vars + 0xA0))) == 0) {
                 break;
             }
         }
         if (moby_count_used_child_slots(self) == 0 && *(int *)(vars + 0x8C) <= 0) {
-            if ((unsigned char)self[0x20] == 4) {
+            if ((unsigned char)(s8)self->state == 4) {
                 moby_set_state(self, 5, -1);
             } else {
                 moby_set_state(self, 6, -1);
@@ -264,27 +265,27 @@ void swinging_mover_update(char *self)
         break;
     }
     moby_clear_dead_linked(self);
-    FastVecSub(movement, self + 0x10, pos);
-    mat_combine_and_store(vars + 0x20, movement, rot, self + 0xF0);
+    FastVecSub(movement, self->position, pos);
+    mat_combine_and_store(vars + 0x20, movement, rot, self->rot);
 }
 
 /* func_L14_003E5030 is matched in its own unit, src/levels/shared/moby/moby_store_pos_lookup_links.c (-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Draws two lines on either side of the object, along its facing direction. */
-void gfx_draw_moby_edge_lines(char *moby, int is_first) {
+void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
     float offset_a[4];
     float offset_b[4];
     char *vars;
     char *pos;
 
-    vars = *(char **)(moby + 0x68);
-    func_2F5CC0(offset_a, moby + 0xC0, 2.0f);
-    func_2F5CC0(offset_b, moby + 0xC0, -2.0f);
+    vars = moby->pvars;
+    func_2F5CC0(offset_a, moby->rot_rows, 2.0f);
+    func_2F5CC0(offset_b, moby->rot_rows, -2.0f);
     if (*(int *)(vars + 0x7C) != 0) {
         func_2F5CC0(offset_a, offset_a, -1.0f);
         func_2F5CC0(offset_b, offset_b, -1.0f);
     }
-    pos = moby + 0x10;
+    pos = moby->position;
     func_2F5C38(offset_a, offset_a, pos);
     func_2F5C38(offset_b, offset_b, pos);
     func_420B10(*(int *)(vars + 0x64), offset_a, pos, is_first == 0);
@@ -302,8 +303,8 @@ extern void *moby_get_vars_word_18(char *a0);
 
 /* 0 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, has a linked object whose word at +0x88 is not the owner; else 1. */
-int group_is_linked_to_owner(char *self) {
-    char *vars = *(char **)(self + 0x68);
+int group_is_linked_to_owner(Moby *self) {
+    char *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
     char *linked_vars;
@@ -331,8 +332,8 @@ extern float math_fabs(float x);
 
 /* 1 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, is more than 1.5 away from it along the float at +0x18; else 0. */
-int group_is_misaligned(char *self) {
-    char *vars = *(char **)(self + 0x68);
+int group_is_misaligned(Moby *self) {
+    char *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
 
@@ -345,7 +346,7 @@ int group_is_misaligned(char *self) {
             break;
         if (entity[0x20] != 0xFE) {
             if (entity[0x20] != 0xFD) {
-                if (math_fabs(*(float *)(entity + 0x18) - *(float *)(self + 0x18)) > 1.5f)
+                if (math_fabs(*(float *)(entity + 0x18) - self->position[2]) > 1.5f)
                     return 1;
             }
         }
@@ -354,10 +355,10 @@ int group_is_misaligned(char *self) {
 }
 
 /* Moves and spins an object that flies off and is removed once it has gone far enough. */
-void flying_away_update(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void flying_away_update(Moby *moby) {
+    char *vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         func_321F58(moby, 1, -1);
         if (*(int *)(vars + 0x0) != -1) {
@@ -390,9 +391,9 @@ void flying_away_update(char *moby) {
                 func_369AD0(0, 0, moby);
             }
             func_2F5C10(direction);
-            func_2F5D68(step, moby + 0xC0, direction);
+            func_2F5D68(step, moby->rot_rows, direction);
             func_2F5F18(step, step, *(float *)(vars + 0xC));
-            func_2F5C38(moby + 0x10, moby + 0x10, step);
+            func_2F5C38(moby->position, moby->position, step);
             {
                 float current_speed = *(float *)(vars + 0xC);
                 float new_speed;
@@ -407,7 +408,7 @@ void flying_away_update(char *moby) {
                     float spin_step = new_speed * g_flying_away_scale;
 
                     *(float *)(vars + 0xC) = new_speed;
-                    *(float *)(moby + 0xF0) = func_2F6C80(*(float *)(moby + 0xF0), spin_step);
+                    moby->rot[0] = func_2F6C80(moby->rot[0], spin_step);
                 }
             }
             if (func_2F5B78(*(float *)(vars + 0x10)) > 4.0f) {
@@ -417,7 +418,7 @@ void flying_away_update(char *moby) {
         }
         break;
     }
-    if (*(unsigned char *)(moby + 0x31) != 0 && *(int *)(vars + 0x4) != -1) {
+    if (moby->in_view != 0 && *(int *)(vars + 0x4) != -1) {
         func_2EE5F0(gfx_draw_flipbook_billboard, moby);
     }
 }
@@ -449,7 +450,7 @@ typedef struct {
 
 /* The caller supplies an unused scale in F12; the body replaces it before use. */
 /* Builds two ribbon-like quads at the object with random fading colours and draws them. */
-void gfx_draw_fading_quads(char *moby, char *target, float unused_scale, int color_base, int fade_a, int fade_b) {
+void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int color_base, int fade_a, int fade_b) {
     FadingQuadsFrame frame;
     char *vars;
     long long texture;
@@ -457,7 +458,7 @@ void gfx_draw_fading_quads(char *moby, char *target, float unused_scale, int col
     long long tw;
     long long additive_blend;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
 
     fade_a = fade_a - ((int)FloatToInt(math_random_signed_float_range(0.0f, 5.0f)) << 24);
     coll_reset_box_record(&frame.rec);
@@ -485,8 +486,8 @@ void gfx_draw_fading_quads(char *moby, char *target, float unused_scale, int col
     fade_a = fade_a - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
     frame.rec.color[3] = color_base + fade_a;
 
-    frame.dir[2] = *(float *)(moby + 0xF8);
-    frame.dir[1] = *(float *)(moby + 0xF4);
+    frame.dir[2] = moby->rot[2];
+    frame.dir[1] = moby->rot[1];
     frame.dir[0] = 1.5707965f;
     frame.dir[3] = 0.0f;
     euler_to_matrix(frame.mat, frame.dir);
@@ -590,14 +591,14 @@ extern char *part_spawn_size_changing(char *pos, char *vel, int life, int color,
 /* Spawns a flash particle: jitters the position at random within the object's scaled radius, blends a
    random opaque colour toward the record's colour (rec+0x84) by the object's fade factor, and spawns it
    with a random life and speed. */
-void part_l14_spawn_flash(char *obj)
+void part_l14_spawn_flash(Moby *obj)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
-    char *rec = *(char **)(obj + 0x68);
+    char *rec = obj->pvars;
     int argb, color, life, red, green, blue;
 
-    qcopy(pos, obj + 0x10);
+    qcopy(pos, obj->position);
     pos[0] += math_random_float_range(g_flash_spread * -moby_get_state_progress(obj), g_flash_spread * moby_get_state_progress(obj));
     pos[1] += math_random_float_range(g_flash_spread * -moby_get_state_progress(obj), g_flash_spread * moby_get_state_progress(obj));
     pos[2] += math_random_float_range(g_flash_spread * -moby_get_state_progress(obj), 0.0f);

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L03_003D5360, the PAL copy of func_L03_003D11E0: the same C, where rename func_00273730 becomes func_PAL_002735D0; expr 0.016666668f becomes 0.020000001f; wrap func_002A7820(D_L03_001B0638, D_L03_001B0638_1[1]) (((i; rename func_002C16C0 becomes func_PAL_002C23B8. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -28,14 +29,14 @@ extern int math_random_int_range(int, int), math_random_int_below(int);
 extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 
 /* Emits twelve objects followed by the configured randomized particle burst. */
-void part_emit_debris_burst_pal(char *obj)
+void part_emit_debris_burst_pal(Moby *obj)
 {
     float velocity_offset[4], vector[4], particle_vector[4], vertical_velocity[4];
     float angle, radius, size, spin;
     int color, alpha, count;
     char *spawn, *particle;
 
-    vec_scale_to_length(velocity_offset, obj + 0xc0, -(g_debris_burst_back_speed*(0.020000001f)));
+    vec_scale_to_length(velocity_offset, obj->rot_rows, -(g_debris_burst_back_speed*(0.020000001f)));
     { int i = 0; float param_a, param_b;
     do {
         angle = math_random_angle();
@@ -47,7 +48,7 @@ void part_emit_debris_burst_pal(char *obj)
         FastVecAdd(vector, vector, velocity_offset);
         param_a = math_random_float_range(g_debris_burst_param_a_range, D_L03_001B0600_1[1]);
         param_b = math_random_float_range(g_debris_burst_param_b_range, D_L03_001B0608_1[1]);
-        spawn = cam_moby_create_pal(obj, 2, *(short *)(obj + 0xaa), i, obj + 0x10, obj + 0xf0, vector, 255, param_a, param_b);
+        spawn = cam_moby_create_pal(obj, 2, obj->oclass, i, obj->position, obj->rot, vector, 255, param_a, param_b);
         { char *state = *(char **)(spawn + 0x68);
         float life = g_debris_burst_life*(0.020000001f);
         *(float *)(state + 0x38) = g_debris_burst_state_value;
@@ -63,8 +64,8 @@ void part_emit_debris_burst_pal(char *obj)
         particle_vector[1] = math_random_signed_float_range(0.0f, 1.4f);
         particle_vector[2] = math_random_float_range(0.3f, 1.5f);
         *(TI128 *)(vector) = *(TI128 *)(particle_vector);
-        matrix_mul_vec3(vector, vector, obj + 0xc0);
-        FastVecAdd(vector, vector, obj + 0x10);
+        matrix_mul_vec3(vector, vector, obj->rot_rows);
+        FastVecAdd(vector, vector, obj->position);
         size = math_random_float_range(g_debris_burst_size_range, D_L03_001B0628_1[1])*210000.0f;
         spin = math_random_float_range(g_debris_burst_spin_range, D_L03_001B0620_1[1])*0.00040000002f;
         angle = math_random_float_range(0.0f, 1.0f);

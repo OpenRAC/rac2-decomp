@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int math_random_int_below(int);
 extern int g_nanotech_cooldown __attribute__((sda));
@@ -8,13 +9,13 @@ extern char *SpawnWeaponAmmoPickup(void *, int, int, int);
 
 /* Selects the object's drop kind, emits the requested count, and resets its
  * halfword at +0xB4 before handing it to the state helper. */
-void crate_drop_loot(unsigned char *self)
+void crate_drop_loot(Moby *self)
 {
-    unsigned char *data = *(unsigned char **)(self + 0x68);
+    unsigned char *data = self->pvars;
     int item = *(short *)(data + 0xC6) == 0;
     int n, i;
 
-    if (*(short *)(self + 0xAA) == MOBY_CLASS_NANOTECH_CRATE || *(short *)(self + 0xAA) == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
+    if (self->oclass == MOBY_CLASS_NANOTECH_CRATE || self->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
         item = 0;
     if (item) {
         if (g_nanotech_cooldown >= 21)
@@ -25,7 +26,7 @@ void crate_drop_loot(unsigned char *self)
             i = 2;
         SetDeathBits(self, 256, math_random_int_below(2) + i);
     } else {
-        if (*(short *)(self + 0xAA) != MOBY_CLASS_NANOTECH_CRATE && *(short *)(self + 0xAA) != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
+        if (self->oclass != MOBY_CLASS_NANOTECH_CRATE && self->oclass != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
             {
                 int kind = data[0xCB];
                 if (kind == 4)
@@ -55,13 +56,13 @@ void crate_drop_loot(unsigned char *self)
             if (n > 0) {
                 i = n;
                 do {
-                    SpawnWeaponAmmoPickup(self + 0x10, item, -1, 0);
+                    SpawnWeaponAmmoPickup(self->position, item, -1, 0);
                     --i;
                 } while (i);
             }
         }
-        if (*(short *)(self + 0xB4))
-            *(short *)(self + 0xB4) = 0;
+        if (self->bolts)
+            self->bolts = 0;
         SetDeathBits(self, 256, 0);
     }
 }

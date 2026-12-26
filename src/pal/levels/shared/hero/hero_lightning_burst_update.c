@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003F5068, the PAL copy of func_L00_003F0CC8: the same C, where rename func_0032B598 becomes func_PAL_0032CDB0; rename func_0032ABC0 becomes func_PAL_0032C3B0; rename func_0032AA30 becomes func_PAL_0032C220. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* A body whose retail bytes address its global through $gp in ordinary flow: the assembler
    only selects that form when the back end emits the .extern size directive, which the
@@ -89,22 +90,22 @@ extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
 
 /* Updates the hero lightning burst: sparks and rings grow around the hero, then everything nearby takes damage, and the effect fades out (PAL: 50 Hz). */
-void hero_lightning_burst_update_pal(char *object)
+void hero_lightning_burst_update_pal(Moby *object)
 {
     Vector point;
     DamageRequest request;
     DamageRequest *req;
-    EffectState *state = *(EffectState **)(object + 0x68);
+    EffectState *state = object->pvars;
     char **hit;
     char *satellite;
     Light *light;
     int count, remaining, i;
     float progress, first_angle, second_angle;
 
-    qcopy(object + 0x10, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
-    switch (*(unsigned char *)(object + 0x20)) {
+    qcopy(object->position, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+    switch (object->state) {
     case 0:
-        *(unsigned char *)(object + 0x20) = 1;
+        object->state = 1;
         state->timer = 50;
         state->radius = 0.0f;
         for (i = 0; i < 137; i++) {
@@ -112,7 +113,7 @@ void hero_lightning_burst_update_pal(char *object)
             g_lightning_burst_angles[i][1] = math_random_angle();
         }
     case 1:
-        *(unsigned char *)(object + 0x20) = 2;
+        object->state = 2;
     case 2:
         progress = IntToFloat(state->timer);
         progress /= IntToFloat(50);
@@ -130,7 +131,7 @@ void hero_lightning_burst_update_pal(char *object)
             part_claim_debris_piece_pal(object);
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 100;
-            *(unsigned char *)(object + 0x20) = 3;
+            object->state = 3;
             count = coll_process_hit((Vector *)&((Hero *)g_hero_state)->b[0xE0], 0, object, 0, 15.0f);
             if (count > 0) {
                 hit = g_area_hit_targets;
@@ -163,7 +164,7 @@ void hero_lightning_burst_update_pal(char *object)
         if ((state->timer & 7) == 0) part_claim_debris_piece_pal(object);
         fast_dec_word_timer(&state->timer);
         part_init_trail_sparkle_pairs_pal(object);
-        if (state->timer == 33) *(unsigned char *)(object + 0x20) = 4;
+        if (state->timer == 33) object->state = 4;
         break;
     case 4:
         if (fast_dec_word_timer(&state->timer) != 0 && state->pending == 0) {

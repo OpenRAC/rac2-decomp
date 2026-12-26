@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
 extern float g_default_l13_effect_vector;
@@ -16,14 +17,14 @@ extern void part_spawn_masked_debris_pal(char *, s32, float *, float, float, flo
 extern void DeleteMoby(char *);
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then spins a burst of four sprites and retires. */
-void spinning_sprite_burst_update_pal(char *obj)
+void spinning_sprite_burst_update_pal(Moby *obj)
 {
     V4 v;
-    s32 *rec = *(s32 **)(obj + 0x68);
+    s32 *rec = obj->pvars;
     s32 i;
     char *pos, *rot;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         v.q = 0;
         v.f[2] = 2.0f;
@@ -33,21 +34,21 @@ void spinning_sprite_burst_update_pal(char *obj)
     case 1:
         if (moby_get_hit(obj, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(obj, 2, -1);
-        *(u8 *)(obj + 0xA8) = 0xFF;
+        obj->hit_slot = 0xFF;
         return;
     case 2:
         PlayMobySound(0, 0, obj);
         part_spawn_scaled_bolts_pal(obj, 4, 0.0f);
-        pos = obj + 0xC0;
-        rot = obj + 0xF0;
-        SpawnExplosion_pal(obj + 0x10, 0, 0x19, 0x14, 0.5f, 20.0f, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0);
+        pos = obj->rot_rows;
+        rot = obj->rot;
+        SpawnExplosion_pal(obj->position, 0, 0x19, 0x14, 0.5f, 20.0f, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0);
         i = 3;
         do {
             i--;
-            *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8), 1.5707964f);
+            obj->rot[2] = FastAddRotations(obj->rot[2], 1.5707964f);
             euler_rotation_basis(pos, rot);
             part_spawn_masked_debris_pal(obj, 0xF, &g_default_l13_effect_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
-            *(short *)(obj + 0x7C) = 0;
+            obj->parts_left = 0;
         } while (i >= 0);
         DeleteMoby(obj);
         return;

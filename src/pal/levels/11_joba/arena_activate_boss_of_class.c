@@ -3,6 +3,7 @@
    func_PAL_L11_003F72D0. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_group_id_lists[];
 
@@ -14,11 +15,11 @@ extern void rotor_reset_group(u8 *);
 
 /* Finds the first free boss of the given class (chain creature or arachnoid) in the object's group,
    hands it to the object and starts it. */
-u8 *arena_activate_boss_of_class_pal(u8 *obj, s32 id) {
-    u8 *state = *(u8 **)(obj + 0x68);
+u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
+    u8 *state = obj->pvars;
     s32 index = *(s32 *)(state + 0xC0);
     u16 *cursor;
-    u8 *record;
+    Moby *record;
     u8 *list;
 
     if (index == 0xFF) {
@@ -33,9 +34,9 @@ u8 *arena_activate_boss_of_class_pal(u8 *obj, s32 id) {
         u16 value = *cursor & 0x7FFF;
         record = g_moby_l11_table + (value << 8);
 
-        if (record != 0 && record[0x20] != 0xFE && record[0x20] != 0xFD &&
-            *(s16 *)(record + 0xAA) == id && record[0x20] == 1) {
-            *(u32 *)(record + 0xB8) = (u32)obj;
+        if (record != 0 && record->state != 0xFE && record->state != 0xFD &&
+            record->oclass == id && record->state == 1) {
+            *(u32 *)&record->parent = (u32)obj;
             switch (id) {
             case 0xD4A:
                 rotor_reset_group(record);

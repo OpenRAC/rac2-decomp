@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char *g_route_polygons[];
 extern void vec_clear_128(void *);
@@ -17,8 +17,8 @@ extern int FloatToInt(float);
    at +0x1C become the words at +0x3C and +0x40. The guarded do-while with a second pointer walked beside
    the point index is the loop shape retail has. */
 /* Works out the middle and size of a path of points, plus two timing counts, when the actor is set up. */
-void path_init_bounds(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void path_init_bounds(Moby *actor) {
+    char *state = actor->pvars;
     char *entry = g_route_polygons[*(int *)state];
     float pointSum[4];
     int i;

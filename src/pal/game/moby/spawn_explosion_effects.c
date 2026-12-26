@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
@@ -51,7 +52,7 @@ extern float IntToFloat(int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* Creates an explosion at a position with sparks, flashes, smoke, debris, damage, camera shake and sound (PAL). */
-void SpawnExplosionEffects_pal(char *owner, void *direction, float *position,
+void SpawnExplosionEffects_pal(Moby *owner, void *direction, float *position,
     float radius, float damage, int sparks, int flashes, int smoke,
     float glow, float white, float cutoff, float scale, int sound, float blast,
     int shake, int debris, int quality, unsigned char channels, int flags)
@@ -65,7 +66,7 @@ void SpawnExplosionEffects_pal(char *owner, void *direction, float *position,
     if (quality == -1 && load > 1.7000000476837158f) quality = 1;
     if (!position) {
         if (!owner) return;
-        position = (float *)(owner + 0x10);
+        position = owner->position;
     }
     if (radius > 0.0f) {
         {
@@ -73,7 +74,7 @@ void SpawnExplosionEffects_pal(char *owner, void *direction, float *position,
             part_init_effect_record(&message, owner, flags, damage);
             message.kind = 2;
             message.enabled = 1;
-            message.uid = *(unsigned short *)(owner + 0xAA);
+            message.uid = (u16)owner->oclass;
             coll_process_hit(radius, position, 16, owner, &message);
         }
     }

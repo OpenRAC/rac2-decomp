@@ -16,6 +16,7 @@
  * 0x108 and flags at 0x10C. Casting the shifted alpha byte to int avoids an
  * unsigned-to-float fallback absent in retail. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -37,16 +38,16 @@ extern float g_chain_creature_ribbon_uv_v[];
 extern float g_chain_creature_ribbon_alpha_max[] NOT_SDA;
 /* The alpha range endpoint at 001B12B4 is read as float by retail. */
 /* Draws the chain as a glowing ribbon between its points and scrolls its texture. */
-void chain_creature_draw_ribbon(char *obj) {
+void chain_creature_draw_ribbon(Moby *obj) {
     float end[4], start[4], span[4], a[4], b[4], inset[4];
     struct { Quadword pos[4]; unsigned int color[4]; float uv[4][2]; unsigned long words[4]; } quad;
     Quadword corner;
     float *uv0, *uv1;
-    char *vars=*(char **)(obj+0x68);
+    char *vars=obj->pvars;
     int next, prev, following, i;
     unsigned char *flags;
     unsigned int color;
-    if (*(unsigned char *)(obj+0x20)<2) return;
+    if (obj->state<2) return;
     next=1; prev=0; flags=(unsigned char *)(vars+0x380);
     while(next<13) { int j=next-1; if(!flags[j]) break; next++; }
     while (next<12) {

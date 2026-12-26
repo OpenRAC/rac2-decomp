@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_game_flag_table[];
@@ -24,8 +25,8 @@ extern void gfx_add_draw_callback_first(void *, void *);
 
 /* Same shape as func_L02_003FF9A0: the selection moves to the next usable table entry (this
    table has 13 entries and only the record of entry 8 is checked). */
-void joba_menu_select_next(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void joba_menu_select_next(Moby *moby) {
+    char *state = moby->pvars;
     s32 i;
     Record *record;
 

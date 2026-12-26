@@ -3,6 +3,7 @@
  * state->f30, which local-alloc ties into one quantity that keeps $f2 busy as in retail. It
  * builds with tools/compiler/transformers/l17_rules.py and -frac2-keep-user-copies. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } Vec;
 typedef struct FighterState {
@@ -108,7 +109,7 @@ extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 /* Sets up the snapper's pvars and starting state on its first run. On every run it then updates
    the ground check when near the tether, applies incoming damage and picks an aim target. */
-void snapper_init_state_check_hits(char *moby)
+void snapper_init_state_check_hits(Moby *moby)
 {
     FighterState *pvars=(FighterState *)P(moby,0x68);
     char *hit_record;
@@ -134,7 +135,7 @@ void snapper_init_state_check_hits(char *moby)
         F(moby,0x2c)=F(P(moby,0x24),0x24)*0.85f;
         platform_index=pvars->platform_index;
         if((unsigned)(platform_index+1)>=2) F(moby,0x18)=F(g_moby_l17_pool+platform_index*256,0x18)+1.4f;
-        pvars->start_position.q=*(Q *)(moby+0x10);
+        pvars->start_position.q=*(Q *)moby->position;
         pvars->f110=g_snapper_init_value;
         pvars->start_position.f[3]=F(moby,0xf8);pvars->f6E8=0;pvars->f6EC=0;
 t=15.0f;pvars->f48=FloatToInt(t);pvars->f4A=FloatToInt(12.8f);
@@ -206,7 +207,7 @@ pvars->f98=0;
         if(pvars->f744) I(pvars->f744,0)=-1;
         pvars->route_node_count=path_build_route_nodes(moby,pvars->path_index,(char *)pvars+0x280,32);
     }
-    if(U(moby,0x31) && fast_vec_dist(moby+16,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);U(moby,0x6f)=22;}
+    if(U(moby,0x31) && fast_vec_dist(moby->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);U(moby,0x6f)=22;}
     hit_record=moby_get_hit(moby,0x10000,1);
     if(hit_record && P(hit_record,0x20) && (H(P(hit_record,0x20),0xaa)==0x31a /* moby class 794 */ || H(P(hit_record,0x20),0xaa)==0x1256 /* moby class 4694 */ || H(P(hit_record,0x20),0xaa)==0x1305 /* moby class 4869 */)) goto impact;
     if(U(moby,0x20)!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);

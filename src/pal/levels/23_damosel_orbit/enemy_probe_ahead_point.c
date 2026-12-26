@@ -1,10 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern int g_child_orientation_timer __attribute__((sda));
 extern char g_hero_position[];
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -35,9 +35,9 @@ extern int CollLine(void *, void *, int, int, int);
 
 /* func_PAL_L23_003C4CE8, the PAL copy of func_L23_003C1420: the same C, with the follow timer scaled to 50 Hz. */
 /* Looks for a point to move to by casting a ray ahead; on a wall hit picks a point away from it and starts a timed dodge. Returns 1 if one was found. (PAL) */
-int enemy_probe_ahead_point_pal(char *moby) {
+int enemy_probe_ahead_point_pal(Moby *moby) {
     TI128 loc[8];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int random_index;
     TI128 *hit_ptr;
     TI128 *normal_ptr;
@@ -53,10 +53,10 @@ int enemy_probe_ahead_point_pal(char *moby) {
     F(2, 1) = (float)random_index * 0.4285714626f + -1.5f;
     F(2, 2) = *(float *)(vars + 0x54) + *(float *)(vars + 0x50);
     loc[1] = loc[2];
-    FastVecScale(&loc[0], moby + 0xE0, F(0, 2));
-    FastVecAdd(&loc[0], &loc[0], moby + 0x10);
-    matrix_mul_vec3(&loc[1], &loc[1], moby + 0xC0);
-    FastVecAdd(&loc[1], &loc[1], moby + 0x10);
+    FastVecScale(&loc[0], moby->rot_rows[2], F(0, 2));
+    FastVecAdd(&loc[0], &loc[0], moby->position);
+    matrix_mul_vec3(&loc[1], &loc[1], moby->rot_rows);
+    FastVecAdd(&loc[1], &loc[1], moby->position);
     if (CollLine(&loc[0], &loc[1], 0x12, 0, 0) != 0) {
     hit_ptr = &g_coll_line_hit_point_2[2];
     normal_ptr = &loc[2];
@@ -74,7 +74,7 @@ int enemy_probe_ahead_point_pal(char *moby) {
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
     target_ptr = (TI128 *)(vars + 0x2D0);
-    FastVecAdd(target_ptr, moby + 0x10, &loc[6]);
+    FastVecAdd(target_ptr, moby->position, &loc[6]);
     dest_ptr = &loc[7];
     FastVecSub(dest_ptr, target_ptr, g_camera_position);
     vec_scale_to_length(dest_ptr, dest_ptr, g_mothership_surface_radius);
@@ -91,20 +91,20 @@ int enemy_probe_ahead_point_pal(char *moby) {
 }
 
 /* Turns the linked child part toward the hero (or toward its joint) with a timed twist and aligns it to the enemy's direction. (PAL) */
-void child_update_orientation_pal(char *moby) {
+void child_update_orientation_pal(Moby *moby) {
     TI128 hero_dir[1], joint_matrix[3], twist_a[1], back_dir[1], twist_matrix[3], back_dir_2[1];
     float zero_a, zero_b;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float heading;
     float min_speed;
     float max_speed;
     float accel;
 
-    if (*(unsigned char *)(moby + 0x95) == 2 || *(short *)(vars + 0x2A6) != 0)
+    if (moby->behavior == 2 || *(short *)(vars + 0x2A6) != 0)
         moby_transform_joint_to_world(moby, 1, *(char **)(vars + 0x2A0) + 0x10);
     else
         moby_copy_joint_transform_to_object(moby, *(char **)(vars + 0x2A0), 1, 0);
-    if (*(unsigned char *)(moby + 0x95) == 2) {
+    if (moby->behavior == 2) {
         if (*(short *)(vars + 0x2A6) == 0)
             *(int *)(vars + 0x2AC) = 0;
         FastVecSub(hero_dir, g_hero_position, *(char **)(vars + 0x2A0) + 0x10);

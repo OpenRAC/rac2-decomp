@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 #include "common.h"
@@ -12,14 +13,14 @@ extern float FastSin(float f12);
 
 /* Same body as func_L11_0044C688, with this function's own callees. */
 /* Picks a random resting spot near a point, a short way from the object, and stores it as the object's home spot. */
-void enemy_pick_random_home_spot(char *moby, TI128 *target)
+void enemy_pick_random_home_spot(Moby *moby, TI128 *target)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float f12, f13;
     if (*(s16 *)(vars + 0x286) != 0) {
         float sum, scale;
-        f12 = *(float *)(moby + 0x10) - *(float *)target;
-        f13 = *(float *)(moby + 0x14) - *(float *)((char *)target + 4);
+        f12 = moby->position[0] - *(float *)target;
+        f13 = moby->position[1] - *(float *)((char *)target + 4);
         sum = fast_arc_tan(f12, f13) + math_random_float_range(-0.78539825f, 0.78539825f);
         scale = 15.0f;
         qcopy((vars + 0x250), target);
@@ -28,8 +29,8 @@ void enemy_pick_random_home_spot(char *moby, TI128 *target)
         *(float *)(vars + 0x258) = math_random_float_range(0.0f, 4.0f) + 466.0f;
     } else {
         float sum, k;
-        f12 = *(float *)(moby + 0x10) - *(float *)target;
-        f13 = *(float *)(moby + 0x14) - *(float *)((char *)target + 4);
+        f12 = moby->position[0] - *(float *)target;
+        f13 = moby->position[1] - *(float *)((char *)target + 4);
         sum = fast_arc_tan(f12, f13);
         sum += math_random_float_range(-0.78539825f, 0.78539825f);
         k = math_random_float_range(-2.0f, 2.0f);

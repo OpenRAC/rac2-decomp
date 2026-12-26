@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_00308600 is defined in 00308600-spawn.c. */
 
@@ -146,9 +147,9 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
 extern void gfx_update_color_fade(char *, char *);
 
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out. */
-void moby_apply_hit_damage(char *object)
+void moby_apply_hit_damage(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     char *hit = moby_get_hit(object, 0x30001, 0);
     float direction[4];
 
@@ -173,7 +174,7 @@ void moby_apply_hit_damage(char *object)
             vec_add_random_offset(direction, 0.5f);
             SpawnExplosionEffects(object, direction, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            object[0x20] = 6;
+            object->state = 6;
         }
     }
     ((unsigned char *)object)[0xA8] = 0xFF;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L07_0040A6A0, the USA v2.00 copy of func_L07_00409300: the same C with one more
  * test first in case 1. */
@@ -10,12 +11,12 @@ extern void ref_L07_00409300_01(s8 *, s32, s32);
 extern void ref_L07_00409300_02(s8 *, s8 *, s32, s32, f32);
 
 /* Updates the TV screens moby: sets up in state 0, then scrolls the screens, speed depending on a mode value (v2.00). */
-void tv_l07_screens_update_us2(s8 *moby) {
+void tv_l07_screens_update_us2(Moby *moby) {
     s8 *state;
     u8 object_state;
 
-    object_state = *(u8 *)(moby + 0x20);
-    state = *(s8 **)(moby + 0x68);
+    object_state = moby->state;
+    state = moby->pvars;
     switch (object_state) {
     case 0:
         ref_L07_00409300_01(moby, 1, -1);

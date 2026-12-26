@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
@@ -22,14 +23,14 @@ extern int CollLine(char *, char *, int, char *, void *);
 /* Casts a collision line from start to end for an object, aimed along the way the object faces, and returns what it hit. */
 int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
                      f32 distance, f32 scale, s32 first, s32 second, s32 mode) {
-    char *object = owner;
+    Moby *object = owner;
     Vector direction;
     CollisionQuery query;
-    if (*(u16 *)(object + 0x34) & 0x100) {
-        qcopy(&direction, object + 0xC0);
+    if (object->flags & 0x100) {
+        qcopy(&direction, object->rot_rows);
     } else {
-        direction.f[0] = FastCos(*(float *)(object + 0xF8));
-        direction.f[1] = FastSin(*(float *)(object + 0xF8));
+        direction.f[0] = FastCos(object->rot[2]);
+        direction.f[1] = FastSin(object->rot[2]);
         direction.f[2] = 0.0f;
     }
     FastVecScale(&direction, &direction, scale);
@@ -38,6 +39,6 @@ int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
     make_hit_descriptor((char *)&query, (int)object, queryMode, distance, (Quad16 *)&direction);
     query.first = first;
     query.second = second;
-    query.objectId = *(u16 *)(object + 0xAA);
+    query.objectId = (u16)object->oclass;
     return CollLine(start, end, mode | 9, object, &query);
 }

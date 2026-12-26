@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L02_003D8D80, the PAL copy of func_L02_003D4D00: the same C, where scale 0x1F4 - *(short *)(state + 0x32A). */
 
 extern int math_random_int_below(int);
@@ -23,8 +25,8 @@ extern void chainblade_draw_blade_flares(char *);
 
 /* Advances the actor's step counter until the float at +0x20 no longer lies below the share
    (3 - step) / 3 of the count at +0x24, then latches the done flag; once only. */
-int chainblade_should_take_off_pal(char *self) {
-    char *state = *(char **)(self + 0x68);
+int chainblade_should_take_off_pal(Moby *self) {
+    char *state = self->pvars;
     short timer = *(short *)(state + 0x32E);
     int delta;
 

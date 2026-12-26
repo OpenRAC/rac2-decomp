@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     float v[4][4];           
@@ -39,7 +40,7 @@ extern void FastVecScale(float, void *, void *);
 extern void draw_world_quad(void *, void *, s32);
 
 /* Updates the spin state at +0x68 and draws the 40 spinning quads of the table around the mothership boss (PAL). */
-void gfx_draw_spinning_quad_table_pal(u8 *moby) {
+void gfx_draw_spinning_quad_table_pal(Moby *moby) {
     Quad quad;
     float matrix[12];
     float center[4];
@@ -57,11 +58,11 @@ void gfx_draw_spinning_quad_table_pal(u8 *moby) {
     s32 uv;
 
     if (g_mothership_boss_moby != 0) {
-        payload = *(Vars **)(moby + 0x68);
+        payload = moby->pvars;
         g_spinning_quad_scale = g_mothership_scale_factor * 1.1f;
         payload->angle = FastAddRotations(payload->angle, (float)g_spinning_quad_turn_speed * 0.0003490659f);
         period = g_spinning_quad_period;
-        wave = FastSin((float)(s32)(*(u16 *)(moby + 0x96) % period) * (1.0f / (float)period) * 3.1415927f);
+        wave = FastSin((float)(s32)(moby->state_time % period) * (1.0f / (float)period) * 3.1415927f);
         alpha_value = g_spinning_quad_alpha_base;
         alpha_base = alpha_value;
         alpha_value = (s32)(wave * g_spinning_quad_alpha_scale) + alpha_base;
@@ -74,9 +75,9 @@ void gfx_draw_spinning_quad_table_pal(u8 *moby) {
         quad.w[2] = 0xFF9000000260ULL;
         quad.w[0] = 0;
         VU1_addGSregister(0x47, 0x53001);
-        qcopy(matrix, moby + 0xC0);
-        qcopy(matrix + 4, moby + 0xD0);
-        qcopy(matrix + 8, moby + 0xE0);
+        qcopy(matrix, moby->rot_rows);
+        qcopy(matrix + 4, moby->rot_rows[1]);
+        qcopy(matrix + 8, moby->rot_rows[2]);
         qcopy_nc(matrix, g_mothership_boss_moby + 0xC0);
         qcopy_nc(matrix + 4, g_mothership_boss_moby + 0xD0);
         qcopy_nc(matrix + 8, g_mothership_boss_moby + 0xE0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct {
@@ -25,7 +26,7 @@ extern void FastVecAdd(void *, void *, void *);
 void UpdateJammingArrayQuadVertices(void) {
     float matrix[12];
     float rotation[12];
-    char *child;
+    Moby *child;
     int index;
 
     float *out;
@@ -49,15 +50,15 @@ void UpdateJammingArrayQuadVertices(void) {
         g_hero_part_state.output = g_level_scratch_buffer;
         out = (float *)(g_level_scratch_buffer + 0x20);
         vertex = g_hero_vertex_table[0];
-        vec_fast_to_int_helper(*(char **)(child + 0x58) + 0x10, rotation);
+        vec_fast_to_int_helper(child->cur_frame_data + 0x10, rotation);
         quaternion_to_rotation_basis(rotation, matrix);
-        scale = *(float *)(child + 0x2C) / *(float *)(*(char **)(child + 0x24) + 0x24);
+        scale = child->scale / *(float *)(child->pclass + 0x24);
         count = 3;
         do {
             matrix_mul_vec3(out, vertex, matrix);
             vertex += 4;
             FastVecScale(out, out, scale);
-            FastVecAdd(out, out, child + 0x10);
+            FastVecAdd(out, out, child->position);
             out += 4;
         } while (--count >= 0);
         *(char **)(g_hero_part_state.output + 0x68) = g_hero_part_state.parts[index];

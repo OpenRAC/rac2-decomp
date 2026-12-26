@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
@@ -53,7 +54,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 /* Rebuilds a lightning bolt along its path: each point gets a random jitter
  * (core), a copy of it is displaced by a travelling wave (wave), and every
  * second segment spawns a spark effect. */
-void lightning_rebuild_bolt_points(char *object)
+void lightning_rebuild_bolt_points(Moby *object)
 {
     Vector position;
     Vector direction;
@@ -68,7 +69,7 @@ void lightning_rebuild_bolt_points(char *object)
     float scale = g_lightning_bolt_length / (float)g_lightning_point_count;
     int i;
 
-    state = *(BoltState **)(object + 0x68);
+    state = object->pvars;
     g_lightning_start_angle = math_random_angle();
     g_lightning_l11_horizontal_phase = math_random_angle();
     g_lightning_vertical_angle = FastAddRotations(g_lightning_vertical_angle, g_lightning_vertical_angle_rate);
@@ -109,7 +110,7 @@ void lightning_rebuild_bolt_points(char *object)
         FastVecAdd(&wave[i], &wave[i], &perpendicular);
         if (i > 1 && (i == g_lightning_point_count - 1 || !(i & 1))) {
             make_hit_descriptor(effect, object, 1, 10.0f, g_identity_l11_matrix);
-            *(unsigned short *)(effect + 26) = *(unsigned short *)(object + 0xaa);
+            *(unsigned short *)(effect + 26) = (u16)object->oclass;
             CollLine(&path->points[i - 2], &path->points[i], 16, object, effect);
         }
     }

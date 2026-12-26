@@ -5,6 +5,7 @@
    the 20 is a local set before it, which lets i * spacing still reduce to a counter. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_origin_vec[];
 extern float g_group_release_speed_min_a[] SDATA(D_L19_001B1ECC);
@@ -22,7 +23,6 @@ extern int g_group_release_fade_param_a[] SDATA(D_L19_001B1EFC);
 extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int math_random_int_below(int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_random_direction(float *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern void FastVecSub(void *, void *, void *);
@@ -34,7 +34,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Spawns the flickering glow sprites of a pickup object, and sometimes sparks, trailing toward the player (PAL: 50 Hz timings). */
-void EmitGrelbinGlowSprites_pal(char *moby)
+void EmitGrelbinGlowSprites_pal(Moby *moby)
 {
     float origin[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
@@ -43,9 +43,9 @@ void EmitGrelbinGlowSprites_pal(char *moby)
     float step[4] __attribute__((aligned(16)));
     int i, color, alpha, spacing;
 
-    if (*(short *)(moby + 0xAA) == 0x11C7) {
-        vec_scale_to_length(point, moby + 0xE0, 1.5f);
-        FastVecAdd(origin, moby + 0x10, point);
+    if (moby->oclass == 0x11C7) {
+        vec_scale_to_length(point, moby->rot_rows[2], 1.5f);
+        FastVecAdd(origin, moby->position, point);
     } else {
         moby_transform_joint_to_world(moby, 0, origin);
     }
@@ -80,7 +80,7 @@ void EmitGrelbinGlowSprites_pal(char *moby)
         if (i & 1)
             alpha = 255 - alpha;
         part_spawn_fading(point, color, alpha, g_group_release_fade_param_b[0], g_group_release_fade_param_a[0], 2, 0,
-                      (IntToFloat(i) + 3.0f) * (*(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24)));
+                      (IntToFloat(i) + 3.0f) * (moby->scale / *(float *)(moby->pclass + 0x24)));
         FastVecAdd(point, point, step);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float pad[32]; float x, y, z; } Target;
 extern Target g_hero_state;
@@ -24,46 +25,46 @@ extern void moby_update_eased_node(void *, void *, int, float, float);
 
 /* Updates a moby of class 2154. It turns its head to follow the hero while the hero is close,
    plays a looping effect while it turns, and removes itself when hit. */
-void hero_tracking_head_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void hero_tracking_head_update(Moby *moby) {
+    u8 *vars = moby->pvars;
     float yaw = 0, pitch = 0;
     float acceleration, damping;
     float half_pitch, half_yaw;
 
-    *(u16 *)(moby + 0x34) |= 4;
-    switch (moby[0x20]) {
+    moby->flags |= 4;
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         yaw = 0;
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 16.0f) {
-            moby[0x20] = 2;
-            if (moby[0x43] != 1)
+        if (vec_distance_xy(moby->position, g_hero_position) < 16.0f) {
+            moby->state = 2;
+            if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 30);
         }
         if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)(vars + 0x110))
             moby_set_state(moby, 3, -1);
-        moby[0xA8] = 255;
+        moby->hit_slot = 255;
         break;
     case 2: {
         float *target;
 
-        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero_state.x - *(float *)(moby + 0x10), g_hero_state.y - *(float *)(moby + 0x14)), *(float *)(moby + 0xF8)), 1.5707964897155762f);
+        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero_state.x - moby->position[0], g_hero_state.y - moby->position[1]), moby->rot[2]), 1.5707964897155762f);
         target = &g_hero_state.x;
-        pitch = fast_arc_tan(vec_distance_xy(target, moby + 0x10), *(float *)(moby + 0x18) - g_hero_state.z);
-        if (vec_distance_xy(moby + 0x10, target) > 20.0f) {
-            moby[0x20] = 1;
-            if (moby[0x43] != 0)
+        pitch = fast_arc_tan(vec_distance_xy(target, moby->position), moby->position[2] - g_hero_state.z);
+        if (vec_distance_xy(moby->position, target) > 20.0f) {
+            moby->state = 1;
+            if (moby->next_seq != 0)
                 anim_start_blended(moby, 0, 0, 30);
         }
         if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)(vars + 0x110))
             moby_set_state(moby, 3, -1);
-        moby[0xA8] = 255;
+        moby->hit_slot = 255;
         break;
     }
     case 3:
-        moby_l00_spawn_child(moby, 0x1132, moby[0x30]);
+        moby_l00_spawn_child(moby, 0x1132, moby->update_dist);
         PlayMobySound(0, 0, moby);
         {
             int effect_id = *(int *)(vars + 0x114);
@@ -108,5 +109,5 @@ void hero_tracking_head_update(u8 *moby) {
     moby_update_eased_node(moby, vars, 0, acceleration, damping);
     moby_update_eased_node(moby, vars + 0x80, 1, acceleration, damping);
     func_002A0F48(moby);
-    *(float *)(moby + 0xC) = g_tracking_head_value;
+    moby->bsphere[3] = g_tracking_head_value;
 }

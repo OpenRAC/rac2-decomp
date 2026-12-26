@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int BossQuadword __attribute__((mode(TI)));
 extern u8 *g_beam_definition_table;
@@ -12,7 +13,6 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float fast_arc_tan(float, float);
-extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(u8 *, u8 *);
 extern void moby_set_state(u8 *, int, int);
 extern void vec_store_helper(void *);
@@ -24,33 +24,33 @@ extern void DeleteMoby(void *), func_002A0F48(void *);
 extern void debris_l16_piece_update(u8 *);
 
 /* Creates an aimed projectile or a random trajectory across the arena. */
-u8 *snivelak_spawn_rock_projectile(u8 *moby, int aimed)
+u8 *snivelak_spawn_rock_projectile(Moby *moby, int aimed)
 {
     float position[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
-    u8 *object = CreateMoby(0x9b0);
+    u8 *state = moby->pvars;
+    Moby *object = CreateMoby(0x9b0);
     u8 *motion;
     float angle;
     if (object) {
         moby_init_child_from_parent(object, moby);
         moby_set_state(object, 0, -1);
-        motion = *(u8 **)(object + 0x68);
+        motion = object->pvars;
         if (aimed) {
-            *(BossQuadword *)(object + 0x10) = *(BossQuadword *)g_camera_l16_position;
-            *(float *)(object + 0x18) += 20.0f;
-            angle = FastAddRotations(fast_arc_tan(*(float *)(*(u8 **)(state + 0x24c) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x24c) + 0x14) - *(float *)(object + 0x14)), 1.5707964f);
+            *(BossQuadword *)object->position = *(BossQuadword *)g_camera_l16_position;
+            object->position[2] += 20.0f;
+            angle = FastAddRotations(fast_arc_tan(*(float *)(*(u8 **)(state + 0x24c) + 0x10) - object->position[0], *(float *)(*(u8 **)(state + 0x24c) + 0x14) - object->position[1]), 1.5707964f);
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
             position[1] = FastSin(angle) * g_snivelak_rock_spawn_radius;
             position[2] = 0.0f;
-            FastVecAdd(position, position, moby + 0x10);
+            FastVecAdd(position, position, moby->position);
             position[2] = *(float *)(state + 0x264) + g_snivelak_rock_spawn_height;
             *(BossQuadword *)(motion + 0x10) = *(BossQuadword *)position;
-            FastVecSub(target, position, object + 0x10);
+            FastVecSub(target, position, object->position);
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);
             *(int *)(motion + 0x30) = FloatToInt(g_snivelak_rock_flight_time * 1.2f);
         } else {
-            u8 *scatterState = *(u8 **)(moby + 0x68);
+            u8 *scatterState = moby->pvars;
             vec_store_helper(position);
             position[0] = math_random_float_range(-1.0f, 1.0f);
             position[2] = math_random_float_range(-1.0f, 1.0f);
@@ -63,14 +63,14 @@ u8 *snivelak_spawn_rock_projectile(u8 *moby, int aimed)
             position[3] = 3.0f;
             if (fast_bsphere_check(position, 255.0f) != -1) { DeleteMoby(object); return 0; }
             transform_vector(target, target, g_beam_definition_table + *(int *)(scatterState + 0x19c) * 128);
-            *(BossQuadword *)(object + 0x10) = *(BossQuadword *)position;
+            *(BossQuadword *)object->position = *(BossQuadword *)position;
             *(BossQuadword *)(motion + 0x10) = *(BossQuadword *)target;
             FastVecSub(motion, target, position);
             FastVecScale(motion, motion, 0.0016666667f);
             *(int *)(motion + 0x30) = 600;
         }
-        *(float *)(object + 0xf8) = fast_arc_tan(*(float *)motion, *(float *)(motion + 4));
-        *(void (**)(u8 *))(object + 0x64) = debris_l16_piece_update;
+        object->rot[2] = fast_arc_tan(*(float *)motion, *(float *)(motion + 4));
+        *(void (**)(u8 *))&object->update = debris_l16_piece_update;
         func_002A0F48(object);
     }
     return object;

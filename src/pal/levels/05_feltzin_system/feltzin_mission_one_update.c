@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
 
@@ -31,12 +32,12 @@ extern void feltzin_mission_reward_update_pal(char *, int);
 
 /* func_PAL_L05_004262B0, the PAL copy of func_L05_00420A88: the same C, where the 25 frame timer
  * becomes 21 (25 at 50 Hz) and the timer arm also calls func_002AD7B8(6). */
-void feltzin_mission_one_update_pal(char *actor)
+void feltzin_mission_one_update_pal(Moby *actor)
 {
     Vector pos_a;
     Vector pos_b;
     Vector pos_c;
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     char **object_list;
     int count;
     int saved_count2;
@@ -79,7 +80,7 @@ void feltzin_mission_one_update_pal(char *actor)
         pos_a.q = 0;
         pos_b.q = 0;
         pos_c.q = 0;
-        actor[0x20] = 3;
+        actor->state = 3;
         pos_a.f[0] = 593.5f;
         pos_a.f[1] = 599.0f;
         pos_a.f[2] = 566.0f;

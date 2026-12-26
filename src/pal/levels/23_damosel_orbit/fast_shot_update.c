@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct Hit {
     u8 pad00[0x18];
@@ -32,27 +29,27 @@ extern void part_draw_sign_band_sparkles(u8 *);
 
 /* Per-frame handler of a moving object: steps the state-0 object by its velocity, bounces or
    finishes on a hit, and in every other state rotates the two matrices and clamps the counter. */
-void fast_shot_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void fast_shot_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     float move[4];
     Hit hit1;
     float shot_vec[4];
     Hit hit2;
     s32 frame_counter;
 
-    if (moby[0xBC] == 0) {
+    if (moby->unk_BC == 0) {
         *(s32 *)(vars + 0x24) = *(s32 *)(vars + 0x24) + 1;
         if (*(s32 *)(vars + 0x24) > 0xF0) {
-            if (moby[0xBC] == 0) {
+            if (moby->unk_BC == 0) {
                 moby_set_state(moby, 1, -1);
             }
         }
-        switch (moby[0x20]) {
+        switch (moby->state) {
         case 0:
-            FastVecAdd(move, moby + 0x10, vars);
+            FastVecAdd(move, moby->position, vars);
             make_hit_descriptor(&hit1, moby, 0x80003, vars, *(float *)(vars + 0x14));
-            hit1.f1A = *(u16 *)(moby + 0xAA);
-            if (CollLine(moby + 0x10, move, 0, moby, 0) != 0 || coll_test_point(moby + 0x10, 0, moby, 0.3f) != 0) {
+            hit1.f1A = (u16)moby->oclass;
+            if (CollLine(moby->position, move, 0, moby, 0) != 0 || coll_test_point(moby->position, 0, moby, 0.3f) != 0) {
                 u8 *ray_hit = g_last_ray_hit;
 
                 if (*(u8 **)(ray_hit + 0x18) != 0) {
@@ -65,13 +62,13 @@ void fast_shot_update_pal(u8 *moby) {
                         shot_vec[3] = 5627.9248046875f;
                         make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, *(float *)(vars + 0x14));
                         hit2.f19 = 1;
-                        hit2.f1A = *(u16 *)(moby + 0xAA);
+                        hit2.f1A = (u16)moby->oclass;
                         hit2.f18 = 0;
                         if (*(s32 *)(ray_hit + 0x18) == g_hero_moby) {
                             snd_start_in_slot(0x20, 0, 0);
                         }
-                        coll_process_hit(0.6f, moby + 0x10, 0, moby, &hit2);
-                        if (moby[0xBC] == 0) {
+                        coll_process_hit(0.6f, moby->position, 0, moby, &hit2);
+                        if (moby->unk_BC == 0) {
                             moby_set_state(moby, 1, -1);
                         }
                         return;
@@ -83,28 +80,28 @@ void fast_shot_update_pal(u8 *moby) {
                     shot_vec[3] = 5627.9248046875f;
                     make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, *(float *)(vars + 0x14));
                     hit2.f19 = 1;
-                    hit2.f1A = *(u16 *)(moby + 0xAA);
+                    hit2.f1A = (u16)moby->oclass;
                     hit2.f18 = 0;
-                    if (moby[0xBC] == 0) {
+                    if (moby->unk_BC == 0) {
                         moby_set_state(moby, 1, -1);
                     }
                     return;
                 }
             }
-            if (moby[0xBC] == 0) {
-                *(TI128 *)(moby + 0x10) = *(TI128 *)move;
+            if (moby->unk_BC == 0) {
+                *(TI128 *)moby->position = *(TI128 *)move;
             }
             FastVecScale(shot_vec, vars, -0.5f);
             vec_clear_128(&hit2);
             break;
         case 1:
-            SpawnExplosion(moby + 0x10, 0, 25, 25, 25, 25, 0, 0, 1.0f, 20.0f, 1, 0, 0, 0);
+            SpawnExplosion(moby->position, 0, 25, 25, 25, 25, 0, 0, 1.0f, 20.0f, 1, 0, 0, 0);
             DeleteMoby(moby);
             return;
         }
     }
-    math_apply_axis_rotation_to_quat(moby + 0xE0, moby + 0xE0, moby + 0xD0, g_fast_shot_spin_degrees * 0.017453294f);
-    math_apply_axis_rotation_to_quat(moby + 0xC0, moby + 0xC0, moby + 0xD0, g_fast_shot_spin_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_fast_shot_spin_degrees * 0.017453294f);
+    math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_fast_shot_spin_degrees * 0.017453294f);
     gfx_add_draw_callback_third((void *)part_draw_sign_band_sparkles, moby);
     frame_counter = *(s32 *)(vars + 0x2C) + 2;
     *(s32 *)(vars + 0x2C) = frame_counter;

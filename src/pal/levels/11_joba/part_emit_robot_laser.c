@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L11_0044C6C0, the PAL copy of func_L11_00446C78: the same C, where expr 0.016666668f becomes 0.020000001f; wrap func_002A7820(D_L11_001B1918[0], D_L11_001B1918[1]) (((. */
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
@@ -28,10 +29,10 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, s32, s32, s32)
    The bounds share their measured parameter block; offset reads retain the
    absolute form while the separate scalar scale bound uses small data.
    func_002C3150 keeps the EE integer and FP argument banks in order. */
-void part_emit_robot_laser_pal(char *object)
+void part_emit_robot_laser_pal(Moby *object)
 {
     float position[4], velocity[4];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float *p = (float *)(state + 0xB0);
     int i, j;
     float angle, radius, scale;

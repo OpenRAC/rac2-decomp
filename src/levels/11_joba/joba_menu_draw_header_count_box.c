@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef short s16;
 
 extern void joba_menu_draw_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
@@ -51,7 +49,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 }
 
 /* Draws the Joba menu header and the count box with its message. */
-void joba_menu_draw_header_count_box(char *moby) {
+void joba_menu_draw_header_count_box(Moby *moby) {
     char boxBuf[0x20];
     char lineBuf[0x70];
     char *state;
@@ -62,7 +60,7 @@ void joba_menu_draw_header_count_box(char *moby) {
 
     joba_menu_draw_help_prompts(moby, 0);
     half = 0.5f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     text = (char *)GetLocalizedString(0x2F45);
     one = 1;
     scale = g_hud_label_y_param;

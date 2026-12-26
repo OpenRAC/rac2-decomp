@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 
@@ -23,16 +23,16 @@ extern void *F6eb4f363_FUN_002BF728(char *object, char *local, float amount, flo
 /* func_00304AD0 uses the profile in 00304AD0-g8-qcopy.c. */
 
 /* Gives a nearby object a small random push each frame, unless a random check says to skip it (PAL copy). */
-void projectile_apply_random_push_2_pal(char *object)
+void projectile_apply_random_push_2_pal(Moby *object)
 {
     char local[16];
     float base;
-    int value = *(int *)(object + 104);
+    int value = (int)object->pvars;
 
     if (F6eb4f363_FUN_002A77E0(4))
         return;
-    base = F6eb4f363_FUN_002A90F8(object + 16, local);
+    base = F6eb4f363_FUN_002A90F8(object->position, local);
     F6eb4f363_FUN_00282D30(local, value, 0.25f);
-    F6eb4f363_FUN_002BF728(object + 16, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
+    F6eb4f363_FUN_002BF728(object->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
 }
 

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
@@ -30,7 +31,6 @@ typedef struct {
     float p2[4];
 } TrailMoby;
 extern void gravity_get_up_direction(void *, void *, int);
-extern TrailMoby *CreateMoby(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
@@ -89,21 +89,21 @@ extern void QueueMobyImpact(void *, void *);
 extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
 /* Checks a projectile's path for a hit, queues the impact on the target and explodes the projectile. (PAL) */
-void projectile_check_hit_explode_pal(u8 *moby, u8 *prev_pos) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
+    u8 *vars = moby->pvars;
     u8 vec[16] __attribute__((aligned(16)));
     u8 ev[0x30] __attribute__((aligned(16)));
     u8 buf[16] __attribute__((aligned(16)));
-    u8 *target;
+    Moby *target;
 
-    if (CollLine(prev_pos, moby + 0x10, 0, moby, 0) == 0) {
+    if (CollLine(prev_pos, moby->position, 0, moby, 0) == 0) {
         return;
     }
     target = g_projectile_hit_info.target;
     if (target == 0) {
         return;
     }
-    if (*(s16 *)(target + 0xAA) == 0xEDD || *(s16 *)(target + 0xAA) == 0xE0B) {
+    if (target->oclass == 0xEDD || target->oclass == 0xE0B) {
         return;
     }
     if (target == g_hero_moby && !(*(f32 *)(vars + 0x1C) < 50.0f)) {
@@ -116,13 +116,13 @@ void projectile_check_hit_explode_pal(u8 *moby, u8 *prev_pos) {
     make_hit_descriptor(ev, moby, 0x8B0003, vec, *(f32 *)(vars + 0x1C));
     ev[0x18] = 5;
     ev[0x19] = 3;
-    *(u16 *)(ev + 0x1A) = *(u16 *)(moby + 0xAA);
+    *(u16 *)(ev + 0x1A) = (u16)moby->oclass;
     QueueMobyImpact(g_projectile_hit_info.target, ev);
-    part_start_random_scale_effect_pal(moby + 0x10, 10, 1);
+    part_start_random_scale_effect_pal(moby->position, 10, 1);
     if (g_projectile_hit_info.target == 0) {
-        qcopy(buf, moby + 0x10);
+        qcopy(buf, moby->position);
         part_start_random_scale_effect_pal(buf, 15, 0);
     }
-    moby[0x20] = 2;
+    moby->state = 2;
 }
 

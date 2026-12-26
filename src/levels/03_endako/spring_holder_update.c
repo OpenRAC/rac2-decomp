@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(char *, s32, s32);
 extern void DeleteMoby(char *);
@@ -6,7 +7,6 @@ extern s32 PlayMobySound(s32, s32, char *);
 extern void FastVecSub(char *, char *, char *);
 extern f32 FastVecLength(char *);
 extern void math_approach_target_with_braking(f32 *, f32, f32, f32, f32);
-extern void moby_transform_joint_to_world(char *, s32, void *);
 extern void FastVecAdd(char *, char *, char *);
 extern s32 path_push_point_away(s32, char *, char *, f32);
 extern void vec_clear_128(char *);
@@ -37,10 +37,10 @@ extern void func_002A0F48(char *);
 
 /* Updates the held object, vertical spring motion and three track scales. */
 /* Per-frame update of moby class 2378: a platform that holds an object, bobs up and down on a spring and lowers it onto the ground or another moby. */
-void spring_holder_update(char *moby)
+void spring_holder_update(Moby *moby)
 {
     char buf[0x30] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     s32 i, landed;
     f32 height, distance, length;
@@ -49,18 +49,18 @@ void spring_holder_update(char *moby)
         *(s32 *)(*(char **)(vars + 0xF0) + 0x98) = 0;
     }
     FastDecTimer(vars + 0x104);
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         g_spring_holder_params[0] = -1.0f;
-        *(s32 *)(moby + 0x9C) = 1;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 4) & ~0x400;
+        moby->ray_collision = 1;
+        moby->flags = (moby->flags | 4) & ~0x400;
         *(s32 *)(vars + 0x10C) = 0;
         *(s32 *)(vars + 0x108) = -1;
         vec_clear_128(vars + 0xE0);
-        *(f32 *)(vars + 0xF8) = *(f32 *)(moby + 0x18);
-        qcopy(buf, moby + 0x10);
+        *(f32 *)(vars + 0xF8) = moby->position[2];
+        qcopy(buf, moby->position);
         *(f32 *)(buf + 8) += 20.0f;
-        qcopy(buf + 0x10, moby + 0x10);
+        qcopy(buf + 0x10, moby->position);
         *(f32 *)(buf + 0x18) += 1.0f;
         if (!CollLine(buf + 0x10, buf, 0, moby, 0)) {
             DeleteMoby(moby);
@@ -74,7 +74,7 @@ void spring_holder_update(char *moby)
         break;
     case 1:
     case 2: {
-        if (*(u8 *)(moby + 0x20) == 2) {
+        if (moby->state == 2) {
             if (g_pad_held_flags[0] & 0xE0) {
                 if (*(char **)(vars + 0xF0)) {
                     switch (*(s16 *)((*(char **)(vars + 0xF0)) + 0xAA)) {
@@ -97,12 +97,12 @@ void spring_holder_update(char *moby)
                 }
             } else if (*(s16 *)(vars + 0x106)) {
                 *(s16 *)(vars + 0x106) = 0;
-                *(u16 *)(moby + 0x34) &= ~0x400;
+                moby->flags &= ~0x400;
                 moby_set_state(moby, 1, -1);
             }
         }
         math_approach_target_with_braking((f32 *)(vars + 0xE8),
-            *(f32 *)(vars + 0xF4) + g_spring_holder_offset - *(f32 *)(moby + 0x18),
+            *(f32 *)(vars + 0xF4) + g_spring_holder_offset - moby->position[2],
             0.0027777778f, 0.0027777778f, 0.16666667f);
         math_step_value_toward_target((f32 *)(vars + 0xFC), (f32 *)(vars + 0x100),
             0.0f, 0.0027777778f, 0.0027777778f, 0.33333334f);
@@ -110,7 +110,7 @@ void spring_holder_update(char *moby)
         break;
     }
     case 3: {
-        char *contact;
+        Moby *contact;
 
         *(f32 *)(vars + 0x100) -= g_spring_holder_decay_rate * 0.00027777778f;
         *(f32 *)(vars + 0xFC) += *(f32 *)(vars + 0x100);
@@ -124,9 +124,9 @@ void spring_holder_update(char *moby)
             contact = g_collision_hit_result[0];
             landed = 1;
             if (contact) {
-                switch (*(s16 *)(contact + 0xAA)) {
+                switch (contact->oclass) {
                 case 0xB85 /* moby class 2949 */:
-                    height = *(f32 *)(contact + 0x18) + 2.7f;
+                    height = contact->position[2] + 2.7f;
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
                     } else {
@@ -135,20 +135,20 @@ void spring_holder_update(char *moby)
                     }
                     break;
                 case 0xCFC /* moby class 3324 */: {
-                    f32 height = *(f32 *)(contact + 0x18) + 2.7f;
+                    f32 height = contact->position[2] + 2.7f;
 
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
                     } else {
                         *(f32 *)(vars + 0xFC) += height - *(f32 *)(buf + 8);
-                        if (*(u8 *)(contact + 0x20) < 2) {
+                        if (contact->state < 2) {
                             *(char **)(vars + 0xF0) = contact;
                         }
                     }
                     break;
                 }
                 case MOBY_CLASS_MEGACORP_LASER_BOT:
-                    height = *(f32 *)(contact + 0x18) + 2.0f;
+                    height = contact->position[2] + 2.0f;
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
                     } else {
@@ -202,8 +202,8 @@ void spring_holder_update(char *moby)
         FastVecSub(vars + 0xE0, buf, buf + 0x10);
         *(s32 *)(vars + 0xE8) = 0;
         vec_clamp_length(vars + 0xE0, *(f32 *)(buf + 0x20));
-        FastVecAdd(moby + 0x10, moby + 0x10, vars + 0xE0);
-        path_push_point_away(*(s32 *)vars, moby + 0x10, moby + 0x10, 1.25f);
+        FastVecAdd(moby->position, moby->position, vars + 0xE0);
+        path_push_point_away(*(s32 *)vars, moby->position, moby->position, 1.25f);
         if (fast_vec_dist(buf + 0x10, buf) < 0.01f) {
             moby_set_state(moby, 2, -1);
             *(s32 *)(vars + 0xE8) = 0;
@@ -234,9 +234,9 @@ void spring_holder_update(char *moby)
             if (length < g_spring_holder_length_limits[j]) {
                 length = g_spring_holder_length_limits[j];
             }
-            *(f32 *)(vars + 0x58 + j * 0x40) = length * 1024.0f / *(f32 *)(moby + 0x2C);
+            *(f32 *)(vars + 0x58 + j * 0x40) = length * 1024.0f / moby->scale;
         }
     }
     func_002A0F48(moby);
-    *(f32 *)(moby + 0xC) *= 4.0f;
+    moby->bsphere[3] *= 4.0f;
 }

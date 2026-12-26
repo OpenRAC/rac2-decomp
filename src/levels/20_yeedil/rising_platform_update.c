@@ -7,6 +7,7 @@
  * Built -G8 (D_001A79F0 through $gp).  The entry byte is read at each use rather than
  * kept in a variable: that is what gives the row sum retail's register. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -25,35 +26,35 @@ extern void moby_set_state(char *, int, int);
 extern void FastVecSub(void *, void *, void *);
 
 /* Update handler for moby class 4739: lifts the object upward when it is triggered, then holds it at the top. */
-void rising_l20_platform_update(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void rising_l20_platform_update(Moby *moby) {
+    char *state = moby->pvars;
     TI128 old_pos, old_rot, move_delta;
 
-    qcopy(&old_pos, moby + 0x10);
-    qcopy(&old_rot, moby + 0xF0);
-    switch (*(u8 *)(moby + 0x20)) {
+    qcopy(&old_pos, moby->position);
+    qcopy(&old_rot, moby->rot);
+    switch (moby->state) {
     case 0:
         *(float *)(state + 0x90) = 0.0f;
-        qcopy(state + 0x60, moby + 0x10);
-        qcopy(state + 0x70, moby + 0xF0);
-        if ((*(u8 *)(moby + 0xB0) != 0xFF && *(u32 *)(state + 0x8C) != 0
-             && (g_moby_group_flags[g_current_map_index][*(u8 *)(moby + 0xB0)] & 0x80))
+        qcopy(state + 0x60, moby->position);
+        qcopy(state + 0x70, moby->rot);
+        if ((moby->mission != 0xFF && *(u32 *)(state + 0x8C) != 0
+             && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (*(int *)(state + 0x88) != -1
                 && coll_point_inside_region(g_hero_position, *(int *)(state + 0x88)) != 0)) {
             float base = *(float *)(state + 0x68);
             float rise = *(float *)(state + 0x80);
 
-            *(u16 *)(moby + 0x34) |= 2;
-            *(float *)(moby + 0x18) = base + rise;
+            moby->flags |= 2;
+            moby->position[2] = base + rise;
             moby_set_state(moby, 3, -1);
         } else {
             moby_set_state(moby, 1, -1);
         }
         break;
     case 1:
-        if (*(u8 *)(moby + 0xBC) != 0 || flag_is_third_pending_set(moby) != 0
-            || (*(u8 *)(moby + 0xB0) != 0xFF && *(u32 *)(state + 0x8C) != 0
-                && (g_moby_group_flags[g_current_map_index][*(u8 *)(moby + 0xB0)] & 0x80))
+        if (moby->unk_BC != 0 || flag_is_third_pending_set(moby) != 0
+            || (moby->mission != 0xFF && *(u32 *)(state + 0x8C) != 0
+                && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (*(int *)(state + 0x88) != -1
                 && coll_point_inside_region(g_hero_position, *(int *)(state + 0x88)) != 0)) {
             moby_set_state(moby, 2, -1);
@@ -69,14 +70,14 @@ void rising_l20_platform_update(char *moby) {
         baseline = *(float *)(state + 0x68);
         progress *= amplitude;
         baseline += progress;
-        *(float *)(moby + 0x18) = baseline;
+        moby->position[2] = baseline;
         if (*(float *)(state + 0x90) >= 1.0f)
             moby_set_state(moby, 3, -1);
         break;
     }
     }
-    if (*(u8 *)(moby + 0x20) < 3) {
-        FastVecSub(&move_delta, moby + 0x10, &old_pos);
-        mat_combine_and_store(state + 0x20, &move_delta, &old_rot, moby + 0xF0);
+    if (moby->state < 3) {
+        FastVecSub(&move_delta, moby->position, &old_pos);
+        mat_combine_and_store(state + 0x20, &move_delta, &old_rot, moby->rot);
     }
 }

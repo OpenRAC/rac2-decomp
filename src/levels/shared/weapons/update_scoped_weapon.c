@@ -1,5 +1,6 @@
 /* Scoped weapon update: targeting, zoom, firing, reload and muzzle light. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; } Hero;
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
@@ -63,7 +64,6 @@ extern float IntToFloat(int);
 extern int subtitle_request_voice_line(int, int);
 extern int gfx_add_point_light(float, void *, u32, float);
 extern void gfx_free_point_light(s32);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended(void *, int, int, int);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern float *moby_get_private_value_0(void *);
@@ -88,9 +88,9 @@ extern void beam_clear_particle_pool(int);
 #define GAME ((GameState *)D_00138180)
 
 /* Per-frame update for the Pulse Rifle moby: lets the player zoom in, aim, fire and reload, and flashes the muzzle light. */
-void UpdateScopedWeapon(u8 *moby)
+void UpdateScopedWeapon(Moby *moby)
 {
-    ScopeState *st = *(ScopeState **)(moby + 0x68);
+    ScopeState *st = moby->pvars;
     float saved[4];
     float muzzle[4];
     float offset[4];
@@ -98,7 +98,7 @@ void UpdateScopedWeapon(u8 *moby)
     int fire;
 
     if (HERO->i[0x1244 / 4] == 3) {
-        if (moby[0x20] == 0)
+        if (moby->state == 0)
             return;
         g_zoom_fov_value_b = g_zoom_saved_param_a;
         g_zoom_fov_value_c = g_zoom_saved_param_b;
@@ -113,9 +113,9 @@ void UpdateScopedWeapon(u8 *moby)
         return;
     }
     if (HERO->i[0x2294 / 4] == 0x6F) {
-        if (moby[0x20] == 4)
+        if (moby->state == 4)
             return;
-        moby[0x20] = 4;
+        moby->state = 4;
         if (st->light >= 0)
             gfx_free_point_light(st->light);
         st->light = -1;
@@ -127,12 +127,12 @@ void UpdateScopedWeapon(u8 *moby)
         gfx_update_frame_time_scales(1);
         return;
     }
-    if (moby[0x20] == 4)
-        moby[0x20] = 1;
-    qcopy(saved, moby + 0x10);
-    if (moby[0x42] == moby[0x43] && (moby[0x60] & 2))
+    if (moby->state == 4)
+        moby->state = 1;
+    qcopy(saved, moby->position);
+    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
-    if (HERO->i[0x1500 / 4] != 0 && moby[0x20] != 0) {
+    if (HERO->i[0x1500 / 4] != 0 && moby->state != 0) {
         if (g_frame_l00_counter & 4) {
             st->target = 0;
             st->locked = 0;
@@ -163,12 +163,12 @@ void UpdateScopedWeapon(u8 *moby)
                           0, 0x27, 0.0f, -1, 90.0f, 4);
         }
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0: {
         float max;
         st->zoomed = 0;
         st->reload = 0.36666667f;
-        moby[0x20] = 3;
+        moby->state = 3;
         max = fast_arc_tan(1.0f, g_fast_math_ratio[0]) * 2.0f;
         st->zoom_max = max;
         st->zoom = max + (0.17453295f - max) * 0.25f;
@@ -185,8 +185,8 @@ void UpdateScopedWeapon(u8 *moby)
         st->hud = -1;
         st->model = AcquireEntitySlot(moby, 0, &found);
         if (found == 0) {
-            char *record = level_get_slot_body(*(s16 *)(moby + 0xAA), st->model);
-            int *size = level_get_slot_header(*(s16 *)(moby + 0xAA), st->model);
+            char *record = level_get_slot_body(moby->oclass, st->model);
+            int *size = level_get_slot_header(moby->oclass, st->model);
             st->record = record;
             *size = mem_round_up_to_16(record + 0x2300) - (int)record;
         }
@@ -265,7 +265,7 @@ void UpdateScopedWeapon(u8 *moby)
                 start_equipped_item_animation();
                 st->hud = actuator_play_waves(g_scoped_weapon_rumble_waves);
                 st->fire_timer = 2;
-                moby[0x20] = 2;
+                moby->state = 2;
                 anim_start_blended(moby, 2, 0, 0);
             } else {
                 PlayMobySound(1, 0, moby);
@@ -296,14 +296,14 @@ void UpdateScopedWeapon(u8 *moby)
                 WeaponEntry *weapon = &g_weapon_l00_table[g_beam_weapon_index[0]];
                 st->reload = 1.0f / weapon->rate;
             }
-            moby[0x20] = 3;
+            moby->state = 3;
             if (++st->shots == 5)
                 subtitle_request_voice_line(0x9F3, 0x4A);
         }
         break;
     case 3:
         if (fast_dec_float_timer(&st->reload) != 0)
-            moby[0x20] = 1;
+            moby->state = 1;
         break;
     }
     if (st->flash != 0) {
@@ -313,12 +313,12 @@ void UpdateScopedWeapon(u8 *moby)
             st->light = -1;
         } else {
             if (st->light == -1)
-                st->light = gfx_add_point_light(15.0f, moby + 0x10, 0x7F608060, 0.0f);
+                st->light = gfx_add_point_light(15.0f, moby->position, 0x7F608060, 0.0f);
             if (st->light >= 0) {
                 float flash_fraction;
                 if (HERO->h[0x24EC / 2] == 1) {
                     moby_transform_joint_to_world(moby, 0, muzzle);
-                    vec_scale_to_length(offset, moby + 0xD0, -1.5f);
+                    vec_scale_to_length(offset, moby->rot_rows[1], -1.5f);
                 } else {
                     moby_transform_joint_to_world(moby, 0, muzzle);
                     vec_scale_to_length(offset, &HERO->f[0x760 / 4], 1.5f);

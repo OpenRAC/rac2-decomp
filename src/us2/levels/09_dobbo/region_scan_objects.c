@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L09_003E46F8, the USA v2.00 copy of func_L09_003E3288: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L09_003FE3B0 and func_US2_L09_003E46F8 of L09_002F8BA0.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -55,15 +56,15 @@ extern int snd_play_from_global_bank(int, int, void *);
 /* Walks the record's track while its signed halfwords stay non-negative and returns the
    entry whose measured value is largest, skipping the entries whose field 0xB2 is in the
    twenty-value screen table. */
-void region_scan_objects_us2(unsigned char *object)
+void region_scan_objects_us2(Moby *object)
 {
-    RegionState *s = *(RegionState **)(object + 0x68);
+    RegionState *s = object->pvars;
     ScanMoby *m;
     int i;
 
-    if (!object[0x20]) {
-        object[0x20] = 1;
-        object[0x30] = 255;
+    if (!object->state) {
+        object->state = 1;
+        object->update_dist = 255;
         s->entered = 0;
         if (g_game_flag_table[0x7a] >= 126)
             g_game_flag_table[0x7a] = 125;
@@ -71,7 +72,7 @@ void region_scan_objects_us2(unsigned char *object)
             g_game_flag_table[0x79] = 125;
         s->f2c = 0;
     }
-    if (object[0x20] != 1)
+    if (object->state != 1)
         return;
 
     /* Scan 40 mobys a frame, counting those of five classes whose state byte is non-negative

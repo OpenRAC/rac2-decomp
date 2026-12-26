@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { char pad[0x68]; float angle; } Slot;
 
@@ -15,7 +15,7 @@ extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 
 /* Tilts the left and right foot parts of an object to match how much it is turning. */
-void anim_update_foot_tilt_angles(char *self, RecordView *ctl, float x)
+void anim_update_foot_tilt_angles(Moby *self, RecordView *ctl, float x)
 {
     float limit, leftWeight, rightWeight, inv, d;
 
@@ -33,12 +33,12 @@ void anim_update_foot_tilt_angles(char *self, RecordView *ctl, float x)
     leftWeight *= inv;
     rightWeight *= inv;
     limit = 1.5707965f;
-    d = fast_subtract_rotations(x, *(float *)(self + 0xF8));
+    d = fast_subtract_rotations(x, self->rot[2]);
     if (limit < d)
         d = limit;
     else if (d < -limit)
         d = -limit;
-    if (*(unsigned short *)(self + 0x34) & 0x8000)
+    if (self->flags & 0x8000)
         d = -d;
     if (ctl->left != 0) {
         ctl->left->angle = FastAddRotations(d * leftWeight, ctl->left->angle);

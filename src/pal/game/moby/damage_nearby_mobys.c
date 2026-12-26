@@ -1,5 +1,6 @@
 /* func_PAL_003292E8, the PAL copy of func_00327B40: the same C, where rename func_0032D758 becomes func_PAL_0032F0B8; wrap ref_L00_00327B40_00 - 20 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The thresholds live in small data, so this unit is built with -G8 (and -ffast-math for the
    min.s); they differ from program to program, so they carry no level. */
@@ -48,7 +49,7 @@ void DamageNearbyMobys_pal(ObjectB40 *self)
     char *state = self->state;
     int count, remaining;
     int *list;
-    char *obj;
+    Moby *obj;
     float radius;
 
     if (*(int *)(state + 0x20) < (((int)(ref_L00_00327B40_00 - 20) * 5 + 2) / 6))
@@ -60,9 +61,9 @@ void DamageNearbyMobys_pal(ObjectB40 *self)
         remaining = count;
         do {
             obj = (char *)*list;
-            if ((moby_get_private_value_0(obj) || (*(unsigned short *)(obj + 0x34) & 0x4000))
+            if ((moby_get_private_value_0(obj) || (obj->flags & 0x4000))
                 && obj != g_hero_state.object) {
-                FastVecSub(direction, obj + 0x10, self->pos);
+                FastVecSub(direction, obj->position, self->pos);
                 vec_scale_to_length(direction, direction, 1.0f);
                 vec_scale_to_length(&hit, &hit, 1.0f);
                 make_hit_descriptor(&hit, self, 0x830000, direction,
@@ -72,7 +73,7 @@ void DamageNearbyMobys_pal(ObjectB40 *self)
                 hit.direction[3] = 5627.925f;
                 hit.kind = 5;
                 hit.mode = 3;
-                hit.classid = *(short *)(obj + 0xAA);
+                hit.classid = obj->oclass;
                 QueueMobyImpact(obj, &hit);
                 StartAttachedEffect_pal(obj, 32, self->id);
             }

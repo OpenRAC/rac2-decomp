@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
-extern void *CreateMoby(s32);
 extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
 extern char g_lightning_l10_strip_points[];
@@ -41,15 +41,15 @@ int status_any_record_nonzero(void)
 void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
                        s32 first, s32 second, float jitter, s32 third, s32 texture,
                        float width, float height, float fade) {
-    u8 *object = CreateMoby(0x133E /* moby class 4926 */);
+    Moby *object = CreateMoby(0x133E /* moby class 4926 */);
     char *state;
     int i;
     if (object) {
-        state = *(char **)(object + 0x68);
-        object[0x30] = 255;
-        *(u16 *)(object + 0x32) = 255;
-        object[0x31] = 1;
-        object[0x20] = 0;
+        state = object->pvars;
+        object->update_dist = 255;
+        object->draw_dist = 255;
+        object->in_view = 1;
+        object->state = 0;
         *(s32 *)(state + 0x2C) = kind;
         *(s32 *)(state + 0x10) = duration;
         *(s32 *)(state + 0x14) = first;
@@ -61,7 +61,7 @@ void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
         *(s32 *)(state + 0x30) = texture;
         *(float *)(state + 0x34) = jitter;
         qcopy(state, direction);
-        qcopy((object + 0x10), position);
+        qcopy(object->position, position);
         for (i = 2; i >= 0; i--) g_lightning_strip_timers[i] = -1;
     }
     return object;
@@ -82,8 +82,8 @@ void RebuildTimedLightningStripPoints(void *object) {
     f32 point[4];
     f32 direction[4];
     f32 result[4];
-    char *self = object;
-    char *state = *(char **)(self + 0x68);
+    Moby *self = object;
+    char *state = self->pvars;
     f32 t;
     int strip, i, j;
     for (strip = 0; strip < 4; strip++) {
@@ -94,13 +94,13 @@ void RebuildTimedLightningStripPoints(void *object) {
             point[0] += math_random_float_range(0.0f, 0.0f);
             point[1] += math_random_float_range(0.0f, 0.0f);
             point[2] += math_random_float_range(0.0f, 0.0f);
-            FastVecSub(direction, point, self + 0x10);
+            FastVecSub(direction, point, self->position);
             vec_scale_to_length(direction, direction, 0.5f);
             FastVecAdd(direction, point, direction);
             for (i = 0; i < 8; i++) {
                 t = (f32)i * 0.1f;
                 if (i == 7) t = 1.0f;
-                math_l00_interpolate_cubic_vector(result, self + 0x10, point, direction, direction, t);
+                math_l00_interpolate_cubic_vector(result, self->position, point, direction, direction, t);
                 qcopy(((f32 (*)[8][4])g_lightning_l10_strip_points)[strip][i], result);
             }
             for (j = 1; j < 7; j++) {
@@ -126,8 +126,8 @@ extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, in
 
 /* Ticks the level's spawn counter down to zero, else spends the record through the effect
    constructor at 0x0039DA48 with the record's own vectors. */
-void lightning_build_strip_from_records(void *moby) {
-    char *vars = *(char **)((char *)moby + 0x68);
+void lightning_build_strip_from_records(Moby *moby) {
+    char *vars = moby->pvars;
 
     if (fast_dec_word_timer(vars + 0x10) == 0) {
         DrawHrugisRibbon(g_lightning_l10_strip_points, *(int *)(vars + 0x1C), *(int *)(vars + 0x30), 8,
@@ -161,8 +161,8 @@ extern void SpawnSpaceProjectile(float, float, float, void *, int, int, int, flo
    ends up at 0x19. */
 void lightning_object_update_state(void *self)
 {
-    void *moby = self;
-    void *state = *(void **)((char *)moby + 0x68);
+    Moby *moby = self;
+    void *state = moby->pvars;
     void *motion = moby_get_motion_data(moby);
 
     if (motion == 0)
@@ -171,9 +171,9 @@ void lightning_object_update_state(void *self)
         return;
     if (*(int *)((char *)state + 0x268) != 0)
         return;
-    if (*(unsigned char *)((char *)moby + 0x20) == 2) {
+    if (moby->state == 2) {
         SpawnSpaceProjectile(0.9f, 13.0f, 4.5f, moby, 0x60000080, 0, 1, 1.0f, 0, -1, 0);
-    } else if (*(unsigned char *)((char *)moby + 0x20) == 1) {
+    } else if (moby->state == 1) {
         if (math_random_int_below(2) != 0)
             SpawnSpaceProjectile(0.6f, 5.0f, 1.0f, moby, 0x60800000, 1, 0, 1.0f, 0, -1, 0);
         else

@@ -1,11 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
 /* The campaign: call-bearing bodies reproduced by the reconstructed toolchain
    (2.9-ee + refined gas) -- sd saves in 8-byte slots,
@@ -136,10 +133,10 @@ extern void func_00282CC0_32(void *a0, void *a0b, float *local);
 extern float func_00282C48_9(float t);
 
 /* Switches a moby to a new state, remembers the previous state and resets its state timer. */
-void moby_set_state(u8 *moby,s32 newState,s32 subState) {
- u8 prevState=moby[0x20];moby[0x20]=(u8)newState;moby[0x94]=prevState;*(short *)(moby+0x96)=0;
- moby[0xbe]&=~1;
- if(subState!=-1){moby[0x95]=(u8)subState;moby[0xbe]&=~2;}
+void moby_set_state(Moby *moby,s32 newState,s32 subState) {
+ u8 prevState=moby->state;moby->state=(u8)newState;moby->prev_state=prevState;moby->state_time=0;
+ moby->pending_flags&=~1;
+ if(subState!=-1){moby->behavior=(u8)subState;moby->pending_flags&=~2;}
 }
 
 /* Measured target: byte-identical across all 27 levels. */
@@ -218,10 +215,6 @@ float cubic_hermite_scalar(float before, float start, float end, float after, fl
 }
 
 /* Copies one 128-bit quadword from src to dst. */
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 /* Writes the point at t on a smooth cubic curve from start (t = 0) to end (t = 1); before and
    after are the neighboring control points. Only x, y and z are interpolated and w is set to 0,
@@ -492,7 +485,6 @@ void make_hit_descriptor(char *record, int valueA, int valueB, float scale, Quad
 }
 
 
-extern void moby_transform_joint_to_world(void *, int, float *);
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
 
 /* Reads the position of a bone on an object and uses it to run a hit test. */
@@ -536,14 +528,14 @@ extern s32 g_collision_hit[];
 extern L_A8E20Entry g_impact_queue[];
 
 /* Adds a hit effect to the queue for a moby, merging with its existing one if it is stronger. */
-void QueueMobyImpact(u8 *moby, L_A8E20Req *request)
+void QueueMobyImpact(Moby *moby, L_A8E20Req *request)
 {
     s32 idx = g_collision_hit[5];
     s32 flags = 0;
     L_A8E20Entry *entry;
 
-    if (moby[0xA8] != 0xFF) {
-        L_A8E20Entry *oldEntry = &g_impact_queue[moby[0xA8]];
+    if (moby->hit_slot != 0xFF) {
+        L_A8E20Entry *oldEntry = &g_impact_queue[moby->hit_slot];
 
         if (oldEntry->owner == moby) {
             if (oldEntry->f2C > request->f1C) {
@@ -566,7 +558,7 @@ void QueueMobyImpact(u8 *moby, L_A8E20Req *request)
     entry->i30 = request->i20;
     entry->owner = moby;
     entry->i3C = 0;
-    moby[0xA8] = idx;
+    moby->hit_slot = idx;
     g_collision_hit[5] = (idx + 1) & 0x3F;
 }
 
@@ -631,43 +623,43 @@ extern float FastVecDot(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Checks the ground below a moby and sets its ground height and slide values. */
-void moby_update_ground_check(char *moby)
+void moby_update_ground_check(Moby *moby)
 {
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
 
     if (g_ground_check_inhibit[0] == 0) {
-        if (*(float *)(moby + 0xE8) < 0.9f) {
-            *(float *)(moby + 0x70) = 0.0f;
-            *(float *)(moby + 0x74) = 0.0f;
+        if (moby->rot_rows[2][2] < 0.9f) {
+            moby->height_min = 0.0f;
+            moby->height_max = 0.0f;
             return;
         }
-        qcopy(start, moby + 0x10);
+        qcopy(start, moby->position);
         start[2] = start[2] - 16.0f;
         if (start[2] < 0.5f)
             start[2] = 0.5f;
-        qcopy(end, moby + 0x10);
+        qcopy(end, moby->position);
         end[2] = end[2] + 0.5f;
         if (CollLine(end, start, 0x22, 0, 0) != 0) {
-            *(float *)(moby + 0x70) = g_coll_ground_height - *(float *)(moby + 0x18);
-            *(float *)(moby + 0x74) = *(float *)(moby + 0xC) * 0.000244140625f;
+            moby->height_min = g_coll_ground_height - moby->position[2];
+            moby->height_max = moby->bsphere[3] * 0.000244140625f;
         } else {
-            *(float *)(moby + 0x70) = 0.0f;
-            *(float *)(moby + 0x74) = 0.0f;
+            moby->height_min = 0.0f;
+            moby->height_max = 0.0f;
         }
     } else {
         scale_vector(start, moby, 0.0009765625f);
-        FastVecScale(end, moby + 0xE0, -8.0f);
+        FastVecScale(end, moby->rot_rows[2], -8.0f);
         FastVecAdd(end, start, end);
         if (CollLine(start, end, 0x22, 0, 0) != 0) {
-            FastVecSub(normal, g_coll_hit_position, moby + 0x10);
-            *(float *)(moby + 0x70) = FastVecDot(normal, moby + 0xE0);
-            *(float *)(moby + 0x74) = 0.2f;
-            *(unsigned char *)(moby + 0xBD) = 0xFF;
+            FastVecSub(normal, g_coll_hit_position, moby->position);
+            moby->height_min = FastVecDot(normal, moby->rot_rows[2]);
+            moby->height_max = 0.2f;
+            moby->shadow_light = 0xFF;
         } else {
-            *(float *)(moby + 0x70) = 0.0f;
-            *(float *)(moby + 0x74) = 0.0f;
+            moby->height_min = 0.0f;
+            moby->height_max = 0.0f;
         }
     }
 }

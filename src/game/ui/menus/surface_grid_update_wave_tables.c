@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float g_surface_grid_noise_table[];
 extern int g_game_time;
@@ -12,9 +12,9 @@ extern float FastCos(float);
    parameters, one column for each flag bit (0x10, 0x40, 0x20) the state's word at +0x4C has
    clear: a sine of the wrapped phase 8 x 8 grid position, a cosine, and a sine again. */
 /* Calculates the wave noise tables that make the surface ripple over time. */
-void surface_grid_update_wave_tables(char *object)
+void surface_grid_update_wave_tables(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
 
     if (~*(int *)(state + 0x4C) & 0x10) {

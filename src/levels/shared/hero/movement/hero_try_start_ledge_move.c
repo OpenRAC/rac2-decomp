@@ -5,6 +5,7 @@
  * only the 0x34 arm into the first transition's call and the 0x32 arm keeps its own call, as
  * retail does. Separate `return 1` statements, or a shared mode variable, merge all three. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float v[4]; } Vector;
@@ -18,7 +19,7 @@ int hero_try_start_ledge_move(void)
 {
     char *pre = g_hero_state;
     char *base;
-    char *object;
+    Moby *object;
     Vector start, end;
     if (*(int *)(pre + 0x229c) == 0x11) {
         if (*(float *)(pre + 0x330) + 0.4f < *(float *)(pre + 0x88)) {
@@ -33,7 +34,7 @@ int hero_try_start_ledge_move(void)
     if (*(short *)(base + 0x1fe) != 0)
         goto fail;
     object = *(char **)(base + 0x2290);
-    if (*(int *)(*(char **)(object + 0x24) + 0x134) == 0)
+    if (*(int *)(object->pclass + 0x134) == 0)
         goto fail;
     if (*(int *)(base + 0x229c) != 0x12)
         goto fail;

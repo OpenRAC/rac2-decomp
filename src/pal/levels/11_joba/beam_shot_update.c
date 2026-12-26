@@ -1,6 +1,7 @@
 /* func_PAL_L11_0045ED20, the PAL copy of func_L11_004590F0: the same C, where particle lifetime 60 becomes 50,
  * the fade length 16 and 15 becomes 13 and 12, and the particles' last argument is scaled by 1.44. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -29,17 +30,17 @@ extern void joba_effect_prepare_offsets_pal(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.
  * The interleaved particle arguments preserve the EE integer/FP register banks. */
-void beam_shot_update_pal(u8 *moby)
+void beam_shot_update_pal(Moby *moby)
 {
     BeamQuery query;
     ImpactInfo impact;
-    u8 *vars=*(u8 **)(moby+0x68);
+    u8 *vars=moby->pvars;
 
-    qcopy(&query.previous,moby+0x10);
-    gravity_get_up_direction(moby+0x10,&query.normal,1);
-    qcopy(&query.start,moby+0x10);
-    if(moby[0x20]==0) {
-        FastVecAdd(moby+0x10,moby+0x10,vars+0x40);
+    qcopy(&query.previous,moby->position);
+    gravity_get_up_direction(moby->position,&query.normal,1);
+    qcopy(&query.start,moby->position);
+    if(moby->state==0) {
+        FastVecAdd(moby->position,moby->position,vars+0x40);
         query.impact.source=moby;
         query.impact.mask=0x10001;
         query.impact.strength=*(float *)(vars+0x64);
@@ -49,8 +50,8 @@ void beam_shot_update_pal(u8 *moby)
         query.impact.direction.f[3]=5627.9248046875f;
         query.impact.kind=1;
         query.impact.enabled=1;
-        query.impact.type=*(u16 *)(moby+0xAA);
-        if(CollLine(&query.start,moby+0x10,0,moby,0)) {
+        query.impact.type=(u16)moby->oclass;
+        if(CollLine(&query.start,moby->position,0,moby,0)) {
             int same=0;
             if(g_collision_l11_result.other && *(u8 **)(vars+0x50))
                 if(*(s16 *)(g_collision_l11_result.other+0xAA)==*(s16 *)(*(u8 **)(vars+0x50)+0xAA)) same=1;
@@ -67,7 +68,7 @@ void beam_shot_update_pal(u8 *moby)
         }
     }
     if(fast_dec_word_timer((int *)(vars+0x58))) {
-        u8 *position=moby+0x10;
+        u8 *position=moby->position;
         float size;
         int sign,left;
         float value,inner_scale,rate_scale;
@@ -102,12 +103,12 @@ void beam_shot_update_pal(u8 *moby)
             query.impact.direction.f[1]=math_random_float_range(-1.0f,1.0f);
             query.impact.direction.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.direction,&query.impact.direction,0.025f);
-            part_spawn_ground_effect(moby+0x10,50,g_ground_effect_kind_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_param*1.44f);
-            part_spawn_ground_effect(moby+0x10,50,g_ground_effect_kind_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_param*1.44f);
+            part_spawn_ground_effect(moby->position,50,g_ground_effect_kind_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_param*1.44f);
+            part_spawn_ground_effect(moby->position,50,g_ground_effect_kind_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_param*1.44f);
         }
     }
-    if(*(float *)(moby+0x10)<2.0f || *(float *)(moby+0x10)>1021.0f ||
-       *(float *)(moby+0x14)<2.0f || *(float *)(moby+0x14)>1021.0f ||
-       *(float *)(moby+0x18)<2.0f || *(float *)(moby+0x18)>1021.0f) DeleteMoby(moby);
+    if(moby->position[0]<2.0f || moby->position[0]>1021.0f ||
+       moby->position[1]<2.0f || moby->position[1]>1021.0f ||
+       moby->position[2]<2.0f || moby->position[2]>1021.0f) DeleteMoby(moby);
     else joba_effect_prepare_offsets_pal(moby);
 }

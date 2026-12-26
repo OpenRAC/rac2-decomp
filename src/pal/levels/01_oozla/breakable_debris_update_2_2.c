@@ -6,6 +6,7 @@
    0.008f; func_002B0A68 becomes func_PAL_002B15D8; func_L00_00326110 becomes
    func_PAL_L00_003281C0; 0x78 becomes 0x64. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef union { int q __attribute__((mode(TI))); float f[4]; } DebrisVector;
 
@@ -41,12 +42,12 @@ extern void part_l01_spawn_spark_burst_pal(float, float, float, void *, void *, 
 
 typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x62]; int target; } RetiringObject;
 /* Breakable object that throws debris: on a hit it bursts into pieces, a camera effect and sparks, then hides and deletes itself after a short count (PAL copy). */
-void breakable_l01_debris_update_2_pal(char *moby)
+void breakable_l01_debris_update_2_pal(Moby *moby)
 {
     DebrisVector velocity, jitter, position;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         g_oozla_intro_timer = D_L01_001AEC38_1 + 1;
         moby_set_state(moby, 1, -1);
@@ -56,10 +57,10 @@ void breakable_l01_debris_update_2_pal(char *moby)
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(moby, 2, -1);
         }
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
-        if (*(u8 *)(moby + 0x31) != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f
+        if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f
             && g_breakable_count < g_breakable_active_limit) {
             part_explode_object_into_pieces_pal(moby, g_breakable_piece_params_a, g_breakable_piece_params_b, g_breakable_piece_params_c,
                 65535, 0, 0, 6, 65535, 255, 0);
@@ -68,12 +69,12 @@ void breakable_l01_debris_update_2_pal(char *moby)
             jitter.f[1] = math_random_float_range(-1.0f, 1.0f) * 0.020000001f;
             jitter.f[2] = 0.10000001f;
             velocity.q = jitter.q;
-            cam_moby_create_pal(moby, 2, *(s16 *)(moby + 0xaa), 0, moby + 0x10, moby + 0xf0,
+            cam_moby_create_pal(moby, 2, moby->oclass, 0, moby->position, moby->rot,
                 &velocity, 255, math_random_float_range(180.0f, 360.0f), 15.0f);
             jitter.q = 0;
             jitter.f[1] = -0.018000001f;
             vec_local_offset_to_world(moby, &position, g_breakable_effect_offset_x, g_breakable_effect_offset_y, g_breakable_effect_offset_z);
-            matrix_mul_vec3(&jitter, &jitter, moby + 0xc0);
+            matrix_mul_vec3(&jitter, &jitter, moby->rot_rows);
             part_l01_spawn_spark_burst_pal(0.008f, 1.0f, 1.0299999713897705f, &position, &jitter, 10, 0x80808080, 0);
             moby_set_state(moby, 3, -1);
         } else {

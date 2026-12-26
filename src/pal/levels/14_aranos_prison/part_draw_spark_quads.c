@@ -3,6 +3,7 @@
    is scaled for 50 Hz. The initial value of color takes gcse's expression table from 109 to 111 buckets,
    which gives the three spilled PRE bases retail's stack slots. */
 #include "common.h"
+#include "structs/moby.h"
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern char g_tether_l14_origin_vec[];
 extern char g_hero_state_block[];
@@ -27,10 +28,10 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 /* Draws 32 spark quads that rise from the effect, fade through their colours and turn about the view axis. */
 void part_draw_spark_quads_pal(void *moby_ptr)
 {
-    char *moby = moby_ptr;
+    Moby *moby = moby_ptr;
     PrisonQuad quad;
     float right[4], rotated[4], delta[4], axis[4];
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     int i, j, color = 0, corners = 4, reg = 0x47, mode = 5, alpha = 128;
     unsigned long test_on = 0x53001, test_off = 0x5360B;
     float scale;
@@ -42,7 +43,7 @@ void part_draw_spark_quads_pal(void *moby_ptr)
     quad.mode=mode;
     quad.uv[0][0]=0; quad.uv[0][1]=0; quad.uv[1][0]=0; quad.uv[1][1]=1;
     quad.uv[2][0]=1; quad.uv[2][1]=0; quad.uv[3][0]=1; quad.uv[3][1]=1;
-    FastVecSub(right,g_tether_l14_origin_vec,moby+16);
+    FastVecSub(right,g_tether_l14_origin_vec,moby->position);
     vec_scale_to_length(right,right,*(float *)(state+0x80)*0.5f);
     vec_scale_to_length(axis,g_hero_state_block,-1.0f);
     for (i = 0; i < 32; i++) {
@@ -56,7 +57,7 @@ void part_draw_spark_quads_pal(void *moby_ptr)
         if (scale>1.0f) scale=1.0f;
         VU1_addGSregister(reg,test_on);
         for (j = 0; j < corners; j++) {
-            qcopy(quad.pos[j],moby+16);
+            qcopy(quad.pos[j],moby->position);
             if (j>=2) FastVecAdd(quad.pos[j],quad.pos[j],delta);
             else FastVecSub(quad.pos[j],quad.pos[j],delta);
             if (!(j&1)) {

@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef short s16;
 
 extern void arena_draw_menu_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
@@ -53,7 +51,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 /* Level 2 copy of func_L11_004456A0 (src/levels/11_joba/joba_menu_draw_header_count_box.c), transcribed
    with this level's data. */
 /* Draws the info panel for the selected challenge: a title, a box and a line with the best result so far. */
-void arena_draw_info_panel(char *actor) {
+void arena_draw_info_panel(Moby *actor) {
     char rect[0x20];
     char lineBuf[0x70];
     char *state;
@@ -64,7 +62,7 @@ void arena_draw_info_panel(char *actor) {
 
     arena_draw_menu_help_prompts(actor, 0);
     half = 0.5f;
-    state = *(char **)(actor + 0x68);
+    state = actor->pvars;
     text = (char *)GetLocalizedString(0x2F45);
     one = 1;
     scale = g_hud_label_scale;

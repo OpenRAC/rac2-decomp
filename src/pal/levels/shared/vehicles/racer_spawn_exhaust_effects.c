@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L04_00410920, the PAL copy of func_L04_0040C368: the same C, where rename func_0033BB18 becomes func_002A7878. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int EffectQuad __attribute__((mode(TI)));
 extern const EffectQuad g_exhaust_effect_offsets[3];
@@ -36,10 +37,10 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
     offsets[1] = g_exhaust_effect_offsets[1];
     offsets[2] = g_exhaust_effect_offsets[2];
     {
-        unsigned char *object = self;
+        Moby *object = self;
 
-        vars = *(unsigned char **)(object + 0x68);
-        if (object[0xbc] == 3 || object[0xbc] == 4) g_exhaust_fade_timer = 0;
+        vars = object->pvars;
+        if (object->unk_BC == 3 || object->unk_BC == 4) g_exhaust_fade_timer = 0;
         strength = *(float *)(vars + 0x27c) * 8.333333f;
         if (strength > 1.0f) strength = 1.0f;
         else if (strength < 0.0f) strength = 0.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int fast_dec_byte_timer(void *);
 extern void FastVecScale(void *, void *, float);
@@ -167,20 +168,20 @@ void gfx_reset_draw_quad(char *quad)
 
 /* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Works out where one of the weapon's attachment points is in the world. */
-void weapon_get_attachment_world_pos(char *moby, int joint_index, char *out, char *offset)
+void weapon_get_attachment_world_pos(Moby *moby, int joint_index, char *out, char *offset)
 {
     char joint_matrices[48];
     char scratch[16];
     int joint;
     float scale;
 
-    scale = *(float *)(moby + 44) * 0.0009765625f;
+    scale = moby->scale * 0.0009765625f;
     joint = joint_index;
     get_moby_joint_matrices(moby, 1, &joint, joint_matrices);
     func_00282D30_3(out, scratch, scale);
     func_00282CC0_4(out, out, offset);
-    func_00283098_2(out, out, moby + 192);
-    func_00282CC0_4(out, out, moby + 16);
+    func_00283098_2(out, out, moby->rot_rows);
+    func_00282CC0_4(out, out, moby->position);
 }
 
 /* func_L00_003A2C60 is defined in L00_003A2C60-g8.c. */
@@ -190,7 +191,7 @@ void weapon_get_attachment_world_pos(char *moby, int joint_index, char *out, cha
 
 
 /* Emit layered sparks while the object's effect timer remains active. */
-void EmitLayeredSparks(char *moby)
+void EmitLayeredSparks(Moby *moby)
 {
     float position[4], offset[4], velocity[4];
     int count, rotation;
@@ -198,17 +199,17 @@ void EmitLayeredSparks(char *moby)
     int firstStyle;
     int firstKind, firstAlpha, secondKind, secondAlpha;
     float size;
-    if (!*(unsigned char *)(moby + 0xBC))
+    if (!moby->unk_BC)
         return;
-    fast_dec_byte_timer(moby + 0xBC);
+    fast_dec_byte_timer(&moby->unk_BC);
     firstStyle = 8;
     firstKind = 2;
     firstAlpha = 127;
-    FastVecScale(position, moby + 0xD0, 0.1f);
-    FastVecAdd(position, position, moby + 0x10);
-    FastVecScale(offset, moby + 0xC0, 0.275f);
+    FastVecScale(position, moby->rot_rows[1], 0.1f);
+    FastVecAdd(position, position, moby->position);
+    FastVecScale(offset, moby->rot_rows, 0.275f);
     FastVecAdd(position, position, offset);
-    FastVecScale(velocity, moby + 0xD0, 0.1000000089f);
+    FastVecScale(velocity, moby->rot_rows[1], 0.1000000089f);
     for (count = 3; count >= 0; count--) {
         char *particle;
         rotation = math_random_int_below(16);
@@ -219,7 +220,7 @@ void EmitLayeredSparks(char *moby)
             char *sub;
             sub = particle + 0x20;
             *(short *)(particle + 10) = firstStyle;
-            *(unsigned char *)(particle + 9) = ((*(short *)(moby + 0x32) >> 5) << 4) + FloatToInt(4.0f);
+            *(unsigned char *)(particle + 9) = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(int *)(sub + 4) = firstKind;
             *(unsigned char *)(sub + 10) = firstAlpha;
             *(unsigned char *)(sub + 11) = *(unsigned char *)(particle + 10);
@@ -236,7 +237,7 @@ void EmitLayeredSparks(char *moby)
             char *sub;
             int brightness;
             sub = particle + 0x20;
-            brightness = ((*(short *)(moby + 0x32) >> 5) << 4) + FloatToInt(4.0f);
+            brightness = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(short *)(particle + 10) = style;
             *(unsigned char *)(particle + 9) = brightness;
             *(unsigned char *)(particle + 8) = math_random_int_below(255);
@@ -274,21 +275,21 @@ void weapon_spawn_muzzle_effect(int moby)
 
 
 /* Emit the two layers of a short particle trail. */
-void EmitParticleTrailLayers(char *moby)
+void EmitParticleTrailLayers(Moby *moby)
 {
     float point[4], offset[4], step[4], jitter[4];
-    float *state = (float *)(*(char **)(moby + 0x68) + 0x14);
+    float *state = (float *)(moby->pvars + 0x14);
     float size = 0.175f;
     int i;
     point[0] = state[0];
     point[1] = state[1];
     point[2] = state[2];
     point[3] = 0.0f;
-    FastVecScale(offset, moby + 0xD0, -0.1f);
+    FastVecScale(offset, moby->rot_rows[1], -0.1f);
     FastVecAdd(point, point, offset);
-    FastVecScale(step, moby + 0xE0, 0.15f);
+    FastVecScale(step, moby->rot_rows[2], 0.15f);
     FastVecAdd(point, point, step);
-    FastVecScale(step, moby + 0xE0, -0.03333333507f);
+    FastVecScale(step, moby->rot_rows[2], -0.03333333507f);
     for (i = 8; i >= 0; i--) {
         char *particle;
         int rotation;
@@ -312,16 +313,16 @@ void EmitParticleTrailLayers(char *moby)
 
 /* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three direction vectors for the object from a starting direction. */
-void moby_build_axis_vectors(char *moby, char *direction)
+void moby_build_axis_vectors(Moby *moby, char *direction)
 {
-    char *base = moby + 192;
-    char *other = moby + 208;
+    char *base = moby->rot_rows;
+    char *other = moby->rot_rows[1];
     float one = 1.0f;
 
-    func_00282F20_1(base, (char *)(*(int *)(moby + 104)), one);
+    func_00282F20_1(base, (char *)((int)moby->pvars), one);
     FastVecCross(other, base, direction);
     func_00282F20_1(other, other, one);
-    FastVecCross(moby + 224, other, base);
+    FastVecCross(moby->rot_rows[2], other, base);
 }
 
 

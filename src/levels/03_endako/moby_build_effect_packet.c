@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 /* A pair of floats: the level's tables of them at 0x1B0368 (the first halves,
@@ -25,7 +26,7 @@ extern void draw_world_quad(void *moby, void *a1, s32 a2);
 
 /* Builds the actor's effect track: the aim, the four corners of the level's
    tables, and the two packed words the level keeps. */
-void moby_build_effect_packet(char *moby)
+void moby_build_effect_packet(Moby *moby)
 {
     u8 packet[0xE0];
     f32 *vars;
@@ -38,12 +39,12 @@ void moby_build_effect_packet(char *moby)
     L03_Pair *sourcex;
     int i;
 
-    vars = *(f32 **)(moby + 0x68);
+    vars = moby->pvars;
     vec_clear_128((TI128 *)(packet + 0xD0));
-    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_hero_l03_state_alias[0x140 / 4] - *(f32 *)(moby + 0x10),
-                                          g_hero_l03_state_alias[0x144 / 4] - *(f32 *)(moby + 0x14));
+    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_hero_l03_state_alias[0x140 / 4] - moby->position[0],
+                                          g_hero_l03_state_alias[0x144 / 4] - moby->position[1]);
     euler_to_matrix(packet + 0x90, packet + 0xD0);
-    qcopy(packet + 0xC0, moby + 0x10);
+    qcopy(packet + 0xC0, moby->position);
     *(f32 *)(packet + 0xCC) = 1.0f;
 
     sourceq = g_effect_packet_quad_table;

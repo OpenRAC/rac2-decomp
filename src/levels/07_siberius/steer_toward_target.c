@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define F(p,o) (*(f32 *)((u8 *)(p)+(o)))
 typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
 extern char *moby_get_private_value_2(u8 *);
@@ -16,13 +17,13 @@ extern f32 g_motion_scale __attribute__((sda)), g_turn_l07_limit __attribute__((
 extern f32 g_turn_accel_limit __attribute__((sda));
 
 /* Moves the object smoothly toward its target point (relative to the platform it rides, if any) and eases its turning angles. Returns the distance left to the target. */
-f32 SteerTowardTarget(u8 *object)
+f32 SteerTowardTarget(Moby *object)
 {
     Vector oldPosition, oldRotation, target, difference, step, correction, delta;
-    u8 *state = *(u8 **)(object + 0x68), *support;
+    u8 *state = object->pvars, *support;
     f32 rate, distance, amount, maximum, value, nextAngle, nextStep;
-    qcopy(&oldPosition, object + 0x10);
-    qcopy(&oldRotation, object + 0xF0);
+    qcopy(&oldPosition, object->position);
+    qcopy(&oldRotation, object->rot);
     support = *(u8 **)(state + 0x110);
     if (support) {
         FastVecAdd(state + 0xF0, state + 0xF0, (u8 *)moby_get_private_value_2(support) + 0x10);
@@ -43,12 +44,12 @@ f32 SteerTowardTarget(u8 *object)
     vec_clamp_length(&correction, rate);
     FastVecAdd(state + 0xC0, state + 0xC0, &correction);
     FastVecAdd(state + 0xF0, state + 0xF0, state + 0xC0);
-    value = FastVecDot(object + 0xD0, state + 0xC0);
+    value = FastVecDot(object->rot_rows[1], state + 0xC0);
     math_step_value_toward_target((f32 *)(state + 0xE0), (f32 *)(state + 0x11C), value * g_motion_scale,
                  g_turn_l07_limit * 0.0000048481374f, g_turn_l07_limit * 0.0000048481374f,
                  g_turn_accel_limit * 0.00029088825f);
-    qcopy(object + 0x10, state + 0xF0);
-    qcopy(object + 0xF0, state + 0xE0);
+    qcopy(object->position, state + 0xF0);
+    qcopy(object->rot, state + 0xE0);
     value = FastAddRotations(F(state, 0x100), g_rotation_base_step * 0.00029088825f);
     nextStep = g_rotation_step_a * 0.00029088825f;
     nextAngle = F(state, 0x104);
@@ -63,7 +64,7 @@ f32 SteerTowardTarget(u8 *object)
     value = FastSin(F(state, 0x104)) * 0.017453294f;
     F(object, 0xF4) = FastAddRotations(F(object, 0xF4), g_spin_y_rate * value);
     F(object, 0x18) += g_bob_l07_amplitude * FastSin(F(state, 0x108)) + F(state, 0x118);
-    FastVecSub(&delta, object + 0x10, &oldPosition);
-    mat_combine_and_store(state + 0x50, &delta, &oldRotation, object + 0xF0);
+    FastVecSub(&delta, object->position, &oldPosition);
+    mat_combine_and_store(state + 0x50, &delta, &oldRotation, object->rot);
     return vec_distance_xy(state + 0xF0, &target);
 }

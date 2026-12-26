@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_group_l20_member_table;
 extern char *g_linked_moby_table;
@@ -26,12 +27,12 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void hero_load_state_by_game_mode(int);
 
 /* The platform controller records switch edges and raises its linked platform. */
-void UpdateLinkedPlatformController(u8 *moby) {
-    s32 *state = *(s32 **)(moby + 0x68);
+void UpdateLinkedPlatformController(Moby *moby) {
+    s32 *state = moby->pvars;
     int save_offset;
 
     if (g_level_mode < 2) g_level_shared_float = 85.0f;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0: {
         char *other_moby;
         save_offset = g_current_map_index * 16;
@@ -93,7 +94,7 @@ void UpdateLinkedPlatformController(u8 *moby) {
     case 3:
         if (flag_set_first_pending(moby)) state[5] = 125;
         if (fast_dec_word_timer(state + 5)) goto movement_done;
-        if (moby[0x20] == 2) *(float *)(state + 3) = 1.0f - (float)state[5] * 0.008f;
+        if (moby->state == 2) *(float *)(state + 3) = 1.0f - (float)state[5] * 0.008f;
         else *(float *)(state + 3) = (float)state[5] * 0.008f;
         goto movement_callback;
 movement_done:

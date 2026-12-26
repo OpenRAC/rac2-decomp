@@ -1,15 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00429DC8 is a unit of its own: retail clears its start vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
    and copies it with the grouped quadword copy and its scheduling barrier (-frac2-qcopy
    -frac2-qcopy-barrier; config/cflags.txt). */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef union { TI128 q; float f[4]; } V4;
@@ -33,19 +29,19 @@ extern void moby_set_state(void *, s32, s32);
    (the count, spread over the list of used edges, scaled by sixteenths) */
 /* Sets up the controller object the first time it runs. It places it, counts which links
    between points are in use, and fills a table of 16 steps. */
-void effect_controller_init_link_table(u8 *moby) {
-    s32 *pvars = *(s32 **)(moby + 0x68);
+void effect_controller_init_link_table(Moby *moby) {
+    s32 *pvars = moby->pvars;
     s32 i, j, k, m, link_count, found;
     V4 start_position;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         D_L23_001B3934_2[0] = 0;
         g_effect_sound_handle_b = -1;
         g_effect_sound_handle_a = -1;
         g_trail_spawn_index = 0;
         g_effect_link_cursor[0] = 0;
-        *(s16 *)(moby + 0x32) = 0x50;
-        moby[0x30] = 0xFF;
+        moby->draw_dist = 0x50;
+        moby->update_dist = 0xFF;
         pvars[0] = 0;
         pvars[2] = 0;
         pvars[1] = 0;
@@ -53,7 +49,7 @@ void effect_controller_init_link_table(u8 *moby) {
         start_position.f[0] = 500.0f;
         start_position.f[1] = 500.0f;
         start_position.f[2] = 575.0f;
-        *(TI128 *)(moby + 0x10) = start_position.q;
+        *(TI128 *)moby->position = start_position.q;
         moby_set_state(moby, 1, 0);
         for (i = 0; i < 0x48; i++) {
             float *ribbon_dir = g_trail_ribbon_dirs[i];

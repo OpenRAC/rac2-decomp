@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct {
     short id, animation;
     float scale;
@@ -29,12 +31,12 @@ void anim_start_startup_animations(void)
     if (g_unlocked_item_flags) {
         table = g_startup_table;
         for (i = 0; i < g_tutorial_probe_context.count; i++) {
-            unsigned char *object = g_tutorial_probe_context.objects[i];
+            Moby *object = g_tutorial_probe_context.objects[i];
             int j;
-            if (*(int *)(object + 0x54))
+            if ((int)object->manips)
                 continue;
             for (j = 0; table.entries[j].id; j++) {
-                if (*(short *)(object + 0xaa) == table.entries[j].id) {
+                if (object->oclass == table.entries[j].id) {
                     float scale = table.entries[j].scale;
                     int k;
                     for (k = 0; k < 7; k++) {

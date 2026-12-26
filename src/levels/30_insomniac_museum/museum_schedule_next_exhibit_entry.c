@@ -23,15 +23,16 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_museum_played_exhibit_kinds __attribute__((sda));
 extern s32 g_museum_exhibit_slot_kinds[];
 extern s8 g_music_state[];
 
 /* Picks the next time value for the chosen entry and stores it in the game state; returns 1 if it did, 0 if not. */
-s32 museum_schedule_next_exhibit_entry(void *moby) {
+s32 museum_schedule_next_exhibit_entry(Moby *moby) {
     s8 *vars;
-    s8 *game_state;
+    Moby *game_state;
     s8 *state;
     s32 kind;
     s32 slot;
@@ -41,11 +42,11 @@ s32 museum_schedule_next_exhibit_entry(void *moby) {
     s32 second_offset;
 
     game_state = g_music_state;
-    vars = *(s8 **)((s8 *)moby + 0x68);
+    vars = moby->pvars;
     slot = *(s32 *)(vars + 0x144);
     kind = g_museum_exhibit_slot_kinds[slot];
-    if (*(s32 *)(game_state + 0x68) == 0) {
-        pending = *(s32 *)(game_state + 0x24);
+    if ((s32)game_state->pvars == 0) {
+        pending = (s32)game_state->pclass;
         if ((pending == -1) && (slot != pending)) {
             if (kind != 6) {
                 if ((((s32) g_museum_played_exhibit_kinds >> kind) ^ 1) & 1) {

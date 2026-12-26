@@ -1,12 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L03_003FAB20, the PAL copy of func_L03_003F62C8: the same C, where scale D_L03_001B1058. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 /* These bodies reach D_L03_001B2A1C with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
@@ -26,8 +22,8 @@ extern int math_random_int_below(int id);
 /* Picks the entity's next behaviour.  A global word chooses it when it is not
  * negative; else the state's own counters do, each one running down as it is
  * used.  Every behaviour sets up its timers and calls. */
-void boss_choose_next_behaviour_pal(u8 *entity) {
-    u8 *state = *(u8 **)(entity + 0x68);
+void boss_choose_next_behaviour_pal(Moby *entity) {
+    u8 *state = entity->pvars;
     s32 behaviour;
 
     if (g_endako_boss_forced_behaviour >= 0) {

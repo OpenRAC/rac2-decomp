@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Emit the collision burst and six fragments, then retire the triggering object. */
 extern void SpawnExplosionEffects(char *, char *, int, float, float, int, int, int,
@@ -14,13 +14,13 @@ extern void DeleteMoby(char *);
 extern void FastVecAdd(char *, char *, char *);
 extern char g_effect_vector[] __attribute__((sda));
 /* When hit, bursts the object into a flash and six flying fragments, then removes it. */
-void fragments_burst_on_hit(char *obj)
+void fragments_burst_on_hit(Moby *obj)
 {
     float fragmentVel[4];
     char *hit = (char *)moby_get_hit(obj, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         PlayMobySound(0, 0, obj);
-        SpawnExplosionEffects(obj, obj + 0x10, 0, 0.0f, 0.0f, 10, 3, 9,
+        SpawnExplosionEffects(obj, obj->position, 0, 0.0f, 0.0f, 10, 3, 9,
                       4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         vec_random_direction(fragmentVel, 0.06666667014360428f, 0.10000000894069672f);
         fragmentVel[2] = math_fabs(fragmentVel[2]) * 1.5f;
@@ -48,5 +48,5 @@ void fragments_burst_on_hit(char *obj)
         part_spawn_masked_debris(obj, 64, fragmentVel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         DeleteMoby(obj);
     }
-    *(unsigned char *)(obj + 0xA8) = 255;
+    obj->hit_slot = 255;
 }

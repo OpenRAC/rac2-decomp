@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #define F(p, o) (*(f32 *)((u8 *)(p) + (o)))
 #define I(p, o) (*(s32 *)((u8 *)(p) + (o)))
@@ -28,28 +29,28 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
    eases the position and Euler angles through the outgoing and returning states.
    The branch-local counter pointers and blend values have separate lifetimes. */
 /* Slides a platform to its second spot when triggered, then slides it back. */
-void UpdateTriggeredTransformMover(u8 *moby)
+void UpdateTriggeredTransformMover(Moby *moby)
 {
     f32 oldPos[4] __attribute__((aligned(16)));
     f32 oldAngle[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 rotation[12] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     s32 level, bits;
     u16 uid;
     u8 *entry;
 
-    qcopy(oldPos, moby + 0x10);
-    qcopy(oldAngle, moby + 0xF0);
-    switch (moby[0x20]) {
+    qcopy(oldPos, moby->position);
+    qcopy(oldAngle, moby->rot);
+    switch (moby->state) {
     case 0:
-        qcopy(vars + 0x60, moby + 0x10);
-        qcopy(vars + 0x70, moby + 0xF0);
+        qcopy(vars + 0x60, moby->position);
+        qcopy(vars + 0x70, moby->rot);
         level = g_current_map_index[0];
         I(vars, 0xAC) = 0;
         I(vars, 0xB8) = 0;
-        if ((g_moby_group_flags[moby[0xB0] + (level << 4)] & 0x80) ||
-            (uid = *(u16 *)(moby + 0xB2), g_level_save_state_backup.collected[(s16)uid]) ||
+        if ((g_moby_group_flags[moby->mission + (level << 4)] & 0x80) ||
+            (uid = (u16)moby->uid, g_level_save_state_backup.collected[(s16)uid]) ||
             (entry = g_moby_nibble_table + (((s16)uid >> 1) + (level << 10)),
             (bits = *entry, (uid & 1) ? (bits >> 4) & 7 : bits & 7))) {
             vars[0xA8] = 1;
@@ -61,10 +62,10 @@ void UpdateTriggeredTransformMover(u8 *moby)
     case 1: {
         u16 uid;
 
-        if (moby[0xBC])
+        if (moby->unk_BC)
             moby_set_state(moby, 2, -1);
         if (I(vars, 0xA0) != -1 && IsPointInCuboid(g_hero_position, I(vars, 0xA0))) {
-            uid = *(u16 *)(moby + 0xB2);
+            uid = (u16)moby->uid;
             if (uid & 1) {
                 u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
                 if (((*entry >> 4) & 7) != 7)
@@ -92,7 +93,7 @@ void UpdateTriggeredTransformMover(u8 *moby)
         FastVecScale(delta, vars + 0x80, t);
         euler_rotation_basis(rotation, vars + 0x70);
         matrix_mul_vec3(delta, delta, rotation);
-        FastVecAdd(moby + 0x10, vars + 0x60, delta);
+        FastVecAdd(moby->position, vars + 0x60, delta);
         F(moby, 0xF8) = math_move_angle_toward_target(F(vars, 0x78), FastAddRotations(F(vars, 0x78), F(vars, 0x98)), t);
         F(moby, 0xF4) = math_move_angle_toward_target(F(vars, 0x74), FastAddRotations(F(vars, 0x74), F(vars, 0x94)), t);
         F(moby, 0xF0) = math_move_angle_toward_target(F(vars, 0x70), FastAddRotations(F(vars, 0x70), F(vars, 0x90)), t);
@@ -106,7 +107,7 @@ void UpdateTriggeredTransformMover(u8 *moby)
         u16 uid;
 
         if (I(vars, 0xA0) != -1 && IsPointInCuboid(g_hero_position, I(vars, 0xA0))) {
-            uid = *(u16 *)(moby + 0xB2);
+            uid = (u16)moby->uid;
             if (uid & 1) {
                 u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
                 if (((*entry >> 4) & 7) != 7)
@@ -118,7 +119,7 @@ void UpdateTriggeredTransformMover(u8 *moby)
             }
             vars[0xA8] = 1;
         }
-        if (!vars[0xA8] && !moby[0xBC] && fast_dec_word_timer(vars + 0xB0))
+        if (!vars[0xA8] && !moby->unk_BC && fast_dec_word_timer(vars + 0xB0))
             moby_set_state(moby, 4, -1);
         break;
     }
@@ -135,13 +136,13 @@ void UpdateTriggeredTransformMover(u8 *moby)
         FastVecScale(delta, vars + 0x80, t);
         euler_rotation_basis(rotation, vars + 0x70);
         matrix_mul_vec3(delta, delta, rotation);
-        FastVecAdd(moby + 0x10, vars + 0x60, delta);
+        FastVecAdd(moby->position, vars + 0x60, delta);
         F(moby, 0xF8) = math_move_angle_toward_target(F(vars, 0x78), FastAddRotations(F(vars, 0x78), F(vars, 0x98)), t);
         F(moby, 0xF4) = math_move_angle_toward_target(F(vars, 0x74), FastAddRotations(F(vars, 0x74), F(vars, 0x94)), t);
         F(moby, 0xF0) = math_move_angle_toward_target(F(vars, 0x70), FastAddRotations(F(vars, 0x70), F(vars, 0x90)), t);
         if (F(vars, 0xAC) >= 1.0f)
             moby_set_state(moby, 1, -1);
-        if (moby[0xBC])
+        if (moby->unk_BC)
             moby_set_state(moby, 2, -1);
         if (I(vars, 0xA0) != -1 && IsPointInCuboid(g_hero_position, I(vars, 0xA0))) {
             vars[0xA8] = 1;
@@ -150,12 +151,12 @@ void UpdateTriggeredTransformMover(u8 *moby)
         break;
     }
     }
-    if (H(moby, 0xAA) == 0xA9D /* moby class 2717 */ && moby[0x20] >= 2 && moby[0x20] < 5)
+    if (H(moby, 0xAA) == 0xA9D /* moby class 2717 */ && moby->state >= 2 && moby->state < 5)
         gfx_add_draw_callback_first(gfx_draw_scrolling_ribbon, moby);
-    if (moby[0x20] < 5) {
-        FastVecSub(delta, moby + 0x10, oldPos);
-        mat_combine_and_store(vars + 0x20, delta, oldAngle, moby + 0xF0);
+    if (moby->state < 5) {
+        FastVecSub(delta, moby->position, oldPos);
+        mat_combine_and_store(vars + 0x20, delta, oldAngle, moby->rot);
     }
     if (vars[0xA9])
-        moby[0xBC] = 0;
+        moby->unk_BC = 0;
 }

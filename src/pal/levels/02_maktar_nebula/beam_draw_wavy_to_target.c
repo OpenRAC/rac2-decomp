@@ -1,5 +1,6 @@
 /* func_PAL_L02_004176A8, the PAL copy of func_L02_004129D0: the same C, where scale func_002A7820(kinds.b[2], kinds.b[3]). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
@@ -50,7 +51,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
    two-layer ribbon (func_L00_002EBE88) with the two colours faded by +0xC, and while
    D_L02_001A8F00 is zero a spark of the second kind is thrown from a random point on a random
    segment, falling at a speed drawn between the last two range words. */
-void beam_draw_wavy_to_target_pal(u8 *moby) {
+void beam_draw_wavy_to_target_pal(Moby *moby) {
     SparkRange range = g_spark_l02_range_2;
     SparkSizes sizes = g_spark_sizes;
     SparkColours colours = g_spark_colours;
@@ -78,9 +79,9 @@ void beam_draw_wavy_to_target_pal(u8 *moby) {
     amp = 1.0f;
     *(TI128 *)&front = 0;
     front.z = 1.5f;
-    state = *(u8 **)(moby + 0x68);
-    matrix_mul_vec3(&front, &front, moby + 0xC0);
-    FastVecAdd(&front, &front, moby + 0x10);
+    state = moby->pvars;
+    matrix_mul_vec3(&front, &front, moby->rot_rows);
+    FastVecAdd(&front, &front, moby->position);
     FastVecSub(&delta, g_matrix_l02_record_table + (*(s32 *)state << 7) + 0x30, &front);
     FastVecScale(&delta, &delta, amp / IntToFloat(12));
     qcopy(&pts[0], &front);

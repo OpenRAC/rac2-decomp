@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef struct BeamPacket72E8 {
     float pos[4][4];
@@ -29,15 +30,15 @@ extern int D_L07_001AFF30_gp[] SDATA(D_L07_001AFF30);
    step, fading between the state's two phase colours. `alpha` also supplies the w of both end vectors. */
 /* Draws a glowing beam effect that fades its colours over time, with a few sparks at the
    object. */
-void gfx_draw_fading_beam_pair(char *moby)
+void gfx_draw_fading_beam_pair(Moby *moby)
 {
     float matrix[4][4] __attribute__((aligned(16)));
     BeamPacket72E8 beam[2] __attribute__((aligned(16)));
     float phase[2];
     float ends[2][4] __attribute__((aligned(16)));
     float temp[2][4] __attribute__((aligned(16)));
-    char *vars=*(char **)(moby+0x68);
-    char *pos=moby+0x10;
+    char *vars=moby->pvars;
+    char *pos=moby->position;
     int color;
     float rotation,step,alpha;
     color=FastTweenColor(0x50103080,0x60103080,math_random_float_range(0,1));

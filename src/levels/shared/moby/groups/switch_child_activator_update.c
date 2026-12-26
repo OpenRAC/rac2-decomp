@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { int unused, timer, remaining, cooldown; int index[4]; char *child[4]; } SwitchState;
 extern char *g_moby_array_base;
@@ -7,13 +8,14 @@ extern void *moby_get_hit(void *, u32, s32);
 extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *);
 /* Activates one waiting child at a time and expires after three trigger contacts. */
-void switch_child_activator_update(char *actor) {
-    SwitchState *state = *(SwitchState **)(actor + 0x68);
-    char *contact, **slot, *child;
+void switch_child_activator_update(Moby *actor) {
+    SwitchState *state = actor->pvars;
+    char *contact, **slot;
+    Moby *child;
     int i;
-    switch (*(unsigned char *)(actor + 0x20)) {
+    switch (actor->state) {
     case 0:
-        *(unsigned char *)(actor + 0x20) = 1;
+        actor->state = 1;
         state->timer = g_switch_activator_timer;
         state->remaining = 3;
         state->child[0] = g_moby_array_base + state->index[0] * 0x100;
@@ -25,7 +27,7 @@ void switch_child_activator_update(char *actor) {
         contact = moby_get_hit(actor, 0x10000, 0);
         fast_dec_word_timer(&state->cooldown);
         if (contact && state->cooldown == 0) {
-            *(unsigned char *)(actor + 0xA8) = 0xFF;
+            actor->hit_slot = 0xFF;
             state->cooldown = g_switch_activator_cooldown;
             if (--state->remaining <= 0) { DeleteMoby(actor); return; }
         }
@@ -40,8 +42,8 @@ void switch_child_activator_update(char *actor) {
                     if (*(unsigned char *)(state->child[i] + 0x20) == 0x50) {
                         *(unsigned char *)(state->child[i] + 0x20) = 0x51;
                         child = *slot;
-                        *(Quad *)(child + 0x10) = *(Quad *)(actor + 0x10);
-                        *(unsigned char *)(child + 0xA8) = 0xFF;
+                        *(Quad *)child->position = *(Quad *)actor->position;
+                        child->hit_slot = 0xFF;
                         return;
                     }
                 }

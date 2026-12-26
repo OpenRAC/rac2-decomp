@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad[0x2C8];
     u8 *child;
@@ -21,13 +22,13 @@ extern f32 g_child_curve_distance NOT_SDA;
 extern s32 g_boss_flag_a __attribute__((sda));
 
 /* Spawns a child on the curve point nearest the boss and sets up the curve points it will follow (PAL copy of hrugis_launch_child_on_curve). */
-void hrugis_launch_child_on_curve_pal(u8 *obj) {
+void hrugis_launch_child_on_curve_pal(Moby *obj) {
     f32 up[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 scaled[4] __attribute__((aligned(16)));
     f32 closest[4] __attribute__((aligned(16)));
     f32 correction[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(obj + 0x68);
+    u8 *vars = obj->pvars;
     u8 *best, *p, *target, *child_pos;
     s32 *index;
     f32 distance, d, scale;
@@ -41,7 +42,7 @@ void hrugis_launch_child_on_curve_pal(u8 *obj) {
     best = 0;
     for (index = (s32 *)(vars + 0x2A0), i = 3; i >= 0; i--, index++) {
         p = g_curve_point_records + *index * 128;
-        d = fast_vec_dist(p + 0x30, obj + 0x10);
+        d = fast_vec_dist(p + 0x30, obj->position);
         if (d < distance) {
             distance = d;
             best = p;
@@ -61,7 +62,7 @@ void hrugis_launch_child_on_curve_pal(u8 *obj) {
     *(s32 *)(((HrugisPathState *)vars)->child + 0xEC) = 0;
     /* Retail keeps the saved position pointer live across these copies. */
     qcopy_nc(vars + 0x260, ((HrugisPathState *)vars)->child + 0x10);
-    qcopy_nc(vars + 0x270, obj + 0x10);
+    qcopy_nc(vars + 0x270, obj->position);
     d = fast_vec_dist(vars + 0x260, vars + 0x270);
     scale = math_ease_out_quad(d * 0.001953129889f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);

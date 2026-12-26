@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float FastAddRotations(float, float);
 
@@ -14,7 +15,6 @@ extern float g_camera_l18_position[];
 
 extern float math_random_float_range(float, float);
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 extern void FastVecSub(float *, const float *, const float *);
 
@@ -75,8 +75,8 @@ void part_effect_callback(void) {
 }
 
 /* Updates the two lightning arcs of the Extermibot beam: it eases their angles toward the targets and works out the sideways offsets. */
-void extermibot_update_arc_offsets(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void extermibot_update_arc_offsets(Moby *moby) {
+    u8 *state = moby->pvars;
     s32 i;
     for (i = 0; i < 2; i++) {
         u8 *arc_point = &state[i * 0xA0 + 0x610];
@@ -95,7 +95,6 @@ void extermibot_update_arc_offsets(u8 *moby) {
     }
 }
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(float *, const float *, const float *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -121,7 +120,7 @@ typedef struct {
  u8 pad[0x7e4]; u8 *attached; u8 gap[0x1c]; s16 timer, mode;
 } DamoselBeamState;
 /* Runs the Extermibot's electric beam: it charges, shoots out to the target, sticks to what it hits, and then pulls back. It also throws sparks where the beam lands. */
-void extermibot_beam_update(u8 *moby) {
+void extermibot_beam_update(Moby *moby) {
  float start_point[4] __attribute__((aligned(16))),end_point[4] __attribute__((aligned(16))),delta[4] __attribute__((aligned(16)));
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
  u8 *vars=P(moby,0x68),*stuck_moby;float progress;
@@ -166,7 +165,7 @@ void extermibot_beam_update(u8 *moby) {
    qcopy(vars+0x6c0,vars+0x620);
    FastVecSub(delta,vars+0x620,vars+0x610);vec_scale_to_length(delta,delta,1.0f/30.0f);
    make_hit_descriptor(&hit,moby,0x210001,delta,(float)vars[0x34]);
-   hit.type=5;hit.flags=3;hit.id=*(u16 *)(moby+0xaa);
+   hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
    if(CollLine(vars+0x610,vars+0x620,0,moby,&hit)) {
     part_spawn_large_spark_smoke(vars+0x620,15);qcopy(vars+0x760,vars+0x620);H(vars,0x804)=0;
     if(g_hero_ground_hit.object) {
@@ -452,14 +451,14 @@ extern void gfx_update_color_fade(void *, void *);
 
 
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
-void spinning_target_update(u8 *obj) {
+void spinning_target_update(Moby *obj) {
     u8 *state;
     u8 *hit_flash;
     float hit_damage;
 
     if (g_color_effect_freed_flag != 0) return;
-    state = *(u8 **)(obj + 0x68);
-    switch (*(u8 *)(obj + 0x20)) {
+    state = obj->pvars;
+    switch (obj->state) {
     case 0:
         *(short *)(state + 0x24) = 0x12;
         *(float *)(state + 0x20) = 18.0f;
@@ -470,7 +469,7 @@ void spinning_target_update(u8 *obj) {
             *(s32 *)(state + 0x68) = PlayMobySound(0, 4, obj);
         }
         hit_flash = state + 0x50;
-        *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8),
+        obj->rot[2] = FastAddRotations(obj->rot[2],
                                                *(float *)(state + 0x64) * 0.000290888245f);
         hit_damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x230000, 0));
         if (hit_damage > 0.0f) {
@@ -481,7 +480,7 @@ void spinning_target_update(u8 *obj) {
             *(float *)(state + 0x20) = *(float *)(state + 0x20) - hit_damage;
         }
         gfx_update_color_fade(obj, hit_flash);
-        *(u8 *)(obj + 0xA8) = 0xFF;
+        obj->hit_slot = 0xFF;
         return;
     }
 }
@@ -549,18 +548,18 @@ extern void SetDeathBits(void *, int, int), DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 
 /* A destructible object that takes damage from most hits, flashes, and explodes when its health runs out. Hits from a Protopet or a fireball are ignored. */
-void destructible_object_update(unsigned char *object)
+void destructible_object_update(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *hit;
-    char *owner;
+    Moby *owner;
     int excluded;
     float zero, damage;
     float direction[4];
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         *(int *)(state + 0x100) = -1;
-        *(unsigned short *)(object + 0x34) |= 0x1000;
+        object->flags |= 0x1000;
         state[0x48] = FloatToInt(15.0f);
         state[0x4a] = FloatToInt(6.0f);
         moby_set_state(object, 1, -1);
@@ -575,17 +574,17 @@ void destructible_object_update(unsigned char *object)
         if (!hit) goto intact;
         owner = *(char **)(hit + 0x20);
         excluded = 0;
-        if (owner && (*(short *)(owner + 0xaa) == MOBY_CLASS_PROTOPET || *(short *)(owner + 0xaa) == 0xf9e /* moby class 3998 */)) excluded = 1;
+        if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e /* moby class 3998 */)) excluded = 1;
         if (excluded) break;
         zero = 0.0f;
         damage = moby_update_aim_target_strength(object, hit);
-        object[0xa8] = 255;
+        object->hit_slot = 255;
         *(float *)(state + 0x20) -= damage;
         if (*(float *)(state + 0x20) <= zero) {
-            SpawnExplosionEffects(object, object + 0x10, 0, zero, zero, 10, 3, 9,
+            SpawnExplosionEffects(object, object->position, 0, zero, zero, 10, 3, 9,
                          4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
-            FastVecSub(direction, (float *)(object + 0x10), (float *)g_hero_position);
+            FastVecSub(direction, object->position, (float *)g_hero_position);
             vec_transform_and_set_height(object, direction, direction, 0, zero);
             vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
             part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);

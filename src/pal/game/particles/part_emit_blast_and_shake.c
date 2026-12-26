@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_0032F7C8, the PAL copy of func_0032DD40: the same C at 50 Hz, with scaled rates, life spans and frame counts.
  * Its first two loops take separate counters. Uses -G8 small data and -g to retain the retail loop scheduling. */
@@ -59,28 +60,28 @@ extern int g_blast_kind_alt_max __attribute__((sda));
 extern unsigned char g_blast_sub_byte __attribute__((sda));
 
 /* Emits three particle groups around the object and sets camera shake when visible. */
-void part_emit_blast_and_shake_pal(char *self)
+void part_emit_blast_and_shake_pal(Moby *self)
 {
     float sphere[4], delta[4], center[4], position[4], velocity[4], other[4];
     int i, j, sign;
     float angle;
     float *eye;
 
-    qcopy(sphere, self + 0x10);
+    qcopy(sphere, self->position);
     sphere[3] = 2;
     if (fast_bsphere_check(sphere, 48) == 1) {
-        cam_set_zoom_effect_pal(fast_vec_dist(self + 0x10, g_active_camera.position));
+        cam_set_zoom_effect_pal(fast_vec_dist(self->position, g_active_camera.position));
         g_active_camera.flag = 0;
         g_active_camera.duration = 33;
         g_active_camera.amplitude = 0.1f;
     }
     eye = g_active_camera.position;
-    SpawnExplosionEffects_pal(self, g_default_effect_vector, self + 0x10, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
-    FastVecSub(delta, eye, self + 0x10);
+    SpawnExplosionEffects_pal(self, g_default_effect_vector, self->position, 0, 0, 0, 0, 0, 0, 0, 9, 0, -1, 20, 0, 0, -1, 0, 0x810001);
+    FastVecSub(delta, eye, self->position);
     vec_scale_to_length(delta, delta, g_blast_delta_length);
-    FastVecAdd(center, self + 0x10, delta);
-    qcopy(self + 0x10, center);
-    angle = fast_arc_tan(g_active_camera.position[0] - *(float *)(self + 0x10), g_active_camera.position[1] - *(float *)(self + 0x14));
+    FastVecAdd(center, self->position, delta);
+    qcopy(self->position, center);
+    angle = fast_arc_tan(g_active_camera.position[0] - self->position[0], g_active_camera.position[1] - self->position[1]);
     sign = 1;
     for (i = 0; i < 20; i++) {
         float speed, a, b;

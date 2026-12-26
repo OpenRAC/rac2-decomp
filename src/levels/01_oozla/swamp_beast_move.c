@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void swamp_beast_collect_nearby(void *, void **, int *);
 
@@ -16,8 +17,8 @@ extern int moby_turn_toward_target_and_step(void *, void *, f32);
    The clamp needs -ffast-math (the retail's min.s): it is in a file of its own
    because the flag changes the other bodies of a shared unit. */
 /* Moves a swimming creature for one frame. It moves faster while it is touching other objects, and limits how fast it can turn. */
-void swamp_beast_move(u8 *object, void *input) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void swamp_beast_move(Moby *object, void *input) {
+    u8 *vars = object->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
@@ -47,8 +48,8 @@ void swamp_beast_move(u8 *object, void *input) {
 
 /* The same as func_L01_003B49D8, with the extra helper call the object asks for. */
 /* Same as the function above but uses a different move helper and returns its result. */
-int swamp_beast_move_with_speed(u8 *object, void *input, f32 *speed) {
-    u8 *vars = *(u8 **)(object + 0x68);
+int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
+    u8 *vars = object->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;

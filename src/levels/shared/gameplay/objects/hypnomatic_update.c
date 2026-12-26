@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -19,7 +20,7 @@ extern float FastVecDot(void *, void *);
 extern void reflect_vector(void *, void *, void *);
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern int PlayMobySound(int, int, void *);
-extern void spark_spawn_orbit(char *, char *);
+extern void spark_spawn_orbit(Moby *, char *);
 
 
 extern float func_802EE7A8_1(float x, float y);
@@ -142,7 +143,7 @@ char *spark_move_projectile(char *moby)
     float remainder[4] __attribute__((aligned(16)));
     char *ctx = *(char **)(moby + 0x68);
     char *hit = 0;
-    char *hit_object;
+    Moby *hit_object;
     EffectLightRecord *light;
     int light_index;
     float dot;
@@ -159,8 +160,8 @@ char *spark_move_projectile(char *moby)
         mat_build_rotation_toward_vector(ctx, ctx, ctx + 0x20, 0, 0.075f);
     if (coll_test_point(moby + 0x10, 0, moby, *(float *)(ctx + 0x4C))) {
         hit_object = g_hit_l00_result;
-        if (hit_object && hit_object != g_hero_moby && *(short *)(hit_object + 0xAA) != MOBY_CLASS_PLASMA_STORM)
-            hit = (*(unsigned short *)(hit_object + 0x34) & 0x1000) ? hit_object : 0;
+        if (hit_object && hit_object != g_hero_moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
+            hit = (hit_object->flags & 0x1000) ? hit_object : 0;
         qcopy(moby + 0x10, g_collision_position);
         func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
         func_802EE3D0_1(normal, normal, 1.0f);
@@ -214,28 +215,28 @@ extern void spark_process_owned_records(char *a0);
 
 /* Opens the block, lays seven oriented sprites over it from two helper draws and the shared
    colour word, then runs the two slot-table passes and closes the block. */
-void spark_draw_projectile(char *moby)
+void spark_draw_projectile(Moby *moby)
 {
     char *ctx;
 
-    ctx = *(char **)(moby + 0x68);
+    ctx = moby->pvars;
     VU1_addGSregister(0x47, 0x00053001);
 
-    gfx_draw_billboard_quad(moby + 0x10, 0x2C,
+    gfx_draw_billboard_quad(moby->position, 0x2C,
                   (func_002A7820_1(0x80, 0xC8) << 24) | 0x72FF, 1,
                   func_002A7878_2(0.38500002f, 0.415f) * *(float *)(ctx + 0x4C),
                   -0.01f, math_random_angle());
-    gfx_draw_billboard_quad(moby + 0x10, 0x2D,
+    gfx_draw_billboard_quad(moby->position, 0x2D,
                   (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
                   *(float *)(ctx + 0x4C) * 1.225f, 0.0f, math_random_angle());
-    gfx_draw_billboard_quad(moby + 0x10, 0x29,
+    gfx_draw_billboard_quad(moby->position, 0x29,
                   (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
                   *(float *)(ctx + 0x4C) * 0.6f, 0.0f, math_random_angle());
-    gfx_draw_billboard_quad(moby + 0x10, 0x2A,
+    gfx_draw_billboard_quad(moby->position, 0x2A,
                   (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
                   func_002A7878_2(0.975f, 1.025f) * *(float *)(ctx + 0x4C),
                   0.0f, math_random_angle());
-    gfx_draw_billboard_quad(moby + 0x10, 0x2A,
+    gfx_draw_billboard_quad(moby->position, 0x2A,
                   (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
                   func_002A7878_2(0.975f, 1.025f) * *(float *)(ctx + 0x4C),
                   0.0f, math_random_angle());
@@ -256,12 +257,12 @@ extern void FastVecScale(void *, void *, float);
    counts it in self's data, copies self's position, draws three triples from the ranges
    below, stores count, target and the timer, and starts it at target (offset through
    func_L00_003252A8 when func_002AB1F0 finds target's info). */
-void spark_spawn_orbiting_record(char *self, char *target, int count)
+void spark_spawn_orbiting_record(Moby *self, char *target, int count)
 {
     char *pool = (char *)g_spark_slot_records;
-    char *position = self + 0x10;
+    char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = *(char **)(self + 0x68);
+    char *data = self->pvars;
     char *p;
     char *info;
     float v[4];
@@ -402,7 +403,7 @@ extern void func_00282C88_1(void *p);
    in their own variables, and the two owner words are stored in the order 0x9C, 0x98, so that
    cc1 keeps the table base and the output pointer in registers and fills the delay slots the
    way retail does. */
-void spark_spawn_orbit(char *moby, char *linked_value)
+void spark_spawn_orbit(Moby *moby, char *linked_value)
 {
     Slot *base = g_orbit_spark_records;
     Slot *slot;
@@ -412,7 +413,7 @@ void spark_spawn_orbit(char *moby, char *linked_value)
     float r1;
     float r2;
 
-    ctx = *(char **)(moby + 0x68);
+    ctx = moby->pvars;
     for (i = 0; i < 16; i++) {
         slot = base + i;
         if (slot->owner_A0 != 0)
@@ -717,24 +718,24 @@ extern float func_2EF0F8(float, float);
    track at pvars+0x30 and goes to state 1. State 1: turns the moby by the pvars speed (probably
    arcminutes per frame) and steps the track. */
 void tracked_state_update(unsigned char *moby) {
-    unsigned char *self = moby;
-    unsigned char *vars = *(unsigned char **)(self + 0x68);
-    switch (self[0x20]) {
+    Moby *self = moby;
+    unsigned char *vars = self->pvars;
+    switch (self->state) {
     case 0:
         if (*(long long *)vars == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
-            *(unsigned char *)(self + 0x30) = stamp;
+            self->update_dist = stamp;
         }
         func_323448(self, vars + 0x30, 0x64, *(int *)(vars + 4), *(int *)vars, -1, 7, 0);
         vars[0xC5A] = 1;
-        self[0x20] = 1;
+        self->state = 1;
         break;
     case 1:
-        *(float *)(self + 0xF4) = func_2EF0F8(
-            *(float *)(self + 0xF4), *(float *)(vars + 8) * 0.000290888245f);
+        self->rot[1] = func_2EF0F8(
+            self->rot[1], *(float *)(vars + 8) * 0.000290888245f);
         func_323958(self, vars + 0x30);
         break;
     }
@@ -754,15 +755,15 @@ void moby_apply_active_effect(ActiveEffectOwner *owner)
 
 /* The 0x68 context block starts with two words and a halfword that this body clears. */
 /* On the first frame, clears the moby private data and moves it to state 1. */
-void moby_init_vars_once(char *moby)
+void moby_init_vars_once(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         *(int *)(vars + 0x8) = 0;
         *(short *)(vars + 0xE) = 0;
         *(int *)(vars + 0x0) = 0;
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
     }
 }
 

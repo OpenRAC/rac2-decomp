@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     int kind;
     int count;
@@ -37,7 +38,7 @@ extern void water_update_ripple_patches(L08SpawnBlock *);
    D_00189E20+0x1830, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
    is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
-void water_update_pal(char *object)
+void water_update_pal(Moby *object)
 {
     L08SpawnBlock block;
     char *level = g_hero_state;
@@ -49,7 +50,7 @@ void water_update_pal(char *object)
         *(unsigned char *)(player + 0x20) != 0xFE && *(unsigned char *)(player + 0x20) != 0xFD &&
         *(int *)(level + 0x2294) == 0x31)
         return;
-    state = *(char **)(object + 0x68);
+    state = object->pvars;
     if (state == 0)
         return;
     count = 1;
@@ -69,7 +70,7 @@ void water_update_pal(char *object)
     block.owner = object;
     block.callback = water_start_effect;
     block.callback2 = gfx_add_draw_callback_first;
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         water_init_object_pal(&block);
         water_add_splash_entry(object, *(float *)(state + 0x28));

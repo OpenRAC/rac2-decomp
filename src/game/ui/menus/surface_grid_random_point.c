@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float g_surface_grid_points[][4];
 extern float math_random_float_range(float, float);
 extern float FloatFraction(float);
 /* Picks a random point on the surface grid and returns its position. */
-void surface_grid_random_point(char *obj, float *out)
+void surface_grid_random_point(Moby *obj, float *out)
 {
-    char *rec = *(char **)(obj + 0x68);
+    char *rec = obj->pvars;
     float x = math_random_float_range(0.0f, 6.99f);
     int ix = (int)x;
     float y = math_random_float_range(0.0f, 6.99f);

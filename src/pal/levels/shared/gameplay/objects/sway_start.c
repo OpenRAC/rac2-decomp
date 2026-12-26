@@ -1,11 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L22_003F9948, the PAL copy of func_L22_003F54B8: the same C. */
 
-typedef unsigned char u8;
-typedef signed short s16;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 /* The resident global is an array here on purpose: with a scalar declaration
  * cc1 folds the load and reuses the destination as the address base, while the
  * retail materialises the address in its own register first -- declaring the
@@ -50,11 +47,11 @@ extern char g_sway_heading_target_pos[];
 extern f32 g_sway_speed_degrees __attribute__((sda));
 extern f32 g_sway_start_amplitude __attribute__((sda));
 
-void sway_start_pal(u8 *obj) {
-    SwayVars *vars = *(SwayVars **)(obj + 0x68);
+void sway_start_pal(Moby *obj) {
+    SwayVars *vars = obj->pvars;
     f32 delta[4];
 
-    FastVecSub(delta, g_sway_heading_target_pos, obj + 0x10);
+    FastVecSub(delta, g_sway_heading_target_pos, obj->position);
     vec_transform_by_object_or_given(obj, delta, delta, 0);
     vars->heading = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
     vars->heading = FastAddRotations(vars->heading, fast_arc_tan(delta[0], delta[1]));
@@ -71,7 +68,6 @@ extern f32 FastAddRotations(f32, f32);
 /* Scales the controller of the object: when the controller is idle its position is copied to
  * the object, otherwise the controller's values are scaled and written back.
  */
-typedef unsigned short u16;
 
 /* The resident object the point is derived from, the word that picks one of two threshold
    pairs, the four threshold words (read through $gp) and, for the two id lists, the table of

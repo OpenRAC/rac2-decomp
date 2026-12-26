@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_l01_table;
 extern u32 g_group_list_table[];
 extern u8 *func_00305EE8(int);
@@ -50,19 +51,19 @@ typedef struct {
 /* Per-state update: state 0 initialises by mode, 1 runs the mode's behaviour, 2 finishes.
    A persistent moby (save id at +0xB2) counts itself in the level's 3-bit collection
    counters before it is deleted; any other one is recorded by func_L01_003D8AD0. */
-void bursting_pod_update_pal(u8 *moby)
+void bursting_pod_update_pal(Moby *moby)
 {
-    HandlerState *state = *(HandlerState **)(moby + 0x68);
+    HandlerState *state = moby->pvars;
     u8 *parent;
     u8 *entry;
     int flag, hit, i, color, persist_id;
     float size;
     float pos[4] __attribute__((aligned(16)));
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        if (state->persistent && moby[0xB0] != 255) {
-            u16 id = *(u16 *)(moby + 0xB2);
+        if (state->persistent && moby->mission != 255) {
+            u16 id = (u16)moby->uid;
             int bits;
             if (g_level_save_state_backup.collected[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
@@ -73,12 +74,12 @@ void bursting_pod_update_pal(u8 *moby)
                 return;
             }
         }
-        moby[0x95] = 0;
+        moby->behavior = 0;
         state->sound_index = -1;
         switch (state->mode) {
         case 0:
-            *(u16 *)(moby + 0x32) = 0x3FF;
-            moby[0x30] = 255;
+            moby->draw_dist = 0x3FF;
+            moby->update_dist = 255;
             if (state->parent_index != -1) {
                 u8 *parent = g_moby_l01_table + (state->parent_index << 8);
                 if (parent) {
@@ -88,30 +89,30 @@ void bursting_pod_update_pal(u8 *moby)
                         anim_start_immediate(moby, 9, 0);
                 }
             }
-            *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * g_pod_scale_factor_a;
+            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_a;
             break;
         case 1:
-            *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * g_pod_scale_factor_b;
+            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_b;
             anim_start_immediate(moby, 2, 0);
             break;
         case 2:
-            *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * g_pod_scale_factor_c;
+            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_c;
             anim_start_immediate(moby, 4, 0);
             if (state->link_index != -1)
                 state->link_count = moby_count_group_not_in_state(state->link_index, -1);
             break;
         case 3:
-            *(int *)(moby + 0x98) = 0;
-            *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * g_pod_scale_factor_d;
+            moby->collision = 0;
+            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_d;
             anim_start_immediate(moby, 10, 0);
             break;
         }
         if (state->parent_index != -1) {
             parent = g_moby_l01_table + (state->parent_index << 8);
             if (parent) {
-                moby[0x40] = parent[0x40];
-                moby[0x41] = parent[0x41];
-                *(float *)(moby + 0x44) = *(float *)(parent + 0x44);
+                moby->frame = parent[0x40];
+                moby->next_frame = parent[0x41];
+                moby->anim_time = *(float *)(parent + 0x44);
                 update_moby_animation_state(moby);
             }
         }
@@ -122,16 +123,16 @@ void bursting_pod_update_pal(u8 *moby)
         case 1:
             if (state->sound_index == -1 && !math_random_int_below(79))
                 state->sound_index = PlayMobySound(0, 0, moby);
-            if (moby[0x60] & 2) {
+            if (moby->anim_flags & 2) {
                 if (!math_random_int_below(3)) {
-                    if (moby[0x43] != 2)
+                    if (moby->next_seq != 2)
                         anim_start_blended_pal(moby, 2, 0, math_random_int_range(8, 15));
-                } else if (moby[0x43] != 1)
+                } else if (moby->next_seq != 1)
                     anim_start_blended_pal(moby, 1, 0, math_random_int_range(8, 15));
-                *(float *)(moby + 0x48) = math_random_float_range(0.7f, 1.1f);
+                moby->anim_speed = math_random_float_range(0.7f, 1.1f);
             }
             if (!math_random_int_below(19)) {
-                qcopy(pos, moby + 0x10);
+                qcopy(pos, moby->position);
                 pos[2] = level_get_water_height_pal();
                 size = math_random_float_range(0.2f, 2.0f);
                 color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
@@ -145,13 +146,13 @@ void bursting_pod_update_pal(u8 *moby)
             if (hit) {
                 state->sound_index = PlayMobySound(0, 0, moby);
                 part_spawn_water_splash_pal(moby, 3, 10, 1);
-                if (moby[0x43] != 3)
+                if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 10);
                 moby_set_state(moby, 2, -1);
             }
             break;
         case 2:
-            switch (moby[0xBC]) {
+            switch (moby->unk_BC) {
             case 0:
                 if (state->sound_index == -1 && !math_random_int_below(89))
                     state->sound_index = PlayMobySound(0, 0, moby);
@@ -172,16 +173,16 @@ void bursting_pod_update_pal(u8 *moby)
                     part_l01_spawn_burst_pal(moby);
                     part_l01_spawn_burst_pal(moby);
                     part_l01_spawn_burst_pal(moby);
-                    if (moby[0x43] != 11)
+                    if (moby->next_seq != 11)
                         anim_start_blended_pal(moby, 11, 0, 15);
-                    moby[0xBC] = 1;
+                    moby->unk_BC = 1;
                 }
-                moby[0xA8] = 255;
+                moby->hit_slot = 255;
                 break;
             case 1:
                 part_l01_spawn_burst_pal(moby);
-                if (moby[0x60] & 2) {
-                    if (moby[0x43] != 3)
+                if (moby->anim_flags & 2) {
+                    if (moby->next_seq != 3)
                         anim_start_blended_pal(moby, 3, 0, 15);
                     moby_set_state(moby, 2, -1);
                 }
@@ -189,21 +190,21 @@ void bursting_pod_update_pal(u8 *moby)
             }
             break;
         case 3:
-            *(int *)(moby + 0x98) = 0;
+            moby->collision = 0;
             if (state->parent_index != -1) {
                 parent = g_moby_l01_table + (state->parent_index << 8);
                 if (!parent || parent[0x20] == 254 || parent[0x20] == 253) {
                     level_record_moby_collected(moby);
                 } else {
-                    qcopy(moby + 0x10, parent + 0x10);
-                    qcopy(moby + 0xF0, parent + 0xF0);
+                    qcopy(moby->position, parent + 0x10);
+                    qcopy(moby->rot, parent + 0xF0);
                 }
             }
             if (IsPointInCuboid(g_hero_position, state->hit_index)) {
                 /* Retail shares state 2's counter and delete tails. */
                 if (state->persistent) {
-                    if (moby[0xB0] != 255) {
-                        if ((persist_id = *(u16 *)(moby + 0xB2)) & 1)
+                    if (moby->mission != 255) {
+                        if ((persist_id = (u16)moby->uid) & 1)
                             goto persist_high;
                         else
                             goto persist_low;
@@ -224,16 +225,16 @@ void bursting_pod_update_pal(u8 *moby)
             part_l01_spawn_burst_pal(moby);
         } else if (state->mode == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash_pal(moby, 3, 10, 1);
-            qcopy(pos, moby + 0x10);
+            qcopy(pos, moby->position);
             pos[2] = level_get_water_height_pal();
             size = math_random_float_range(0.2f, 2.0f);
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
             part_spawn_ripple(pos, size, g_water_l01_height, 1.2e+04f, color);
         }
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             if (state->persistent) {
-                if (moby[0xB0] != 255) {
-                    if ((persist_id = *(u16 *)(moby + 0xB2)) & 1) {
+                if (moby->mission != 255) {
+                    if ((persist_id = (u16)moby->uid) & 1) {
                         u8 *counter;
                         u32 value;
 persist_high:
@@ -274,16 +275,16 @@ delete_current:
         }
         state->sound_index = -1;
     }
-    if (moby[0x95]) {
+    if (moby->behavior) {
         if (state->persistent) {
-            if (moby[0xB0] != 255) {
-                if (*(u16 *)(moby + 0xB2) & 1) {
-                    u8 *counter = g_moby_nibble_table + ((*(short *)(moby + 0xB2) >> 1) + (D_001A79F0_gp << 10));
+            if (moby->mission != 255) {
+                if ((u16)moby->uid & 1) {
+                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (D_001A79F0_gp << 10));
                     u32 value = *counter;
                     if (((value >> 4) & 7) != 7)
                         *counter = value + 16;
                 } else {
-                    u8 *counter = g_moby_nibble_table + ((*(short *)(moby + 0xB2) >> 1) + (D_001A79F0_gp << 10));
+                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (D_001A79F0_gp << 10));
                     u32 value = *counter;
                     if ((value & 7) != 7)
                         *counter = value + 1;

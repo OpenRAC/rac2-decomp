@@ -5,6 +5,7 @@
    0.0055555557f become 0.40000004f, 0.120000005f and 0.008f, and nine callees take their PAL
    names. */
 #include "common.h"
+#include "structs/moby.h"
 
 #define FLOAT_AT(p, offset) (*(float *)((char *)(p) + (offset)))
 #define INT_AT(p, offset) (*(int *)((char *)(p) + (offset)))
@@ -36,7 +37,6 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void DeleteMoby(void *);
 extern void follow_camera_set_distance(int, float, float);
 extern void follow_camera_set_height(float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int moby_transform_point_by_attachment(void *, void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -66,7 +66,7 @@ extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
 
 /* Update the phase and behavior state, then run the common update pass. */
-void shooter_entity_update_pal(unsigned char *moby)
+void shooter_entity_update_pal(Moby *moby)
 {
     char *vars = PTR_AT(moby, 0x68);
     char *target_object;
@@ -81,7 +81,7 @@ void shooter_entity_update_pal(unsigned char *moby)
 
     if (g_frame_l07_counter[0] >= 2 && g_cutscene_l07_active_flag != INT_AT(vars, 0x320)) return;
     shooter_entity_base_update_b_pal(moby);
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 0:
         if (INT_AT(vars, 0x2DC) == 1) moby_set_state(moby, 5, 2);
         else if (INT_AT(vars, 0x2D0)) {
@@ -117,15 +117,15 @@ void shooter_entity_update_pal(unsigned char *moby)
             }
         }
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 1:
-        if (flag_set_first_pending(moby) && moby[0x43] != 2) anim_start_blended_pal(moby, 2, 0, 17);
+        if (flag_set_first_pending(moby) && moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 17);
         break;
     case 2:
-        if (flag_set_first_pending(moby) && moby[0x43] != 5) anim_start_blended_pal(moby, 5, 0, 17);
+        if (flag_set_first_pending(moby) && moby->next_seq != 5) anim_start_blended_pal(moby, 5, 0, 17);
         break;
     case 3:
-        if (flag_set_first_pending(moby) && moby[0x43] != 20) anim_start_blended_pal(moby, 20, 0, 17);
+        if (flag_set_first_pending(moby) && moby->next_seq != 20) anim_start_blended_pal(moby, 20, 0, 17);
         if (math_is_value_within_step_pal(moby, 17.0f)) {
             moby_transform_joint_to_world(moby, 4, origin);
             target_object = PTR_AT(vars, 0x220);
@@ -141,16 +141,16 @@ void shooter_entity_update_pal(unsigned char *moby)
             } else qcopy(target_pos, vars + 0x210);
             FastVecSub(unit_direction, target_pos, origin);
             vec_scale_to_length(unit_direction, unit_direction, 1.0f);
-            angle = FastVecDot(moby + 0xC0, unit_direction);
+            angle = FastVecDot(moby->rot_rows, unit_direction);
             if (angle < FastCos(0.3490658700466156f)) {
                 FastVecSub(delta, target_pos, origin);
-                qcopy(direction, moby + 0xC0);
-                FastVecCross(axis, moby + 0xC0, delta);
+                qcopy(direction, moby->rot_rows);
+                FastVecCross(axis, moby->rot_rows, delta);
                 math_apply_axis_rotation_to_quat(direction, direction, axis, -0.3490658700466156f);
             } else FastVecSub(direction, target_pos, origin);
             vec_scale_to_length(direction, direction, 0.40000004f);
             part_spawn_spinning_effect_moby_pal(moby, direction, origin, 0, INT_AT(vars, 0x314), (float)BYTE_AT(vars, 0x34));
-        } else if (moby[0x60] & 2) {
+        } else if (moby->anim_flags & 2) {
             if (math_random_int_below(2) ||
                 FastDiffRots(FLOAT_AT(moby, 0xF8),
                     fast_arc_tan(g_hero_state.position[0] - FLOAT_AT(moby, 0x10),
@@ -160,12 +160,12 @@ void shooter_entity_update_pal(unsigned char *moby)
         }
         break;
     case 4:
-        if (flag_set_first_pending(moby) && moby[0x43] != 14) anim_start_blended_pal(moby, 14, 0, 17);
-        if (moby[0x60] & 2) moby_set_state(moby, 3, -1);
+        if (flag_set_first_pending(moby) && moby->next_seq != 14) anim_start_blended_pal(moby, 14, 0, 17);
+        if (moby->anim_flags & 2) moby_set_state(moby, 3, -1);
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            if (moby[0x43] != 7) anim_start_blended_pal(moby, 7, 0, 12);
+            if (moby->next_seq != 7) anim_start_blended_pal(moby, 7, 0, 12);
             angle = fast_arc_tan(g_hero_state.position[0] - FLOAT_AT(moby, 0x10),
                                   g_hero_state.position[1] - FLOAT_AT(moby, 0x14));
             FLOAT_AT(vars, 0x324) = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * 0.01745329424738884f);
@@ -175,7 +175,7 @@ void shooter_entity_update_pal(unsigned char *moby)
         moby_start_effect_from_entry(moby,
             fast_arc_tan(FLOAT_AT(vars, 0x210) - FLOAT_AT(moby, 0x10),
                           FLOAT_AT(vars, 0x214) - FLOAT_AT(moby, 0x14)));
-        if (INT_AT(vars, 0xD0) >= 26 || *(unsigned short *)(moby + 0x96) >= 101) moby_set_state(moby, 3, -1);
+        if (INT_AT(vars, 0xD0) >= 26 || moby->state_time >= 101) moby_set_state(moby, 3, -1);
         break;
     case 7:
         if (!moby_count_group_not_in_state(INT_AT(vars, 0x2B8), -1) ||
@@ -183,24 +183,24 @@ void shooter_entity_update_pal(unsigned char *moby)
             moby_set_state(moby, 8, -1);
         break;
     case 8:
-        if (flag_set_first_pending(moby) && moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 2);
-        if (moby[0x60] & 2) {
+        if (flag_set_first_pending(moby) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 2);
+        if (moby->anim_flags & 2) {
             if (INT_AT(vars, 0x2C0) == -1 || INT_AT(vars, 0x2C4) == -1) moby_set_state(moby, 3, 2);
             else moby_set_state(moby, 9, -1);
         }
         break;
     case 9:
-        if (flag_set_first_pending(moby) && moby[0x43] != 10) anim_start_blended_pal(moby, 10, 0, 2);
+        if (flag_set_first_pending(moby) && moby->next_seq != 10) anim_start_blended_pal(moby, 10, 0, 2);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003000000026077032f);
         follow_camera_set_height(g_shooter_cam_height, 0.003000000026077032f);
-        FastVecSub(origin, moby + 0x10, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x30);
+        FastVecSub(origin, moby->position, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x30);
         matrix_mul_vec3(origin, origin, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x40);
         origin[0] = 0.5f;
         matrix_mul_vec3(origin, origin, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7));
         FastVecAdd(origin, origin, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x30);
         moby_l01_turn_toward_target_pal(moby, origin);
-        if (IsPointInCuboid(moby + 0x10, INT_AT(vars, 0x2C0))) {
-            FastVecSub(target_pos, moby + 0x10, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x30);
+        if (IsPointInCuboid(moby->position, INT_AT(vars, 0x2C0))) {
+            FastVecSub(target_pos, moby->position, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x30);
             matrix_mul_vec3(target_pos, target_pos, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C0) << 7) + 0x40);
             target_pos[0] = math_random_float_range(0.0f, 1.0f);
             matrix_mul_vec3(target_pos, target_pos, g_shooter_mount_table[0] + (INT_AT(vars, 0x2C4) << 7));
@@ -210,12 +210,12 @@ void shooter_entity_update_pal(unsigned char *moby)
         }
         break;
     case 10:
-        if (flag_set_first_pending(moby) && moby[0x43] != 4) anim_start_blended_pal(moby, 4, 0, 2);
+        if (flag_set_first_pending(moby) && moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 2);
         hero_adjust_jump_speed_to_target_pal(moby, 1.0f, 8.0f, 12.5f);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003000000026077032f);
         follow_camera_set_height(g_shooter_cam_height, 0.003000000026077032f);
         FLOAT_AT(vars, 0x180) = FLOAT_AT(moby, 0x18)-3.0f;
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             angle = FastDiffRots(FLOAT_AT(moby, 0xF8),
                 fast_arc_tan(FLOAT_AT(vars, 0x210) - FLOAT_AT(moby, 0x10),
                               FLOAT_AT(vars, 0x214) - FLOAT_AT(moby, 0x14)));

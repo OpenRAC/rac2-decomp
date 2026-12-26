@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 extern char g_spark_l00_records[];
 extern Quadword g_hero_l00_position;
@@ -17,9 +18,9 @@ extern void DeleteMoby(char *);
 extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
 /* Updates the spark effect object (moby class 5022). Each frame it picks a random spot nearby for a new spark, and when its time is up it frees all the sparks and removes itself. */
-void spark_l00_effect_update(char *object)
+void spark_l00_effect_update(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     Quadword target;
     float randA, randB;
     int i;
@@ -36,8 +37,8 @@ void spark_l00_effect_update(char *object)
             randB = math_random_angle();
             vec_build_spherical_offset(&target, 5.0f, randA, randB);
         }
-        FastVecAdd(&target, &target, object + 0x10);
-        if (CollLine(object + 0x10, &target, 0, object, 0) != 0)
+        FastVecAdd(&target, &target, object->position);
+        if (CollLine(object->position, &target, 0, object, 0) != 0)
             target = g_hero_l00_position;
         spark_record_claim(object, &target, 20);
         spark_records_update(object);

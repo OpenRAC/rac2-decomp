@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_randomize_reach_and_angles(char *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -17,20 +18,20 @@ extern unsigned char g_map_event_flag_c[1] NOT_SDA;
 extern void space_drop_random_reward(char *, int, int);
 /* Moves a flying debris piece, slows it down, and removes it when it hits something or leaves
    the world. */
-void space_debris_update_piece(unsigned char *obj)
+void space_debris_update_piece(Moby *obj)
 {
-    char *s = *(char **)(obj + 0x68);
+    char *s = obj->pvars;
     int kind;
-    switch ((unsigned char)obj[0x20]) {
+    switch ((unsigned char)obj->state) {
     case 0:
-        obj[0x20] = 1;
+        obj->state = 1;
         moby_randomize_reach_and_angles(obj);
     case 2:
     case 3:
-        FastVecAdd(obj + 0x10, obj + 0x10, s + 0x10);
+        FastVecAdd(obj->position, obj->position, s + 0x10);
         FastVecScale(s + 0x10, s + 0x10, (g_burst_velocity_scale - 1.0f) + 1.0f);
-        if ((unsigned char)obj[0x20] != 2) {
-            if (fast_dec_float_timer(s + 0xC) && (unsigned char)obj[0x31] == 0) {
+        if ((unsigned char)obj->state != 2) {
+            if (fast_dec_float_timer(s + 0xC) && (unsigned char)obj->in_view == 0) {
                 DeleteMoby(obj);
                 return;
             }
@@ -38,18 +39,18 @@ void space_debris_update_piece(unsigned char *obj)
             if (math_fabs(*(float *)(s + 0x10)) < 0.01f &&
                 math_fabs(*(float *)(s + 0x14)) < 0.01f &&
                 math_fabs(*(float *)(s + 0x18)) < 0.01f)
-                obj[0x20] = 1;
+                obj->state = 1;
         }
     case 1:
-        kind = moby_class_id_to_table_index(*(short *)(obj + 0xAA));
-        *(float *)(obj + 0x2C) = *(float *)(*(char **)(obj + 0x24) + 0x24) * g_shot_reach_table[kind];
-        *(float *)(obj + 0xF0) = FastAddRotations(*(float *)s, *(float *)(obj + 0xF0));
-        *(float *)(obj + 0xF4) = FastAddRotations(*(float *)(s + 4), *(float *)(obj + 0xF4));
-        *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(s + 8), *(float *)(obj + 0xF8));
+        kind = moby_class_id_to_table_index(obj->oclass);
+        obj->scale = *(float *)(obj->pclass + 0x24) * g_shot_reach_table[kind];
+        obj->rot[0] = FastAddRotations(*(float *)s, obj->rot[0]);
+        obj->rot[1] = FastAddRotations(*(float *)(s + 4), obj->rot[1]);
+        obj->rot[2] = FastAddRotations(*(float *)(s + 8), obj->rot[2]);
         cam_shake_if_object_near(obj);
-        if (space_debris_emit_on_hit(obj) || *(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f ||
-            *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f ||
-            *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f) {
+        if (space_debris_emit_on_hit(obj) || obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
+            obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
+            obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
             if (g_shot_reach_table[kind] >= 5.0f) {
                 snd_play_from_class_bank(0, 0, obj, 0x956);
                 if (g_current_map_index == 5 && g_map_event_flag_c[0] == 0)
@@ -57,8 +58,8 @@ void space_debris_update_piece(unsigned char *obj)
                 else
                     space_drop_random_reward(obj, 0, 5);
             } else {
-                if (*(short *)(obj + 0xAA) == 0x954) snd_play_from_class_bank(0, 0, obj, 0x954);
-                if (*(short *)(obj + 0xAA) == 0x955) snd_play_from_class_bank(0, 0, obj, 0x955);
+                if (obj->oclass == 0x954) snd_play_from_class_bank(0, 0, obj, 0x954);
+                if (obj->oclass == 0x955) snd_play_from_class_bank(0, 0, obj, 0x955);
             }
             DeleteMoby(obj);
         }

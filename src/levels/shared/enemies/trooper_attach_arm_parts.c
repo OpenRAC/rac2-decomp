@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Update two linked parts from a valid parent and propagate object state and color. */
 typedef struct DobboPartsObject252 DobboPartsObject252;
@@ -28,11 +27,8 @@ extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 
 extern void moby_copy_color(void *, void *);
 
-typedef float f32;
 
-typedef unsigned char u8;
 
-typedef int s32;
 
 typedef struct {
     u8 field00[0x1f0];
@@ -91,9 +87,9 @@ extern s32 func_33E658(s32 moby);
 
 /* Refreshes the cached 16-bit handle of the state's 0x2DC entry. */
 /* Toggles the enemy's cached path handle between empty and the current path. */
-s32 path_toggle_handle_cache(char *moby)
+s32 path_toggle_handle_cache(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     short cachedHandle = *(short *)(vars + 0x1CA);
 
     if (cachedHandle != 0) {

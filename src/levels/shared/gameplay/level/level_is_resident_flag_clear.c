@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned int g_arena_state_words;
 
@@ -54,41 +54,41 @@ extern void func_002A0F48(void *e);
    angle and advances its phase; a hit by the player while it is active switches it off and spawns
    the debris (func_L00_0032A258, func_002ABBB8); a live one tilts toward its turning speed
    (func_002AA2E8) and runs the level's two update calls. */
-void target_update_moving_on_path(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void target_update_moving_on_path(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     int *path = *(int **)(vars + 0x60);
     float range = (float)*path;
     float step = *(float *)(vars + 0x14);
     int seg = *(short *)(vars + 0x70);
     float rate = g_target_spin_rate * 0.00029088825f;
     unsigned short *q;
-    unsigned char *target;
+    Moby *target;
     unsigned char *targetVars;
     float prev;
     float h;
 
-    q = (unsigned short *)g_entity_group_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_group_max_index && q != 0 &&
-           ((q != 0 && (short)q[-1] >= 0) || q == (unsigned short *)g_entity_group_lists[moby[0x21]])) {
+    q = (unsigned short *)g_entity_group_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_group_max_index && q != 0 &&
+           ((q != 0 && (short)q[-1] >= 0) || q == (unsigned short *)g_entity_group_lists[moby->group])) {
         target = (unsigned char *)(g_moby_l02_pool + ((*q & 0x7FFF) << 8));
         if (target == 0)
             break;
-        targetVars = *(unsigned char **)(target + 0x68);
-        prev = *(float *)(target + 0xF8);
+        targetVars = target->pvars;
+        prev = target->rot[2];
         h = *(float *)(targetVars + 0x10) + *(float *)(targetVars + 0x7C) * FastSin(*(float *)(targetVars + 0x80));
         if (range <= h)
             h -= range;
         else if (h < 0.0f)
             h += range;
-        path_sample_position(path, seg, target + 0x10, target + 0xF0, 0, h);
+        path_sample_position(path, seg, target->position, target->rot, 0, h);
         *(float *)(targetVars + 0x68) = FastAddRotations(*(float *)(targetVars + 0x68), *(float *)(targetVars + 0x6C));
-        *(float *)(target + 0x18) += FastSin(*(float *)(targetVars + 0x68));
+        target->position[2] += FastSin(*(float *)(targetVars + 0x68));
         *(float *)(targetVars + 0x10) += step;
         if (range <= *(float *)(targetVars + 0x10))
             *(float *)(targetVars + 0x10) -= range;
         *(float *)(targetVars + 0x80) = FastAddRotations(*(float *)(targetVars + 0x80), *(float *)(targetVars + 0x84));
         if (moby_get_hit(target, 0x4010000, 0) != 0) {
-            if (target[0x31] != 0) {
+            if (target->in_view != 0) {
                 Vec4 dir;
                 float pos[4] __attribute__((aligned(16)));
 
@@ -101,27 +101,27 @@ void target_update_moving_on_path(unsigned char *moby) {
                 dir.q = 0;
                 dir.f[2] = 0.05000000447f;
                 moby_compute_local_point((char *)target, pos, 0.0f, 0.0f, 0.0f);
-                if (*(short *)(target + 0xAA) == 0x1290 /* moby class 4752 */)
+                if (target->oclass == 0x1290 /* moby class 4752 */)
                     PlayMobySound(0, 0, target);
-                if (*(short *)(target + 0xAA) == 0x134B /* moby class 4939 */)
+                if (target->oclass == 0x134B /* moby class 4939 */)
                     PlayMobySound(0, 0, target);
-                if (*(short *)(target + 0xAA) == 0xB15 /* moby class 2837 */)
+                if (target->oclass == 0xB15 /* moby class 2837 */)
                     PlayMobySound(1, 0, target);
-                if (*(short *)(target + 0xAA) == 0xB13 /* moby class 2835 */)
+                if (target->oclass == 0xB13 /* moby class 2835 */)
                     PlayMobySound(1, 0, target);
                 SpawnExplosionEffects(target, 0.0f, &dir, 0.0f, pos, 5.0f, 0x23, 2.5f, 8, 0x10, 0.0f, 3.0f, -1,
                               15.0f, 1, 10, -1, 0, 0x810001);
             }
         }
-        target[0xA8] = 0xFF;
-        if (target[0x31] != 0) {
-            if ((*(unsigned short *)(target + 0x34) ^ 1) & 1) {
-                h = -fast_subtract_rotations(*(float *)(target + 0xF8), prev) * 50.0f;
+        target->hit_slot = 0xFF;
+        if (target->in_view != 0) {
+            if ((target->flags ^ 1) & 1) {
+                h = -fast_subtract_rotations(target->rot[2], prev) * 50.0f;
                 if (0.78539824f < h)
                     h = 0.78539824f;
                 if (h < -0.78539824f)
                     h = -0.78539824f;
-                ApproachValue((float *)(target + 0xF0), h, rate);
+                ApproachValue(target->rot, h, rate);
                 if (*(short *)(targetVars + 0x72) != 0)
                     UpdateLampGlowEffects(target);
                 blinking_lamp_update(target);

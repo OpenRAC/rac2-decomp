@@ -1,11 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 extern void FastVecSub(char *, char *, char *);
 extern f32 func_002E73F8(f32);
 extern f32 func_00313F98(f32, f32);
@@ -20,14 +16,14 @@ extern void *part_spawn_hero_relative(char *, char *, u32, u32, f32, u32, u32);
 extern s32 FloatToInt(f32);
 
 /* spawns the level's score pickup effect for this object */
-void part_spawn_spinning_fragment_pal(char *self) {
+void part_spawn_spinning_fragment_pal(Moby *self) {
     char position[0x10];
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     char *particle;
     s32 kind;
     s32 alpha;
 
-    FastVecSub(position, self + 0x10, vars);
+    FastVecSub(position, self->position, vars);
     kind = ((s32)(math_random_int_range(3, 7)) * 5 + 2) / 6 & 0xFF;
     alpha = func_00313EA0(0xFF) & 0xFF;
     particle = (char *)part_spawn_hero_relative(position, vars, 0x60006080, kind, 2.5f, alpha, 0);

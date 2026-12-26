@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -20,19 +21,18 @@ extern u8 *beam_spawn(u8 *a0, u8 *a1, void *a2, void *a3, f32 a4);
 
 extern int PlayMobySound(s32 a, s32 b, u8 *c);
 
-extern void moby_transform_joint_to_world(u8 *a, s32 b, void *c);
 
 extern TI128 g_hit_position;
 
 /* The tool's own spin: the shared vector, the two sampled ones, then the shared pass. */
 /* Fires a beam from the boss toward its target: works out the line, stops it at the first thing in the way, and spawns the beam object. */
-void boss_fire_beam_attack(u8 *moby)
+void boss_fire_beam_attack(Moby *moby)
 {
     TI128 beam_points[3];
     u8 *vars;
     f32 distance;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     PlayMobySound(1, 0, moby);
     moby_transform_joint_to_world(moby, 0, &beam_points[0]);
     moby_get_pos_rel_parent(moby, &beam_points[2]);

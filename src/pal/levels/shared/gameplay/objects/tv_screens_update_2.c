@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L07_0040E120, the PAL copy of func_L07_00409300: the same C, where both float
  * arguments are scaled by 6/5 and case 1 first leaves when D_001A79F0 (the current area) is 0x33. */
@@ -34,12 +35,12 @@ extern void ref_L07_00409300_01(s8 *, s32, s32);
 extern void ref_L07_00409300_02(s8 *, s8 *, s32, s32, f32);
 
 /* Updates a TV Screens moby: sets it up in state 0, then keeps its screen picture running in state 1 (PAL: 50 Hz rates). */
-void tv_l07_screens_update_pal(s8 *moby) {
+void tv_l07_screens_update_pal(Moby *moby) {
     s8 *vars;
     u8 state;
 
-    state = *(u8 *)(moby + 0x20);
-    vars = *(s8 **)(moby + 0x68);
+    state = moby->state;
+    vars = moby->pvars;
     switch (state) {
     case 0:
         ref_L07_00409300_01(moby, 1, -1);

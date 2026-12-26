@@ -1,10 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void DeleteMoby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void *SpawnDirectedEffectObject_pal(void *, void *, void *, int);
 extern float math_random_float_range(float, float);
 extern float FastVecLength(void *);
@@ -21,24 +21,24 @@ extern u8 g_game_flag_table[];
 extern u8 g_request_l08_queue[];
 
 /* Updates an effect object (moby class 2465): when its target is hit it plays an animation, fires a bolt and throws a burst of sparks, and it removes itself when the target is gone. */
-void hit_effect_update_pal(u8 *moby)
+void hit_effect_update_pal(Moby *moby)
 {
     float direction[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float random_dir[4] __attribute__((aligned(16)));
-    u8 *target = *(u8 **)*(u32 *)(moby + 0x68);
+    u8 *target = *(u8 **)(u32)moby->pvars;
     int i;
     if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
         DeleteMoby(moby);
         return;
     }
-    if ((moby[0x60] & 2) && moby[0x43])
+    if ((moby->anim_flags & 2) && moby->next_seq)
         anim_start_blended_pal(moby, 0, 0, 0);
-    if (moby[0xBC]) {
-        moby[0xBC] = 0;
-        if (moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 0);
-        vec_build_spherical_offset(direction, 1.2f, *(float *)(moby+0xF8), -*(float *)(moby+0xF4));
+    if (moby->unk_BC) {
+        moby->unk_BC = 0;
+        if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
+        vec_build_spherical_offset(direction, 1.2f, moby->rot[2], -moby->rot[1]);
         moby_transform_joint_to_world(moby, 0, position);
         SpawnDirectedEffectObject_pal(moby, position, direction, 0x4B);
         i = 4;

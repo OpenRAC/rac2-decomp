@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } V;
@@ -12,7 +13,7 @@ extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,
 extern void draw_world_quad(void *,int,int);
 extern float IntToFloat(int);
 /* Draws a glowing trail as two ribbons through a list of points. The second one is wider and fainter. */
-void gfx_l00_draw_trail_ribbon(char *object,int alpha,V *points,int count)
+void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,V *points,int count)
 {
     /* As in the resident trail renderer, retail never initializes wide.color[1].
        The assembly consumer transfers that packet word unchanged. The caller
@@ -23,7 +24,7 @@ void gfx_l00_draw_trail_ribbon(char *object,int alpha,V *points,int count)
     V *previous;
     int i;
     float u_start,u_end;
-    if(*(int *)(*(char **)(object+0x68)+4)==0) color=0x800000ff;
+    if(*(int *)(object->pvars+4)==0) color=0x800000ff;
     else { int shade=g_trail_ribbon_shade*10; color=((unsigned)alpha<<24)|((unsigned)shade<<16)|(unsigned)(255-shade); }
     narrow.texture=GetEffectTextureDescriptor(43);
     narrow.mode=0xff9000000260ULL;

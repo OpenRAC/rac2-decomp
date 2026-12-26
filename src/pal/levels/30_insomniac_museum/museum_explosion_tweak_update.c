@@ -84,7 +84,7 @@ void museum_explosion_tweak_update_pal(char *obj) {
 
 
 #include "common.h"
-extern char *CreateMoby(int);
+#include "structs/moby.h"
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -116,23 +116,23 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
     float normal[4] __attribute__((aligned(16)));
     float sphere[4] __attribute__((aligned(16)));
     float toward_player[4] __attribute__((aligned(16)));
-    char *obj = CreateMoby(0x11E5);
+    Moby *obj = CreateMoby(0x11E5);
     State153 *state;
     if (obj) {
-        state = *(State153 **)(obj + 0x68);
-        *(unsigned char *)(obj + 0x30) = 255;
-        *(unsigned short *)(obj + 0x32) = 255;
-        *(unsigned char *)(obj + 0x20) = 0;
-        qcopy(obj + 0x10, pos);
-        *(float *)(obj + 0x1C) = 1.0f;
-        FastVecSub(direction, g_camera_l30_state.position, obj + 0x10);
+        state = obj->pvars;
+        obj->update_dist = 255;
+        obj->draw_dist = 255;
+        obj->state = 0;
+        qcopy(obj->position, pos);
+        obj->position[3] = 1.0f;
+        FastVecSub(direction, g_camera_l30_state.position, obj->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(obj + 0x10, normal, 1);
-        qcopy(obj + 0xC0, direction);
-        FastVecCross(obj + 0xD0, obj + 0xC0, normal);
-        vec_scale_to_length(obj + 0xD0, obj + 0xD0, 1.0f);
-        FastVecCross(obj + 0xE0, obj + 0xD0, obj + 0xC0);
-        *(float *)(obj + 0xCC) = *(float *)(obj + 0xDC) = *(float *)(obj + 0xEC) = 0.0f;
+        gravity_get_up_direction(obj->position, normal, 1);
+        qcopy(obj->rot_rows, direction);
+        FastVecCross(obj->rot_rows[1], obj->rot_rows, normal);
+        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
+        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
+        obj->rot_rows[0][3] = obj->rot_rows[1][3] = obj->rot_rows[2][3] = 0.0f;
         state->initial_life = state->life = 50;
         state->inner = scale + scale;
         state->outer = scale * 4.0f;
@@ -146,7 +146,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         state->sound = sound;
         state->color = color;
         state->scale = scale;
-        qcopy(sphere, obj + 0x10);
+        qcopy(sphere, obj->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->duration = 8;
@@ -157,7 +157,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
                 g_camera_l30_state.shake_strength = 0.075f;
             }
             if (state->sound) {
-                FastVecSub(toward_player, obj + 0x10, g_camera_l30_state.position);
+                FastVecSub(toward_player, obj->position, g_camera_l30_state.position);
                 vec_scale_to_length(toward_player, toward_player, 1.0f);
                 if (1.5707963705062866f - FastArcSin(FastVecDot(toward_player, g_camera_l30_state.forward)) < 0.45378565788269043f)
                     state->sound = 1;

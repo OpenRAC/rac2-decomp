@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef int s32;
-typedef unsigned char u8;
-typedef short s16;
-typedef float f32;
+#include "common.h"
+#include "structs/moby.h"
+
 extern s32 g_arena_intro_script_handle_a __attribute__((sda));
 extern s32 g_arena_intro_script_handle_b __attribute__((sda));
 extern s32 g_arena_intro_script_handle_c __attribute__((sda));
@@ -40,8 +37,8 @@ extern s32 math_random_int_below(s32);
 
 /* Turns the script's angle around the actor, hands the result to the level's helpers
    and counts the class the script's identifier names. */
-s32 arena_place_and_start_fighter_pal(u8 *object, u8 *fighter) {
-    u8 *state = *(u8 **)(object + 0x68);
+s32 arena_place_and_start_fighter_pal(Moby *object, u8 *fighter) {
+    u8 *state = object->pvars;
     f32 step = g_arena_fighter_turn_step;
     f32 value;
 

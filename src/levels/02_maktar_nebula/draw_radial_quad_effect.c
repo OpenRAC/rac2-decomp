@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -34,11 +35,11 @@ extern float g_spark_quad_uv_table[] SDATA(D_L02_001B1488);
 /* Draws two passes of each radial strip and two facing quads at its inner end.
    UVs scroll over time while the complete set rotates. */
 /* Draws the spinning rays of light shown after a challenge is won. */
-void DrawRadialQuadEffect(char *actor) {
+void DrawRadialQuadEffect(Moby *actor) {
     float center[4], inner[4], outer[4], axis[4], ni[4], no[4];
     struct { float v[4][4]; unsigned color[4]; float uv[4][2]; char rest[32]; } quad;
     float temp[4];
-    char *state=*(char **)(actor + 0x68);
+    char *state=actor->pvars;
     float angle=*(float *)(state + 0xDC);
     float step=6.283185482025146484375f / IntToFloat(g_spark_segment_count);
     float alpha, size, halfSize;

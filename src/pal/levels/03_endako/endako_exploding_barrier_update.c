@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L03_00426850, the PAL copy of func_L03_00421398: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L00_0032A530 becomes func_PAL_L00_0032C600. */
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
 extern VecF720 g_collision_start_point, g_camera_pose_buffer;
@@ -33,11 +34,12 @@ extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spi
    2. States 2 and 3 spawn rows of three explosions at rising heights on a timer, then state 3 raises
    the counter (up to 7), sets subtitle row 60's key to 0xFFFF, scatters the object's pieces and removes it. The row
    pointer is set at the store so the table keeps its own lui/addiu base, as retail has it. */
-void endako_exploding_barrier_update_pal(u8 *moby)
+void endako_exploding_barrier_update_pal(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u8 pos[16] __attribute__((aligned(16)));
-    u8 *hit, *other;
+    u8 *hit;
+    Moby *other;
     u16 *cursor;
     int i, j, index, bits;
     u8 *counter;
@@ -47,7 +49,7 @@ void endako_exploding_barrier_update_pal(u8 *moby)
         DeleteMoby(moby);
         return;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0: {
         int group;
 
@@ -57,12 +59,12 @@ void endako_exploding_barrier_update_pal(u8 *moby)
                     ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->entries[j] = 0;
             ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->active = 0;
         }
-        index = *(s16 *)(moby + 0xB2);
+        index = moby->uid;
         if (g_trigger_l03_flags.entries[index]) {
             DeleteMoby(moby);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];
-            if (*(u16 *)(moby + 0xB2) & 1) {
+            if ((u16)moby->uid & 1) {
                 if ((bits >> 4) & 7) DeleteMoby(moby);
                 else moby_set_state(moby, 1, -1);
             } else {
@@ -74,17 +76,17 @@ void endako_exploding_barrier_update_pal(u8 *moby)
     }
     case 1:
         hit = moby_get_hit(moby, 0x10000, 0);
-        if (hit && (other = *(u8 **)(hit + 0x20)) && *(s16 *)(other + 0xAA) == 0xCFC /* moby class 3324 */ &&
-            *(float *)(moby + 0x18) <= *(float *)(other + 0x18) + 0.5f) {
-            for (cursor = g_entity_id_lists[moby[0x21]];
-                 moby[0x21] != 0xFF && moby[0x21] <= g_object_group_count && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[moby[0x21]]); cursor++) {
+        if (hit && (other = *(u8 **)(hit + 0x20)) && other->oclass == 0xCFC /* moby class 3324 */ &&
+            moby->position[2] <= other->position[2] + 0.5f) {
+            for (cursor = g_entity_id_lists[moby->group];
+                 moby->group != 0xFF && moby->group <= g_object_group_count && cursor != 0 &&
+                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[moby->group]); cursor++) {
                 other = g_moby_record_base + ((*cursor & 0x7FFF) << 8);
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
@@ -109,11 +111,11 @@ void endako_exploding_barrier_update_pal(u8 *moby)
             vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 25.0f);
             SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);
         }
-        if (*(u16 *)(moby + 0xB2) & 1) {
-            counter = g_moby_nibble_table + ((*(s16 *)(moby + 0xB2) >> 1) + (g_current_map_index << 10));
+        if ((u16)moby->uid & 1) {
+            counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
             if (((*counter >> 4) & 7) != 7) *counter += 16;
         } else {
-            counter = g_moby_nibble_table + ((*(s16 *)(moby + 0xB2) >> 1) + (g_current_map_index << 10));
+            counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
             if ((*counter & 7) != 7) *counter += 1;
         }
         rows = g_subtitle_history;

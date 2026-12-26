@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
 extern void mat_build_rotation_toward_vector(void *,void *,void *,int,float);
@@ -13,12 +14,12 @@ extern float FastSin(float),FastCos(float);
 extern void FastVecScale(void *,void *,float);
 extern void vec_rotate_by_quaternion(void *,void *,void *);
 /* Turns a missile toward a target, limited by how fast it can turn. Returns how sharply it is turning, from 0 to 1. */
-float missile_steer_toward_target(char *object,void *target,void *up)
+float missile_steer_toward_target(Moby *object,void *target,void *up)
 {
     float difference[4],axis[4],fallback[4];
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     float distance,ratio,dot,length,angle,step,fraction=0.0f;
-    FastVecSub(difference,target,object+0x10);
+    FastVecSub(difference,target,object->position);
     distance=FastVecLength(difference);
     if(distance==0.0f) goto done;
     if(distance<1.5f) { mat_build_rotation_toward_vector(state,state,difference,0,0.5f); goto done; }

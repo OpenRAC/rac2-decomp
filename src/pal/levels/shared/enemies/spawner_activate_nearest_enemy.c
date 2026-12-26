@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L18_0042BF58, the PAL copy of func_L18_004273F0: unit of its own, -G8 and -frac2-qcopy as the template. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern unsigned int g_condition_target_lists[];
@@ -26,10 +22,10 @@ extern void moby_wake_linked_enemy_pal(u8 *a0);
 extern float vec_distance_xy(void *a0, void *a1);
 
 /* Picks the closest idle enemy to this spawner's target point and wakes it up with the spawner's settings (PAL). */
-void spawner_activate_nearest_enemy_pal(u8 *moby)
+void spawner_activate_nearest_enemy_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *best_moby = 0;
+    u8 *vars = moby->pvars;
+    Moby *best_moby = 0;
     int found_path_point = 0;
     float best_dist = 100000.0f;
     float target_pos[4];
@@ -40,18 +36,18 @@ void spawner_activate_nearest_enemy_pal(u8 *moby)
 
     if (*(int *)(vars + 0x378) == -1) {
         if (*(int *)(vars + 0x368) == -1) {
-            STUB_printf(g_str_spawner_debug, *(s16 *)(moby + 0xB2), g_frame_l18_counter);
+            STUB_printf(g_str_spawner_debug, moby->uid, g_frame_l18_counter);
         } else {
-            path_find_best_point_by_id(target_pos, moby + 0x10, g_hero_position, *(int *)(vars + 0x368), 0.0f);
+            path_find_best_point_by_id(target_pos, moby->position, g_hero_position, *(int *)(vars + 0x368), 0.0f);
             found_path_point = 1;
         }
     } else {
         *(TI128 *)target_pos = *(TI128 *)(g_path_pointer_table[*(int *)(vars + 0x378)] + 0x10);
     }
 
-    group_list = (u16 *)g_condition_target_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_max_l18_group_index && group_list != 0 &&
-           ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == (u16 *)g_condition_target_lists[moby[0x21]])) {
+    group_list = (u16 *)g_condition_target_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_max_l18_group_index && group_list != 0 &&
+           ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == (u16 *)g_condition_target_lists[moby->group])) {
         cand = (u8 *)(g_moby_l18_table + ((*group_list & 0x7FFF) << 8));
         if (cand == 0)
             break;
@@ -67,10 +63,10 @@ void spawner_activate_nearest_enemy_pal(u8 *moby)
     if (best_moby != 0) {
         u8 *best_vars;
         int timer_max;
-        best_moby[0x31] = 1;
+        best_moby->in_view = 1;
         timer_max = g_enemy_timer_max;
-        *(u16 *)(best_moby + 0x34) &= 0xFFFE;
-        best_vars = *(u8 **)(best_moby + 0x68);
+        best_moby->flags &= 0xFFFE;
+        best_vars = best_moby->pvars;
         *(int *)(best_vars + 0x36C) = *(int *)(vars + 0x36C);
         *(int *)(best_vars + 0x370) = *(int *)(vars + 0x370);
         *(int *)(best_vars + 0x374) = *(int *)(vars + 0x374);

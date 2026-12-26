@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L19_00428CC0, the PAL copy of func_L19_00423548: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L19_00423270 becomes func_PAL_L19_004289C0; rename func_002B0A18 becomes func_PAL_002B1588; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern char g_hero_position[];
@@ -37,34 +38,34 @@ extern int text_sum_subtitle_lengths(void);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. (PAL version) */
-void UpdateHomingCollectible_pal(u8 *moby)
+void UpdateHomingCollectible_pal(Moby *moby)
 {
     float direction[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float distance, movement, threshold;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x23] = 0x80;
-        *(u32 *)(moby + 0x78) = 0xFFAAAAAA;
-        *(u16 *)(moby + 0x34) |= 0x800;
-        moby[0x20] = 1;
-        if (moby[0x43]) anim_start_blended_pal(moby, 0, 0, 0);
+        moby->alpha = 0x80;
+        moby->glow_color = 0xFFAAAAAA;
+        moby->flags |= 0x800;
+        moby->state = 1;
+        if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 0);
         break;
     case 1:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < g_warp_trigger_radius &&
-            math_fabs(*(float *)(moby + 0x18) - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
+        if (vec_distance_xy(moby->position, g_hero_position) < g_warp_trigger_radius &&
+            math_fabs(moby->position[2] - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
             *(float *)vars = g_warp_trigger_reset_value;
-            if (moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 20);
-            *(float *)(moby + 0x48) = *(float *)vars + *(float *)vars;
-            moby[0x20] = 2;
+            if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
+            moby->anim_speed = *(float *)vars + *(float *)vars;
+            moby->state = 2;
         }
-        if (moby[0x31]) EmitGrelbinGlowSprites_pal(moby);
+        if (moby->in_view) EmitGrelbinGlowSprites_pal(moby);
         break;
     case 2:
-        if (moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 20);
+        if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
         *(float *)vars += (1.0f - *(float *)vars) * g_warp_trigger_blend_rate;
-        *(float *)(moby + 0x48) = *(float *)vars + *(float *)vars;
-        FastVecSub(direction, g_hero_position, moby + 0x10);
+        moby->anim_speed = *(float *)vars + *(float *)vars;
+        FastVecSub(direction, g_hero_position, moby->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
@@ -75,11 +76,11 @@ void UpdateHomingCollectible_pal(u8 *moby)
             threshold = 0.8f;
         }
         clamp_vector_length(direction, direction, movement);
-        FastVecAdd(moby + 0x10, moby + 0x10, direction);
-        if (*(float *)(moby + 0x2C) > 0.1f || distance < threshold || distance < movement)
-            *(float *)(moby + 0x2C) -= g_warp_trigger_lift_rate * ((*(float *)(*(u8 **)(moby + 0x24) + 0x24)) * 1.2f);
+        FastVecAdd(moby->position, moby->position, direction);
+        if (moby->scale > 0.1f || distance < threshold || distance < movement)
+            moby->scale -= g_warp_trigger_lift_rate * ((*(float *)(moby->pclass + 0x24)) * 1.2f);
         if ((distance < movement &&
-             *(float *)(moby + 0x2C) < *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 0.01f) ||
+             moby->scale < *(float *)(moby->pclass + 0x24) * 0.01f) ||
             g_hero_state.mode == 0x14 || g_hero_state.mode == 0x19 ||
             g_hero_state.state == 0x39 || g_hero_state.state == 0x6F) {
             if (*(u8 **)(vars + 4)) {

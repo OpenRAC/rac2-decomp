@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_0042EDD0 is a unit of its own: it reads D_L02_001B2434 through $gp (hence -G8) and
    needs two opt-in profiles (docs/build/compiler-notes.md). -frac2-no-annulled-wide-stores keeps
@@ -12,7 +12,6 @@
    out of the first loop); only the $gp float carries `sda`. At level 26 the D_L02_ symbols are
    where its bytes read. */
 
-typedef unsigned char u8;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -35,10 +34,10 @@ extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Sets up a linked group of parts once, then turns them a little every frame and advances a shared 0 to 1 timer. */
-void spinning_parts_group_update(u8 *object) {
-    int *vars = *(int **)(object + 0x68);
+void spinning_parts_group_update(Moby *object) {
+    int *vars = object->pvars;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0: {
         unsigned short *p;
         Rec32 *e;
@@ -46,13 +45,13 @@ void spinning_parts_group_update(u8 *object) {
 
         if (vars[0] == -1)
             break;
-        object[0x30] = none;
+        object->update_dist = none;
         for (p = g_record_lists[vars[0]];
              p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars[0]]) &&
              (e = g_sky_records + (*p & 0x7FFF)) != 0;
              p++)
             e->w = e->w + e->w;
-        object[0x20] = 1;
+        object->state = 1;
         break;
     }
     case 1: {

@@ -9,13 +9,13 @@
  * func_0031B1A8. func_002AAA00 is float (out, f12, f13, f14, f15, in, int).
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_child_orientation_timer __attribute__((sda));
 extern char g_hero_position[];
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -31,20 +31,20 @@ extern int FastDecTimer(short *);
 extern void FastVecSub(void *, void *, void *);
 
 /* Turns the helper object to face the right way each frame, twisting it by a timed amount. */
-void child_update_orientation(char *moby) {
+void child_update_orientation(Moby *moby) {
     TI128 base_vec[1], matrix[3], twist_vec[1], scratch_vec[1], matrix2[3], push_vec[1];
     float unused_out0, unused_out1;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float angle;
     float rate_a;
     float rate_b;
     float rate_c;
 
-    if (*(unsigned char *)(moby + 0x95) == 2 || *(short *)(vars + 0x2A6) != 0)
+    if (moby->behavior == 2 || *(short *)(vars + 0x2A6) != 0)
         moby_transform_joint_to_world(moby, 1, *(char **)(vars + 0x2A0) + 0x10);
     else
         moby_copy_joint_transform_to_object(moby, *(char **)(vars + 0x2A0), 1, 0);
-    if (*(unsigned char *)(moby + 0x95) == 2) {
+    if (moby->behavior == 2) {
         if (*(short *)(vars + 0x2A6) == 0)
             *(int *)(vars + 0x2AC) = 0;
         FastVecSub(base_vec, g_hero_position, *(char **)(vars + 0x2A0) + 0x10);

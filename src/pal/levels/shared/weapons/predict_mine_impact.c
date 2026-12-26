@@ -3,6 +3,7 @@
    0.0027222224f becomes 0.00392f. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -91,9 +92,9 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
     }
     {
         ArcHero *player = &g_hero_state;
-        char *moby = player->moby;
+        Moby *moby = player->moby;
 
-        *(ArcQuad *)probe = *(ArcQuad *)(moby + 0x10);
+        *(ArcQuad *)probe = *(ArcQuad *)moby->position;
         probe[2] = position[2];
         if (CollLine(probe, position, 0x10, moby, 0) != 0) {
             if (GetCollHitMaterial() != 0 && g_collision_result.count > 0) {

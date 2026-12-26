@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { float heading, pitch; int unused; float speed; } RailAngles;
 extern char *g_launch_path_table[];
@@ -18,8 +19,8 @@ extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, voi
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
 typedef struct { float f[4]; } PV; typedef struct { char h[16]; PV p[1]; } PC;
 /* Measures the rail paths once, then pulls the hero along the nearest path while the hero is riding it. */
-void hero_steer_along_rail_paths(char *actor) {
-    RailState *state = *(RailState **)(actor + 0x68);
+void hero_steer_along_rail_paths(Moby *actor) {
+    RailState *state = actor->pvars;
     float previous[4], point[4], delta[4], step[4];
     int segment, bestSegment;
     float t, bestT;
@@ -46,7 +47,7 @@ void hero_steer_along_rail_paths(char *actor) {
             }
             ((PC *)initCurve)->p[j].f[3] = fast_vec_dist(initCurve + (j * 16 + 0x10), initCurve + 0x10);
         }
-        *(u8 *)(actor + 0x30) = 0xFF;
+        actor->update_dist = 0xFF;
     }
     if (g_hero_state.state != 16) return;
     bestCurve = 0;

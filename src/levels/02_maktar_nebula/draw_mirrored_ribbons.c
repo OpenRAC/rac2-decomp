@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_l02_pool;
 extern char g_tether_local_offset[] SDATA(D_L02_001B0BC0);
 extern float g_tether_ribbon_uv_scroll __attribute__((sda));
@@ -28,15 +29,15 @@ extern void tether_draw_ribbon(float, void *, float, int, float, int, int);
    f12-f14). Each pass tests its count before computing the next side: combine folds the known
    i = 0 into that test, which leaves i without a constant note, so global allocation sees its
    real live length and gives it $s1 ahead of the hoisted actor + 0x10. */
-void DrawMirroredRibbons(char *actor) {
-    char *state = *(char **)(actor + 0x68);
+void DrawMirroredRibbons(Moby *actor) {
+    char *state = actor->pvars;
     char *record = g_moby_l02_pool + *(int *)state * 0x100;
     float inverse[16];
     int color0, color1;
     int side, nextSide;
     *(char **)(state + 0x4C) = record;
-    matrix_mul_vec3(state + 0x20, &g_tether_local_offset, actor + 0xC0);
-    FastVecAdd(state + 0x20, state + 0x20, actor + 0x10);
+    matrix_mul_vec3(state + 0x20, &g_tether_local_offset, actor->rot_rows);
+    FastVecAdd(state + 0x20, state + 0x20, actor->position);
     qcopy(state + 0x30, record + 0x10);
     g_tether_ribbon_uv_scroll -= g_tether_ribbon_scroll_speed;
     if (g_tether_ribbon_uv_scroll <= -8.0f) g_tether_ribbon_uv_scroll += 8.0f;
@@ -46,18 +47,18 @@ void DrawMirroredRibbons(char *actor) {
     tether_animate_strands(actor);
     tether_draw_ribbon(g_tether_ribbon_width_scale, g_tether_strand_points, g_tether_ribbon_param_a, color0, g_tether_ribbon_end_param_a, color1, *(int *)(state + 0x50));
     tether_draw_ribbon(g_tether_ribbon_width_scale_b, g_tether_strand_points + 0x140, g_tether_ribbon_param_b, color0, g_tether_ribbon_end_param_b, color1, *(int *)(state + 0x50));
-    matrix_from_basis_rows(inverse, actor + 0xC0);
+    matrix_from_basis_rows(inverse, actor->rot_rows);
     for (side = 0; side < 2; side = nextSide) {
         int i = 0;
         int more = i < *(int *)(state + 0x50);
         nextSide = side + 1;
         if (more) do {
             char *point = g_tether_strand_points + side * 0x140 + i*16;
-            FastVecSub(point, point, actor + 0x10);
+            FastVecSub(point, point, actor->position);
             matrix_mul_vec3(point, point, inverse);
             *(float *)(point + 4) = -*(float *)(point + 4);
-            matrix_mul_vec3(point, point, actor + 0xC0);
-            FastVecAdd(point, point, actor + 0x10);
+            matrix_mul_vec3(point, point, actor->rot_rows);
+            FastVecAdd(point, point, actor->position);
         } while (++i < *(int *)(state + 0x50));
     }
     tether_draw_ribbon(g_tether_ribbon_width_scale, g_tether_strand_points, g_tether_ribbon_param_a, color0, g_tether_ribbon_end_param_a, color1, *(int *)(state + 0x50));
@@ -68,11 +69,11 @@ void DrawMirroredRibbons(char *actor) {
         nextSide = side + 1;
         if (more) do {
             char *point = g_tether_strand_points + side * 0x140 + i*16;
-            FastVecSub(point, point, actor + 0x10);
+            FastVecSub(point, point, actor->position);
             matrix_mul_vec3(point, point, inverse);
             *(float *)(point + 4) = -*(float *)(point + 4);
-            matrix_mul_vec3(point, point, actor + 0xC0);
-            FastVecAdd(point, point, actor + 0x10);
+            matrix_mul_vec3(point, point, actor->rot_rows);
+            FastVecAdd(point, point, actor->position);
         } while (++i < *(int *)(state + 0x50));
     }
 }

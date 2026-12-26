@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_beam_slot_state[] MACRO_ADDR;
 extern s32 g_beam_slot_key[] MACRO_ADDR;
 extern void beam_slot_release(s32 moby);
@@ -10,20 +11,20 @@ extern void beam_slots_draw_pal(void *);
 
 /* The spawner's three slots: the first byte of the record says whether the slot is
    empty (0), in use (1) or a finished one (4); a slot whose record is gone is freed. */
-void UpdateTaboraSlotStates_pal(char *moby) {
+void UpdateTaboraSlotStates_pal(Moby *moby) {
     s32 i;
     s32 k;
     s32 count;
     s32 v;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         for (k = 0; k < 3; k++) {
             g_beam_slot_state[k] = 0;
             g_beam_slot_key[k] = 0;
         }
-        *(u8 *)(moby + 0x20) = 1;
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->state = 1;
+        moby->update_dist = 0xFF;
         break;
     case 1:
         count = 0;

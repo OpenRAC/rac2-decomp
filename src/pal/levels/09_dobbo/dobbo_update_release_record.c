@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
 extern s32 g_release_effect_state __attribute__((sda));
@@ -27,18 +28,18 @@ extern f32 FastSin(f32);
 /* Releases the record the sub-object holds once the resident mode word says 9, then
    rebuilds the sub-object's effect. */
 void dobbo_update_release_record_pal(char *moby) {
-    char *self = moby;
-    char *vars = *(char **)(self + 0x68);
+    Moby *self = moby;
+    char *vars = self->pvars;
     s32 damage;
     s16 idx;
 
-    if (*(u8 *)(self + 0x20) == 0) {
+    if (self->state == 0) {
         dobbo_wandering_init_vars();
     }
-    if (*(u8 *)(self + 0x31) != 0) {
-        if (fast_vec_dist(self + 0x10, g_camera_l09_position) < 24.0f) {
+    if (self->in_view != 0) {
+        if (fast_vec_dist(self->position, g_camera_l09_position) < 24.0f) {
             moby_update_ground_check(self);
-            *(u8 *)(self + 0x6F) = 0x16;
+            self->shadow_range = 0x16;
         }
     }
     damage = moby_apply_damage_to_object(self, vars + 0x50, 0);
@@ -57,7 +58,7 @@ void dobbo_update_release_record_pal(char *moby) {
             dobbo_destroy_with_debris(self);
         }
     }
-    if (*(u8 *)(self + 0x95) != 3 && *(u8 *)(self + 0x95) != 4) {
+    if (self->behavior != 3 && self->behavior != 4) {
         *(s16 *)(vars + 0x334) = weapon_select_aim_target(self, *(s32 *)(vars + 0x230), 0, 0, 16.0f, 0.0f);
     }
 }
@@ -120,16 +121,16 @@ typedef struct DobboEmitter {
 
 /* Runs on the object's first update: copies its position into the record, rolls its size and
    timings and fills in the record's defaults. */
-void dobbo_wandering_init_vars_pal(char *obj)
+void dobbo_wandering_init_vars_pal(Moby *obj)
 {
-    DobboEmitter *rec = *(DobboEmitter **)(obj + 0x68);
+    DobboEmitter *rec = obj->pvars;
     float size, spin;
     int count;
 
-    qcopy((char *)rec + 0x300, obj + 0x10);
+    qcopy((char *)rec + 0x300, obj->position);
     size = math_random_float_range(1.0f, 1.333f);
     rec->f_344 = size;
-    *(float *)(obj + 0x2C) = *(float *)(*(char **)(obj + 0x24) + 0x24) * size;
+    obj->scale = *(float *)(obj->pclass + 0x24) * size;
     rec->f_48 = FloatToInt(15.0f);
     rec->f_4A = FloatToInt(4.0f);
     count = 3;
@@ -158,8 +159,8 @@ void dobbo_wandering_init_vars_pal(char *obj)
     rec->f_1D0 = g_dobbo_slow_move_speed * 0.020000001f;
     rec->f_348 = math_random_angle();
     moby_set_state(obj, 1, 0);
-    if (*(u8 *)(obj + 0x43) != 0)
+    if (obj->next_seq != 0)
         anim_start_blended_pal(obj, 0, 0, 0);
-    *(s32 *)(obj + 0x9C) = 0xC;
-    *(unsigned short *)(obj + 0x34) |= 0x1000;
+    obj->ray_collision = 0xC;
+    obj->flags |= 0x1000;
 }

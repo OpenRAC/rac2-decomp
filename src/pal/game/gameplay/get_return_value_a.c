@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_menu_mode __attribute__((sda));
 extern int g_pal_return_value_a __attribute__((sda));
@@ -20,14 +20,14 @@ extern int moby_step_controller(void *, void *, float);
 extern int moby_step_controller(void *, void *, float);
 
 /* Turns the moby toward a target point (with a wobble) and steps the controller (PAL). */
-int moby_turn_toward_target_and_step_pal(char *self, float *target, float amount)
+int moby_turn_toward_target_and_step_pal(Moby *self, float *target, float amount)
 {
     char *data = moby_get_controller(self);
     float angle;
     if (data == 0)
         return 8;
-    angle = fast_arc_tan(target[0] - *(float *)(self + 0x10),
-                         target[1] - *(float *)(self + 0x14));
+    angle = fast_arc_tan(target[0] - self->position[0],
+                         target[1] - self->position[1]);
     angle = FastAddRotations(angle, amount);
     if (*(float *)(data + 0xDC) != 0.0f) {
         angle = FastAddRotations(angle, *(float *)(data + 0xDC));
@@ -41,7 +41,7 @@ int moby_turn_toward_target_and_step_pal(char *self, float *target, float amount
 
 
 /* Steps the moby controller toward the moby's own position, using its field at 0xF8 (PAL). */
-int moby_step_at_own_position_pal(char *moby) {
-    return moby_step_controller(moby, moby + 0x10, *(float *)(moby + 0xF8));
+int moby_step_at_own_position_pal(Moby *moby) {
+    return moby_step_controller(moby, moby->position, moby->rot[2]);
 }
 

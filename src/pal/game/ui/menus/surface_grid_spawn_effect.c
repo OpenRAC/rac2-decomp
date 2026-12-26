@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_00305348, the PAL copy of func_00304128: the same C, where scale *(int *)((char *)state + 0x80); scale *(int *)((char *)state + 0x84). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 typedef union { int q __attribute__((mode(TI))); float f[4]; } TI128;
@@ -14,9 +15,9 @@ extern char *part_spawn_size_changing(void *, void *, int, int, float, int, int,
 extern char ref_00304128_00[];
 
 /* Emit an effect at a sampled surface point while its timer is active. */
-void surface_grid_spawn_effect_pal(void *obj)
+void surface_grid_spawn_effect_pal(Moby *obj)
 {
-    void *state = *(void **)((char *)obj + 0x68);
+    void *state = obj->pvars;
     TI128 position;
     TI128 parameters;
     float distance;

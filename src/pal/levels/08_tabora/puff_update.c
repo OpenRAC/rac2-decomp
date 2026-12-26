@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void part_spawn_masked_debris_pal(void *, int, void *, int, float, float, float, float);
 extern void DeleteMoby(void *);
 typedef union {
@@ -9,17 +10,17 @@ typedef union {
 } Quad __attribute__((aligned(16)));
 
 /* Waits for a trigger and then bursts out a small puff of debris and removes the object. */
-void puff_update_pal(unsigned char *moby) {
-    int state = moby[0x20];
+void puff_update_pal(Moby *moby) {
+    int state = moby->state;
     Quad puff;
 
     switch (state) {
     case 0:
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
-        if (moby[0xBC] != 0)
-            moby[0x20] = 2;
+        if (moby->unk_BC != 0)
+            moby->state = 2;
         break;
     case 2:
         qzero(&puff);

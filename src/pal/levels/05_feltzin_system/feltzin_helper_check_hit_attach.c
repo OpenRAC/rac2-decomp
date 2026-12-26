@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_306630(char *dst, char *src, char *src2);
 extern void func_306660(char *dst, char *src, char *src2);
 extern char *func_379CA0(char *object);
@@ -13,9 +14,9 @@ extern char g_camera_l05_state[];
 /* Builds the sub-record's three planes and blends them onto the object's transform. */
 
 /* Blends the sub-record into the object's transform once three guards clear. */
-void feltzin_helper_check_hit_attach_pal(char *object, char *arg1)
+void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     char buf[16];
     char buf2[16];
     char *target_rec;
@@ -24,7 +25,7 @@ void feltzin_helper_check_hit_attach_pal(char *object, char *arg1)
 
     target_rec = func_379CA0(*(char **)(vars + 0x50));
     func_329960(object, 0, buf);
-    func_306660(buf2, buf, object + 0x10);
+    func_306660(buf2, buf, object->position);
     if (func_2F6C50(arg1, buf, 0, object, 0) == 0)
         return;
     hit_result = g_collision_l05_result;
@@ -33,7 +34,7 @@ void feltzin_helper_check_hit_attach_pal(char *object, char *arg1)
         return;
     if (hit_object != *(int *)(target_rec + 0x120))
         return;
-    func_306630(object + 0x10, buf2, hit_result + 0x20);
+    func_306630(object->position, buf2, hit_result + 0x20);
     func_37AC80(2.0f);
     {
         char *hero_state = g_camera_l05_state;
@@ -42,6 +43,6 @@ void feltzin_helper_check_hit_attach_pal(char *object, char *arg1)
         *(int *)(hero_state + 0x168) = 0x19;
         *(int *)(hero_state + 0x16C) = 0;
     }
-    *(unsigned char *)(object + 0x20) = 4;
+    object->state = 4;
 }
 

@@ -14,6 +14,7 @@
    void declaration swaps them. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
@@ -59,13 +60,13 @@ extern void moby_mark_flag_and_append_to_list(int);
 extern void gorn_finish_challenge_stage(void *, int);
 
 /* Runs the Gorn cutscene stage: starts the scene, aims the camera at the target, then hands control back. */
-void gorn_cutscene_update(u8 *moby)
+void gorn_cutscene_update(Moby *moby)
 {
     Vector step;
     Vector ahead;
     Vec up;
     Vector basis[3];
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     if (g_cutscene_l15_started_flag == 0) {
         u8 **list;
@@ -124,7 +125,7 @@ void gorn_cutscene_update(u8 *moby)
         basis[0][3] = basis[1][3] = basis[2][3] = 0.0f;
         mat_get_euler_angles(basis, g_cutscene_l15_camera_rotation);
         ship_start_transition(camera_pos, g_cutscene_l15_camera_rotation, 300);
-        moby[0x20] = 3;
+        moby->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
         if (fast_dec_word_timer(vars + 0x6C) == 0)

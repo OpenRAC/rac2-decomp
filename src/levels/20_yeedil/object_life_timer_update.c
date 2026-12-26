@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_change_class_from_tables(void *, int);
 extern void moby_set_state(void *, int, int);
@@ -12,25 +13,25 @@ extern int g_pHeroMoby[];
 
 /* A countdown object: set up once, then it drains its timer by the animation's step
    and changes state at the end of the count or on a long step. */
-void object_life_timer_update(char *obj)
+void object_life_timer_update(Moby *obj)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     float zero;
     float step;
     float left;
 
-    if (*(u8 *)(obj + 0x20) == 0) {
+    if (obj->state == 0) {
         if (*(f32 *)(state + 0x20) == 0.0f) {
             *(u16 *)(state + 0x24) = 0x1E;
             *(f32 *)(state + 0x20) = 30.0f;
         }
         moby_change_class_from_tables(obj, 0xCBC);
-        *(u16 *)(obj + 0x32) = 0xFF;
-        *(u16 *)(obj + 0x34) &= 0xFFFB;
-        *(f32 *)(obj + 0x2C) = *(f32 *)(*(char **)(obj + 0x24) + 0x24) * g_object_life_timer_scale;
+        obj->draw_dist = 0xFF;
+        obj->flags &= 0xFFFB;
+        obj->scale = *(f32 *)(obj->pclass + 0x24) * g_object_life_timer_scale;
         *(int *)(state + 0x190) = 1;
-        *(int *)(obj + 0x98) = 0;
-        *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
+        obj->collision = 0;
+        obj->flags = (obj->flags | 0x41) & 0xEFFF;
         moby_set_state(obj, 1, -1);
     }
     zero = 0.0f;
@@ -44,5 +45,5 @@ void object_life_timer_update(char *obj)
         moby_set_state(obj, 5, -1);
     if (5.0f <= step)
         moby_set_state(obj, 4, -1);
-    *(u8 *)(obj + 0xA8) = 0xFF;
+    obj->hit_slot = 0xFF;
 }

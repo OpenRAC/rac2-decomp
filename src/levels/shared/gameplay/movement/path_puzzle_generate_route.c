@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_path_puzzle_adjacency[14][6];
 extern int g_path_puzzle_step_count __attribute__((sda));
@@ -10,8 +11,8 @@ typedef struct {
 } PuzzleState29;
 
 /* Builds a random route through the puzzle nodes, adding one node at a time until it is as long as the puzzle needs. */
-void path_puzzle_generate_route(u8 *moby) {
-    PuzzleState29 *state = *(PuzzleState29 **)(moby + 0x68);
+void path_puzzle_generate_route(Moby *moby) {
+    PuzzleState29 *state = moby->pvars;
     int count = 3, start, old, inserted, i, a, b, j, k, n, found, scan, shift;
 
     state->path[0] = 0;

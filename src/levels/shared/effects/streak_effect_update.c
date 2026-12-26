@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(char *, char *, char *);
 extern float IntToFloat(int);
@@ -9,9 +10,9 @@ extern int g_streak_color_a __attribute__((sda));
 extern int g_streak_color_b __attribute__((sda));
 extern int g_streak_color_c __attribute__((sda));
 /* Steps the streak effect each frame: moves its trail points and fades its brightness as the timer runs down. */
-void streak_effect_update(char *moby)
+void streak_effect_update(Moby *moby)
 {
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     int j;
     char *column;
     if (*(short *)(pvars + 0x12)) {

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_base;
 extern char g_sound_state[];
 typedef struct { char pad[0x270]; int id; } GornData;
@@ -27,11 +28,11 @@ extern void ResetGornStageCounters(void *);
 extern int request_begin_slot(int,int,int,int,int);
 
 /* Ends a Gorn challenge stage: stops the stage sound, pays the bolt reward, saves, and lets the player retry or leave. */
-void gorn_finish_challenge_stage_pal(char *self, int stage)
+void gorn_finish_challenge_stage_pal(Moby *self, int stage)
 {
-    char *state = *(char **)(self + 0x68);
-    char *owner = g_moby_base + (*(int *)(state + 0x20) << 8);
-    GornData *data = *(GornData **)(owner + 0x68);
+    char *state = self->pvars;
+    Moby *owner = g_moby_base + (*(int *)(state + 0x20) << 8);
+    GornData *data = owner->pvars;
     int voice_id = data->id;
     if (voice_id != -1) {
         char *entry = g_sound_state + voice_id * 0x70;

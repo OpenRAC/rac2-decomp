@@ -4,6 +4,7 @@
    to the member before it is scaled: that store is deleted after allocation, but until then it
    keeps the call result alive past the multiplication, which ties the product to the scale. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int QuadWord __attribute__((mode(TI)));
 typedef union { QuadWord word; float v[4]; } Vector;
@@ -86,7 +87,7 @@ extern float FastAddRotations(float, float);
    3 exploding, which damages everything within 6 units and removes it. Hitting something other
    than its owner, or the timer running out, sets phase 3. It also spins faster the faster it
    moves. */
-void UpdateBouncingExplosive(char *object)
+void UpdateBouncingExplosive(Moby *object)
 {
     union {
         DamageRequest request;
@@ -94,31 +95,31 @@ void UpdateBouncingExplosive(char *object)
         struct { Vector end, normal, scaled; } motion;
     } scratch;
     Vector point, temporary, vertical, tangent;
-    ProjectileState *state = *(ProjectileState **)(object + 0x68);
+    ProjectileState *state = object->pvars;
     char *particle;
     char **hit;
     int count, i, spin, crossed;
     int red, green, blue;
     float speed, fade, damage, dot, minimum;
 
-    if (coll_test_point((Vector *)(object + 0x10), 0, object, 0.64999998f) != 0 &&
+    if (coll_test_point((Vector *)object->position, 0, object, 0.64999998f) != 0 &&
         g_hit_l00_result != 0 && g_hit_l00_result != state->owner)
-        *(unsigned char *)(object + 0x20) = 3;
+        object->state = 3;
     if (fast_dec_word_timer(&state->timer) != 0)
-        *(unsigned char *)(object + 0x20) = 3;
-    switch (*(unsigned char *)(object + 0x20)) {
+        object->state = 3;
+    switch (object->state) {
     case 0:
     case 1:
-        FastVecAdd(&scratch.motion.end, (Vector *)(object + 0x10), (&state->velocity));
+        FastVecAdd(&scratch.motion.end, (Vector *)object->position, (&state->velocity));
         moby_forward_position_call(object, &scratch.motion.normal, 0);
         FastVecScale(&scratch.motion.scaled, &scratch.motion.normal, state->velocity.v[3]);
         FastVecAdd((&state->velocity), (&state->velocity), &scratch.motion.scaled);
         if (g_hero_locked_flag != 0) {
-            if (*(unsigned char *)(object + 0x20) == 1 && FastVecDot((&state->velocity), &scratch.motion.normal) > 0.0f)
-                *(unsigned char *)(object + 0x20) = 0;
-        } else if (*(unsigned char *)(object + 0x20) == 1) {
+            if (object->state == 1 && FastVecDot((&state->velocity), &scratch.motion.normal) > 0.0f)
+                object->state = 0;
+        } else if (object->state == 1) {
             if (state->velocity.v[2] < 0.0f)
-                *(unsigned char *)(object + 0x20) = 0;
+                object->state = 0;
         }
         FastDecTimer(&state->particle_timer);
         if (state->particle_timer != 0) {
@@ -128,7 +129,7 @@ void UpdateBouncingExplosive(char *object)
                 float one = 1.0f;
                 float life_min = 5000.0f;
                 float life;
-                QuadWord copy = ((Vector *)(object + 0x10))->word;
+                QuadWord copy = ((Vector *)object->position)->word;
                 temporary.word = copy;
                 LerpVector4(&point, &temporary, &scratch.motion.end, (float)i * third);
                 spin = math_random_int_below(6);
@@ -148,26 +149,26 @@ void UpdateBouncingExplosive(char *object)
                 }
             }
         }
-        if (CollLine((Vector *)(object + 0x10), &scratch.motion.end, 0, object, 0) != 0 &&
+        if (CollLine((Vector *)object->position, &scratch.motion.end, 0, object, 0) != 0 &&
             (g_collision_result.owner == 0 || g_collision_result.owner != state->owner))
-            qcopy((Vector *)(object + 0x10), &g_collision_result.position);
+            qcopy((Vector *)object->position, &g_collision_result.position);
         else
-            qcopy((Vector *)(object + 0x10), &scratch.motion.end);
+            qcopy((Vector *)object->position, &scratch.motion.end);
         if (g_hero_locked_flag != 0) {
-            FastVecSub(&point, (Vector *)(object + 0x10), &g_collision_result.position);
+            FastVecSub(&point, (Vector *)object->position, &g_collision_result.position);
             crossed = FastVecDot(&point, &scratch.motion.normal) > 0.0f;
         } else {
-            crossed = ((Vector *)(object + 0x10))->v[2] - g_collision_result.position.v[2] < 0.0f;
+            crossed = ((Vector *)object->position)->v[2] - g_collision_result.position.v[2] < 0.0f;
         }
-        if (coll_test_point((Vector *)(object + 0x10), 0, object, g_bouncing_explosive_probe_radius) == 0) break;
-        if (*(unsigned char *)(object + 0x20) != 0 && !crossed) break;
+        if (coll_test_point((Vector *)object->position, 0, object, g_bouncing_explosive_probe_radius) == 0) break;
+        if (object->state != 0 && !crossed) break;
         if (g_collision_result.owner != 0 && g_collision_result.owner == state->owner) break;
         vec_scale_to_length(&point, &g_collision_result.normal, g_bouncing_explosive_probe_radius);
-        FastVecAdd((Vector *)(object + 0x10), &g_collision_result.position, &point);
+        FastVecAdd((Vector *)object->position, &g_collision_result.position, &point);
         reflect_vector((&state->velocity), (&state->velocity), &g_collision_result.normal);
         PlayMobySound(1, 0, object);
-        if (*(unsigned char *)(object + 0x20) == 0) {
-            *(unsigned char *)(object + 0x20) = 3;
+        if (object->state == 0) {
+            object->state = 3;
             ++state->bounces;
             if (state->bounces == 1) {
                 vec_set_length_xy((&state->velocity), (&state->velocity), g_bouncing_explosive_friction * 0.016666668f);
@@ -180,7 +181,7 @@ void UpdateBouncingExplosive(char *object)
                 } else {
                     state->velocity.v[2] *= g_bouncing_explosive_bounce_damping;
                 }
-                vec_add_transformed_or_copy((&state->velocity), (&state->velocity), (Vector *)(object + 0x10));
+                vec_add_transformed_or_copy((&state->velocity), (&state->velocity), (Vector *)object->position);
             } else {
                 FastVecScale(&temporary, (&state->velocity), g_bouncing_explosive_bounce_damping);
                 speed = vec_length_xy(&temporary);
@@ -196,14 +197,14 @@ void UpdateBouncingExplosive(char *object)
                     } else {
                         state->velocity.v[2] *= g_bouncing_explosive_bounce_damping;
                     }
-                    vec_add_transformed_or_copy((&state->velocity), (&state->velocity), (Vector *)(object + 0x10));
+                    vec_add_transformed_or_copy((&state->velocity), (&state->velocity), (Vector *)object->position);
                 } else {
                     qcopy((&state->velocity), &temporary);
                 }
             }
         }
         if (state->bounces >= 4) {
-            *(unsigned char *)(object + 0x20) = 2;
+            object->state = 2;
             if (g_hero_locked_flag != 0) {
                 dot = FastVecDot((&state->velocity), &scratch.motion.normal);
                 FastVecScale(&temporary, &scratch.motion.normal, -dot);
@@ -218,7 +219,7 @@ void UpdateBouncingExplosive(char *object)
                     state->velocity.v[3] = min;
             }
             vec_scale_to_length((&state->velocity), (&state->velocity), state->velocity.v[3]);
-            vec_add_transformed_or_copy((&state->velocity), (&state->velocity), (Vector *)(object + 0x10));
+            vec_add_transformed_or_copy((&state->velocity), (&state->velocity), (Vector *)object->position);
             state->fade_scale = 1.0f / IntToFloat(state->timer);
         }
         break;
@@ -235,30 +236,30 @@ void UpdateBouncingExplosive(char *object)
             packed |= 0xff000000;
             packed |= green << 8;
             packed |= red;
-            *(unsigned int *)(object + 0x78) = packed;
+            object->glow_color = packed;
             state->velocity.v[3] *= slowdown;
             if (state->velocity.v[3] < min)
                 state->velocity.v[3] = min;
         }
         vec_scale_to_length((&state->velocity), (&state->velocity), state->velocity.v[3]);
-        FastVecAdd((Vector *)(object + 0x10), (Vector *)(object + 0x10), (&state->velocity));
-        vec_transform_or_copy((Vector *)(object + 0x10), (Vector *)(object + 0x10));
+        FastVecAdd((Vector *)object->position, (Vector *)object->position, (&state->velocity));
+        vec_transform_or_copy((Vector *)object->position, (Vector *)object->position);
         break;
     case 3:
         damage = ((DamageTableRow *)(g_kilonoid_weapon_index * 0xe0 + (int)g_weapon_l00_table))->damage;
         snd_play_from_class_bank(5, 0, object, 0xb02);
-        SpawnExplosionEffects(object, 0.0f, (&state->velocity), 0.0f, (Vector *)(object + 0x10), 5, 2, 4,
+        SpawnExplosionEffects(object, 0.0f, (&state->velocity), 0.0f, (Vector *)object->position, 5, 2, 4,
                      6.0f, 2.0f, 9.0f, 1.0f, 0, 15.0f, 1, 1, -1, 0, 0x810001);
         part_init_effect_record((char *)&scratch.request, (int)object, 0x810000, damage);
         scratch.request.enabled = 2;
         scratch.request.kind = 1;
-        scratch.request.object_class = *(unsigned short *)(object + 0xaa);
-        count = coll_process_hit((Vector *)(object + 0x10), 0x10, object, &scratch.request, 6.0f);
+        scratch.request.object_class = (u16)object->oclass;
+        count = coll_process_hit((Vector *)object->position, 0x10, object, &scratch.request, 6.0f);
         if (count > 0) {
         int remaining = count;
         hit = g_area_hit_targets;
         do {
-            weapon_start_health_drain(*hit, 61, *(int *)(object + 0xb8));
+            weapon_start_health_drain(*hit, 61, (int)object->parent);
             ++hit;
             --remaining;
         } while (remaining != 0);
@@ -266,8 +267,8 @@ void UpdateBouncingExplosive(char *object)
         DeleteMoby(object);
         return;
     }
-    if (*(unsigned char *)(object + 0x20) < 2) speed = vec_length_xy(&state->velocity);
-    else if (*(unsigned char *)(object + 0x20) == 2) speed = state->velocity.v[3];
+    if (object->state < 2) speed = vec_length_xy(&state->velocity);
+    else if (object->state == 2) speed = state->velocity.v[3];
     else return;
     {
         float lo = 0.0033333336f;
@@ -277,7 +278,7 @@ void UpdateBouncingExplosive(char *object)
         if (speed > hi) speed = hi;
         speed -= lo;
         ratio = speed / (hi - lo);
-        *(float *)(object + 0xf4) = FastAddRotations((ratio * 7.0f + 1.0f) * 0.017453294f,
-                                               *(float *)(object + 0xf4));
+        object->rot[1] = FastAddRotations((ratio * 7.0f + 1.0f) * 0.017453294f,
+                                               object->rot[1]);
     }
 }

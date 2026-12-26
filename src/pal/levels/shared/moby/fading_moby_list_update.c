@@ -1,5 +1,6 @@
 /* func_PAL_L01_003EE068, the PAL copy of func_L00_003E7C88: the same C, where rename func_L00_003E7E40 becomes func_PAL_L00_003EC0E0. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char *object;
@@ -32,7 +33,7 @@ void fading_moby_list_update_pal(void) {
         do {
             float *fade = (float *)((char *)base + (i * 32 + 12));
             FadeEntry *entry = &g_fading_moby_list[i];
-            char *moby = entry->object;
+            Moby *moby = entry->object;
             if (*fade != zero) {
                 ref_L00_003E7C88_00(fade, 0.0f, g_fade_duration_scale * 0.020000001f);
                 part_spawn_model_trails_pal(moby, g_model_trail_params, *fade);
@@ -42,8 +43,8 @@ void fading_moby_list_update_pal(void) {
                 void (**callback)(char *) = (void (**)(char *))(i * 32 + callbacks);
                 if (*callback) {
                     set_moby_color(moby, entry->rgb[0], entry->rgb[1], entry->rgb[2]);
-                    *(unsigned char *)(moby + 35) = 128;
-                    *(unsigned short *)(moby + 52) &= ~2;
+                    moby->alpha = 128;
+                    moby->flags &= ~2;
                     (*callback)(moby);
                 } else DeleteMoby(moby);
                 {

@@ -1,13 +1,13 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TaboraReplacementQuad __attribute__((mode(TI)));
 extern char *g_moby_array SDATA(D_L08_001B29DC);
-extern void *CreateMoby(int);
 extern void func_002A0F48(void *), DeleteMoby(void *);
 
 /* Replaces a tracked object with a fresh one of another kind that copies its position, rotation and size, then removes the old one. */
-void moby_replace_tracked(char *object)
+void moby_replace_tracked(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *source, *replacement;
     float scale, numerator, denominator, ratio;
     if (*(int *)(state + 0x2c) != -1) {

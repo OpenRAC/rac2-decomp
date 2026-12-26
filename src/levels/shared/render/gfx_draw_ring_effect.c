@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Small-data ring renderer; the 16-byte clear takes one register (ti_one_gpr.py). */
 
@@ -47,7 +47,7 @@ extern float g_ring_effect_angles[][2];
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
    D_L00_001B0C94. Then advances every angle. */
-void gfx_draw_ring_effect(char *object)
+void gfx_draw_ring_effect(Moby *object)
 {
     RenderPacket packet;
     RenderVec matrix[4];
@@ -58,7 +58,7 @@ void gfx_draw_ring_effect(char *object)
     float *u_coord, *v_coord, *uv;
     float delta, scale, c, s;
 
-    state = *(char **)(object + 0x68);
+    state = object->pvars;
     up.word = 0;
     up.v[2] = 1.0f;
     packet.tag[1] = GetEffectTextureDescriptor(g_ring_effect_texture_id);
@@ -70,14 +70,14 @@ void gfx_draw_ring_effect(char *object)
     flags |= (long long)g_ring_effect_flag_bits_e << 32;
     packet.tag[3] = flags;
     packet.tag[0] = 0;
-    FastVecSub(&matrix[0], &g_camera_l00_position, object + 0x10);
+    FastVecSub(&matrix[0], &g_camera_l00_position, object->position);
     vec_scale_to_length(&matrix[0], &matrix[0], 1.0f);
     FastVecCross(&matrix[1], &matrix[0], &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
     FastVecCross(&matrix[2], &matrix[1], &matrix[0]);
-    matrix[3].x = *(float *)(object + 0x10);
-    matrix[3].y = *(float *)(object + 0x14);
-    matrix[3].z = *(float *)(object + 0x18);
+    matrix[3].x = object->position[0];
+    matrix[3].y = object->position[1];
+    matrix[3].z = object->position[2];
     matrix[3].w = 1.0f;
     packet.color[3] = g_ring_l00_effect_color;
     packet.color[2] = g_ring_l00_effect_color;

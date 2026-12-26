@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_frame_l18_counter __attribute__((sda));
@@ -37,8 +34,8 @@ extern void math_update_wrapped_angle_offset(u8 *, f32 *, f32 *, f32, f32, f32);
    every frame while it is live turns the frame counter into a phase over 60 frames, eases the
    rise and the two path samples from it, and queues the three updaters; finally hands the
    state's two coordinates to the shared mover. */
-void banner_update(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void banner_update(Moby *obj) {
+    u8 *state = obj->pvars;
     f32 phase;
     f32 rise;
     s32 a;
@@ -48,13 +45,13 @@ void banner_update(u8 *obj) {
     s32 y;
     f32 buf[4];
 
-    if (obj[0x20] == 0) {
+    if (obj->state == 0) {
         *(f32 *)(state + 0x150) = math_random_angle();
-        *(TI128 *)(state + 0x140) = *(TI128 *)(obj + 0x10);
+        *(TI128 *)(state + 0x140) = *(TI128 *)obj->position;
         ribbon_init_emitters(obj);
         moby_set_state(obj, 1, -1);
     }
-    if (obj[0x31] != 0) {
+    if (obj->in_view != 0) {
         period = 60;
         phase = IntToFloat(g_frame_l18_counter % period);
         rise = IntToFloat(60);
@@ -67,12 +64,12 @@ void banner_update(u8 *obj) {
         *(f32 *)(state + 0x158) = rise * 0.5f + 0.5f;
         a = PulseColor(x, y, phase);
         b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
-        FastVecSub(buf, g_camera_l18_position, obj + 0x10);
+        FastVecSub(buf, g_camera_l18_position, obj->position);
         vec_scale_to_length(buf, buf, 1.0f);
-        rise = math_fabs(FastVecDot(buf, obj + 0xC0));
+        rise = math_fabs(FastVecDot(buf, obj->rot_rows));
         rise = rise * rise;
         *(f32 *)(state + 0x15C) = rise;
-        *(s32 *)(obj + 0x78) = math_lerp_int_fraction(b, a, rise);
+        obj->glow_color = math_lerp_int_fraction(b, a, rise);
         banner_pick_table_vectors(obj);
         gfx_add_draw_callback_first(ribbon_draw_with_bursts, obj);
         gfx_add_draw_callback_first(probe_place_at_height, obj);

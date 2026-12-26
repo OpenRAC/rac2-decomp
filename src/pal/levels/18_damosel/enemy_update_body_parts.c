@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
 extern u8 *part_spawn_gravity_fade(void *, void *, int, unsigned, int, int, int,
                           float, float, float, int);
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
@@ -29,24 +26,24 @@ extern u8 g_data_block_base[];
 
 /* Updates the enemy's body each frame: runs its animation helpers, clears its hit flags, and switches it to a new state when the hero's spot is close. (PAL version) */
 void enemy_update_body_parts_pal(u8 *moby) {
-    u8 *obj = moby;
-    u8 *vars = *(u8 **)(obj + 0x68);
+    Moby *obj = moby;
+    u8 *vars = obj->pvars;
     gfx_update_color_fade_pal(moby, vars + 0x50);
     moby_update_eased_node(obj, vars + 0x680, 1, 0.0432f,
                   0.43200004f);
     moby_update_eased_node(obj, vars + 0x600, 0, 0.0432f,
                   0.43200004f);
     value_set_and_smooth_pal(obj, vars + 0x770, 2, 1, 2.5f);
-    if (*(u16 *)(obj + 0x96) <= 0xFFFEu) {
-        *(u16 *)(obj + 0x96) = *(u16 *)(obj + 0x96) + 1;
+    if (obj->state_time <= 0xFFFEu) {
+        obj->state_time = obj->state_time + 1;
     }
     *(u16 *)(vars + 0x766) = 0;
     *(u16 *)(vars + 0x768) = 0;
     *(u16 *)(vars + 0x76A) = 0;
-    if (*(u8 *)(obj + 0x31) != 0) {
-        if (fast_vec_dist(obj + 0x10, g_beam_target_vec) < 24.0f) {
+    if (obj->in_view != 0) {
+        if (fast_vec_dist(obj->position, g_beam_target_vec) < 24.0f) {
             moby_update_ground_check(obj);
-            *(u8 *)(obj + 0x6F) = 0x16;
+            obj->shadow_range = 0x16;
         }
     }
 }

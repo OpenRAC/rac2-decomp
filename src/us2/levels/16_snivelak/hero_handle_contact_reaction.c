@@ -1,6 +1,7 @@
 /* func_US2_L16_002B3358, the USA v2.00 copy of func_L16_002B3250: the same C, where rename func_L16_002C0BC8 becomes func_US2_L16_002C0E50; rename func_L00_002A4EF8 becomes func_US2_L00_002A4EF8. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -80,8 +81,8 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
     TI16 vec;
     PlayerContactEntry *entry;
-    u8 *moby;
-    u8 *other;
+    Moby *moby;
+    Moby *other;
     s32 flag;
 
     if (g_hero_state.f229C == 20 || g_hero_state.f229C == 7) {
@@ -98,10 +99,10 @@ s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.f2290;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_contact_reaction_table[moby[0xA8]];
+    entry = &g_contact_reaction_table[moby->hit_slot];
     if (entry->f38 != moby) {
         return 0;
     }
@@ -142,7 +143,7 @@ s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
     switch (g_hero_state.f22B4) {
     case 0:
         other = g_hero_state.f249C;
-        if (other != 0 && (*(s16 *)(other + 0xAA) == 0x4EB || *(s16 *)(other + 0xAA) == 0x558)) {
+        if (other != 0 && (other->oclass == 0x4EB || other->oclass == 0x558)) {
             hero_l16_set_move_state_us2(0x7D, 1);
             return 1;
         }

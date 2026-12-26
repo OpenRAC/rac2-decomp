@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L12_00424078 is a unit of its own: -g (config/cflags.txt) gives the line label that
    puts retail's two-nop floor in front of each div.s (docs/build/compiler-notes.md, "Division/root
@@ -21,8 +22,8 @@ extern int PulseColor(int, int, float);
  * comes from func_L01_0031BC68 with words 10 and 11 and a phase angle of D_L12_001B29C8 modulo
  * the period in word 8. */
 /* Makes a group of lights pulse between two colours once the group is switched on. */
-void pulsing_light_group_update(u8 *obj) {
-    int *vars = *(int **)(obj + 0x68);
+void pulsing_light_group_update(Moby *obj) {
+    int *vars = obj->pvars;
     int i;
     int n;
     int first;
@@ -32,7 +33,7 @@ void pulsing_light_group_update(u8 *obj) {
     int period;
     float phase;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         n = 0;
         first = vars[3] << 24; first |= vars[2] << 16; first |= vars[1] << 8; first |= vars[0];
@@ -49,16 +50,16 @@ void pulsing_light_group_update(u8 *obj) {
             } while (1);
         }
         if (vars[9]) {
-            STUB_printf(g_str_pulsing_light_debug_a, *(s16 *)(obj + 0xB2));
+            STUB_printf(g_str_pulsing_light_debug_a, obj->uid);
             func_L12_0031E1D0(obj, 2, -1);
         } else {
-            STUB_printf(g_str_pulsing_light_debug_b, *(s16 *)(obj + 0xB2));
+            STUB_printf(g_str_pulsing_light_debug_b, obj->uid);
             func_L12_0031E1D0(obj, 1, -1);
         }
         break;
     case 1:
-        if (moby_count_group_not_in_state(obj[0x21], -1) >= 2) {
-            ids = g_moby_l12_group_lists[obj[0x21]];
+        if (moby_count_group_not_in_state(obj->group, -1) >= 2) {
+            ids = g_moby_l12_group_lists[obj->group];
             do {
                 member = g_moby_list_start[0] + ((*(u16 *)ids & 0x7FFF) << 8);
                 if (member[0x31]) {

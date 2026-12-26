@@ -1,5 +1,6 @@
-#include "names.h"
-#include "moby_classes.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int EffectWord128 __attribute__((mode(TI)));
 typedef union { EffectWord128 word; float xyzw[4]; } EffectVector;
 typedef struct {
@@ -33,8 +34,8 @@ extern float g_vaporizer_spark_scale_max __attribute__((sda));
 
 /* Adds a new spark to the bolt's pool of 120 sparks at the given position, with random life,
    spin and size. Does nothing if all slots are in use. */
-void vaporizer_bolt_spawn_spark(char *object, EffectVector *position) {
-    char *state = *(char **)(object + 0x68);
+void vaporizer_bolt_spawn_spark(Moby *object, EffectVector *position) {
+    char *state = object->pvars;
     char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(state + 0x1A));
     EffectRecord64 *record;
     int i;

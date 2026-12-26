@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int B1202Quad __attribute__((mode(TI)));
 typedef union {
@@ -36,11 +37,11 @@ extern void gfx_draw_flash_quad(void *, int, int, float, float, float, float, fl
  * slots. t is one local on purpose: its use in the inner loop, where $f12 is
  * already loaded for the next call, keeps it out of $f12 at the blend calls. */
 /* Draws a pulsing glowing sphere around the racer, then adds the light flares on top of it. */
-void DrawPulsingGlowSphere(unsigned char *moby, int alpha)
+void DrawPulsingGlowSphere(Moby *moby, int alpha)
 {
     B1202Packet quad;
     float matrix[4][4] __attribute__((aligned(16)));
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     float t, u_scroll, lat0, lat1, lon0, lon1, u0, v0, v1, cos0, cos1;
     unsigned int color, alpha_bits, flare_color;
     int i, j;
@@ -57,8 +58,8 @@ void DrawPulsingGlowSphere(unsigned char *moby, int alpha)
         color = FastTweenColor(0x1fb43264, ((unsigned int)alpha << 24) | 0x502800, t);
     }
     u_scroll = fast_fmod(IntToFloat(g_game_tick_counter[0]), 30.0f) * 0.033333335f;
-    euler_to_matrix(matrix, moby + 0xf0);
-    *(B1202Quad *)(matrix[3]) = *(B1202Quad *)(moby + 0x10);
+    euler_to_matrix(matrix, moby->rot);
+    *(B1202Quad *)(matrix[3]) = *(B1202Quad *)moby->position;
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);
@@ -106,18 +107,18 @@ void DrawPulsingGlowSphere(unsigned char *moby, int alpha)
     *(float *)(vars + 0x4bc) = FastAddRotations(*(float *)(vars + 0x4bc), 0.007f);
     *(float *)(vars + 0x4c0) = FastAddRotations(*(float *)(vars + 0x4c0), *(float *)(vars + 0x30c) * 0.1f);
     if (alpha == -1) {
-        gfx_l04_draw_billboard_sprite(moby + 0x10, *(int *)(vars + 0x648), 0x0fc8c8c8, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b4), *(float *)(moby + 0xf4));
-        gfx_l04_draw_billboard_sprite(moby + 0x10, *(int *)(vars + 0x648), 0x0fc8c8c8, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b8), *(float *)(moby + 0xf4));
-        gfx_l04_draw_billboard_sprite(moby + 0x10, 54, 0x28969600, 1, 0.385f, 0.35f, *(float *)(vars + 0x4bc), *(float *)(moby + 0xf4));
+        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), 0x0fc8c8c8, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b4), moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), 0x0fc8c8c8, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b8), moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, *(float *)(vars + 0x4bc), moby->rot[1]);
     } else {
         if (alpha < 0) {
             alpha = 0;
         }
         alpha_bits = (unsigned int)alpha << 24;
         flare_color = alpha_bits | 0xc8c8c8;
-        gfx_l04_draw_billboard_sprite(moby + 0x10, *(int *)(vars + 0x648), flare_color, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b4), *(float *)(moby + 0xf4));
-        gfx_l04_draw_billboard_sprite(moby + 0x10, *(int *)(vars + 0x648), flare_color, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b8), *(float *)(moby + 0xf4));
-        gfx_l04_draw_billboard_sprite(moby + 0x10, 54, alpha_bits | 0x969600, 1, 0.385f, 0.35f, *(float *)(vars + 0x4bc), *(float *)(moby + 0xf4));
+        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), flare_color, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b4), moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), flare_color, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b8), moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, 54, alpha_bits | 0x969600, 1, 0.385f, 0.35f, *(float *)(vars + 0x4bc), moby->rot[1]);
     }
-    gfx_draw_flash_quad(moby + 0x10, *(int *)(vars + 0x644), 0, 0.32f, 0.5f, *(float *)(vars + 0x4c0), 0.0f, 0.0f);
+    gfx_draw_flash_quad(moby->position, *(int *)(vars + 0x644), 0, 0.32f, 0.5f, *(float *)(vars + 0x4c0), 0.0f, 0.0f);
 }

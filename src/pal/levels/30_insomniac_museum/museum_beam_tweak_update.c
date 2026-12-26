@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 extern void moby_set_state(void *, int, int);
@@ -82,12 +83,12 @@ extern int g_beam_color_green[] __attribute__((sda));
 extern int g_beam_color_blue[] __attribute__((sda));
 
 /* Updates a museum beam test spot: it opens tweak menus for the beam size and colors while both buttons are pressed in its zones, and fires a test projectile when its timer allows (PAL version). */
-void museum_beam_tweak_update_pal(char *obj) {
+void museum_beam_tweak_update_pal(Moby *obj) {
     float matrix[16];
     float velocity[4];
-    char *vars = *(char **)(obj+0x68);
+    char *vars = obj->pvars;
     unsigned int color;
-    switch ((unsigned char)obj[0x20]) {
+    switch ((unsigned char)(s8)obj->state) {
     case 0:
         color = g_beam_l30_quad_color;
         *(int *)(vars+0x10) = color & 0xff;
@@ -169,8 +170,8 @@ void museum_beam_tweak_update_pal(char *obj) {
     }
     if (math_is_value_within_step_pal(obj,1.0f)) {
         moby_transform_joint_point(obj,0,matrix);
-        velocity[0] = FastCos(*(float *)(obj+0xf8));
-        velocity[1] = FastSin(*(float *)(obj+0xf8));
+        velocity[0] = FastCos(obj->rot[2]);
+        velocity[1] = FastSin(obj->rot[2]);
         velocity[2] = 0;
         vec_scale_to_length(velocity,velocity,0.70000005f);
         if (*(int *)vars) {
@@ -203,10 +204,10 @@ extern void *g_tweak_item_ptrs[];
 extern char *g_tweak_item_labels[];
 extern unsigned char g_tweak_item_types[] __attribute__((sda)) NOT_SDA;
 /* Draws the museum tweak menu: a title, up to sixteen item labels with their values, and a marker at the selected item (PAL version). */
-void museum_tweak_menu_draw_pal(char *obj) {
+void museum_tweak_menu_draw_pal(Moby *obj) {
     char text[256];
     int i = 0, count = 0;
-    int *vars = *(int **)(obj + 0x68);
+    int *vars = obj->pvars;
     func_37BB30(0x42, 0x8000000044ULL);
     func_302298(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
     func_2F0670(2, 8, g_museum_menu_title_color, GetLocalizedString(0xB60), -1);

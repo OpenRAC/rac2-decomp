@@ -4,6 +4,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
@@ -39,7 +40,7 @@ extern u8 g_music_state[];
 
 /* Launches the first free fighter of the object's group toward target: hands it to the object, puts
    it at target facing the arena centre and starts it (PAL: 50 Hz timings). */
-int arena_launch_fighter_toward_target_pal(u8 *object, float *target)
+int arena_launch_fighter_toward_target_pal(Moby *object, float *target)
 {
     GroupMoby *member;
     unsigned short *list;
@@ -47,7 +48,7 @@ int arena_launch_fighter_toward_target_pal(u8 *object, float *target)
     int group;
     float dx;
 
-    group = ((GroupVars *)*(u8 **)(object + 0x68))->group;
+    group = ((GroupVars *)((u8 *)object->pvars))->group;
     if (group == 0xFF)
         return 0;
     list = g_fighter_target_lists[group];

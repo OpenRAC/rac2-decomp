@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern int FloatToInt(float);
@@ -53,15 +54,15 @@ extern int fast_dec_word_timer(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn (PAL: 50 Hz timings). */
-void actor_choose_idle_anim_pal(char *moby)
+void actor_choose_idle_anim_pal(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
     if (*(int *)(state + 0x5A0) == 1) {
         if (*(int *)(state + 0x23C) == -1) {
             if (fast_dec_word_timer(state + 0x25C)) {
                 moby_set_state(moby, 7, 2);
-                if (*(unsigned char *)(moby + 0x43) != 0x13) {
+                if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 17);
                 }
                 state[0x48] = FloatToInt(20.0f);
@@ -69,7 +70,7 @@ void actor_choose_idle_anim_pal(char *moby)
             }
         } else {
             moby_set_state(moby, 8, 2);
-            if (*(unsigned char *)(moby + 0x43) != 0x12) {
+            if (moby->next_seq != 0x12) {
                 anim_start_blended_pal(moby, 0x12, 0, 17);
             }
             state[0x48] = FloatToInt(20.0f);
@@ -79,13 +80,13 @@ void actor_choose_idle_anim_pal(char *moby)
         *(short *)(state + 0x492) = 0;
         moby_set_state(moby, 7, 2);
         if (!math_random_int_below(2)) {
-            if (*(unsigned char *)(moby + 0x43) != 0x11) {
+            if (moby->next_seq != 0x11) {
                 anim_start_blended_pal(moby, 0x11, 0, 17);
             }
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
         } else {
-            if (*(unsigned char *)(moby + 0x43) != 0x13) {
+            if (moby->next_seq != 0x13) {
                 anim_start_blended_pal(moby, 0x13, 0, 17);
             }
             state[0x48] = FloatToInt(20.0f);
@@ -93,7 +94,7 @@ void actor_choose_idle_anim_pal(char *moby)
         }
     } else if (*(short *)(state + 0x492) == 0 && fast_dec_word_timer(state + 0x25C)) {
         moby_set_state(moby, 9, 2);
-        if (*(unsigned char *)(moby + 0x43) != 0x12) {
+        if (moby->next_seq != 0x12) {
             anim_start_blended_pal(moby, 0x12, 0, 17);
         }
         state[0x48] = FloatToInt(20.0f);

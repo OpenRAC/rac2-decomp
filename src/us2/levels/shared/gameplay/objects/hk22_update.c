@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L00_003F51EC, the USA v2.00 copy of func_L00_003F3D70: the same C, where each of the three
  * shots passes a fifth argument to func_US2_L00_003AB8F8: 5, then 5 or 10, then 5 or 15 with a target. */
@@ -25,7 +26,6 @@ extern int fast_dec_word_timer(void *);
 extern int fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int);
 extern int get_ammo(int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern int PlayMobySound(int, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_compute_aim_direction(char *, char *, float, float, float);
@@ -36,8 +36,8 @@ extern void math_build_axis_angle_quat(void *, int, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 
 /* Updates the HK22: keeps its aim and ammo marker, and fires three spread shots when the button is pressed (US2 copy of hk22_update). */
-void hk22_update_us2(unsigned char *hk22) {
-    char *vars = *(char **)(hk22 + 0x68);
+void hk22_update_us2(Moby *hk22) {
+    char *vars = hk22->pvars;
     ShotVector aim, velocity, position, direction, rotation, rotated;
     char *spawn, *target;
     unsigned int color;
@@ -45,12 +45,12 @@ void hk22_update_us2(unsigned char *hk22) {
     float speed;
     ShotTuning *entry;
     int second, third;
-    if (hk22[0x20] == 0)
-        hk22[0x20] = 1;
+    if (hk22->state == 0)
+        hk22->state = 1;
     ReleaseDeadOrExpiredSlots(((Hero *)g_hero_state)->ptr[2212]);
-    if (hk22[0x42] == hk22[0x43] && (hk22[0x60] & 2))
+    if (hk22->seq == hk22->next_seq && (hk22->anim_flags & 2))
         anim_start_blended_with_flags(hk22, 1, 0, 2, 0);
-    *(float *)(hk22 + 0x2C) = *(float *)(*(char **)(hk22 + 0x24) + 0x24) * g_hk22_speed_scale;
+    hk22->scale = *(float *)(hk22->pclass + 0x24) * g_hk22_speed_scale;
     g_weapon_effect_scale[0] = 0.1f;
     if (((Hero *)g_hero_state)->i[2213] == 1)
         hero_l00_set_move_state_us2(0x1D, 1);
@@ -73,7 +73,7 @@ void hk22_update_us2(unsigned char *hk22) {
             anim_start_blended_with_flags(hk22, 2, 0, 2, 0);
             speed = (g_weapon_l00_table + g_item_slot_to_record[0x18])->speed * 0.016666668f;
             if (((Hero *)g_hero_state)->h[4726] == 1) {
-                vec_scale_to_length(&velocity, hk22 + 0xD0, -speed);
+                vec_scale_to_length(&velocity, hk22->rot_rows[1], -speed);
                 qcopy(&position, &aim);
             } else {
                 vec_scale_to_length(&velocity, &(*(ShotVector *)&((Hero *)g_hero_state)->b[0x760]), speed);
@@ -96,7 +96,7 @@ void hk22_update_us2(unsigned char *hk22) {
             if (((Hero *)g_hero_state)->h[420] != 0)
                 qcopy(&direction, ((Hero *)g_hero_state)->ptr[2212] + 0xE0);
             else
-                gravity_get_up_direction((char *)hk22 + 0x10, (char *)&direction, 1);
+                gravity_get_up_direction(hk22->position, (char *)&direction, 1);
             math_build_axis_angle_quat(&rotation, (int)&direction, -0.122173056f);
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby_us2(&position, &rotated, hk22, target, second);

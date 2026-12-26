@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 
@@ -19,11 +20,11 @@ extern f32 g_debris_velocity_scale __attribute__((sda));
    limit, and runs the two animation angles through the engine's wrap function. */
 /* Updates a falling, swinging piece of debris: it slows down, drops and spins. */
 void debris_update_falling_piece(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     f32 value_a, value_b, fall_speed, minFall;
 
-    FastVecAdd((f32 *)(moby + 0x10), (f32 *)(moby + 0x10), (f32 *)vars);
+    FastVecAdd(moby->position, moby->position, (f32 *)vars);
     fall_speed = *(f32 *)(vars + 0x8) - 0.0041666667f;
     value_a = *(f32 *)(vars + 0x0) * g_debris_velocity_scale;
     value_b = *(f32 *)(vars + 0x4) * g_debris_velocity_scale;
@@ -33,17 +34,17 @@ void debris_update_falling_piece(u8 *moby_arg) {
     *(f32 *)(vars + 0x4) = value_b;
     if (fall_speed < minFall)
         *(f32 *)(vars + 0x8) = minFall;
-    *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(vars + 0x28));
-    *(f32 *)(moby + 0xF0) = FastAddRotations(*(f32 *)(moby + 0xF0), *(f32 *)(vars + 0x2C) * (f32)*(s32 *)(vars + 0x24));
-    value_a = math_fabs(*(f32 *)(moby + 0xF0));
+    moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(vars + 0x28));
+    moby->rot[0] = FastAddRotations(moby->rot[0], *(f32 *)(vars + 0x2C) * (f32)*(s32 *)(vars + 0x24));
+    value_a = math_fabs(moby->rot[0]);
     if (value_a > 0.78539824f)
         *(s32 *)(vars + 0x24) = -*(s32 *)(vars + 0x24);
     if (fast_dec_word_timer(vars + 0x1C) != 0) {
         DeleteMoby(moby);
-    } else if (moby[0x31] == 0) {
+    } else if (moby->in_view == 0) {
         DeleteMoby(moby);
     } else if (*(s32 *)(vars + 0x1C) < 0x1E) {
-        if (fast_dec_byte_timer(moby + 0x23) != 0)
+        if (fast_dec_byte_timer(&moby->alpha) != 0)
             DeleteMoby(moby);
     }
 }
@@ -71,16 +72,16 @@ extern u32 g_ribbon_l11_outer_color __attribute__((sda));
 /* Builds a randomized strip from the object's position, as func_L18_003FD630 does from
    its state's point: two control points, two random tangents, then the ribbon. */
 /* Draws a jagged, lightning-like ribbon starting at the object's position. */
-void gfx_draw_random_ribbon(char *self) {
+void gfx_draw_random_ribbon(Moby *self) {
     f32 control[10][4];
     s32 count = g_ribbon_l11_point_count;
     Quadword points[count];
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     s32 texture;
     f32 width, height;
 
-    qcopy(control[0], (self + 0x10));
-    qcopy(control[1], (self + 0x10));
+    qcopy(control[0], self->position);
+    qcopy(control[1], self->position);
     vec_add_random_offset(control[1], g_ribbon_offset_scale * *(f32 *)(vars + 0x2C));
     vec_random_direction(control[2], g_ribbon_direction_min, g_ribbon_direction_max);
     vec_random_direction(control[3], g_ribbon_direction_min, g_ribbon_direction_max);
@@ -91,7 +92,6 @@ void gfx_draw_random_ribbon(char *self) {
     ribbon_draw_two_layer(points, g_ribbon_l11_point_count, texture, g_ribbon_l11_inner_color, g_ribbon_l11_outer_color, width, height);
 }
 
-extern void *CreateMoby(s32 classId);
 extern f32 math_random_signed_float_range(f32 low, f32 high);
 extern f32 math_random_angle(void);
 extern s32 func_001163B0(void);

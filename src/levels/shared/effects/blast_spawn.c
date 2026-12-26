@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -8,7 +10,6 @@ typedef struct {
     TI128 matrix[3];
 } LocalF3E0;
 
-extern char *CreateMoby(int);
 extern void euler_rotation_basis(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -28,8 +29,8 @@ extern char g_hero_moby[];
 char *blast_spawn(TI128 *position, TI128 *direction)
 {
     LocalF3E0 local;
-    char *p = CreateMoby(0xCE5 /* moby class 3301 */);
-    char *data = *(char **)(p + 0x68);
+    Moby *p = CreateMoby(0xCE5 /* moby class 3301 */);
+    char *data = p->pvars;
     char *basis;
     char *axis;
     char *point;
@@ -38,15 +39,15 @@ char *blast_spawn(TI128 *position, TI128 *direction)
 
     if (p != 0) {
         header = 0xFF;
-        *(short *)(p + 0x32) = header;
-        *(char *)(p + 0x30) = header;
-        *(unsigned short *)(p + 0x34) |= 0x100;
-        *(char *)(p + 0x20) = 0;
-        point = p + 0x10;
+        p->draw_dist = header;
+        p->update_dist = header;
+        p->flags |= 0x100;
+        p->state = 0;
+        point = p->position;
         *(TI128 *)point = *position;
         *(TI128 *)data = *direction;
-        basis = p + 0xC0;
-        axis = p + 0xE0;
+        basis = p->rot_rows;
+        axis = p->rot_rows[2];
         euler_rotation_basis(basis, *(char **)g_hero_moby + 0xF0);
         gravity_get_up_direction(point, &local.v2, 1);
         vec_scale_to_length(&local.v2, &local.v2, 1.0f);

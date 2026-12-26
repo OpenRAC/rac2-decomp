@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
 extern float FastSin(float);
@@ -20,39 +21,39 @@ extern int g_facing_effect_kind_b __attribute__((sda));
 extern int g_facing_effect_odds __attribute__((sda));
 
 /* Spits out a few small particles in front of the object, along the direction it is facing (PAL: 50 Hz timings). */
-void part_emit_facing_pal(char *moby) {
+void part_emit_facing_pal(Moby *moby) {
     float velocity[4], pos[4], offset[4];
-    qcopy(pos, moby + 0x10);
+    qcopy(pos, moby->position);
     pos[2] += 3.3f + math_random_float_range(-0.05f, 0.05f);
     pos[0] += math_random_float_range(-0.1f, 0.1f);
     pos[1] += math_random_float_range(-0.1f, 0.1f);
-    offset[0] = FastCos(*(float *)(moby + 0xF8)) * 1.5f;
-    offset[1] = FastSin(*(float *)(moby + 0xF8)) * 1.5f;
+    offset[0] = FastCos(moby->rot[2]) * 1.5f;
+    offset[1] = FastSin(moby->rot[2]) * 1.5f;
     offset[2] = 0;
     FastVecAdd(pos, pos, offset);
-    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
-    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.020000001f, g_facing_lift_a_max * 0.020000001f);
     part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
-    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_a_min * 0.020000001f, g_facing_speed_a_max * 0.020000001f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.020000001f, g_facing_lift_a_max * 0.020000001f);
         part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_a, 0.5f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
-    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.020000001f, 0.036000002f);
         part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) == 1) {
-    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
-    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
+    velocity[0] = FastCos(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
+    velocity[1] = FastSin(moby->rot[2]) * math_random_float_range(g_facing_speed_b_min * 0.020000001f, g_facing_speed_b_max * 0.020000001f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.020000001f, g_facing_lift_b_max * 0.020000001f);
         part_spawn_spinning_effect_record_pal(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
@@ -82,16 +83,16 @@ extern char g_effect_vector[] MACRO_ADDR;
 extern int g_debris_piece_color __attribute__((sda));
 
 /* Updates a breakable object: once hit it throws out debris and sparks, then removes itself. */
-void breakable_l06_debris_update_pal(char *obj)
+void breakable_l06_debris_update_pal(Moby *obj)
 {
     float pos[4], a[4], b[4], c[4];
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *hit;
-    int state = *(unsigned char *)(obj + 0x20);
+    int state = obj->state;
     int i;
 
     *(Quad *)a = 0;
-    a[2] = *(float *)(obj + 0x2C) * 21.5f;
+    a[2] = obj->scale * 21.5f;
     *(Quad *)pos = *(Quad *)a;
     switch (state) {
     case 0:
@@ -126,7 +127,7 @@ void breakable_l06_debris_update_pal(char *obj)
             b[0] = (i / 2 * 2 - 1) * 0.020000001f;
             b[1] = (i % 2 * 2 - 1) * 0.020000001f;
             b[2] = 0.14000002f;
-            matrix_mul_vec3(b, b, obj + 0xC0);
+            matrix_mul_vec3(b, b, obj->rot_rows);
             part_spawn_glow_fade_effects_pal(obj, a, 3, 0, 1, b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
         }
         DeleteMoby(obj);

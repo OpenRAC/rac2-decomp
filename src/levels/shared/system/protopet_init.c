@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern s32 FloatToInt(float);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void moby_set_state(u8 *, s32, s32);
@@ -30,9 +31,9 @@ typedef struct {
 } InitializationFields;
 
 /* Sets up a new Protopet: its timings, speeds, sizes and starting animation. */
-void protopet_init(u8 *object)
+void protopet_init(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     s16 mode;
     s32 configuration;
     InitializationFields *settings = (InitializationFields *)state;
@@ -62,16 +63,16 @@ void protopet_init(u8 *object)
     *(float *)(state + 0x110) = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f, 0.0034906589426100254f, 0.20943954586982727f);
     if (*(s32 *)(state + 0x260) != -1) *(s32 *)(state + 0x13C) = *(s32 *)(state + 0x260);
-    *(float *)(state + 0x268) = *(float *)(object + 0x2C);
+    *(float *)(state + 0x268) = object->scale;
     if (*(s32 *)(state + 0x280) != -1) *(u8 **)(state + 0x258) = g_moby_l18_table + (*(s32 *)(state + 0x280) << 8);
-    *(s32 *)(object + 0x98) = *(s32 *)(*(u8 **)(object + 0x24) + 0x10);
+    object->collision = *(s32 *)(object->pclass + 0x10);
     moby_set_state(object, 6, 2);
     mode = *(s16 *)(state + 0x296);
     if (mode == 14) {
         if (*(s32 *)(state + 0x26C) != -1) moby_set_state(object, 14, 2);
     } else if (mode == 1) protopet_reset_to_idle(object);
     else if (mode == 2) moby_set_state(object, 2, 0);
-    qcopy((state + 0x210), (object + 0x10));
-    qcopy((state + 0x220), (object + 0xF0));
+    qcopy((state + 0x210), object->position);
+    qcopy((state + 0x220), object->rot);
     moby_set_table_entry_byte(object, 0, 3);
 }

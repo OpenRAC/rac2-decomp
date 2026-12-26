@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(char *a0, int a1, int a2);
 extern void *moby_get_hit(char *a0, int a1, int a2);
@@ -10,18 +10,18 @@ extern void DeleteMoby(char *a0);
 
 /* Waits for its effect slot to be claimed, then bursts bolts, plays a sound and spawns a debris ring
    before removing itself (PAL: 50 Hz timings). */
-void triggered_effect_update_pal(char *moby)
+void triggered_effect_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(int *)vars == 0)
             moby_set_state(moby, 2, -1);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);

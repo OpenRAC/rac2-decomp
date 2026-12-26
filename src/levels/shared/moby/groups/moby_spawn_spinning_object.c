@@ -1,8 +1,5 @@
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef int s32;
-typedef float f32;
+#include "common.h"
+#include "structs/moby.h"
 
 extern s32 func_31D1D8(s32 size);
 extern f32 func_3279B8(void);
@@ -17,7 +14,7 @@ typedef int V4 __attribute__((mode(TI)));
    returns it, or 0 if its first setup step fails. */
 s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f32 turn_speed, f32 move_speed)
 {
-    u8 *moby;
+    Moby *moby;
     u8 *position;
     u8 *vars;
     f32 spin;
@@ -25,23 +22,23 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
 
     moby = (u8 *)func_31D1D8(0xE78 /* moby class 3704 */);
     if (moby != 0) {
-        vars = *(u8 **)(moby + 0x68);
-        position = moby + 0x10;
-        *(u8 *)(moby + 0x30) = 0x40;
-        *(u8 *)(moby + 0xBC) = 0;
-        *(u8 *)(moby + 0x95) = 0;
-        *(u8 *)(moby + 0x20) = 0;
+        vars = moby->pvars;
+        position = moby->position;
+        moby->update_dist = 0x40;
+        moby->unk_BC = 0;
+        moby->behavior = 0;
+        moby->state = 0;
         *(u32 *)(vars + 0x18) = (u32)owner;
         *(V4 *)position = *(V4 *)start_pos;
         *(V4 *)vars = *(V4 *)start_vel;
         *(f32 *)(vars + 0x14) = turn_speed * 0.0002908882452175021f;
         *(f32 *)(vars + 0x10) = move_speed * 0.00027777778450399637f;
         spin = func_3279B8();
-        *(f32 *)(moby + 0xF0) = spin;
+        moby->rot[0] = spin;
         spin = func_3279B8();
-        *(f32 *)(moby + 0xF4) = spin;
+        moby->rot[1] = spin;
         spin = func_3279B8();
-        *(f32 *)(moby + 0xF8) = spin;
+        moby->rot[2] = spin;
         result = func_3AE870(position, 0);
         *(u32 *)(vars + 0x1C) = result;
         if (result == 0) {

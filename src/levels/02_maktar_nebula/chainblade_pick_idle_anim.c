@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Timed state step; the -g line labels give the pre-division nop. */
 
@@ -10,9 +11,9 @@ extern int g_player_stats MACRO_ADDR;
 extern float math_random_float_range(float, float);
 
 /* Picks a random idle animation for the current phase, avoiding the one already playing, and records the state. */
-void chainblade_pick_idle_anim(char *self, int previous) {
-    int phase = *(unsigned char *)(self + 0x95);
-    char *state = *(char **)(self + 0x68);
+void chainblade_pick_idle_anim(Moby *self, int previous) {
+    int phase = self->behavior;
+    char *state = self->pvars;
     float elapsed;
     float fraction;
     float choice;
@@ -23,33 +24,33 @@ void chainblade_pick_idle_anim(char *self, int previous) {
         {
             if (previous != phase && (choice < 0.0f || previous == -1)) {
                 if (math_random_int_below(2)) {
-                    if (*(unsigned char *)(self + 0x43) != 5)
+                    if (self->next_seq != 5)
                         anim_start_blended(self, 5, 0, 10);
                 } else {
-                    if (*(unsigned char *)(self + 0x43) != 6)
+                    if (self->next_seq != 6)
                         anim_start_blended(self, 6, 0, 10);
                 }
             } else {
                 if (math_random_int_below(2)) {
-                    if (*(unsigned char *)(self + 0x43) != 7)
+                    if (self->next_seq != 7)
                         anim_start_blended(self, 7, 0, 10);
                 } else {
-                    if (*(unsigned char *)(self + 0x43) != 8)
+                    if (self->next_seq != 8)
                         anim_start_blended(self, 8, 0, 10);
                 }
             }
         }
     }
-    if (*(unsigned char *)(self + 0x95) == 2) {
+    if (self->behavior == 2) {
         if (math_random_int_below(2)) {
-            if (*(unsigned char *)(self + 0x43) != 20)
+            if (self->next_seq != 20)
                 anim_start_blended(self, 20, 0, 10);
         } else {
-            if (*(unsigned char *)(self + 0x43) != 19)
+            if (self->next_seq != 19)
                 anim_start_blended(self, 19, 0, 10);
         }
     }
-    *(short *)(state + 0x324) = *(unsigned char *)(self + 0x20);
-    *(short *)(state + 0x326) = *(unsigned char *)(self + 0x95);
-    moby_set_state(self, 10, *(unsigned char *)(self + 0x95));
+    *(short *)(state + 0x324) = self->state;
+    *(short *)(state + 0x326) = self->behavior;
+    moby_set_state(self, 10, self->behavior);
 }

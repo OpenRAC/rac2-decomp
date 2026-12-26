@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_state[];
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
@@ -15,16 +16,16 @@ extern float FastAddRotations(float, float);
 
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
-void levitator_l11_pad_update_us2(char *moby)
+void levitator_l11_pad_update_us2(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hero, *other_hero;
     int camera_entry, cuboid_index, glow_alpha;
     float turn_rate, pulse;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x10;
+        moby->flags |= 0x10;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -54,7 +55,7 @@ void levitator_l11_pad_update_us2(char *moby)
         }
         break;
     }
-    if (*(unsigned char *)(moby + 0x31) != 0) {
+    if (moby->in_view != 0) {
         pulse = FastAddRotations(*(float *)(vars + 4), 0.10471977f);
         *(float *)(vars + 4) = pulse;
         glow_alpha = FloatToInt(FastSin(pulse) * 128.0f);
@@ -63,9 +64,9 @@ void levitator_l11_pad_update_us2(char *moby)
         else if (glow_alpha < 0x20)
             glow_alpha = 0x20;
         if (g_unlocked_item_flags[0xC0] != 0)
-            *(int *)(moby + 0x78) = (glow_alpha << 8) | 0x80000000;
+            moby->glow_color = (glow_alpha << 8) | 0x80000000;
         else
-            *(int *)(moby + 0x78) = glow_alpha | 0x80000000;
+            moby->glow_color = glow_alpha | 0x80000000;
     }
 }
 

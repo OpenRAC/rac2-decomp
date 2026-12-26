@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char g_museum_entry_vec[];
 extern char g_museum_exhibit_models[];
@@ -25,8 +25,8 @@ typedef struct {
 extern D00189E20_View g_hero_state;
 
 /* Draws the currently picked entry on the screen with a fixed color (PAL version). */
-void museum_draw_selected_exhibit_entry_pal(char *obj) {
-    char *st = *(char **)(obj + 0x68);
+void museum_draw_selected_exhibit_entry_pal(Moby *obj) {
+    char *st = obj->pvars;
     Vec6 buf;
     int model;
 

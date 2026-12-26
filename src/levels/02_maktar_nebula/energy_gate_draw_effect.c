@@ -3,6 +3,7 @@
    docs/build/compiler-notes.md). The option keys on that mode, and the widened save mode
    carries over to later functions of a unit, so nothing else shares this file. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; } EffectVector;
@@ -39,7 +40,7 @@ extern void gfx_transform_and_draw_entries(EffectPacket *, s32, void *, s32, voi
 extern void FastVecAdd(void *, void *, void *);
 
 /* Render seven related quads with scrolling UVs and two expanding wave pairs. */
-void energy_gate_draw_effect(u8 *object)
+void energy_gate_draw_effect(Moby *object)
 {
     EffectUV primary_uv = g_energy_gate_primary_uv;
     EffectUV secondary_uv = g_energy_gate_secondary_uv;
@@ -55,8 +56,8 @@ void energy_gate_draw_effect(u8 *object)
     EffectVector expansion[2];
     EffectVector zero_expansion[2];
     EffectVector matrix[3];
-    u8 *state = *(u8 **)(object + 0x68);
-    EffectVector *position = (EffectVector *)(object + 0x10);
+    u8 *state = object->pvars;
+    EffectVector *position = (EffectVector *)object->position;
     u32 primary_color;
     u32 secondary_color;
     float phase;
@@ -76,7 +77,7 @@ void energy_gate_draw_effect(u8 *object)
     right.vertex[1].quad = g_energy_gate_right_quad.vertex[1].quad;
     right.vertex[2].quad = g_energy_gate_right_quad.vertex[2].quad;
     right.vertex[3].quad = g_energy_gate_right_quad.vertex[3].quad;
-    copy_matrix_rotation(context, object + 0xC0);
+    copy_matrix_rotation(context, object->rot_rows);
     qcopy(&context[3], position);
     context[3].f[3] = 1.0f;
     vec_scale_to_length(context, context, 4.0f);

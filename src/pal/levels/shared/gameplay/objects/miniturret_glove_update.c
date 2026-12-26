@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_003EED30, the PAL copy of func_L00_003EAA58: the same C, where 0.25f becomes 0.3f,
    0.00305556f becomes 0.0044f, and the 50 Hz counts 40, 20 and 10 become 33, 17 and 8. */
@@ -25,18 +25,17 @@ extern HeroState g_hero_state;
 
 extern char g_pad_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, char *, int, int, float);
 extern int fast_dec_word_timer(void *), weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void), ref_L00_003EAA58_00(void *, char *);
 extern int PlayMobySound(int, int, char *);
 extern char *miniturret_spawn_shot_pal(void *, void *);
 /* Updates the Miniturret Glove: it aims, then shoots a miniturret after a short wind-up (PAL: 50 Hz counts). */
-void miniturret_l00_glove_update_pal(char *self)
+void miniturret_l00_glove_update_pal(Moby *self)
 {
     char muzzle[16], aim_buf[16];
     char *aim;
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int ready;
     float scale;
     char *shot;
@@ -49,9 +48,9 @@ void miniturret_l00_glove_update_pal(char *self)
     if (g_hero_state.field_2294 == 29) {
         if (!fast_dec_word_timer(&g_hero_state.field_2534)) ready = 0;
     } else g_hero_state.field_2534 = 33;
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
-        self[0x20] = 1;
+        self->state = 1;
         *(int *)(vars + 0x24) = 0;
         /* Fall through. */
     case 1:
@@ -59,7 +58,7 @@ void miniturret_l00_glove_update_pal(char *self)
             !g_hero_state.field_22BC && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
-                self[0x20] = 2;
+                self->state = 2;
                 *(int *)(vars + 0x20) = 17;
             } else PlayMobySound(2, 0, self);
         }
@@ -70,12 +69,12 @@ void miniturret_l00_glove_update_pal(char *self)
             shot = miniturret_spawn_shot_pal(muzzle, aim);
             *(char **)(shot + 0xB8) = self;
             cancel_hero_item_animation_pal();
-            self[0x20] = 3;
+            self->state = 3;
             *(int *)(vars + 0x20) = 8;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(vars + 0x20)) self[0x20] = 1;
+        if (fast_dec_word_timer(vars + 0x20)) self->state = 1;
         break;
     }
     ref_L00_003EAA58_00(miniturret_glove_draw_pal, self);

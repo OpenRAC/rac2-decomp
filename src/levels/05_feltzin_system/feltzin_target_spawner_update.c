@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef signed short s16;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef float f32;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -39,7 +33,7 @@ extern void func_003298C0(u8 *a0, u8 *a1, u8 *a2);
 extern void UpdateFeltzinMissionReward(u8 *a0, s32 a1);
 extern void feltzin_mission_handle_failure(u8 *a0, s32 a1);
 extern void feltzin_challenge_reset(u8 *a0);
-extern void feltzin_target_spawner_init(u8 *a0);
+extern void feltzin_target_spawner_init(Moby *a0);
 extern void feltzin_target_spawn_random(u8 *a0);
 
 extern s32 g_sdata_word_unused_b __attribute__((sda));
@@ -77,15 +71,15 @@ extern s32 g_sdata_word_unused_a __attribute__((sda));
 /* State 0 waits for func_00379860, then enters state 1. State 1 calls func_0037B538 and, when the
    +0x26C timer of its state expires, picks an entry of the object's id list and passes that object
    (this one when the list has fewer than two entries) to func_L05_00422540. */
-void feltzin_target_spawner_update(u8 *moby)
+void feltzin_target_spawner_update(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *target;
     s32 i;
     s32 n;
 
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0xFF;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
         if (func_00379860(moby) == 0)
             return;
         feltzin_target_spawner_init(moby);
@@ -105,7 +99,7 @@ void feltzin_target_spawner_update(u8 *moby)
 
     if (n >= 2) {
         s32 count = func_00332AF8(0, n - 1);
-        u16 *idPtr = (u16 *)g_spawn_list_table[moby[0x21]];
+        u16 *idPtr = (u16 *)g_spawn_list_table[moby->group];
         u16 idWord;
         i = 0;
         do {
@@ -129,11 +123,11 @@ done:
 }
 
 /* Puts the spawner object into its active state and clears its timers. */
-void feltzin_target_spawner_init(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void feltzin_target_spawner_init(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    *(u16 *)(moby + 0x34) |= 0x100;
-    moby[0x20] = 1;
+    moby->flags |= 0x100;
+    moby->state = 1;
     *(s32 *)((u8 *)func_00379CA0(moby) + 0x148) = 0xA;
     func_0037AEC0(moby, 1);
     *(s32 *)(vars + 0x26C) = 0;

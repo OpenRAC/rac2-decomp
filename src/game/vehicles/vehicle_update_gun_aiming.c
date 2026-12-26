@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_0032F598 is a unit of its own (-O2 -G8 -ffast-math). The aim vectors live in
    pts[4]: pts[2] is the hit point and pts[3] the origin; pts[0] and pts[1] are never
@@ -15,7 +16,6 @@ extern char g_default_effect_vector[] MACRO_ADDR;
 extern int g_vehicle_gun_sound_voice __attribute__((sda));
 extern float g_vehicle_gun_aim_phase_a __attribute__((sda)),g_vehicle_gun_aim_phase_b __attribute__((sda));
 extern void moby_transform_joint_point(void *,int,void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern char *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int,float,float,float,int,void *);
 extern char *moby_get_private_value_0(void *),*slot_get_by_index(int);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),invert_rotation_matrix(void *,void *),matrix_mul_vec3(void *,void *,void *),vec_clear_128(void *),FastVecCross(void *,void *,void *),mat_get_euler_angles(void *,void *),vec_build_spherical_offset(void *,float,float,float),mat_build_rotation_toward_vector(void *,void *,void *,int,float),mat_transform_via_copy(void *,void *);
@@ -28,18 +28,18 @@ extern void CalculateAimedLaunchVelocity(void *,void *,void *,float,float,float,
 #define I598(p,o) (*(int *)((p)+(o)))
 #define B598(p,o) (*(unsigned char *)((p)+(o)))
 /* Aims the vehicle's two guns at the nearest target, or wanders them when there is none. It fires shots, charges the big shot and lets it go. */
-void vehicle_update_gun_aiming(char *moby)
+void vehicle_update_gun_aiming(Moby *moby)
 {
     V598 pts[4]; /* [2] hit point, [3] origin; [0], [1] unused frame space */
     P598 params;
     V598 angles, matrix[3], work[8];
     int output;
-    char *pvars=*(char **)(moby+0x68);
+    char *pvars=moby->pvars;
     char *target,*effect,*other;
     float pulse_a,pulse_b,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(moby,0,&pts[3]);
     params=g_vehicle_gun_aim_params;
-    target=SelectBestTargetInCone(&pts[3],moby+0xC0,6.2831855f,6.2831855f,&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
+    target=SelectBestTargetInCone(&pts[3],moby->rot_rows,6.2831855f,6.2831855f,&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
     if (!(g_pad_state.buttons.flags[0]&0x40)) {
         if (target) {
             qcopy(&pts[2],target+0x10);
@@ -50,7 +50,7 @@ void vehicle_update_gun_aiming(char *moby)
             }
             FastVecSub(pvars+0x20,&pts[2],&pts[3]);
             vec_scale_to_length(pvars+0x20,pvars+0x20,1.0f);
-            invert_rotation_matrix(matrix,moby+0xC0);
+            invert_rotation_matrix(matrix,moby->rot_rows);
             matrix_mul_vec3(pvars+0x20,pvars+0x20,matrix);
         } else if (g_pad_state.buttons.flags[0]&0x80) {
             vec_clear_128(pvars+0x20); F598(pvars,0x20)=1.0f;
@@ -131,7 +131,7 @@ void vehicle_update_gun_aiming(char *moby)
         slot=g_sound_state+g_vehicle_gun_sound_voice*0x70;
         if (I598(slot,0x88)!=(int)moby || !B598(slot,0x74)) g_vehicle_gun_sound_voice=PlayMobySound(4,4,moby);
         vec_scale_to_length(pvars+0x20,pvars,1.0f);
-        invert_rotation_matrix(&work[3],moby+0xC0);
+        invert_rotation_matrix(&work[3],moby->rot_rows);
         matrix_mul_vec3(pvars+0x20,pvars+0x20,&work[3]);
     }
 

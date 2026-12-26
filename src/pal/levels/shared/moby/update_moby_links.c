@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003B16B8, the PAL copy of func_L00_003ADEA0: the same C, where rename func_L00_003ADCD8 becomes func_PAL_L00_003B14C8; rename func_002A7470 becomes func_PAL_002A7E68; lit 7 becomes 6; swap locals i n. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -49,12 +50,15 @@ extern void DrawMobyLinkQuads(char *);
 void UpdateMobyLinks_pal(void)
 {
     int n, j, i, row;
-    char *moby, *other, *vars, *hit;
+    Moby *moby;
+    Moby *other;
+    char *vars;
+    Moby *hit;
 
     for (i = 1; i <= g_moby_link_index_list[0]; i++) {
         moby = g_moby_link_moby_array + (g_moby_link_index_list[i] << 8);
         {
-            char *first = *(char **)(moby + 0x68);
+            char *first = moby->pvars;
 
             if (*(int *)(first + 0x7C) == g_moby_link_frame)
                 return;
@@ -64,34 +68,34 @@ void UpdateMobyLinks_pal(void)
         if (i >= 11)
             raise_kernel_trap();
         row = i - 1;
-        if (*(unsigned char *)(moby + 0x20) != 6)
+        if (moby->state != 6)
             continue;
         n = 0;
         for (j = 1; j <= g_moby_link_index_list[0]; j++) {
             other = g_moby_link_moby_array + (g_moby_link_index_list[j] << 8);
-            if (*(unsigned char *)(other + 0x20) != 6 || other == moby || *(short *)(other + 0xAA) != 0x81F)
+            if (other->state != 6 || other == moby || other->oclass != 0x81F)
                 continue;
-            if (!(fast_vec_dist(moby + 0x10, other + 0x10) < 12.0f))
+            if (!(fast_vec_dist(moby->position, other->position) < 12.0f))
                 continue;
-            if (*(int *)(*(char **)(other + 0x68) + 0x7C) == g_moby_link_frame)
+            if (*(int *)(other->pvars + 0x7C) == g_moby_link_frame)
                 continue;
-            if (CollLine(other + 0x10, moby + 0x10, 2, 0, 0))
+            if (CollLine(other->position, moby->position, 2, 0, 0))
                 continue;
             part_spawn_sparks_between_mobys_pal(moby, other);
             if (n >= 8)
                 raise_kernel_trap();
             g_moby_link_table[row][n++] = other;
             g_moby_link_table[row][n] = 0;
-            if (!CollLine(moby + 0x10, other + 0x10, 0, moby, 0))
+            if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
             hit = g_moby_link_line_hit.hit;
-            if (!hit || *(short *)(hit + 0xAA) == *(short *)(moby + 0xAA) || hit == g_hero_state.moby
-                || !(*(unsigned short *)(hit + 0x34) & 0x1000))
+            if (!hit || hit->oclass == moby->oclass || hit == g_hero_state.moby
+                || !(hit->flags & 0x1000))
                 continue;
-            if (fast_vec_dist(hit + 0x10, moby + 0x10) < fast_vec_dist(hit + 0x10, other + 0x10))
+            if (fast_vec_dist(hit->position, moby->position) < fast_vec_dist(hit->position, other->position))
                 other = moby;
-            *(unsigned char *)(other + 0x20) |= 8;
-            vars = *(char **)(other + 0x68);
+            other->state |= 8;
+            vars = other->pvars;
             anim_start_blended_pal(other, 1, 0, 2);
             PlayMobySound(0, 0, other);
             *(char **)(vars + 0x54) = hit;

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003CC7B0 is a unit of its own: it reads $gp data (-G8) and reaches
  * D_L02_001B30C8 through an unsplit lui/lw pair (MACRO_ADDR), which conflicts with the
@@ -106,19 +107,19 @@ struct CC7Data {
     float f38c;
 };
 /* Update for a moby that owns a linked child object. It sets itself up on the first frame, keeps the child on its matrix, and checks hits, timers and when the player may use it. */
-int linked_child_update(unsigned char *obj) {
+int linked_child_update(Moby *obj) {
     struct CC7Data *data=(struct CC7Data *)P(obj,0x68);
     unsigned char *hit;
     char *child;
     float mat[16] __attribute__((aligned(16)));
     int value, allowed;
-    if (!(unsigned char)obj[0x20]) {
+    if (!(unsigned char)obj->state) {
         data->b48=ref_L02_003CC7B0_01(15.0f);
         data->b4a=ref_L02_003CC7B0_01(19.2f);
         data->init=1;
         if (data->w318==-1 || data->w31c==-1) return 1;
         {
-            qcopy((char *)data+0x340,obj+0x10); qcopy((char *)data+0x350,obj+0x10);
+            qcopy((char *)data+0x340,obj->position); qcopy((char *)data+0x350,obj->position);
             data->b60=16; data->w98=3; data->f80=0.5f;
             data->f84=0.5f; data->b69=0xfe; data->f8c=0.4f;
             data->f90=F(obj,0x18)-6.0f; data->wcc=data->w330;
@@ -147,14 +148,14 @@ int linked_child_update(unsigned char *obj) {
             else ref_L02_003CC7B0_06(obj,1,0);
         }
     }
-    if (obj[0x31] && ref_L02_003CC7B0_07(obj+0x10,g_camera_l02_position)<24.0f) {
-        ref_L02_003CC7B0_08(obj); obj[0x6f]=22;
+    if (obj->in_view && ref_L02_003CC7B0_07(obj->position,g_camera_l02_position)<24.0f) {
+        ref_L02_003CC7B0_08(obj); obj->shadow_range=22;
     }
     ref_L02_003CC7B0_09(obj,0,mat);
     ref_L02_003CC7B0_10(data->other+0xc0,mat);
     qcopy(data->other+0x10,mat+12);
     hit=ref_L02_003CC7B0_11(obj,0x10000,0);
-    if (hit && P(hit,0x20) && H(P(hit,0x20),0xaa)==0xb5a /* moby class 2906 */) obj[0xa8]=0xff;
+    if (hit && P(hit,0x20) && H(P(hit,0x20),0xaa)==0xb5a /* moby class 2906 */) obj->hit_slot=0xff;
     if (ref_L02_003CC7B0_12(obj,(char *)data+0x50,0)) ref_L02_003CC7B0_13(obj);
     if ((unsigned char)data->mode==2) ref_L02_003CC7B0_14(obj);
     if (data->w314!=-1 && (g_linked_child_frame_counter&15)==(((int)obj>>8)&15)) {
@@ -162,7 +163,7 @@ int linked_child_update(unsigned char *obj) {
         if (value<data->h37a) data->h386=300;
         data->h37a=value;
     }
-    if (((unsigned char)obj[0x95]!=3 && (unsigned char)obj[0x20]!=23) || !(g_frame_l02_counter&15))
+    if (((unsigned char)obj->behavior!=3 && (unsigned char)obj->state!=23) || !(g_frame_l02_counter&15))
         ref_L02_003CC7B0_16(obj,data->w31c,0,0,16.0f,0.0f);
     if (data->w204==1) {
         if (data->w33c) {

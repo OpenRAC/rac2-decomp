@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
@@ -38,13 +39,12 @@ extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_di
 extern void gravity_get_up_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern char *moby_get_private_value_0(char *);
 extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void InitializeElectricWaterBoltEffect(char *), lock_on_update_tether_chain(char *), beam_draw_ribbons(void *);
 extern void gfx_register_overlay_draw_callback(void (*)(void *), void *), snd_stop_voice(int);
 extern void stub_empty_10(void), stub_empty_11(void), gfx_free_point_light(int);
 
 /* Maintains two beam targets, their acquisition delays, ammunition and the light/sound state. */
-void weapon_update_dual_beam_targets(char *actor) {
+void weapon_update_dual_beam_targets(Moby *actor) {
     Vector direction, offset;
     float local[4] __attribute__((aligned(16)));
     DualBeamState *beam;
@@ -54,7 +54,7 @@ void weapon_update_dual_beam_targets(char *actor) {
     float fade;
 
     stopping = g_hero_state.i[0x1244 / 4] == 3;
-    beam = *(DualBeamState **)(actor + 0x68);
+    beam = actor->pvars;
     if ((g_pad_state[0x1A4 / 4] & g_hero_state.u[0x1230 / 4]) && !g_hero_state.b[0x22BC]) beam->length = 0.8f;
     g_beam_scale_factor = 0.9f;
     active = 0;
@@ -64,7 +64,7 @@ void weapon_update_dual_beam_targets(char *actor) {
         if (!fast_dec_word_timer(&g_hero_state.i[0x2534 / 4])) permitted = 0;
         else hud_add_moby_marker(actor, !stub_empty_6(-1) ? 0x600000FF : 0x600FFF0F, 0, 31, -1, 4, 1, 0, 90);
     } else g_hero_state.i[0x2534 / 4] = 40;
-    if ((g_pad_state[0x1A0 / 4] & g_hero_state.u[0x1230 / 4]) && (u8)actor[0x20] != 4 && (u8)actor[0x20] &&
+    if ((g_pad_state[0x1A0 / 4] & g_hero_state.u[0x1230 / 4]) && (u8)(s8)actor->state != 4 && (u8)(s8)actor->state &&
         !g_hero_state.b[0x22BC] && g_hero_state.i[0x2294 / 4] != 0x6F && g_hero_state.i[0x1240 / 4] >= 23 && permitted) {
         if (!beam->timer) {
             if (ammo > 0) {
@@ -74,7 +74,7 @@ void weapon_update_dual_beam_targets(char *actor) {
                 stub_empty_5(-1, 1);
                 beam->ammoTimer = 10;
             }
-            if (beam->light == -1) beam->light = gfx_add_point_light(actor + 0x10, 0, 7.5f, 0);
+            if (beam->light == -1) beam->light = gfx_add_point_light(actor->position, 0, 7.5f, 0);
             else if (beam->fade < 10) beam->fade++;
             active = 1;
             if (beam->target) {
@@ -96,7 +96,7 @@ void weapon_update_dual_beam_targets(char *actor) {
                 }
             }
             gravity_get_up_direction(beam, &direction, 1);
-            qcopy(&beam->start, actor + 0x10);
+            qcopy(&beam->start, actor->position);
             FastVecScale(&offset, &direction, 0.7f);
             FastVecAdd(&beam->start, &beam->start, &offset);
             qcopy(&beam->end, &beam->start);
@@ -126,7 +126,7 @@ void weapon_update_dual_beam_targets(char *actor) {
                 local[0] = 0;
                 local[1] = -beam->length;
                 local[2] = 0;
-                matrix_mul_vec3(local, local, actor + 0xC0);
+                matrix_mul_vec3(local, local, actor->rot_rows);
                 FastVecAdd(&beam->end, &beam->start, local);
             } else {
                 moby_transform_joint_to_world(actor, 0, &beam->start);
@@ -168,12 +168,12 @@ void weapon_update_dual_beam_targets(char *actor) {
     if (!beam->secondary || (u8)beam->secondary[0x20] == 0xFE || (u8)beam->secondary[0x20] == 0xFD ||
         !(*(u16 *)(beam->secondary + 0x34) & 0x1000))
         beam->secondaryReady = 1;
-    switch ((u8)actor[0x20]) {
+    switch ((u8)(s8)actor->state) {
     case 0:
         beam->timer = 16;
         beam->light = gfx_add_point_light(&beam->start, 0, 0, 0);
         g_tether_reset_flag = 1;
-        actor[0x20] = 1;
+        actor->state = 1;
         beam->cooldown = 20;
         beam->sound = -1;
         beam->secondary = 0;
@@ -188,7 +188,7 @@ void weapon_update_dual_beam_targets(char *actor) {
         fast_dec_word_timer(&beam->timer);
         if (active) {
             stub_empty_10();
-            actor[0x20] = 3;
+            actor->state = 3;
         }
         if ((g_pad_state[0x1A4 / 4] & g_hero_state.u[0x1230 / 4]) && !g_hero_state.b[0x22BC]) {
             if (active) {
@@ -196,13 +196,13 @@ void weapon_update_dual_beam_targets(char *actor) {
                 if (g_frame_counter > g_statistics_table[18].maximum) g_statistics_table[18].maximum = g_frame_counter;
                 g_statistics_table[18].levels = (g_statistics_table[18].levels | (1u << g_current_map_index)) | 0x80000000u;
                 stub_empty_10();
-                actor[0x20] = 3;
+                actor->state = 3;
             } else {
                 beam->target = 0;
                 beam->secondary = 0;
                 beam->targetReady = 0;
                 beam->secondaryReady = 0;
-                actor[0x20] = 1;
+                actor->state = 1;
                 PlayMobySound(0, 0, actor);
                 stub_empty_11();
             }
@@ -223,7 +223,7 @@ void weapon_update_dual_beam_targets(char *actor) {
         beam->secondaryReady = 0;
         beam->length = 0;
         stub_empty_11();
-        actor[0x20] = 1;
+        actor->state = 1;
         break;
     case 2:
     case 4:
@@ -248,5 +248,5 @@ void weapon_update_dual_beam_targets(char *actor) {
             beam->light = -1;
         }
     }
-    if (stopping && beam->light == -1) actor[0x20] = 4;
+    if (stopping && beam->light == -1) actor->state = 4;
 }

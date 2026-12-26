@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 FastAddRotations(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
@@ -40,7 +41,7 @@ extern u8 *g_hit_object_list[];
 
 /* Steers the object's two angles: the yaw toward the argument, the pitch from the shared
    record, and the two scaled fields of the state record. */
-void moby_steer_aim_yaw_pal(u8 *moby)
+void moby_steer_aim_yaw_pal(Moby *moby)
 {
     u8 *world_state;
     u8 *vars;
@@ -65,7 +66,7 @@ void moby_steer_aim_yaw_pal(u8 *moby)
     }
     pi = 3.14159274f;
     world_state = *(u8 **)(world + 0x70);
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     cam_pos = (f32 *)(world_state + 0x160);
     target_yaw = FastAddRotations(*(f32 *)(target_moby + 0xF8), pi);
     cam_state = world_state + 0x1C0;

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L01_00404E70, the PAL copy of func_L01_003FFFE8: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_002F5CC8 becomes func_PAL_002F6C18; rename func_002AF0A8 becomes func_PAL_002AFC10; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -44,38 +45,38 @@ extern char g_activation_trigger_request_queue[];
 extern int g_activation_trigger_scene_launched __attribute__((sda));
 
 /* a trigger moby: reports bad setup, waits to be activated, plays its effects and removes itself */
-void activation_trigger_update_pal(char *moby)
+void activation_trigger_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int active;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)vars == -1)
-            STUB_printf(g_str_activation_trigger_no_region, *(short *)(moby + 0xB2));
+            STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (*(short *)(vars + 4) == -1)
-            STUB_printf(ref_L01_003FFFE8_02, *(short *)(moby + 0xB2));
+            STUB_printf(ref_L01_003FFFE8_02, moby->uid);
         if (*(int *)(vars + 8) == -1)
-            STUB_printf(g_str_activation_trigger_no_scene_chunk, *(short *)(moby + 0xB2));
-        if (*(unsigned char *)(moby + 0xB0) != 255) {
-            if (g_moby_group_flags[*(unsigned char *)(moby + 0xB0) + (g_current_map_index << 4)] & 128) {
+            STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
+        if (moby->mission != 255) {
+            if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
                 DeleteMoby(moby);
                 break;
             }
         } else
-            STUB_printf(g_str_activation_trigger_no_group, *(short *)(moby + 0xB2));
+            STUB_printf(g_str_activation_trigger_no_group, moby->uid);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         active = 0;
-        if (*(unsigned char *)(moby + 0xBC) ||
+        if (moby->unk_BC ||
             (*(int *)vars != -1 && coll_point_inside_region(g_hero_position, *(int *)vars) &&
              (*(int *)(vars + 0x18) || *(int *)(g_hero_position + 0x2C0))))
             active = 1;
         if (active) {
             int ready;
 
-            *(unsigned char *)(moby + 0x30) = 255;
+            moby->update_dist = 255;
             FadeToBlack(17);
             if (*(int *)(vars + 0xC) != -1) {
                 char *spawn_entry = g_activation_trigger_cuboid_table + (*(int *)(vars + 0xC) << 7);
@@ -111,12 +112,12 @@ void activation_trigger_update_pal(char *moby)
         }
         break;
     case 4:
-        if (*(unsigned char *)(moby + 0xB0) != 255) {
-            int group_index = *(unsigned char *)(moby + 0xB0);
+        if (moby->mission != 255) {
+            int group_index = moby->mission;
 
             if (!(g_moby_group_flags[group_index + (g_current_map_index << 4)] & 128)) {
                 moby_mark_table_entry_flagged(group_index);
-                level_capture_checkpoint_state(moby + 0x10, moby + 0xF0);
+                level_capture_checkpoint_state(moby->position, moby->rot);
             }
         }
         hero_start_move_state_walk_or_run(0);

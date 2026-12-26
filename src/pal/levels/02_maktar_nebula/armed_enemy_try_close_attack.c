@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int math_random_int_below(int);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -13,8 +14,8 @@ extern float FastDiffRots(float, float);
 extern int math_random_int_below(int);
 
 /* Picks the idle variant the actor should play, from its distance and heading. */
-int armed_enemy_try_close_attack_pal(char *object) {
-    char *state = *(char **)(object + 0x68);
+int armed_enemy_try_close_attack_pal(Moby *object) {
+    char *state = object->pvars;
     float dist;
     float ang;
 
@@ -23,23 +24,23 @@ int armed_enemy_try_close_attack_pal(char *object) {
     dist = 100.0f;
     ang = 1.0f;
     if (*(char **)(state + 0x2E0) != 0) {
-        dist = vec_distance_xy(object + 0x10, *(char **)(state + 0x2E0) + 0x10);
-        ang = fast_arc_tan(*(float *)(*(char **)(state + 0x2E0) + 0x10) - *(float *)(object + 0x10),
-                            *(float *)(*(char **)(state + 0x2E0) + 0x14) - *(float *)(object + 0x14));
+        dist = vec_distance_xy(object->position, *(char **)(state + 0x2E0) + 0x10);
+        ang = fast_arc_tan(*(float *)(*(char **)(state + 0x2E0) + 0x10) - object->position[0],
+                            *(float *)(*(char **)(state + 0x2E0) + 0x14) - object->position[1]);
     }
     if (dist < 4.0f) {
-        if (FastDiffRots(ang, *(float *)(object + 0xF8)) < 0.26179942f) {
+        if (FastDiffRots(ang, object->rot[2]) < 0.26179942f) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(object, 0xC, 5);
-                if (*(u8 *)(object + 0x43) != 7)
+                if (object->next_seq != 7)
                     anim_start_blended_pal(object, 7, 0, 0x8);
             } else if (*(int *)(state + 0x2E4) != 0) {
                 moby_set_state(object, 0x12, 6);
-                if (*(u8 *)(object + 0x43) != 0xD)
+                if (object->next_seq != 0xD)
                     anim_start_blended_pal(object, 0xD, 8, 0xC);
             } else {
                 moby_set_state(object, 0xF, 6);
-                if (*(u8 *)(object + 0x43) != 0xA)
+                if (object->next_seq != 0xA)
                     anim_start_blended_pal(object, 0xA, 8, 0xC);
             }
             return 1;

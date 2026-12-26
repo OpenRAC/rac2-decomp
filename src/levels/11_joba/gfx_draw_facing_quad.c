@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
@@ -11,10 +12,10 @@ extern char g_camera_l11_position[],g_facing_quad_corners[] __attribute__((sda))
 typedef struct { float v[4][4]; u32 color[4]; float uv[7]; float param; u64 prim,texture,reg,tag; } QuadDrawPacket11;
 /* Builds an oriented quad and submits it with texture IDs 11 and 6. */
 /* Draws a flat glowing square that faces the player, using two textures. */
-void gfx_draw_facing_quad(u8 *moby) {
+void gfx_draw_facing_quad(Moby *moby) {
  struct { float forward[4],side[4],up[4],position[4],direction[4],offset[4]; QuadDrawPacket11 draw; } frame;
- u8 *vars=*(u8 **)(moby+0x68); int i; float *out,*corners; QuadDrawPacket11 *draw;
- qcopy(frame.direction,moby+0xe0);qcopy(frame.position,moby+0x10);
+ u8 *vars=moby->pvars; int i; float *out,*corners; QuadDrawPacket11 *draw;
+ qcopy(frame.direction,moby->rot_rows[2]);qcopy(frame.position,moby->position);
  corners=(float *)g_facing_quad_corners;
  FastVecSub(frame.forward,g_camera_l11_position,frame.position);
  i=3;

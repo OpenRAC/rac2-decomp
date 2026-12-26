@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L03_003E3A00 draws the node puzzle's overlay: the route walked so far, a marker from the
    current node towards each neighbour already in the visited list, two labels, a pulsing
@@ -128,9 +129,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the path puzzle's overlay: the route walked so far, a marker from the current node
    toward each neighbor already visited, two labels, a pulsing progress bar, a column of step
    cells and four lines of text. */
-void DrawPathPuzzleHud(u8 *moby)
+void DrawPathPuzzleHud(Moby *moby)
 {
-    PuzzleState *vars = *(PuzzleState **)(moby + 0x68);
+    PuzzleState *vars = moby->pvars;
     int color, i;
     float value, limit, half, screen_scale;
 

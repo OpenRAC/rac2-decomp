@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int CloudQuad __attribute__((mode(TI)));
 typedef union { struct { float x,y,z,w; } v; CloudQuad q; } CloudVec;
@@ -33,19 +34,19 @@ extern void func_003546B0(void *, int, float);
    would hoist D_L10_0026CEA0's high half out of the list loop, which retail recomputes.
    The initial values of k, entry, prim, transform and case 0's i only size gcse's
    expression table (185 buckets), which orders the matrix pointers' registers as retail. */
-void cloud_sparkle_field_update(char *moby) {
+void cloud_sparkle_field_update(Moby *moby) {
     union {
         struct { float m[3][12]; CloudVec rotations[3]; } init;
         struct { CloudVec temp, visible, direction, position, offset; } update;
     } scratch;
     CloudVec points[18], temp;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int point_count, k = 0;
     unsigned short *entry = 0;
     char *prim = 0, *transform = 0;
     float yaw,pitch,cos_pitch,elevation,weight;
     int color;
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0: {
         int i = 0;
         int index = *(int *)vars;
@@ -66,7 +67,7 @@ void cloud_sparkle_field_update(char *moby) {
         scratch.init.rotations[0].v.z=angle0;
         scratch.init.rotations[1].v.z=angle1;
         scratch.init.rotations[2].v.z=angle2;
-        moby[0x30] = alpha;
+        moby->update_dist = alpha;
         }
         func_00309390(scratch.init.m[0],scratch.init.rotations);
         func_00309390(scratch.init.m[1],scratch.init.rotations+1);
@@ -109,7 +110,7 @@ void cloud_sparkle_field_update(char *moby) {
             entry = next;
             }
         }
-        moby[0x20]=1;
+        moby->state=1;
         break;
     }
     case 1: {
@@ -131,7 +132,7 @@ void cloud_sparkle_field_update(char *moby) {
             scratch.update.direction.v.x=cos_pitch*func_00309120(yaw);
             scratch.update.direction.v.y=cos_pitch*func_00309138(yaw);
             scratch.update.direction.v.z=func_00309120(pitch);
-            func_00308B78(&scratch.update.position,&scratch.update.temp,moby+0x10);
+            func_00308B78(&scratch.update.position,&scratch.update.temp,moby->position);
             func_00308E10(&scratch.update.position,&scratch.update.position,one);
             elevation=1.57079637f-func_00309150(func_00308C38(&scratch.update.position,&scratch.update.direction));
             if(elevation>lower) {

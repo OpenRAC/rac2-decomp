@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
-typedef unsigned short u16;
 
 typedef struct {
     s32 pad0;
@@ -115,42 +109,42 @@ void record_add_or_update_entry(s32 valueA, s32 valueB, s32 owner, s32 mode, s32
 }
 
 /* Updates a collectable pickup (moby class 750): it waits for the hero to touch it, gives the item, then shrinks and fades away. */
-void collectable_pickup_update(u8 *moby)
+void collectable_pickup_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float scale, inverse;
-    switch ((u8)moby[0x20]) {
+    switch ((u8)moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         if (!g_map_visited_flags[*(int *)vars]) moby_set_state(moby, 1, -1);
         else DeleteMoby(moby);
         break;
     case 1:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 2.0f &&
-            math_fabs(*(float *)(moby + 0x18) - *(float *)(g_hero_position + 8)) < 2.0f) {
+        if (vec_distance_xy(moby->position, g_hero_position) < 2.0f &&
+            math_fabs(moby->position[2] - *(float *)(g_hero_position + 8)) < 2.0f) {
             moby_mark_flag_and_append_to_list(*(int *)vars);
             moby_set_state(moby, 2, -1);
-            *(u16 *)(moby + 0x34) |= 0x100;
+            moby->flags |= 0x100;
             *(int *)(vars + 8) = 180;
         }
         if (*(int *)vars == 24 && g_progress_flag) {
             moby_mark_flag_and_append_to_list(24);
             moby_set_state(moby, 2, -1);
-            *(u16 *)(moby + 0x34) |= 0x100;
+            moby->flags |= 0x100;
             *(int *)(vars + 8) = 180;
         }
         break;
     case 2:
-        if ((*(u16 *)(moby + 0x34) ^ 1) & 1) {
-            scale = FastVecLength(moby + 0xC0);
+        if ((moby->flags ^ 1) & 1) {
+            scale = FastVecLength(moby->rot_rows);
             ApproachValue(&scale, 0, 0.06666667014360428f);
             inverse = 2.0f - scale;
-            vec_scale_to_length(moby + 0xC0, moby + 0xC0, scale);
-            vec_scale_to_length(moby + 0xD0, moby + 0xD0, scale);
-            vec_scale_to_length(moby + 0xE0, moby + 0xE0, inverse);
+            vec_scale_to_length(moby->rot_rows, moby->rot_rows, scale);
+            vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], scale);
+            vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], inverse);
             if (scale <= 0) {
-                moby[0x31] = 0;
-                *(u16 *)(moby + 0x34) |= 1;
+                moby->in_view = 0;
+                moby->flags |= 1;
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
@@ -168,10 +162,10 @@ void collectable_pickup_update(u8 *moby)
 
 
 /* Returns 1 if this is a Taxi moby that is in one of its flying states (2 to 6). */
-s32 taxi_is_flying(u8 *moby) {
-    if (*(s16 *)(moby + 0xAA) != MOBY_CLASS_TAXI)
+s32 taxi_is_flying(Moby *moby) {
+    if (moby->oclass != MOBY_CLASS_TAXI)
         return 0;
-    return (u32)(moby[0x20] - 2) < 5;
+    return (u32)(moby->state - 2) < 5;
 }
 
 
@@ -188,7 +182,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Same body as func_L17_003C3250, with this function's own callees. */
 /* Moves a set of seven local points to follow the moby, and stores them in a shared table entry. */
-void path_update_attached_point_table(char *moby)
+void path_update_attached_point_table(Moby *moby)
 {
     char *vars;
     char *outPoint;
@@ -199,15 +193,15 @@ void path_update_attached_point_table(char *moby)
     int tableEntry;
     int i;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     tableEntry = *(int *)(vars + 0xF8);
     if (tableEntry == -1)
         return;
     tableEntry = *(int *)(g_path_l17_table + tableEntry * 4);
     if (*(int *)tableEntry != 7)
         return;
-    matrix = moby + 0xC0;
-    position = moby + 0x10;
+    matrix = moby->rot_rows;
+    position = moby->position;
     sourcePoint = g_path_point_template;
     outPoint = tableEntry + 0x10;
     for (i = 6; i >= 0; i--) {
@@ -241,10 +235,10 @@ void path_update_attached_point_table(char *moby)
 
 
 /* Draws a flat textured square twice, the second one slightly in front, as the look of the swaying effect moby. */
-void gfx_draw_double_layer_quad(char *moby)
+void gfx_draw_double_layer_quad(Moby *moby)
 {
     L06Quad q;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     if (vars[0x4D]) {
         q.uv[0] = 0; q.uv[1] = 0; q.uv[2] = 0; q.uv[3] = 1;
         q.uv[4] = 1; q.uv[5] = 0; q.uv[6] = 1; q.uv[7] = 1;
@@ -253,7 +247,7 @@ void gfx_draw_double_layer_quad(char *moby)
         q.uv[4] = 0; q.uv[5] = 1; q.uv[6] = 1; q.uv[7] = 1;
     }
     *(u32 *)(vars + 0x58) &= 0xFFFFFF;
-    *(u32 *)(vars + 0x58) += (u8)moby[0x23] << 24;
+    *(u32 *)(vars + 0x58) += (u8)(s8)moby->alpha << 24;
     q.color[0] = q.color[1] = q.color[2] = q.color[3] = *(u32 *)(vars + 0x58);
     q.tag[0] = 0;
     VU1_addGSregister(0x42, 0x8000000048UL);

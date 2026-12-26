@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned int g_beam_l13_body_texture __attribute__((sda));
 extern unsigned int g_beam_l13_core_texture __attribute__((sda));
@@ -38,7 +39,7 @@ extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 /* Draws layered beam quads with scrolling texture coordinates and an end glow. */
 void gfx_draw_scrolling_beam(u8 *unused, int ua, float uf, int ub, int uc,
-                       float ug, float uh, int ud, u8 *object) {
+                       float ug, float uh, int ud, Moby *object) {
     struct {
         float v[4][4];
         unsigned color[4];
@@ -47,7 +48,7 @@ void gfx_draw_scrolling_beam(u8 *unused, int ua, float uf, int ub, int uc,
     } packet __attribute__((aligned(16)));
     float nearPoint[4], viewDelta[4], beamStep[4], farPoint[4], side[4];
     float *position;
-    float *state = *(float **)(object + 0x68);
+    float *state = object->pvars;
     int i;
     float *uv;
     float random;
@@ -86,7 +87,7 @@ void gfx_draw_scrolling_beam(u8 *unused, int ua, float uf, int ub, int uc,
         state[10] -= 4.0f;
 
     vec_scale_to_length(nearPoint, state, -0.17f);
-    position = (float *)(object + 0x10);
+    position = object->position;
     FastVecAdd(nearPoint, position, nearPoint);
     FastVecSub(viewDelta, position, g_camera_l13_position);
     vec_scale_to_length(beamStep, state, -g_beam_step_length);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { float u, v; } ScrollLayer;
@@ -30,9 +31,9 @@ extern void gfx_add_draw_callback_second(void (*)(void *), void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 
 /* Per-frame update of the water sheet object: scrolls the water textures with the hero movement, bobs the water height with a wave, and queues the water draw. */
-void water_sheet_update(u8 *object)
+void water_sheet_update(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float delta[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
     int i, index;
@@ -41,9 +42,9 @@ void water_sheet_update(u8 *object)
 
     if (g_dobbo_limits[0] != I32(state, 0x30))
         return;
-    if (object[0x20] == 0) {
-        object[0x20] = 1;
-        object[0x30] = 255;
+    if (object->state == 0) {
+        object->state = 1;
+        object->update_dist = 255;
         {
             for (i = 0; i < 2; i++) {
                 g_water_layer_uv_offsets[i].u = 0.0f;

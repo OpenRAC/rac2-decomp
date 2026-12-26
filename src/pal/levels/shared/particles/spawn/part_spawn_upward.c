@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
-typedef float f32;
 typedef int Quad __attribute__((mode(TI)));
 typedef struct ParticleSettings {
     void *color_range;
@@ -45,10 +43,10 @@ void part_spawn_upward_pal(char *self) {
 extern ParticleSettings g_spray_particle_settings __attribute__((sda));
 
 /* Emits a small randomized spray from the object's saved effect origin. */
-void part_spawn_spray_pal(char *self) {
+void part_spawn_spray_pal(Moby *self) {
     f32 point[4];
     f32 direction[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     s32 count, i;
     *(Quad *)direction = 0;
     count = math_random_int_below(5);

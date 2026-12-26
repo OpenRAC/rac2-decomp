@@ -3,6 +3,7 @@
    words scaled to 50 Hz, the rates become 0.2f and 0.02f, and the limits 900 and 100. */
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_hero_l03_mode, g_current_map_index, g_frame_counter;
 extern int g_pad_held_flags __attribute__((nosda));
 extern u8 g_subtitle_history[], g_sound_state[];
@@ -42,26 +43,26 @@ typedef struct {
     int sound;
 } PathRecord;
 
-void path_puzzle_update_timed_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void path_puzzle_update_timed_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     PathRecord *path = (PathRecord *)vars;
     int i, voice;
     float ratio;
     u8 *time_record;
 
     if (g_hero_l03_mode != 7) {
-        if (moby[0x20])
+        if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
     }
     ApproachValue(&g_gadget_approach_value, 0.0f, 0.20000002f);
     g_puzzle_triggered_flag = 1;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
         path_puzzle_init_pal(moby);
-        *(u16 *)(moby + 0x34) |= 0x100;
+        moby->flags |= 0x100;
         ComputePathPuzzleTurn(moby);
         moby_set_state(moby, g_current_map_index == 11 ? 1 : 3, -1);
         break;
@@ -142,25 +143,25 @@ void path_puzzle_update_timed_pal(u8 *moby) {
         break;
     case 5:
         if (flag_set_first_pending(moby))
-            *(u16 *)(moby + 0x96) = 100;
-        if (!*(u16 *)(moby + 0x96)) {
+            moby->state_time = 100;
+        if (!moby->state_time) {
             g_infiltrator_ball_id[0] = 65535;
             moby_set_flag_on(g_scene_switch_moby);
             goto exit;
         } else {
-            --*(u16 *)(moby + 0x96);
+            --moby->state_time;
         }
         break;
     }
     if (g_pad_held_flags & 16) {
-        if (moby[0x20] == 5)
+        if (moby->state == 5)
             moby_set_flag_on(g_scene_switch_moby);
     exit:
         request_end_slot(0, 0);
         DeleteMoby(moby);
         return;
     }
-    if (moby[0x20] != 5 && path->active)
+    if (moby->state != 5 && path->active)
         FastDecTimer(&path->timer);
     if (path->active && path->timer) {
         u8 *sound_slot = g_sound_state + *(int *)(vars + 0x7C) * 112;

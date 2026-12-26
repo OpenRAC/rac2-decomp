@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L11_0044B820, the PAL copy of func_L11_00445DF8: the same C, where scale ref_L11_00445DF8_04 + func_002A77E0(ref_L11_00445DF8_04). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern const float g_joba_boss_group_damage_trigger __attribute__((sda));
 extern const s32 g_joba_boss_group_losses_trigger __attribute__((sda));
@@ -16,9 +17,9 @@ extern int arena_queue_voice_line(char *, int);
 
 /* Picks one of the boss's voice lines that has not been played yet and queues it once the
    accumulated counters pass their limits (PAL copy of joba_boss_start_random_action). */
-void joba_boss_start_random_action_pal(char *object, s32 count_delta, float amount_delta, float level) {
-    char *state = *(char **)(object + 0x68);
-    char *music = g_music_state;
+void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amount_delta, float level) {
+    char *state = object->pvars;
+    Moby *music = g_music_state;
     char *hero;
     char *hero2;
     s32 id23;
@@ -32,9 +33,9 @@ void joba_boss_start_random_action_pal(char *object, s32 count_delta, float amou
     s32 count;
     float acc;
 
-    if (*(s32 *)(music + 0x68) != 0)
+    if ((s32)music->pvars != 0)
         return;
-    if (*(s32 *)(music + 0x24) != -1)
+    if ((s32)music->pclass != -1)
         return;
     if (*(s32 *)(state + 0x190) != 0)
         return;

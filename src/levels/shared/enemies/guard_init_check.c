@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad0[0xC4];
@@ -37,7 +38,6 @@ extern void guard_alt_alert_nearby(u8 *);
 extern char g_camera_l13_position[];
 
 typedef int Vector128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
@@ -417,16 +417,16 @@ void moby_turn_toward_hero(char *object)
 }
 
 /* Counts frames and updates the hit reaction of a guard. */
-void guard_update_hit_timer(char *object)
+void guard_update_hit_timer(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     u16 frame_count;
 
     fast_dec_word_timer(vars + 0x240);
     fast_dec_word_timer(vars + 0x244);
-    frame_count = *(u16 *)(object + 0x96);
+    frame_count = object->state_time;
     if (frame_count <= 0xFFFEu) {
-        *(u16 *)(object + 0x96) = frame_count + 1;
+        object->state_time = frame_count + 1;
     }
     value_set_and_smooth(object, vars + 0x2E0, 1, 1, 2.5f);
 }
@@ -458,7 +458,7 @@ void guard_alert_nearby(u8 *object)
 {
     u16 *list_start;
     u16 *entry;
-    u8 *other;
+    Moby *other;
 
     if (object[0x21] == 0xFF)
         return;
@@ -471,12 +471,12 @@ void guard_alert_nearby(u8 *object)
         other = g_object_table_base + ((*entry & 0x7FFF) << 8);
         if (other == 0)
             break;
-        if (*(s16 *)(other + 0xAA) == 0xEA3) {
-            ((L13State *)*(u8 **)(other + 0x68))->f24C = 1;
-        } else if (*(s16 *)(other + 0xAA) == 0xEA4) {
-            ((L13State *)*(u8 **)(other + 0x68))->f24C = 1;
-        } else if (*(s16 *)(other + 0xAA) == 0xF35) {
-            ((L13State *)*(u8 **)(other + 0x68))->f244 = 1;
+        if (other->oclass == 0xEA3) {
+            ((L13State *)((u8 *)other->pvars))->f24C = 1;
+        } else if (other->oclass == 0xEA4) {
+            ((L13State *)((u8 *)other->pvars))->f24C = 1;
+        } else if (other->oclass == 0xF35) {
+            ((L13State *)((u8 *)other->pvars))->f244 = 1;
         }
     }
 }
@@ -485,19 +485,19 @@ void guard_alert_nearby(u8 *object)
    state carries (+0x2CC for a 0xEA3 entity, +0x2C4 for a 0xEA4 one): 1 when the second is the
    successor of the first in 0,1,2, 0 when it is the predecessor, and 2 otherwise. */
 /* Decides who wins a rock-paper-scissors round: 1 if this one wins, 0 if it loses, 2 for a draw. */
-s32 rps_judge_round(u8 *object)
+s32 rps_judge_round(Moby *object)
 {
-    L13EntState *vars = *(L13EntState **)(object + 0x68);
-    u8 *entity = g_object_table_base + (vars->f2C0 << 8);
-    s32 kind = *(s16 *)(entity + 0xAA);
+    L13EntState *vars = object->pvars;
+    Moby *entity = g_object_table_base + (vars->f2C0 << 8);
+    s32 kind = entity->oclass;
     s32 mine, other;
 
     if (kind == 0xEA3) {
         mine = vars->f2C4;
-        other = ((L13EntState *)*(u8 **)(entity + 0x68))->f2CC;
+        other = ((L13EntState *)((u8 *)entity->pvars))->f2CC;
     } else if (kind == 0xEA4) {
         mine = vars->f2C4;
-        other = ((L13EntState *)*(u8 **)(entity + 0x68))->f2C4;
+        other = ((L13EntState *)((u8 *)entity->pvars))->f2C4;
     } else {
         other = vars->f2C4;
         mine = other;
@@ -609,16 +609,16 @@ int guard_alt_init_check(char *obj) {
 
 
 /* Counts frames and updates the hit reaction of the second kind of guard. */
-void guard_alt_update_hit_timer(char *object)
+void guard_alt_update_hit_timer(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     u16 frame_count;
 
     fast_dec_word_timer(vars + 0x240);
     fast_dec_word_timer(vars + 0x244);
-    frame_count = *(u16 *)(object + 0x96);
+    frame_count = object->state_time;
     if (frame_count <= 0xFFFEu) {
-        *(u16 *)(object + 0x96) = frame_count + 1;
+        object->state_time = frame_count + 1;
     }
     value_set_and_smooth(object, vars + 0x2D0, 4, 1, 2.5f);
 }
@@ -630,7 +630,7 @@ void guard_alt_alert_nearby(u8 *object)
 {
     u16 *list_start;
     u16 *entry;
-    u8 *other;
+    Moby *other;
 
     if (object[0x21] == 0xFF)
         return;
@@ -643,10 +643,10 @@ void guard_alt_alert_nearby(u8 *object)
         other = g_object_table_base + ((*entry & 0x7FFF) << 8);
         if (other == 0)
             break;
-        if (*(s16 *)(other + 0xAA) == 0xEA3) {
-            ((L13State *)*(u8 **)(other + 0x68))->f24C = 1;
-        } else if (*(s16 *)(other + 0xAA) == 0xEA4) {
-            ((L13State *)*(u8 **)(other + 0x68))->f24C = 1;
+        if (other->oclass == 0xEA3) {
+            ((L13State *)((u8 *)other->pvars))->f24C = 1;
+        } else if (other->oclass == 0xEA4) {
+            ((L13State *)((u8 *)other->pvars))->f24C = 1;
         }
     }
 }
@@ -661,7 +661,7 @@ void guard_alt_alert_nearby(u8 *object)
 char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     Vector128 direction[1], up[1], sphere[1], difference[1];
-    char *object = CreateMoby(0xeae);
+    Moby *object = CreateMoby(0xeae);
     SpawnState *state;
     SpawnObject *m;
     char *camera;
@@ -669,19 +669,19 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
     if (object != 0) {
         m = (SpawnObject *)object;
         state = m->state;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
         camera = (char *)g_camera_l13_state.f140;
-        FastVecSub(direction, camera, object + 0x10);
+        FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         m->forward[3] = m->right[3] = m->up[3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
@@ -696,7 +696,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
         state->control = control;
         state->flags = flags;
         state->size = size;
-        qcopy(sphere, object + 0x10);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
@@ -708,7 +708,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l13_state.f140);
+                FastVecSub(difference, object->position, g_camera_l13_state.f140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l13_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)

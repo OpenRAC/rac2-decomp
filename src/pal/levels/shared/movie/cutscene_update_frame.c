@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { char prefix[0x3C]; int abort; } SequencePlayback;
 extern SequencePlayback g_request_l00_queue;
 extern float g_hero_scalar_transition_value __attribute__((sda));
@@ -54,7 +55,7 @@ void cutscene_update_frame_pal(void) {
     float first[4];
     float second[4];
     int ended;
-    unsigned char *object;
+    Moby *object;
     char *path;
     int abort;
     int threshold;
@@ -107,22 +108,22 @@ void cutscene_update_frame_pal(void) {
             for (i = 0; i < ((SequenceState *)g_tutorial_probe_context)->count; i++) {
                 object = ((SequenceState *)g_tutorial_probe_context)->actors[i];
                 { int frame = ((SequenceState *)g_tutorial_probe_context)->frame >> 1;
-                object[0x41] = frame + 1;
-                object[0x40] = frame; }
+                object->next_frame = frame + 1;
+                object->frame = frame; }
                 update_moby_animation_state(object);
-                *(float *)(object + 0x44) = IntToFloat(((SequenceState *)g_tutorial_probe_context)->frame & 1) * 0.5f;
-                if (complete && (((SequenceState *)g_tutorial_probe_context)->frame & 1)) *(float *)(object + 0x44) = 1.0f;
-                path = *(char **)(object + 0x68);
-                FastVecScale(first, path + object[0x40] * 16, 1.0f - *(float *)(object + 0x44));
-                FastVecScale(second, path + object[0x41] * 16, *(float *)(object + 0x44));
-                FastVecAdd(object + 0x10, first, second);
-                object[0x61] = 0xFF;
+                object->anim_time = IntToFloat(((SequenceState *)g_tutorial_probe_context)->frame & 1) * 0.5f;
+                if (complete && (((SequenceState *)g_tutorial_probe_context)->frame & 1)) object->anim_time = 1.0f;
+                path = object->pvars;
+                FastVecScale(first, path + object->frame * 16, 1.0f - object->anim_time);
+                FastVecScale(second, path + object->next_frame * 16, object->anim_time);
+                FastVecAdd(object->position, first, second);
+                object->bounds_frame = 0xFF;
                 func_002A0F48(object);
-                if (*(short *)(object + 0xAA) == 0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object_pal, object);
-                if (object[0x6F]) moby_update_ground_check(object);
-                id = *(short *)(object + 0xAA);
+                if (object->oclass == 0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object_pal, object);
+                if (object->shadow_range) moby_update_ground_check(object);
+                id = object->oclass;
                 if (id == 0 || id == 0xF6B) level_setup_glow_effects_pal(object, 0);
-                id = *(short *)(object + 0xAA);
+                id = object->oclass;
                 if (id == 10 || id == 0x1159 || id == 0x57 || id == 0xD6B) update_moby_pulsing_glow_effects_pal(object);
             }
         }

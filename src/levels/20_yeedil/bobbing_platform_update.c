@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Built with -g as well as the grouped-copy profile: the line notes of -g give the nop pair
    retail has in front of the div.s. */
@@ -28,30 +29,30 @@ extern void mat_combine_and_store(void *, const void *, const void *, const void
    then pass the position change, the old rotation and the rotation at object + 0xF0 to
    func_002AD6F0. */
 /* Moves a platform up and down in a repeating wave and passes its movement on to what rides on it. */
-void bobbing_l20_platform_update(unsigned char *object) {
+void bobbing_l20_platform_update(Moby *object) {
     Vector oldPosition, oldRotation, delta;
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+    unsigned char *state = object->pvars;
     float phase, low, high, z;
 
-    oldPosition.q = *(TI128 *)(object + 0x10);
-    oldRotation.q = *(TI128 *)(object + 0xF0);
-    switch (object[0x20]) {
+    oldPosition.q = *(TI128 *)object->position;
+    oldRotation.q = *(TI128 *)object->rot;
+    switch (object->state) {
     case 0:
-        if (flag_set_first_pending(object)) *(TI128 *)(state + 0x60) = *(TI128 *)(object + 0x10);
+        if (flag_set_first_pending(object)) *(TI128 *)(state + 0x60) = *(TI128 *)object->position;
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (flag_set_first_pending(object)) *(int *)(state + 0x7C) = *(int *)(state + 0x78);
         if (fast_dec_word_timer((int *)(state + 0x7C))) moby_set_state(object, 1, -1);
-        *(TI128 *)(object + 0x10) = *(TI128 *)(state + 0x60);
+        *(TI128 *)object->position = *(TI128 *)(state + 0x60);
         phase = (float)*(int *)(state + 0x7C) / (float)*(int *)(state + 0x78) + *(float *)(state + 0x80);
         high = *(float *)(state + 0x70);
         low = *(float *)(state + 0x74);
-        z = *(float *)(object + 0x14);
+        z = object->position[1];
         while (1.0f < phase) phase -= 1.0f;
-        *(float *)(object + 0x14) = z + (low + (high - low) * phase);
+        object->position[1] = z + (low + (high - low) * phase);
         break;
     }
-    FastVecSub(&delta, object + 0x10, &oldPosition);
-    mat_combine_and_store(state + 0x20, &delta, &oldRotation, object + 0xF0);
+    FastVecSub(&delta, object->position, &oldPosition);
+    mat_combine_and_store(state + 0x20, &delta, &oldRotation, object->rot);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 FloatToInt(f32 value);
 extern void vec_scale_to_length(void *out, void *in, f32 scale);
@@ -53,11 +54,11 @@ typedef struct {
    frames, scales back toward 1 before restoring the mode bits and freeing itself. Every
    frame it queues func_L11_003982F0 and func_L11_00397820 with itself. */
 /* Makes a target object swell and glow, then fade back to normal, as a short effect. */
-void part_update_grow_fade_glow(u8 *moby) {
-    Grow *vars = *(Grow **)(moby + 0x68);
+void part_update_grow_fade_glow(Moby *moby) {
+    Grow *vars = moby->pvars;
     f32 progress;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         vars->savedModeBits = vars->target->modeBits;
         vars->target->modeBits |= 0x100;
@@ -82,11 +83,11 @@ void part_update_grow_fade_glow(u8 *moby) {
         FastVecAdd(vars->target->pos, vars->target->pos, vars);
         vec_scale_to_length(vars->target->points[vars->point], vars->target->points[vars->point], vars->scale);
         vars->scale += vars->scaleStep;
-        progress = IntToFloat(*(u16 *)(moby + 0x96)) / (f32)g_glow_grow_frames;
+        progress = IntToFloat(moby->state_time) / (f32)g_glow_grow_frames;
         vars->target->alpha = FloatToInt(progress * 128.0f);
         vars->curExtent = vars->extent * progress;
         vars->color = FastTweenColor(g_glow_colors[0], g_glow_colors[1], progress);
-        if (*(u16 *)(moby + 0x96) > g_glow_grow_frames)
+        if (moby->state_time > g_glow_grow_frames)
             moby_set_state(moby, 2, -1);
         break;
     case 2: {
@@ -98,10 +99,10 @@ void part_update_grow_fade_glow(u8 *moby) {
         }
         vec_scale_to_length(vars->target->points[vars->point], vars->target->points[vars->point], vars->scale);
         vars->scale += vars->scaleStep;
-        fade = IntToFloat(*(u16 *)(moby + 0x96)) / (f32)g_glow_fade_frames;
+        fade = IntToFloat(moby->state_time) / (f32)g_glow_fade_frames;
         vars->curExtent = vars->extent + -vars->extent * fade;
         vars->color = FastTweenColor(g_glow_colors[1], g_glow_colors[2], fade);
-        if (*(u16 *)(moby + 0x96) > g_glow_fade_frames) {
+        if (moby->state_time > g_glow_fade_frames) {
             vars->target->modeBits = vars->savedModeBits;
             vars->target->modeBits &= 0xFFFE;
             vars->target->drawn = 1;
@@ -114,6 +115,6 @@ void part_update_grow_fade_glow(u8 *moby) {
     }
     gfx_add_draw_callback_third(gfx_draw_random_ribbon, moby);
     gfx_add_draw_callback_third(gfx_draw_facing_quad, moby);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF)
-        ++*(u16 *)(moby + 0x96);
+    if (moby->state_time < 0xFFFF)
+        ++moby->state_time;
 }

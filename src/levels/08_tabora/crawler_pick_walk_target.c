@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -11,9 +12,9 @@ extern s32 math_closest_point_on_polygon_edge(void *, void *, void *, int);
 extern int coll_test_point_against_shapes(void *, int, int, int, int);
 
 /* Picks the next point the Spitting Dune Crawler wants to walk to, following its path or wandering around the hero. */
-void crawler_pick_walk_target(char *object)
+void crawler_pick_walk_target(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     if (*(int *)(state + 0x428) == -1) {
         math_closest_point_on_polygon_edge(state + 0x3F0, state + 0x3F0, g_path_segment_list + 0x10, *(int *)g_path_segment_list);
         return;

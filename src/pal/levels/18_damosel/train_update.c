@@ -4,14 +4,15 @@
    blends the instance's colors and vectors from the state timer, steps the timer, and
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 speed[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
-static inline u16 moby_timer(char *moby)
+static inline u16 moby_timer(Moby *moby)
 {
-    return *(u16 *)(moby + 0x96);
+    return moby->state_time;
 }
 
 /* the moby's per-instance variables (m + 0x68) */

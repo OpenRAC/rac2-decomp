@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern int fast_dec_word_timer(int *);
 extern int math_random_int_range(int, int);
@@ -104,12 +105,12 @@ extern char *GetLocalizedString(int);
 extern void settings_store_four(int,int,int,int), menu_set_size_limits(int,int);
 extern int request_begin_slot(int,int,int,int,int);
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
-void tutorial_prompt_trigger_update(unsigned char *object) {
-    int *zones=*(int **)(object+0x68);
+void tutorial_prompt_trigger_update(Moby *object) {
+    int *zones=object->pvars;
     unsigned char *nearby;
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0:
-        object[0x30]=255; object[0x20]=1; break;
+        object->update_dist=255; object->state=1; break;
     case 1:
         if(!g_subtitle_history[0x48/2]) {
             for(nearby=g_moby_l00_list_head;nearby;nearby=*(unsigned char **)(nearby+0x28)) {
@@ -147,35 +148,35 @@ void tutorial_prompt_trigger_update(unsigned char *object) {
 }
 
 /* Emits bursts of small particles from the object, waiting a random time between bursts. */
-void particle_burst_emitter_update(unsigned char *moby) {
+void particle_burst_emitter_update(Moby *moby) {
     float velocity[4], pos[4];
     float first_size, secondRadius, z;
-    int *vars = *(int **)(moby + 0x68);
+    int *vars = moby->pvars;
     unsigned char *origin;
 
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0x80;
-        moby[0x20] = 1;
+    if (moby->state == 0) {
+        moby->update_dist = 0x80;
+        moby->state = 1;
         vars[1] = 20;
         vars[0] = 0;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         if (fast_dec_word_timer(vars)) {
-            moby[0x20] = 2;
+            moby->state = 2;
             vars[0] = math_random_int_range(50, 120);
         }
     }
-    if (moby[0x20] == 2) {
+    if (moby->state == 2) {
         if (fast_dec_word_timer(vars + 1)) {
-            moby[0x20] = 1;
+            moby->state = 1;
             vars[1] = math_random_int_range(10, 25);
         } else {
-            velocity[0] = FastCos(*(float *)(moby + 0xf8) - 1.570796489715576171875f)
+            velocity[0] = FastCos(moby->rot[2] - 1.570796489715576171875f)
                    * 0.416666686534881591797f;
-            velocity[1] = FastSin(*(float *)(moby + 0xf8) - 1.570796489715576171875f)
+            velocity[1] = FastSin(moby->rot[2] - 1.570796489715576171875f)
                    * 0.416666686534881591797f;
             velocity[2] = 0.0f;
-            origin = moby + 0x10;
+            origin = moby->position;
             qcopy(pos, origin);
             z = velocity[2];
             pos[2] += math_random_signed_float_range(z, 0.5f);
@@ -196,9 +197,9 @@ extern char g_hero_position[];
 extern float g_hero_proximity_threshold __attribute__((sda));
 
 /* Sets a global value to 30 when the hero is inside the area, otherwise to 95. */
-void hero_proximity_value_update(void *moby) {
+void hero_proximity_value_update(Moby *moby) {
     int hero_inside = IsPointInCuboid(g_hero_position,
-                               *(int *)*(int *)((char *)moby + 0x68));
+                               *(int *)(int)moby->pvars);
     if (hero_inside != 0) {
         g_hero_proximity_threshold = 30.0f;
     } else {
@@ -282,23 +283,23 @@ extern int PlayMobySound(int, int, void *);
 extern void STUB_printf(void *);
 typedef struct { char pad[0x20]; unsigned char state; char pad2[3]; char *classData; char pad3[0xC]; unsigned short flags; char pad4[0x62]; int field98; } ControllerMoby10;
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences. */
-void aranos_controller_update(unsigned char *object)
+void aranos_controller_update(Moby *object)
 {
-    int *vars = *(int **)(object + 0x68);
+    int *vars = object->pvars;
     unsigned char *counter;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         vars[9] = 0;
         vars[10] = 0;
         vars[12] = 0;
         vars[13] = 0;
-        object[0x30] = 255;
-        object[0x20] = 1;
-        if (!g_controller_level_state.collected[(short)*(unsigned short *)(object + 0xb2)]) {
-            int count_byte = g_moby_nibble_table[((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10)];
+        object->update_dist = 255;
+        object->state = 1;
+        if (!g_controller_level_state.collected[(short)(u16)object->uid]) {
+            int count_byte = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
-            if (!((*(unsigned short *)(object + 0xb2) & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {
+            if (!(((u16)object->uid & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {
                 return;
             }
         }
@@ -326,13 +327,13 @@ void aranos_controller_update(unsigned char *object)
                 if (vars[16] != -1) {
                     DeleteMoby(g_moby_array_base + (vars[16] << 8));
                 }
-                if (*(unsigned short *)(object + 0xb2) & 1) {
-                    counter = g_moby_nibble_table + (((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10));
+                if ((u16)object->uid & 1) {
+                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
                     if (((*counter >> 4) & 7) != 7) {
                         *counter += 16;
                     }
                 } else {
-                    counter = g_moby_nibble_table + (((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10));
+                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
                     if ((*counter & 7) != 7) {
                         ++*counter;
                     }

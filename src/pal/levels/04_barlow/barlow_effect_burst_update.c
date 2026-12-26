@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern s32 g_screen_width __attribute__((sda));
@@ -39,18 +34,18 @@ extern f32 g_effect_scale_z;
 /* State 0 arms the object and moves it to vars 1; vars 1 moves to vars 2 once func_002A9640
    finds a match while the vars word is clear; vars 2 makes the three func_PAL_002AC718 calls,
    sets bit 2 of byte +0x1E of every entity of the group at +4 and calls func_0029F338. */
-void barlow_effect_burst_update_pal(u8 *moby)
+void barlow_effect_burst_update_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     f32 origin[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
     u16 *light_ids;
     u8 *light;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x31] = 0;
-        *(u16 *)(moby + 0x34) |= 1;
+        moby->in_view = 0;
+        moby->flags |= 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -58,7 +53,7 @@ void barlow_effect_burst_update_pal(u8 *moby)
             if (*(s32 *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         ScatterObjectPieces_pal(moby, g_barlow_burst_scatter_a, g_barlow_burst_scatter_b, g_barlow_burst_scatter_c, 0x7F, 0,

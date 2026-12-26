@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(char *, int, int);
 extern int subtitle_request_voice_line(int, int);
@@ -32,14 +33,14 @@ extern D_0018C750_t g_progress_statistics;
 /* Per-frame update for the moby of class 4712: it plays a hint voice line (with subtitle) when the
    conditions are met and the line has not already been played in this level. */
 void UpdateJammingArraySubtitleTriggers(char *moby) {
-    char *obj = moby;
-    char *vars = *(char **)(obj + 0x68);
-    u8 kind = *(u8 *)(obj + 0x20);
+    Moby *obj = moby;
+    char *vars = obj->pvars;
+    u8 kind = obj->state;
     unsigned int mask;
 
     switch (kind) {
     case 0:
-        *(u8 *)(obj + 0x30) = 0xFF;
+        obj->update_dist = 0xFF;
         *(int *)(vars + 0x4) = 0;
         *(int *)(vars + 0x10) = 0;
         moby_set_state(obj, 1, -1);

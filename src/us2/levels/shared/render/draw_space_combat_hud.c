@@ -5,6 +5,7 @@
  * two text ids change: 0x2FA3 and 0x2F2C become 0x2E39 and 0x2DC2.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 * g_hud_l22_sprite_base MACRO_ADDR;
 extern int g_hud_label_mode MACRO_ADDR;
@@ -120,8 +121,8 @@ int DrawSpaceCombatHud_us2(void) {
     char *text;
     union { u64 d[2]; u32 w[4]; } colours;
     u8 box[32];
-    u8 *obj = g_space_hud_ship_moby;
-    u8 *ctl = *(u8 **)(obj + 0x68);
+    Moby *obj = g_space_hud_ship_moby;
+    u8 *ctl = obj->pvars;
     int y;
     int one, one2;
     int colour;
@@ -227,7 +228,7 @@ int DrawSpaceCombatHud_us2(void) {
         int x = g_space_hud_right_pickup_icon_x - g_space_hud_pickup_icon_spacing;
         hud_draw_sprite_gradient(sprite, x, screen_coord(g_hud_label_mode, (float)g_space_hud_right_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
-    if (g_pickup_message_kind != -1 && obj[0x95] != 10) {
+    if (g_pickup_message_kind != -1 && obj->behavior != 10) {
         switch (g_pickup_message_kind) {
         case 0: level_l00_call_module_handler_with_arg_9((int)GetLocalizedString(0x2E39), -1); break;
         case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, *(short *)(ctl + 0x32C), -1); break;

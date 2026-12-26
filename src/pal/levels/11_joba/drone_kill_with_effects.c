@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int PlayMobySound(int, int, char *);
 extern float math_random_float_range(float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -21,23 +22,23 @@ extern int PlayMobySound(int index, int a1, char *a2);
 extern void moby_detach_manipulator(char *list, char *node);
 
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
-void drone_kill_with_effects_pal(char *obj)
+void drone_kill_with_effects_pal(Moby *obj)
 {
     char *state;
     unsigned short flags;
     float v[3];
 
-    if (*(unsigned char *)(obj + 0x20) == 0)
+    if (obj->state == 0)
         return;
 
-    if (*(unsigned char *)(obj + 0x31) != 0) {
+    if (obj->in_view != 0) {
         float jitter_min = 0.20000002f;
 
         vec_random_direction(v, jitter_min, 0.40000004f);
         v[2] = math_random_float_range(0.10000001f, jitter_min);
         part_spawn_masked_debris_pal(obj, 3, v, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(1, 0, obj);
-        SpawnExplosion_pal(obj + 0x10, 1, 0x19, 0xA, 0xA, 5, 0, 1, 1.0f, 20.0f, 0, 0, 0, 0);
+        SpawnExplosion_pal(obj->position, 1, 0x19, 0xA, 0xA, 5, 0, 1, 1.0f, 20.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, obj, 0xDF7);
     }
 
@@ -45,11 +46,11 @@ void drone_kill_with_effects_pal(char *obj)
     anim_start_blended_pal(obj, 0, 0, 3);
     func_PAL_002A0F68(obj);
 
-    state = *(char **)(obj + 0x68);
-    flags = *(unsigned short *)(obj + 0x34);
-    *(unsigned char *)(obj + 0x31) = 0;
-    *(int *)(obj + 0x98) = 0;
-    *(unsigned short *)(obj + 0x34) = (flags & 0xEFFF) | 0x47;
+    state = obj->pvars;
+    flags = obj->flags;
+    obj->in_view = 0;
+    obj->collision = 0;
+    obj->flags = (flags & 0xEFFF) | 0x47;
 
     if (*(unsigned char *)(state + 0x221))
         moby_detach_manipulator(obj, state + 0x220);

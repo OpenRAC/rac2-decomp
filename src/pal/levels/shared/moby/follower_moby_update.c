@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad000[0x1B0];
     int target;                  
@@ -49,15 +50,15 @@ extern char g_sound_state[];
 
 /* The object'vars three-state update. State 1 also aims at a target from the object table; states
    1 and 2 restart the looping sound when its slot no longer belongs to this object. */
-void follower_moby_update_pal(char *obj)
+void follower_moby_update_pal(Moby *obj)
 {
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
-    ObjVars *vars = *(ObjVars **)(obj + 0x68);
+    ObjVars *vars = obj->pvars;
     ObjCommon *common = moby_get_motion_data(obj);
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
-        *(unsigned char *)(obj + 0x30) = 255;
+        obj->update_dist = 255;
         if (!state_get_stored_pointer_value()) return;
         moby_init_reach_and_position_pal(obj);
         vec_clear_128(a);
@@ -73,7 +74,7 @@ void follower_moby_update_pal(char *obj)
                 common->hasTarget = 1;
                 target = (char *)(g_feltzin_target_mobys + (vars->target << 8));
                 common->targetObject = target;
-                if (fast_vec_dist(target + 0x10, obj + 0x10) < 10.0f) {
+                if (fast_vec_dist(target + 0x10, obj->position) < 10.0f) {
                     SoundSlot *sound = (SoundSlot *)(g_sound_state + vars->nearSound * 0x70);
                     if ((sound->owner != obj || sound->live == 0) && math_random_int_below(400) == 0)
                         vars->nearSound = snd_play_from_class_bank(14, 0, obj, 0xFBF);
@@ -82,8 +83,8 @@ void follower_moby_update_pal(char *obj)
             if (common->flag108 && common->flag104) moby_spawn_effect_once_pal(obj);
             if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
             fast_dec_word_timer(vars->block1B8);
-            qcopy(b, obj + 0x10);
-            b[3] = *(float *)(obj + 0xC) * 0.0009765599970705807f;
+            qcopy(b, obj->position);
+            b[3] = obj->bsphere[3] * 0.0009765599970705807f;
             if (fast_bsphere_check(b, 100.0f) != -1) moby_spawn_trail_marks_pal(obj);
         }
         break;

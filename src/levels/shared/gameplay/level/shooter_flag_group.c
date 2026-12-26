@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_shooter_group_moby_table;
 extern u16 *g_shooter_group_target_lists[];
@@ -31,7 +32,7 @@ extern u16 *g_shooter_group_target_lists[];
 void shooter_flag_group(s32 unused_arg, s32 group) {
     u16 *entry;
     u16 *list;
-    s8 *target;
+    Moby *target;
     s32 entry_value;
 
     if (group != 0xFF) {
@@ -41,11 +42,11 @@ void shooter_flag_group(s32 unused_arg, s32 group) {
             do {
                 target = (s8 *)g_shooter_group_moby_table + ((*entry & 0x7FFF) << 8);
                 if (target != 0) {
-                    if (*(s16 *)(target + 0xAA) == 0xEC0 /* moby class 3776 */) {
-                        s32 state_id = *(u8 *)(target + 0x20);
+                    if (target->oclass == 0xEC0 /* moby class 3776 */) {
+                        s32 state_id = target->state;
                         if (state_id != 0xFE) {
                             if (state_id != 0xFD) {
-                                *(s8 *)(*(s8 **)(target + 0x68) + 0x39A) = 1;
+                                *(s8 *)(target->pvars + 0x39A) = 1;
                             }
                         }
                     }

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float lane[4]; } Vector;
@@ -11,23 +11,23 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(void *);
 
 /* Idle, active, and terminal states of an effect emitter. */
-void particle_burst_update_pal(unsigned char *object)
+void particle_burst_update_pal(Moby *object)
 {
-    int *state = *(int **)(object + 0x68);
+    int *state = object->pvars;
     Vector velocity;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (moby_get_hit(object, 0x4010000, 0) != 0 && state[0] == 0)
             moby_set_state(object, 2, -1);
-        object[0xa8] = 0xff;
+        object->hit_slot = 0xff;
         break;
     case 2:
         velocity.whole = 0;
         velocity.lane[2] = -0.060000002f;
-        part_spawn_glow_fade_effects_pal(object, object + 0x10, 0x12, 1, &velocity, 0x80404040, 0,
+        part_spawn_glow_fade_effects_pal(object, object->position, 0x12, 1, &velocity, 0x80404040, 0,
                           1.5f, 3.0f, 0.75f, 1.5f);
         part_spawn_scaled_bolts_pal(object, 1, 0.0f);
         PlayMobySound(0, 0, (char *)object);

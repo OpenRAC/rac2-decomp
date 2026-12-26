@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef signed short s16;
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef float f32;
 extern s32 fast_dec_word_timer(u8 *a0);
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);
@@ -26,9 +21,9 @@ extern u8 *g_feltzin_enemy_table;
 
 /* Feltzin mission two: spawns this mission's targets on the first frame, then pays the reward
    once they are done or fails the mission when the timer runs out (USA v2.00). */
-void feltzin_mission_two_update_us2(u8 *actor)
+void feltzin_mission_two_update_us2(Moby *actor)
 {
-    u8 *owner = *(u8 **)(actor + 0x68);
+    u8 *owner = actor->pvars;
     u8 **list;
     u32 count;
     s32 index;

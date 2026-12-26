@@ -1,25 +1,25 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* A body whose retail bytes address its global through $gp in ordinary flow: the assembler
    only selects that form when the back end emits the .extern size directive, which the
    pinned profile does at -G8 (see docs/build/compiler-notes.md). */
-extern unsigned char *CreateMoby(int size);
 
 extern unsigned char *g_health_drain_moby __attribute__((sda));
 
 /* Creates the health drain slots object and remembers it in a level global. */
 unsigned char *health_drain_slots_create(int unused)
 {
-    unsigned char *moby = CreateMoby(0xD04 /* moby class 3332 */);
+    Moby *moby = CreateMoby(0xD04 /* moby class 3332 */);
 
     if (moby != 0) {
         unsigned int init_value = 0xFF;
 
         g_health_drain_moby = moby;
-        *(unsigned short *)(moby + 0x32) = init_value;
-        moby[0x20] = 1;
-        moby[0x30] = init_value;
+        moby->draw_dist = init_value;
+        moby->state = 1;
+        moby->update_dist = init_value;
     }
     return moby;
 }
@@ -41,7 +41,7 @@ extern void vaporizer_set_chain_joint_offset(char *rec, int index);
 extern int FastDecTimer(char *a0);
 
 /* Updates the Vaporizer joint chain each frame: it fires each joint, eases a shared offset back toward zero, and returns 1 when the chain timer has run out. */
-int vaporizer_update_joint_chain(char *moby)
+int vaporizer_update_joint_chain(Moby *moby)
 {
     char *state;
     char *table;
@@ -52,7 +52,7 @@ int vaporizer_update_joint_chain(char *moby)
     int i = 0;
     float value;
 
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     table = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(state + 0x1A));
     index = *(short *)(state + 0x18);
     base = *(char **)(table + index * 4);
@@ -113,12 +113,12 @@ extern void gravity_get_up_direction(char *, char *, int);
 extern void draw_world_quad(void *packet, void *frame, int mode);
 
 /* Draws a ball made of 64 textured quads around the object, a larger and flatter version than the next function. */
-void gfx_draw_quad_sphere_large(char *object)
+void gfx_draw_quad_sphere_large(Moby *object)
 {
     RenderPacket packet;
     Vector matrix[3];
     Vector offset;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     Vector *origin;
     float *u_base, *v_base;
     int face, corner;
@@ -147,12 +147,12 @@ void gfx_draw_quad_sphere_large(char *object)
     packet.color[2] = color;
     packet.color[1] = color;
     packet.color[0] = color;
-    gravity_get_up_direction(object + 0x10, (char *)&offset, 1);
+    gravity_get_up_direction(object->position, (char *)&offset, 1);
     FastVecScale(&offset, &offset, quarter);
     u_base = &packet.uv[0][0];
     v_base = &packet.uv[0][1];
     for (face = 0; face < 64; face++) {
-        origin = (Vector *)(object + 0x10);
+        origin = (Vector *)object->position;
         for (corner = 0; corner < 4; corner++) {
             Vector *position = &g_quad_sphere_vertices[g_quad_sphere_quad_indices[face][corner][0]];
             int uv = g_quad_sphere_quad_indices[face][corner][1];
@@ -161,7 +161,7 @@ void gfx_draw_quad_sphere_large(char *object)
             u_base[corner * 2] = g_quad_sphere_uvs[uv][0];
             v_base[corner * 2] = g_quad_sphere_uvs[uv][1];
             matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], matrix);
-            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], object + 0xC0);
+            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], object->rot_rows);
             FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], origin);
             FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], &offset);
         }
@@ -170,12 +170,12 @@ void gfx_draw_quad_sphere_large(char *object)
 }
 
 /* Draws a ball made of 64 textured quads around the object, a smaller version of the previous function. */
-void gfx_draw_quad_sphere_small(char *object)
+void gfx_draw_quad_sphere_small(Moby *object)
 {
     RenderPacket packet;
     Vector matrix[3];
     Vector offset;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     Vector *origin;
     float *u_base, *v_base;
     int face, corner;
@@ -202,12 +202,12 @@ void gfx_draw_quad_sphere_small(char *object)
     packet.color[2] = color;
     packet.color[1] = color;
     packet.color[0] = color;
-    gravity_get_up_direction(object + 0x10, (char *)&offset, 1);
+    gravity_get_up_direction(object->position, (char *)&offset, 1);
     FastVecScale(&offset, &offset, 0.25f);
     u_base = &packet.uv[0][0];
     v_base = &packet.uv[0][1];
     for (face = 0; face < 64; face++) {
-        origin = (Vector *)(object + 0x10);
+        origin = (Vector *)object->position;
         for (corner = 0; corner < 4; corner++) {
             Vector *position = &g_quad_sphere_vertices[g_quad_sphere_quad_indices[face][corner][0]];
             int uv = g_quad_sphere_quad_indices[face][corner][1];
@@ -216,7 +216,7 @@ void gfx_draw_quad_sphere_small(char *object)
             u_base[corner * 2] = g_quad_sphere_uvs[uv][0];
             v_base[corner * 2] = g_quad_sphere_uvs[uv][1];
             matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], matrix);
-            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], object + 0xC0);
+            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], object->rot_rows);
             FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], origin);
             FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], &offset);
         }
@@ -250,9 +250,9 @@ typedef struct {
    the entry's joint count advances. The record offset is computed once and added to the
    reloaded chain pointer at every store, as retail's addu order shows. */
 /* Adds one new joint to the Vaporizer chain at the given position with random-looking angle and speed values. */
-void vaporizer_add_chain_joint(char *object, char *position)
+void vaporizer_add_chain_joint(Moby *object, char *position)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char **table = (char **)level_get_slot_body(0xc04, *(short *)(state + 0x1a));
     short index = *(short *)(state + 0x20);
     char **entry;
@@ -330,22 +330,22 @@ extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
 
 /* Updates the lightning burst around the hero: sparks fly out, then nearby enemies are hurt and pushed away, then the glow fades and the object removes itself. */
-void hero_lightning_burst_update(char *object)
+void hero_lightning_burst_update(Moby *object)
 {
     Vector point;
     DamageRequest request;
     DamageRequest *req;
-    EffectState *state = *(EffectState **)(object + 0x68);
+    EffectState *state = object->pvars;
     char **hit;
     char *satellite;
     Light *light;
     int count, remaining, i;
     float progress, first_angle, second_angle;
 
-    qcopy(object + 0x10, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
-    switch (*(unsigned char *)(object + 0x20)) {
+    qcopy(object->position, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+    switch (object->state) {
     case 0:
-        *(unsigned char *)(object + 0x20) = 1;
+        object->state = 1;
         state->timer = 60;
         state->radius = 0.0f;
         for (i = 0; i < 137; i++) {
@@ -353,7 +353,7 @@ void hero_lightning_burst_update(char *object)
             g_lightning_burst_angles[i][1] = math_random_angle();
         }
     case 1:
-        *(unsigned char *)(object + 0x20) = 2;
+        object->state = 2;
     case 2:
         progress = IntToFloat(state->timer);
         progress /= IntToFloat(60);
@@ -371,7 +371,7 @@ void hero_lightning_burst_update(char *object)
             part_claim_debris_piece(object);
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 120;
-            *(unsigned char *)(object + 0x20) = 3;
+            object->state = 3;
             count = coll_process_hit((Vector *)&((Hero *)g_hero_state)->b[0xE0], 0, object, 0, 15.0f);
             if (count > 0) {
                 hit = g_area_hit_targets;
@@ -404,7 +404,7 @@ void hero_lightning_burst_update(char *object)
         if ((state->timer & 7) == 0) part_claim_debris_piece(object);
         fast_dec_word_timer(&state->timer);
         part_init_trail_sparkle_pairs(object);
-        if (state->timer == 40) *(unsigned char *)(object + 0x20) = 4;
+        if (state->timer == 40) object->state = 4;
         break;
     case 4:
         if (fast_dec_word_timer(&state->timer) != 0 && state->pending == 0) {

@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L05_00422780, the v2.00 copy of func_L05_004209D8: the same C, where the item strings
    0x31C9 and 0x31DE become 0x305F and 0x3074, and the second arm first calls func_L00_0032B280(10). */
 
-typedef signed int s32;
 
-typedef unsigned char u8;
 
 extern s32 func_003062A0(u8 *a0);
 
@@ -24,9 +22,9 @@ extern void feltzin_challenge_reset(u8 *a0);
 
 extern s32 g_feltzin_failure_flag __attribute__((sda));
 
-void feltzin_mission_handle_failure_us2(u8 *actor, s32 mode)
+void feltzin_mission_handle_failure_us2(Moby *actor, s32 mode)
 {
-    u8 *p = *(u8 **)(actor + 0x68);
+    u8 *p = actor->pvars;
 
     if (func_003062A0(p + 0x48) == 0) {
         if (mode == 1)

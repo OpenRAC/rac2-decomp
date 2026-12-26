@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Adapted from RAC1 initialize_electric_water_bolt_effect (OpenRAC, GPL-3.0). */
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
@@ -28,9 +29,9 @@ extern Vec g_tether_chain_offsets[];
 extern int g_tether_chain_heights[];
 extern int g_tether_chain_mirror_heights[];
 /* Resets the twenty beam chain points to a straight line when the beam starts. */
-void InitializeElectricWaterBoltEffect(char *moby) {
+void InitializeElectricWaterBoltEffect(Moby *moby) {
     Vec delta, step;
-    Vec *vars = *(Vec **)(moby + 0x68);
+    Vec *vars = moby->pvars;
     int i;
     if (g_tether_reset_flag) {
         g_tether_state_word = g_tether_copy_value;

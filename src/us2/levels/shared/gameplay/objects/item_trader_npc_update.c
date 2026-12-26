@@ -3,6 +3,7 @@
    five message ids change and case 4 also sets D_001395B8[0x1C] once the item is bought. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -81,29 +82,29 @@ extern char g_str_mystic_debug[];
 /* An interaction state machine at byte 0x20: offers an item for its price while
    the quantity at D_001A7A00+0x1A covers it, then buys the remaining quantity back
    at 1000 (10000 with the flag at D_001A7A00+0xA) each; afterwards aims the head at the hero. */
-void item_trader_npc_update_us2(u8 *self)
+void item_trader_npc_update_us2(Moby *self)
 {
     float dest[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    u8 *data = *(u8 **)(self + 0x68);
+    u8 *data = self->pvars;
     int bolt_multiplier, active;
     float speed, yaw, pitch, angle;
     float blend = 0.3f;
 
     mystic_handle_entity_list((L08Thing *)self);
     if (g_cutscene_l08_active_flag[0] == 6) {
-        self[0x31] = 0;
+        self->in_view = 0;
         H(self, 0x34) |= 1;
         F(self, 0xF4) = -3.14159274f;
     } else {
-        self[0x31] = 1;
+        self->in_view = 1;
         F(self, 0xF4) = 0;
         H(self, 0x34) &= 0xFFFE;
     }
     if (g_frame_l08_counter == 5)
         level_get_saved_count();
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
@@ -138,7 +139,7 @@ void item_trader_npc_update_us2(u8 *self)
         break;
     case 2:
         if (g_cutscene_l08_active_flag[0] == 2) {
-            self[0x31] = 0;
+            self->in_view = 0;
             H(self, 0x34) |= 1;
         }
         if (I(data, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
@@ -148,7 +149,7 @@ void item_trader_npc_update_us2(u8 *self)
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
-            self[0x31] = 1;
+            self->in_view = 1;
             H(self, 0x34) &= 0xFFFE;
             if (I(data, 0x124) != -1) {
                 g_moby_array[I(data, 0x124)].x34 &= 0xFFFE;
@@ -185,7 +186,7 @@ void item_trader_npc_update_us2(u8 *self)
         break;
     case 5:
         if (g_cutscene_l08_active_flag[0] == 2) {
-            self[0x31] = 0;
+            self->in_view = 0;
             H(self, 0x34) |= 1;
         }
         if (I(data, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
@@ -195,10 +196,10 @@ void item_trader_npc_update_us2(u8 *self)
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
-            self[0x31] = 1;
+            self->in_view = 1;
             H(self, 0x34) &= 0xFFFE;
-            if (self[0x21] != 0xFF)
-                moby_set_byte_on_group(self[0x21], 1);
+            if (self->group != 0xFF)
+                moby_set_byte_on_group(self->group, 1);
             g_game_flag_table[0x1C] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
@@ -258,19 +259,19 @@ void item_trader_npc_update_us2(u8 *self)
             moby_set_state(self, 6, -1);
         break;
     }
-    if (self[0x20]) {
-        if (self[0x43] == 1 && FastDecTimer(data + 0x11E)) {
+    if (self->state) {
+        if (self->next_seq == 1 && FastDecTimer(data + 0x11E)) {
             H(data, 0x11E) = FloatToInt(math_random_float_range(1200, 2400));
-            if (self[0x43] != 2)
+            if (self->next_seq != 2)
                 anim_start_blended(self, 2, 0, 10);
-        } else if ((self[0x60] & 2) && self[0x43] != 1)
+        } else if ((self->anim_flags & 2) && self->next_seq != 1)
             anim_start_blended(self, 1, 0, 10);
     }
     speed = 0.02f;
     active = 0;
-    if (self[0x43] == 1) {
+    if (self->next_seq == 1) {
         active = 1;
-        if (vec_distance_xy((char *)self + 0x10, g_hero_state.x80) < 8 &&
+        if (vec_distance_xy(self->position, g_hero_state.x80) < 8 &&
             FastDiffRots(F(self, 0xF8), fast_arc_tan(g_hero_state.pos[0] - F(self, 0x10),
                                                        g_hero_state.pos[1] - F(self, 0x14))) < 1.57079649f) {
             if (FastVecLength(g_hero_state.x110) > 0.01f)
@@ -286,7 +287,7 @@ void item_trader_npc_update_us2(u8 *self)
             angle = FastAddRotations(F(self, 0xF8), math_random_float_range(-90, 90) * 0.0174532942f);
             pitch = math_random_float_range(0, 30) * 0.0174532942f;
             vec_build_spherical_offset(data + 0x100, 6, angle, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, self + 0x10);
+            FastVecAdd(data + 0x100, data + 0x100, self->position);
         }
         if (I(data, 0x114)) {
             qcopy(dest, g_hero_state.pos);
@@ -295,7 +296,7 @@ void item_trader_npc_update_us2(u8 *self)
             qcopy(dest, data + 0x100);
     }
     if (active) {
-        qcopy(pos, self + 0x10);
+        qcopy(pos, self->position);
         pos[2] += 2;
         FastVecSub(delta, dest, pos);
         yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F(self, 0xF8));

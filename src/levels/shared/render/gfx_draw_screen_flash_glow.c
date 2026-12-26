@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct { float x, y, z, w; } Vector;
 typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 typedef struct {
@@ -31,11 +32,11 @@ static inline float lerp(float from, float to, float t)
 }
 
 /* Draws a white flash over the screen near the end of its timer, plus a glowing sprite that fades with the effect. */
-void gfx_draw_screen_flash_glow(char *object)
+void gfx_draw_screen_flash_glow(Moby *object)
 {
     Packet packet;
     Vector up, difference, unit, center, horizontal, vertical, corner;
-    Context *context = *(Context **)(object + 0x68);
+    Context *context = object->pvars;
     float amount, opacity, width;
     int delta;
     unsigned int color;
@@ -48,15 +49,15 @@ void gfx_draw_screen_flash_glow(char *object)
         delta = context->end - context->current;
         if (delta < 10) {
             amount = lerp(context->first, context->second, (float)delta * 0.1f);
-            ref_L05_003FE430_00(object + 0x10, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            ref_L05_003FE430_00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         } else if ((unsigned short)(context->current - 46) < 4) {
             amount = lerp(context->first, context->second, (float)(context->current - 45) * 0.1f);
-            ref_L05_003FE430_00(object + 0x10, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            ref_L05_003FE430_00(object->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         }
     }
     if (context->active != 0 && g_current_map_index != 13 && g_current_map_index != 16 && context->visible != 0) {
         width = 0.075f;
-        gravity_get_up_direction(object + 0x10, (char *)&up, 1);
+        gravity_get_up_direction(object->position, (char *)&up, 1);
         opacity = IntToFloat(context->active);
         opacity *= context->opacity;
         gfx_init_quad_packet_state(&packet, 11, 4, 0x80);
@@ -73,7 +74,7 @@ void gfx_draw_screen_flash_glow(char *object)
         packet.uv[5] = 0.0f;
         packet.uv[6] = 1.0f;
         packet.uv[7] = 1.0f;
-        FastVecSub(&difference, object + 0x10, &g_camera_l00_position);
+        FastVecSub(&difference, object->position, &g_camera_l00_position);
         vec_scale_to_length(&unit, &difference, 0.1f);
         FastVecAdd(&center, &g_camera_l00_position, &unit);
         FastVecCross(&horizontal, &difference, &up);

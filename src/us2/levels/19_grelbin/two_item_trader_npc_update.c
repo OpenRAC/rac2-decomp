@@ -5,6 +5,7 @@
  * purchase now takes the price when its movie ends (states 3 and 6) instead of at the sale, and
  * the text ids moved from 0x27DC-0x27E2 to 0x132E-0x1334. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -55,23 +56,23 @@ extern int moby_scan_award_when_cleared_us2(void);
 /* An interaction state machine at byte 0x20, a larger cousin of func_L08_00435A78: offers two
    purchases for the quantity at D_001A79F8[9] (states 1-2 and 4-5, each followed by a movie in
    state 3 or 6), then buys the remaining quantity back at 30000 or 3000 each (states 7-8). */
-void two_item_trader_npc_update_us2(u8 *moby)
+void two_item_trader_npc_update_us2(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *companion;
     int remaining;
 
     moby_glow_all_same_class((L19Thing *)moby);
     if (g_frame_l19_counter[0] == 5)
         text_sum_subtitle_lengths();
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         if (game_is_either_mode_two())
             break;
         if (g_glow_class_flags & 0x4000000) {
             H(moby, 0x34) = (H(moby, 0x34) & 0xFFBE) | 0x1000;
-            I(moby, 0x98) = I(*(u8 **)(moby + 0x24), 0x10);
+            I(moby, 0x98) = I(moby->pclass, 0x10);
             if (g_game_flag_table[0x89]) {
                 text_sum_subtitle_lengths();
                 if (g_player_bolts[9] < 1)
@@ -86,7 +87,7 @@ void two_item_trader_npc_update_us2(u8 *moby)
         } else if (g_glow_class_flags & 0x1000000) {
             text_sum_subtitle_lengths();
             H(moby, 0x34) = (H(moby, 0x34) & 0xFFBE) | 0x1000;
-            I(moby, 0x98) = I(*(u8 **)(moby + 0x24), 0x10);
+            I(moby, 0x98) = I(moby->pclass, 0x10);
             if (g_player_bolts[9] < (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]))
                 moby_set_state(moby, 1, -1);
             else
@@ -120,7 +121,7 @@ void two_item_trader_npc_update_us2(u8 *moby)
     case 3:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode[0] == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             H(moby, 0x34) |= 1;
         }
         if (I(vars, 0x80) != -1 && g_hero_l19_mode[0] == 2) {
@@ -130,11 +131,11 @@ void two_item_trader_npc_update_us2(u8 *moby)
         }
         if (!game_is_either_mode_two()) {
             g_glow_state_flags[1] = 0;
-            moby[0x31] = 1;
+            moby->in_view = 1;
             H(moby, 0x34) &= 0xFFFE;
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_item_l19_price_table[15] : g_item_l19_price_table[14]);
-            if (moby[0x21] != 0xFF)
-                moby_set_byte_on_group(moby[0x21], 1);
+            if (moby->group != 0xFF)
+                moby_set_byte_on_group(moby->group, 1);
             if (I(vars, 0x80) != -1) {
                 DeleteMoby(g_moby_l19_array + I(vars, 0x80) * 0x100);
                 I(vars, 0x80) = -1;
@@ -170,16 +171,16 @@ void two_item_trader_npc_update_us2(u8 *moby)
     case 6:
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode[0] == 2) {
-            moby[0x31] = 0;
+            moby->in_view = 0;
             H(moby, 0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_item_l19_price_table[17] : g_item_l19_price_table[16]);
             g_glow_state_flags[1] = 0;
-            moby[0x31] = 1;
+            moby->in_view = 1;
             H(moby, 0x34) &= 0xFFFE;
-            if (moby[0x21] != 0xFF)
-                moby_set_byte_on_group(moby[0x21], 1);
+            if (moby->group != 0xFF)
+                moby_set_byte_on_group(moby->group, 1);
             g_game_flag_table[0x89] = 1;
             value_set_entry_by_index(0x1294, -1);
             remaining = 2;

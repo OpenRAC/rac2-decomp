@@ -2,6 +2,7 @@
 /* Update the oscillating effect parameter and submit a complete 144-byte quad packet.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -32,7 +33,7 @@ extern void VU1_addGSregister(u32, u64);
 extern void draw_world_quad(void *, int, int);
 
 /* Makes the beam strength swing up and down, then draws a glowing beam strip between the enemy and its helper object. */
-void gfx_draw_pulsing_beam(char *moby) {
+void gfx_draw_pulsing_beam(Moby *moby) {
     TI128 pull_back;
     TI128 sideways;
     TI128 to_camera;
@@ -40,7 +41,7 @@ void gfx_draw_pulsing_beam(char *moby) {
     TI128 end_point;
     TI128 start_point;
     char packet[0x90] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     TI128 *start_ptr;
     TI128 *forward_ptr;
     char *moby_pos;
@@ -72,12 +73,12 @@ void gfx_draw_pulsing_beam(char *moby) {
     }
     start_ptr = &start_point;
     width = g_beam_width;
-    qcopy(start_ptr, moby + 0x10);
-    moby_pos = moby + 0x10;
+    qcopy(start_ptr, moby->position);
+    moby_pos = moby->position;
     FastVecSub(&end_point, *(char **)(vars + 0x2A0) + 0x10, moby_pos);
     FastVecScale(&end_point, &end_point, g_beam_end_scale);
     FastVecAdd(&end_point, &end_point, start_ptr);
-    moby_forward = moby + 0xE0;
+    moby_forward = moby->rot_rows[2];
     forward_ptr = &forward;
     qcopy(forward_ptr, moby_forward);
     FastVecSub(&to_camera, start_ptr, g_camera_l23_position);

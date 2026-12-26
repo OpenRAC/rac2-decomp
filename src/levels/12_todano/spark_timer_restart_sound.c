@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A unit of its own for -mno-split-addresses (config/cflags.txt): the level word at 0x001B20C4
    is then one assembler operand, which the assembler expands to the retail's absolute lui + load
@@ -13,8 +14,8 @@ extern s32 g_spark_timer_min __attribute__((sda));
 
 /* Starts the sub-object's timer when it has finished, then tells the engine to
    advance to mode 1.  The gp word at 0x30D0 needs its `sda` declaration (measured). */
-void spark_timer_restart_sound(u8 *self) {
-    u8 *vars = *(u8 **)(self + 0x68);
+void spark_timer_restart_sound(Moby *self) {
+    u8 *vars = self->pvars;
 
     if (fast_dec_word_timer(vars + 0x2C0) != 0) {
         *(s32 *)(vars + 0x2C0) = math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max);

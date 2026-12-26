@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float v[4]; } Vector;
 struct RumbleWave;
@@ -61,7 +62,6 @@ extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
 extern int FloatToInt(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void *moby_get_hit(void *, unsigned int, int);
 extern float math_move_angle_toward_target(float, float, float);
 extern float ApproachValue(float *, float, float);
@@ -92,7 +92,7 @@ typedef struct {
 } ObjectView;
 
 /* Updates the swamp ferry: it waits for its levers, carries the hero along a path over the water, bobs on the surface and kicks up bubbles. */
-void ferry_update_pal(unsigned char *moby)
+void ferry_update_pal(Moby *moby)
 {
     Vector old_position, old_rotation, direction, target, velocity;
     char *context = P(moby, 0x68);
@@ -102,28 +102,28 @@ void ferry_update_pal(unsigned char *moby)
     float surface;
     int i, index;
     unsigned char animation;
-    qcopy(&old_position, moby+0x10);
-    qcopy(&old_rotation, moby+0xF0);
+    qcopy(&old_position, moby->position);
+    qcopy(&old_rotation, moby->rot);
     surface = level_get_water_height_pal();
-    if (moby[0x20] > 1) F(moby, 0x18) = F(context, 0x2A8);
-    switch (moby[0x20]) {
+    if (moby->state > 1) F(moby, 0x18) = F(context, 0x2A8);
+    switch (moby->state) {
     case 0:
         if (surface > 0.0f) {
             F(context, 0x2B4) = 1.0f / fast_vec_dist(outbound + 0x10, outbound + 0x20);
             F(context, 0x2B8) = 1.0f / fast_vec_dist(inbound + 0x10, inbound + 0x20);
             I(context, 0x2F0) = -1;
-            qcopy(moby+0x10, outbound+0x10);
+            qcopy(moby->position, outbound+0x10);
             F(moby, 0xF8) = fast_arc_tan(F(outbound, 0x20) - F(moby, 0x10), F(outbound, 0x24) - F(moby, 0x14));
             F(context, 0x2D4) = F(moby, 0x18);
             I(context, 0x2AC) = 0;
-            animation = moby[0x43];
+            animation = moby->next_seq;
             if (animation != (func_001163B0() & 1)) {
                 index = func_001163B0() & 1;
                 anim_start_blended_pal(moby, index, 0, math_random_int_range(10, 20));
             }
             I(context, 0x8C) |= 0x10;
             if (I(context, 0x2D8) != 0) {
-                moby[0x31] = 0;
+                moby->in_view = 0;
                 ((ObjectView *)moby)->f98 = 0;
                 ((ObjectView *)moby)->f34 |= 1;
                 moby_set_state(moby, 1, -1);
@@ -134,7 +134,7 @@ void ferry_update_pal(unsigned char *moby)
         break;
     case 1: {
         int i, index, ready, bank;
-        moby[0x31] = 0;
+        moby->in_view = 0;
         ((ObjectView *)moby)->f98 = 0;
         ((ObjectView *)moby)->f34 |= 1;
         bank = g_current_map_index*16;
@@ -144,7 +144,7 @@ void ferry_update_pal(unsigned char *moby)
             if (index != -1 && !(g_moby_group_flags[index + bank] & 0x80)) ready = 0;
         }
         if (ready) {
-            moby[0x31] = 1;
+            moby->in_view = 1;
             ((ObjectView *)moby)->f34 &= ~1;
             ((ObjectView *)moby)->f98 = I(P(moby, 0x24), 0x10);
             moby_set_state(moby, 2, -1);
@@ -157,12 +157,12 @@ void ferry_update_pal(unsigned char *moby)
         hit = moby_get_hit(moby, 0x10000, 0);
         if (hit && (!P(hit, 0x20) || H(P(hit, 0x20), 0xAA) != 0xCE7)) {
             if (g_hero_state.interaction == (char *)moby && g_hero_state.active) actuator_play_waves(&g_ferry_rumble_waves_a);
-            if (moby[0x43] != 2) anim_start_blended_pal(moby, 2, 5, 3);
+            if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 5, 3);
             moby_set_state(moby, 3, -1);
         } else {
-            rate = vec_distance_xy(moby + 0x10, &g_hero_state.position);
+            rate = vec_distance_xy(moby->position, &g_hero_state.position);
             if (rate < 10.0f) {
-                if (moby[0x43]) anim_start_blended_pal(moby, 0, 0, math_random_int_range(10, 20));
+                if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, math_random_int_range(10, 20));
                 moby_transform_joint_to_world(moby, 0, (char *)&direction);
                 FastVecSub(&direction, &g_hero_state.eye, &direction);
                 yaw = fast_arc_tan(direction.v[0], direction.v[1]);
@@ -174,30 +174,30 @@ void ferry_update_pal(unsigned char *moby)
                 else if (rate < -0.52359885f) rate = -0.52359885f;
                 F(context, 0xF4) = rate;
                 for (i = 0; i < 3; ++i) F(context, 0xF0 + i*0x80) = yaw * 0.33333334f;
-            } else if ((moby[0x60] & 2) && !math_random_int_below(1)) {
-                if (moby[0x42] == 0 && !math_random_int_below(2)) {
-                    if (moby[0x43] != 1) anim_start_blended_pal(moby, 1, 0, 10);
-                } else if (moby[0x42] == 1 && moby[0x43] != 0) {
+            } else if ((moby->anim_flags & 2) && !math_random_int_below(1)) {
+                if (moby->seq == 0 && !math_random_int_below(2)) {
+                    if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 10);
+                } else if (moby->seq == 1 && moby->next_seq != 0) {
                     anim_start_blended_pal(moby, 0, 0, 10);
                 }
                 F(moby, 0x48) = math_random_float_range(0.8f, 1.2f);
             }
             if (g_hero_state.interaction == (char *)moby && g_hero_state.active) {
                 actuator_play_waves(&g_ferry_rumble_waves_a);
-                if (moby[0x43] != 2) anim_start_blended_pal(moby, 2, 5, 3);
+                if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 5, 3);
                 moby_set_state(moby, 3, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     }
     case 3:
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             if (g_hero_state.interaction == (char *)moby && g_hero_state.active) I(context, 0x2F0) = actuator_play_waves(&g_ferry_rumble_waves_b);
-            if (moby[0x43] != 3) anim_start_blended_pal(moby, 3, 0, 6);
+            if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 6);
             F(context, 0x2CC) = F(context, 0x2D0) = 10.0f;
             moby_set_state(moby, 4, -1);
-            moby[0xA8] = 0xFF;
+            moby->hit_slot = 0xFF;
         }
         break;
     case 4: {
@@ -218,16 +218,16 @@ void ferry_update_pal(unsigned char *moby)
             float rate = F(context, 0x2B4);
             math_step_value_toward_target((float *)(context+0x2B0), (float *)(context+0x2BC), (float)(I(outbound, 0)-1), rate*0.0072000003f, rate*0.0024f, F(context, 0x2D0)*(rate*0.020000001f));
         }
-        path_sample_position(outbound, 0, moby+0x10, &direction, 0, F(context, 0x2B0));
+        path_sample_position(outbound, 0, moby->position, &direction, 0, F(context, 0x2B0));
         F(moby, 0xF8) = math_move_angle_toward_target(F(moby, 0xF8), direction.v[2], 0.5f);
         lookahead = F(context, 0x2B0)+6.0f;
         qzero_nc(&target);
         if (lookahead < (float)(I(outbound, 0)-1)) {
             float yaw;
-            qcopy(&target, moby+0x10);
-            qcopy(&velocity, moby+0xF0);
+            qcopy(&target, moby->position);
+            qcopy(&velocity, moby->rot);
             path_sample_position(outbound, 0, &target, &velocity, 0, lookahead);
-            FastVecSub(&target, &target, moby+0x10);
+            FastVecSub(&target, &target, moby->position);
             yaw = fast_arc_tan(target.v[0], target.v[1]);
             yaw = fast_subtract_rotations(yaw, F(moby, 0xF8));
             F(context, 0xF0) = yaw; F(context, 0xF8) = yaw*0.5f;
@@ -236,10 +236,10 @@ void ferry_update_pal(unsigned char *moby)
         target.v[0] = FastCos(F(moby, 0xF8))*10.0f;
         target.v[1] = FastSin(F(moby, 0xF8))*10.0f;
         target.v[2] = 0.0f;
-        FastVecAdd(&target, &target, moby+0x10);
+        FastVecAdd(&target, &target, moby->position);
         target.v[3] = 12345.0f;
         if (!math_random_int_below(4)) {
-            qcopy(&velocity, moby+0x10);
+            qcopy(&velocity, moby->position);
             vec_add_random_offset(velocity.v, 0.05f);
             velocity.v[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f);
@@ -251,9 +251,9 @@ void ferry_update_pal(unsigned char *moby)
             actuator_end_looping_waves(I(context, 0x2F0));
             I(context, 0x2F0) = -1;
             if (g_hero_state.interaction == (char *)moby && g_hero_state.active) actuator_play_waves(&g_ferry_rumble_waves_c);
-            if (moby[0x43] != 6) anim_start_blended_pal(moby, 6, 0, 10);
+            if (moby->next_seq != 6) anim_start_blended_pal(moby, 6, 0, 10);
             U(moby, 0x96) = 0;
-            moby[0x20] = 5;
+            moby->state = 5;
             I(context, 0x2C0) = 17;
             F(context, 0x2B0) = 0.0f;
         }
@@ -265,7 +265,7 @@ void ferry_update_pal(unsigned char *moby)
         index = I(context, 0x298);
         if (index != -1) {
             other = g_moby_l01_table + index*0x100;
-            if (vec_distance_xy(moby+0x10, other+0x10) < F(context, 0x29C)) {
+            if (vec_distance_xy(moby->position, other+0x10) < F(context, 0x29C)) {
                 qcopy(&target, other+0x10);
                 target.v[3] = 12345.0f;
             }
@@ -286,22 +286,22 @@ void ferry_update_pal(unsigned char *moby)
     case 7: {
         float rate, yaw;
         moby_transform_joint_to_world(moby, 0, (char *)&target);
-        if (moby[0x20] == 5) {
+        if (moby->state == 5) {
             qcopy(&direction, inbound+0x10);
             direction.v[2] -= 1.5f;
         } else {
             qcopy(&direction, outbound+0x10);
         }
-        if (moby[0x20] == 5)
+        if (moby->state == 5)
             yaw = fast_arc_tan(F(inbound, 0x20)-direction.v[0], F(inbound, 0x24)-direction.v[1]);
         else
             yaw = fast_arc_tan(F(outbound, 0x20)-direction.v[0], F(outbound, 0x24)-direction.v[1]);
-        FastVecSub(&velocity, &direction, moby+0x10);
+        FastVecSub(&velocity, &direction, moby->position);
         rate = FastVecLength(&velocity);
         math_approach_target_with_braking(context+0x2C4, rate, 0.0024f, 0.0024f, 0.120000005f);
         vec_clamp_length(velocity.v, F(context, 0x2C4));
-        FastVecAdd(moby+0x10, moby+0x10, &velocity);
-        if (moby[0x20] == 5) F(moby, 0x18) = F(outbound, 0x18) + g_ferry_height_offsets_alt[U(moby, 0x96)];
+        FastVecAdd(moby->position, moby->position, &velocity);
+        if (moby->state == 5) F(moby, 0x18) = F(outbound, 0x18) + g_ferry_height_offsets_alt[U(moby, 0x96)];
         else F(moby, 0x18) = F(outbound, 0x18) + g_ferry_height_offsets[U(moby, 0x96)];
         if (U(moby, 0x96) < 180) {
             U(moby, 0x96)++;
@@ -312,15 +312,15 @@ void ferry_update_pal(unsigned char *moby)
                 part_spawn_ripple(&target, rate, 9.6e+03f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             }
         } else {
-            if (moby[0x43]) anim_start_blended_pal(moby, 0, 0, 10);
-            math_approach_target_with_direction_mode((float *)(moby+0xF8), yaw, (float *)(context+0x2C8), 0, 0.0005585055f, 0.00048869225f, 0.031415932f);
+            if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 10);
+            math_approach_target_with_direction_mode(&moby->rot[2], yaw, (float *)(context+0x2C8), 0, 0.0005585055f, 0.00048869225f, 0.031415932f);
             if (FastDiffRots(F(moby, 0xF8), yaw) < 0.001f) {
-                moby[0xA8] = 0xFF; moby[0x20] = moby[0x20] == 5 ? 6 : 2;
+                moby->hit_slot = 0xFF; moby->state = moby->state == 5 ? 6 : 2;
                 F(context, 0x2B0) = 0.0f;
             }
         }
         if (surface < target.v[2] && !math_random_int_below(6)) {
-            qcopy(&target, moby+0x10);
+            qcopy(&target, moby->position);
             vec_add_random_offset(target.v, 0.5f); target.v[2] = surface;
             rate = math_random_float_range(2.0f, 3.0f); i = math_random_int_below(6);
             child = part_spawn_ripple(&target, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
@@ -333,29 +333,29 @@ void ferry_update_pal(unsigned char *moby)
         float rate;
         rate = F(context, 0x2B8)*0.0032000002f;
         math_step_value_toward_target((float *)(context+0x2B0), (float *)(context+0x2BC), (float)(I(inbound, 0)-1), rate, rate, F(context, 0x2B8)*0.20000002f);
-        path_sample_position(inbound, 0, moby+0x10, moby+0xF0, 0, F(context, 0x2B0));
+        path_sample_position(inbound, 0, moby->position, moby->rot, 0, F(context, 0x2B0));
         F(moby, 0x18) -= 1.5f;
         if ((float)(I(inbound, 0)-1) <= F(context, 0x2B0)) {
             U(moby, 0x96) = 0;
-            if (moby[0x43] != 7) anim_start_blended_pal(moby, 7, 0, 10);
-            moby[0x20] = 7; F(context, 0x2B0) = 0.0f;
+            if (moby->next_seq != 7) anim_start_blended_pal(moby, 7, 0, 10);
+            moby->state = 7; F(context, 0x2B0) = 0.0f;
         }
         break;
     }
     }
-    if (moby[0x20] > 1) {
+    if (moby->state > 1) {
         float rate;
         F(context, 0x2A8) = F(moby, 0x18);
         F(moby, 0x18) = F(moby, 0x18) - F(context, 0x2D4) + surface;
         moby_scale_owner_words_by_angles((float *)moby, (float *)(context+0x2A0), (float *)(context+0x2A4), 0.03490659f, 0.05f, 0.01f);
         for (i = 0; i < 3; ++i) moby_update_eased_node(moby, context+0x90+i*0x80, i, 0.028800001f, 0.43200004f);
-        if (moby[0x20] != 6 && moby[0x20] != 0 && !math_random_int_below(49)) {
+        if (moby->state != 6 && moby->state != 0 && !math_random_int_below(49)) {
             rate = math_random_float_range(3.0f, 5.0f); i = math_random_int_below(6);
-            child = part_spawn_ripple(moby+0x10, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
+            child = part_spawn_ripple(moby->position, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
-        FastVecSub(&direction, moby+0x10, &old_position);
-        if (surface-0.2f < F(moby, 0x18)) mat_combine_and_store(context+0x50, &direction, moby+0xF0, moby+0xF0);
+        FastVecSub(&direction, moby->position, &old_position);
+        if (surface-0.2f < F(moby, 0x18)) mat_combine_and_store(context+0x50, &direction, moby->rot, moby->rot);
     }
     value_set_and_smooth_pal(moby, (float *)(context+0x300), 2.5f, 4, 1);
 }

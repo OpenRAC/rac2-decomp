@@ -4,8 +4,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(char *, char *, int);
@@ -54,24 +54,24 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
                         char *parent)
 {
     Vector128 direction[1], up[1], attachment[1], sphere[1], difference[1];
-    char *object = CreateMoby(0x139c /* moby class 5020 */);
+    Moby *object = CreateMoby(0x139c /* moby class 5020 */);
     ParentedSpawnState *state;
     SpawnObject *self;
     if (object != 0) {
         self = (SpawnObject *)object;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        object[0x20] = 0;
-        *(short *)(object + 0x32) = 0xff;
+        object->update_dist = 0xff;
+        object->state = 0;
+        object->draw_dist = 0xff;
         state = (ParentedSpawnState *)self->state;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
-        FastVecSub(direction, g_camera_l00_state + 0x140, object + 0x10);
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
+        FastVecSub(direction, g_camera_l00_state + 0x140, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         self->forward[3] = self->right[3] = self->up[3] = 0.0f;
         state->size = size;
         state->kind = kind;
@@ -90,8 +90,8 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
         state->parent = parent;
         qzero_nc(attachment);
         if (parent)
-            moby_transform_point_by_attachment(object, parent, object + 0x10, (char *)attachment);
-        qcopy(sphere, object + 0x10);
+            moby_transform_point_by_attachment(object, parent, object->position, (char *)attachment);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
@@ -103,7 +103,7 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
                 *(float *)(manager + 0x160) = 0.075f;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
                     state->flags = 1;

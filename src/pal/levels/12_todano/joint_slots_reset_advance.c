@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_hero_prev_position[];
 extern u8 g_hero_l12_state_records[];
 extern s32 func_315148();
@@ -22,22 +23,21 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_unlocked_item_flags MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern u8 g_requirement_queue[];
-extern u8 *CreateMoby(int);
 extern char *GetLocalizedString(int);
 extern s32 *g_path_zone_table[];
 extern s32 point_in_path_xy(void *, void *, s32);
 
 /* Resets the measured slot state and re-arms the primitive. */
-void joint_slots_reset_advance_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void joint_slots_reset_advance_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u16 counter;
 
     gfx_update_color_fade_pal(moby, vars + 0x50);
     FastDecTimer(vars + 0x360);
     FastDecTimer(vars + 0x362);
-    counter = *(u16 *)(moby + 0x96);
+    counter = moby->state_time;
     if (counter <= 0xFFFE)
-        *(u16 *)(moby + 0x96) = counter + 1;
+        moby->state_time = counter + 1;
     moby_update_eased_node(moby, vars + 0x240, 1, 0.0432f, 0.43200004f);
     moby_update_eased_node(moby, vars + 0x2C0, 0, 0.0432f, 0.43200004f);
 }

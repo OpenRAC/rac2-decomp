@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_l06_table MACRO_ADDR;
 extern void cam_lock_entry(int);
 extern short g_trail_active_timers[] __attribute__((sda));
@@ -18,7 +19,6 @@ typedef struct NotakChild {
     unsigned int mode : 8;
     unsigned int flags : 16;
 } NotakChild;
-extern char *CreateMoby(int);
 extern void func_002A0F48(char *);
 extern void func_003514C8(void *, int, void *);
 
@@ -72,7 +72,7 @@ extern float math_random_float_range(float, float);
 
 extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
 
-extern void flying_fragment_update(unsigned char *);
+extern void flying_fragment_update(Moby *);
 
 extern int GetFirstMobyInGroup(char **, int, int, int);
 
@@ -141,16 +141,14 @@ void part_emit_spark_burst_remove(char *moby) {
     func_00350388(moby);
 }
 
-extern char *CreateMoby(int);
 extern float FastAddRotations(float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void func_002A0F48(char *);
 
 /* Spawns a chained segment from the record at +0x68 and recurses while length remains. */
-char *chained_segment_spawn(char *moby)
+char *chained_segment_spawn(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
-    char *segment = 0;
+    char *vars = moby->pvars;
+    Moby *segment = 0;
     char *segment_vars;
     float angle;
     float dir_tag;
@@ -159,22 +157,22 @@ char *chained_segment_spawn(char *moby)
     if (*(float *)(vars + 4) > 0.0f) {
         segment = CreateMoby(0xFE2 /* moby class 4066 */);
         if (segment != 0) {
-            *(unsigned char *)(segment + 0x31) = 1;
-            *(unsigned char *)(segment + 0x30) = 0xFF;
-            *(short *)(segment + 0x32) = 0xFF;
-            *(unsigned char *)(segment + 0x20) = 1;
-            segment_vars = *(char **)(segment + 0x68);
-            *(float *)(segment + 0x2C) = *(float *)(moby + 0x2C);
-            *(long *)(segment + 0x38) = *(long *)(moby + 0x38);
+            segment->in_view = 1;
+            segment->update_dist = 0xFF;
+            segment->draw_dist = 0xFF;
+            segment->state = 1;
+            segment_vars = segment->pvars;
+            segment->scale = moby->scale;
+            segment->light = moby->light;
             *(char **)(segment_vars + 0x10) = moby;
             *(int *)segment_vars = *(int *)vars;
             seg_length = *(float *)(vars + 0x1C);
             *(float *)(segment_vars + 0x1C) = seg_length;
             *(float *)(segment_vars + 4) = *(float *)(vars + 4) - seg_length;
-            angle = FastAddRotations(*(float *)(moby + 0xF8), 3.1415927f);
+            angle = FastAddRotations(moby->rot[2], 3.1415927f);
             *(float *)(segment_vars + 8) = angle;
-            qcopy(segment + 0xF0, moby + 0xF0);
-            *(float *)(segment + 0xF8) = angle;
+            qcopy(segment->rot, moby->rot);
+            segment->rot[2] = angle;
             dir_tag = *(float *)(vars + 0xC);
             if (dir_tag == 0.0001f)
                 *(float *)(segment_vars + 0xC) = 1.0f;
@@ -184,7 +182,7 @@ char *chained_segment_spawn(char *moby)
                 *(float *)(segment_vars + 0xC) = -0.0001f;
             else if (dir_tag == -1.0f)
                 *(float *)(segment_vars + 0xC) = 0.0001f;
-            moby_transform_joint_to_world(*(char **)(segment_vars + 0x10), 0, segment + 0x10);
+            moby_transform_joint_to_world(*(char **)(segment_vars + 0x10), 0, segment->position);
             func_002A0F48(segment);
             if (*(float *)(segment_vars + 4) > 0.0f)
                 chained_segment_spawn(segment);
@@ -197,9 +195,9 @@ char *chained_segment_spawn(char *moby)
 
 
 /* Draws every active ribbon trail of the projectile, then its glowing sprite. */
-void projectile_draw_trails(char *moby)
+void projectile_draw_trails(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *trail = g_trail_vertex_buffer;
     short *alpha_timers = g_trail_alpha_timers;
     short *active_timers = g_trail_active_timers;
@@ -299,26 +297,26 @@ int actor_classify_headroom(char *moby, char *vars)
 }
 
 /* Starts the animation and state that match the object's size class. */
-void actor_start_size_anim(unsigned char *moby)
+void actor_start_size_anim(Moby *moby)
 {
-    switch (moby[0xBC]) {
+    switch (moby->unk_BC) {
     case 0:
-        if (moby[0x43] != 0) {
+        if (moby->next_seq != 0) {
             anim_start_blended((char *)moby, 0, 0, 0xA);
         }
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
-        if (moby[0x43] != 3) {
+        if (moby->next_seq != 3) {
             anim_start_blended((char *)moby, 3, 0, 0xA);
         }
-        moby[0x20] = 7;
+        moby->state = 7;
         break;
     case 2:
-        if (moby[0x43] != 9) {
+        if (moby->next_seq != 9) {
             anim_start_blended((char *)moby, 9, 0, 0xA);
         }
-        moby[0x20] = 0xF;
+        moby->state = 0xF;
         break;
     }
 }
@@ -333,7 +331,7 @@ extern float fast_arc_tan(float, float);
 /* Sweeps for a free heading when a sweep is pending, else (or when none is free) faces the
    target. The found block before the sweep is what puts the flag test's fallback on its own
    branch: its store goes into the sweep's branch-likely slot, leaving that branch behind. */
-void actor_choose_free_heading(char *moby, char *vars)
+void actor_choose_free_heading(Moby *moby, char *vars)
 {
     float probe_point[3];
     char *path;
@@ -348,27 +346,27 @@ found:
     *(float *)(vars + 0x12C) = heading;
     return;
 search:
-    probe_point[0] = FastCos(*(float *)(moby + 0xF8)) * 5.2f;
-    probe_point[1] = FastSin(*(float *)(moby + 0xF8)) * 5.2f;
+    probe_point[0] = FastCos(moby->rot[2]) * 5.2f;
+    probe_point[1] = FastSin(moby->rot[2]) * 5.2f;
     probe_point[2] = 0.0f;
-    FastVecAdd(probe_point, probe_point, moby + 0x10);
+    FastVecAdd(probe_point, probe_point, moby->position);
     path = *(char **)(vars + 0x118);
     if (point_in_path_xy(probe_point, path + 0x10, *(int *)path) != 0 &&
-        CollLine(moby + 0x10, probe_point, 0x24, moby, 0) == 0 &&
+        CollLine(moby->position, probe_point, 0x24, moby, 0) == 0 &&
         coll_test_point(probe_point, 0x24, moby, 1.5f) == 0)
         return;
     step_size = math_fabs(*(float *)(vars + 0x130));
-    heading = *(float *)(moby + 0xF8);
+    heading = moby->rot[2];
     swept_angle = 0.0f;
     do {
         heading = FastAddRotations(heading, *(float *)(vars + 0x130));
         probe_point[0] = FastCos(heading) * 5.2f;
         probe_point[1] = FastSin(heading) * 5.2f;
         probe_point[2] = 0.0f;
-        FastVecAdd(probe_point, probe_point, moby + 0x10);
+        FastVecAdd(probe_point, probe_point, moby->position);
         path = *(char **)(vars + 0x118);
         if (point_in_path_xy(probe_point, path + 0x10, *(int *)path) == 0 ||
-            CollLine(moby + 0x10, probe_point, 0x24, moby, 0) != 0 ||
+            CollLine(moby->position, probe_point, 0x24, moby, 0) != 0 ||
             coll_test_point(probe_point, 0x24, moby, 1.5f) != 0) {
             swept_angle += step_size;
             continue;
@@ -376,22 +374,22 @@ search:
         goto found;
     } while (swept_angle < 6.283186f);
 fallback:
-    *(float *)(vars + 0x12C) = fast_arc_tan(*(float *)(vars + 0xE0) - *(float *)(moby + 0x10),
-                                         *(float *)(vars + 0xE4) - *(float *)(moby + 0x14));
+    *(float *)(vars + 0x12C) = fast_arc_tan(*(float *)(vars + 0xE0) - moby->position[0],
+                                         *(float *)(vars + 0xE4) - moby->position[1]);
 }
 
 /* Eases the object's height toward the stored target height using the vertical velocity, adding
    a downward pull when it is near the ceiling value, and halves the horizontal velocity after a
    collision. The three floats are probably acceleration, deceleration and maximum speed. */
-void actor_apply_fall_move(char *moby, char *vars, float accel, float decel, float max_speed)
+void actor_apply_fall_move(Moby *moby, char *vars, float accel, float decel, float max_speed)
 {
     char position[16];
     char *vars_copy = vars;
 
-    if (*(float *)(*(char **)(vars + 0x11C)) - 0.3f < *(float *)(moby + 0x18)) {
+    if (*(float *)(*(char **)(vars + 0x11C)) - 0.3f < moby->position[2]) {
         *(float *)(vars + 0xC8) -= 0.163333335f;
     }
-    qcopy(position, moby + 0x10);
+    qcopy(position, moby->position);
     math_step_value_toward_target(position + 8, vars_copy + 0xC8, *(float *)(vars_copy + 0x128), accel, decel, max_speed);
     if (math_blend_scaled_count(moby, vars_copy + 0xC0, 0x400, 0x10, 1.0f, 0.0f) != 0) {
         FastVecScale(vars_copy + 0xC0, vars_copy + 0xC0, 0.5f);
@@ -401,11 +399,11 @@ void actor_apply_fall_move(char *moby, char *vars, float accel, float decel, flo
 /* Speeds up when the object faces within the first angle of the wanted heading, slows down when
    it is off by more than the second, clamps the speed, and writes the velocity along the current
    heading. Returns 1 when speeding up. */
-int actor_adjust_speed_facing(char *moby, char *vars, float target_heading, float speed_up_angle, float accel, float slow_down_angle, float decel,
+int actor_adjust_speed_facing(Moby *moby, char *vars, float target_heading, float speed_up_angle, float accel, float slow_down_angle, float decel,
                       float max_speed, float min_speed)
 {
     float speed = vec_length_xy(vars + 0xC0);
-    float heading_error = FastDiffRots(*(float *)(moby + 0xF8), target_heading);
+    float heading_error = FastDiffRots(moby->rot[2], target_heading);
     int speeding_up = 0;
 
     if (heading_error < speed_up_angle) {
@@ -419,8 +417,8 @@ int actor_adjust_speed_facing(char *moby, char *vars, float target_heading, floa
     } else if (speed < min_speed) {
         speed = min_speed;
     }
-    *(float *)(vars + 0xC0) = FastCos(*(float *)(moby + 0xF8)) * speed;
-    *(float *)(vars + 0xC4) = FastSin(*(float *)(moby + 0xF8)) * speed;
+    *(float *)(vars + 0xC0) = FastCos(moby->rot[2]) * speed;
+    *(float *)(vars + 0xC4) = FastSin(moby->rot[2]) * speed;
     return speeding_up;
 }
 
@@ -433,7 +431,7 @@ extern void *g_hit_l06_result;
    bounds, tests a hit ahead of it. When the hit is the expected target, reverses the stored
    velocity, gives it a small downward speed, starts the follow-up animation and enters the next
    state. */
-void actor_try_pickup_transition(char *moby, float anim_min, char *vars, float anim_max, int state, int anim_id, float hit_speed, float hit_power, float hit_radius,
+void actor_try_pickup_transition(Moby *moby, float anim_min, char *vars, float anim_max, int state, int anim_id, float hit_speed, float hit_power, float hit_radius,
                        int next_anim, int anim_arg, int next_state, void *target)
 {
     float impulse[4] __attribute__((aligned(16)));
@@ -442,7 +440,7 @@ void actor_try_pickup_transition(char *moby, float anim_min, char *vars, float a
     float anim_value = moby_get_anim_value(moby);
     char *velocity;
 
-    if (*(u8 *)(moby + 0x20) == state && *(u8 *)(moby + 0x42) == anim_id && anim_min < anim_value && anim_value < anim_max) {
+    if (moby->state == state && moby->seq == anim_id && anim_min < anim_value && anim_value < anim_max) {
         velocity = vars + 0xC0;
         vec_scale_to_length((char *)impulse, velocity, hit_speed);
         impulse[2] = 1.0f;
@@ -451,9 +449,9 @@ void actor_try_pickup_transition(char *moby, float anim_min, char *vars, float a
         if (coll_process_hit(hit_point, hit_radius, 0x21, moby, hit_desc) != 0 && g_hit_l06_result == target) {
             FastVecScale(velocity, velocity, -1.0f);
             *(float *)(vars + 0xC8) = -0.05f;
-            if (*(u8 *)(moby + 0x43) != next_anim)
+            if (moby->next_seq != next_anim)
                 anim_start_blended(moby, next_anim, anim_arg, 5);
-            *(u8 *)(moby + 0x20) = next_state;
+            moby->state = next_state;
         }
     }
 }
@@ -480,11 +478,11 @@ int actor_probe_hits_target(void *moby, void *expected, f32 reach) {
 }
 
 /* Returns 1 if another object of the same group is in a state between the two given values. */
-int group_is_member_in_state_range(char *moby, int min_state, int max_state)
+int group_is_member_in_state_range(Moby *moby, int min_state, int max_state)
 {
     char *found = 0;
 
-    if (GetFirstMobyInGroup(&found, *(unsigned char *)(moby + 0x21), 0, 0) != 0) {
+    if (GetFirstMobyInGroup(&found, moby->group, 0, 0) != 0) {
         return 0;
     }
     while (found != 0) {
@@ -505,14 +503,14 @@ int group_is_member_in_state_range(char *moby, int min_state, int max_state)
 }
 
 /* When hit, bursts into a spray of pieces and removes itself. */
-void burst_on_hit_update(char *moby)
+void burst_on_hit_update(Moby *moby)
 {
     char *hit;
     int count;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+    if (moby->state == 0) {
+        moby->state = 1;
+        moby->flags |= 0x800;
     }
 
     hit = (char *)func_0035CBA0(moby, 0x4010000, 0);
@@ -526,18 +524,18 @@ void burst_on_hit_update(char *moby)
         func_003A0948(0, 0, moby);
         func_00350388(moby);
     } else {
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
     }
 }
 
 /* Waits until hit, then bursts into fragments and removes itself. */
-void fragment_burst_update(unsigned char *moby)
+void fragment_burst_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        moby->flags |= 0x800;
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
@@ -546,12 +544,12 @@ void fragment_burst_update(unsigned char *moby)
                 moby_set_state((char *)moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         char offset[16];
 
-        FastVecScale(offset, (char *)(moby + 0xD0), -0.033333335f);
+        FastVecScale(offset, (char *)moby->rot_rows[1], -0.033333335f);
         part_spawn_debris_mask((char *)moby, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
@@ -564,7 +562,7 @@ void fragment_burst_update(unsigned char *moby)
 /* Looks up the object bound to the given flags; unless the hit object's own field says
    0xFE5, it starts a smoke emitter, spawns one particle with the level's own callback
    and six more in a loop, then clears the object's byte at 0xA8. */
-void debris_burst_on_hit(char *moby)
+void debris_burst_on_hit(Moby *moby)
 {
     char *hit;
     char *piece;
@@ -574,11 +572,11 @@ void debris_burst_on_hit(char *moby)
     hit = (char *)moby_get_hit(moby, 0x4010001, 0);
     if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         PlayMobySound(0, 0, moby);
-        SpawnExplosionEffects(moby, moby + 0x10, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
+        SpawnExplosionEffects(moby, moby->position, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
                       0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 0.0f, 15.0f);
         vec_random_direction(velocity, 0.0333333350718021392822265625f, 0.066666670143604278564453125f);
         velocity[2] = math_fabs(velocity[2]);
-        piece = cam_moby_create(moby, 1, *(short *)(moby + 0xAA), 6, moby + 0x10, moby + 0xF0,
+        piece = cam_moby_create(moby, 1, moby->oclass, 6, moby->position, moby->rot,
                           velocity, 1, math_random_signed_float_range(20.0f, 45.0f), 15.0f);
         if (piece != 0) {
             *(void (**)(void))(piece + 0x64) = (void (*)(void))flying_fragment_update;
@@ -586,7 +584,7 @@ void debris_burst_on_hit(char *moby)
         for (i = 0; i < 6; i++) {
             vec_random_direction(velocity, 0.10000000894069671630859375f, 0.2000000178813934326171875f);
             velocity[2] = math_fabs(velocity[2]);
-            cam_moby_create(moby, 2, *(short *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,
+            cam_moby_create(moby, 2, moby->oclass, i, moby->position, moby->rot,
                           velocity, 0xFF, math_random_signed_float_range(20.0f, 45.0f),
                           math_random_float_range(15.0f, 25.0f));
         }
@@ -594,63 +592,63 @@ void debris_burst_on_hit(char *moby)
         part_spawn_scaled_bolts(moby, 1, 0.0f);
         DeleteMoby(moby);
     }
-    *(unsigned char *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
 }
 
 /* Updates a flying fragment: it flies until it lands, then fades out and disappears. */
-void flying_fragment_update(unsigned char *moby)
+void flying_fragment_update(Moby *moby)
 {
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (cam_moby_update((char *)moby) != 0) {
             moby_set_state((char *)moby, 1, -1);
-            *(unsigned short *)(moby + 0x34) |= 0x2800;
+            moby->flags |= 0x2800;
         }
         break;
     case 1:
         cam_moby_update((char *)moby);
-        if (moby[0x23] < 2) {
+        if (moby->alpha < 2) {
             DeleteMoby((char *)moby);
         } else {
-            moby[0x23] -= 2;
+            moby->alpha -= 2;
         }
         break;
     }
 }
 
 /* Updates an emitter that rests, then spits particles while the hero is near, and bursts when hit. */
-void particle_l06_emitter_update(char *moby)
+void particle_l06_emitter_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *hit;
     float pos[4];
-    *(unsigned char *)(moby + 0x23) = 0x80;
+    moby->alpha = 0x80;
     if (!vars) {
         return;
     }
     hit = (char *)func_0035CBA0(moby, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
-        if (*(unsigned char *)(moby + 0x20) == 1) {
-            moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 0);
+        if (moby->state == 1) {
+            moby_set_byte_on_group(moby->group, 0);
         }
         func_003A0948(1, 0, moby);
         *(NotakQuad *)pos = 0;
         pos[2] = 1.0f;
-        FastVecAdd(pos, pos, moby + 0x10);
+        FastVecAdd(pos, pos, moby->position);
         SpawnExplosion(pos, 1, 25, 20, 20, 20, 45, 1, 1.25f, 20.0f, 1, 1, 0, 0);
         part_spawn_masked_debris(moby, 0x7F, g_effect_vector, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         part_spawn_scaled_bolts(moby, 1, 0.0f);
         func_00350388(moby);
     }
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x23) = 0x80;
+        moby->alpha = 0x80;
         *(int *)vars = math_random_int_range(40, 250);
-        moby[0x20] = 2;
+        moby->state = 2;
         *(int *)(vars + 8) = -1;
         break;
     case 1:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 32.0f) {
+        if (vec_distance_xy(moby->position, g_hero_position) < 32.0f) {
             part_emit_facing(moby);
         }
         if (fast_dec_word_timer(vars + 4)) {
@@ -662,24 +660,24 @@ void particle_l06_emitter_update(char *moby)
                 }
             }
             *(int *)(vars + 8) = -1;
-            moby[0x20] = 2;
-            moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 0);
+            moby->state = 2;
+            moby_set_byte_on_group(moby->group, 0);
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars) && *(unsigned char *)(moby + 0xBC) == 0) {
+        if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
             char *sound;
             *(int *)(vars + 4) = math_random_int_range(200, 250);
             sound = g_sound_state + *(int *)(vars + 8) * 0x70;
             if (*(char **)(sound + 0x88) != moby || !*(unsigned char *)(sound + 0x74)) {
                 *(int *)(vars + 8) = func_003A0948(0, 4, moby);
             }
-            moby[0x20] = 1;
-            moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 1);
+            moby->state = 1;
+            moby_set_byte_on_group(moby->group, 1);
         }
         break;
     }
-    *(unsigned char *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
 }
 
 /* func_L06_004621C8 is defined in L06_00458138-effect-g8.c. */
@@ -687,14 +685,14 @@ void particle_l06_emitter_update(char *moby)
 /* Waits for the first linked object to reach state 2 while the second one still exists, then
    fires the camera trigger and copies state 2. It re-arms when the first object leaves that
    state. */
-void linked_trigger_update(char *moby)
+void linked_trigger_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
         break;
     case 1: {
         int first_index = *(int *)(vars + 4);
@@ -719,7 +717,7 @@ void linked_trigger_update(char *moby)
             break;
         }
         cam_lock_entry(*(int *)vars);
-        *(unsigned char *)(moby + 0x20) = first_state;
+        moby->state = first_state;
         break;
     }
     case 2: {
@@ -727,7 +725,7 @@ void linked_trigger_update(char *moby)
         char *first_moby = (char *)(g_moby_l06_table + (first_index << 8));
 
         if (*(unsigned char *)(first_moby + 0x20) != 2) {
-            *(unsigned char *)(moby + 0x20) = 1;
+            moby->state = 1;
         }
         break;
     }

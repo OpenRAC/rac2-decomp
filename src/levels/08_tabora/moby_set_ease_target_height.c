@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int ti_word __attribute__((mode(TI)));
 
-typedef float f32;
 
 extern void func_2F9E60(void *, void *, f32);
 
@@ -33,7 +32,6 @@ extern void render_water_grids(void *, int);
 
 extern void water_start_ripple_patch(void *, int);
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 
 /* Sets the object to ease toward a target height and resets its blend to 0.2. */
@@ -150,8 +148,8 @@ void water_stop_effect(void) {
 }
 
 /* Moves the object's two attached parts to the object. */
-void moby_attach_parts(void *object) {
-    void **partList = *(void ***)((char *)object + 0x68);
+void moby_attach_parts(Moby *object) {
+    void **partList = object->pvars;
     if (partList[0]) moby_transform_joint_to_world(object, 0, (char *)partList[0] + 0x10);
     if (partList[1]) moby_transform_joint_to_world(object, 1, (char *)partList[1] + 0x10);
 }
@@ -181,7 +179,7 @@ extern void func_347A38(void *, int, int, f32, f32, int);
    the object's own position added, and the height the driver reads as the
    third component; each point goes to func_347A38 */
 /* Throws out several small sparks from random points around the object. */
-void part_spawn_sparks_around(void *object) {
+void part_spawn_sparks_around(Moby *object) {
     f32 point[4];
     f32 yOffset;
     f32 angle, radius, speedMax, speedMin;
@@ -189,7 +187,7 @@ void part_spawn_sparks_around(void *object) {
     int lifetime;
     int i;
 
-    state = *(void **)((char *)object + 0x68);
+    state = object->pvars;
     i = 4;
     do {
         i--;
@@ -202,7 +200,7 @@ void part_spawn_sparks_around(void *object) {
         yOffset = func_2FA3E0(angle) * radius;
         point[2] = 0.0f;
         point[1] = yOffset;
-        func_2F9DF0(point, point, (f32 *)((char *)object + 0x10));
+        func_2F9DF0(point, point, object->position);
         point[2] = *(f32 *)((char *)state + 0x434) + 0.025f;
         func_347A38(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
     } while (i >= 0);

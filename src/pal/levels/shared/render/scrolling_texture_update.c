@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad[0x30];
@@ -11,13 +11,13 @@ extern PhaseEntry *g_scrolling_l09_texture_entries;
 extern PhaseEntry *g_scrolling_l09_texture_entries_gp __attribute__((sda));
 
 /* Scrolls the texture offsets of a shared texture entry while the speeds are above zero (PAL: 50 Hz timings). */
-void scrolling_l09_texture_update_pal(char *object) {
-    char *state = *(char **)(object + 0x68);
+void scrolling_l09_texture_update_pal(Moby *object) {
+    char *state = object->pvars;
 
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
-        *(unsigned char *)(object + 0x30) = 0xFF;
-        *(unsigned char *)(object + 0x20) = 1;
+        object->update_dist = 0xFF;
+        object->state = 1;
         break;
     case 1:
         if (*(float *)(state + 4) > 0.0f) {

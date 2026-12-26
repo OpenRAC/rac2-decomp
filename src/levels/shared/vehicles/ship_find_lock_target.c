@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void gfx_convert_float_pair_bias_coords(void *, int *, int *, int);
 extern char *moby_get_private_value_0(u8 *);
@@ -17,10 +18,10 @@ extern int g_feltzin_mission_index[] __attribute__((sda));
 
 /* Returns the halfword at +0x46 of the object's class data (+0x24), or 0 when the object or the
    data is missing. */
-static __inline__ int target_class(u8 *object)
+static __inline__ int target_class(Moby *object)
 {
-    if (object && *(u8 **)(object + 0x24))
-        return *(s16 *)(*(u8 **)(object + 0x24) + 0x46);
+    if (object && object->pclass)
+        return *(s16 *)(object->pclass + 0x46);
     return 0;
 }
 
@@ -33,14 +34,16 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
     int source_x, source_y, target_x, target_y;
     int i, kind, range;
     float dx, dy, distance;
-    u8 **cursor, *object, *parameters;
+    u8 **cursor;
+    Moby *object;
+    u8 *parameters;
     int level_id;
     int n, j;
 
     gfx_convert_float_pair_bias_coords(position, &source_x, &source_y, 0);
     cursor = g_target_l05_list;
     while ((object = *cursor) != 0) {
-        if (!object[0x31])
+        if (!object->in_view)
             goto next;
         parameters = (u8 *)moby_get_private_value_0(object);
         if (!parameters || *(float *)parameters <= 0.0f)
@@ -53,7 +56,7 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
             if (excluded[n])
                 goto next;
         }
-        gfx_convert_float_pair_bias_coords(object + 0x10, &target_x, &target_y, 0);
+        gfx_convert_float_pair_bias_coords(object->position, &target_x, &target_y, 0);
         dx = IntToFloat(subtract_integer_with_clamp(target_x - source_x));
         dy = IntToFloat(subtract_integer_with_clamp(target_y - source_y));
         do {
@@ -62,7 +65,7 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
 scan1:
             if (g_lock_target_rules[i].object_class == -1)
                 goto scan1_done;
-            if (*(s16 *)(object + 0xAA) == g_lock_target_rules[i].object_class) {
+            if (object->oclass == g_lock_target_rules[i].object_class) {
                 range = g_lock_target_rules[i].screen_range;
                 break;
             }
@@ -79,7 +82,7 @@ scan1_done:
 scan2:
             if (g_lock_target_rules[j].object_class == -1)
                 goto scan2_done;
-            if (g_lock_target_rules[j].object_class == *(s16 *)(object + 0xAA)) {
+            if (g_lock_target_rules[j].object_class == object->oclass) {
                 distance = g_lock_target_rules[j].world_range;
                 break;
             }
@@ -87,11 +90,11 @@ scan2:
             goto scan2;
         } while (0);
 scan2_done:
-        if (level_id != 20 && distance < fast_vec_dist(g_camera_l05_position, object + 0x10))
+        if (level_id != 20 && distance < fast_vec_dist(g_camera_l05_position, object->position))
             goto next;
         if (current && current == object && g_feltzin_mission_index[0] % 3 != 0)
             return object;
-        if (!CollLine(g_camera_l05_position, object + 0x10, 16, object, 0))
+        if (!CollLine(g_camera_l05_position, object->position, 16, object, 0))
             return object;
 next:
         cursor++;

@@ -1,14 +1,9 @@
-typedef float f32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef signed short s16;
 
-typedef signed int s32;
 
 
 /* Small-data controls this level reads through $gp in ordinary flow. */
@@ -38,7 +33,6 @@ extern int fast_dec_word_timer(s32);
 
 extern void value_set_and_smooth(void *, void *, s32, s32, f32);
 
-extern void moby_transform_joint_to_world(void *, s32, void *);
 
 extern s32 func_00337AD8(s32, s32, f32);
 
@@ -48,12 +42,12 @@ extern void gfx_l00_draw_billboard_quad(void *, s32, f32, f32);
    clearings and bumps the object's own 0x96 counter before the shared follow-up. */
 /* Asks the shared vertex probe for the object's 0x78 mask and places the resulting
    height with the state's own 0x158 rise. */
-void probe_place_at_height(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void probe_place_at_height(Moby *obj) {
+    u8 *state = obj->pvars;
     if (g_probe_threshold < *(f32 *)(state + 0x15C)) {
-        s32 probe = func_00337AD8(*(s32 *)(obj + 0x78) & 0xFFFFFF, *(s32 *)(obj + 0x78),
+        s32 probe = func_00337AD8(obj->glow_color & 0xFFFFFF, obj->glow_color,
                                   *(f32 *)(state + 0x15C));
-        gfx_l00_draw_billboard_quad(obj + 0x10, probe,
+        gfx_l00_draw_billboard_quad(obj->position, probe,
                           g_probe_height_min + g_probe_height_range * *(f32 *)(state + 0x158),
                           g_probe_height_base);
     }
@@ -81,20 +75,20 @@ extern s32 FloatToInt(f32);
 extern void gfx_draw_lens_flare_quad(void *, void *, s32, s32, f32, f32, f32);
 
 /* Emits a burst of effect particles whose number and size depend on the fade level at +0x158. */
-void part_emit_fade_burst(u8 *obj) {
+void part_emit_fade_burst(Moby *obj) {
     u8 *state;
     f32 intensity;
     s32 particleCount;
 
     gfx_set_gs_register_constant();
-    state = *(u8 **)(obj + 0x68);
+    state = obj->pvars;
     intensity = math_lerp_float(g_fade_burst_intensity_start, g_fade_burst_intensity_end[0], *(f32 *)(state + 0x158));
     if (*(f32 *)(state + 0x158) < 0.1f) {
         particleCount = FloatToInt((f32)g_fade_burst_particle_scale * *(f32 *)(state + 0x158) * 10.0f);
     } else {
         particleCount = FloatToInt((f32)g_fade_burst_particle_scale * (1.0f - *(f32 *)(state + 0x158)));
     }
-    gfx_draw_lens_flare_quad(obj + 0x10, obj + 0xC0, particleCount, 0, intensity, g_fade_burst_flare_size, 0.08f);
+    gfx_draw_lens_flare_quad(obj->position, obj->rot_rows, particleCount, 0, intensity, g_fade_burst_flare_size, 0.08f);
 }
 
 extern int g_ribbon_l18_point_count __attribute__((sda));
@@ -117,9 +111,9 @@ extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int)
 /* Builds and draws the state's two ribbons (control points at +0 and +0xA0, faded by the
    0x158 level), then emits the paired particle bursts at +0, +0x10, +0xA0 and +0xB0. The
    point buffer is sized by the level's count control. */
-void ribbon_draw_with_bursts(char *object)
+void ribbon_draw_with_bursts(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int count = g_ribbon_l18_point_count;
     typedef struct { float values[4]; } Point __attribute__((aligned(16)));
     Point points[count];
@@ -152,10 +146,6 @@ void ribbon_draw_with_bursts(char *object)
 
 
 /* Copies one 16-byte quadword from src to dst with a single 128-bit load and store. */
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 
 extern void vec_random_direction(void *, f32, f32);
 extern int math_random_int_below(int);
@@ -168,9 +158,9 @@ extern f32 g_ribbon_emitter_spread_a __attribute__((sda));
 extern f32 g_ribbon_emitter_spread_b __attribute__((sda));
 
 /* Sets up the two ribbon emitters with random settings and a random starting point near the object. */
-void ribbon_init_emitters(u8 *obj)
+void ribbon_init_emitters(Moby *obj)
 {
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     f32 point[4] __attribute__((aligned(16)));
     s32 i;
 
@@ -183,8 +173,8 @@ void ribbon_init_emitters(u8 *obj)
         vec_random_direction(emitter + 0x90, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
         qcopy(state, state + 0x140);
         qcopy(state + 0xA0, state + 0x140);
-        matrix_mul_vec3(point, g_emitter_offset_vectors + math_random_int_below(6) * 16, obj + 0xC0);
-        FastVecAdd(point, obj + 0x10, point);
+        matrix_mul_vec3(point, g_emitter_offset_vectors + math_random_int_below(6) * 16, obj->rot_rows);
+        FastVecAdd(point, obj->position, point);
         qcopy(state + 0x10, point);
     }
 }

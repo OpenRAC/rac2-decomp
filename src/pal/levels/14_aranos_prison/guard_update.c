@@ -1,6 +1,7 @@
 /* func_PAL_L14_0042CCA4, the PAL copy of func_L14_004275E0: the same C, with the rates and speeds
  * rescaled for 50 Hz and the random timers written with the 5/6 scale. */
 #include "common.h"
+#include "structs/moby.h"
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 #define H(p,o) (*(s16 *)((char *)(p)+(o)))
 #define U(p,o) (*(u16 *)((char *)(p)+(o)))
@@ -49,8 +50,8 @@ extern void moby_reset_turn_place_pal(void *);
 extern void group_marker_update_pulse_pal(void *);
 
 /* Guard enemy update (PAL: rates and timers rescaled for 50 Hz): runs the common guard logic, picks idle, wander, chase, aim, shoot and flee behaviours by state, and keeps the group marker pulsing. */
-void guard_l14_update_pal(char *moby) {
-    char *vars = *(char **)(moby+0x68);
+void guard_l14_update_pal(Moby *moby) {
+    char *vars = moby->pvars;
     typedef int Quad __attribute__((mode(TI)));
     Quad vec;
     int flags;
@@ -143,7 +144,7 @@ void guard_l14_update_pal(char *moby) {
         if (flag_set_first_pending(moby)) {
             if (B(moby,0x43)!=math_random_int_below(2)+4) anim_start_blended_pal(moby,math_random_int_below(2)+4,0,8);
         }
-        if (fast_vec_dist(moby+0x10,g_hero_position)<D_L14_001B18B8_gp[0]) moby_set_state(moby,4,-1);
+        if (fast_vec_dist(moby->position,g_hero_position)<D_L14_001B18B8_gp[0]) moby_set_state(moby,4,-1);
         else if (B(moby,0x60)&2) {
             switch (math_random_int_below(3)) {
             case 0:moby_set_state(moby,6,-1);break;
@@ -169,7 +170,7 @@ void guard_l14_update_pal(char *moby) {
             if (B(moby,0x43)!=6) anim_start_blended_pal(moby,6,0,8);
             F(vars,0x334)=math_random_float_range(D_L14_001B18B8_gp[0],g_guard_random_range[1])+0.5f;
         }
-        if ((moby_run_entry_hook_by_mode_pal(moby,vars+0x2E0,0)&128) || vec_distance_xy(moby+0x10,g_hero_position)>F(vars,0x334)) {
+        if ((moby_run_entry_hook_by_mode_pal(moby,vars+0x2E0,0)&128) || vec_distance_xy(moby->position,g_hero_position)>F(vars,0x334)) {
             if (math_random_int_below(2)) moby_set_state(moby,6,-1);
             else moby_set_state(moby,7,-1);
         }
@@ -215,7 +216,7 @@ void guard_l14_update_pal(char *moby) {
             if (t && H(t,0xAA)==0x964 && U(moby,0x96)<=49) play=0;
             if (play) coll_test_hit_at_bone(moby,1,0.75f,1.0f,0x4000001,1.0f,0,1,0);
         }
-        if ((B(moby,0x60)&2) && vec_distance_xy(moby+0x10,vars+0x1F0)>1.25f) moby_set_state(moby,9,-1);
+        if ((B(moby,0x60)&2) && vec_distance_xy(moby->position,vars+0x1F0)>1.25f) moby_set_state(moby,9,-1);
         break;
     case 14:
         if (flag_set_first_pending(moby)) {
@@ -225,7 +226,7 @@ void guard_l14_update_pal(char *moby) {
         vec_scale_to_length(&vec,vars+0x1A0,1.0f);
         moby_run_entry_hook_by_mode_pal(moby,&vec,0);
         part_spawn_falling_puff_pal(moby);
-        coll_sweep_from_object(moby,moby+0x10,0.6f,1.0f,0x4000000,1.0f,0,1,0);
+        coll_sweep_from_object(moby,moby->position,0.6f,1.0f,0x4000000,1.0f,0,1,0);
         if (F(vars,0x190)>=F(moby,0x18)) {
             if (H(vars,0x314)==1) moby_set_state(moby,8,2);
             else moby_set_state(moby,2,0);

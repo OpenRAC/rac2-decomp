@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -23,7 +24,6 @@ extern s32 g_boss_effect_position;
 /* A 16-byte global vector: retain the unsplit address form, as in retail. */
 extern TI16 g_hero_back_dir MACRO_ADDR;
 
-extern u8 *CreateMoby(s32);
 
 extern void moby_init_child_from_parent(u8 *, u8 *);
 
@@ -53,7 +53,7 @@ extern s32 PlayMobySound(s32, s32, u8 *);
 /* Creates a homing shot. It chooses a target (given, the hero, or none), points the shot
    at it, and drops the target if it is too far, off to the side or blocked. */
 u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 track_point) {
-    u8 *obj;
+    Moby *obj;
     u8 *vars;
     TI16 loc[4];
     float target_value;
@@ -69,21 +69,21 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
 
     obj = CreateMoby(0x118F /* moby class 4495 */);
     if (obj != 0) {
-        vars = *(u8 **)(obj + 0x68);
+        vars = obj->pvars;
         moby_init_child_from_parent(obj, src);
-        *(float *)(obj + 0x2C) = *(float *)(obj + 0x2C) * g_shot_l23_speed_scale;
-        *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 0x100;
+        obj->scale = obj->scale * g_shot_l23_speed_scale;
+        obj->flags = obj->flags | 0x100;
         *(float *)(vars + 0x1C) = 0.33333334f;
         row0 = *(TI16 *)(src + 0xC0);
-        *(TI16 *)(obj + 0xC0) = row0;
+        *(TI16 *)obj->rot_rows = row0;
         row1 = *(TI16 *)(src + 0xD0);
-        *(TI16 *)(obj + 0xD0) = row1;
+        *(TI16 *)obj->rot_rows[1] = row1;
         row2 = *(TI16 *)(src + 0xE0);
-        *(TI16 *)(obj + 0xE0) = row2;
+        *(TI16 *)obj->rot_rows[2] = row2;
         *(u8 **)(vars + 0x10) = src;
-        qcopy(obj + 0x10, pos);
+        qcopy(obj->position, pos);
         *(s32 *)(vars + 0x14) = 0x96;
-        *(float *)(obj + 0x2C) = *(float *)(obj + 0x2C) + *(float *)(obj + 0x2C);
+        obj->scale = obj->scale + obj->scale;
         vars[0x28] = track_moby;
         vars[0x29] = track_point;
         hero = g_mothership_boss_moby;
@@ -112,8 +112,8 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
         if (vars[0x28] == 0 && *(s32 *)(vars + 0x18) != 0) {
             qcopy(&loc[0], *(void **)(vars + 0x2C));
             mothership_project_point_onto_surface(&loc[0], 0.0f);
-            FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), obj + 0x10);
-            qcopy(&loc[1], obj + 0x10);
+            FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), obj->position);
+            qcopy(&loc[1], obj->position);
             mothership_project_point_onto_surface(&loc[1], 0.0f);
             FastVecSub(&loc[2], &loc[0], &loc[1]);
             too_far_off = 0;
@@ -127,7 +127,7 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
                     too_far_off = 1;
                 }
             }
-            qcopy(&loc[3], obj + 0xC0);
+            qcopy(&loc[3], obj->rot_rows);
             aim_dot = FastVecDot(&loc[2], &loc[3]);
             if ((src == g_hero_state.f2290 && *(*(u8 **)(vars + 0x18) + 0x31) == 0) ||
                 aim_dot < g_shot_min_aim_dot || 50.0f < distance || too_far_off != 0 || mothership_is_held() != 0) {
@@ -150,8 +150,8 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
         }
         *(s32 *)(vars + 0x20) = 0;
         PlayMobySound(1, 0, obj);
-        *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 0x41;
-        obj[0xBC] = 0;
+        obj->flags = obj->flags | 0x41;
+        obj->unk_BC = 0;
     }
     return obj;
 }

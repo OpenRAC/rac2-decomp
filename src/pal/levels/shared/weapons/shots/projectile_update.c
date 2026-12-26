@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
 extern float fast_arc_tan(float, float);
@@ -31,7 +32,7 @@ extern char *g_hit_l02_result;
 
 /* Updates a projectile: flies it forward, plays its sound, hits what it touches, spawns trail puffs and
    removes itself at the map edge (PAL: 50 Hz timings). */
-void projectile_l02_update_pal(unsigned char *obj)
+void projectile_l02_update_pal(Moby *obj)
 {
     float old[4] __attribute__((aligned(16)));
     union {
@@ -41,14 +42,14 @@ void projectile_l02_update_pal(unsigned char *obj)
     float step[4] __attribute__((aligned(16)));
     char packet[48] __attribute__((aligned(16)));
     float impact[4] __attribute__((aligned(16)));
-    unsigned char *vars = *(unsigned char **)(obj + 0x68);
+    unsigned char *vars = obj->pvars;
     char *hit, *info;
     int i;
 
     point.q = 0;
     point.f[0] = -0.3f;
     point.f[3] = 1.0f;
-    switch ((unsigned char)obj[0x20]) {
+    switch ((unsigned char)obj->state) {
     case 0: {
         int random;
         moby_set_state(obj, 1, -1);
@@ -56,11 +57,11 @@ void projectile_l02_update_pal(unsigned char *obj)
         *(int *)(vars + 0x60) = 0;
         *(int *)(vars + 0x7c) = -1;
         vars[0x74] = random & 1;
-        *(float *)(obj + 0xf8) = fast_arc_tan(*(float *)vars, *(float *)(vars + 4));
-        *(float *)(obj + 0xf4) = -fast_arc_tan(vec_length_xy(vars), *(float *)(vars + 8));
-        euler_rotation_basis(obj + 0xc0, obj + 0xf0);
-        matrix_mul_vec3(&point, &point, obj + 0xc0);
-        FastVecAdd(&point, &point, obj + 0x10);
+        obj->rot[2] = fast_arc_tan(*(float *)vars, *(float *)(vars + 4));
+        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), *(float *)(vars + 8));
+        euler_rotation_basis(obj->rot_rows, obj->rot);
+        matrix_mul_vec3(&point, &point, obj->rot_rows);
+        FastVecAdd(&point, &point, obj->position);
         vec_scale_to_length((char *)&step, (char *)&point, 0.01f);
         qcopy(vars + 0x20, &point);
         for (i = 0; i < 3; i++) {
@@ -72,28 +73,28 @@ void projectile_l02_update_pal(unsigned char *obj)
     case 1: {
         unsigned char *p;
         int voice_id;
-        *(float *)(obj + 0xf8) = fast_arc_tan(*(float *)vars, *(float *)(vars + 4));
-        *(float *)(obj + 0xf4) = -fast_arc_tan(vec_length_xy(vars), *(float *)(vars + 8));
+        obj->rot[2] = fast_arc_tan(*(float *)vars, *(float *)(vars + 4));
+        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), *(float *)(vars + 8));
         *(float *)(vars + 0x60) -= 0.1f;
         if (*(float *)(vars + 0x60) <= -8.0f) {
             *(float *)(vars + 0x60) += 8.0f;
         }
-        matrix_mul_vec3(&point, &point, obj + 0xc0);
-        FastVecAdd(&point, &point, obj + 0x10);
-        qcopy(&old, obj + 0x10);
-        FastVecAdd(obj + 0x10, obj + 0x10, vars);
+        matrix_mul_vec3(&point, &point, obj->rot_rows);
+        FastVecAdd(&point, &point, obj->position);
+        qcopy(&old, obj->position);
+        FastVecAdd(obj->position, obj->position, vars);
         voice_id = *(int *)(vars + 0x7c);
         p = g_sound_state + voice_id * 0x70;
         if (*(char **)(p + 0x88) != obj || !p[0x74]) {
             *(int *)(vars + 0x7c) = PlayMobySound(0, 4, obj);
         }
-        if (CollLine(&old, obj + 0x10, 0, *(int *)(obj + 0xb8), 0)) {
+        if (CollLine(&old, obj->position, 0, (int)obj->parent, 0)) {
             hit = g_hit_l02_result;
             if (hit) {
                 make_hit_descriptor(packet, obj, 0x10001, vars, *(float *)(vars + 0x6c));
                 packet[0x18] = 5;
                 packet[0x19] = 3;
-                *(unsigned short *)(packet + 0x1a) = *(unsigned short *)(obj + 0xaa);
+                *(unsigned short *)(packet + 0x1a) = (u16)obj->oclass;
                 QueueMobyImpact(hit, packet);
                 PlayMobySound(1, 0, obj);
                 info = moby_get_private_value_0(hit);
@@ -106,16 +107,16 @@ void projectile_l02_update_pal(unsigned char *obj)
                 PlayMobySound(1, 0, obj);
             }
             moby_update_effect_by_class_pal(obj);
-            obj[0x20] = 2;
-            *(unsigned short *)(obj + 0x34) |= 0x41;
+            obj->state = 2;
+            obj->flags |= 0x41;
         }
         if (fast_dec_word_timer(vars + 0x70) ||
-            *(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f ||
-            *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f ||
-            *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f) {
-            obj[0x20] = 2;
-            *(unsigned short *)(obj + 0x34) |= 0x41;
-            qcopy(obj + 0x10, &old);
+            obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
+            obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
+            obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
+            obj->state = 2;
+            obj->flags |= 0x41;
+            qcopy(obj->position, &old);
             break;
         }
         if (!vars[0x7a]) {
@@ -159,7 +160,7 @@ void projectile_l02_update_pal(unsigned char *obj)
         return;
     }
     }
-    if (obj[0x20] == 1) {
+    if (obj->state == 1) {
         gfx_add_draw_callback_third(part_spawn_trail_at_owner, obj);
     }
 }

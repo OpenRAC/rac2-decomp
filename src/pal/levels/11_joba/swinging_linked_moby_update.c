@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
 extern s32 snd_is_voice_playing_for_owner(u8 *arg0, s32 arg1);
@@ -45,12 +46,12 @@ extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
    places the linked table entity at this one's position, offset along two of its axes. */
 void swinging_linked_moby_update_pal(u8 *moby) {
     f32 up_offset[4], side_offset[4];
-    u8 *swing = moby;
-    u8 *vars = *(u8 **)(swing + 0x68);
+    Moby *swing = moby;
+    u8 *vars = swing->pvars;
     u8 *linked = g_moby_l11_table[0] + *(s32 *)vars * 256;
     u8 *linked_pos;
 
-    switch (*(u8 *)(swing + 0x20)) {
+    switch (swing->state) {
     case 0:
         moby_set_state(swing, 1, -1);
         break;
@@ -59,49 +60,49 @@ void swinging_linked_moby_update_pal(u8 *moby) {
             PlayMobySound(0, 0, swing);
             moby_set_state(swing, 2, -1);
         }
-        if (g_moby_group_flags[g_current_map_index[0]][*(u8 *)(swing + 0xB0)] & 0x80) {
-            *(f32 *)(swing + 0xF0) = fast_subtract_rotations(*(f32 *)(swing + 0xF0), 1.5707965f);
+        if (g_moby_group_flags[g_current_map_index[0]][swing->mission] & 0x80) {
+            swing->rot[0] = fast_subtract_rotations(swing->rot[0], 1.5707965f);
             moby_set_state(swing, 6, -1);
         }
         break;
     case 2:
-        math_step_value_toward_target(swing + 0xF0, vars + 4, -1.5707965f, 0.000767945f,
+        math_step_value_toward_target(swing->rot, vars + 4, -1.5707965f, 0.000767945f,
                       251.32744f, 349.06592f);
-        if (*(f32 *)(swing + 0xF0) <= -1.5707965f) {
+        if (swing->rot[0] <= -1.5707965f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(swing, 3, -1);
             PlayMobySound(1, 0, swing);
         }
         break;
     case 3:
-        math_step_value_toward_target(swing + 0xF0, vars + 4, -1.308997f, 0.025132746f,
+        math_step_value_toward_target(swing->rot, vars + 4, -1.308997f, 0.025132746f,
                       0.00062831864f, 1.0471977f);
-        if (*(f32 *)(swing + 0xF0) >= -1.308997f) {
+        if (swing->rot[0] >= -1.308997f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(swing, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(swing + 0xF0, vars + 4, -1.5707965f, 0.00062831864f,
+        math_step_value_toward_target(swing->rot, vars + 4, -1.5707965f, 0.00062831864f,
                       0.25132746f, 3.4906592f);
-        if (*(f32 *)(swing + 0xF0) <= -1.5707965f) {
+        if (swing->rot[0] <= -1.5707965f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(swing, 5, -1);
             PlayMobySound(1, 0, swing);
         }
         break;
     case 5:
-        math_step_value_toward_target(swing + 0xF0, vars + 4, -1.48353f, 0.025132746f,
+        math_step_value_toward_target(swing->rot, vars + 4, -1.48353f, 0.025132746f,
                       0.00062831864f, 1.0471977f);
-        if (*(f32 *)(swing + 0xF0) >= -1.48353f) {
+        if (swing->rot[0] >= -1.48353f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(swing, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(swing + 0xF0, vars + 4, -1.5707965f, 0.00062831864f,
+        math_step_value_toward_target(swing->rot, vars + 4, -1.5707965f, 0.00062831864f,
                       0.25132746f, 3.4906592f);
-        if (*(f32 *)(swing + 0xF0) <= -1.5707965f) {
+        if (swing->rot[0] <= -1.5707965f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(swing, 7, -1);
             PlayMobySound(1, 0, swing);
@@ -109,9 +110,9 @@ void swinging_linked_moby_update_pal(u8 *moby) {
         break;
     }
     linked_pos = linked + 0x10;
-    qcopy(linked_pos, swing + 0x10);
-    vec_scale_to_length(up_offset, swing + 0xE0, 5.7f);
+    qcopy(linked_pos, swing->position);
+    vec_scale_to_length(up_offset, swing->rot_rows[2], 5.7f);
     FastVecAdd(linked_pos, linked_pos, up_offset);
-    vec_scale_to_length(side_offset, swing + 0xD0, 0.35f);
+    vec_scale_to_length(side_offset, swing->rot_rows[1], 0.35f);
     FastVecAdd(linked_pos, linked_pos, side_offset);
 }

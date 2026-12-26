@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* Small-data unit for func_L23_00419970: the five-slot table at $gp+0x2668
  * (20 bytes, hence the assembler's -G32) and the current slot right after it,
@@ -33,12 +34,12 @@ static inline int SlotAt(int i) {
  * giving up after a full turn. Two point pairs are built from the first and
  * last points of the slot's record, and the slot is marked spent once
  * func_L23_00418BC8 accepts both pairs. */
-void mothership_advance_scan_slot(char *moby) {
+void mothership_advance_scan_slot(Moby *moby) {
     float start_a[4], start_b[4], end_a[4], end_b[4], side_b[4], side_a[4], span[4], start_dir[4], end_dir[4], scratch[4];
     char *vars;
     int start_slot = g_mothership_scan_slot_index;
     char *rec;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     while (SlotAt(g_mothership_scan_slot_index = (g_mothership_scan_slot_index + 1) % g_mothership_slot_count) == -1) {
         if (start_slot == g_mothership_scan_slot_index) return;
     }

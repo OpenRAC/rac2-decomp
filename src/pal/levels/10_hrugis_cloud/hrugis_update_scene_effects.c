@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void anim_start_startup_animations(void);
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 math_random_int_below(s32);
@@ -39,13 +40,13 @@ void hrugis_update_scene_effects_pal(void) {
     f32 sign;
     anim_start_startup_animations();
     for(i=0;i<g_scene_marker_state.count;i++) {
-        u8 *object=g_scene_marker_state.objects[i];
-        if(object && *(s16 *)(object+0xAA)==0xE29) *(u16 *)(object+0x34)|=0x800;
-        if(*(s16 *)(object+0xAA)==0xD54) UpdateEquipmentPieces(object);
+        Moby *object=g_scene_marker_state.objects[i];
+        if(object && object->oclass==0xE29) object->flags|=0x800;
+        if(object->oclass==0xD54) UpdateEquipmentPieces(object);
         if(object) {
             s32 type=MOBY_CLASS_TV_SCREENS;
-            if(*(s16 *)(object+0xAA)==type && g_current_map_index!=0x33) {
-                state=*(u8 **)(object+0x68);
+            if(object->oclass==type && g_current_map_index!=0x33) {
+                state=object->pvars;
                 if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,0.07330384f);
             }
         }

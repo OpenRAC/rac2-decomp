@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
 extern Camera05 g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
 extern char *moby_get_motion_data(char *object);
-extern void moby_transform_joint_to_world(char *object, int a1, char *out);
 extern void FastVecAdd(void *dst, void *src, char *src2);
 extern void FastVecSub(void *dst, void *src, char *src2);
 extern int CollLine(void *a0, void *a1, int a2, char *a3, int a4);
@@ -22,7 +22,7 @@ extern float IntToFloat(int);
 /* Once the record has a target and the state+0x268 countdown is clear: casts a ray over five
    times the offset to the target (shaking the camera on a 0xFBF hit), emits three random particles from
    the object's origin and restarts the countdown at 4. */
-void beam_fire_burst_pal(char *object)
+void beam_fire_burst_pal(Moby *object)
 {
     char delta[16] __attribute__((aligned(16)));
     char pos[16] __attribute__((aligned(16)));
@@ -30,12 +30,12 @@ void beam_fire_burst_pal(char *object)
     char end[16] __attribute__((aligned(16)));
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *motion = moby_get_motion_data(object);
     int i;
     char *position;
     if (!motion || !*(char **)(motion + 0x120) || *(int *)(state + 0x268)) return;
-    position = object + 0x10;
+    position = object->position;
     FastVecSub(delta, *(char **)(motion + 0x120) + 0x10, position);
     {
         float speed = 0.70000005f;

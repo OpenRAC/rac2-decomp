@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_frame_l03_counter;
 extern u8 *g_moby_record_base;
 extern u8 g_item_owned_flags[] __attribute__((sda));
@@ -16,11 +17,11 @@ extern int moby_fuse_linked_objects(u8 *obj, u8 *pos, u8 *vel, s32 a3, s32 t0);
 
 /* Every 64th tick: when one of the 56 tracked entries is below a tenth of its limit, wakes the
    objects listed for the state that are in range. */
-void endako_wake_objects_low_counters_pal(u8 *self)
+void endako_wake_objects_low_counters_pal(Moby *self)
 {
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     s32 low = 0;
-    u8 *obj;
+    Moby *obj;
     u8 *pos;
     s16 *list;
     s32 i;
@@ -41,11 +42,11 @@ void endako_wake_objects_low_counters_pal(u8 *self)
         if (list != 0) {
             do {
                 obj = g_moby_record_base + (((u16)*list & 0x7FFF) << 8);
-                if (moby_is_state_six(obj) != 0 && *(s32 *)(*(u8 **)(obj + 0x68) + 0x100) >= 0x33) {
-                    pos = obj + 0x10;
+                if (moby_is_state_six(obj) != 0 && *(s32 *)(obj->pvars + 0x100) >= 0x33) {
+                    pos = obj->position;
                     if (fast_vec_dist(g_hero_position, pos) > 3.0f) {
                         nanotech_crate_init(obj);
-                        moby_fuse_linked_objects(obj, pos, obj + 0xF0, 0, 0);
+                        moby_fuse_linked_objects(obj, pos, obj->rot, 0, 0);
                     }
                 }
             } while (*list++ >= 0);

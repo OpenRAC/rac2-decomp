@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -94,30 +95,30 @@ extern float math_random_signed_float_range(float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Slowly turns the object to random angles and pauses between turns (PAL copy). */
-void random_turner_update_pal(char *obj) {
+void random_turner_update_pal(Moby *obj) {
     char *ctx;
     float limit;
-    ctx = *(char **)(obj + 0x68);
-    if (*(unsigned char *)(obj + 0x20) == 0) {
+    ctx = obj->pvars;
+    if (obj->state == 0) {
         *(float *)(ctx + 8) = math_random_signed_float_range(5.0f, 15.0f);
-        *(unsigned char *)(obj + 0x20) = 1;
+        obj->state = 1;
         *(int *)(ctx + 0x0C) = math_random_int_range(0x3C, 0x78);
         limit = *(float *)(ctx + 8) * 0.017453294f;
-        if (*(float *)(obj + 0xF0) < limit) {
+        if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
             PlayMobySound(1, 0, obj);
         }
     }
-    if (*(unsigned char *)(obj + 0x20) != 1) return;
+    if (obj->state != 1) return;
     limit = *(float *)(ctx + 8) * 0.017453294f;
-    math_spring_float_to_goal((float *)(obj + 0xF0), (float *)ctx, limit,
+    math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
         0.0010471977f, 0.0010471977f, 0.0052359886f);
-    euler_rotation_basis(obj + 0xC0, obj + 0xF0);
+    euler_rotation_basis(obj->rot_rows, obj->rot);
     if (fast_dec_word_timer(ctx + 0x0C) != 0) {
-        *(unsigned char *)(obj + 0x20) = 0;
-    } else if (*(float *)(obj + 0xF0) == *(float *)(ctx + 8) * 0.017453294f) {
-        *(unsigned char *)(obj + 0x20) = 0;
+        obj->state = 0;
+    } else if (obj->rot[0] == *(float *)(ctx + 8) * 0.017453294f) {
+        obj->state = 0;
     }
 }
 

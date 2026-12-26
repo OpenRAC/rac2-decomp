@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int sceCdReadClock(void *);
 extern void clock_to_local_time(u8 *);
-extern u8 *CreateMoby(int);
 extern void euler_rotation_basis(void *, void *);
 extern int FloatToInt(float);
 extern float fast_fmod(float, float);
@@ -26,37 +26,37 @@ extern u8 *D_L13_001B291C_gp SDATA(D_L13_001B291C);
 /* Initialize the clock from the console RTC, then advance its hands and hourly sound.
  * The GP view and ordinary view refer to the same moby-array pointer.
  */
-void UpdateBoldanClock(u8 *moby) {
+void UpdateBoldanClock(Moby *moby) {
     u8 *vars=P(moby,0x68), *a;
     u8 time[16];
     int slo, mlo, hlo, sec, min, hour, hour12;
     float hour_value, hour_angle;
-    if (moby[0x20]==0) {
+    if (moby->state==0) {
         int initialHour;
-        H(moby,0x96)=0; moby[0x20]=1; moby[0x30]=255; H(moby,0x32)=800;
+        H(moby,0x96)=0; moby->state=1; moby->update_dist=255; H(moby,0x32)=800;
         I(vars,0xC)=0; I(vars,0x20)=0;
         sceCdReadClock(time); clock_to_local_time(time);
         P(vars,0x10)=CreateMoby(0xE9F);
         if (P(vars,0x10)) {
             P(vars,0x10)[0x30]=255; H(P(vars,0x10),0x32)=800;
             P(vars,0x10)[0x31]=1; P(vars,0x10)[0x20]=0;
-            *(u64 *)(P(vars,0x10)+0x38)=*(u64 *)(moby+0x38);
-            { u8 *hand=P(vars,0x10); qcopy_nc(hand+0x10,moby+0x10); qcopy_nc(hand+0xF0,moby+0xF0);
+            *(u64 *)(P(vars,0x10)+0x38)=moby->light;
+            { u8 *hand=P(vars,0x10); qcopy_nc(hand+0x10,moby->position); qcopy_nc(hand+0xF0,moby->rot);
             euler_rotation_basis(hand+0xC0,hand+0xF0); }
         }
         P(vars,0x14)=CreateMoby(0xEA0);
         if (P(vars,0x14)) {
             P(vars,0x14)[0x30]=255; H(P(vars,0x14),0x32)=800;
             P(vars,0x14)[0x31]=1; P(vars,0x14)[0x20]=0;
-            *(u64 *)(P(vars,0x14)+0x38)=*(u64 *)(moby+0x38);
-            { u8 *hand=P(vars,0x14); qcopy_nc(hand+0x10,moby+0x10); qcopy_nc(hand+0xF0,moby+0xF0);
+            *(u64 *)(P(vars,0x14)+0x38)=moby->light;
+            { u8 *hand=P(vars,0x14); qcopy_nc(hand+0x10,moby->position); qcopy_nc(hand+0xF0,moby->rot);
             euler_rotation_basis(hand+0xC0,hand+0xF0); }
         }
         a=CreateMoby(0xEA1);
         if(a) {
             a[0x30]=255; H(a,0x32)=800; a[0x31]=1; a[0x20]=0;
-            *(u64 *)(a+0x38)=*(u64 *)(moby+0x38);
-            qcopy_nc(a+0x10,moby+0x10); qcopy_nc(a+0xF0,moby+0xF0);
+            *(u64 *)(a+0x38)=moby->light;
+            qcopy_nc(a+0x10,moby->position); qcopy_nc(a+0xF0,moby->rot);
             euler_rotation_basis(a+0xC0,P(vars,0x14)+0xF0);
         }
         /* The RTC returns packed BCD hours, minutes and seconds. */
@@ -69,7 +69,7 @@ void UpdateBoldanClock(u8 *moby) {
         initialHour=FloatToInt((float)(I(vars,0)/16))*10+hlo;
         I(vars,8)=min; I(vars,4)=sec; I(vars,0)=initialHour;
     }
-    if(moby[0x20]==1 && H(moby,0x96)==60) {
+    if(moby->state==1 && H(moby,0x96)==60) {
         if(++I(vars,4)>=60) { I(vars,4)=0; ++I(vars,8); }
         if(I(vars,8)>=60) { I(vars,8)=0; ++I(vars,0); }
         if(I(vars,0)>=24) I(vars,0)=0;

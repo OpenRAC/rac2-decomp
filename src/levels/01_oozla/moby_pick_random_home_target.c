@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int coll_test_point_against_shapes(void *, int, int, int, int);
 extern int func_001163B0(void);
@@ -59,7 +60,6 @@ extern float math_random_float_range(float, float);
 
 extern void func_002A0F48(char *);
 
-extern void *CreateMoby(int);
 
 extern float FastCos(float);
 
@@ -119,14 +119,14 @@ void moby_pick_random_home_target(char *moby)
 
 /* func_L01_003BD410 */
 /* Spawns five small splash particles near the water surface under the moby. */
-void part_spawn_water_splash_particles(char *moby)
+void part_spawn_water_splash_particles(Moby *moby)
 {
     float position[4];
     float angle, radius, first, second;
     char *state;
     int life, i;
 
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     for (i = 0; i < 5; i++) {
         angle = math_random_angle();
         radius = math_random_float_range(0.0f, 0.8f);
@@ -136,7 +136,7 @@ void part_spawn_water_splash_particles(char *moby)
         position[0] = FastCos(angle) * radius;
         position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
-        FastVecAdd(position, position, moby + 0x10);
+        FastVecAdd(position, position, moby->position);
         position[2] = *(float *)(state + 0x224) + 0.025f;
         part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
     }
@@ -155,12 +155,12 @@ typedef struct {
 extern void moby_set_byte_on_group(int, int);
 
 /* Switches on the linked trigger groups of the moby and flags it as triggered. */
-void moby_trigger_linked_groups(char *moby)
+void moby_trigger_linked_groups(Moby *moby)
 {
-    State *vars = *(State **)(moby + 0x68);
+    State *vars = moby->pvars;
 
-    if (*(unsigned char *)(moby + 0x21) != 0xFF) {
-        moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 1);
+    if (moby->group != 0xFF) {
+        moby_set_byte_on_group(moby->group, 1);
     }
     if (vars->f280 != -1) {
         moby_set_byte_on_group(vars->f280, 1);
@@ -168,7 +168,7 @@ void moby_trigger_linked_groups(char *moby)
     if (vars->f284 != -1) {
         moby_set_byte_on_group(vars->f280, 1);
     }
-    *(unsigned char *)(moby + 0xBC) = 1;
+    moby->unk_BC = 1;
 }
 
 /* func_L01_003BDBB0 */
@@ -187,12 +187,12 @@ void moby_release_attack_slot(FireflyAttackSlotMoby *moby)
 /* Chooses where the moby should fly next, keeping the spot clear of walls and away from the moby's own position. */
 void moby_choose_wander_destination(void *object)
 {
-    char *moby = object;
-    char *vars = *(char **)(moby + 0x68);
+    Moby *moby = object;
+    char *vars = moby->pvars;
     int index = -1;
     float offset, coordinate;
 
-    if (*(unsigned char *)(moby + 0x20) < 7) {
+    if (moby->state < 7) {
         index = (*(int *)(vars + 0x214) != -1) ? *(int *)(vars + 0x214) : *(int *)(vars + 0x210);
     } else {
         index = *(int *)(vars + 0x210);
@@ -200,7 +200,7 @@ void moby_choose_wander_destination(void *object)
     *(int *)(vars + 0xCC) = index;
     if (!coll_test_point_against_shapes(vars + 0x1E0, index, *(int *)(vars + 0x218), *(int *)(vars + 0x21C), -1)) {
         if ((func_001163B0() & 1) || *(int *)(vars + 0x114) != 1 || *(int *)(vars + 0x23C)) {
-            if (vec_distance_xy(vars + 0x1E0, moby + 0x10) < 0.5f || !math_random_int_below(1)) {
+            if (vec_distance_xy(vars + 0x1E0, moby->position) < 0.5f || !math_random_int_below(1)) {
                 qcopy(vars + 0x1E0, vars + 0x1D0);
                 *(float *)(vars + 0x1E8) += 1.7f;
             }
@@ -213,7 +213,7 @@ void moby_choose_wander_destination(void *object)
             *(float *)(vars + 0x1E8) += 1.7f;
             math_closest_point_on_polygon_edge(vars + 0x1E0, vars + 0x1E0, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
         }
-        if ((*(int *)(vars + 0x23C) && vec_distance_xy(vars + 0x1E0, g_hero_position) < 3.0f) || vec_distance_xy(vars + 0x1E0, moby + 0x10) < 0.5f) {
+        if ((*(int *)(vars + 0x23C) && vec_distance_xy(vars + 0x1E0, g_hero_position) < 3.0f) || vec_distance_xy(vars + 0x1E0, moby->position) < 0.5f) {
             offset = math_random_float_range(3.0f, 5.0f);
             coordinate = *(float *)(vars + 0x1E0);
             *(float *)(vars + 0x1E0) = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
@@ -222,7 +222,7 @@ void moby_choose_wander_destination(void *object)
             *(float *)(vars + 0x1E4) = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
         }
     }
-    if (CollLine(moby + 0x10, vars + 0x1E0, 2, moby, 0)) {
+    if (CollLine(moby->position, vars + 0x1E0, 2, moby, 0)) {
         FastVecSub(vars + 0x1E0, g_coll_line_hit_point, vars + 0x1E0);
         vec_scale_to_length(vars + 0x1E0, vars + 0x1E0, 2.0f);
         FastVecAdd(vars + 0x1E0, vars + 0x1E0, g_coll_line_hit_point);

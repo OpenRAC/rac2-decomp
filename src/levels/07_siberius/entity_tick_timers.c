@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 
@@ -17,16 +18,16 @@ extern int FastDecTimer(char *);
 
 /* Clear the two resource slots and step the state counter while it has room. */
 /* Ticks two countdown timers and advances the object's frame counter. */
-void entity_tick_timers(char *moby)
+void entity_tick_timers(Moby *moby)
 {
-    char *vars = *(char **)(moby + 104);
+    char *vars = moby->pvars;
     unsigned short counter;
 
     FastDecTimer(vars + 0x240);
     FastDecTimer(vars + 0x242);
-    counter = *(unsigned short *)(moby + 0x96);
+    counter = moby->state_time;
     if (counter <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) = counter + 1;
+        moby->state_time = counter + 1;
 }
 
 extern unsigned short *g_moby_l07_group_lists[];
@@ -38,16 +39,16 @@ extern int g_entity_group_count[] __attribute__((sda));
 
 /* Sets the +0x244 word of every entity of the object's group state to 1. */
 /* Raises an alert flag on every object in this object's group. */
-void entity_set_group_alert_a(unsigned char *moby)
+void entity_set_group_alert_a(Moby *moby)
 {
     unsigned short *member_list;
     unsigned char *member;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    member_list = g_moby_l07_group_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_entity_group_count[0] && member_list != 0 &&
-           ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_l07_group_lists[moby[0x21]])) {
+    member_list = g_moby_l07_group_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_entity_group_count[0] && member_list != 0 &&
+           ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_l07_group_lists[moby->group])) {
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
@@ -93,13 +94,13 @@ extern int moby_transform_point_and_rotation_by_parent(char *, int, char *, char
 /* Run the shared pass on both halves of the object, then again on the
    secondary half with a stack buffer when the state byte reads nine. */
 /* Moves the object along with the platform it stands on. */
-void entity_follow_platform(char *moby)
+void entity_follow_platform(Moby *moby)
 {
-    char *vars = *(char **)(moby + 104);
+    char *vars = moby->pvars;
     char scratch[16];
 
-    moby_transform_point_and_rotation_by_parent(moby, *(int *)(vars + 0x260), moby + 0x10, moby + 0xF0, moby + 0x10, moby + 0xF0);
-    if (*(unsigned char *)(moby + 0x20) == 9)
+    moby_transform_point_and_rotation_by_parent(moby, *(int *)(vars + 0x260), moby->position, moby->rot, moby->position, moby->rot);
+    if (moby->state == 9)
         moby_transform_point_and_rotation_by_parent(moby, *(int *)(vars + 0x260), vars + 0x230, scratch, vars + 0x230, scratch);
 }
 
@@ -115,16 +116,16 @@ void entity_follow_platform(char *moby)
 
 /* Sets the +0x2D0 word of every entity of the object's group state to 1. */
 /* Raises an alert flag on every object in this object's group. */
-void entity_set_group_alert_b(unsigned char *moby)
+void entity_set_group_alert_b(Moby *moby)
 {
     unsigned short *member_list;
     unsigned char *member;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    member_list = g_moby_l07_group_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_entity_group_count[0] && member_list != 0 &&
-           ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_l07_group_lists[moby[0x21]])) {
+    member_list = g_moby_l07_group_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_entity_group_count[0] && member_list != 0 &&
+           ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_l07_group_lists[moby->group])) {
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
@@ -151,9 +152,9 @@ extern Collision g_collision_l07_result;
 /* With no platform attached, probe below the object and attach to the object hit when it is
    a platform (flag 2), recording the relative offset; otherwise carry the object along with
    the attached platform and rebuild its orientation. */
-void RideMobyBelow(char *moby)
+void RideMobyBelow(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     float rayStart[4] __attribute__((aligned(16)));
     float rayEnd[4] __attribute__((aligned(16)));
     float localOffset[4] __attribute__((aligned(16)));
@@ -161,7 +162,7 @@ void RideMobyBelow(char *moby)
 
     platform = *(char **)(state + 0x338);
     if (platform == 0) {
-        pos = moby + 0x10;
+        pos = moby->position;
         qcopy(rayStart, pos);
         qcopy(rayEnd, pos);
         rayStart[2] += 2.0f;
@@ -172,24 +173,24 @@ void RideMobyBelow(char *moby)
                 FastVecSub(localOffset, pos, *(char **)(state + 0x338) + 0x10);
                 vec_transform_by_object_or_given(*(char **)(state + 0x338), localOffset, localOffset, 0);
                 *(float *)(state + 0x33C) = localOffset[2] - 1.0f;
-                moby_get_attachment_rotation_angles(moby, *(char **)(state + 0x338), pos, moby + 0xF0,
+                moby_get_attachment_rotation_angles(moby, *(char **)(state + 0x338), pos, moby->rot,
                              state + 0x310, state + 0x320);
             }
             *(int *)(state + 0x88) |= 0x100;
         }
     } else {
-        if (*(unsigned char *)(moby + 0x20) == 9 || *(unsigned char *)(moby + 0x20) == 11) {
-            coll_apply_push_to_object(moby, platform, state + 0x310, state + 0x320, moby + 0x10, moby + 0xF0);
+        if (moby->state == 9 || moby->state == 11) {
+            coll_apply_push_to_object(moby, platform, state + 0x310, state + 0x320, moby->position, moby->rot);
         } else {
-            moby_transform_point_and_rotation_by_parent(moby, (int)platform, moby + 0x10, moby + 0xF0, moby + 0x10, moby + 0xF0);
+            moby_transform_point_and_rotation_by_parent(moby, (int)platform, moby->position, moby->rot, moby->position, moby->rot);
         }
-        euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-        mat_align_to_dir(moby + 0xC0, *(char **)(state + 0x338) + 0xE0, 0);
-        mat_get_euler_angles(moby + 0xC0, moby + 0xF0);
-        if (*(unsigned short *)(moby + 0x34) & 0x8000)
-            FastVecScale(moby + 0xD0, moby + 0xD0, -1.0f);
-        if (*(unsigned char *)(moby + 0x95) == 3) {
-            FastVecSub(rayStart, moby + 0x10, *(char **)(state + 0x338) + 0x10);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+        mat_align_to_dir(moby->rot_rows, *(char **)(state + 0x338) + 0xE0, 0);
+        mat_get_euler_angles(moby->rot_rows, moby->rot);
+        if (moby->flags & 0x8000)
+            FastVecScale(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
+        if (moby->behavior == 3) {
+            FastVecSub(rayStart, moby->position, *(char **)(state + 0x338) + 0x10);
             vec_transform_by_object_or_given(*(char **)(state + 0x338), rayStart, rayStart, 0);
             rayStart[2] = *(float *)(state + 0x33C);
             matrix_mul_vec3((Quad128 *)rayStart, (Quad128 *)rayStart, *(char **)(state + 0x338) + 0xC0);
@@ -223,21 +224,21 @@ extern void part_spawn_masked_debris(char *, int, TI128 *, float, float, float, 
    arguments up in parameter order: the mask's store then comes after the four
    float copies, in the call's delay slot, as the retail has it. */
 /* Plays the entity's death effects: an explosion, a sound and a burst of flying pickups. */
-void entity_spawn_death_effects(char *moby)
+void entity_spawn_death_effects(Moby *moby)
 {
     char *vars;
     TI128 burst_pos[1];
     TI128 impulse;
 
-    vars = *(char **)(moby + 0x68);
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
-    *(int *)(moby + 0x98) = 0;
+    vars = moby->pvars;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
+    moby->collision = 0;
     group_destroy_attached_parts(moby, vars + 0x330);
     SetDeathBits(moby, 0, 3);
     burst_pos[0] = 0;
     ((float *)burst_pos)[2] = 0.75f;
-    matrix_mul_vec3(burst_pos, burst_pos, moby + 0xC0);
-    FastVecAdd(burst_pos, burst_pos, moby + 0x10);
+    matrix_mul_vec3(burst_pos, burst_pos, moby->rot_rows);
+    FastVecAdd(burst_pos, burst_pos, moby->position);
     SpawnExplosion(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, *(int *)(vars + 0x338));
     PlayMobySound(6, 0, moby);
     vec_scale_to_length(&impulse, vars + 0x1C0, 0.05000000447034836f);
@@ -252,15 +253,15 @@ extern void *part_spawn_between_points_depth_push(char *, int, int, char *, int,
 
 /* Arm the object's mode ten and hand it to the shared launcher. */
 /* Throws a group member at a target and switches it to its launched state. */
-void entity_launch_member_a(char *moby, int from_pos, int to_pos, int owner, int flag)
+void entity_launch_member_a(Moby *moby, int from_pos, int to_pos, int owner, int flag)
 {
     int random_value;
 
     moby_set_state(moby, 10, -1);
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->collision = *(int *)(moby->pclass + 0x10);
     random_value = math_random_int_range(0x2D, 0x4B);
-    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby + 0xF0, random_value, owner, flag);
+    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }
 
 /* func_L07_003EA900 is in L07_003EA900-g8.c. */
@@ -275,16 +276,16 @@ extern int g_cutscene_l07_active_flag;
 
 /* Ticks two countdown timers, advances the frame counter and carries the object on its
    platform. */
-void entity_tick_timers_ride_platform(char *moby)
+void entity_tick_timers_ride_platform(Moby *moby)
 {
-    char *vars = *(char **)(moby + 104);
+    char *vars = moby->pvars;
     unsigned short counter;
 
     fast_dec_word_timer(vars + 0x2D4);
     fast_dec_word_timer(vars + 0x2D8);
-    counter = *(unsigned short *)(moby + 0x96);
+    counter = moby->state_time;
     if (counter <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) = counter + 1;
+        moby->state_time = counter + 1;
     if (g_cutscene_l07_active_flag != 0)
         entity_ride_platform_snap_height(moby);
     value_set_and_smooth(moby, vars + 0x230, 5, 1, 2.5f);
@@ -292,16 +293,16 @@ void entity_tick_timers_ride_platform(char *moby)
 
 /* Twin of func_L07_003E6F40. */
 /* Raises an alert flag on every object in this object's group. */
-void entity_set_group_alert_c(unsigned char *moby)
+void entity_set_group_alert_c(Moby *moby)
 {
     unsigned short *member_list;
     unsigned char *member;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    member_list = g_moby_l07_group_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_entity_group_count[0] && member_list != 0 &&
-           ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_l07_group_lists[moby[0x21]])) {
+    member_list = g_moby_l07_group_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_entity_group_count[0] && member_list != 0 &&
+           ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_l07_group_lists[moby->group])) {
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
@@ -313,18 +314,18 @@ void entity_set_group_alert_c(unsigned char *moby)
 /* func_L07_003EB838 is in L07_003EB838.c. */
 
 /* Plays the entity's death effects: an explosion, a sound and a burst of flying pickups. */
-void entity_spawn_death_effects_b(char *moby)
+void entity_spawn_death_effects_b(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    char *state = *(char **)(moby + 0x68);
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xefff;
+    char *state = moby->pvars;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits(moby, 0, 3);
     *(TI128 *)position = 0;
     position[2] = 0.75f;
-    matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby + 0xc0);
-    FastVecAdd((TI128 *)position, (TI128 *)position, moby + 0x10);
+    matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby->rot_rows);
+    FastVecAdd((TI128 *)position, (TI128 *)position, moby->position);
     SpawnExplosion((TI128 *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
                  1, 0, 0, *(int *)(state + 0x314));
     PlayMobySound(9, 0, moby);
@@ -335,15 +336,15 @@ void entity_spawn_death_effects_b(char *moby)
 
 /* Twin of func_L07_003E7380 with the mode eight instead of ten. */
 /* Throws a group member at a target and switches it to its launched state. */
-void entity_launch_member_b(char *moby, int from_pos, int to_pos, int owner, int flag)
+void entity_launch_member_b(Moby *moby, int from_pos, int to_pos, int owner, int flag)
 {
     int random_value;
 
     moby_set_state(moby, 8, -1);
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) & 0xFFBE) | 0x1000;
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->collision = *(int *)(moby->pclass + 0x10);
     random_value = math_random_int_range(0x2D, 0x4B);
-    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby + 0xF0, random_value, owner, flag);
+    part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }
 
 /* func_L07_003EE3B0 is in L07_003EE3B0-g8.c. */
@@ -358,14 +359,14 @@ extern char g_hero_position[];
 
 /* Per-frame update for moby class 3388: when each of up to eight conditions is met, it
    triggers the linked object once. */
-void timed_trigger_slots_update(char *moby)
+void timed_trigger_slots_update(Moby *moby)
 {
-    int *vars = *(int **)(moby + 104);
+    int *vars = moby->pvars;
     int *target_ids;
     int *condition_ids;
     int i;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -389,7 +390,7 @@ void timed_trigger_slots_update(char *moby)
 
 /* Attaches this object to a parent object at a given offset and stores its starting position
    and facing. */
-void moby_attach_to_parent(char *moby, char *parent, TI128 *offset_pos, TI128 *second_vec)
+void moby_attach_to_parent(Moby *moby, char *parent, TI128 *offset_pos, TI128 *second_vec)
 {
     TI128 offsets[2];
     TI128 *second = &offsets[1];
@@ -399,26 +400,26 @@ void moby_attach_to_parent(char *moby, char *parent, TI128 *offset_pos, TI128 *s
     offsets[0] = *offset_pos;
     *second = *second_vec;
 
-    flags = *(unsigned short *)(moby + 0x34);
-    *(unsigned short *)(moby + 0x34) = (flags & 0xFFBE) | 0x1000;
+    flags = moby->flags;
+    moby->flags = (flags & 0xFFBE) | 0x1000;
 
-    vars = *(char **)(moby + 0x68);
-    *(int *)(moby + 0x98) = *(int *)(*(int *)(moby + 0x24) + 0x10);
+    vars = moby->pvars;
+    moby->collision = *(int *)((int)moby->pclass + 0x10);
     moby_set_state((unsigned char *)moby, 2, -1);
 
-    *(unsigned char *)(moby + 0x30) = 0xFF;
-    *(short *)(moby + 0x32) = 0xFF;
+    moby->update_dist = 0xFF;
+    moby->draw_dist = 0xFF;
 
     *(int *)(vars + 0x110) = (int)parent;
 
-    matrix_mul_vec3((TI128 *)(moby + 0x10), &offsets[0], parent + 0xC0);
-    FastVecAdd((TI128 *)(moby + 0x10), (TI128 *)(moby + 0x10),
+    matrix_mul_vec3((TI128 *)moby->position, &offsets[0], parent + 0xC0);
+    FastVecAdd((TI128 *)moby->position, (TI128 *)moby->position,
                   (char *)(*(int *)(vars + 0x110) + 0x10));
 
-    flags = *(unsigned short *)(moby + 0x34);
-    *(unsigned short *)(moby + 0x34) = flags & 0xEFFF;
+    flags = moby->flags;
+    moby->flags = flags & 0xEFFF;
 
-    qcopy(vars + 0xF0, moby + 0x10);
+    qcopy(vars + 0xF0, moby->position);
     qcopy(vars + 0xD0, second);
 }
 

@@ -1,15 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L02_003FF858, the PAL copy of func_L02_003FB120: the same C, where the timer reload is
    read as a word and scaled for 50 Hz at the store, and the callee is func_PAL_L02_00405040. */
-#include "include_asm.h"
-#include "moby_classes.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 
@@ -48,15 +42,15 @@ extern s32 FastDecTimer(char *);
    weight division: the assembler pads a `div.s` that follows a -g line label by two nops when
    the division is a statement of its own, and by one when the statement shares its source line
    with the two before it, as written here. */
-void arena_update_enemy_tally_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void arena_update_enemy_tally_pal(Moby *moby) {
+    char *state = moby->pvars;
     u16 *group_start;
 
     if (GROUP(0x40) != 0xFF) {
         group_start = (u16 *)g_entity_group_lists[GROUP(0x40)];
         if (group_start != 0) {
             u16 *entry_ptr = group_start;
-            char *member;
+            Moby *member;
             s32 count = 0;
             s32 kind;
             f32 sum = 0.0f;
@@ -64,17 +58,17 @@ void arena_update_enemy_tally_pal(char *moby) {
 
             do {
                 member = (char *)g_moby_l02_pool[0] + ((*entry_ptr & 0x7FFF) << 8);
-                if (member != 0 && *(u8 *)(member + 0x20) != 0xFE && *(u8 *)(member + 0x20) != 0xFD &&
-                    *(u8 *)(member + 0x20) != 1) {
-                    kind = *(s16 *)(member + 0xAA);
+                if (member != 0 && member->state != 0xFE && member->state != 0xFD &&
+                    member->state != 1) {
+                    kind = member->oclass;
                     if (kind == 0x9CA || kind == 0xB22 || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
-                        value = *(f32 *)(*(char **)(member + 0x68) + 0x20);
+                        value = *(f32 *)(member->pvars + 0x20);
                         sum += value;
                         if (value > 0.0f)
                             count++;
                     } else if (kind == MOBY_CLASS_CHAINBLADE || kind == MOBY_CLASS_B2_BRAWLER_LEGS) {
                         count++;
-                        sum += *(f32 *)(*(char **)(member + 0x68) + 0x20);
+                        sum += *(f32 *)(member->pvars + 0x20);
                     }
                 }
             } while ((s16)*entry_ptr++ >= 0);

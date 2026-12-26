@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int UpdateQuad __attribute__((mode(TI)));
 typedef union { UpdateQuad q; float f[4]; } UpdateVec;
 extern int g_flash_frame_counter MACRO_ADDR;
@@ -23,28 +24,28 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Falling object (PAL): drops to the ground while the player is under it and hurts the player if
    it lands on them, then breaks apart with a burst of effects and a sound. */
-void falling_l17_object_update_pal(char *self) {
+void falling_l17_object_update_pal(Moby *self) {
     UpdateVec old_position, delta;
     char collision[0x30];
     char *position;
-    char *data = *(char **)(self + 0x68);
+    char *data = self->pvars;
     float ground;
     if (*(int *)(data + 0xAC) == 1) return;
-    position = self + 0x10;
-    old_position.q = *(UpdateQuad *)(self + 0x10);
-    if (*(unsigned char *)(self + 0x20) == 0) {
+    position = self->position;
+    old_position.q = *(UpdateQuad *)self->position;
+    if (self->state == 0) {
         if (*(int *)(data + 0x90) != -1) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);
             *(int *)(data + 0x9C) = g_aim_hit_result;
-            if (ground < *(float *)(self + 0x18)) {
+            if (ground < self->position[2]) {
                 *(float *)(data + 0x98) += g_falling_object_rate * 0.00040000002f;
-                *(float *)(self + 0x18) -= *(float *)(data + 0x98);
+                self->position[2] -= *(float *)(data + 0x98);
             } else {
                 *(int *)(data + 0x98) = 0;
-                *(float *)(self + 0x18) = ground;
+                self->position[2] = ground;
             }
             if (platform_is_player_inside_footprint(self)) {
-                matrix_mul_vec3(&delta, &g_falling_object_vec, self + 0xC0);
+                matrix_mul_vec3(&delta, &g_falling_object_vec, self->rot_rows);
                 make_hit_descriptor(collision, self, 0x10001, &delta, 2.0f);
                 QueueMobyImpact(g_hero_moby, collision);
             }
@@ -52,12 +53,12 @@ void falling_l17_object_update_pal(char *self) {
     }
     if (g_flash_frame_counter >= 31) {
         if (*(int *)(data + 0xA4) == 0 && *(int *)(data + 0xA8) >= 43 &&
-            fast_vec_dist(position, g_hero_position) < 15.0f && *(unsigned char *)(self + 0x20) == 0) {
+            fast_vec_dist(position, g_hero_position) < 15.0f && self->state == 0) {
             part_spawn_effect_burst(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
             PlayMobySound(0, 0, self);
-            *(unsigned char *)(self + 0x20) = 1;
-            *(int *)(self + 0x98) = 0;
-            *(unsigned short *)(self + 0x34) |= 0x41;
+            self->state = 1;
+            self->collision = 0;
+            self->flags |= 0x41;
             return;
         } else if (*(int *)(data + 0xA4)) {
             *(int *)(data + 0xA4) = 0;
@@ -67,5 +68,5 @@ void falling_l17_object_update_pal(char *self) {
         }
     }
     FastVecSub(&delta, position, &old_position);
-    mat_combine_and_store(data + 0x50, &delta, self + 0xF0, self + 0xF0);
+    mat_combine_and_store(data + 0x50, &delta, self->rot, self->rot);
 }

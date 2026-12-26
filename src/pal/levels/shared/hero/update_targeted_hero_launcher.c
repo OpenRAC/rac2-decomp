@@ -3,6 +3,7 @@
    D_001A7390 is read through the 50 Hz scale ((s32)(x) * 5 + 2) / 6 and without $gp. */
 /* Update the launch target, hero motion, fade state, tutorial and looping sound. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { float f0,f4,f8,f12,f16,f20; u8 f24,f25; s16 f26; u8 f28,f29,f30,f31,pad32[16]; s16 f48,f50; int f52,f56,f60; } PoolRecord64;
 #define F(p,o) (*(float *)((u8 *)(p)+(o)))
@@ -45,15 +46,15 @@ extern void part_spawn_sparkle_in_triangle_pal(u8 *);
 extern float vec_distance_squared_xy(void *,void *);
 extern int subtitle_request_voice_line_pal(int,int);
 extern void snd_stop_voice(s32);
-void UpdateTargetedHeroLauncher_pal(u8 *object)
+void UpdateTargetedHeroLauncher_pal(Moby *object)
 {
     float difference[4],value,distance,rate,multiplier;
-    LaunchState *state=*(LaunchState **)(object+0x68);
+    LaunchState *state=object->pvars;
     u8 *target;
     PoolRecord64 *effect;
     int handle;
     if (g_snivelak_state[0]==2) return;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         if (level_gp==16) g_hero_speed_param_b[0]=g_effect_float_param;
         if (state->target_index!=-1) {
@@ -65,8 +66,8 @@ void UpdateTargetedHeroLauncher_pal(u8 *object)
             F(object,0xF8)=fast_arc_tan(F(object,0x10)-F(target,0x10),F(object,0x14)-F(target,0x14));
         }
         state->sound=-1;
-        object[0x30]=255;
-        *(u16 *)(object+0x34)|=0x2000;
+        object->update_dist=255;
+        object->flags|=0x2000;
         moby_set_state(object,1,-1);
         break;
     case 1:
@@ -136,26 +137,26 @@ void UpdateTargetedHeroLauncher_pal(u8 *object)
     case 3: {
         u8 *fade_target=g_moby_instance_table[0][state->object_index];
         if ((*(u16 *)(fade_target+0x34)&1)) {
-            if (object[0x23]) {
+            if (object->alpha) {
                 I(object,0x98)=0;
-                if (object[0x23]>3) object[0x23]-=4;
-                else object[0x23]=0;
+                if (object->alpha>3) object->alpha-=4;
+                else object->alpha=0;
                 break;
             }
         }
         if (((*(u16 *)(fade_target+0x34)^1)&1)) {
-            if (object[0x23]<124) object[0x23]+=4;
+            if (object->alpha<124) object->alpha+=4;
             else {
-                object[0x23]=128;
+                object->alpha=128;
                 moby_set_state(object,1,-1);
-                I(object,0x98)=I(*(u8 **)(object+0x24),0x10);
+                I(object,0x98)=I(object->pclass,0x10);
             }
         }
         break;
     }
     }
-    if (object[0x31] && object[0x20]!=3) part_spawn_sparkle_in_triangle_pal(object);
-    if (g_current_map_index[0]==16 && vec_distance_squared_xy((u8 *)&g_hero_state+0x80,object+0x10)<9.0f) {
+    if (object->in_view && object->state!=3) part_spawn_sparkle_in_triangle_pal(object);
+    if (g_current_map_index[0]==16 && vec_distance_squared_xy((u8 *)&g_hero_state+0x80,object->position)<9.0f) {
         if (g_subtitle_history[99].count!=0) {
             if (((s32)(g_frame_counter[0])*5+2)/6-g_subtitle_history[99].time>900 || g_subtitle_history[99].time==0) subtitle_request_voice_line_pal(0xA0C,99);
             else if (((s32)(g_frame_counter[0])*5+2)/6>g_subtitle_history[99].time) g_subtitle_history[99].time=((s32)(g_frame_counter[0])*5+2)/6;
@@ -165,8 +166,8 @@ void UpdateTargetedHeroLauncher_pal(u8 *object)
             g_subtitle_history[99].levels=(g_subtitle_history[99].levels|(1U<<g_current_map_index[0]))|0x80000000U;
         }
     }
-    if (object[0x20]==2) g_subtitle_history[99].count=-1;
-    if (((*(u16 *)(object+0x34)^1)&1) && I(object,0x98)!=0) {
+    if (object->state==2) g_subtitle_history[99].count=-1;
+    if (((object->flags^1)&1) && I(object,0x98)!=0) {
         u8 *sound=state->sound*0x70+g_sound_state;
         if (*(u8 **)(sound+0x88)==object && sound[0x74]) return;
         state->sound=PlayMobySound(0,4,(char *)object);

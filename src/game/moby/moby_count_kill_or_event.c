@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern short g_item_menu_table[64][12];
 
@@ -22,10 +22,10 @@ extern void level_forward_value(int);
 
 /* Finds the row of D_00264630 whose first four ids hold the object's id at +0xAA,
    then counts it in column `type` of D_00188510 (capped at 9999). */
-void moby_count_kill_or_event(char *moby, int type)
+void moby_count_kill_or_event(Moby *moby, int type)
 {
     int found = -1, i, j;
-    int id = *(short *)(moby + 0xAA);
+    int id = moby->oclass;
 
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 4; j++) {

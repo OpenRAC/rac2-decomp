@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Small-data file: these bodies reach their globals through $gp / the
  * one-instruction model, so they only reproduce at -G8. */
@@ -15,11 +15,11 @@ extern void ref_L22_003A3C70_00(void *, int, int, int);
 /* Per-frame housekeeping for a moby: advances its 16-bit age at +0x96 (stopping at 0xFFFF),
    counts down the timer at pvars +0x37C and runs two further helpers, one of them on pvars
    +0x464. */
-void moby_update_timed(char *moby) {
-    char *pvars = *(char **)(moby + 0x68);
+void moby_update_timed(Moby *moby) {
+    char *pvars = moby->pvars;
     unsigned short *age;
     ref_L22_003A1E50_00(moby, pvars + 0x50);
-    age = (unsigned short *)(moby + 0x96);
+    age = (unsigned short *)&moby->state_time;
     if (*age <= 0xFFFE) (*age)++;
     if (*(int *)(pvars + 0x37C) != 0) *(int *)(pvars + 0x37C) = *(int *)(pvars + 0x37C) - 1;
     ref_L22_003A1E50_01(pvars + 0x464);
@@ -84,9 +84,9 @@ extern void ref_L22_003A45F0_01(void *, int, int, int);               /* func_00
 /* Changes animation on the space ship moby and its attached child. Flag bit 0 sets the ship's
    speed limits and playback speed and starts the animation on the ship; bit 1 starts it on the
    child. The child always receives the ship's playback speed. */
-void orbit_update(char *moby, int anim_id, int anim_frame, int blend_frames, int flags, float default_anim_speed) {
-    char *obj = moby;
-    char *pvars = *(char **)(moby + 0x68);
+void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int flags, float default_anim_speed) {
+    Moby *obj = moby;
+    char *pvars = moby->pvars;
     char *child;
     float anim_speed;
     float max_accel;
@@ -98,14 +98,14 @@ void orbit_update(char *moby, int anim_id, int anim_frame, int blend_frames, int
 
     if (flags & 1) {
         if (*(short *)(pvars + 0x34E) == 0) {
-            *(int *)(pvars + 0x3EC) = *(unsigned char *)(obj + 0x43);
+            *(int *)(pvars + 0x3EC) = obj->next_seq;
             if (anim_id == 11) {
                 max_accel = g_orbit_param_c * 0.00027777778f;
                 max_speed = g_orbit_param_d * 0.016666668f;
                 max_turn_accel = g_orbit_param_e * 4.8481374e-06f;
                 max_turn_speed = g_orbit_param_f * 0.00029088825f;
                 ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
-                *(float *)(obj + 0x48) = 1.5f;
+                obj->anim_speed = 1.5f;
                 *(float *)(pvars + 0x138) = 0.5f;
             } else {
                 max_accel = g_orbit_param_a * 0.00027777778f;
@@ -113,7 +113,7 @@ void orbit_update(char *moby, int anim_id, int anim_frame, int blend_frames, int
                 max_turn_accel = g_orbit_param_e * 4.8481374e-06f;
                 max_turn_speed = g_orbit_param_f * 0.00029088825f;
                 ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
-                *(float *)(obj + 0x48) = 1.3f;
+                obj->anim_speed = 1.3f;
                 *(float *)(pvars + 0x138) = 0.33333334f;
             }
 
@@ -123,7 +123,7 @@ void orbit_update(char *moby, int anim_id, int anim_frame, int blend_frames, int
             g1 = g1 * 8.0f;
             *(float *)(pvars + 0x128) = g0;
             *(float *)(pvars + 0x134) = g1;
-            if (*(unsigned char *)(obj + 0x43) != anim_id) {
+            if (obj->next_seq != anim_id) {
                 ref_L22_003A45F0_01(obj, anim_id, anim_frame, blend_frames);
             }
         }
@@ -131,10 +131,10 @@ void orbit_update(char *moby, int anim_id, int anim_frame, int blend_frames, int
     if (*(short *)(pvars + 0x34C) != 0) {
         return;
     }
-    if (*(unsigned char *)(obj + 0x43) < 11 || *(unsigned char *)(obj + 0x43) > 12) {
-        *(float *)(obj + 0x48) = default_anim_speed;
+    if (obj->next_seq < 11 || obj->next_seq > 12) {
+        obj->anim_speed = default_anim_speed;
     }
-    anim_speed = *(float *)(obj + 0x48);
+    anim_speed = obj->anim_speed;
     *(float *)(*(char **)(pvars + 0x440) + 0x48) = anim_speed;
     if (flags & 2) {
         child = *(char **)(pvars + 0x440);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* EE integer and FP banks retain the helper's two pointers and scale. */
 extern void vec_scale_to_length(float, void *, void *);
@@ -17,8 +18,8 @@ extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
 extern s32 fast_dec_byte_timer(char *a0);
 
 /* Shoots at the hero when he is close: picks a muzzle, fires a shot, plays a sound and then waits to reload. */
-void dobbo_fire_shots_at_hero(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void dobbo_fire_shots_at_hero(Moby *obj) {
+    char *vars = obj->pvars;
     float matrix[16];
     float va[4];
 

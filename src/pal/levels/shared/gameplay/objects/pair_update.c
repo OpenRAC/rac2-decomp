@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_003B9E80: the PAL copy of func_L00_003B63D8 (src/levels/shared/gameplay/objects/pair_update.c),
    with its rates and frame counts for 50 Hz: a 60 Hz count n becomes (n * 5 + 2) / 6 (the
@@ -43,15 +44,15 @@ extern int coll_sweep_from_object(void *,float *,float,int,float,float,int,int,i
 #define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
 /* Runs the two-ship minigame object and its shots. It starts the game, updates the scene, and moves
  * each shot until it hits the middle or times out. (PAL: 50 Hz timings) */
-void pair_game_update_pal(unsigned char *object)
+void pair_game_update_pal(Moby *object)
 {
     Vector point;
     /* 00283698 reads three source rows and writes all four destination rows. */
     float inverse[4][4];
     Vector velocity,spawn,offset;
-    char *context=*(char **)(object+0x68);
+    char *context=object->pvars;
     int mode;
-    switch(object[0x20]) { case 0: {
+    switch(object->state) { case 0: {
         if(!g_game_l00_mode) {request_begin_slot(7,1,(int)object,2,0);return;}
         if(g_game_l00_mode==7 && InitializePairedObjects(object)) {
             point.q=0;point.v[1]=1.5707964f;
@@ -90,25 +91,25 @@ void pair_game_update_pal(unsigned char *object)
         }
     break; } case 2: {
         matrix_from_basis_rows(inverse,g_camera_l00_position.basis);
-        FastVecSub(&point,object+0x10,g_camera_l00_position.position);
+        FastVecSub(&point,object->position,g_camera_l00_position.position);
         matrix_mul_vec3(&point,&point,inverse);
         matrix_mul_vec3(&velocity,context,inverse);
         pair_game_wrap_coordinates(point.v+1,point.v+2);
         pair_game_apply_centre_pull(point.v[1],point.v[2],g_pair_game_update_pull*0.00040000002f,velocity.v+1,velocity.v+2);
         velocity.v[0]=0.0f;
         FastVecAdd(&point,&point,&velocity);
-        matrix_mul_vec3(object+0x10,&point,g_camera_l00_position.basis);
-        FastVecAdd(object+0x10,object+0x10,g_camera_l00_position.position);
+        matrix_mul_vec3(object->position,&point,g_camera_l00_position.basis);
+        FastVecAdd(object->position,object->position,g_camera_l00_position.position);
         matrix_mul_vec3(context,&velocity,g_camera_l00_position.basis);
         if(point.v[1]*point.v[1]+point.v[2]*point.v[2]<0.09f) {DeleteMoby(object);return;} else {
-            part_spawn_two_colored_sparkles(object,object+0x10);
+            part_spawn_two_colored_sparkles(object,object->position);
             vec_scale_to_length(&offset,g_camera_l00_position.basis,-0.1f);
-            FastVecAdd(&spawn,object+0x10,&offset);
-            coll_sweep_from_object(*(void **)(object+0xB8),spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
-            FastVecSub(&spawn,object+0x10,&offset);
-            coll_sweep_from_object(*(void **)(object+0xB8),spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
-            FastVecSub(&spawn,object+0x10,&offset);
-            coll_sweep_from_object(*(void **)(object+0xB8),spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
+            FastVecAdd(&spawn,object->position,&offset);
+            coll_sweep_from_object(object->parent,spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
+            FastVecSub(&spawn,object->position,&offset);
+            coll_sweep_from_object(object->parent,spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
+            FastVecSub(&spawn,object->position,&offset);
+            coll_sweep_from_object(object->parent,spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
             if(g_game_l00_mode==7) {int limit=g_pair_game_timer_limit; unsigned timer=U(object,0x96),old;
               U(object,0x96)=timer+1; old=timer; if((int)old<=(limit*5+2)/6)return;}
         }

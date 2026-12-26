@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_path_zone_table[];
 
@@ -11,8 +12,8 @@ extern int moby_step_controller(char *a, char *b, f32 c);
 /* Turns the enemy toward its next route point and moves on to the following point once it gets there. Returns 1 at the end of the route. */
 s32 AimAtPathCursorAndAdvance(char *obj)
 {
-    char *moby = obj;
-    char *vars = *(char **)(moby + 0x68);
+    Moby *moby = obj;
+    char *vars = moby->pvars;
     char *tbl = g_path_zone_table;
     s32 path = *(s32 *)(tbl + *(s32 *)(vars + 0x110) * 4);
     s32 point_offset = *(s32 *)(vars + 0x224) << 4;
@@ -28,8 +29,8 @@ s32 AimAtPathCursorAndAdvance(char *obj)
     source += 0x10;
     qcopy_nc(copy, source);
     point = (char *)path + point_offset;
-    dx = *(f32 *)(point + 0x10) - *(f32 *)(moby + 0x10);
-    dy = *(f32 *)(point + 0x14) - *(f32 *)(moby + 0x14);
+    dx = *(f32 *)(point + 0x10) - moby->position[0];
+    dy = *(f32 *)(point + 0x14) - moby->position[1];
     angle = fast_arc_tan(dx, dy);
     if ((moby_step_controller(moby, (char *)path + ((*(s32 *)(vars + 0x224) << 4) + 0x10), angle) & 0x8F) != 0) {
         cursor = *(s32 *)(vars + 0x224);

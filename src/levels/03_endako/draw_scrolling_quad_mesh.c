@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The level's copies of three boot routines: the texture word of a texture id, a vector
  * scaled into the packet, and the packet's submission. */
@@ -36,9 +37,9 @@ typedef struct {
 /* Draws a scrolling textured shape made of quads, such as flowing water or goo. */
 /* Flattens the 36 vertices, scrolls the uv offset at state+0x74 and draws the 25 quads
  * through the entity's matrix. */
-void DrawScrollingQuadMesh(u8 *moby) {
+void DrawScrollingQuadMesh(Moby *moby) {
     DrawPacket packet;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     f32 *u_base, *v_base;
     s32 i, j;
     s32 *color_base;
@@ -51,12 +52,12 @@ void DrawScrollingQuadMesh(u8 *moby) {
     mode |= (u64)g_help_effect_mode_e << 32;
     packet.mode = mode;
     packet.zero = 0;
-    qcopy(packet.matrix[0], moby + 0xC0);
-    qcopy(packet.matrix[1], moby + 0xD0);
-    qcopy(packet.matrix[2], moby + 0xE0);
-    packet.matrix[3][0] = *(f32 *)(moby + 0x10);
-    packet.matrix[3][1] = *(f32 *)(moby + 0x14);
-    packet.matrix[3][2] = *(f32 *)(moby + 0x18);
+    qcopy(packet.matrix[0], moby->rot_rows);
+    qcopy(packet.matrix[1], moby->rot_rows[1]);
+    qcopy(packet.matrix[2], moby->rot_rows[2]);
+    packet.matrix[3][0] = moby->position[0];
+    packet.matrix[3][1] = moby->position[1];
+    packet.matrix[3][2] = moby->position[2];
     packet.matrix[3][3] = 1;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_help_effect_color;
     *(f32 *)(vars + 0x74) -= 0.00045f;

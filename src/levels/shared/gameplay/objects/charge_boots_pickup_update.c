@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -27,14 +28,14 @@ extern unsigned char g_action_flag __attribute__((sda));
 
 /* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
 /* Updates the Charge Boots pickup (moby class 3696): when Ratchet walks up to it, the pickup sound plays and it is collected. */
-void charge_boots_pickup_update(char *arg)
+void charge_boots_pickup_update(Moby *arg)
 {
-    int *object = *(int **)(arg + 104);
-    unsigned char state = *(unsigned char *)(arg + 32);
+    int *object = arg->pvars;
+    unsigned char state = arg->state;
 
     switch (state) {
     case 0:
-        *(unsigned char *)(arg + 48) = 255;
+        arg->update_dist = 255;
         if (g_action_flag != 0 && object[17] != 0) {
             func_0029F338_4((char *)object[17]);
             func_0029F338_4(arg);
@@ -46,8 +47,8 @@ void charge_boots_pickup_update(char *arg)
         break;
     case 1:
         glow_ring_effect_update(arg);
-        if (func_00282E80_3(arg + 16, g_charge_boots_hero_position) < 2.0f) {
-            if (func_00282C48_10(*(float *)(arg + 24) - *(float *)(g_charge_boots_hero_position + 8)) < 2.0f) {
+        if (func_00282E80_3(arg->position, g_charge_boots_hero_position) < 2.0f) {
+            if (func_00282C48_10(arg->position[2] - *(float *)(g_charge_boots_hero_position + 8)) < 2.0f) {
                 value_set_entry_by_index(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
@@ -236,10 +237,10 @@ extern void func_0035F450(int a, int b, void *c, int d);
 /* Sets the starting values of a new object the first time it runs. */
 void moby_init_first_frame(char *object)
 {
-    char *o = object;
-    int *q = *(int **)(o + 104);
+    Moby *o = object;
+    int *q = o->pvars;
 
-    if (*(unsigned char *)(o + 32))
+    if (o->state)
         return;
 
     q[2] = 64;
@@ -247,10 +248,10 @@ void moby_init_first_frame(char *object)
     q[0] = 0;
     q[3] = -1;
     q[5] = 0;
-    *(unsigned char *)(o + 32) = 1;
+    o->state = 1;
     q[6] = -1;
 
-    *(float *)(o + 44) = *(float *)(*(int *)(o + 36) + 36) * 0.8f;
+    o->scale = *(float *)((int)o->pclass + 36) * 0.8f;
 }
 
 

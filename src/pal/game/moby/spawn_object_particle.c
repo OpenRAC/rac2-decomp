@@ -1,5 +1,6 @@
 /* func_PAL_0032A898, the PAL copy of func_003290D0: the same C, where wrap *(int *)(state + 0x50) (((int)({e}) * 5 + 2) / 6); rewrap func_002A7820(50, 60). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* One of the 300 0x50-byte particles at D_0022C9A0 (see func_00329328). */
 typedef struct {
@@ -28,11 +29,11 @@ extern void vec_clear_128(void *), matrix_mul_vec3(void *, void *, void *), Fast
    pos[3] is -1, at a point on self's basis; counts it in self's state (+0x4C, +0x50).
    The EE ABI passes size in $f12 and pos in $a1 in either declaration order (callers
    declare (void *, void *, float)); this order copies pos last, as retail's $s3 shows. */
-void SpawnObjectParticle_pal(char *self, float size, float *pos)
+void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
 {
     float offset[4];
     Particle290 *base = g_object_particles;
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     Particle290 *p;
     Particle290 *record;
     int i, grey;
@@ -56,8 +57,8 @@ void SpawnObjectParticle_pal(char *self, float size, float *pos)
             vec_clear_128(offset);
             offset[3] = 1.0f;
             offset[0] = -0.3f;
-            matrix_mul_vec3(offset, offset, self + 0xC0);
-            FastVecAdd(p, offset, self + 0x10);
+            matrix_mul_vec3(offset, offset, self->rot_rows);
+            FastVecAdd(p, offset, self->position);
         } else {
             qcopy(record->pos, pos);
         }

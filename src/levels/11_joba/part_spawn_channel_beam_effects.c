@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Level tuning words are read through $gp (-G8). The loop recomputes each index instead of
    stepping a pointer: this unit is built without strength reduction (config/cflags.txt). */
@@ -31,9 +32,9 @@ typedef struct {
 /* For each of the four channels: a vector (0, 0, level * scale) turned by the matrix at +0xC0 of
    the entity record and moved to its position (+0x10), then handed to func_002820D0 with a count
    that ramps up over the first tenth of the level and down after it. */
-void part_spawn_channel_beam_effects(char *moby)
+void part_spawn_channel_beam_effects(Moby *moby)
 {
-    FourChannelState *state = *(FourChannelState **)(moby + 0x68);
+    FourChannelState *state = moby->pvars;
     float point[4];
     float offset[4];
     float angle;

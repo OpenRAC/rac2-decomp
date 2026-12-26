@@ -3,32 +3,32 @@
  * the three 16-byte copies are qcopy(), and the head stores are in the order whose
  * schedule loads the descriptor pointer after the flag stores, as retail does. */
 #include "common.h"
+#include "structs/moby.h"
 
 
-extern char *CreateMoby(int);
 extern void func_002A0F48(char *);
 extern void hero_copy_field_to_moby(char *);
 
 /* Spawns object 0x27F at the given position and fills its descriptor from a template record. */
 char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
 {
-    char *obj = CreateMoby(0x27F /* moby class 639 */);
+    Moby *obj = CreateMoby(0x27F /* moby class 639 */);
     char *d;
 
     if (obj != 0) {
-        *(unsigned char *)(obj + 0x30) = 0xFF;
-        *(unsigned short *)(obj + 0x34) = *(unsigned short *)(obj + 0x34) | 1;
-        *(unsigned char *)(obj + 0x31) = 1;
-        d = *(char **)(obj + 0x68);
-        *(unsigned char *)(obj + 0x20) = 0;
-        *(unsigned char *)(obj + 0xBC) = 0;
-        qcopy(obj + 0x10, pos);
+        obj->update_dist = 0xFF;
+        obj->flags = obj->flags | 1;
+        obj->in_view = 1;
+        d = obj->pvars;
+        obj->state = 0;
+        obj->unk_BC = 0;
+        qcopy(obj->position, pos);
         if (origin != 0)
             qcopy(d, origin);
         else
             qcopy(d, tmpl);
         *(int *)(d + 0x20) = value;
-        *(unsigned short *)(obj + 0x32) = *(unsigned char *)(tmpl + 0x3C);
+        obj->draw_dist = *(unsigned char *)(tmpl + 0x3C);
         *(unsigned char *)(d + 0x24) = *(unsigned char *)(tmpl + 0x10);
         *(unsigned char *)(d + 0x25) = *(unsigned char *)(tmpl + 0x11);
         *(unsigned char *)(d + 0x26) = *(unsigned char *)(tmpl + 0x12);

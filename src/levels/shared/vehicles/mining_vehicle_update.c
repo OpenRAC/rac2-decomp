@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The hover-vehicle update of L08_003D3928.c, alone in a unit for its profile
    (config/cflags.txt): -G8 for its $gp scalars, -ffast-math for retail's float folding,
@@ -268,7 +269,6 @@ extern void mat_get_euler_angles(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern s32 coll_process_triangles(void *, float);
 extern s32 coll_test_point(void *, s32, void *, float);
 extern float FastVecDot(void *, void *);
@@ -317,11 +317,12 @@ void mining_vehicle_update(VehicleMoby *moby)
     if (fast_dec_byte_timer(&p->hitCooldown))
         p->lastHit = 0;
     if (moby->state) {
-        u8 *hit, *target;
+        u8 *hit;
+        Moby *target;
         moby->pos[2] = p->lastZ;
         hit = moby_get_hit(moby, 1, 0);
         if (hit && (target = *(u8 **)(hit + 0x20))) {
-            s32 kind = *(s16 *)(target + 0xaa);
+            s32 kind = target->oclass;
             if (kind != 0xeef && kind != 0x942 && kind != 0xfff &&
                 (target != p->lastHit || !p->hitCooldown)) {
                 p->flashRGB[0] = 0xd2;

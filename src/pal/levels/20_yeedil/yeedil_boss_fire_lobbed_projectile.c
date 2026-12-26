@@ -4,6 +4,7 @@
    drop -1/30 becomes -1/25, the spread 90/180 becomes 75/150 and the projectile's 180 and 600
    frames become 150 and 500. -O2 -G0 -ffunction-sections -frac2-hazard-labels, as v1.01's. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
 extern float FastAddRotations(float, float);
@@ -22,9 +23,9 @@ extern char g_hero_position[];
    launches a projectile along the rotated, flattened offset.  Retail's
    constants are 0x3F490FDC and 0x3F060A93, one ulp above the nearest floats
    to pi/4 and pi/6, so they are written 0.78539825f and 0.52359885f. */
-char *yeedil_boss_fire_lobbed_projectile_pal(char *moby)
+char *yeedil_boss_fire_lobbed_projectile_pal(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     float pos[4];
     float vel[4];
     float target_dir[4];
@@ -45,7 +46,7 @@ char *yeedil_boss_fire_lobbed_projectile_pal(char *moby)
         else if (aim_angle < 0.52359885f)
             aim_angle = 0.52359885f;
     }
-    angle = FastAddRotations(aim_angle, *(float *)(moby + 0xF8));
+    angle = FastAddRotations(aim_angle, moby->rot[2]);
     vel[0] = FastCos(angle) * 0.20000002f;
     vel[1] = FastSin(angle) * 0.20000002f;
     vel[2] = -0.04f;

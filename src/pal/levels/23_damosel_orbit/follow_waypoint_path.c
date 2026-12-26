@@ -1,5 +1,6 @@
 /* func_PAL_L23_0041D738, the PAL copy of func_L23_004186D0: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L23_0041D738 is a unit of its own: it stores the $gp datum D_L23_001B1410 (-G8 by the
    file name) and calls func_L23_0041BFF0, which L23_00416388-g8.c defines.
@@ -31,9 +32,9 @@ typedef struct { char pad[0x230]; int slot[16]; } SlotState;
 #define H(off) (*(short *)(state + (off)))
 
 /* Advance the selected path segment and send its displacement to the object. */
-void FollowWaypointPath_pal(char *object, float height) {
+void FollowWaypointPath_pal(Moby *object, float height) {
     struct { Quad target, raised, secondary, point; float before, after; } local;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *point;
     int *list;
     int index, next;
@@ -45,7 +46,7 @@ void FollowWaypointPath_pal(char *object, float height) {
     mothership_project_point_onto_surface((char *)&local.raised, 0.0f);
     qcopy(&local.secondary, *(char **)(state + 0x400));
     mothership_project_point_onto_surface((char *)&local.secondary, height);
-    mothership_check_clear_path(object, object+16, *(char **)(state + 0x400));
+    mothership_check_clear_path(object, object->position, *(char **)(state + 0x400));
     if (H(0x390) != 0)
         mothership_project_point_onto_surface(state + 0x3A0, *(float *)(state + 0x588));
     if (H(0x390) == 0) H(0x390) = 1;
@@ -65,7 +66,7 @@ void FollowWaypointPath_pal(char *object, float height) {
                 if (fast_vec_dist((char *)list + 32, (char *)&local.raised) < distance) {
                     DIR = 1;
                     coll_project_point_on_segment((float *)(state + 0x3A0), (float *)&local.point,
-                        (float *)((char *)list + (H(0x396) * 16 + 32)), (float *)(object + 16));
+                        (float *)((char *)list + (H(0x396) * 16 + 32)), object->position);
                 } else {
                     *(Quad *)(state + 0x3A0) = local.point;
                     DIR = -1;
@@ -74,7 +75,7 @@ void FollowWaypointPath_pal(char *object, float height) {
                 if (fast_vec_dist((char *)list + (*list * 16 - 16), (char *)&local.raised) < distance) {
                     DIR = -1;
                     coll_project_point_on_segment((float *)(state + 0x3A0), (float *)&local.point,
-                        (float *)((char *)list + (H(0x396) * 16)), (float *)(object + 16));
+                        (float *)((char *)list + (H(0x396) * 16)), object->position);
                 } else {
                     *(Quad *)(state + 0x3A0) = local.point;
                     DIR = 1;
@@ -85,16 +86,16 @@ void FollowWaypointPath_pal(char *object, float height) {
                 if (local.before < local.after) DIR = -1;
                 else DIR = 1;
                 coll_project_point_on_segment((float *)(state + 0x3A0), (float *)&local.point,
-                    (float *)((char *)list + (DIR * 16 + 16)), (float *)(object + 16));
+                    (float *)((char *)list + (DIR * 16 + 16)), object->position);
             }
             mothership_project_point_onto_surface(state + 0x3A0, height);
             break;
         case 2:
-            if (fast_vec_dist(object + 16, state + 0x3A0) < 2.0f) H(0x390) = 3;
+            if (fast_vec_dist(object->position, state + 0x3A0) < 2.0f) H(0x390) = 3;
             else qcopy(&local.target, state + 0x3A0);
             break;
         case 3:
-            if (fast_vec_dist(object + 16, state + 0x3A0) < 2.0f) {
+            if (fast_vec_dist(object->position, state + 0x3A0) < 2.0f) {
                 next = H(0x396) + DIR;
                 if (next < 0) {
                     PathSlots *slots = (PathSlots *)(state + 0x230);
@@ -122,7 +123,7 @@ void FollowWaypointPath_pal(char *object, float height) {
             break;
         }
     }
-    FastVecSub((char *)&local.point, (char *)&local.target, object + 16);
+    FastVecSub((char *)&local.point, (char *)&local.target, object->position);
     vec_scale_to_length((char *)&local.point, (char *)&local.point, *(float *)(state + 0x5C8) * 0.020000001f);
     mothership_disable_part_flags(object);
     moby_copy_vector_to_child(object, &local.point);

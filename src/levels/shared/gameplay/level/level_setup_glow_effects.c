@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A 0x40-byte manipulator record bound by func_0029F978 (AttachManipulator): +1 is set once
    it is attached, +0x20 holds the scale (the layout of GlowManipulator in L00_002A70F8-glow.c). */
@@ -25,7 +26,7 @@ extern void level_update_glow_objects(char *);
    runs the one-shot spawn or attaches manipulators 22 and 23 at scale 0.01 and runs
    func_L00_002D4C28. */
 /* Sets up the glow effects on a level object, either spawning the glow object or attaching the glow records and running the level update. */
-void level_setup_glow_effects(char *object, int spawn)
+void level_setup_glow_effects(Moby *object, int spawn)
 {
     Manipulator4E58 *glow_record;
     int i;
@@ -40,7 +41,7 @@ void level_setup_glow_effects(char *object, int spawn)
         g_glow_scale = 1.0f;
     if (g_glow_manipulator_state.initialized == 0) {
         AttachManipulator(object, 24, &g_glow_manipulator_state);
-        if (*(short *)(object + 0xAA) == 0xF6B /* moby class 3947 */) {
+        if (object->oclass == 0xF6B /* moby class 3947 */) {
             g_glow_manipulator_state.scale[0] = 0.92f;
             g_glow_manipulator_state.scale[1] = 0.92f;
             g_glow_manipulator_state.scale[2] = 0.92f;
@@ -50,7 +51,7 @@ void level_setup_glow_effects(char *object, int spawn)
             g_glow_manipulator_state.scale[2] = g_glow_angle_a;
         }
     }
-    if (*(short *)(object + 0xAA) == 0xF6B /* moby class 3947 */)
+    if (object->oclass == 0xF6B /* moby class 3947 */)
         return;
     if (spawn) {
         level_spawn_glow_object(object);

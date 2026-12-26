@@ -6,6 +6,7 @@
  * switches give the strip loops' giv initial values. Owner standard of 12 November 2026.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float BeamVector[4] __attribute__((aligned(16)));
 typedef struct { BeamVector point[4]; u32 color[4]; float uv[4][2]; long a,b,c,d; } BeamQuad;
@@ -45,14 +46,14 @@ extern void vec_scale_to_length(void *, void *, float);
 
 /* Draws the bolt's three glowing rings and the flat streaks between them, fading them out over
    time. */
-void vaporizer_bolt_draw_beam_rings(unsigned char *object)
+void vaporizer_bolt_draw_beam_rings(Moby *object)
 {
     int ring;
     BeamQuad quad;
     BeamVector matrix[4];
     BeamVector vertices[3][20];
     BeamVector temp, side;
-    unsigned char *vars = *(unsigned char **)(object + 0x68);
+    unsigned char *vars = object->pvars;
     char *base = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(vars + 0x1a));
     BeamRing *rings = (BeamRing *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, *(short *)(vars + 0x1a)));
     int row, j;

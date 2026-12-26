@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
@@ -29,10 +30,10 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* When the bolt's reset flag is set: lays the row's core points on the straight line
  * from start towards end, one step apart, and clears the jitter and wave phases. */
-void ResetBoltPointsToLine(char *object)
+void ResetBoltPointsToLine(Moby *object)
 {
     Vector delta, step;
-    BoltState *state = *(BoltState **)(object + 0x68);
+    BoltState *state = object->pvars;
     Vector *prev;
     int i;
 

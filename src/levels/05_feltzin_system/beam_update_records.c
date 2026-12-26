@@ -1,5 +1,6 @@
 /* Updates the active interpolation records owned by this object. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { TI128 position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
@@ -8,7 +9,6 @@ extern Camera05 g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
 extern int g_feltzin_challenge_state[];
 extern char *moby_get_motion_data(char *object);
-extern void moby_transform_joint_to_world(char *object, int a1, char *out);
 extern void FastVecAdd(void *dst, void *src, char *src2);
 extern void FastVecScale(void *dst, void *src, float value);
 extern void FastVecSub(void *dst, void *src, char *src2);
@@ -87,7 +87,7 @@ void beam_update_records(char *obj)
 /* Once the record has a target and the state+0x268 countdown is clear: casts a ray over five
    times the offset to the target (shaking the camera on a 0xFBF hit), emits three random particles from
    the object's origin and restarts the countdown at 4. */
-void beam_fire_burst(char *object)
+void beam_fire_burst(Moby *object)
 {
     char delta[16] __attribute__((aligned(16)));
     char pos[16] __attribute__((aligned(16)));
@@ -95,12 +95,12 @@ void beam_fire_burst(char *object)
     char end[16] __attribute__((aligned(16)));
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *target_info = moby_get_motion_data(object);
     int i;
     char *position;
     if (!target_info || !*(char **)(target_info + 0x120) || *(int *)(state + 0x268)) return;
-    position = object + 0x10;
+    position = object->position;
     FastVecSub(delta, *(char **)(target_info + 0x120) + 0x10, position);
     {
         float speed = 0.5833333730697632f;

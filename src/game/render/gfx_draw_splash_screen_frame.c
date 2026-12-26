@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x, y, z, w; } MarkerVector;
 typedef struct {
@@ -48,9 +48,7 @@ extern float func_00282C48_5(float);
 
 extern float FastAddRotations(float, float);
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
 typedef struct {u8 prefix[0x190];u8 *object;} NativeObjectRefView;
 
@@ -1022,7 +1020,7 @@ void gfx_blend_fog_from_cam_region(void *position)
 
 
 /* Updates a moby that moves toward a target and starts a sound or effect when it hits something. */
-int target_seeker_update(char *obj)
+int target_seeker_update(Moby *obj)
 {
     float buf[4];
     float out[4];
@@ -1033,7 +1031,7 @@ int target_seeker_update(char *obj)
     int effectHandle;
     int hitResult;
 
-    vars = *(char **)(obj + 104);
+    vars = obj->pvars;
     mode = *(unsigned char *)(vars + 92);
     if (mode >= 3)
         return 1;
@@ -1051,7 +1049,7 @@ int target_seeker_update(char *obj)
     Fdb046c5d_FUN_00282F20(1.0f, scratch, scratch);
     Fdb046c5d_FUN_00282DD8(buf, scratch, vars);
     Fdb046c5d_FUN_00274A88(obj, vars + 16, buf);
-    Fdb046c5d_FUN_002AFFD8(obj + 16, out, 1);
+    Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
     result = Fdb046c5d_FUN_00274BA8(vars, scratch, out, *(float *)(vars + 56), *(float *)(vars + 60));
     if (result == 0) {
         if (*(unsigned char *)(vars + 94) != 255 && *(unsigned char *)(vars + 92) == 0)

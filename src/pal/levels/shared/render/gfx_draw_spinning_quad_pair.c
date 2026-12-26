@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x, y, z, w; } RotorVector __attribute__((aligned(16)));
 typedef struct { RotorVector rows[4]; } RotorMatrix;
 typedef struct {
@@ -28,12 +29,12 @@ extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws a pair of crossed, spinning textured quads at the object, turned along its direction. */
-void gfx_draw_spinning_quad_pair_pal(unsigned char *object)
+void gfx_draw_spinning_quad_pair_pal(Moby *object)
 {
     RotorQuad quad;
     RotorMatrix model, phaseMatrix;
     RotorVector angles;
-    RotorStatePrefix *state = *(RotorStatePrefix **)(object + 0x68);
+    RotorStatePrefix *state = object->pvars;
     int i;
     float one, minus;
     if (g_game_l00_mode == 2)

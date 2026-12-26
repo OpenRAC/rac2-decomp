@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -12,9 +13,9 @@ extern void func_002A10E8(void *);
 
 /* Scales the first child by the timer, then places the other three relative to it from their
    stored offsets and rotations; each child takes its colour faded by the same timer. */
-void moby_position_effect_children(char *obj)
+void moby_position_effect_children(Moby *obj)
 {
-    char *sub = *(char **)(obj + 0x68);
+    char *sub = obj->pvars;
     char offset[16] __attribute__((aligned(16)));
     char rotation[16] __attribute__((aligned(16)));
     char **slot;

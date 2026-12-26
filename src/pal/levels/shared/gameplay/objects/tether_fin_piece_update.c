@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_tether_fin_counter;
 extern void DeleteMoby(char *object);
@@ -10,27 +10,27 @@ extern float FastAddRotations(float value, float amount);
 extern void func_002A10E8(char *object);
 
 /* Fin piece update: follows its owner, steps its spin along the point pairs and adds a random scale flicker. (PAL: 0x15 fin limit) */
-void tether_fin_piece_update_pal(char *object)
+void tether_fin_piece_update_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
-    char *other = *(char **)(state + 8);
-    unsigned char tag = *(unsigned char *)(other + 0x20);
+    char *state = object->pvars;
+    Moby *other = *(char **)(state + 8);
+    unsigned char tag = other->state;
 
     if (tag == 0 || (tag & 0xF0) == 0xF0) {
         DeleteMoby(object);
         return;
     }
     if (other != 0) {
-        if ((*(unsigned short *)(object + 0x34) & 1) != (*(unsigned short *)(other + 0x34) & 1)) {
-            unsigned short bits = *(unsigned short *)(object + 0x34) & 0xFFFE;
+        if ((object->flags & 1) != (other->flags & 1)) {
+            unsigned short bits = object->flags & 0xFFFE;
 
-            *(unsigned short *)(object + 0x34) = bits;
+            object->flags = bits;
             bits |= *(unsigned short *)(*(char **)(state + 8) + 0x34) & 1;
-            *(unsigned short *)(object + 0x34) = bits;
+            object->flags = bits;
         }
     }
     if (g_tether_fin_counter < 0x15)
-        *(unsigned short *)(object + 0x34) |= 0x41;
+        object->flags |= 0x41;
     {
         int current = *(int *)(state + 4);
         int next = current - 0xC0;
@@ -44,11 +44,11 @@ void tether_fin_piece_update_pal(char *object)
             delta = 0xF40;
             *(int *)(state + 4) = current + 0xF40;
         }
-        offset_moby_class_point_pairs(*(char **)(object + 0x24), 0, delta);
+        offset_moby_class_point_pairs(object->pclass, 0, delta);
     }
-    *(float *)(object + 0x2C) = *(float *)(*(char **)(object + 0x24) + 0x24)
+    object->scale = *(float *)(object->pclass + 0x24)
                                 * *(float *)(state + 0xC) * math_random_float_range(0.5f, 1.0f);
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4),
+    object->rot[1] = FastAddRotations(object->rot[1],
                                              math_wrap_angle_to_pi(*(float *)(state + 0xC)));
     func_002A10E8(object);
 }

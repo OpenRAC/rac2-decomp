@@ -60,9 +60,9 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
     hundreds = 0;
     fivehundreds = 0;
     thousands = 0;
-    if (!(flags & BOLTS_KEEP_AMOUNT) && (moby->unk_B0[0] != NO_DROP_INDEX)
+    if (!(flags & BOLTS_KEEP_AMOUNT) && (moby->mission != NO_DROP_INDEX)
         && ((unsigned int)((u16)moby->oclass - 500) >= 41) /* not moby classes 500 to 540 */) {
-        unsigned int index = moby->unk_B0[0];
+        unsigned int index = moby->mission;
         u8 *table = g_overlay_bolt_limit_flags;
 
         g_overlay_bolt_limit_enabled = table[index] >> 7;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* func_PAL_L03_003C70B8, the PAL copy of func_L03_003C3220: the same C, where D_001A7390, D_L03_001AFEFC and the tilt timer
    are scaled to 50 Hz and the frame counts and turn_step are PAL's literals. */
 typedef int Quad __attribute__((mode(TI)));
@@ -103,7 +104,6 @@ extern void moby_compute_point_ahead(void *, void *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern float coll_probe_ground_height_below(u8 *, int, float);
-extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -144,7 +144,7 @@ void update_commanded_moby_pal(u8 *object)
     TargetMoby *mob = (TargetMoby *)object;
     TargetState *vars = mob->vars;
     u8 *state = (u8 *)vars;
-    u8 *target;
+    Moby *target;
     int type, i;
     float distance;
     int permitted;
@@ -394,7 +394,7 @@ void update_commanded_moby_pal(u8 *object)
             moby_set_state(object, 20, 6);
             if (mob->animation != 2) anim_start_blended(object, 2, 0, 8);
             target = vars->target; vars->command_cooldown = 25;
-            switch (*(s16 *)(target + 0xAA)) {
+            switch (target->oclass) {
             case 0xB10 /* moby class 2832 */: moby_compute_point_ahead(target, state + 0x340); break;
             case 0xF4D /* moby class 3917 */: moby_compute_point_ahead_scaled(target, state + 0x340); break;
             }

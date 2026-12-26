@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Partial layouts measured from the resource and pose accesses. */
 typedef struct { int resource; int pad[5]; } PreviewResource24;
 typedef struct { int resource; int pad[3]; } PreviewResource16;
@@ -30,7 +32,7 @@ extern void func_002A0F48(unsigned char *);
 /* Once the selected preview resource is loaded: binds it to the preview object and sets its pose. */
 void BindVendorPreviewModel(void) {
     char *model = (char *)&g_purchase_menu_model;
-    unsigned char *object;
+    Moby *object;
     int selection;
     if (*(int *)(model + 0x50) == 0) {
         if (!menu_try_start_toc_entry(g_purchase_menu_model.mode0.rows[*(int *)(model + 0x70)].resource, *(int *)(model + 0x1C))) return;
@@ -38,32 +40,32 @@ void BindVendorPreviewModel(void) {
         *(int *)(model + 0x8C) = 0;
         *(int *)(model + 0x88) = 1;
         moby_init_instance(object, g_purchase_menu_model.mode0.rows[*(int *)(model + 0x70)].resource);
-        if (!*(void **)(object + 0x24)) {
+        if (!object->pclass) {
             *(int *)(model + 0x8C) = 0;
             *(int *)(model + 0x88) = 0;
             return;
         }
         gfx_pack_render_command_fields(object, 0x202020, 14, 14, 0);
-        *(unsigned short *)(object + 0x32) = 64;
-        *(unsigned short *)(object + 0x34) = 0x2010;
-        object[0x31] = 1;
-        object[0x30] = 0;
-        object[0x23] = 0;
-        object[0x20] = 0;
-        if (*(unsigned char *)(*(char **)(object + 0x24) + 0xC) > 1) {
-            object[0x42] = 1;
-            object[0x43] = 1;
+        object->draw_dist = 64;
+        object->flags = 0x2010;
+        object->in_view = 1;
+        object->update_dist = 0;
+        object->alpha = 0;
+        object->state = 0;
+        if (*(unsigned char *)(object->pclass + 0xC) > 1) {
+            object->seq = 1;
+            object->next_seq = 1;
             update_moby_animation_state(object);
         }
         selection = *(int *)(model + 0x140 + *(int *)(model + 0x70) * 24);
         if (!((PreviewInfo *)((char *)g_weapon_l00_table + g_item_slot_to_record[selection] * 224))->alternate) {
             *(float *)(model + 0x98) = g_preview_pose_table[selection].position.f[3];
             *(Quad *)(model + 0xC0) = g_preview_pose_table[selection].position.q;
-            *(Quad *)(object + 0xF0) = g_preview_pose_table[selection].rotation.q;
+            *(Quad *)object->rot = g_preview_pose_table[selection].rotation.q;
         } else {
             *(float *)(model + 0x98) = g_preview_pose_table[selection].alternate_position.f[3];
             *(Quad *)(model + 0xC0) = g_preview_pose_table[selection].alternate_position.q;
-            *(Quad *)(object + 0xF0) = g_preview_pose_table[selection].alternate_rotation.q;
+            *(Quad *)object->rot = g_preview_pose_table[selection].alternate_rotation.q;
         }
 
     } else {
@@ -73,32 +75,32 @@ void BindVendorPreviewModel(void) {
         *(int *)(model + 0x8C) = 0;
         *(int *)(model + 0x88) = 1;
         moby_init_instance(object, g_purchase_menu_model.mode1.rows[*(int *)(model + 0x70)].resource);
-        if (!*(void **)(object + 0x24)) {
+        if (!object->pclass) {
             *(int *)(model + 0x8C) = 0;
             *(int *)(model + 0x88) = 0;
             return;
         }
         gfx_pack_render_command_fields(object, 0x202020, 14, 14, 0);
-        *(unsigned short *)(object + 0x32) = 64;
-        *(unsigned short *)(object + 0x34) = 0x2010;
-        object[0x31] = 1;
-        object[0x30] = 0;
-        object[0x23] = 0;
-        object[0x20] = 0;
-        if (*(unsigned char *)(*(char **)(object + 0x24) + 0xC) > 1) {
-            object[0x42] = 1;
-            object[0x43] = 1;
+        object->draw_dist = 64;
+        object->flags = 0x2010;
+        object->in_view = 1;
+        object->update_dist = 0;
+        object->alpha = 0;
+        object->state = 0;
+        if (*(unsigned char *)(object->pclass + 0xC) > 1) {
+            object->seq = 1;
+            object->next_seq = 1;
             update_moby_animation_state(object);
         }
         selection = g_purchase_menu_model.choices1.rows[*(int *)(model + 0x70)].resource;
         if (!((PreviewInfo *)((char *)g_weapon_l00_table + g_item_slot_to_record[selection] * 224))->alternate) {
             *(float *)(model + 0x98) = g_preview_pose_table[selection].position.f[3];
             *(Quad *)(model + 0xC0) = g_preview_pose_table[selection].position.q;
-            *(Quad *)(object + 0xF0) = g_preview_pose_table[selection].rotation.q;
+            *(Quad *)object->rot = g_preview_pose_table[selection].rotation.q;
         } else {
             *(float *)(model + 0x98) = g_preview_pose_table[selection].alternate_position.f[3];
             *(Quad *)(model + 0xC0) = g_preview_pose_table[selection].alternate_position.q;
-            *(Quad *)(object + 0xF0) = g_preview_pose_table[selection].alternate_rotation.q;
+            *(Quad *)object->rot = g_preview_pose_table[selection].alternate_rotation.q;
         }
 
     }

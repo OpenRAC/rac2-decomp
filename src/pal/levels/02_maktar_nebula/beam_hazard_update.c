@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
@@ -14,14 +15,14 @@ struct State { char pad[0x30]; short timer30, timer32, timer34, sound; };
 /* func_PAL_L02_00406888, the PAL copy of func_L02_00401ED8: the same C, where the five timer32
    values are scaled to 50 Hz and func_L02_00402300 is func_PAL_L02_00406D40. initial_timer is read
    ahead of the stores and is a full int here: PAL loads it with lw and scales it at its store. */
-void beam_l02_hazard_update_pal(char *moby) {
+void beam_l02_hazard_update_pal(Moby *moby) {
     char *vars; Vec point,a,b,c,d,e; float fraction; s32 initial_timer;
-    euler_rotation_basis(moby+0xC0,moby+0xF0);
-    vars=*(char **)(moby+0x68);
-    switch (*(unsigned char *)(moby+0x20)) {
+    euler_rotation_basis(moby->rot_rows,moby->rot);
+    vars=moby->pvars;
+    switch (moby->state) {
     case 0:
-        vars[9]=0; vars[8]=3; *(int *)(vars+0x10)=0; moby[0x31]=0; initial_timer=g_beam_hazard_initial_timer;
-        *(unsigned short *)(moby+0x34)=(*(unsigned short *)(moby+0x34)&0xEFFF)|1;
+        vars[9]=0; vars[8]=3; *(int *)(vars+0x10)=0; moby->in_view=0; initial_timer=g_beam_hazard_initial_timer;
+        moby->flags=(moby->flags&0xEFFF)|1;
         ((struct State *)vars)->timer30=0; ((struct State *)vars)->timer32=((s32)initial_timer*5+2)/6; ((struct State *)vars)->sound=-1;
         moby_set_state(moby,1,-1); break;
     case 1:
@@ -46,17 +47,17 @@ void beam_l02_hazard_update_pal(char *moby) {
     case 3:
         if (((struct State *)vars)->timer32!=0) {
             a.q=0;
-            a.f[0]=*(float *)(moby+0x10); a.f[1]=*(float *)(moby+0x14); a.f[2]=*(float *)(moby+0x18); a.f[3]=1;
+            a.f[0]=moby->position[0]; a.f[1]=moby->position[1]; a.f[2]=moby->position[2]; a.f[3]=1;
             point.q=a.q;
             if(fast_bsphere_check(&point,128.0f)>0) {
-                if(vec_distance_squared_xy(moby+0x10,g_hero_position)<4.0f) {
-                    qcopy(&a,moby+0x10); qcopy(&b,moby+0x10); b.f[2]+=g_beam_hazard_height_offset;
+                if(vec_distance_squared_xy(moby->position,g_hero_position)<4.0f) {
+                    qcopy(&a,moby->position); qcopy(&b,moby->position); b.f[2]+=g_beam_hazard_height_offset;
                     coll_project_point_on_segment(&c,&a,&b,g_hero_position);
                     FastVecSub(&d,&a,&c); FastVecSub(&e,&a,&b);
                     fraction=FastVecLength(&d); fraction/=FastVecLength(&e);
                     if(fraction<0)fraction=0; if(fraction>1)fraction=1;
                     coll_sweep_from_object(moby,&c,0x10001,0,1,0,g_beam_hazard_sweep_radius_start+(g_beam_hazard_sweep_radius_end-g_beam_hazard_sweep_radius_start)*fraction,(unsigned char)vars[0x14],1);
-                } else coll_sweep_from_object(moby,moby+0x10,0x10001,0,1,0,g_beam_hazard_sweep_radius_start,(unsigned char)vars[0x14],1);
+                } else coll_sweep_from_object(moby,moby->position,0x10001,0,1,0,g_beam_hazard_sweep_radius_start,(unsigned char)vars[0x14],1);
                 part_spawn_twin_puffs_pal(moby); gfx_add_draw_callback_third(moby_place_by_state,moby);
             }
             FastDecTimer(vars+0x32);

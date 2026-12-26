@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 extern int g_effect_moby_count __attribute__((sda));
@@ -61,23 +62,22 @@ extern float fade_get_value(void);
 
 extern int weapon_can_use_held(float f12);
 
-extern void moby_transform_joint_to_world(char *a, int b, char *c);
 
 extern void electric_ribbons_update(char *p);
 
 extern void gfx_draw_glow_sphere(char *p);
 
-extern void effect_draw_trails(char *p);
+extern void effect_draw_trails(Moby *p);
 
 /* Gate followed by a fixed sequence of four bound helpers on the state record at offset 0x68. */
 /* Each frame, if the level allows it, draws this effect: sets up its sound, then runs its three drawing steps. */
-void trail_effect_update_draw(char *moby)
+void trail_effect_update_draw(Moby *moby)
 {
     char *vars;
 
     if (g_game_l04_mode != 0)
         return;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     if (weapon_can_use_held(fade_get_value()) == 0)
         return;
     if (g_tesla_hit_counter == 0x28)
@@ -124,10 +124,10 @@ extern void *SpawnProjectile(char *a0, void *a1, char *a2, int a3, float f12, fl
    pseudo and loses the first lookup's tie to the multiply's register. */
 /* Fires a shot from the moby toward the target, using the speed of the current weapon class,
    and ties the new shot back to the moby that fired it. */
-void moby_fire_shot(char *moby, char *shot)
+void moby_fire_shot(Moby *moby, char *shot)
 {
     char velocity[16];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *class_record;
     char *class_record2;
     float speed;
@@ -142,7 +142,7 @@ void moby_fire_shot(char *moby, char *shot)
     speed = value * 0.016666667f;
     mode = g_hero_state_shot_view.state;
     if (mode == 1)
-        vec_scale_to_length(velocity, moby + 0xD0, -speed);
+        vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     else
         vec_scale_to_length(velocity, g_hero_state_shot_view.vector, speed);
 
@@ -204,10 +204,10 @@ extern void ref_L00_003C4F78_00(void *, int, int, int, int, int, int, int,
    is formed in its own group so the copy source keeps its own D - 16 base. */
 /* Draws four glowing trails behind the effect. Each trail remembers its last 20 points and
    spawns two small particles at its tip. */
-void effect_draw_trails(char *owner)
+void effect_draw_trails(Moby *owner)
 {
     UiHistoryPoint vertices[20], origin, change;
-    UiTrailState *state = *(UiTrailState **)(owner + 0x68);
+    UiTrailState *state = owner->pvars;
     int i;
     qcopy(&origin, &state->origin);
     for (i = 0; i < 4; i++) {

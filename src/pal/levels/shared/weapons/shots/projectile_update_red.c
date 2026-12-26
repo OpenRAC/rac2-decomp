@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 extern Quad g_projectile_pos_scratch;
@@ -18,31 +18,31 @@ extern void vec_build_spherical_offset(float *, float, float, float);
 extern char *part_spawn_trailing_spark(char *, char *, unsigned int, unsigned int, int, int, float);
 
 /* Move a directed effect, resolve contact and leave paired trail particles. */
-void projectile_l05_update_red_pal(char *object) {
+void projectile_l05_update_red_pal(Moby *object) {
     struct { Quad previous, point, step, velocity; } local;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *particle;
     unsigned char *textures;
     float size, limit, first, second;
     int i, contact;
-    local.previous = *(Quad *)(object + 16);
-    FastVecAdd(object + 16, object + 16, state);
-    size = *(float *)(object + 0x2C) + 0.07f;
-    *(float *)(object + 0x2C) = size;
-    limit = *(float *)(*(char **)(object + 0x24) + 0x24);
-    if (limit < size) *(float *)(object + 0x2C) = limit;
+    local.previous = *(Quad *)object->position;
+    FastVecAdd(object->position, object->position, state);
+    size = object->scale + 0.07f;
+    object->scale = size;
+    limit = *(float *)(object->pclass + 0x24);
+    if (limit < size) object->scale = limit;
     if (!fast_dec_word_timer((int *)(state + 0x18)) &&
-        !(*(float *)(object + 16) < 2.0f) && !(1021.0f < *(float *)(object + 16)) &&
-        !(*(float *)(object + 20) < 2.0f) && !(1021.0f < *(float *)(object + 20)) &&
-        !(*(float *)(object + 24) < 2.0f) && !(1021.0f < *(float *)(object + 24))) {
+        !(object->position[0] < 2.0f) && !(1021.0f < object->position[0]) &&
+        !(object->position[1] < 2.0f) && !(1021.0f < object->position[1]) &&
+        !(object->position[2] < 2.0f) && !(1021.0f < object->position[2])) {
         if (!fast_dec_word_timer((int *)(state + 0x28))) {
             if (GetCollHitMaterial() == 6) goto trail;
             contact = 0;
-            if (coll_test_point(object + 16, 16, 1.0f, *(char **)(state + 0x20))) {
+            if (coll_test_point(object->position, 16, 1.0f, *(char **)(state + 0x20))) {
                 contact = 1;
-                *(Quad *)(object + 16) = g_projectile_pos_scratch;
+                *(Quad *)object->position = g_projectile_pos_scratch;
             }
-            if (!contact && !CollLine(&local.previous, object + 16, 16, *(char **)(state + 0x20), 0)) goto trail;
+            if (!contact && !CollLine(&local.previous, object->position, 16, *(char **)(state + 0x20), 0)) goto trail;
 
         }
         moby_explode_damage_nearby_pal(object);
@@ -51,7 +51,7 @@ void projectile_l05_update_red_pal(char *object) {
     return;
 trail:
     local.point = local.previous;
-    FastVecSub((char *)&local.step, object + 16, (char *)&local.previous);
+    FastVecSub((char *)&local.step, object->position, (char *)&local.previous);
     FastVecScale((char *)&local.step, (char *)&local.step, 0.333f);
     textures = g_part_tex_l05_by_type;
     i = 3;

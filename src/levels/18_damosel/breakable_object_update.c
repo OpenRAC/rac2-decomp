@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,15 +23,15 @@ extern float math_random_float_range(float, float);
 extern void DeleteMoby(void *);
 
 /* Updates a breakable object (moby class 4484): it sets up its glow, waits to be hit, then releases a burst and an explosion and disappears. */
-void breakable_l18_object_update(u8 *obj) {
+void breakable_l18_object_update(Moby *obj) {
     float offset[4] __attribute__((aligned(16)));
     float pos_a[4] __attribute__((aligned(16)));
     float pos_b[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj + 0x68), *hit;
+    u8 *state = obj->pvars, *hit;
     int i, x_offset, y_offset;
     float *corner, *pos_a_cursor, *pos_b_cursor;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         i = 0;
         pos_b_cursor = pos_b;
@@ -39,9 +40,9 @@ void breakable_l18_object_update(u8 *obj) {
         x_offset = 4;
         corner = g_breakable_corner_table;
         for (; i < 4; i++, y_offset -= 8, x_offset -= 8, corner += 4) {
-            FastVecScale(offset, corner, *(float *)(obj + 0x2C));
+            FastVecScale(offset, corner, obj->scale);
             part_spawn_object_following_effect(offset, obj, 0x28808080, -1, 0, -1, 0, 0x60,
-                             *(float *)(obj + 0x2C) * 1050000.f, .15f);
+                             obj->scale * 1050000.f, .15f);
             vec_local_offset_to_world(obj, pos_a_cursor, corner[0], corner[1], corner[2]);
             qcopy(pos_b_cursor, pos_a_cursor);
             if (i < 2) {
@@ -69,14 +70,14 @@ void breakable_l18_object_update(u8 *obj) {
                              0xFFFF, -1, g_breakable_piece_lifetime, 9, -128, 255, 0);
             moby_set_state(obj, 2, -1);
         }
-        obj[0xA8] = 255;
+        obj->hit_slot = 255;
         break;
     case 2:
         part_explode_object_into_pieces(obj, g_breakable_piece_offset, g_breakable_piece_spread_range, g_breakable_piece_speed_range,
                          0xFFFF, 0, g_breakable_piece_lifetime, 6, 0xFA7F, 255, 0);
         vec_local_offset_to_world(obj, offset, 0, 0, 20.f);
         SpawnExplosion(offset, 0, 5, 5, 5, 5, 5, 0, 1, 0, 1, 0,
-                      *(float *)(obj + 0x2C) * 2.f, 20.f);
+                      obj->scale * 2.f, 20.f);
         DeleteMoby(obj);
         break;
     }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
 typedef int PathQuad __attribute__((mode(TI)));
 typedef union { PathQuad q; float f[4]; } PathVector;
@@ -16,7 +17,6 @@ extern unsigned char g_level_progress_flags[];
 extern void music_Unpause(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag_pal(char *, int);
 extern char **level_get_object_list(void);
 extern int level_get_saved_value(void), level_get_saved_value_b(void *), fast_dec_word_timer(int *);
-extern char *CreateMoby(int), *level_find_object_by_class_id(int);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void gorn_finish_challenge_stage_pal(void *, int), ResetGornStageCounters(void *);
@@ -48,10 +48,10 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 #define count D_L15_001B3698_1
 
 /* Gorn path challenge: lays out ring markers along a route, scores the hero and camera passing each one, and ends the stage when they run out. */
-void gorn_path_marker_course_update_pal(char *self)
+void gorn_path_marker_course_update_pal(Moby *self)
 {
     PathVector up, camera, from_hero, from_camera;
-    char *state = *(char **)(self + 0x68), *object, *hero;
+    char *state = self->pvars, *object, *hero;
     PathRoute *path;
     char **list;
     float hero_dot, camera_dot;

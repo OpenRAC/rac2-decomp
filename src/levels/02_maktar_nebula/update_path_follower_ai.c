@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 
@@ -30,23 +31,23 @@ typedef struct {
     u8 padA0[0xD4]; float f174, f178; u8 pad17C[0x114]; L02_PathRef refs[8]; int f390, f394; u8 pad398[0x1E]; short f3b6;
 } L02_PathState;
 /* Per-frame update of the path-following enemy (moby class 2492). */
-void UpdatePathFollowerAI(char *self) {
-    char *state = *(char **)(self + 0x68), *path;
+void UpdatePathFollowerAI(Moby *self) {
+    char *state = self->pvars, *path;
     Vector point;
     int step, pathCount;
     float slope, length;
-    if (((u8 *)self)[0x31] && fast_vec_dist(self + 0x10, &g_camera_l02_position) < 24.0f) {
+    if (((u8 *)self)[0x31] && fast_vec_dist(self->position, &g_camera_l02_position) < 24.0f) {
         moby_update_ground_check(self); ((u8 *)self)[0x6F] = 22;
     }
     if (!((u8 *)self)[0x95]) {
         if (self == g_hero_state.pointer_5c0) {
-            moby_set_state((u8 *)self, 5, 1); qcopy(state + 0x150,self + 0x10);
-        } else if (vec_distance_xy(self + 0x10, &g_hero_state.position_80) < *(float *)(state + 0x178)) *(u16 *)(self + 0x34) |= 0x1000;
-        else *(u16 *)(self + 0x34) &= 0xEFFF;
+            moby_set_state((u8 *)self, 5, 1); qcopy(state + 0x150,self->position);
+        } else if (vec_distance_xy(self->position, &g_hero_state.position_80) < *(float *)(state + 0x178)) self->flags |= 0x1000;
+        else self->flags &= 0xEFFF;
     }
     switch (((u8 *)self)[0x20]) {
     case 0:
-        *(float *)(self + 0x2C) = *(float *)(*(char **)(self + 0x24) + 0x24) * g_controller_scale;
+        self->scale = *(float *)(self->pclass + 0x24) * g_controller_scale;
         ((L02_PathState *)state)->f24 = 1;
         ((L02_PathState *)state)->f20 = 1; ((L02_PathState *)state)->f30 = 1.5f; ((L02_PathState *)state)->f84 = 0.05f;
         ((L02_PathState *)state)->f54 = 0.2f; ((L02_PathState *)state)->f50 = 0.825f; ((L02_PathState *)state)->f5c = ((L02_PathState *)state)->f58 = 0.4f;
@@ -54,11 +55,11 @@ void UpdatePathFollowerAI(char *self) {
         ((L02_PathState *)state)->f88 |= 1; ((L02_PathState *)state)->f8c = ((L02_PathState *)state)->f394; ((L02_PathState *)state)->f9c = state + 0x190;
         ((L02_PathState *)state)->f174 = 4; ((L02_PathState *)state)->f178 = 12;
         *(short *)(state + 0x3B6) = path_build_route_nodes(self, *(int *)(state + 0x390), state + 0x290, 8);
-        ((u8 *)self)[0x20] = 1; ((u8 *)self)[0x30] = 0x80; *(u16 *)(self + 0x34) |= 0x1000;
+        ((u8 *)self)[0x20] = 1; ((u8 *)self)[0x30] = 0x80; self->flags |= 0x1000;
         break;
     case 1:
         if (flag_set_first_pending((u8 *)self) && ((u8 *)self)[0x43] != math_random_int_below(2)) anim_start_blended(self, math_random_int_below(2), 0, 10);
-        if (*(int *)(state + 0x3C0) < (int)*(u16 *)(self + 0x96)) moby_set_state((u8 *)self, 2, -1);
+        if (*(int *)(state + 0x3C0) < (int)self->state_time) moby_set_state((u8 *)self, 2, -1);
         break;
     case 4:
         if (flag_set_first_pending((u8 *)self)) {
@@ -75,7 +76,7 @@ void UpdatePathFollowerAI(char *self) {
             path_enemy_pick_patrol_point(self, state + 0x3A0);
         }
         enemy_follow_path_toward_point(self, (int)(state + 0x3A0));
-        if ((*(u32 *)(state + 0xE4) & 0x80) || *(u16 *)(self + 0x96) >= 300) moby_set_state((u8 *)self, 1, -1);
+        if ((*(u32 *)(state + 0xE4) & 0x80) || self->state_time >= 300) moby_set_state((u8 *)self, 1, -1);
         break;
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
@@ -84,18 +85,18 @@ void UpdatePathFollowerAI(char *self) {
             path_enemy_pick_patrol_point(self, state + 0x3A0);
         }
         enemy_follow_path_toward_point(self, (int)(state + 0x3A0));
-        if (*(u16 *)(self + 0x96) >= 420) moby_set_state((u8 *)self, 1, -1);
+        if (self->state_time >= 420) moby_set_state((u8 *)self, 1, -1);
         break;
     case 5:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 7) anim_start_blended(self, 7, 0, 10);
             *(short *)(state + 0x3B4) = 0;
         }
-        slope = FastVecDot(self + 0xC0, state + 0x140);
+        slope = FastVecDot(self->rot_rows, state + 0x140);
         if (slope < -0.033333335f) { if (((u8 *)self)[0x43] != 10) anim_start_blended(self, 10, 0, 10); }
         else if (slope > 0.033333335f) { if (((u8 *)self)[0x43] != 9) anim_start_blended(self, 9, 0, 10); }
         else if (((u8 *)self)[0x43] != 7) anim_start_blended(self, 7, 0, 10);
-        moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero_state.position_80.f[0] - *(float *)(self + 0x10), g_hero_state.position_80.f[1] - *(float *)(self + 0x14)));
+        moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero_state.position_80.f[0] - self->position[0], g_hero_state.position_80.f[1] - self->position[1]));
         pushable_moby_update(self, state + 0x140, 0.7f, 0.5f, 0.1f, *(int *)(state + 0x394));
         path_enemy_refresh_timer(self);
         if (flag_is_third_pending_set((u8 *)self)) {
@@ -106,28 +107,28 @@ void UpdatePathFollowerAI(char *self) {
         break;
     case 6:
         if (flag_set_first_pending((u8 *)self) && ((u8 *)self)[0x43] != 13) anim_start_blended(self, 13, 0, 10);
-        moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero_state.position_80.f[0] - *(float *)(self + 0x10), g_hero_state.position_80.f[1] - *(float *)(self + 0x14)));
+        moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero_state.position_80.f[0] - self->position[0], g_hero_state.position_80.f[1] - self->position[1]));
         path_enemy_refresh_timer(self);
         break;
     case 7:
-        FastVecAdd(self + 0x10, self + 0x10, state + 0xF0);
+        FastVecAdd(self->position, self->position, state + 0xF0);
         *(float *)(state + 0xF8) -= g_controller_rotate_rate * 0.00027777778f;
         path_enemy_refresh_timer(self);
-        if (IsPointInCuboid(self + 0x10, *(int *)(state + 0x398))) {
+        if (IsPointInCuboid(self->position, *(int *)(state + 0x398))) {
             length = vec_length_xy(state + 0xF0); if (length > 0.016666668f) length = 0.016666668f;
             vec_set_length_xy(state + 0xF0, state + 0xF0, length);
         }
-        qcopy(&point,self + 0x10); point.f[2] += 0.5f;
+        qcopy(&point,self->position); point.f[2] += 0.5f;
         if (coll_test_point(&point, 0, 0.5f, self)) {
-            qcopy(self + 0x10,&g_surface_hit.point); *(float *)(self + 0x18) -= 0.5f;
+            qcopy(self->position,&g_surface_hit.point); self->position[2] -= 0.5f;
             vec_scale_to_length(&g_surface_hit.normal, &g_surface_hit.normal, 1);
             if (FastVecDot(&g_surface_hit.normal, state + 0xF0) < 0) {
                 reflect_vector(state + 0xF0, state + 0xF0, &g_surface_hit.normal);
                 FastVecScale(state + 0xF0, state + 0xF0, 0.5f);
             }
             if (g_surface_hit.normal.f[2] >= 0.95f) {
-                *(u16 *)(self + 0x34) |= 0x1000; moby_set_state((u8 *)self, 1, 0);
-                qzero(state + 0xF0); qcopy(state + 0x150,self + 0x10);
+                self->flags |= 0x1000; moby_set_state((u8 *)self, 1, 0);
+                qzero(state + 0xF0); qcopy(state + 0x150,self->position);
                 vec_clear_128((Quad *)(state + 0x140));
             }
         }
@@ -135,7 +136,7 @@ void UpdatePathFollowerAI(char *self) {
     }
     if (((u8 *)self)[0x31]) {
         *(float *)(state + 0x3B0) = FastAddRotations(*(float *)(state + 0x3B0), g_controller_spin_rate * 0.0002908882452175021f);
-        *(int *)(self + 0x78) = PulseColor(g_pulse_color_pair[0], g_pulse_color_pair[1], *(float *)(state + 0x3B0));
+        self->glow_color = PulseColor(g_pulse_color_pair[0], g_pulse_color_pair[1], *(float *)(state + 0x3B0));
     }
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {
         step = *(int *)(state + 0x3C4);
@@ -146,5 +147,5 @@ void UpdatePathFollowerAI(char *self) {
             if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) *(int *)(state + 0x3C4) = step;
         }
     }
-    ++*(u16 *)(self + 0x96);
+    ++self->state_time;
 }

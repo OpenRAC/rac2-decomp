@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Update a rising platform and retire it near either endpoint. */
 extern void anim_start_immediate(char *, int, int);
 extern float FastDiffRots(float, float);
@@ -16,7 +18,7 @@ void oscillating_height_update(char *moby)
 {
     char *vars = *(char **)(moby + 0x68);
     int advance;
-    char *parent;
+    Moby *parent;
     float wave;
     if (vars == 0)
         return;
@@ -30,7 +32,7 @@ void oscillating_height_update(char *moby)
     advance = 1;
     if (*(int *)vars > 0) {
         parent = g_moby_l06_table + (*(int *)vars << 8);
-        if (parent != 0 && *(unsigned char *)(*(char **)(parent + 0x68) + 0x14) != 0)
+        if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }
     if (FastDiffRots(*(float *)(vars + 0xc), 0.0f) < g_oscillation_speed * 0.00029088824521750211716f ||

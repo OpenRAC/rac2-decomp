@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
 extern void FastVecScale(void *,void *,float);
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
@@ -20,25 +21,25 @@ extern char g_destructible_smoke_params_a[] SDATA(D_L16_001B1BE0);
 extern int g_destructible_smoke_group_bit __attribute__((sda));
 
 /* Runs a destructible object: it smokes, then bursts into sparks and fire when destroyed, then keeps puffing for a while. */
-void destructible_smoke_burst_update_pal(char *moby)
+void destructible_smoke_burst_update_pal(Moby *moby)
 {
     Vector128 position[1],velocity[1],zero[1];
-    int *state=*(int **)(moby+0x68);
+    int *state=moby->pvars;
     *(Vector128 *)position=0;
     *(Vector128 *)velocity=0;
     ((float *)position)[0]=13.0f;
     ((float *)position)[2]=15.0f;
     ((float *)velocity)[0]=0.20000002f;
     ((float *)velocity)[2]=0.14000002f;
-    switch(*(unsigned char *)(moby+0x20)) {
+    switch(moby->state) {
     case 0:
         moby_set_state((unsigned char *)moby,1,-1);
         break;
     case 1:
-        FastVecScale(position,position,*(float *)(moby+0x2c));
-        state[1]=(int)part_spawn_object_following_effect(position,moby,0x28202080u,-1,1,2,0,0x60,*(float *)(moby+0x2c)*3780000.0f,0.75f);
+        FastVecScale(position,position,moby->scale);
+        state[1]=(int)part_spawn_object_following_effect(position,moby,0x28202080u,-1,1,2,0,0x60,moby->scale*3780000.0f,0.75f);
         if(moby_get_hit(moby,0x4010000u,0)!=0 && state[0]==0) moby_set_state((unsigned char *)moby,2,-1);
-        *(unsigned char *)(moby+0xa8)=0xff;
+        moby->hit_slot=0xff;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
@@ -48,9 +49,9 @@ void destructible_smoke_burst_update_pal(char *moby)
         SpawnExplosionEffects_pal(moby,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
         if(state[1]!=0) part_kill((void *)state[1]);
         moby_l00_spawn_child(moby,0x10f2,0);
-        *(int *)(moby+0x98)=0;
-        moby[0x31]=0;
-        *(unsigned short *)(moby+0x34)|=1;
+        moby->collision=0;
+        moby->in_view=0;
+        moby->flags|=1;
         state[2]=83;
         moby_set_state((unsigned char *)moby,3,-1);
         break;

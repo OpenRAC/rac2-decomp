@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_004221E8, the PAL copy of func_L12_0041CF10: the same C, where rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_0032C700 becomes func_PAL_L00_003FB330; scale D_L12_001B1DA0 / 2; wrap D_L12_001B1DA0 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
@@ -21,19 +22,19 @@ extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
 extern void DeleteMoby(void *);
 
 /* Waits for three linked mobys to be ready, lifts them all, then blows them up together and counts the break as saved progress (PAL: 50 Hz timings). */
-void three_child_break_controller_update_pal(u8 *self)
+void three_child_break_controller_update_pal(Moby *self)
 {
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     float push_vec[4];
     int ready;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0: {
         u16 object_id;
 
-        self[0x20] = 1;
-        *(float *)(state + 0x10) = *(float *)(self + 0x18);
-        object_id = *(u16 *)(self + 0xB2);
+        self->state = 1;
+        *(float *)(state + 0x10) = self->position[2];
+        object_id = (u16)self->uid;
         if (g_object_flags.flags[(s16)object_id])
             goto Destroy0;
         {
@@ -62,7 +63,7 @@ Destroy0:
             }
         }
         if (ready)
-            self[0x20] = 2;
+            self->state = 2;
         break;
     }
     case 4: {
@@ -71,14 +72,14 @@ Destroy0:
         u8 *base = g_moby_list_start;
 
         *(float *)(state + 0xC) += 0.002f;
-        *(float *)(self + 0x18) += *(float *)(state + 0xC);
+        self->position[2] += *(float *)(state + 0xC);
         links = (int *)state;
         for (i = 0; i < 3; i++) {
             if (links[i] != -1)
                 *(float *)((links[i] << 8) + (u32)base + 0x18) += *(float *)(state + 0xC);
         }
-        if (*(float *)(state + 0x10) + 8.0f < *(float *)(self + 0x18))
-            self[0x20] = 5;
+        if (*(float *)(state + 0x10) + 8.0f < self->position[2])
+            self->state = 5;
         break;
     }
     case 2:
@@ -92,9 +93,9 @@ Destroy0:
         u16 object_id;
 
         if (fast_dec_word_timer(state + 0x14)) {
-            *(int *)(self + 0x98) = 0;
-            *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
-            vec_scale_to_length(push_vec, self + 0xC0, -0.120000005f);
+            self->collision = 0;
+            self->flags = (self->flags | 0x41) & 0xEFFF;
+            vec_scale_to_length(push_vec, self->rot_rows, -0.120000005f);
             part_spawn_masked_debris_pal(self, 63, push_vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             links = (int *)state;
             for (i = 0; i < 3; i++, links++) {
@@ -106,7 +107,7 @@ Destroy0:
                     DeleteMoby(g_moby_list_start + (*links << 8));
                 }
             }
-            object_id = *(u16 *)(self + 0xB2);
+            object_id = (u16)self->uid;
             if (object_id & 1) {
                 u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
                 u8 packed = *counter;
@@ -148,7 +149,7 @@ Destroy0:
                 DeleteMoby(base + (*(int *)state << 8));
             }
         }
-        object_id = *(u16 *)(self + 0xB2);
+        object_id = (u16)self->uid;
         if (object_id & 1) {
             u8 *counter = (u8 *)(((s16)object_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
             u8 packed = *counter;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern int fast_dec_word_timer(void *);
 extern void snivelak_sync_child(u8 *);
@@ -16,26 +17,26 @@ extern float vec_distance_xy(void *, void *);
 extern u8 g_hero_l16_moby[];
 
 /* Updates the boss turret each frame: animates it and shoots at the hero when he is lined up (PAL). */
-void boss_turret_update_pal(u8 *moby)
+void boss_turret_update_pal(Moby *moby)
 {
     float delta[4];
     float pos[4];
     u8 query[0x30];
     u8 *state;
     u8 *hero;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     fast_dec_word_timer(state + 0x258);
-    if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
+    if (moby->state_time < 0xFFFF) ++moby->state_time;
     snivelak_sync_child(moby);
     if (!state[0x211]) AttachManipulator(moby, 7, state + 0x210);
     build_axis_rotation_quaternion(state + 0x220, 2, *(float *)(state + 0x26C));
     *(float *)(state + 0x26C) = fast_subtract_rotations(*(float *)(state + 0x26C), 0.49916422f);
     if (*(s32 *)(state + 0x2AC)) {
-        make_hit_descriptor(query, moby, 1, moby + 0xE0, 10.0f);
-        *(u16 *)(query + 0x1A) = *(u16 *)(moby + 0xAA);
-        *(TI128 *)pos = *(TI128 *)(moby + 0x10);
+        make_hit_descriptor(query, moby, 1, moby->rot_rows[2], 10.0f);
+        *(u16 *)(query + 0x1A) = (u16)moby->oclass;
+        *(TI128 *)pos = *(TI128 *)moby->position;
         pos[2] += 3.5f;
-        vec_scale_to_length(delta, moby + 0xC0, -1.3f);
+        vec_scale_to_length(delta, moby->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);
         hero = g_hero_l16_moby;
         if (math_fabs(*(float *)(hero + 0x88) - pos[2]) < 0.1f &&

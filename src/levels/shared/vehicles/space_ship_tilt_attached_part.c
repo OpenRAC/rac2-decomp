@@ -5,6 +5,7 @@
  * the twin: retail rebuilds the stack addresses after each quadword clear.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -25,10 +26,10 @@ extern int FastDecTimer(short *);
 extern void FastVecSub(void *, void *, void *);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. */
-void space_ship_tilt_attached_part(char *moby) {
+void space_ship_tilt_attached_part(Moby *moby) {
     TI128 direction[1], matrix[3], angles[1], scratch[1], rotation[3], align_dir[1];
     float angle, return_angle;
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     float target_angle;
     float accel;
     float brake;

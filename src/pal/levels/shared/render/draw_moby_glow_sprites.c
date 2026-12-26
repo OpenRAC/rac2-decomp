@@ -1,5 +1,6 @@
 /* func_PAL_L00_003FF050, the PAL copy of func_L00_003FA858: the same C, where the pvar 0x40 limit is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef float V4[4] __attribute__((aligned(16)));
 typedef int TI128 __attribute__((mode(TI)));
@@ -162,10 +163,10 @@ void draw_moby_glow_sprites_pal(u8 *self)
     f32 nx;
     f32 ny;
     s32 alpha;
-    u8 *moby = self;
+    Moby *moby = self;
 
-    pv = *(Pv **)(moby + 0x68);
-    FastVecSub(dir, moby + 0x10, g_camera_l00_position);
+    pv = moby->pvars;
+    FastVecSub(dir, moby->position, g_camera_l00_position);
     d = FastVecLength(dir);
     if (d != 0.0f) {
         FastVecScale(dir, dir, 1.0f / d);
@@ -178,7 +179,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
             fade = (d - 7.0f) * 0.25f;
         }
     }
-    dot = FastVecDot(dir, (f32 *)(moby + 0xC0));
+    dot = FastVecDot(dir, moby->rot_rows);
     a = IntToFloat(pv->t1C) * pv->k20;
     size = g_glow_size_min + (g_glow_size_max - g_glow_size_min) * a;
     if (pv->t1C < pv->n28) {
@@ -194,15 +195,15 @@ void draw_moby_glow_sprites_pal(u8 *self)
     } while (0);
 
     if (math_fabs(pv->ang[0]) > 0.00001f) {
-        math_build_axis_angle_quat(rot, (f32 *)(moby + 0xC0), pv->ang[0]);
-        vec_rotate_by_quaternion(m[1], (f32 *)(moby + 0xD0), rot);
-        vec_rotate_by_quaternion(m[2], (f32 *)(moby + 0xE0), rot);
+        math_build_axis_angle_quat(rot, moby->rot_rows, pv->ang[0]);
+        vec_rotate_by_quaternion(m[1], moby->rot_rows[1], rot);
+        vec_rotate_by_quaternion(m[2], moby->rot_rows[2], rot);
     } else {
-        qcopy(m[1], (f32 *)(moby + 0xD0));
-        qcopy(m[2], (f32 *)(moby + 0xE0));
+        qcopy(m[1], moby->rot_rows[1]);
+        qcopy(m[2], moby->rot_rows[2]);
     }
-    qcopy(m[3], (f32 *)(moby + 0x10));
-    FastVecScale(m[0], (f32 *)(moby + 0xC0), size);
+    qcopy(m[3], moby->position);
+    FastVecScale(m[0], moby->rot_rows, size);
     FastVecScale(m[1], m[1], size);
     FastVecScale(m[2], m[2], size);
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
@@ -224,15 +225,15 @@ void draw_moby_glow_sprites_pal(u8 *self)
     draw_world_quad(&q, 0, 0);
 
     if (math_fabs(pv->ang[0]) > 0.00001f) {
-        math_build_axis_angle_quat(rot, (f32 *)(moby + 0xC0), -pv->ang[0]);
-        vec_rotate_by_quaternion(m[1], (f32 *)(moby + 0xD0), rot);
-        vec_rotate_by_quaternion(m[2], (f32 *)(moby + 0xE0), rot);
+        math_build_axis_angle_quat(rot, moby->rot_rows, -pv->ang[0]);
+        vec_rotate_by_quaternion(m[1], moby->rot_rows[1], rot);
+        vec_rotate_by_quaternion(m[2], moby->rot_rows[2], rot);
     } else {
-        qcopy(m[1], (f32 *)(moby + 0xD0));
-        qcopy(m[2], (f32 *)(moby + 0xE0));
+        qcopy(m[1], moby->rot_rows[1]);
+        qcopy(m[2], moby->rot_rows[2]);
     }
-    qcopy(m[3], (f32 *)(moby + 0x10));
-    FastVecScale(m[0], (f32 *)(moby + 0xC0), size);
+    qcopy(m[3], moby->position);
+    FastVecScale(m[0], moby->rot_rows, size);
     FastVecScale(m[1], m[1], size);
     FastVecScale(m[2], m[2], size);
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
@@ -256,15 +257,15 @@ void draw_moby_glow_sprites_pal(u8 *self)
     b = pack_alpha(to_int(a));
     q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = b | 0xFFFFFF;
     if (math_fabs(pv->ang[1]) > 0.00001f) {
-        math_build_axis_angle_quat(rot, (f32 *)(moby + 0xC0), pv->ang[1]);
-        vec_rotate_by_quaternion(m[1], (f32 *)(moby + 0xD0), rot);
-        vec_rotate_by_quaternion(m[2], (f32 *)(moby + 0xE0), rot);
+        math_build_axis_angle_quat(rot, moby->rot_rows, pv->ang[1]);
+        vec_rotate_by_quaternion(m[1], moby->rot_rows[1], rot);
+        vec_rotate_by_quaternion(m[2], moby->rot_rows[2], rot);
     } else {
-        qcopy(m[1], (f32 *)(moby + 0xD0));
-        qcopy(m[2], (f32 *)(moby + 0xE0));
+        qcopy(m[1], moby->rot_rows[1]);
+        qcopy(m[2], moby->rot_rows[2]);
     }
     scale = size * 1.5f;
-    FastVecScale(m[0], (f32 *)(moby + 0xC0), scale);
+    FastVecScale(m[0], moby->rot_rows, scale);
     FastVecScale(m[1], m[1], scale);
     FastVecScale(m[2], m[2], scale);
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
@@ -290,17 +291,17 @@ void draw_moby_glow_sprites_pal(u8 *self)
     q.uv[2][1] = 0.0f;
     q.uv[3][0] = 1.0f;
     q.uv[3][1] = 1.0f;
-    qcopy(basis[3], (f32 *)(moby + 0x10));
+    qcopy(basis[3], moby->position);
     if (math_fabs(pv->ang[2]) > 0.00001f) {
-        math_build_axis_angle_quat(rot, (f32 *)(moby + 0xC0), pv->ang[2]);
-        vec_rotate_by_quaternion(m[1], (f32 *)(moby + 0xD0), rot);
-        vec_rotate_by_quaternion(m[2], (f32 *)(moby + 0xE0), rot);
+        math_build_axis_angle_quat(rot, moby->rot_rows, pv->ang[2]);
+        vec_rotate_by_quaternion(m[1], moby->rot_rows[1], rot);
+        vec_rotate_by_quaternion(m[2], moby->rot_rows[2], rot);
     } else {
-        qcopy(m[1], (f32 *)(moby + 0xD0));
-        qcopy(m[2], (f32 *)(moby + 0xE0));
+        qcopy(m[1], moby->rot_rows[1]);
+        qcopy(m[2], moby->rot_rows[2]);
     }
     scale = size * 1.25f;
-    FastVecScale(m[0], (f32 *)(moby + 0xC0), scale);
+    FastVecScale(m[0], moby->rot_rows, scale);
     FastVecScale(m[1], m[1], scale);
     FastVecScale(m[2], m[2], scale);
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
@@ -311,15 +312,15 @@ void draw_moby_glow_sprites_pal(u8 *self)
     draw_world_quad(&q, 0, 0);
 
     if (math_fabs(pv->ang[3]) > 0.00001f) {
-        math_build_axis_angle_quat(rot, (f32 *)(moby + 0xC0), pv->ang[3]);
-        vec_rotate_by_quaternion(m[1], (f32 *)(moby + 0xD0), rot);
-        vec_rotate_by_quaternion(m[2], (f32 *)(moby + 0xE0), rot);
+        math_build_axis_angle_quat(rot, moby->rot_rows, pv->ang[3]);
+        vec_rotate_by_quaternion(m[1], moby->rot_rows[1], rot);
+        vec_rotate_by_quaternion(m[2], moby->rot_rows[2], rot);
     } else {
-        qcopy(m[1], (f32 *)(moby + 0xD0));
-        qcopy(m[2], (f32 *)(moby + 0xE0));
+        qcopy(m[1], moby->rot_rows[1]);
+        qcopy(m[2], moby->rot_rows[2]);
     }
-    qcopy(m[3], (f32 *)(moby + 0x10));
-    FastVecScale(m[0], (f32 *)(moby + 0xC0), size);
+    qcopy(m[3], moby->position);
+    FastVecScale(m[0], moby->rot_rows, size);
     FastVecScale(m[1], m[1], size);
     FastVecScale(m[2], m[2], size);
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
@@ -331,9 +332,9 @@ void draw_moby_glow_sprites_pal(u8 *self)
 
     c = alpha | 0xFFFFFF;
     q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = c;
-    FastVecSub(rot, g_camera_l00_position, (f32 *)(moby + 0x10));
+    FastVecSub(rot, g_camera_l00_position, moby->position);
     vec_scale_to_length(rot, rot, 0.25f);
-    FastVecAdd(m[3], (f32 *)(moby + 0x10), rot);
+    FastVecAdd(m[3], moby->position, rot);
     gravity_get_up_direction(basis[3], basis[4], 1);
     FastVecSub(basis[0], g_camera_l00_position, m[3]);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
@@ -402,7 +403,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     draw_world_quad(&q, 0, 0);
 
     if (FastDecTimer(&pv->t36) == 0) {
-        gfx_project_world_point_to_screen(v140, (f32 *)(moby + 0x10));
+        gfx_project_world_point_to_screen(v140, moby->position);
         if (v140[0] >= 28492.0f && v140[0] <= 37082.0f && v140[1] >= 28492.0f && v140[1] <= 37082.0f) {
             f32 h;
             inv = 0.000116414434f;
@@ -450,10 +451,10 @@ void draw_moby_glow_sprites_pal(u8 *self)
                 FastVecCross(v180, dir, v150);
                 vec_scale_to_length(v180, v180, g_glow_range_max);
                 FastVecAdd(v190, g_camera_l00_position, v170);
-                FastVecSub(v1A0, v190, (f32 *)(moby + 0x10));
+                FastVecSub(v1A0, v190, moby->position);
                 FastVecAdd(&q.corner[0], v190, v180);
                 FastVecSub(&q.corner[1], v190, v180);
-                FastVecAdd(v190, (f32 *)(moby + 0x10), v150);
+                FastVecAdd(v190, moby->position, v150);
                 FastVecAdd(v190, v1A0, v190);
                 FastVecScale(v180, v180, k);
                 FastVecAdd(&q.corner[2], v190, v180);
@@ -480,7 +481,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
         q.uv[2][1] = 0.0f;
         q.uv[3][0] = 1.0f;
         q.uv[3][1] = 1.0f;
-        FastVecSub(v140, (f32 *)(moby + 0x10), g_camera_l00_position);
+        FastVecSub(v140, moby->position, g_camera_l00_position);
         vec_scale_to_length(v150, v140, 0.1f);
         FastVecAdd(v160, g_camera_l00_position, v150);
         FastVecCross(v170, v140, basis[4]);
@@ -500,7 +501,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
         f32 sz;
         k = IntToFloat(pv->t40) * pv->k44;
         sz = g_glow_sprite_size_min + (g_glow_sprite_size_max - g_glow_sprite_size_min) * k;
-        FastVecSub(v140, (f32 *)(moby + 0x10), g_camera_l00_position);
+        FastVecSub(v140, moby->position, g_camera_l00_position);
         vec_scale_to_length(v140, v140, 0.3f);
         FastVecAdd(v150, g_camera_l00_position, v140);
         gfx_init_quad_packet_state(&q, g_glow_texture_front, 1, 0x80);

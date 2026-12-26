@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -26,13 +27,13 @@ extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, int, void *, float);
 
 /* Ends the hero's ride on a vehicle: frees the vehicle's effects, resets the hero's state and places the hero on the ground in front of the vehicle. */
-void vehicle_end_ride_pal(u8 *vehicle)
+void vehicle_end_ride_pal(Moby *vehicle)
 {
     u8 *vars;
     u8 *hero;
     L08Scratch spot;
 
-    vars = *(u8 **)(vehicle + 0x68);
+    vars = vehicle->pvars;
     script_queue_keyed_request(*(void **)(vars + 0x198), *(void **)(vars + 0x1A0));
     level_set_game_state_pair_pal(0, 0, 1);
     hero = g_hero_state;
@@ -50,8 +51,8 @@ void vehicle_end_ride_pal(u8 *vehicle)
     spot.s.scale = 0.0f;
     vec_scale_to_length((char *)&spot, (char *)&spot, 2.5f);
     spot.s.scale = 0.7f;
-    FastVecAdd((char *)&spot, (char *)(vehicle + 0x10), (char *)&spot);
-    *(u32 *)(vehicle + 0x98) = 0;
+    FastVecAdd((char *)&spot, (char *)vehicle->position, (char *)&spot);
+    vehicle->collision = 0;
     if (CollLine(hero + 0x80, (char *)&spot, 2, (void *)*(u32 *)(hero + 0x2290), 0) != 0) {
         qcopy(&spot, &g_collision_l08_hit_point);
         if (coll_test_point((char *)&spot, 2, (void *)*(u32 *)(hero + 0x2290), 0.4f) != 0) {
@@ -59,7 +60,7 @@ void vehicle_end_ride_pal(u8 *vehicle)
         }
     }
     qcopy(g_hero_position, &spot);
-    *(u32 *)(vehicle + 0x98) = *(u32 *)((u8 *)*(u32 **)(vehicle + 0x24) + 0x10);
+    vehicle->collision = *(u32 *)((u8 *)vehicle->pclass + 0x10);
     *(u32 *)((u8 *)*(u32 **)(g_hero_position + 0x2210) + 0x9C) = 0;
 }
 

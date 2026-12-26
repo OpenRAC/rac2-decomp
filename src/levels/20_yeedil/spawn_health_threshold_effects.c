@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L20_0039D880 sheds damage effects as health falls below each threshold (compare
    func_002B3380). Its unit is built with -g: retail has the two nops -g leaves before the
@@ -18,8 +19,8 @@ extern void moby_fade_out_update(unsigned char *);
 extern char g_hero_l20_extra_state[];
 
 /* Drops pieces off the trooper as its health falls, and removes its parts when it is out of health. */
-void SpawnHealthThresholdEffects(char *self) {
-    char *state = *(char **)(self + 0x68);
+void SpawnHealthThresholdEffects(Moby *self) {
+    char *state = self->pvars;
     float buf[4];
     int i;
     unsigned int threshold;
@@ -71,7 +72,7 @@ void SpawnHealthThresholdEffects(char *self) {
         if (*(char **)(state + 0x254) != 0) {
             DeleteMoby(*(char **)(state + 0x254));
             *(char **)(state + 0x254) = 0;
-            qcopy(buf, self + 0x10);
+            qcopy(buf, self->position);
             buf[2] += 1.0f;
             SpawnExplosion(buf, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 0.5f, 20.0f, 1, 0, 0, 0);
         }

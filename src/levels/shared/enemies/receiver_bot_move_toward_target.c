@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
 typedef union { u8 b[0x100]; s16 h[0x80]; int i[0x40]; float f[0x40]; } Obj;
@@ -19,10 +20,10 @@ extern int enemy_try_notice_player(void *);
 extern int func_001163B0(void);
 extern void SetDeathBits(void *, int, int);
 /* Moves the enemy each frame: it heads for its target or wanders when it has none, and drops into its fall state if it sinks too low. It also holds a linked helper object still while it does this. */
-void receiver_bot_move_toward_target(u8 *moby) {
+void receiver_bot_move_toward_target(Moby *moby) {
     float scaled_vec[4] __attribute__((aligned(16)));
     float aim_vec[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float saved_limit, saved_rate;
     int helper_index = *(int *)(vars + 0x3B4);
     if (helper_index != -1) {
@@ -30,10 +31,10 @@ void receiver_bot_move_toward_target(u8 *moby) {
         if (((Obj *)helper)->h[0xAA/2] == 0x114D /* moby class 4429 */ && ((Obj *)helper)->b[0x20] != 0xFE && ((Obj *)helper)->b[0x20] != 0xFD)
             ((Obj *)helper)->i[0x98/4] = 0;
     }
-    if (moby[0x95] == 13) {
+    if (moby->behavior == 13) {
         vec_scale_to_length(scaled_vec, g_moby_l18_table + (*(int *)(vars+0x3B4)<<8) + 0xC0, 5.0f);
         add_vectors(aim_vec, scaled_vec, g_moby_l18_table + (*(int *)(vars+0x3B4)<<8) + 0x10);
-        scaled_vec[2] = *(float *)(moby+0x18);
+        scaled_vec[2] = moby->position[2];
         *(float *)(vars+0x128) *= 10.0f;
         *(float *)(vars+0x120) *= 10.0f;
         saved_limit = *(float *)(vars+0x110);
@@ -49,7 +50,7 @@ void receiver_bot_move_toward_target(u8 *moby) {
     } else {
         if (*(int *)(vars+0x38C) != -1) {
             if (ref_L18_00428AE8_01(moby, *(int *)(vars+0x38C))) {
-                switch (moby[0x95]) {
+                switch (moby->behavior) {
                 case 5:
                     if (vars[0x399] & 2) vars[0x399] = 0;
                     moby_set_path(moby, *(int *)(vars+0x374), -1);
@@ -63,27 +64,27 @@ void receiver_bot_move_toward_target(u8 *moby) {
                         moby_start_or_forward_anim(moby,2,0,10.0f);
                         moby_set_state(moby,4,6);
                     }
-                    if (*(s16 *)(moby+0xAA) != 0xEC0 /* moby class 3776 */) enemy_try_notice_player(moby);
+                    if (moby->oclass != 0xEC0 /* moby class 3776 */) enemy_try_notice_player(moby);
                     break;
                 case 2:
                     moby_toggle_anim_helper(moby);
-                    if (moby[0x60] & 2) {
+                    if (moby->anim_flags & 2) {
                         moby_start_or_forward_anim(moby,func_001163B0() & 1,0,10.0f);
                         moby_set_state(moby,2,-1);
                     }
                     break;
                 }
             }
-                if (*(s16 *)(moby+0xAA) == 0xEC0 /* moby class 3776 */ && (unsigned)(moby[0x95]-5) < 2) {
-                    if (vec_distance_xy(moby+0x10, *(u8 **)(vars+0x230)+0x10) < *(float *)(vars+0x3A0)) {
+                if (moby->oclass == 0xEC0 /* moby class 3776 */ && (unsigned)(moby->behavior-5) < 2) {
+                    if (vec_distance_xy(moby->position, *(u8 **)(vars+0x230)+0x10) < *(float *)(vars+0x3A0)) {
                         *(int *)(vars+0x38C) = -1;
                         moby_set_state(moby,4,6);
                     }
                 }
                 goto restore;
 
-        } else if (moby[0x95] == 6) {
-            if (moby[0x20] == moby[0x95]) moby_l01_turn_toward_target(moby,vars+0x220);
+        } else if (moby->behavior == 6) {
+            if (moby->state == moby->behavior) moby_l01_turn_toward_target(moby,vars+0x220);
             else {
                 moby_turn_toward_target_and_step(moby,vars+0x220,0.0f);
                 enemy_try_notice_player(moby);
@@ -97,7 +98,7 @@ wander:
                 moby_set_state(moby,2,-1);
             }
         }
-        if (*(float *)(moby+0x18) < *(float *)(vars+0x90)) {
+        if (moby->position[2] < *(float *)(vars+0x90)) {
             SetDeathBits(moby,0,3);
             moby_set_state(moby,12,10);
         }

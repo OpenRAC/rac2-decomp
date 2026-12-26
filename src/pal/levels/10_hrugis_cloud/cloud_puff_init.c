@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef float f32;
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
@@ -32,19 +27,19 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* Sets the cloud puff up: the builder's record gets state 2, the effect is
    started, the object's own state and flags are written and its timer is set. */
-void cloud_puff_init_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void cloud_puff_init_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
 
     *(s32 *)(motion + 0x148) = 2;
     func_0037CCB0(moby, 1);
     *(s32 *)(vars + 0x268) = -1;
     *(f32 *)(vars + 0x180) = 2.0f;
-    moby[0x20] = 1;
-    moby[0x30] = 0xFF;
-    *(u16 *)(moby + 0x32) = 0x1FF;
-    *(u16 *)(moby + 0x34) |= 0x100;
-    *(f32 *)(moby + 0x2C) = 0.16f;
+    moby->state = 1;
+    moby->update_dist = 0xFF;
+    moby->draw_dist = 0x1FF;
+    moby->flags |= 0x100;
+    moby->scale = 0.16f;
 }
 
 

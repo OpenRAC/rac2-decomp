@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The screen rectangle is one array: an element read with an offset is two instructions and
    never fills a slot. The scroll word's pointer is set outside the inner loop: loop hoists it, it
@@ -14,8 +15,8 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
 
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture. */
-void gfx_draw_fading_tile_grid(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void gfx_draw_fading_tile_grid(Moby *moby) {
+    char *vars = moby->pvars;
     float screen_size[2];
     unsigned long packet;
     int columns, rows, i, j;

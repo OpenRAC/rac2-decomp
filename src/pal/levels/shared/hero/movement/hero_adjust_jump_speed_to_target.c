@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void *moby_get_vars_word_18(unsigned int);
 extern float fast_arc_tan(float, float);
@@ -12,7 +13,7 @@ extern int math_solve_quadratic(float *, float *, float, float, float);
 extern int g_frame_l07_counter __attribute__((sda));
 
 /* Tunes the speed of an object's jump so it lands at the right place. Returns 1 once the jump has ended. */
-int hero_adjust_jump_speed_to_target_pal(unsigned char *object, float lower, float target, float upper)
+int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target, float upper)
 {
     float roots[2];
     char *control = (char *)moby_get_vars_word_18((unsigned int)object);
@@ -24,7 +25,7 @@ int hero_adjust_jump_speed_to_target_pal(unsigned char *object, float lower, flo
         moby_start_effect_from_entry((int)object, fast_arc_tan(*(float *)(control + 0xa0), *(float *)(control + 0xa4)));
     coll_find_ground_below_object(object, control, 64.0f);
     current = moby_get_anim_value((char *)object);
-    if (object[0x42] == object[0x43] && lower <= current && current <= upper) {
+    if (object->seq == object->next_seq && lower <= current && current <= upper) {
         float remaining;
         *(float *)(control + 0xa8) -= *(float *)(control + 0x2c);
         hero_set_control_motion_and_step((char *)object, control + 0xa0);
@@ -34,12 +35,12 @@ int hero_adjust_jump_speed_to_target_pal(unsigned char *object, float lower, flo
             float change = target - current;
             change += change;
             change /= frames;
-            *(float *)(object + 0x48) = change;
-        } else if (*(float *)(object + 0x18) > *(float *)(control + 0x90)) {
+            object->anim_speed = change;
+        } else if (object->position[2] > *(float *)(control + 0x90)) {
             float gravity = *(float *)(control + 0x2c) * -0.5f;
             int count = math_solve_quadratic(roots, roots + 1, gravity,
                         remaining - gravity,
-                        *(float *)(object + 0x18) - *(float *)(control + 0x90));
+                        object->position[2] - *(float *)(control + 0x90));
             float change;
             remaining = 5e+02f;
             if (count > 0 && roots[0] > 0.0f && roots[0] < 60.0f)
@@ -47,21 +48,21 @@ int hero_adjust_jump_speed_to_target_pal(unsigned char *object, float lower, flo
             change = upper - current;
             change += change;
             change /= remaining;
-            *(float *)(object + 0x48) = change;
+            object->anim_speed = change;
         } else {
-            *(float *)(object + 0x18) = *(float *)(control + 0x90);
-            *(float *)(object + 0x48) = 1.0f;
+            object->position[2] = *(float *)(control + 0x90);
+            object->anim_speed = 1.0f;
         }
-        if (*(float *)(object + 0x48) > 5.0f)
-            *(float *)(object + 0x48) = 5.0f;
-        else if (*(float *)(object + 0x48) < 0.0f)
-            *(float *)(object + 0x48) = 0.0f;
+        if (object->anim_speed > 5.0f)
+            object->anim_speed = 5.0f;
+        else if (object->anim_speed < 0.0f)
+            object->anim_speed = 0.0f;
     } else {
-        *(float *)(object + 0x48) = 1.0f;
+        object->anim_speed = 1.0f;
     }
-    if (object[0x60] & 2) {
+    if (object->anim_flags & 2) {
         Quad *motion = (Quad *)(control + 0xa0);
-        *(float *)(object + 0x18) = *(float *)(control + 0x90);
+        object->position[2] = *(float *)(control + 0x90);
         qzero(motion);
         return 1;
     }

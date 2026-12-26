@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L07_003F4578 reads its parameters through $gp, so it has a -G8 unit of its own.
    D_L07_001B0E78_4 is the absolute (macro) form of D_L07_001B0E78's address; retail
@@ -58,11 +59,11 @@ extern f32 g_ring_edge_param_b;
 
 /* Sample a closed ring, perform its collision passes, then emit its particles. */
 /* Draws a ring-shaped wave around the object, hurts whatever it touches and throws sparks off the ring. */
-void UpdateCollisionRing(u8 *object)
+void UpdateCollisionRing(Moby *object)
 {
     Frame frame;
-    u8 *state = *(u8 **)(object + 0x68);
-    u8 *position = object + 0x10;
+    u8 *state = object->pvars;
+    u8 *position = object->position;
     s32 i, j, k, segment, next, size, count;
     u32 color0, color1, color;
     f32 angle, life, step;
@@ -74,7 +75,7 @@ void UpdateCollisionRing(u8 *object)
         frame.points[i].f[2] = 0.0f;
         if (*(u8 **)(state + 0x20) != 0)
             matrix_mul_vec3(&frame.points[i], &frame.points[i], *(u8 **)(state + 0x20) + 0xC0);
-        FastVecAdd(&frame.points[i], &frame.points[i], object + 0x10);
+        FastVecAdd(&frame.points[i], &frame.points[i], object->position);
         frame.points[i].f[3] = g_ring_edge_param_a;
     }
     qcopy(&frame.points[32], &frame.points[0]);
@@ -82,7 +83,7 @@ void UpdateCollisionRing(u8 *object)
         make_hit_descriptor(&frame.work.query, object, 1, g_default_hit_direction, *(f32 *)(state + 0x34));
         frame.work.query.type = 0;
         frame.work.query.count = 1;
-        frame.work.query.classId = *(u16 *)(object + 0xAA);
+        frame.work.query.classId = (u16)object->oclass;
         CollLine(&frame.points[j], &frame.points[j + 1], 9, object, &frame.work.query);
     }
     color0 = FastTweenColor(g_ring_color_a & 0xFFFFFF, g_ring_color_a, *(f32 *)(state + 0x28));

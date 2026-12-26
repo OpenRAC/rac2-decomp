@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_debris_sprite_a __attribute__((sda));
 extern s32 g_debris_sprite_b __attribute__((sda));
 extern f32 g_debris_color_a_base __attribute__((sda));
@@ -33,11 +34,11 @@ extern u8 *part_spawn_trail(void *, void *, void *, s32, s32, s32, s32, s32, s32
 extern s32 func_001163B0(void);
 /* Sprays two bursts of trail particles along the direction stored at the start of the moby's
    pvars: a tight, rising burst and then a wider, more scattered one. */
-void part_spawn_debris_burst(u8 *moby) {
+void part_spawn_debris_burst(Moby *moby) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
     f32 position[4] __attribute__((aligned(16)));
-    u8 *pvars = *(u8 **)(moby+0x68);
+    u8 *pvars = moby->pvars;
     f32 yaw, pitch, speed, angle;
     s32 i, color_a, color_b, color_c;
     u8 *particle;
@@ -46,7 +47,7 @@ void part_spawn_debris_burst(u8 *moby) {
     yaw=fast_arc_tan(*(f32 *)pvars,*(f32 *)(pvars+4));
     pitch=-fast_arc_tan(vec_length_xy(pvars),*(f32 *)(pvars+8));
     for(i=0;i<g_debris_count_a;i++) {
-        qcopy(position,moby+0x10);
+        qcopy(position,moby->position);
         position[0]+=math_random_float_range(-0.065f,0.065f);
         position[1]+=math_random_float_range(-0.065f,0.065f);
         position[2]+=math_random_float_range(-0.065f,0.065f);
@@ -66,7 +67,7 @@ void part_spawn_debris_burst(u8 *moby) {
     velocity[3]=g_debris_second_vel_w;
     acceleration[3]=g_debris_second_accel_w;
     for(i=0;i<g_debris_count_b;i++) {
-        qcopy(position,moby+0x10);
+        qcopy(position,moby->position);
         position[0]+=math_random_float_range(-0.2f,0.2f);
         position[1]+=math_random_float_range(-0.2f,0.2f);
         position[2]+=math_random_float_range(-0.2f,0.2f);

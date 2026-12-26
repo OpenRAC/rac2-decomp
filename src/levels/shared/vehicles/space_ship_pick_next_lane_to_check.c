@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* Small-data unit for func_L22_003A4938: the five-slot table at $gp+0x3C0
  * (20 bytes, hence the assembler's -G32) and the current slot right after it,
@@ -34,12 +35,12 @@ static inline int SlotAt(int i) {
  * last points of the slot's record, and the slot is marked spent once
  * func_L22_003A2780 accepts both pairs. */
 /* Picks the next flight lane that has not been checked yet and tests whether it is clear to fly along. */
-void space_ship_pick_next_lane_to_check(char *moby) {
+void space_ship_pick_next_lane_to_check(Moby *moby) {
     float left_start[4], right_start[4], left_end[4], right_end[4], right_offset[4], left_offset[4], direction[4], start_up[4], end_up[4], offset[4];
     char *vars;
     int previous_index = g_lane_check_index;
     char *lane_path;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     while (SlotAt(g_lane_check_index = (g_lane_check_index + 1) % g_space_ship_lane_count[0]) == -1) {
         if (previous_index == g_lane_check_index) return;
     }

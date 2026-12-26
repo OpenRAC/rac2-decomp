@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 typedef struct {
@@ -22,7 +23,6 @@ extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(int, float);
 extern float FastDiffRots(float, float);
 extern int moby_l01_turn_toward_target(char *, char *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, const void *, float);
 extern int PlayMobySound(int, int, char *);
@@ -32,10 +32,11 @@ extern int g_hero_vehicle_mode[] __attribute__((sda));
 extern int g_level_l20_progress_stage;
 
 /* Per-frame update of the Megacorp trooper: it picks a target, walks, turns and shoots, and breaks apart when it is hit. */
-void trooper_update(unsigned char *object) {
+void trooper_update(Moby *object) {
     Vector position, velocity;
-    unsigned char *state = *(unsigned char **)(object + 0x68);
-    unsigned char *child, *target;
+    unsigned char *state = object->pvars;
+    Moby *child;
+    Moby *target;
     unsigned long flags;
     int mode, code, hand;
     unsigned int tick;
@@ -56,11 +57,11 @@ void trooper_update(unsigned char *object) {
         DeleteMoby(object);
         return;
     }
-    mode = object[0x95];
+    mode = object->behavior;
     if (mode == 1) {
         flags = moby_dispatch_action_by_kind(object, (DispatchContext *)(state + 0x140));
         if ((flags & 1UL) == 1UL) {
-            position.q = *(Quadword *)(object + 0x10);
+            position.q = *(Quadword *)object->position;
             position.f[2] += 0.5f;
             SpawnExplosion(&position, 0, 25, 20, 20, 20, 45, 0, mode, 0, 0, 0, 0.5f, 20.0f);
             SetDeathBits(object, 0, 3);
@@ -70,12 +71,12 @@ void trooper_update(unsigned char *object) {
             trooper_play_anim_with_torso((char *)object, 0, 20, 0.0f);
         }
     }
-    code = object[0x20];
+    code = object->state;
     switch (code) {
     case 6:
         goto finished;
     case 2:
-        if (object[0x60] & 2) moby_set_state(object, 3, -1);
+        if (object->anim_flags & 2) moby_set_state(object, 3, -1);
         break;
     case 3:
         if (flag_set_first_pending(object)) {
@@ -85,10 +86,10 @@ void trooper_update(unsigned char *object) {
         }
         if (*(float *)(state + 0x11C) <= *(float *)(state + 0x84)) {
             unsigned char *aimTarget = *(unsigned char **)(state + 0x200);
-            angle = fast_arc_tan(*(float *)(aimTarget + 0x10) - *(float *)(object + 0x10),
-                                  *(float *)(aimTarget + 0x14) - *(float *)(object + 0x14));
+            angle = fast_arc_tan(*(float *)(aimTarget + 0x10) - object->position[0],
+                                  *(float *)(aimTarget + 0x14) - object->position[1]);
             moby_start_effect_from_entry((int)object, angle);
-            if (FastDiffRots(*(float *)(object + 0xF8), angle) < 0.05235988274216652f)
+            if (FastDiffRots(object->rot[2], angle) < 0.05235988274216652f)
                 moby_set_state(object, 4, -1);
         } else {
             moby_l01_turn_toward_target((char *)object, (char *)state + 0x260);
@@ -96,9 +97,9 @@ void trooper_update(unsigned char *object) {
         break;
     case 4:
         if (flag_set_first_pending(object)) trooper_play_anim_with_torso((char *)object, 10, 20, 0.0f);
-        *(float *)(state + 0x284) = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(object + 0x10),
-                                                *(float *)(state + 0x1F4) - *(float *)(object + 0x14));
-        tick = *(unsigned short *)(object + 0x96) % 20;
+        *(float *)(state + 0x284) = fast_arc_tan(*(float *)(state + 0x1F0) - object->position[0],
+                                                *(float *)(state + 0x1F4) - object->position[1]);
+        tick = object->state_time % 20;
         if (tick == 0 || tick == 10) {
             hand = tick == 0 ? 4 : 0;
             moby_transform_joint_to_world(*(char **)(hand + state + 0x258), 0, (char *)&position);
@@ -107,13 +108,13 @@ void trooper_update(unsigned char *object) {
             PlayMobySound(1, 0, *(char **)(state + 0x254));
             moby_spawn_aimed_effect(object, &velocity, &position, (float)state[0x34]);
         }
-        if (*(unsigned short *)(object + 0x96) > 120 || ((target = *(unsigned char **)(state + 0x280)) && (*(unsigned short *)(target + 0x34) & 1)))
+        if (object->state_time > 120 || ((target = *(unsigned char **)(state + 0x280)) && (target->flags & 1)))
             moby_set_state(object, 3, -1);
         break;
     }
     trooper_update_body((char *)object);
     child = *(unsigned char **)(state + 0x254);
-    if (child) *(int *)(child + 0x98) = *(int *)(*(unsigned char **)(child + 0x24) + 0x10);
+    if (child) child->collision = *(int *)(child->pclass + 0x10);
 finished:
     return;
 }

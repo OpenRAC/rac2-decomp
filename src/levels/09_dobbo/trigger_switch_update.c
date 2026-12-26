@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_frame_l09_counter MACRO_ADDR;
 extern char g_dobbo_target_point[];
@@ -11,7 +12,7 @@ typedef int Quadword __attribute__((mode(TI)));
 /* Decides whether the object is on (state 0: any of its four ids passes func_325E78 against one
    of two positions; state 1: always) and, when that changed or +0x20 is still clear, records it
    and passes it to the ids of both of its lists. */
-void trigger_switch_update(u8 *obj) {
+void trigger_switch_update(Moby *obj) {
     char *vars;
     s32 *second_list;
     s32 i;
@@ -21,15 +22,15 @@ void trigger_switch_update(u8 *obj) {
     Quadword buf;
 
     if (g_frame_l09_counter >= 5) {
-        vars = *(char **)(obj + 0x68);
-        obj[0x30] = 0xFF;
+        vars = obj->pvars;
+        obj->update_dist = 0xFF;
         flag = 0;
         if (*(s8 *)(vars + 0xBE) != 0) {
             qcopy(&buf, g_camera_l09_position);
         } else {
             qcopy(&buf, g_dobbo_target_point);
         }
-        state = obj[0x95];
+        state = obj->behavior;
         if (state == 0) {
             for (i = 0; i < 4; i++) {
                 v = ((s32 *)vars)[i];
@@ -48,20 +49,20 @@ void trigger_switch_update(u8 *obj) {
             }
         }
         if (flag) {
-            if (obj[0xBC] == 0)
+            if (obj->unk_BC == 0)
                 goto update;
         } else {
-            if (obj[0xBC] != 0)
+            if (obj->unk_BC != 0)
                 goto update;
         }
-        if (obj[0x20] != 0)
+        if (obj->state != 0)
             return;
 update:
         if (flag)
-            obj[0xBC] = 1;
+            obj->unk_BC = 1;
         else
-            obj[0xBC] = 0;
-        obj[0x20] = obj[0xBC] + 1;
+            obj->unk_BC = 0;
+        obj->state = obj->unk_BC + 1;
         second_list = (s32 *)(vars + 0x84);
         for (i = 0; i < 29; i++) {
             s32 id = ((s32 *)(vars + 0x10))[i];

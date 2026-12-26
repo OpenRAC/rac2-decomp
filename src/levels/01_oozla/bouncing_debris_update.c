@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -26,7 +27,7 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 extern void FastVecAdd(char *, char *, char *);
 
 /* Moves a bouncing piece of debris through the air. It bounces off surfaces and counts its bounces, then breaks up in a bigger way after 20. */
-void bouncing_l01_debris_update(char *object) {
+void bouncing_l01_debris_update(Moby *object) {
     struct {
         Vec velocity, normal, old, surface;
         struct {
@@ -39,8 +40,8 @@ void bouncing_l01_debris_update(char *object) {
             int enabled;
         } packet;
     } frame;
-    char *vars = *(char **)(object + 0x68);
-    char *position = object + 0x10;
+    char *vars = object->pvars;
+    char *position = object->position;
     char *hit;
     Collision *collision;
 
@@ -63,7 +64,7 @@ void bouncing_l01_debris_update(char *object) {
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(object + 0xAA);
+    frame.packet.class_id = (u16)object->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(vars + 0x14))++;
@@ -79,10 +80,10 @@ void bouncing_l01_debris_update(char *object) {
             model = reread->hit;
             if (*(int *)(model + 0x64) == g_debris_l01_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                 goto finish;
-            object[0xBC] = 1;
+            object->unk_BC = 1;
             {
                 void *source = &reread->point;
-                void *dest = object + 0x10;
+                void *dest = object->position;
                 qcopy(dest, source);
             }
             reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -92,18 +93,18 @@ void bouncing_l01_debris_update(char *object) {
             collision = &g_collision_l01_hit;
             if (collision->count <= 0)
                 goto finish;
-            object[0xBC] = 1;
+            object->unk_BC = 1;
             qcopy(position, &collision->point);
             reflect_vector(&frame.velocity, vars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
     } else if (fast_dec_word_timer(vars + 0x18)) {
-        object[0xBC] = 1;
+        object->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
-    if (*(unsigned char *)(object + 0xBC)) {
+    if (object->unk_BC) {
         table_clear_entry_flag(*(int *)(vars + 0x1C));
         if (*(int *)(vars + 0x14) < 20)
             part_spawn_big_explosion(object, &frame.velocity, &frame.normal);

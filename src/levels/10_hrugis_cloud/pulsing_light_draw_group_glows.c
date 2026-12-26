@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad00[0x268];
@@ -25,10 +26,10 @@ extern float math_random_angle(void);
 extern char *moby_get_motion_data(void *);
 
 /* Draw a pulsing glow at every live moby of this moby's group. */
-void pulsing_light_draw_group_glows(u8 *moby)
+void pulsing_light_draw_group_glows(Moby *moby)
 {
     f32 glow_pos[4] __attribute__((aligned(16)));
-    u16 *first = g_group_moby_id_lists[moby[0x21]];
+    u16 *first = g_group_moby_id_lists[moby->group];
     u16 *list;
     MobyView *target;
     Vars *vars;

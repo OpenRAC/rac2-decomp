@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern void moby_update_ground_probe(char *);
@@ -16,27 +17,27 @@ extern char g_str_hover_init_debug[];
 
 /* Fills the 0x68 context with its timing and animation defaults, sets the record's height from
    the sweep below it when the context has none, and updates the shared counters at +0x1F8..+0x200. */
-void hover_init_defaults_pal(char *moby) {
+void hover_init_defaults_pal(Moby *moby) {
     float vec[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float depth;
     *(u8 *)(vars + 0x48) = FloatToInt(40.0f);
     *(u8 *)(vars + 0x4A) = FloatToInt(64.0f);
     *(u8 *)(vars + 0x29) = 1;
-    qcopy(vars + 0x170, moby + 0x10);
-    *(float *)(vars + 0x208) = *(float *)(moby + 0xF8);
+    qcopy(vars + 0x170, moby->position);
+    *(float *)(vars + 0x208) = moby->rot[2];
     moby_update_ground_probe(moby);
-    if (*(u8 *)(moby + 0x21) != 255 && **(int **)(vars + 0x200) != 0x4CB2F) {
+    if (moby->group != 255 && **(int **)(vars + 0x200) != 0x4CB2F) {
         **(int **)(vars + 0x1FC) = 0;
         **(int **)(vars + 0x1F8) = 0;
         **(int **)(vars + 0x200) = 0x4CB2F;
     }
-    *(u8 *)(vars + 0x20E) = *(u8 *)(moby + 0x30);
-    *(Quad *)vec = *(Quad *)(moby + 0x10);
+    *(u8 *)(vars + 0x20E) = moby->update_dist;
+    *(Quad *)vec = *(Quad *)moby->position;
     depth = coll_point_depth_in_volumes(vec, *(int *)(vars + 0x1D0), -1, *(int *)(vars + 0x1D4), -1);
-    if (depth > 0.0f) *(u8 *)(moby + 0x30) = FloatToInt(depth + 2.0f);
-    *(u8 *)(vars + 0x20E) = *(u8 *)(vars + 0x20F) = *(u8 *)(moby + 0x30);
-    *(Quad *)vec = *(Quad *)(moby + 0x10);
+    if (depth > 0.0f) moby->update_dist = FloatToInt(depth + 2.0f);
+    *(u8 *)(vars + 0x20E) = *(u8 *)(vars + 0x20F) = moby->update_dist;
+    *(Quad *)vec = *(Quad *)moby->position;
     depth = coll_point_depth_in_volumes(vec, *(int *)(vars + 0x1D8), *(int *)(vars + 0x1E0), *(int *)(vars + 0x1DC), -1);
     if (depth > 0.0f) *(u8 *)(vars + 0x20E) = FloatToInt(depth + 2.0f);
     if (*(int *)(vars + 0x1E4) != -1) path_l01_compute_segment_lengths(g_path_list_table[*(int *)(vars + 0x1E4)]);
@@ -70,29 +71,29 @@ void hover_init_defaults_pal(char *moby) {
     *(float *)(vars + 0x30) = 0.0f;
     *(float *)(vars + 0x1F0) = 1.0f;
     qzero_nc(vars + 0x190);
-    qcopy(vars + 0x180, moby + 0x10);
+    qcopy(vars + 0x180, moby->position);
     qzero_nc(vars + 0x1A0);
     if (*(float *)(vars + 0x1C4) == 0.0f) {
-        float height = coll_find_ground_height_floor(moby + 0x10, *(float *)(moby + 0x18) + 20.0f, *(float *)(vars + 0x90), *(float *)(vars + 0x90));
+        float height = coll_find_ground_height_floor(moby->position, moby->position[2] + 20.0f, *(float *)(vars + 0x90), *(float *)(vars + 0x90));
         *(float *)(vars + 0x1C4) = height;
         *(float *)(vars + 0x1C8) = height <= *(float *)(vars + 0x178) ? height : *(float *)(vars + 0x178);
     }
-    if (*(float *)(vars + 0x1C4) > 0.0f) *(float *)(moby + 0x18) = *(float *)(vars + 0x1C4) - 0.5f;
+    if (*(float *)(vars + 0x1C4) > 0.0f) moby->position[2] = *(float *)(vars + 0x1C4) - 0.5f;
     *(int *)(vars + 0x22C) = puff_spawn_linked_child(moby);
     *(s16 *)(vars + 0x1BE) = 0;
     if (*(u8 *)(vars + 0x20C) == 1 || *(u8 *)(vars + 0x20C) == 4) {
-        STUB_printf(g_str_hover_init_debug, *(s16 *)(moby + 0xB2), *(u8 *)(vars + 0x20C), *(u8 *)(vars + 0x20C) + 1);
+        STUB_printf(g_str_hover_init_debug, moby->uid, *(u8 *)(vars + 0x20C), *(u8 *)(vars + 0x20C) + 1);
         *(u8 *)(vars + 0x20C) += 1;
     }
-    qcopy(vars + 0x170, moby + 0x10);
-    *(u16 *)(moby + 0x34) &= 0xEFFF;
+    qcopy(vars + 0x170, moby->position);
+    moby->flags &= 0xEFFF;
     moby_set_state(moby, 1, -1);
-    if (*(u8 *)(moby + 0x43)) anim_start_blended_pal(moby, 0, 0, 2);
-    *(int *)(moby + 0x98) = 0;
-    *(u8 *)(moby + 0x31) = 0;
-    *(u16 *)(moby + 0x34) |= 1;
-    *(u8 *)(vars + 0x20E) = *(s16 *)(moby + 0x32) < *(u8 *)(vars + 0x20E) ? *(u8 *)(vars + 0x20E) : *(s16 *)(moby + 0x32);
-    if (*(u8 *)(moby + 0x21) != 255) {
+    if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 2);
+    moby->collision = 0;
+    moby->in_view = 0;
+    moby->flags |= 1;
+    *(u8 *)(vars + 0x20E) = moby->draw_dist < *(u8 *)(vars + 0x20E) ? *(u8 *)(vars + 0x20E) : moby->draw_dist;
+    if (moby->group != 255) {
         if (*(u8 *)(vars + 0x20D) < **(int **)(vars + 0x1FC)) *(u8 *)(vars + 0x20D) = **(u8 **)(vars + 0x1FC);
         **(int **)(vars + 0x1FC) += 1;
     }

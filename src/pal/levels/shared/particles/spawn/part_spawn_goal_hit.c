@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_00387C58, the PAL copy of func_L00_00384E08: the same C, where scale func_002A7820(D_L00_001AEE38, D_L00_001AEE3C); wrap (unsigned char)func_002A77E0(255) (((int)({e}) * 5 + 2); wrap func_002A7820(D_L00_001AEE40, D_L00_001AEE44) (((int)({; rewrap func_002C3150(position, data, entry[0], state, random. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int math_random_int_range(int, int);
 extern int math_random_int_below(int);
@@ -20,19 +21,19 @@ extern float g_goal_hit_float_b;
 extern unsigned int g_goal_hit_particle_table[4] SDATA(D_L00_001AEE28);
 
 /* Spawns the particles for a goal hit: one burst at the position and one flying out in a random direction (PAL: 50 Hz timings). */
-void part_spawn_goal_hit_pal(unsigned char *object, void *position)
+void part_spawn_goal_hit_pal(Moby *object, void *position)
 {
     char buffer[16];
     unsigned int *table = g_goal_hit_particle_table;
-    void *data = *(void **)(object + 0x68);
+    void *data = object->pvars;
     int state = (unsigned char)(((int)(math_random_int_range(g_goal_hit_state_min, g_goal_hit_state_max)) * 5 + 2) / 6);
-    unsigned int *entry = table + object[0xBC] * 2;
+    unsigned int *entry = table + object->unk_BC * 2;
     int random = (unsigned char)math_random_int_below(255);
     (((int)(part_spawn_hero_relative(position, data, entry[0], state, random, 0, g_goal_hit_float_a)) * 5 + 2) / 6);
     vec_random_direction(buffer, g_goal_hit_speed_min * 0.020000001f, g_goal_hit_speed_max * 0.020000001f);
     {
         int state2 = (unsigned char)(((int)(math_random_int_range(g_goal_hit_state_alt_min, g_goal_hit_state_alt_max)) * 5 + 2) / 6);
-        unsigned int *entry2 = (unsigned int *)((char *)table + ((object[0xBC] << 3) | 4));
+        unsigned int *entry2 = (unsigned int *)((char *)table + ((object->unk_BC << 3) | 4));
         int random2 = (unsigned char)math_random_int_below(255);
         part_spawn_hero_relative(position, buffer, entry2[0], state2, random2, 0, g_goal_hit_float_b);
     }

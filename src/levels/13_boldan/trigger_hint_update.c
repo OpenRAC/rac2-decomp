@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 g_hero_state[];
 extern u8 g_hero_position[];
@@ -14,20 +15,20 @@ extern void value_set_entry_by_index(s32 a0, s32 a1);
 extern int subtitle_request_voice_line(s32 a0, s32 a1);
 
 /* Watches the player entering two trigger boxes and, on the second, unlocks a story event with a sound. Also plays a one-time hint when the player enters the main box. */
-void trigger_hint_update(u8 *moby)
+void trigger_hint_update(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     s16 phase;
     u8 *hero;
     u8 *timers;
     u8 *counters;
 
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0xFF;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
         *(s16 *)(vars + 0xC) = 0;
-        moby[0x20] = 1;
+        moby->state = 1;
     }
-    if (moby[0x20] != 1)
+    if (moby->state != 1)
         return;
     phase = *(s16 *)(vars + 0xE);
     switch (phase) {

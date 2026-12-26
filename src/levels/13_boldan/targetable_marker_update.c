@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int HeroQ __attribute__((mode(TI)));
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
 extern unsigned char g_hero_state[];
@@ -28,13 +29,13 @@ extern float g_marker_rotation_speed __attribute__((sda));
 extern float g_marker_l13_rise_speed __attribute__((sda));
 extern float g_marker_value_speed __attribute__((sda));
 /* Updates a floating marker the player can target. It spins, glows, and reacts when the player aims at it or touches it. */
-void targetable_marker_update(char *moby)
+void targetable_marker_update(Moby *moby)
 {
     MarkerWorkspace work;
-    float *vars=*(float **)(moby+0x68);
+    float *vars=moby->pvars;
     float value;
     int i;
-    switch (*(unsigned char *)(moby+0x20)) { case 1: goto active; case 0: break; case 2: default: goto common; }
+    switch (moby->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
 
         vars[0]=1.0f;
         vars[8]=math_random_angle();
@@ -42,10 +43,10 @@ void targetable_marker_update(char *moby)
         vars[1]=0.0f;
         vars[0]=1.0f;
         for(i=3;i>=0;i--) vars[i+4]=1.0f;
-        *(unsigned char *)(moby+0x30)=0xff;
+        moby->update_dist=0xff;
         moby_set_state((unsigned char *)moby,1,-1);
-        moby[0x31]=0;
-        *(unsigned short *)(moby+0x34)|=1;
+        moby->in_view=0;
+        moby->flags|=1;
     goto common;
 active:
     if (g_current_map_index==16) {
@@ -55,7 +56,7 @@ active:
         FastVecAdd(&work.position,&work.position,&work.offset);
         if (coll_test_point(&work.position,0,H->ptr[2212],0.5f)!=0 && g_hit_l13_result!=0 && g_hit_l13_result==moby) {
             make_hit_descriptor((char *)&work.request,(int)moby,1,100.0f,&g_default_l13_effect_vector);
-            work.request.id=*(unsigned short *)(moby+0xaa);
+            work.request.id=(u16)moby->oclass;
             hero_record_play_counters();
         }
         if (H->ptr[207]!=0 && H->ptr[207]==moby && H->i[208]!=0) {
@@ -65,7 +66,7 @@ active:
             ((float *)&work.direction)[3]=1.0f;
             vec_scale_to_length(&work.direction,&work.direction,10.0f);
             make_hit_descriptor((char *)&work.request,(int)moby,1,10.0f,(Quad16 *)&work.direction);
-            work.request.id=*(unsigned short *)(moby+0xaa);
+            work.request.id=(u16)moby->oclass;
             hero_record_play_counters();
         }
     }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_pool_base __attribute__((sda));
 extern u8 g_effect_l10_record_table[];
 extern void *state_get_stored_pointer_value(u8 *arg0);
@@ -21,16 +22,16 @@ extern void part_spawn_small_tail_trail_pal(u8 *arg0);
 extern void snd_stop_moby_effect(u8 *arg0);
 
 /* Updates the mission target ship: sets it up in state 0, then handles hits, the tail trail, the timed effect and its engine sound (PAL copy of mission_target_ship_update). */
-void mission_target_ship_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void mission_target_ship_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u8 *motion;
     u8 *sound;
     s32 voice;
     s32 zero[4];
     s32 one;
 
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0xFF;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
         if (state_get_stored_pointer_value(moby) == 0)
             return;
         hrugis_init_flying_piece_pal(moby);

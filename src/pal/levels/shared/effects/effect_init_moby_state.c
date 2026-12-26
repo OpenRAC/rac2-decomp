@@ -1,13 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_effect_init_flag __attribute__((sda));
 
 /* func_PAL_L03_0038E5C8, the PAL copy of func_L03_0038B4E8: the same C, with the three
    timers at 0x18, 0x1C and 0x20 scaled to 50 Hz. */
-void effect_init_moby_state_pal(unsigned char *object) {
-    unsigned char *state = *(unsigned char **)(object + 0x68);
+void effect_init_moby_state_pal(Moby *object) {
+    unsigned char *state = object->pvars;
     unsigned char *origin = object;
     int value;
 

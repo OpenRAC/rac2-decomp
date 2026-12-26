@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     float x, y, z, w;
 } UpdateVec;
@@ -171,8 +172,8 @@ void update_timed_ground_actor_l08_pal(char *obj)
         vec_add_object_direction_scaled(obj + 0x10, vars, 0.0044f);
         if (CollLine(&scratch.previous, obj + 0x10, 0, obj, 0)) {
             UpdateCollision *collision = &g_collision_result;
-            char *other = collision->hit;
-            if (other && (other == P(hero, 0x2290) || *(short *)(other + 0xAA) == 0x907))
+            Moby *other = collision->hit;
+            if (other && (other == P(hero, 0x2290) || other->oclass == 0x907))
                 break;
             qcopy(obj + 0x10, &collision->point);
             ForceClaimNotice(6, 0, 1);

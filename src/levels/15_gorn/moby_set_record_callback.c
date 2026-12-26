@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef int s32;
-typedef short s16;
 
 extern u32 g_moby_list_address_table[];
 extern char *moby_get_motion_data(void *);
@@ -29,7 +24,7 @@ void moby_set_record_callback(int id, void *value)
 s32 CountActiveLinkedListObjects(char *list) {
     u16 *cursor;
     char *objectBase;
-    char *entry;
+    Moby *entry;
     char *vars;
     u32 listAddr;
     s32 info;
@@ -44,8 +39,8 @@ s32 CountActiveLinkedListObjects(char *list) {
     do {
         objectBase = D_L15_001B261C_base[0];
         entry = (char *)(((*cursor & 0x7FFF) << 8) + (u32)objectBase);
-        if ((*(u16 *)(entry + 0x34) & 0x20) != 0) {
-            vars = *(char **)(entry + 0x68);
+        if ((entry->flags & 0x20) != 0) {
+            vars = entry->pvars;
             info = moby_get_motion_data(entry);
             if (*(s32 *)vars != 0 && *(s32 *)(info + 0x110) != 0 &&
                 threshold < *(float *)(*(s32 *)vars))
@@ -96,11 +91,11 @@ extern int func_803068A0(void *id);
 extern void func_80329048(void *id);
 
 /* Per-frame update of this moby (class 4522): runs the level update once it is armed. */
-void gorn_armed_update(char *moby)
+void gorn_armed_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    if (*(unsigned char *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         RebuildExpiredChannelCurves(moby);
         func_802FFC98(g_gorn_armed_data, moby);
         if (func_803068A0(vars + 0x54) != 0) {

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int L14_TI128 __attribute__((mode(TI)));
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int path_build_route_nodes(char *, int, void *, int);
@@ -73,9 +74,9 @@ typedef struct {
     short h77C;
 } L14State;
 
-void actor_init_pal(char *moby)
+void actor_init_pal(Moby *moby)
 {
-    L14State *vars = *(L14State **)(moby + 0x68);
+    L14State *vars = moby->pvars;
     short start_state;
 
     vars->b70 = 8;
@@ -101,8 +102,8 @@ void actor_init_pal(char *moby)
     vars->bD3 = 0x1A;
     vars->h24 = 0x10;
     vars->b28 = 3;
-    *(unsigned char *)(moby + 0x30) = 0xC8;
-    *(unsigned short *)(moby + 0x32) = 0xC8;
+    moby->update_dist = 0xC8;
+    moby->draw_dist = 0xC8;
     vars->f144 = 0.25f;
     vars->f110 = 0.4f;
     vars->f114 = 0.5f;
@@ -123,7 +124,7 @@ void actor_init_pal(char *moby)
     vars->i750 = path_build_route_nodes(moby, vars->i73C, vars->area200, 0x20);
     vars->h77C = math_random_int_below(2);
 
-    vars->vec710 = *(L14_TI128 *)(moby + 0x10);
+    vars->vec710 = *(L14_TI128 *)moby->position;
 
     start_state = vars->h774;
     if (start_state > 0 && (start_state != 3 || vars->i730 != -1))

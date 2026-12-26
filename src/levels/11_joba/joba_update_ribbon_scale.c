@@ -6,6 +6,7 @@
  * GP view there; the scale is a struct member, so case 5's record load can be scheduled before its store.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 #define S16(p,o) (*(short *)((p)+(o)))
 #define U16(p,o) (*(unsigned short *)((p)+(o)))
@@ -28,9 +29,9 @@ extern void FastVecAdd(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern float math_random_float_range(float,float);
 /* Opens, resizes and closes the ribbon effect by easing its scale over time. */
-void joba_update_ribbon_scale(u8 *moby)
+void joba_update_ribbon_scale(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby+0x68);
+    u8 *state = moby->pvars;
     float previous = SCALE(state);
     float vector[4] __attribute__((aligned(16)));
     switch (S16(state,0x1fa)) {

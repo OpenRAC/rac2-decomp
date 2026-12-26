@@ -7,12 +7,13 @@
  * 50 Hz scale, so it counts up. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L01_00416B30_00(s32);
 
 /* Sets up the glow ring phases, speeds, timers and sizes of a gold bolt (PAL copy). */
-void gold_bolt_glow_init_pal(void *moby) {
-    s32 *vars = *(s32 **)((u8 *)moby + 0x68);
+void gold_bolt_glow_init_pal(Moby *moby) {
+    s32 *vars = moby->pvars;
     f32 *values = (f32 *)((u8 *)vars + 0x20);
     s32 *slot;
     s32 count;

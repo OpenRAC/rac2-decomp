@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s8 *g_joba_moby_list_head;
 extern s8 ref_L11_00447360_01[];
 extern void ref_L11_00447360_02(void *, s32, s32, void *, s8 *, f32);
@@ -18,16 +19,16 @@ extern void ref_L11_00447360_12(void *);
 /* Walks the level's moby list and calls the per-class special update for each class that has
    one (decoys, sheep, turrets, tesla barriers and so on). */
 void moby_update_class_specials_pal(s32 effect_arg) {
-    s8 *moby;
+    Moby *moby;
     s16 class_id;
 
     moby = g_joba_moby_list_head;
     if (moby != 0) {
         do {
-            class_id = *(s16 *)(moby + 0xAA);
+            class_id = moby->oclass;
             switch (class_id) {
             case MOBY_CLASS_DECOY:
-                ref_L11_00447360_02(moby, effect_arg, 0x10000, moby + 0x10, ref_L11_00447360_01, 100.0f);
+                ref_L11_00447360_02(moby, effect_arg, 0x10000, moby->position, ref_L11_00447360_01, 100.0f);
                 break;
             case MOBY_CLASS_SHEEP:
                 ref_L11_00447360_11(moby);
@@ -70,7 +71,7 @@ void moby_update_class_specials_pal(s32 effect_arg) {
             default:
                 break;
             }
-            moby = *(s8 **)(moby + 0x28);
+            moby = moby->next;
         } while (moby != 0);
     }
 }

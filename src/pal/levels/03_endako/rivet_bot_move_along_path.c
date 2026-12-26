@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
-typedef unsigned int u32;
 extern void set_vector_unit_z(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
@@ -31,8 +29,8 @@ extern u8 g_status_flag_b[0x40] __attribute__((sda));
 
 /* Projects the state position onto its path, clamps lateral displacement,
  * advances the path blend nearby, and maintains its movement sound. */
-void rivet_bot_move_along_path_pal(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void rivet_bot_move_along_path_pal(Moby *moby) {
+    u8 *state = moby->pvars;
     u8 *entry = (u8 *)g_path_l03_entry_table[*(int *)(state + 0x210)];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
@@ -58,7 +56,7 @@ void rivet_bot_move_along_path_pal(u8 *moby) {
         float target = (side < 0.0f);
         ApproachValue(state + 0x340, target, 0.020000001f);
     }
-    if (fast_vec_dist(moby + 0x10, point) >= 0.5f) {
+    if (fast_vec_dist(moby->position, point) >= 0.5f) {
         u8 *sound = g_sound_l03_slot_table + *(int *)(state + 0x350) * 0x70;
         if (*(u8 **)(sound + 0x88) != moby || !sound[0x74])
             *(int *)(state + 0x350) = PlayMobySound(0, 4, moby);

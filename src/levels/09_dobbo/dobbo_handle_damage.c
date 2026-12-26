@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L09_003F0378_00(void);
 extern s32 ref_L09_003F0378_01(f32);
@@ -35,7 +36,7 @@ extern void ref_L09_003F0378_07(void *, s32);
 extern void ref_L09_003F0378_08(void *, s32, s32, s32, f32, f32);
 
 /* Handles damage to a Dobbo moby: when hit it loses health, flashes and reacts, or dies when health runs out. */
-void dobbo_handle_damage(void *moby) {
+void dobbo_handle_damage(Moby *moby) {
     void *vars;
     s32 hit_damage;
     s32 hit_result;
@@ -44,8 +45,8 @@ void dobbo_handle_damage(void *moby) {
     f32 new_health;
     f32 damage;
 
-    vars = *(void **)((s8 *)moby + 0x68);
-    if (*(u8 *)((s8 *)moby + 0x95) == 0) {
+    vars = moby->pvars;
+    if (moby->behavior == 0) {
         vars70 = (s8 *)vars + 0x70;
         ref_L09_003F0378_00();
     } else {
@@ -64,14 +65,14 @@ void dobbo_handle_damage(void *moby) {
                 } else {
                     *(s8 *)((s8 *)vars + 0x77) = (s8)(ref_L09_003F0378_01(damage * 20.0f) + 0x64);
                     ref_L09_003F0378_06(moby, vars70);
-                    if (*(u8 *)((s8 *)moby + 0x43) != 4) {
+                    if (moby->next_seq != 4) {
                         ref_L09_003F0378_02(moby, 4, 0, 1);
                     }
                     ref_L09_003F0378_03(moby, 5, -1);
                 }
             }
         }
-        *(u8 *)((s8 *)moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
     }
     ref_L09_003F0378_07(moby, (s32)vars70);
     ref_L09_003F0378_08(moby, *(s32 *)((s8 *)vars + 0x8C), 0, 0, 0.0f, 0.0f);

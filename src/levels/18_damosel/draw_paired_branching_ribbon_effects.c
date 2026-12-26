@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void curve_build_jittered_points_alt(void *, int, void *, float);
 extern void gfx_l18_draw_lightning_ribbon(void *, int, int, int, int, float, float);
@@ -7,7 +8,6 @@ extern void vec_random_direction(void *, float, float);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
-extern void moby_transform_joint_to_world(void *, int, void *);
 /* EE register-bank argument order is unchanged by the FP interleaving. */
 extern void gfx_draw_aimed_effect_packet(void *, int, float, int, float, int, int);
 
@@ -23,10 +23,10 @@ typedef struct {
 } L18ArcControl;
 
 /* Draws the crackling lightning on both sides of the Extermibot beam, with extra branches when the beam is strong, plus glows at both ends. */
-void DrawPairedBranchingRibbonEffects(u8 *obj) {
+void DrawPairedBranchingRibbonEffects(Moby *obj) {
     L18ArcControl control __attribute__((aligned(16)));
     float branch[6][4] __attribute__((aligned(16)));
-    u8 *state  =  *(u8 **)(obj + 0x68);
+    u8 *state  =  obj->pvars;
     float width  =  0.02f;
     int active  =  (u16)(*(u16 *)(state + 0x806) - 2) < 3;
     int strong  =  (u16)(*(u16 *)(state + 0x806) - 2) < 2;

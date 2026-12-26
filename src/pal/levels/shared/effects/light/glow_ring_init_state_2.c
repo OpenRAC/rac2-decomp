@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 extern int math_random_int_below(int);
 
 /* func_PAL_L05_004224E8, the PAL copy of func_L05_0041D728: the same C, where the alpha steps take PAL's 50 Hz scale. */
-void glow_l05_ring_init_state_2_pal(unsigned char *actor) {
-    unsigned char *state = *(unsigned char **)(actor + 0x68);
+void glow_l05_ring_init_state_2_pal(Moby *actor) {
+    unsigned char *state = actor->pvars;
     float *rand_cursor;
     int *fade_table;
     int i;

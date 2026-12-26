@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -19,9 +19,9 @@ extern Hero g_hero_state;
 /* Builds a four-float vector and hands it to the two vector helpers, tints the three colour
    records of the actor's state from it, then walks the three actors the state points at:
    each gets the angle to the hero written at 0xF8 and the behaviour its type selects. */
-void chainblade_release_held_actors_pal(char *self) {
+void chainblade_release_held_actors_pal(Moby *self) {
     float anchor[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     char *held;
     int i;
     int count;
@@ -30,8 +30,8 @@ void chainblade_release_held_actors_pal(char *self) {
     anchor[1] = -9.0f;
     anchor[2] = -3.3f;
     anchor[3] = 0.0f;
-    matrix_mul_vec3(anchor, anchor, self + 0xC0);
-    FastVecAdd(anchor, anchor, self + 0x10);
+    matrix_mul_vec3(anchor, anchor, self->rot_rows);
+    FastVecAdd(anchor, anchor, self->position);
     if (*(char **)(state + 0x10) != 0) {
         *(float *)(*(char **)(state + 0x10) + 0x10) = anchor[0] - 2.0f;
         *(float *)(*(char **)(state + 0x10) + 0x14) = anchor[1];

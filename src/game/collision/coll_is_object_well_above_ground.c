@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern char *moby_get_private_value_4(void *);
 extern float gravity_get_center_distance(void *);
 extern int g_ground_check_inhibit __attribute__((sda));
@@ -8,13 +10,13 @@ extern int g_ground_check_inhibit __attribute__((sda));
    float that is compared comes from the helper at 0x10 when the resident flag is
    set and from the object itself otherwise. */
 /* Tells whether the object is well above the ground it is standing over. */
-int coll_is_object_well_above_ground(void *self, void *ctl)
+int coll_is_object_well_above_ground(Moby *self, void *ctl)
 {
     void *ground;
     int result;
     float f;
 
-    if (*(float *)((char *)self + 0x18) <= *(float *)((char *)ctl + 0x90)) {
+    if (self->position[2] <= *(float *)((char *)ctl + 0x90)) {
         return 0;
     }
     ground = moby_get_private_value_4(self);
@@ -23,12 +25,12 @@ int coll_is_object_well_above_ground(void *self, void *ctl)
     }
     result = 0;
     if (g_ground_check_inhibit != 0) {
-        f = gravity_get_center_distance((char *)self + 0x10);
+        f = gravity_get_center_distance(self->position);
         if (f < *(float *)((char *)ground + 0x40) - 0.5f) {
             result = 1;
         }
     } else {
-        f = *(float *)((char *)self + 0x18);
+        f = self->position[2];
         if (f < *(float *)((char *)ground + 0x40) - 0.5f) {
             result = 1;
         }

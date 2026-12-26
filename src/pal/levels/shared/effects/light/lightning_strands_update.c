@@ -1,5 +1,6 @@
 /* func_PAL_L00_0040FF58, the PAL copy of func_L00_0040B398: the same C, where scale D_L00_001B2D50[g]. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
 typedef struct {
@@ -61,10 +62,10 @@ extern float g_lightning_strand_jitter __attribute__((sda));
 extern Vector g_lightning_strand_points[][10];
 
 /* Updates four jagged lightning strands: when a strand timer ends it makes a new curve, otherwise it jitters the points a little. (PAL: 50 Hz timings) */
-void lightning_strands_update_pal(char *object)
+void lightning_strands_update_pal(Moby *object)
 {
     Vector point, delta, out, diffs[10];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int strand, i, j, k, l, n;
 
     for (strand = 0; strand < 4; strand++) {

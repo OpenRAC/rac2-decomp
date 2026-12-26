@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     char pad[0x30];
@@ -29,18 +30,18 @@ extern char *g_linked_record_table __attribute__((sda));
 extern char g_camera_l04_position[];
 
 /* Barlow enemy core: sets the creature up on its first frame, handles hits and death, and picks aim targets; returns 1 when it should be removed (PAL). */
-int barlow_enemy_update_core_pal(unsigned char *moby)
+int barlow_enemy_update_core_pal(Moby *moby)
 {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     char *hit;
     int result;
     float scale;
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        float ground = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
+    if (moby->state == 0) {
+        float ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
 
         *(unsigned char **)(vars + 0x18) = vars + 0x140;
-        *(float *)(moby + 0x18) = ground;
+        moby->position[2] = ground;
         *(int *)(vars + 0x2D0) = 0;
         *(unsigned char *)(vars + 0x48) = FloatToInt(20.0f);
         result = FloatToInt(11.2f);
@@ -74,7 +75,7 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
         *(float *)(vars + 0x170) = 0.52359885f;
         *(float *)(vars + 0x16C) = 0.008f;
         moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
-        qcopy(vars + 0x110, moby + 0x10);
+        qcopy(vars + 0x110, moby->position);
         scale = 1.25f;
         *(float *)(vars + 0x120) = scale;
         *(float *)(vars + 0x12C) = *(float *)(vars + 0x2C0);
@@ -89,12 +90,12 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
         *(float *)(vars + 0x30) = 0.75f;
         moby_set_state(moby, 1, 0);
         if (*(int *)(vars + 0x2F0) != -1) {
-            *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * 0.4f;
+            moby->scale = *(float *)(moby->pclass + 0x24) * 0.4f;
             vars[0x306] = 0;
-            *(TI128 *)(vars + 0x280) = *(TI128 *)(moby + 0x10) =
+            *(TI128 *)(vars + 0x280) = *(TI128 *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[*(int *)(vars + 0x2F0)].position;
             object_set_linked_states(moby, 1, 1,
-                math_random_int_below(*(unsigned char *)(*(char **)(*(char **)(moby + 0x24) + 0x4C) + 0x10)), 8);
+                math_random_int_below(*(unsigned char *)(*(char **)(moby->pclass + 0x4C) + 0x10)), 8);
             *(short *)(vars + 0x300) = ((s32)(math_random_int_range(1200, 3000)) * 5 + 2) / 6;
             moby_set_state(moby, 5, 0);
             *(float *)(vars + 0x140) *= 0.4f;
@@ -102,13 +103,13 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
             *(float *)(vars + 0x144) = *(float *)(vars + 0x140) + 0.01f;
         } else {
             object_set_linked_states(moby, 4, 1,
-                math_random_int_below(*(unsigned char *)(*(char **)(*(char **)(moby + 0x24) + 0x58) + 0x10)), 0);
-            *(float *)(moby + 0x48) = math_random_float_range(0.5f, scale);
+                math_random_int_below(*(unsigned char *)(*(char **)(moby->pclass + 0x58) + 0x10)), 0);
+            moby->anim_speed = math_random_float_range(0.5f, scale);
         }
     }
-    if (*(unsigned char *)(moby + 0x31) && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 22;
+        moby->shadow_range = 22;
     }
     if (vars[0x2E] == 2) {
         object_release_linked_pal(moby);
@@ -116,8 +117,8 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
     }
     if (*(int *)(vars + 0x2F0) != -1) {
         hit = moby_get_hit(moby, 0x10000, 1);
-        if (moby[0x20] == 22 || vars[0x307]) {
-            moby[0xA8] = 255;
+        if (moby->state == 22 || vars[0x307]) {
+            moby->hit_slot = 255;
         } else if (hit) {
             find_point_across_line(moby, vars + 0x280);
             *(float *)(hit + 0x2C) = *(short *)(vars + 0x24) * 0.3f;
@@ -154,7 +155,7 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
             }
         }
         moby_l04_set_group_alert_flag(moby);
-        if (!moby[0x95]) {
+        if (!moby->behavior) {
             if (*(int *)(vars + 0x2CC) != -1) {
                 moby_set_state(moby, 9, 1);
                 object_set_linked_states(moby, 4, 3, 0, 10);

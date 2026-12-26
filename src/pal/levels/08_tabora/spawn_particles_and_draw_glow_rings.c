@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -20,7 +21,6 @@ extern int g_seesaw_ring_size_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int math_random_int_below(int);
 extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
@@ -37,7 +37,7 @@ extern int FastTweenColor(int, int, float);
    1/255 becomes 1/212. The ring constants stay in the loop here: the scale makes it too long
    for loop.c to hoist them. Only the spacing, a local whose life spans the frame load, leaves. */
 /* Spawns sparks and draws four glowing rings around the object that pulse with the frame counter (PAL: 50 Hz timings). */
-void spawn_particles_and_draw_glow_rings_pal(char *obj)
+void spawn_particles_and_draw_glow_rings_pal(Moby *obj)
 {
     TI128 joint, velocity, step, ring, ring_step;
     int count;
@@ -77,7 +77,7 @@ void spawn_particles_and_draw_glow_rings_pal(char *obj)
             b = 0xFF - b;
         part_spawn_fading(&ring, color, b, g_seesaw_ring_size_param, g_seesaw_ring_fade_param, 2, 0,
                       (IntToFloat(k) + 3.0f)
-                          * (*(float *)(obj + 0x2C) / *(float *)(*(char **)(obj + 0x24) + 0x24)));
+                          * (obj->scale / *(float *)(obj->pclass + 0x24)));
         FastVecAdd(&ring, &ring, &ring_step);
     }
 }

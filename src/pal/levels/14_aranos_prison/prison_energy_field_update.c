@@ -1,6 +1,7 @@
 /* func_PAL_L14_003E6114, the PAL copy of func_L14_003E1E78: the same C, where each timer scales 5/6, written before
    the emit timer, and the closing state clears flags ahead of requested. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad00[0x5C];
@@ -71,7 +72,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
     float b[4] __attribute__((aligned(16)));
     int red, green, blue, blended_color;
     FieldState *state = self->data;
-    unsigned char *linked_moby;
+    Moby *linked_moby;
 
     switch (self->state) {
     case 0:
@@ -162,8 +163,8 @@ void prison_energy_field_update_pal(FieldMob *self) {
         }
         if ((hero_is_current_selected_id(self) && !state->contact) || (g_field_mob_contact == self && state->contact)) {
             linked_moby = state->linked;
-            if (linked_moby != 0 && *(short *)(linked_moby + 0xAA) == 0xAFE) {
-                *(int *)(*(char **)(linked_moby + 0x68) + 0x80) = 1;
+            if (linked_moby != 0 && linked_moby->oclass == 0xAFE) {
+                *(int *)(linked_moby->pvars + 0x80) = 1;
             }
         }
         if (state->proximity && self->position[2] > g_hero_height_limit) {

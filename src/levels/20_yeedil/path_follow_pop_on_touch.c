@@ -2,6 +2,7 @@
 /* Updates the path-constrained position only inside the measured distance gate.
  * The two-dimensional limiter consumes the threshold in the floating argument bank. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -19,14 +20,14 @@ extern void FastVecAdd(void *, void *, void *);
 extern int path_push_point_away(int index, void *point, void *out, float radius);
 
 /* Pulls the object along its path, and pops it if an object of moby class 4576 is touching it. */
-void path_follow_pop_on_touch(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void path_follow_pop_on_touch(Moby *moby) {
+    char *state = moby->pvars;
     int count;
     int i;
 
     if (*(int *)(state + 0xAC) != 0) {
         if ((g_frame_l20_counter & 7) == (((int)moby >> 8) & 7)) {
-            count = coll_process_hit(1.5f, moby + 0x10, 0, moby, 0);
+            count = coll_process_hit(1.5f, moby->position, 0, moby, 0);
             for (i = 0; i < count; i++) {
                 if (*(short *)(g_special_moby_table[i] + 0xAA) == 0x11E0 /* moby class 4576 */) {
                     moby_vanish_with_effect(moby);
@@ -38,7 +39,7 @@ void path_follow_pop_on_touch(char *moby) {
     {
         TI128 path_point;
         TI128 offset;
-        char *pos = moby + 0x10;
+        char *pos = moby->position;
 
         moby_local_to_world_point(*(char **)(state + 0xA4), (char *)&path_point);
         FastVecSub(&offset, pos, (char *)&path_point);

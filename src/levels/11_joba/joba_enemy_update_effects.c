@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L11_003F2C28_00(void *, void *);
 extern void ref_L11_003F2C28_01(void *, s32, s32, s32);
@@ -35,8 +36,8 @@ extern u8 ref_L11_003F2C28_07[];
 
 /* Runs the enemy's effect and sound helpers each frame, sets them up once, and counts up
    its small frame counters. */
-void joba_enemy_update_effects(void *moby) {
-    void *vars = *(void **)((s8 *)moby + 0x68);
+void joba_enemy_update_effects(Moby *moby) {
+    void *vars = moby->pvars;
     s32 *state = (s32 *)((s8 *)vars + 0x28C);
     s8 *counter;
     void *call_buffer;
@@ -73,9 +74,9 @@ loop_setup:
         counter += 2;
     } while (countdown >= 0);
 
-    frame_count = *(u16 *)((s8 *)moby + 0x96);
+    frame_count = moby->state_time;
     if (frame_count <= 0xFFFEU) {
-        *(u16 *)((s8 *)moby + 0x96) = frame_count + 1;
+        moby->state_time = frame_count + 1;
     }
     ref_L11_003F2C28_03(moby, call_buffer, 0xC, 1, ref_L11_003F2C28_05);
 }

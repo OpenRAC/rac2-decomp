@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { float f[4]; Quadword q; } B1320Vec;
@@ -18,7 +19,7 @@ extern void func_L00_002EE078(void *, void *, void *);
 extern void func_L00_002EE058(void *, void *, void *);
 
 /* Transform and scatter the pieces of an object, remapping their positions into a box. */
-void ScatterObjectPieces(char *object, float *box, float *speed, float *spread,
+void ScatterObjectPieces(Moby *object, float *box, float *speed, float *spread,
                        int types, int event, int skip, int flags, int mask,
                        unsigned char selector, void *owner)
 {
@@ -34,9 +35,9 @@ void ScatterObjectPieces(char *object, float *box, float *speed, float *spread,
     low.f[2] = low.f[1] = low.f[0] = 10000.0f;
     high.f[2] = high.f[1] = high.f[0] = -10000.0f;
     FastVecScale(&scaled, object, 1.0f / 1024.0f);
-    matrix_from_basis_rows(inverse, object + 0xC0);
-    *(short *)(object + 0x7C) = 0;
-    *(int *)(object + 0x98) = 0;
+    matrix_from_basis_rows(inverse, object->rot_rows);
+    object->parts_left = 0;
+    object->collision = 0;
     if ((flags ^ 1) & 1) part_spawn_scaled_bolts(object, 1, 0.0f);
     if (flags & 16) part_spawn_scaled_bolts(object, 9, 0.0f);
     moby_get_anim_entry_count(object, &first, &count);
@@ -48,11 +49,11 @@ void ScatterObjectPieces(char *object, float *box, float *speed, float *spread,
         a = math_random_float_range(spread[0], spread[1]);
         b = math_random_float_range(speed[0], speed[1]);
         if ((types >> i) & 1)
-            *piece = cam_moby_create(object, 2, *(short *)(object + 0xAA), i, object + 0x10,
-                                   object + 0xF0, &position, selector, b, a);
+            *piece = cam_moby_create(object, 2, object->oclass, i, object->position,
+                                   object->rot, &position, selector, b, a);
         else
-            *piece = cam_moby_create(object, 1, *(short *)(object + 0xAA), i, object + 0x10,
-                                   object + 0xF0, &position, selector, b, a);
+            *piece = cam_moby_create(object, 1, object->oclass, i, object->position,
+                                   object->rot, &position, selector, b, a);
         if (owner) *(void **)((*piece) + 0x64) = owner;
         state = *(char **)((*piece) + 0x68);
         FastVecAdd(&delta, state + 0x20, (*piece) + 0x10);
@@ -71,7 +72,7 @@ void ScatterObjectPieces(char *object, float *box, float *speed, float *spread,
         position.f[0] = (box[0] + (position.f[0] - low.f[0]) / (high.f[0] - low.f[0]) * (box[4] - box[0])) * (1.0f / 60.0f);
         position.f[1] = (box[1] + (position.f[1] - low.f[1]) / (high.f[1] - low.f[1]) * (box[5] - box[1])) * (1.0f / 60.0f);
         position.f[2] = (box[2] + (position.f[2] - low.f[2]) / (high.f[2] - low.f[2]) * (box[6] - box[2])) * (1.0f / 60.0f);
-        if (!(flags & 8)) matrix_mul_vec3(&position, &position, object + 0xC0);
+        if (!(flags & 8)) matrix_mul_vec3(&position, &position, object->rot_rows);
         a = math_random_float_range(0.25f, 1.0f);
         FastVecScale(&position, &position, a);
         qcopy(state, &position);

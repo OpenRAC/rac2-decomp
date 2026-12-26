@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,7 +23,6 @@ extern void vec_set_direction_with_complement(void *, void *, float);
 
 extern void moby_set_state(void *, s32, s32);
 
-extern void moby_transform_joint_to_world(void *, s32, void *);
 
 extern void moby_transform_joint_point(void *, s32, void *);
 
@@ -56,8 +56,8 @@ extern void DeleteMoby(void *);
 
 extern int MemcardSave(s32, s32);
 
-extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
-extern void RequestVoiceLine(u8 *, s32);
+extern void snd_play_unplayed_voice_line(Moby *, s32, s32);
+extern void RequestVoiceLine(Moby *, s32);
 
 extern void snivelak_clean_up_arena_mobys(u8 *);
 
@@ -95,24 +95,24 @@ extern u8 *g_path_l16_table[];
 /* Steers the object toward the next point of its path (the state's table and cursor at
    0x294/0x2A4); advances the cursor once within half a unit, and returns 1 when the path is done. */
 /* Steers the object towards the next point of its path and returns 1 when the path is finished. */
-s32 path_follow_points(u8 *moby)
+s32 path_follow_points(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u8 *path = g_path_l16_table[*(s32 *)(state + 0x294)];
 
     if (*(s32 *)(state + 0x2A4) >= *(s32 *)path)
         return 1;
     qcopy(point, path + 16 + *(s32 *)(state + 0x2A4) * 16);
-    FastVecSub(step, point, moby + 0x10);
+    FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, 0.20000002f);
     hero_set_control_motion_and_step(moby, step);
     if (*(s32 *)(state + 0x2AC) != 0) {
-        if (fast_vec_dist(moby + 0x10, point) < 0.5f)
+        if (fast_vec_dist(moby->position, point) < 0.5f)
             (*(s32 *)(state + 0x2A4))++;
     } else {
-        if (vec_distance_xy(moby + 0x10, point) < 0.5f)
+        if (vec_distance_xy(moby->position, point) < 0.5f)
             (*(s32 *)(state + 0x2A4))++;
     }
     return 0;
@@ -135,7 +135,7 @@ extern float math_step_value_toward_target(void *, void *, float, float, float, 
 extern void snivelak_emit_fire_burst(u8 *);
 extern void moby_update_ground_check(void *);
 extern s32 moby_apply_damage_to_object(void *, void *, s32);
-extern void group_wake_members(u8 *);
+extern void group_wake_members(Moby *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern float g_camera_l16_position[];
 
@@ -144,12 +144,12 @@ extern float g_camera_l16_position[];
    func_002A93B0 and sets +0x6F to 30; marks the group when func_002B0ED8 reports, and
    runs func_002B3BA8 on the state's two slots, keeping the object's +0x18 across them. */
 /* Updates a small enemy part each frame: sets it up on the first frame and wakes the group when hurt. */
-void small_enemy_part_update(u8 *moby)
+void small_enemy_part_update(Moby *moby)
 {
     u8 *state;
 
-    state = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
+    state = moby->pvars;
+    if (moby->state == 0) {
         *(s32 *)(state + 0x54) = 0;
         *(s32 *)(state + 0x7C) = 0;
         state[0x150] = 5;
@@ -169,21 +169,21 @@ void small_enemy_part_update(u8 *moby)
             *(float *)(state + 0x20) = 1.0f;
         }
         moby_set_state(moby, 1, 0);
-        if (moby[0x43])
+        if (moby->next_seq)
             anim_start_blended(moby, 0, 0, 0);
         state[0x48] = FloatToInt(18.0f);
         state[0x4A] = FloatToInt(16.0f);
-        *(float *)(state + 0x358) = *(float *)(moby + 0x18);
+        *(float *)(state + 0x358) = moby->position[2];
     }
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l16_position) < 32.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 30;
+        moby->shadow_range = 30;
     }
     if (moby_apply_damage_to_object(moby, state + 0x140, 0))
         group_wake_members(moby);
     *(s32 *)(state + 0x240) = weapon_select_aim_target(moby, *(s32 *)(state + 0x230), *(float *)(state + 0x234), 0.0f, 0, 0);
     *(s32 *)(state + 0x354) = weapon_select_aim_target(moby, *(s32 *)(state + 0x350), 0.0f, 0.0f, 0, 0);
-    *(float *)(moby + 0x18) = *(float *)(state + 0x358);
+    moby->position[2] = *(float *)(state + 0x358);
 }
 
 /* func_L16_0040CF98 is defined in L16_00403900-g8.c. */
@@ -198,23 +198,23 @@ extern s32 g_group_id_limit[] __attribute__((sda));
 /* Sets a flag word in the state record (+0x68) of every entity of the object's group, stopping
    at the first id with no entity: +0x244 for class 0xF35, +0x24C for class 0xEA3. */
 /* Tells the other objects in the same group that one of them has been woken. */
-void group_wake_members(u8 *moby)
+void group_wake_members(Moby *moby)
 {
     u16 *group_ids;
-    u8 *other;
+    Moby *other;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    group_ids = g_group_l16_id_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_group_id_limit[0] && group_ids != 0 &&
-           ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_group_l16_id_lists[moby[0x21]])) {
+    group_ids = g_group_l16_id_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_group_id_limit[0] && group_ids != 0 &&
+           ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_group_l16_id_lists[moby->group])) {
         other = g_moby_instance_table[0] + ((*group_ids & 0x7FFF) << 8);
         if (other == 0)
             break;
-        if (*(s16 *)(other + 0xAA) == 0xF35)
-            *(s32 *)(*(u8 **)(other + 0x68) + 0x244) = 1;
-        else if (*(s16 *)(other + 0xAA) == 0xEA3)
-            *(s32 *)(*(u8 **)(other + 0x68) + 0x24C) = 1;
+        if (other->oclass == 0xF35)
+            *(s32 *)(other->pvars + 0x244) = 1;
+        else if (other->oclass == 0xEA3)
+            *(s32 *)(other->pvars + 0x24C) = 1;
         group_ids++;
     }
 }
@@ -231,12 +231,12 @@ void group_wake_members(u8 *moby)
 /* Copies the measured 32-bit field pair of the handle reached at 0x68 onto the second
    pair after the helper has prepared the object's second half. */
 /* Copies the position pair of the object once its second half is ready. */
-void snivelak_copy_position_pair_after_setup(u8 *moby)
+void snivelak_copy_position_pair_after_setup(Moby *moby)
 {
     u8 *vars;
 
-    vars = *(u8 **)(moby + 0x68);
-    snivelak_find_closest_path_point(moby, moby + 0x10);
+    vars = moby->pvars;
+    snivelak_find_closest_path_point(moby, moby->position);
     *(s32 *)(vars + 0x220) = *(s32 *)(vars + 0x1F4);
     *(s32 *)(vars + 0x224) = *(s32 *)(vars + 0x1F8);
 }
@@ -250,7 +250,7 @@ extern s32 math_random_int_below(s32);
 /* Picks the row of the level's table that is closest to the handle, then, from a random
    start, the first other usable row, and copies it into the state's slot at 0x200. */
 /* Picks a new place on the path near the object, different from the closest one, and moves its marker there. */
-void path_pick_new_slot(u8 *moby)
+void path_pick_new_slot(Moby *moby)
 {
     u8 **base;
     u8 *state;
@@ -270,13 +270,13 @@ void path_pick_new_slot(u8 *moby)
     base = g_path_l16_table;
     i = 0;
     best = -1;
-    state = *(u8 **)(moby + 0x68);
+    state = moby->pvars;
     bestf = 1024.0f;
     table = base[*(s32 *)(state + 0x170)];
     target = turret_get_model_index(*(void **)(state + 0x24C));
     p = table + 0x10;
     do {
-        f = vec_distance_xy(moby + 0x10, p);
+        f = vec_distance_xy(moby->position, p);
         if (f < bestf) {
             bestf = f;
             best = i;
@@ -312,7 +312,7 @@ void path_pick_new_slot(u8 *moby)
 /* func_L16_004110D0 is compiled from L16_004110D0-g8.c. */
 
 /* Moves the object up and down along a sine wave around its target height. */
-void moby_bob_along_sine_wave(u8 *moby)
+void moby_bob_along_sine_wave(Moby *moby)
 {
     u8 *moby2;
     u8 *vars;
@@ -320,7 +320,7 @@ void moby_bob_along_sine_wave(u8 *moby)
     float period = 120.0f;
 
     moby2 = moby;
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     wave = 10.0f;
     if (moby2[0x20] == 0xD || moby2[0x20] == 0xF || moby2[0x20] == 0xE || moby2[0x20] == 0x11)
         wave = 25.0f;
@@ -337,16 +337,16 @@ void moby_bob_along_sine_wave(u8 *moby)
 /* Routes one transition request to the handle itself or to its first child, depending on
    the state word and on which of the two animation slots is current. */
 /* Plays an animation on the object, or on its child when the object is in the other mode. */
-void anim_play_on_self_or_child(u8 *moby, s32 animation, s32 duration, float frame)
+void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float frame)
 {
     u8 *vars;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (*(s32 *)(vars + 0x26C) == 0) {
-        if (*(u8 *)(moby + 0x43) != animation)
+        if (moby->next_seq != animation)
             anim_start_blended(moby, animation, (s32)frame, duration);
     } else {
-        if (*(u8 *)(moby + 0x43) != 0x16)
+        if (moby->next_seq != 0x16)
             anim_start_blended(moby, 0x16, (s32)frame, duration);
         if (animation == 0xA)
             animation = 0x16;
@@ -388,12 +388,12 @@ extern void func_002A6170(void *);
    unless a load is active or pending or that line is already the current one. The arms are written
    out: cross-jump merges their stores after allocation, which leaves them before the shared tail. */
 /* Asks to play voice line number idx unless one is already playing or loading. */
-void RequestVoiceLine(u8 *moby, s32 idx)
+void RequestVoiceLine(Moby *moby, s32 idx)
 {
     L16VoiceState *voice = &g_music_state;
     u8 *vars;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (voice->active == 0) {
         if (voice->key == -1 && idx != *(s32 *)(vars + 0x354)) {
             if (idx < 20) {
@@ -416,14 +416,14 @@ void RequestVoiceLine(u8 *moby, s32 idx)
 /* Walks a rotating candidate index over the measured byte table until a free slot
    is found, arms it, and clears the whole window when none is. */
 /* Picks a voice line in a range that was not played yet, and resets the range when all were played. */
-void snd_play_unplayed_voice_line(u8 *moby, s32 start, s32 end)
+void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
 {
     u8 *vars;
     s32 span;
     s32 i;
     s32 pick;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (end < start)
         return;
     span = end - start + 1;
@@ -445,13 +445,13 @@ void snd_play_unplayed_voice_line(u8 *moby, s32 start, s32 end)
 /* Finishes the pending entry (its two saved vectors are copied back), then resets the
    level's handles. */
 /* Finishes the cutscene state of the boss, restores positions and goes to state 2. */
-void snivelak_finish_boss_intro_state(u8 *moby)
+void snivelak_finish_boss_intro_state(Moby *moby)
 {
     u8 *vars;
     s32 slot;
     u8 *table;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (*(s32 *)(vars + 0x1BC) != 0) {
         s32 h = *(s32 *)(vars + 0x1B0);
         s32 m = *(s32 *)(vars + 0x1B4);
@@ -460,8 +460,8 @@ void snivelak_finish_boss_intro_state(u8 *moby)
         part_start_record_effect_by_index(h, m);
         slot = *(s32 *)(vars + 0x1B8) << 7;
         table = g_beam_definition_table[0];
-        qcopy(moby + 0x10, table + 0x30 + slot);
-        qcopy(moby + 0xF0, table + 0x70 + slot);
+        qcopy(moby->position, table + 0x30 + slot);
+        qcopy(moby->rot, table + 0x70 + slot);
         script_queue_keyed_request(*(s32 *)(vars + 0x1A4), -1);
     } else {
         script_queue_keyed_request(*(s32 *)(vars + 0x1A4), *(s32 *)(vars + 0x1AC));
@@ -481,8 +481,8 @@ void snivelak_finish_boss_intro_state(u8 *moby)
 extern char g_hero_position[];
 
 /* Cleans up the boss and its parts when the fight ends, then frees the object. */
-void snivelak_clean_up_boss_and_free(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void snivelak_clean_up_boss_and_free(Moby *moby) {
+    char *vars = moby->pvars;
 
     g_snivelak_boss_state = 2;
     moby_spin_group_entities(g_moby_instance_table[0] + (*(s32 *)(vars + 0x190) << 8), 0.0f);
@@ -522,7 +522,7 @@ extern char *cam_moby_create(void *, s32, s32, s32, void *, void *, void *, s32,
    90 frames when func_00277258 reports, it runs its impact effects toward D_L16_001B9B00,
    spawns six particles and frees itself. */
 /* Moves a flying debris piece and makes it explode with particles when it hits something. */
-void debris_l16_piece_update(u8 *moby)
+void debris_l16_piece_update(Moby *moby)
 {
     float spin[12];
     float toward[4];
@@ -538,41 +538,41 @@ void debris_l16_piece_update(u8 *moby)
     float speed;
     float life;
 
-    state = *(u8 **)(moby + 0x68);
-    switch (moby[0x20]) {
+    state = moby->pvars;
+    switch (moby->state) {
     case 0:
-        FastVecAdd(moby + 0x10, moby + 0x10, state);
-        if (fast_dec_word_timer(state + 0x30) && !moby[0x31])
+        FastVecAdd(moby->position, moby->position, state);
+        if (fast_dec_word_timer(state + 0x30) && !moby->in_view)
             DeleteMoby(moby);
         break;
     case 2:
-        FastVecAdd(moby + 0x10, moby + 0x10, state);
-        basis = moby + 0xC0;
+        FastVecAdd(moby->position, moby->position, state);
+        basis = moby->rot_rows;
         *(float *)(state + 8) -= *(float *)(state + 0x34);
         quaternion_to_rotation_basis(state + 0x20, spin);
         multiply_matrix3x3(basis, spin, basis);
         hit = 0;
         if (moby_get_hit(moby, 0x10000, 0))
             hit = 1;
-        age = *(u16 *)(moby + 0x96);
+        age = moby->state_time;
         old = age++;
-        *(u16 *)(moby + 0x96) = age;
-        if (old > 90 && coll_test_point(moby + 0x10, 0, moby, 1.0f))
+        moby->state_time = age;
+        if (old > 90 && coll_test_point(moby->position, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_camera_l16_position, moby + 0x10);
-            angles = moby + 0xF0;
+            FastVecSub(toward, g_camera_l16_position, moby->position);
+            angles = moby->rot;
             vec_scale_to_length(toward, toward, 1.0f);
-            part_spawn_blast_effect_moby(moby, moby + 0x10, toward, 0.0f);
-            coll_sweep_from_object(moby, moby + 0x10, 0x10001, 0, 1, 0, 4.0f, 20.0f, 2.0f);
+            part_spawn_blast_effect_moby(moby, moby->position, toward, 0.0f);
+            coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 4.0f, 20.0f, 2.0f);
             mat_get_euler_angles(basis, angles);
             for (i = 0; i < 6; i++) {
                 vec_random_direction(velocity, 0.0f, 0.33333334f);
                 FastVecAdd(velocity, velocity, state);
-                kind = *(s16 *)(moby + 0xAA);
+                kind = moby->oclass;
                 speed = math_random_float_range(180.0f, 720.0f);
                 life = math_random_float_range(5.0f, 15.0f);
-                cam_moby_create(moby, 2, kind, i, moby + 0x10, moby + 0xF0, velocity, 255, speed, life);
+                cam_moby_create(moby, 2, kind, i, moby->position, moby->rot, velocity, 255, speed, life);
             }
             DeleteMoby(moby);
         }
@@ -583,13 +583,13 @@ void debris_l16_piece_update(u8 *moby)
 /* Prepares a 16-byte record from the handle and reports one when the queried value
    does not exceed zero. */
 /* Returns 1 when the object is behind the surface in front of it. */
-s32 coll_is_behind_surface(u8 *moby)
+s32 coll_is_behind_surface(Moby *moby)
 {
     s32 buf[4];
     u8 *vars;
 
-    vars = *(u8 **)(moby + 0x68);
-    func_2E74B8(buf, vars + 0x10, moby + 0x10);
+    vars = moby->pvars;
+    func_2E74B8(buf, vars + 0x10, moby->position);
     if (func_2E7590(vars, buf) <= 0.0f)
         return 1;
     return 0;

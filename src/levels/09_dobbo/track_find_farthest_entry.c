@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L09_003FE3B0 and func_L09_003E3288 of L09_002F8BA0.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -63,7 +64,7 @@ extern int snd_play_from_global_bank(int, int, void *);
 void *track_find_farthest_entry(int index, int *table)
 {
     unsigned short *entry = g_track_entry_table[index];
-    char *moby;
+    Moby *moby;
     void *farthest_moby = 0;
     float farthest_distance = 0.0f;
     int excluded;
@@ -75,13 +76,13 @@ void *track_find_farthest_entry(int index, int *table)
         excluded = 0;
         moby = (char *)D_L09_001B285C_1[0] + ((entry[0] & 0x7FFF) << 8);
         for (i = 0; i < 20; i++) {
-            if (*(short *)(moby + 0xB2) == g_track_entry_ids[i]) {
+            if (moby->uid == g_track_entry_ids[i]) {
                 excluded = 1;
                 break;
             }
         }
         if (excluded == 0) {
-            float distance = vec_distance_xy(g_camera_l09_position, moby + 0x10);
+            float distance = vec_distance_xy(g_camera_l09_position, moby->position);
             if (farthest_distance < distance) {
                 farthest_distance = distance;
                 farthest_moby = moby;
@@ -92,15 +93,15 @@ void *track_find_farthest_entry(int index, int *table)
 }
 
 /* Scans the nearby objects of this region and reacts to the ones it finds. */
-void region_scan_objects(unsigned char *object)
+void region_scan_objects(Moby *object)
 {
-    RegionState *s = *(RegionState **)(object + 0x68);
+    RegionState *s = object->pvars;
     ScanMoby *m;
     int i;
 
-    if (!object[0x20]) {
-        object[0x20] = 1;
-        object[0x30] = 255;
+    if (!object->state) {
+        object->state = 1;
+        object->update_dist = 255;
         s->entered = 0;
         if (g_game_flag_table[0x7a] >= 126)
             g_game_flag_table[0x7a] = 125;
@@ -108,7 +109,7 @@ void region_scan_objects(unsigned char *object)
             g_game_flag_table[0x79] = 125;
         s->f2c = 0;
     }
-    if (object[0x20] != 1)
+    if (object->state != 1)
         return;
 
     /* Scan 40 mobys a frame, counting those of five classes whose state byte is non-negative

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Own -G8 unit: func_L20_00442E68 reads D_L20_001B2FB8 through $gp, and the -G8 sibling
    L20_0043ECB0-g8.c is built with -mno-split-addresses, which this function does not want. */
@@ -17,8 +18,8 @@ extern void moby_finish_release_child(char *);
    The entity bank is an `sda` array of unknown size, which gives retail's absolute
    lui/lw load in this -G8 unit. */
 /* Gets every object in this enemy group ready for the fight by setting a value on it and starting its setup. */
-void yeedil_boss_init_group(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void yeedil_boss_init_group(Moby *moby) {
+    char *state = moby->pvars;
     u16 *p;
     char *e;
 

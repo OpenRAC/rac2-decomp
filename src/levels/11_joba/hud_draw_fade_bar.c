@@ -1,11 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
 extern u16 g_fade_bar_height_step __attribute__((sda));
 extern s32 g_fade_bar_color_a __attribute__((sda));
 extern s32 g_fade_bar_count __attribute__((sda));
@@ -22,8 +18,8 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
 
 /* Same body as func_L02_004002E0, with this function's own callees. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */
-void hud_draw_fade_bar(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void hud_draw_fade_bar(Moby *moby) {
+    char *state = moby->pvars;
     s32 color;
     float fadeAmount;
     float screenHeight;

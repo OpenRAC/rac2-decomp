@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 #include "common.h"
@@ -85,7 +86,7 @@ extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
 /* Same body as func_L23_00428490, with this function's own callees. */
 extern void ref_L12_00408368_00(L23Quad *);
 /* Draws a glowing laser beam out of several flat strips, with a scrolling texture and a spinning glow at its end. */
-void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, u8 *obj) {
+void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {
     L23Quad q;
     float vrel[4] __attribute__((aligned(16)));
     float vaxis[4] __attribute__((aligned(16)));
@@ -105,7 +106,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     int i;
     int j;
 
-    vars = *(L23BeamVars **)(obj + 0x68);
+    vars = obj->pvars;
     ref_L12_00408368_00(&q);
     gfx_init_quad_packet_state(&q, g_beam_l23_quad_texture_a, 1, 0x80);
     q.rgba[1] = g_beam_rgba_d_alpha << 24;
@@ -141,13 +142,13 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     if (vars->scroll >= 4.0f) {
         vars->scroll -= 4.0f;
     }
-    FastVecSub(rel, (float *)(obj + 0x10), g_camera_l23_position);
+    FastVecSub(rel, obj->position, g_camera_l23_position);
     vec_scale_to_length(axis, vars->dir, -D_len);
-    FastVecAdd(tip, (float *)(obj + 0x10), axis);
+    FastVecAdd(tip, obj->position, axis);
     FastVecCross(side, rel, axis);
     vec_scale_to_length(side, side, D_w);
     vec_scale_to_length(base, vars->dir, g_beam_base_length_c);
-    FastVecAdd(base, (float *)(obj + 0x10), base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)&q.corner[0], base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd((float *)&q.corner[2], tip, side);
@@ -199,7 +200,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.rgba[2] = q.rgba[3];
     vec_scale_to_length(side, side, g_beam_l23_side_length_a);
     vec_scale_to_length(base, vars->dir, g_beam_base_length_c);
-    FastVecAdd(base, (float *)(obj + 0x10), base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)&q.corner[0], base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd(tip, base, axis);
@@ -219,7 +220,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.rgba[2] = q.rgba[3];
     vec_scale_to_length(side, side, g_beam_l23_side_length_b);
     vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
-    FastVecAdd(base, (float *)(obj + 0x10), base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)&q.corner[0], base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd(tip, base, axis);
@@ -239,7 +240,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.rgba[2] = q.rgba[3];
     vec_scale_to_length(side, side, g_beam_l23_side_length_c);
     vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_a);
-    FastVecAdd(base, (float *)(obj + 0x10), base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)&q.corner[0], base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     FastVecAdd(tip, base, axis);
@@ -257,7 +258,7 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.rgba[2] = q.rgba[3];
     vec_scale_to_length(side, side, g_beam_l23_side_length_a);
     vec_scale_to_length(base, vars->dir, g_beam_l23_base_length_b);
-    FastVecAdd(base, (float *)(obj + 0x10), base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd((float *)&q.corner[0], base, side);
     FastVecSub((float *)&q.corner[1], base, side);
     vec_scale_to_length(axis, vars->dir, -0.6f);
@@ -267,6 +268,6 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     FastVecSub((float *)&q.corner[3], tip, side);
     draw_world_quad(&q, 0, 0);
 
-    gfx_draw_billboard_quad(obj + 0x10, g_beam_glow_texture, g_beam_l23_glow_color, 1, D_glow, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(obj + 0x10, g_beam_glow_texture, 0x80808080, 1, D_glow * 0.4f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, g_beam_l23_glow_color, 1, D_glow, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(obj->position, g_beam_glow_texture, 0x80808080, 1, D_glow * 0.4f, 0.08f, math_random_angle());
 }

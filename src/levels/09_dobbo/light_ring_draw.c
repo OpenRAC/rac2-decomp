@@ -6,6 +6,7 @@
  * frame; source tables retain incomplete outer extents.
  */
 #include "common.h"
+#include "structs/moby.h"
 extern void beam_draw_tip_glow(char *);
 extern char g_camera_l09_position[];
 extern int g_light_ring_point_count __attribute__((sda));
@@ -21,8 +22,8 @@ extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *
 extern void transform_vector(void *,void *,void *);
 
 /* Draws the object's ring of lights facing the camera, once on each side. */
-void light_ring_draw(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void light_ring_draw(Moby *moby) {
+    char *vars = moby->pvars;
     struct {
         float mat[4][4]; /* camera-facing frame */
         float verts[82][3]; /* ring vertices transformed by mat */

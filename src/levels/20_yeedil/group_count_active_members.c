@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L20_0043F318 defined in L20_0043F318-g8.c. */
 
@@ -72,13 +73,13 @@ end:
 extern void moby_set_state(int, int, int);
 
 /* Gets a moby ready for its next state: clears a counter, sets its hit value and flags, then switches to state 6. */
-void moby_enter_state_six(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void moby_enter_state_six(Moby *moby) {
+    char *state = moby->pvars;
 
     *(unsigned short *)(state + 0x178) = 0;
     *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby_set_state(moby, 6, 3);
 }
 extern void FastVecAdd(char *, char *, char *);
@@ -90,14 +91,14 @@ extern void DeleteMoby(char *);
 
 /* Moves the debris, applies gravity and damping, then sweeps for collisions. Marks the moby as
    spawned when its timer expires. */
-void falling_l20_debris_update(char *moby) {
-    char *position = moby + 0x10;
-    char *state = *(char **)(moby + 0x68);
+void falling_l20_debris_update(Moby *moby) {
+    char *position = moby->position;
+    char *state = moby->pvars;
 
     FastVecAdd(position, position, state);
     *(float *)(state + 8) = *(float *)(state + 8) - *(float *)(state + 0x14);
     FastVecScale(state, state, *(float *)(state + 0x10));
-    coll_sweep_from_object(*(char **)(moby + 0xB8), position, 0x10001, 0,
+    coll_sweep_from_object(moby->parent, position, 0x10001, 0,
                   *(float *)(state + 0x18), 3.0f, 1.0f, 1, 0);
     if (fast_dec_word_timer(state + 0x1C) != 0) {
         DeleteMoby(moby);
@@ -133,12 +134,12 @@ extern int moby_step_controller(char *, char *, float);
 extern int moby_l01_turn_toward_target(char *, char *);
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. */
-void moby_chase_target_update(char *moby, char *target, float speed) {
-    char *state = *(char **)(moby + 0x68);
+void moby_chase_target_update(Moby *moby, char *target, float speed) {
+    char *state = moby->pvars;
 
-    coll_sweep_from_object(moby, moby + 0x10, 0x04010000, 0,
+    coll_sweep_from_object(moby, moby->position, 0x04010000, 0,
                   *(float *)(state + 0x50) + 0.5f, 50.0f, 1.0f, 1, 0);
-    if (vec_distance_xy(moby + 0x10, target) <= *(float *)(state + 0x84)) {
+    if (vec_distance_xy(moby->position, target) <= *(float *)(state + 0x84)) {
         moby_step_controller(moby, target, speed);
     } else {
         moby_l01_turn_toward_target(moby, target);
@@ -155,8 +156,8 @@ extern char *yeedil_boss_find_group_target(char *);
 extern int math_random_int_below(int);
 
 /* Picks the next behaviour state for an enemy based on what it did last, and remembers the choice. */
-void enemy_choose_next_state(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void enemy_choose_next_state(Moby *moby) {
+    char *state = moby->pvars;
     int previous_mode = *(int *)(state + 0x17F4);
     int result;
 
@@ -177,7 +178,7 @@ other:
     *(int *)(state + 0x1810) = math_random_int_range(0xB4, 0x168);
     moby_set_state(moby, 3, 1);
 done:
-    *(int *)(state + 0x17F4) = *(unsigned char *)(moby + 0x95);
+    *(int *)(state + 0x17F4) = moby->behavior;
 }
 
 /* func_L20_00442CD8 is defined in L20_00442CD8-g8.c. */
@@ -191,10 +192,10 @@ extern void moby_finish_release_child(char *);
 extern void moby_reset_to_idle(char *);
 
 /* Runs the right extra update for a moby depending on what kind of moby it is. */
-void moby_run_type_update(char *moby) {
+void moby_run_type_update(Moby *moby) {
     if (moby_is_in_special_class_range(moby) != 0) {
         moby_finish_release_child(moby);
-    } else if (*(short *)(moby + 0xAA) == 0x12D3) {
+    } else if (moby->oclass == 0x12D3) {
         moby_reset_to_idle(moby);
     }
 }
@@ -213,8 +214,8 @@ extern int func_L20_00449AC8(char *);
 extern void func_0039BDF0(char *, char *, int, int);
 
 /* Sets up the linked child moby at the target and returns it, or returns nothing if it is busy. */
-char *moby_activate_linked_child(char *moby, char *target) {
-    char *state = *(char **)(moby + 0x68);
+char *moby_activate_linked_child(Moby *moby, char *target) {
+    char *state = moby->pvars;
     unsigned int child_address = g_group_l20_member_table + (*(int *)(state + 0x238) << 8);
 
     if (func_L20_00449AC8((char *)child_address) != 0) {
@@ -233,14 +234,14 @@ extern int func_003BA3F8(char *);
 extern int moby_get_targeted_flag(char *);
 
 /* Tells whether a moby is a valid thing for this enemy to target. */
-int enemy_is_valid_target(char *moby, char *candidate) {
-    char *state = *(char **)(moby + 0x68);
+int enemy_is_valid_target(Moby *moby, Moby *candidate) {
+    char *state = moby->pvars;
     short class_id;
 
-    if (func_0033E808(candidate + 0x10, *(int *)(state + 0x220)) == 0) {
+    if (func_0033E808(candidate->position, *(int *)(state + 0x220)) == 0) {
         goto ret0;
     }
-    class_id = *(short *)(candidate + 0xAA);
+    class_id = candidate->oclass;
     if (class_id < 0x1FF) {
         goto ret0;
     }
@@ -279,20 +280,20 @@ extern void multiply_matrix3x3(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 
 /* Moves and spins a piece of debris, pulls it down, and removes it when its timer runs out. */
-void tumbling_debris_update(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void tumbling_debris_update(Moby *moby) {
+    char *state = moby->pvars;
     Vec4 work[6];
 
-    FastVecAdd(moby + 0x10, moby + 0x10, state);
+    FastVecAdd(moby->position, moby->position, state);
     *(float *)(state + 8) = *(float *)(state + 8) - *(float *)(state + 0x20);
     work[2].q = 0;
     work[2].f[2] = 0.5f;
-    matrix_mul_vec3(&work[0], &work[2], moby + 0xC0);
+    matrix_mul_vec3(&work[0], &work[2], moby->rot_rows);
     quaternion_to_rotation_basis(state + 0x10, &work[3]);
-    multiply_matrix3x3(moby + 0xC0, &work[3], moby + 0xC0);
-    matrix_mul_vec3(&work[1], &work[2], moby + 0xC0);
+    multiply_matrix3x3(moby->rot_rows, &work[3], moby->rot_rows);
+    matrix_mul_vec3(&work[1], &work[2], moby->rot_rows);
     FastVecSub(&work[2], &work[0], &work[1]);
-    FastVecAdd(moby + 0x10, moby + 0x10, (char *)&work[2]);
+    FastVecAdd(moby->position, moby->position, (char *)&work[2]);
     if (fast_dec_word_timer(state + 0x24) != 0) {
         DeleteMoby(moby);
     }
@@ -306,8 +307,8 @@ extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 extern u8 *ActivateGroupMemberAt(int, const float *, const float *, float);
 
 /* Finds the group member to activate along the enemy aim and returns it. */
-u8 *group_activate_member_along_aim(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+u8 *group_activate_member_along_aim(Moby *moby) {
+    char *state = moby->pvars;
     TI128 origin;
     TI128 direction;
     float spread;
@@ -320,8 +321,8 @@ u8 *group_activate_member_along_aim(char *moby) {
 extern char *yeedil_projectile_spawn(char *, char *, char *, float, int, float);
 
 /* Fires a new projectile along the enemy aim with a random lifetime. */
-char *enemy_fire_projectile_along_aim(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+char *enemy_fire_projectile_along_aim(Moby *moby) {
+    char *state = moby->pvars;
     TI128 origin;
     TI128 direction;
     float spread;
@@ -356,13 +357,13 @@ extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 
 /* Works out how far an enemy must turn to face a point and stores it, limited to about 60 degrees. */
-void enemy_compute_aim_turn_angle(char *moby, float *target_pos) {
-    char *state = *(char **)(moby + 0x68);
+void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
+    char *state = moby->pvars;
     float angle;
 
-    angle = fast_arc_tan(target_pos[0] - *(float *)(moby + 0x10),
-                      target_pos[1] - *(float *)(moby + 0x14));
-    angle = fast_subtract_rotations(angle, *(float *)(moby + 0xF8));
+    angle = fast_arc_tan(target_pos[0] - moby->position[0],
+                      target_pos[1] - moby->position[1]);
+    angle = fast_subtract_rotations(angle, moby->rot[2]);
     if (angle > 1.0471977f) {
         angle = 1.0471977f;
     } else if (angle < -1.0471977f) {
@@ -404,19 +405,19 @@ extern int g_current_map_index MACRO_ADDR;
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
 /* Updates a platform that rises when a switch is pressed and plays a sound as it starts moving. */
-void switch_platform_update(char *moby) {
+void switch_platform_update(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
     char *state;
     unsigned char sel;
 
-    sel = *(unsigned char *)(moby + 0x20);
-    state = *(char **)(moby + 0x68);
+    sel = moby->state;
+    state = moby->pvars;
     if (sel >= 5) {
         goto end;
     }
     goto *jtbl_002B5960[sel];
 c0:
-    *(float *)(state + 0x10) = *(float *)(moby + 0x10);
+    *(float *)(state + 0x10) = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -430,7 +431,7 @@ c2:
         *(int *)(state + 0x14) = 0;
         PlayMobySound(0, 0, moby);
     }
-    math_step_value_toward_target(moby + 0x10, state + 0x14,
+    math_step_value_toward_target(moby->position, state + 0x14,
                   *(float *)(state + 0x10) - *(float *)(state + 0x0),
                   *(float *)(state + 0x8), *(float *)(state + 0x8),
                   *(float *)(state + 0xC));
@@ -446,7 +447,7 @@ c4:
         PlayMobySound(0, 0, moby);
         *(int *)(state + 0x14) = 0;
     }
-    math_step_value_toward_target(moby + 0x10, state + 0x14, *(float *)(state + 0x10),
+    math_step_value_toward_target(moby->position, state + 0x14, *(float *)(state + 0x10),
                   *(float *)(state + 0x8), *(float *)(state + 0x8),
                   *(float *)(state + 0xC));
     goto out;
@@ -471,19 +472,19 @@ extern unsigned char g_moby_group_flags[];
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
 /* Updates a platform that rises when a switch is pressed, like the one above but silent. */
-void switch_platform_quiet_update(char *moby) {
+void switch_platform_quiet_update(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
     char *state;
     unsigned char sel;
 
-    sel = *(unsigned char *)(moby + 0x20);
-    state = *(char **)(moby + 0x68);
+    sel = moby->state;
+    state = moby->pvars;
     if (sel >= 5) {
         goto end;
     }
     goto *jtbl_002B5980[sel];
 c0:
-    *(float *)(state + 0x10) = *(float *)(moby + 0x10);
+    *(float *)(state + 0x10) = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -496,7 +497,7 @@ c2:
     if (flag_set_first_pending(moby) != 0) {
         *(int *)(state + 0x14) = 0;
     }
-    math_step_value_toward_target(moby + 0x10, state + 0x14,
+    math_step_value_toward_target(moby->position, state + 0x14,
                   *(float *)(state + 0x10) - *(float *)(state + 0x0),
                   *(float *)(state + 0x8), *(float *)(state + 0x8),
                   *(float *)(state + 0xC));
@@ -511,7 +512,7 @@ c4:
     if (flag_set_first_pending(moby) != 0) {
         *(int *)(state + 0x14) = 0;
     }
-    math_step_value_toward_target(moby + 0x10, state + 0x14, *(float *)(state + 0x10),
+    math_step_value_toward_target(moby->position, state + 0x14, *(float *)(state + 0x10),
                   *(float *)(state + 0x8), *(float *)(state + 0x8),
                   *(float *)(state + 0xC));
     goto out;
@@ -532,17 +533,17 @@ extern SoundSlot g_sound_state[];
 extern float g_elevator_reference_height;
 
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it. */
-void elevator_l20_update(char *moby) {
+void elevator_l20_update(Moby *moby) {
     Vec4 pos, rot, delta;
-    char *state = *(char **)(moby + 0x68);
-    qcopy(&pos, moby+0x10);
-    qcopy(&rot, moby+0xF0);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    char *state = moby->pvars;
+    qcopy(&pos, moby->position);
+    qcopy(&rot, moby->rot);
+    switch (moby->state) {
     case 0:
         *(int *)(state+0x5C) |= 1;
         {
             float target=*(float *)(state+0x60);
-            float start=*(float *)(moby+0x14);
+            float start=moby->position[1];
             *(float *)(state+0x6C) = 0.0011666667f;
             *(float *)(state+0x64) = start;
             *(float *)(state+0x70) = (start+target)*0.5f;
@@ -553,7 +554,7 @@ void elevator_l20_update(char *moby) {
         break;
     case 1:
         if (flag_is_third_pending_set(moby)) {
-            if (hero_is_current_selected_id(moby) || (*(float *)(moby+0x14)-*(float *)(state+0x70))*(g_elevator_reference_height-*(float *)(state+0x70)) < 0.0f) {
+            if (hero_is_current_selected_id(moby) || (moby->position[1]-*(float *)(state+0x70))*(g_elevator_reference_height-*(float *)(state+0x70)) < 0.0f) {
                 if (*(int *)(state+0x74)==0) moby_set_state(moby,2,-1);
                 else moby_set_state(moby,3,-1);
                 if (!snd_is_voice_playing_for_owner(moby,*(int *)(state+0x7C))) *(int *)(state+0x7C)=PlayMobySound(0,4,moby);
@@ -562,7 +563,7 @@ void elevator_l20_update(char *moby) {
         break;
     case 2:
         if (flag_set_first_pending(moby)) *(int *)(state+0x68)=0;
-        if (math_fabs(*(float *)(state+0x60)-*(float *)(moby+0x14)) < 0.03f) {
+        if (math_fabs(*(float *)(state+0x60)-moby->position[1]) < 0.03f) {
             int slot_index=*(int *)(state+0x7C);
             if (slot_index != -1) {
                 SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+slot_index*0x70);
@@ -571,14 +572,14 @@ void elevator_l20_update(char *moby) {
             *(int *)(state+0x7C)=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 *(int *)(state+0x74)=1;
-                *(float *)(moby+0x14)=*(float *)(state+0x60);
+                moby->position[1]=*(float *)(state+0x60);
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(moby+0x14,state+0x68,*(float *)(state+0x60),*(float *)(state+0x6C),*(float *)(state+0x6C),0.20000002f);
+        } else math_step_value_toward_target(&moby->position[1],state+0x68,*(float *)(state+0x60),*(float *)(state+0x6C),*(float *)(state+0x6C),0.20000002f);
         break;
     case 3:
         if (flag_set_first_pending(moby)) *(int *)(state+0x68)=0;
-        if (math_fabs(*(float *)(moby+0x14)-*(float *)(state+0x64)) < 0.03f) {
+        if (math_fabs(moby->position[1]-*(float *)(state+0x64)) < 0.03f) {
             int slot_index=*(int *)(state+0x7C);
             if (slot_index != -1) {
                 SoundSlot *slot=(SoundSlot *)((char *)g_sound_state+slot_index*0x70);
@@ -587,31 +588,31 @@ void elevator_l20_update(char *moby) {
             *(int *)(state+0x7C)=-1;
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 *(int *)(state+0x74)=0;
-                *(float *)(moby+0x14)=*(float *)(state+0x64);
+                moby->position[1]=*(float *)(state+0x64);
                 moby_set_state(moby,1,-1);
             }
-        } else math_step_value_toward_target(moby+0x14,state+0x68,*(float *)(state+0x64),*(float *)(state+0x6C),*(float *)(state+0x6C),0.20000002f);
+        } else math_step_value_toward_target(&moby->position[1],state+0x68,*(float *)(state+0x64),*(float *)(state+0x6C),*(float *)(state+0x6C),0.20000002f);
         break;
     }
-    FastVecSub(&delta,moby+0x10,&pos);
-    mat_combine_and_store(state+0x20,&delta,&rot,moby+0xF0);
+    FastVecSub(&delta,moby->position,&pos);
+    mat_combine_and_store(state+0x20,&delta,&rot,moby->rot);
 }
 
 extern void moby_set_flag_bit(char *, int);
 extern void yeedil_destroy_group_protopets(char *);
 
 /* Updates a platform that rises, waits, drops and waits again in a repeating cycle. */
-void cycling_platform_update(char *moby) {
+void cycling_platform_update(Moby *moby) {
     char *state;
     TI128 pos, rot, delta;
     float accel;
 
-    state = *(char **)(moby + 0x68);
-    qcopy(&pos, moby + 0x10);
-    qcopy(&rot, moby + 0xF0);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    state = moby->pvars;
+    qcopy(&pos, moby->position);
+    qcopy(&rot, moby->rot);
+    switch (moby->state) {
     case 0:
-        qcopy(state + 0x60, moby + 0x10);
+        qcopy(state + 0x60, moby->position);
         *(int *)(state + 0x5C) |= 1;
         moby_set_flag_bit(moby, 1);
         moby_set_state((int)moby, 4, -1);
@@ -629,7 +630,7 @@ void cycling_platform_update(char *moby) {
             float speed = *(float *)(state + 0x70);
             float start = *(float *)(state + 0x68) + speed;
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(moby + 0x18, state + 0x88, start, accel,
+            math_step_value_toward_target(&moby->position[2], state + 0x88, start, accel,
                           accel, accel * (float)duration);
         }
         break;
@@ -654,7 +655,7 @@ void cycling_platform_update(char *moby) {
             float speed = *(float *)(state + 0x70);
             float start = *(float *)(state + 0x68);
             accel = (speed * 4.0f) / (float)(duration * duration);
-            math_step_value_toward_target(moby + 0x18, state + 0x88, start, accel,
+            math_step_value_toward_target(&moby->position[2], state + 0x88, start, accel,
                           accel, accel * (float)duration);
         }
         break;
@@ -673,8 +674,8 @@ void cycling_platform_update(char *moby) {
             *(float *)(state + 0x8C) = -1000.0f;
         }
     }
-    FastVecSub(&delta, moby + 0x10, &pos);
-    mat_combine_and_store(state + 0x20, &delta, &rot, moby + 0xF0);
+    FastVecSub(&delta, moby->position, &pos);
+    mat_combine_and_store(state + 0x20, &delta, &rot, moby->rot);
 }
 
 /* func_L20_00447640 is defined in L20_00447640-g8.c (it reads D_L20_001B2FB8 through $gp). */
@@ -701,23 +702,23 @@ extern float FastVecLength(char *);
 extern char g_debris_hit_info[];
 
 /* Moves, spins and bounces a piece of debris off walls, then fades it out and removes it. */
-void debris_l20_update(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void debris_l20_update(Moby *moby) {
+    char *state = moby->pvars;
     float velocity_z, speed;
     char bounce[0x10];
 
     velocity_z = *(float *)(state + 8);
     *(float *)(state + 8) = velocity_z - (velocity_z > 0.0f ? *(float *)(state + 0x20) * 4.0f : *(float *)(state + 0x20));
 
-    FastVecAdd(moby + 0x10, moby + 0x10, state);
-    *(float *)(moby + 0xF0) = FastAddRotations(*(float *)(moby + 0xF0), *(float *)(state + 0x10));
-    *(float *)(moby + 0xF4) = FastAddRotations(*(float *)(moby + 0xF4), *(float *)(state + 0x14));
-    *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), *(float *)(state + 0x18));
+    FastVecAdd(moby->position, moby->position, state);
+    moby->rot[0] = FastAddRotations(moby->rot[0], *(float *)(state + 0x10));
+    moby->rot[1] = FastAddRotations(moby->rot[1], *(float *)(state + 0x14));
+    moby->rot[2] = FastAddRotations(moby->rot[2], *(float *)(state + 0x18));
 
-    if (coll_test_point(moby + 0x10, 0, moby, 1.5f) != 0) {
+    if (coll_test_point(moby->position, 0, moby, 1.5f) != 0) {
         char *hit_info = g_debris_hit_info;
 
-        qcopy(moby + 0x10, hit_info);
+        qcopy(moby->position, hit_info);
         if (FastVecDot(state, hit_info + 0x10) < 0.0f) {
             vec_scale_to_length(hit_info + 0x10, hit_info + 0x10, 1.0f);
             speed = FastVecLength(state);
@@ -726,16 +727,16 @@ void debris_l20_update(char *moby) {
             vec_scale_to_length(state, state, speed * 0.5f);
         }
         *(int *)(state + 0x24) = 0;
-        if ((unsigned char)moby[0x23] > 0x60) {
-            moby[0x23] = 0x60;
+        if ((unsigned char)(s8)moby->alpha > 0x60) {
+            moby->alpha = 0x60;
         }
     }
 
     if (fast_dec_word_timer(state + 0x24) != 0) {
-        if ((unsigned char)moby[0x23] < 5) {
+        if ((unsigned char)(s8)moby->alpha < 5) {
             DeleteMoby(moby);
         } else {
-            moby[0x23] = moby[0x23] - 4;
+            moby->alpha = (s8)moby->alpha - 4;
         }
     }
 }

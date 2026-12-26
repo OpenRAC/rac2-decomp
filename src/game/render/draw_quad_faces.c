@@ -2,6 +2,7 @@
  * alone, and the second loop's table base uses the _1 alias so its %hi stays out of PRE. The initial
  * values fix the order and bucket count of the PRE expressions, which sets the two spill slots. */
 #include "common.h"
+#include "structs/moby.h"
 #include <stddef.h>
 
 typedef struct {
@@ -70,7 +71,7 @@ static inline void NextFace(int *value)
 }
 
 /* Draws the many debris quads facing the camera, scaled by the object's size, with moving texture coordinates. */
-void DrawQuadFaces(char *object)
+void DrawQuadFaces(Moby *object)
 {
     RenderPacket packet;
     RenderVec up;
@@ -82,7 +83,7 @@ void DrawQuadFaces(char *object)
     QuadFace *faces = 0;
     UVPair *phase;
 
-    state = *(char **)(object + 0x68);
+    state = object->pvars;
     packet.tag[1] = g_screen_fade_texture_desc;
     packet.tag[2] = 0xFF9000000260LL;
     packet.tag[3] = (long long)g_quad_packet_tag_bits_base;

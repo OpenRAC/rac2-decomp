@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -20,23 +22,23 @@ extern void blast_draw_ripple_mesh(char *object);
 extern void blast_draw_records(char *object);
 
 /* Draws the Mini-Nuke blast when it is close to the camera, or removes it if its data is gone. */
-void mini_nuke_blast_draw(char *object)
+void mini_nuke_blast_draw(Moby *object)
 {
     char *data;
     Vec16 local;
     int result;
 
-    data = *(char **)(object + 0x68);
-    if (save_is_record_value(*(short *)(object + 0xAA), *(int *)(data + 0x28)) == 0) {
+    data = object->pvars;
+    if (save_is_record_value(object->oclass, *(int *)(data + 0x28)) == 0) {
         blast_clear_state();
         DeleteMoby(object);
         return;
     }
-    *(TI128 *)&local = *(TI128 *)(object + 0x10);
+    *(TI128 *)&local = *(TI128 *)object->position;
     local.w = 2.0f;
     result = fast_bsphere_check(&local, 100.0f);
     if (result != -1) {
-        if (*(unsigned char *)(object + 0x20) != 6) {
+        if (object->state != 6) {
             blast_draw_ring_mesh_large(object);
             blast_draw_ring_mesh_small(object);
             blast_draw_screen_flash(object);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Adapted from RAC1 draw_beam_anchor_camera_facing_quads (OpenRAC, GPL-3.0). */
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
@@ -20,10 +21,10 @@ extern float g_anchor_glow_level_size_large __attribute__((sda));
 extern int g_current_map_index, g_current_game_mode;
 extern Vec g_beam_level_params_first[], g_beam_level_params_second[];
 /* Draws two camera-facing glow squares at the end of the beam (level-specific version). */
-void beam_draw_anchor_glow_level(char *moby) {
+void beam_draw_anchor_glow_level(Moby *moby) {
     Packet quad;
     Vec basis[4];
-    Vec *vars = *(Vec **)(moby + 0x68);
+    Vec *vars = moby->pvars;
     float size;
     int i;
     if (g_current_map_index == 1 && g_current_game_mode == 2) vars = g_beam_level_params_first;

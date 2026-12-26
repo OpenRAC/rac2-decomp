@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern int ref_L00_003DD2B8_00(void *);
 extern int ref_L00_003DD2B8_01(float);
 extern void ref_L00_003DD2B8_02(void *, void *, void *);
@@ -255,12 +256,12 @@ void gfx_init_large_sprite_packet_b(char *packet)
 
 /* Starts a burst of particles from a point: probably 24 spread around the direction, then 24
    along it at increasing speeds. Stores the unit direction at the start of the moby's pvars. */
-void EmitRingAndDirectionalParticles(char *moby, int unused, char *pos, char *direction)
+void EmitRingAndDirectionalParticles(Moby *moby, int unused, char *pos, char *direction)
 {
     float end_point[4], burst_origin[4], unit_direction[4], spoke[4];
     struct C3PairGlobal colors;
     float rotated_spoke[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float angle, scale;
     int i;
     ref_L00_003DC3E0_00(0, 0, moby);
@@ -301,32 +302,32 @@ extern void gfx_draw_directional_sprite(char *pos, int a1, int a2, float f12, fl
                               char *src);
 
 /* Effect update by state: 1 starts the burst (one random-angle puff), 2 counts the timer down and draws the two fade rings. */
-void part_l00_update_burst_effect(char *obj)
+void part_l00_update_burst_effect(Moby *obj)
 {
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     Quad640 pos;
     float zero, scale;
     int n;
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 1:
-        pos = *(Quad640 *)(obj + 0x10);
+        pos = *(Quad640 *)obj->position;
         gfx_draw_tapered_ribbon(0.0f, 0.85f, 0.25f, &pos, vars + 0x10, 0x103080, 4);
-        scale = *(float *)(obj + 0x2C) * 95.0f;
+        scale = obj->scale * 95.0f;
         n = func_0031A768_1(0x5F, 0x6F) >> 2;
-        gfx_draw_camera_facing_sprite(obj + 0x10, 0x103080, scale, n, func_0031A888_1(), (char *)0xB, 2, -1.0f);
+        gfx_draw_camera_facing_sprite(obj->position, 0x103080, scale, n, func_0031A888_1(), (char *)0xB, 2, -1.0f);
         break;
     case 2:
         if (--*(int *)(vars + 0x6C) <= 0)
             *(int *)(vars + 0x6C) = 0;
         zero = 0.0f;
-        pos = *(Quad640 *)(obj + 0x10);
+        pos = *(Quad640 *)obj->position;
         gfx_draw_tapered_ribbon(zero, 0.85f, 0.25f, &pos, vars + 0x10, 0x103080, 4);
         if (*(int *)(vars + 0x7C) == 0) {
-            gfx_draw_directional_sprite(obj + 0x10, 0x103080, *(int *)(vars + 0x6C),
-                              *(float *)(obj + 0x2C) * 45.0f, zero, (char *)0xB, 2, vars + 0x50);
-            gfx_draw_directional_sprite(obj + 0x10, 0x3F3F3F, *(int *)(vars + 0x6C),
-                              *(float *)(obj + 0x2C) * 33.75f, zero, (char *)0xB, 2, vars + 0x50);
+            gfx_draw_directional_sprite(obj->position, 0x103080, *(int *)(vars + 0x6C),
+                              obj->scale * 45.0f, zero, (char *)0xB, 2, vars + 0x50);
+            gfx_draw_directional_sprite(obj->position, 0x3F3F3F, *(int *)(vars + 0x6C),
+                              obj->scale * 33.75f, zero, (char *)0xB, 2, vars + 0x50);
         }
         break;
     }
@@ -549,11 +550,11 @@ void UpdateRotatingBouncingEffect(BounceObject *object)
 }
 
 /* Switches a moby on the first time it runs. */
-void moby_activate_once(char *moby)
+void moby_activate_once(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x800;
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        moby->state = 1;
     }
 }
 

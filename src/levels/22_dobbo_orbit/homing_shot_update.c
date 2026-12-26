@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -93,7 +94,7 @@ extern void *part_spawn_gravity_fade(void *, void *, s32, s32, s32, s32, s32, fl
 /* Updates a homing shot: steers it toward its target moby or point and leaves a trail. It
    explodes and damages when it hits something, and is removed without that when its timer runs
    out or it goes below zero on any axis. */
-void homing_l22_shot_update(u8 *moby) {
+void homing_l22_shot_update(Moby *moby) {
     float up[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float rotation_matrix[12] __attribute__((aligned(16)));
@@ -112,43 +113,43 @@ void homing_l22_shot_update(u8 *moby) {
     s32 played_special_sound;
     u16 struck_class;
 
-    *(u16 *)(moby + 0x34) &= 0xFFBE;
-    pvars = *(u8 **)(moby + 0x68);
-    gravity_get_up_direction(moby + 0x10, up, 0);
+    moby->flags &= 0xFFBE;
+    pvars = moby->pvars;
+    gravity_get_up_direction(moby->position, up, 0);
     ApproachValue((float *)(pvars + 0x1C), 2.3333335f, 0.055555556f);
-    vec_scale_to_length(vel, moby + 0xC0, *(float *)(pvars + 0x1C));
+    vec_scale_to_length(vel, moby->rot_rows, *(float *)(pvars + 0x1C));
     vec_scale_to_length(unit_up, up, 1.0f);
-    FastVecCross(align_quat, moby + 0xE0, unit_up);
+    FastVecCross(align_quat, moby->rot_rows[2], unit_up);
     FastVecScale(align_quat, align_quat, g_homing_l22_shot_quat_scale * 0.5f);
     quat_length = FastVecLength(align_quat);
     align_quat[3] = -square_root(1.0f - quat_length * quat_length);
     quaternion_to_rotation_basis(align_quat, rotation_matrix);
-    multiply_matrix3x3(moby + 0xC0, rotation_matrix, moby + 0xC0);
+    multiply_matrix3x3(moby->rot_rows, rotation_matrix, moby->rot_rows);
     if (*(u8 **)(pvars + 0x18) != 0) {
         if (pvars[0x28] != 0) {
             FastVecScale(c, *(u8 **)(pvars + 0x18) + 0xE0, g_homing_shot_offset_scale);
             FastVecAdd(b, *(u8 **)(pvars + 0x18) + 0x10, c);
-            vec_turn_toward_target(moby + 0x10, moby + 0xC0, b, pvars + 0x20, up, a,
+            vec_turn_toward_target(moby->position, moby->rot_rows, b, pvars + 0x20, up, a,
                               g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_b);
-            vec_scale_to_length(moby + 0xC0, moby + 0xC0, 1.0f);
-            FastVecScale(vel, moby + 0xC0, *(float *)(pvars + 0x1C));
+            vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
+            FastVecScale(vel, moby->rot_rows, *(float *)(pvars + 0x1C));
         } else if (pvars[0x29] != 0) {
             if (*(s32 *)(pvars + 0x14) < 0x91) {
-                FastVecSub(a, moby + 0x10, *(u8 **)(pvars + 0x2C));
+                FastVecSub(a, moby->position, *(u8 **)(pvars + 0x2C));
                 if (FastVecDot(a, vel) < 0.0f) {
-                    vec_turn_toward_target(moby + 0x10, moby + 0xC0, *(u8 **)(pvars + 0x2C), pvars + 0x20, up, b,
+                    vec_turn_toward_target(moby->position, moby->rot_rows, *(u8 **)(pvars + 0x2C), pvars + 0x20, up, b,
                                       g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_a);
-                    vec_scale_to_length(moby + 0xC0, moby + 0xC0, 1.0f);
-                    FastVecScale(vel, moby + 0xC0, *(float *)(pvars + 0x1C));
+                    vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
+                    FastVecScale(vel, moby->rot_rows, *(float *)(pvars + 0x1C));
                 }
             }
         } else {
             FastVecScale(vel, pvars + 0x30, *(float *)(pvars + 0x1C));
             vec_scale_to_length(a, vel, 1.0f);
-            qcopy(moby + 0xC0, a);
+            qcopy(moby->rot_rows, a);
         }
     }
-    qcopy(b, moby + 0x10);
+    qcopy(b, moby->position);
     FastVecScale(c, vel, 0.7f);
     spark_size = math_random_float_range(0.1f, 0.3f);
     n = math_random_int_below(0xFF);
@@ -156,9 +157,9 @@ void homing_l22_shot_update(u8 *moby) {
     FastVecAdd(a, a, b);
     part_spawn_gravity_fade(a, g_effect_position_params, 0xF, 0x808080, n, 0x20, 0, spark_size * 210000.0f, spark_size * 42000.0f, 0.0f, 0);
     FastVecAdd(b, b, c);
-    qcopy(a, moby + 0x10);
-    FastVecAdd(moby + 0x10, moby + 0x10, vel);
-    if (*(float *)(moby + 0x10) < 0.0f || *(float *)(moby + 0x14) < 0.0f || *(float *)(moby + 0x18) < 0.0f) {
+    qcopy(a, moby->position);
+    FastVecAdd(moby->position, moby->position, vel);
+    if (moby->position[0] < 0.0f || moby->position[1] < 0.0f || moby->position[2] < 0.0f) {
         DeleteMoby(moby);
         return;
     }
@@ -168,17 +169,17 @@ void homing_l22_shot_update(u8 *moby) {
     damage.f20 = 0;
     damage.b18 = 3;
     damage.b19 = 3;
-    damage.h1A = *(u16 *)(moby + 0xAA);
-    if (moby[0xBC] == 0 && CollLine(a, moby + 0x10, 0x10, *(s32 *)(pvars + 0x10), &damage) != 0) {
+    damage.h1A = (u16)moby->oclass;
+    if (moby->unk_BC == 0 && CollLine(a, moby->position, 0x10, *(s32 *)(pvars + 0x10), &damage) != 0) {
         hit_moby = g_collision_l22_result.f18;
         if (hit_moby != 0) {
-            if (hit_moby != *(u8 **)(moby + 0xB8)) {
-                moby[0xBC] = 2;
-                qcopy(moby + 0x10, &g_collision_l22_result.f20);
+            if (hit_moby != moby->parent) {
+                moby->unk_BC = 2;
+                qcopy(moby->position, &g_collision_l22_result.f20);
             }
         } else if (g_collision_l22_result.f1C > 0) {
-            moby[0xBC] = 1;
-            qcopy(moby + 0x10, &g_collision_l22_result.f20);
+            moby->unk_BC = 1;
+            qcopy(moby->position, &g_collision_l22_result.f20);
         }
         played_special_sound = 0;
         struck_moby = g_collision_l22_result.f18;
@@ -196,10 +197,10 @@ void homing_l22_shot_update(u8 *moby) {
         DeleteMoby(moby);
         return;
     }
-    if (moby[0xBC] != 0) {
+    if (moby->unk_BC != 0) {
         SpawnExplosionEffects(moby, g_effect_position_params, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
                       0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
-        coll_process_hit(moby + 0x10, 0, *(s32 *)(pvars + 0x10), &damage, 2.0f);
+        coll_process_hit(moby->position, 0, *(s32 *)(pvars + 0x10), &damage, 2.0f);
         DeleteMoby(moby);
     }
 }

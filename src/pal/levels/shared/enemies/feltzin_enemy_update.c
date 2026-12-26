@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 struct Sub {
       char pad000[0x104];
       int unk_104;
@@ -30,7 +31,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 extern int follower_get_state(char *);
 extern float FastSin(float);
 extern float FastCos(float);
-extern void moby_spawn_effect_after_guards_pal(char *);
+extern void moby_spawn_effect_after_guards_pal(Moby *);
 extern int moby_can_take_next_step(char *);
 extern int list_count_objects_matching_value(char *, int);
 extern void moby_l05_set_state_value(char *, int);
@@ -41,15 +42,15 @@ extern void feltzin_enemy_spawn_exhaust_pal(char *);
 /* The object's update: on its first frame it sets itself up; afterwards, while its record is
    active, it aims at the object its state names (with a chance of a sound when close), turns
    its two vectors, may take its next step, and keeps its looping sound playing. */
-void feltzin_enemy_update_pal(char *obj)
+void feltzin_enemy_update_pal(Moby *obj)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     struct Sub *sub;
     float scratch_vec[4];
     int one, mode;
 
-    if (!*(unsigned char *)(obj + 0x20)) {
-        *(unsigned char *)(obj + 0x30) = 0xff;
+    if (!obj->state) {
+        obj->update_dist = 0xff;
         if (!state_get_stored_pointer_value(obj))
             return;
         moby_init_state_and_position_pal(obj);
@@ -72,7 +73,7 @@ void feltzin_enemy_update_pal(char *obj)
         if (*(int *)(state + 0x260) != -1) {
             sub->target_mode = mode;
             sub->target = g_feltzin_target_mobys + (*(int *)(state + 0x260) << 8);
-            if (fast_vec_dist(sub->target + 0x10, obj + 0x10) < 10.0f) {
+            if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
                 char *sound1 = g_sound_state + *(int *)(state + 0x2f4) * 0x70;
 
                 if ((*(char **)(sound1 + 0x88) != obj || !*(unsigned char *)(sound1 + 0x74))
@@ -120,9 +121,9 @@ extern int func_332AB8(int);
 extern void func_3719A8(int, int, char *, int);
 
 /* Spawns the object's effect after three guards, then runs the timer. */
-void moby_spawn_effect_after_guards_pal(char *object)
+void moby_spawn_effect_after_guards_pal(Moby *object)
 {
-    char *s1 = *(char **)(object + 0x68);
+    char *s1 = object->pvars;
     char *r;
 
     r = func_379CA0(object);

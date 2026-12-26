@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float math_random_float_range(float, float);
 extern u8 g_particle_effect_template[] MACRO_ADDR;
@@ -8,11 +9,11 @@ extern int FastTweenColor(int, int, float);
 extern char *part_spawn_size_changing(void *, void *, int, int, int, int, int, float, float, float, int);
 
 /* Makes puffs of dust around the object as its dust counter fills up. */
-void part_spawn_dust_puffs(char *moby)
+void part_spawn_dust_puffs(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int color, alpha, life, type;
     float scale, size;
 
@@ -20,7 +21,7 @@ void part_spawn_dust_puffs(char *moby)
         *(float *)(vars + 0x24) -= 1.0f;
         qcopy(vel, g_particle_effect_template);
         moby_pick_random_point_around(moby, pos);
-        if (*(u8 *)(moby + 0x20) == 3 && math_random_int_range(0, 1))
+        if (moby->state == 3 && math_random_int_range(0, 1))
             pos[2] = *(float *)(vars + 4);
         else
             vel[2] = *(float *)(vars + 0xC) * 0.5f;

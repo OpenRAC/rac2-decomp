@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 extern f32 math_fabs(f32 f);
 extern f32 FastSin(f32);
@@ -26,15 +24,15 @@ extern u8 *g_toggle_link_table_a;
 /* Scales the controller of the object: when the controller is idle its position is copied to
  * the object, otherwise the controller's values are scaled and written back.
  */
-void sway_update_decaying_pal(u8 *obj) {
-    u8 *vars = *(u8 **)(obj + 0x68);
+void sway_update_decaying_pal(Moby *obj) {
+    u8 *vars = obj->pvars;
     f32 offset[4];
     f32 phase_sin, amount, dx, dy, decay_rate, new_phase;
 
     if (*(f32 *)(vars + 0xBC) == 0.0f) {
         if (*(f32 *)(vars + 0xC0) == 0.0f)
             return;
-        *(TI128 *)(obj + 0xE0) = *(TI128 *)vars;
+        *(TI128 *)obj->rot_rows[2] = *(TI128 *)vars;
         *(f32 *)(vars + 0xC0) = 0.0f;
         return;
     }
@@ -48,9 +46,9 @@ void sway_update_decaying_pal(u8 *obj) {
     dy = dy * amount;
     offset[1] = dy;
     offset[2] = 0.0f;
-    matrix_mul_vec3(offset, offset, obj + 0xC0);
+    matrix_mul_vec3(offset, offset, obj->rot_rows);
     offset[3] = 0.0f;
-    FastVecAdd(obj + 0xE0, offset, vars);
+    FastVecAdd(obj->rot_rows[2], offset, vars);
     new_phase = FastAddRotations(*(f32 *)(vars + 0xC4), *(f32 *)(vars + 0xC0));
     decay_rate = g_sway_amplitude_decay_rate;
     *(f32 *)(vars + 0xC4) = new_phase;

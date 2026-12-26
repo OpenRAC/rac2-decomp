@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L06_004046D8, the PAL copy of func_L06_004009B8: the same C, where the
  * 60 Hz divisor D_L06_001AFF20 * 60.0f becomes (ref * 300.0f + 2.0f) / 6, ref being
@@ -41,11 +42,11 @@ extern void FastVecAdd(void *,void *,void *);
 extern void draw_world_quad(void *,void *,s32);
 
 /* Draws the scrolling mesh grid of a ripple-grid ribbon moby as textured quads, fading each column by age (PAL). */
-void gfx_draw_ripple_grid_pal(char *obj)
+void gfx_draw_ripple_grid_pal(Moby *obj)
 {
     RenderQuad quad[2];
     RenderVec rotation[4];
-    char *data = *(char **)(obj+0x68);
+    char *data = obj->pvars;
     char *mesh = *(char **)(g_moby_l06_table + RI(data,0xC)*256+0x68);
     char *matrices = __builtin_alloca((u32)(RI(data,4)<<9)>>3);
     float fade;
@@ -65,7 +66,7 @@ void gfx_draw_ripple_grid_pal(char *obj)
     u32 color;
     s32 opacity;
 
-    distance = fast_vec_dist(obj+0x10,g_hero_l06_position);
+    distance = fast_vec_dist(obj->position,g_hero_l06_position);
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
     set_scale_matrix(rotation,RF(data,0)*0.5f);
@@ -75,9 +76,9 @@ void gfx_draw_ripple_grid_pal(char *obj)
     v1=uv1+1;
     for (matrix_index=0;matrix_index<RI(data,4);matrix_index++) {
         char *matrix=matrices+matrix_index*64;
-        euler_to_matrix(matrix,obj+0xF0);
+        euler_to_matrix(matrix,obj->rot);
         multiply_matrix(matrix,matrix,rotation);
-        *(QuadWord *)(matrix+0x30) = *(QuadWord *)(obj+0x10);
+        *(QuadWord *)(matrix+0x30) = *(QuadWord *)obj->position;
         RF(matrix,0x38)+=IntToFloat(matrix_index+1)*RF(data,8);
     }
     texture=GetEffectTextureDescriptor(14);
@@ -128,7 +129,7 @@ void gfx_draw_ripple_grid_pal(char *obj)
                 alpha=IntToFloat((s32)color>>24);
                 opacity=FloatToInt(fade*fade*alpha);
                 color=(color&0xFFFFFF)+(opacity<<24);
-                if((u8)obj[0x20]==2) {
+                if((u8)(s8)obj->state==2) {
                     alpha=IntToFloat(opacity)*IntToFloat(RI(data,0x34));
                     color=(color&0xFFFFFF)+(FloatToInt(alpha/((ref_PAL_L06_004046D8_00*300.0f+2.0f)*0.16666667f))<<24);
                 }

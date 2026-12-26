@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -24,7 +25,7 @@ extern unsigned char g_sound_effect_table[];
 /* Runs a pulsing point light: steps through color and radius keyframes, blending from one to the
    next, and places the light at its saved spot or attached moby plus an optional offset. Removes
    the moby when its lifetime timer runs out. */
-void pulsing_l09_light_update(unsigned char *moby)
+void pulsing_l09_light_update(Moby *moby)
 {
     unsigned char *pvars, *keyframe, *light, *attached_moby;
     Vec light_sphere, origin, offset;
@@ -33,7 +34,7 @@ void pulsing_l09_light_update(unsigned char *moby)
 
     if (!moby)
         return;
-    pvars = *(unsigned char **)(moby + 0x68);
+    pvars = moby->pvars;
     if (!pvars)
         return;
     if (H(pvars, 0x28) != -1 && FastDecTimer((unsigned short *)(pvars + 0x28))) {
@@ -44,21 +45,21 @@ void pulsing_l09_light_update(unsigned char *moby)
         DeleteMoby(moby);
         return;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 255;
-        qcopy(pvars + 0x10, moby + 0x10);
+        moby->update_dist = 255;
+        qcopy(pvars + 0x10, moby->position);
         I(pvars, 0xC) = I(pvars, 0x24);
         S(pvars, 0x2E) = -1;
         if (I(pvars, 0x20) != -1)
             *(unsigned char **)(pvars + 0x34) = g_moby_record_table + (I(pvars, 0x20) << 8);
         pvars[0x2D] = 0;
         I(pvars, 0x30) = pvars[0x2F];
-        moby[0x20] = 1;
+        moby->state = 1;
         break;
     case 1:
         if (fast_dec_word_timer((char *)(pvars + 0x30)))
-            moby[0x20] = 2;
+            moby->state = 2;
         break;
     case 2:
         /* Keyframes are 5 bytes each: red, green and blue in hundredths, radius, and length in
@@ -87,7 +88,7 @@ void pulsing_l09_light_update(unsigned char *moby)
         mixed_green = green + (next_green - green) * blend;
         mixed_blue = blue + (next_blue - blue) * blend;
         mixed_radius = radius + (next_radius - radius) * blend;
-        qcopy(&light_sphere, moby + 0x10);
+        qcopy(&light_sphere, moby->position);
         light_sphere.f[3] = mixed_radius;
         if (fast_bsphere_check(&light_sphere, 255.0f) != -1) {
             attached_moby = *(unsigned char **)(pvars + 0x34);
@@ -120,15 +121,15 @@ void pulsing_l09_light_update(unsigned char *moby)
                 }
                 if ((I(pvars, 0x24) & 0x400000) && *(unsigned char **)(pvars + 0x34))
                     matrix_mul_vec3(&offset, &offset, *(unsigned char **)(pvars + 0x34) + 0xC0);
-                FastVecAdd((char *)(moby + 0x10), (char *)&origin, (char *)&offset);
+                FastVecAdd((char *)moby->position, (char *)&origin, (char *)&offset);
             } else {
-                qcopy(moby + 0x10, &origin);
+                qcopy(moby->position, &origin);
             }
             if (S(pvars, 0x2E) == -1) {
-                pvars[0x2E] = part_l00_alloc_effect_slot_2(moby + 0x10, mixed_radius, IntToFloat(pvars[0x2A]) * 0.01f, mixed_red, mixed_green, mixed_blue);
+                pvars[0x2E] = part_l00_alloc_effect_slot_2(moby->position, mixed_radius, IntToFloat(pvars[0x2A]) * 0.01f, mixed_red, mixed_green, mixed_blue);
             } else {
                 light = g_sound_effect_table + (S(pvars, 0x2E) << 5);
-                qcopy(light + 0x10, moby + 0x10);
+                qcopy(light + 0x10, moby->position);
                 F(light, 0x1C) = mixed_radius;
                 F(light, 0) = mixed_red;
                 F(light, 4) = mixed_green;
@@ -148,7 +149,7 @@ void pulsing_l09_light_update(unsigned char *moby)
                 if (I(pvars, 0x24) & 0x4000)
                     pvars[0x2D] = 0;
                 else
-                    moby[0x20] = 3;
+                    moby->state = 3;
             }
         }
         break;

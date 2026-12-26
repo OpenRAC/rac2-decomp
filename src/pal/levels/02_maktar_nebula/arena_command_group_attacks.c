@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L02_00401980, the PAL copy of func_L02_003FD228: the same C. */
 
 /* Four bytes: cc1 then emits the address as a single `la`, which gas expands to an adjacent
@@ -29,12 +31,6 @@ extern char *g_arena_challenge_table_2[] __attribute__((sda));
 /* Whether the pair of table entries the object names still agree with its own four words. */
 /* func_L02_003FCBF0 is defined in L02_003FCBF0-g8.c. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
@@ -105,8 +101,8 @@ extern void teleporter_bind_captured_object(char *, char *, f32, f32);
 /* Tells the arena fighters to attack: for each of two groups of entities, collects those that can
    still fight and hands them out one at a time to idle attackers, until the challenge record's
    limit of attackers is reached (PAL copy). */
-void arena_command_group_attacks_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void arena_command_group_attacks_pal(Moby *moby) {
+    char *state = moby->pvars;
     char *rec = *(char **)(g_arena_challenge_table_2[*(s16 *)(state + 0x120)] + 4)
                 + *(s16 *)(state + 0x122) * 0x14;
     char *buf[16];

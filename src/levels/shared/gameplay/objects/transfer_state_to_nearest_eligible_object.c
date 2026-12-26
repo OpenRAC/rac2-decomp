@@ -1,6 +1,7 @@
 #include "names.h"
 /* Selects the closest eligible object and transfers the source's group state. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,14 +23,14 @@ extern int trooper_legs_find_largest_value(unsigned char *);
 extern int trooper_legs_count_with_value(unsigned char *, int);
 
 /* Finds the nearest suitable enemy and hands it this enemy's path and job. */
-void TransferStateToNearestEligibleObject(unsigned char *object) {
-    unsigned char *source_data = *(unsigned char **)(object + 0x68);
+void TransferStateToNearestEligibleObject(Moby *object) {
+    unsigned char *source_data = object->pvars;
     TI128 position;
     unsigned short *list;
-    unsigned char *candidate;
+    Moby *candidate;
     unsigned char *pool;
     unsigned char *candidate_data;
-    unsigned char *best;
+    Moby *best;
     unsigned char *best_data;
     unsigned short frame;
     int target_index;
@@ -41,19 +42,19 @@ void TransferStateToNearestEligibleObject(unsigned char *object) {
     if (target_index == -1)
         return;
     qcopy(&position, g_path_l09_table[target_index] + 0x10);
-    list = g_track_entry_table[object[0x21]];
+    list = g_track_entry_table[object->group];
     best = 0;
     best_distance = 100000.0f;
     for (;
-         object[0x21] != 0xFF && object[0x21] <= g_max_l09_group_id && list != 0 &&
-         ((list != 0 && (short)list[-1] >= 0) || list == g_track_entry_table[object[0x21]]);
+         object->group != 0xFF && object->group <= g_max_l09_group_id && list != 0 &&
+         ((list != 0 && (short)list[-1] >= 0) || list == g_track_entry_table[object->group]);
          list++) {
         pool = D_L09_001B285C_base[0];
         candidate = pool + ((*list & 0x7FFF) << 8);
         if (candidate == 0)
             break;
-        candidate_data = *(unsigned char **)(candidate + 0x68);
-        distance = vec_distance_xy(candidate + 0x10, &position);
+        candidate_data = candidate->pvars;
+        distance = vec_distance_xy(candidate->position, &position);
         if (candidate_data == 0)
             continue;
         if ((candidate_data[0x302] & 1) == 0)
@@ -73,7 +74,7 @@ void TransferStateToNearestEligibleObject(unsigned char *object) {
         }
     }
     if (best != 0) {
-        best_data = *(unsigned char **)(best + 0x68);
+        best_data = best->pvars;
         frame = *(unsigned short *)&g_trooper_spawn_delay_max;
         *(int *)(best_data + 0x2B0) = *(int *)(source_data + 0x2B0);
         *(int *)(best_data + 0x2B4) = *(int *)(source_data + 0x2B4);
@@ -87,7 +88,7 @@ void TransferStateToNearestEligibleObject(unsigned char *object) {
         best_data[0x2EA] = 1;
         best_data[0x302] = (best_data[0x302] | 2) & 0xFE;
         best_data[0x303] = source_data[0x303];
-        *(unsigned short *)(best + 0x34) = *(unsigned short *)(best + 0x34) & 0xFFFD;
+        best->flags = best->flags & 0xFFFD;
         best_data[0x31D] = 1;
         best_data[0x31C] = 1;
     }

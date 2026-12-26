@@ -2,6 +2,7 @@
 /* func_PAL_L04_003F16D8, the PAL copy of func_L04_003ED740: the same C, where func_L00_002B9D60
    becomes func_PAL_L00_002B9CD8. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad[0x284];
@@ -29,13 +30,13 @@ extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void snd_stop_voice(int);
 
 /* Controls obj_a sequence of linked objects: waits for them to finish, plays obj_a camera move, then puts the player at obj_a saved spot (PAL build). */
-void linked_sequence_controller_update_pal(char *moby)
+void linked_sequence_controller_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(u8 *)(moby + 0x20) = 1;
+        moby->state = 1;
         break;
     case 1: {
         int i, busy;
@@ -55,40 +56,40 @@ void linked_sequence_controller_update_pal(char *moby)
                 *(u8 *)(obj_a + 0x20) = 2;
                 *(u8 *)(obj_b + 0x20) = 2;
                 if (IsPointInCuboid(g_hero_position, *(int *)(vars + 0x70)) &&
-                    !(g_moby_group_flags[*(u8 *)(moby + 0xB0) + g_current_map_index * 16] & 128)) {
+                    !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(*(int *)(vars + 0x10));
-                    *(u8 *)(moby + 0x20) = 2;
+                    moby->state = 2;
                     *(u8 *)(obj_a + 0x20) = 3;
                     *(u8 *)(obj_b + 0x20) = 3;
                 }
             } else if (*(int *)(vars + 0x18) == 1) {
                 char *obj_a, *obj_b;
 
-                if (!(g_moby_group_flags[*(u8 *)(moby + 0xB0) + g_current_map_index * 16] & 128)) {
+                if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(*(int *)(vars + 0x10));
-                    *(u8 *)(moby + 0x20) = 4;
+                    moby->state = 4;
                     obj_a = g_moby_l04_pool + (*(int *)(vars + 0x74) << 8);
                     obj_b = g_moby_l04_pool + (*(int *)(vars + 0x78) << 8);
                     snd_play_from_class_bank(0, 0, obj_a, 0xCE6);
                     *(u8 *)(obj_a + 0x20) = 2;
                     *(u8 *)(obj_b + 0x20) = 2;
-                    if (!(g_moby_group_flags[*(u8 *)(moby + 0xB0) + g_current_map_index * 16] & 128)) {
-                        moby_mark_table_entry_flagged(*(u8 *)(moby + 0xB0));
-                        level_capture_checkpoint_state(moby + 0x10, moby + 0xF0);
+                    if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
+                        moby_mark_table_entry_flagged(moby->mission);
+                        level_capture_checkpoint_state(moby->position, moby->rot);
                     }
                 }
             }
         } else if (*(int *)(vars + 0x18) == 0 &&
                    IsPointInCuboid(g_hero_position, *(int *)(vars + 0x70)) &&
-                   !(g_moby_group_flags[*(u8 *)(moby + 0xB0) + g_current_map_index * 16] & 128)) {
+                   !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
             cam_lock_entry(*(int *)(vars + 0x10));
-            *(u8 *)(moby + 0x20) = 2;
+            moby->state = 2;
         }
         break;
     }
     case 2: {
         if (cam_is_trigger_ready(*(int *)(vars + 0x10))) {
-            *(signed char *)(moby + 0x95) = snd_start_in_slot(23, 4, g_hero_moby);
+            moby->behavior = snd_start_in_slot(23, 4, g_hero_moby);
             {
                 char *base = g_moby_l04_pool;
                 int i;
@@ -115,8 +116,8 @@ void linked_sequence_controller_update_pal(char *moby)
                 qcopy(g_hero_position, obj_a + 0x30);
                 qcopy(g_hero_position + 0x10, obj_a + 0x70);
                 moby_set_flag_bit(moby, 1);
-                *(u16 *)(moby + 0x96) = 0;
-                *(u8 *)(moby + 0x20) = 5;
+                moby->state_time = 0;
+                moby->state = 5;
             }
         }
         break;
@@ -149,7 +150,7 @@ void linked_sequence_controller_update_pal(char *moby)
                 char *a_vars = *(char **)(obj_a + 0x68);
                 *(int *)(a_vars + 0x270) = *(int *)(a_vars + 0x274);
             }
-            *(u8 *)(moby + 0x20) = 5;
+            moby->state = 5;
         }
         break;
     }
@@ -159,16 +160,16 @@ void linked_sequence_controller_update_pal(char *moby)
         if (cam_is_trigger_ready(*(int *)(vars + 0x10))) {
             obj_a = g_linked_record_table[0] + (*(int *)(vars + 0x14) << 7);
             hero_reset_position_and_direction_pal(obj_a + 0x30, obj_a + 0x70, 111, 1);
-            *(u8 *)(moby + 0x20) = 5;
+            moby->state = 5;
             moby_set_flag_bit(moby, 1);
         }
         break;
     }
     case 5: {
-        if (*(u16 *)(moby + 0x96) < 60)
-            ++*(u16 *)(moby + 0x96);
+        if (moby->state_time < 60)
+            ++moby->state_time;
         else if (cam_is_trigger_ready(*(int *)(vars + 0x10))) {
-            int i = *(signed char *)(moby + 0x95);
+            int i = (signed char)moby->behavior;
 
             if (i != -1) {
                 char *obj_a = (char *)g_sound_state + i * 0x70;
@@ -176,7 +177,7 @@ void linked_sequence_controller_update_pal(char *moby)
                     snd_stop_voice(i);
             }
             i = -1;
-            *(signed char *)(moby + 0x95) = i;
+            moby->behavior = i;
         }
         break;
     }

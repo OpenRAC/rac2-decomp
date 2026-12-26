@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI16 __attribute__((mode(TI)));
 extern void vec_scale_to_length(float *, float *, float);
 typedef struct {
@@ -29,13 +26,13 @@ extern int actuator_play_pattern(s32);
 extern void part_start_random_scale_effect(void *, s32, s32);
 
 /* the object's first record is set up against the table entry, then its marker byte is set */
-void shot_update_hit_check_pal(u8 *shot, void *ray_start) {
-    u8 *payload = *(u8 **)(shot + 0x68);
+void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
+    u8 *payload = shot->pvars;
     L23Vec dir;
     L23Hit hit;
     u8 *hit_moby;
 
-    if (CollLine(ray_start, shot + 0x10, 0, shot, 0) == 0) {
+    if (CollLine(ray_start, shot->position, 0, shot, 0) == 0) {
         return;
     }
     hit_moby = g_last_ray_hit.f18;
@@ -47,15 +44,15 @@ void shot_update_hit_check_pal(u8 *shot, void *ray_start) {
         make_hit_descriptor(*(float *)(payload + 0x1C), &hit, shot, 0x8B0003, &dir);
         hit.b18 = 5;
         hit.b19 = 3;
-        hit.h1A = *(u16 *)(shot + 0xAA);
+        hit.h1A = (u16)shot->oclass;
         if (g_last_ray_hit.f18 == g_hero_moby) {
             QueueMobyImpact(g_last_ray_hit.f18, &hit);
             actuator_play_pattern(0x2B);
         }
-        part_start_random_scale_effect(shot + 0x10, 0xA, 1);
+        part_start_random_scale_effect(shot->position, 0xA, 1);
     } else {
-        *(TI16 *)&dir = *(TI16 *)(shot + 0x10);
+        *(TI16 *)&dir = *(TI16 *)shot->position;
         part_start_random_scale_effect(&dir, 0xF, 0);
     }
-    shot[0x20] = 2;
+    shot->state = 2;
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
 extern s32 g_spray_piece_table_a __attribute__((sda));
@@ -20,13 +21,13 @@ extern void DeleteMoby(char *);
    object (func_L17_00326F38) and the closing spray is sized by the object's scale.
    func_PAL_L00_0032C328 is void here: a value-returning prototype moves the 0xFFFF
    argument's load. */
-void spray_effect_update_pal(char *obj)
+void spray_effect_update_pal(Moby *obj)
 {
     V4 v;
-    s32 *rec = *(s32 **)(obj + 0x68);
+    s32 *rec = obj->pvars;
 
     v.q = 0;
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         vec_local_to_world(obj, &v, 0.0f, 0.0f, 20.0f);
         part_spawn_object_following_effect(&v, obj, 0x10008080, -1, 336000.0f, 0.75f, 1, -1, 0, 0x60);
@@ -35,12 +36,12 @@ void spray_effect_update_pal(char *obj)
     case 1:
         if (moby_get_hit(obj, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(obj, 2, -1);
-        *(u8 *)(obj + 0xA8) = 0xFF;
+        obj->hit_slot = 0xFF;
         return;
     case 2:
         part_explode_object_into_pieces_pal(obj, &g_spray_piece_table_c, &g_spray_piece_table_b, &g_spray_piece_table_a, 0xFFFF, 0, g_spray_piece_param, 0, 0xFFFF, 0xFF, 0);
         vec_local_offset_to_world(obj, &v, 0.0f, 0.0f, 20.0f);
-        SpawnExplosion_pal(&v, 0, 0xC, 0xA, *(float *)(obj + 0x2C) * 10.0f, 20.0f, 0xA, 0xA, 0, 0, 1, 0, 0, 0);
+        SpawnExplosion_pal(&v, 0, 0xC, 0xA, obj->scale * 10.0f, 20.0f, 0xA, 0xA, 0, 0, 1, 0, 0, 0);
         DeleteMoby(obj);
         return;
     }

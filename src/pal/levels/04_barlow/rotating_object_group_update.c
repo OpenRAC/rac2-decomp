@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef struct {
     char pad[0x18];
@@ -44,7 +45,6 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void euler_rotation_basis(void *, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void snd_stop_voice(int);
@@ -52,10 +52,10 @@ extern int fast_dec_word_timer(void *);
 extern void STUB_printf(void *);
 
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn (PAL build). */
-void rotating_object_group_update_pal(char *moby)
+void rotating_object_group_update_pal(Moby *moby)
 {
     Object8010 *obj = (Object8010 *)moby;
-    Private8010 *vars = *(Private8010 **)(moby + 0x68);
+    Private8010 *vars = moby->pvars;
     unsigned char joint_pos[16] __attribute__((aligned(16))),
         old[16] __attribute__((aligned(16))),
         delta[16] __attribute__((aligned(16))),
@@ -101,12 +101,12 @@ void rotating_object_group_update_pal(char *moby)
         if (*(char **)(part + 0x88) != moby || !*(u8 *)(part + 0x74))
             vars->sound = PlayMobySound(0, 4, moby);
         if (!vars->direction)
-            math_approach_target_with_direction_mode(moby + 0xF8, vars->targetAngle, &vars->turnSpeed,
+            math_approach_target_with_direction_mode(&moby->rot[2], vars->targetAngle, &vars->turnSpeed,
                          0.00027925274f, 0.00027925274f, 0.08377582f, 0);
         else
-            math_approach_target_with_direction_mode(moby + 0xF8, vars->targetAngle, &vars->turnSpeed,
+            math_approach_target_with_direction_mode(&moby->rot[2], vars->targetAngle, &vars->turnSpeed,
                          0.00027925274f, 0.00027925274f, 0.08377582f, 0);
-        euler_rotation_basis(moby + 0xC0, moby + 0xF0);
+        euler_rotation_basis(moby->rot_rows, moby->rot);
         {
             int i;
             for (i = 0; i < 4; i++) {

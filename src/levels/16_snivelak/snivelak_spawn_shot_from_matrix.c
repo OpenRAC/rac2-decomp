@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { TI128 row[4]; } SnivelakMatrix;
 extern void anim_start_blended(void *, s32, s32, s32);
-extern void *CreateMoby(s32);
 extern float math_interpolate_between_limits(s32, s32, float, float);
 extern void vec_store_transformed_entry(void *, s32, float, float, void *);
 extern void moby_init_child_from_parent(void *, void *);
@@ -17,7 +17,7 @@ extern float g_snivelak_shot_size_factor __attribute__((sda));
 /* Creates a small shot object owned by another object, starting at the given position and facing. */
 u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
 {
-    u8 *obj;
+    Moby *obj;
     u8 *state;
     u8 *pos;
     float scale;
@@ -28,10 +28,10 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
     if (obj) {
         scale = math_interpolate_between_limits(0, 15, 0.125f, 0.3f);
         vec_store_transformed_entry(obj, 0, scale, 0.0f, g_particle_template);
-        state = *(u8 **)(obj + 0x68);
+        state = obj->pvars;
         *(s32 *)(state + 0x68) = -1;
         moby_init_child_from_parent(obj, owner);
-        pos = obj + 0x10;
+        pos = obj->position;
         qcopy(pos, matrix->row);
         SpawnExplosion(pos, 0, 0, 0, 0, 20, 45, 1, 2.0f, 20.0f, 1, 0, 0, 0);
         dst = (TI128 *)state;
@@ -41,8 +41,8 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
         math_approach_target_with_braking(state + 0x50, 1.0f, 1.0f,
                       g_snivelak_shot_angles * 0.00027777778f,
                       g_snivelak_shot_times * 0.016666668f);
-        if (obj[0x43] != 1) anim_start_blended(obj, 1, 0, 1);
-        *(float *)(obj + 0x2C) = *(float *)(*(u8 **)(obj + 0x24) + 0x24) * g_snivelak_shot_size_factor;
+        if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 1);
+        obj->scale = *(float *)(obj->pclass + 0x24) * g_snivelak_shot_size_factor;
     }
     return obj;
 }

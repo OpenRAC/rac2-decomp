@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int BurstQuad __attribute__((mode(TI)));
 typedef union { BurstQuad q; float f[4]; } BurstVector;
 extern void part_reset_emitter_slot_effect(char *);
@@ -20,20 +21,20 @@ extern float g_effect_scale_base __attribute__((sda));
 /* On its first frame picks a particle speed scale from its distance to g_camera_l05_position and plays a
    sound. Until the slot's 5-frame timer runs out it then bursts out sparks, debris and smoke,
    and every frame it queues its mesh and glow for drawing. */
-void space_explosion_draw_slot(char *moby)
+void space_explosion_draw_slot(Moby *moby)
 {
  BurstVector point,small,offset,particle_position,particle_velocity;
- char *pvars=*(char **)(moby+0x68);
+ char *pvars=moby->pvars;
  int *timers=g_effect_timers;
  int color1,color2,duration;
  float scale,angle_a,angle_b;
- if (*(unsigned char *)(moby+0x20)==0) {
-  part_reset_emitter_slot_effect(moby);*(unsigned char *)(moby+0x20)=1;
+ if (moby->state==0) {
+  part_reset_emitter_slot_effect(moby);moby->state=1;
   timers[*(int *)pvars]=5;
-  if(func_003067D8(moby+0x10,g_camera_l05_position)>200.0f) *(float *)(pvars+4)=4;
-  else if(func_003067D8(moby+0x10,g_camera_l05_position)>100.0f) *(float *)(pvars+4)=2;
-  else if(func_003067D8(moby+0x10,g_camera_l05_position)>25.0f) *(float *)(pvars+4)=1;
-  else if(func_003067D8(moby+0x10,g_camera_l05_position)>0.0f) *(float *)(pvars+4)=0.5f;
+  if(func_003067D8(moby->position,g_camera_l05_position)>200.0f) *(float *)(pvars+4)=4;
+  else if(func_003067D8(moby->position,g_camera_l05_position)>100.0f) *(float *)(pvars+4)=2;
+  else if(func_003067D8(moby->position,g_camera_l05_position)>25.0f) *(float *)(pvars+4)=1;
+  else if(func_003067D8(moby->position,g_camera_l05_position)>0.0f) *(float *)(pvars+4)=0.5f;
   func_003719A8(10,0,moby,0xFBF);
  }
  if(!func_003062A0(&g_effect_timers[*(int *)pvars]) && !*(int *)(pvars+8)) {
@@ -76,11 +77,11 @@ void space_explosion_draw_slot(char *moby)
     point.f[0]=func_00332B50(-0.3f,0.3f)**(float *)(pvars+4);
     point.f[1]=func_00332B50(-0.3f,0.3f)**(float *)(pvars+4);
     point.f[2]=func_00332B50(-0.3f,0.3f)**(float *)(pvars+4);point.f[3]=0;
-    particle=func_00346748(moby+0x10,&point);
+    particle=func_00346748(moby->position,&point);
     if(particle) {
      particle_data=particle+0x30;
-     func_003068F8(&point,&point,1.0f);func_00306630(particle+0x10,moby+0x10,&point);
-     qcopy(particle+0x20,moby+0x10);
+     func_003068F8(&point,&point,1.0f);func_00306630(particle+0x10,moby->position,&point);
+     qcopy(particle+0x20,moby->position);
      *(float *)(particle_data+0xC)=1;*(float *)(particle+0x1C)=0.05f;*(float *)(particle+0x2C)=0.25f;
     }
    }
@@ -91,7 +92,7 @@ void space_explosion_draw_slot(char *moby)
     point.f[2]+=0.050000004f;
     color1=func_00336380(0x4F007FFF,0);color2=func_00336380(0x1F00007F,0);
     duration=func_00332AF8(60,120);
-    particle=func_00345D48(moby+0x10,&point,color1,color2,duration,1,-1,-1,0,40000.0f);
+    particle=func_00345D48(moby->position,&point,color1,color2,duration,1,-1,-1,0,40000.0f);
     if(particle) *(int *)(particle+0x2C)=0;
    }
   }

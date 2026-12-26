@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -16,11 +17,11 @@ extern int g_pickup_piece_offset __attribute__((sda));
 extern unsigned char g_breakable_pickup_mask NOT_SDA;
 extern struct { char pad[0xA0]; unsigned char bits; } g_game_flag_table;
 /* Updates a breakable pickup (moby class 4773): it waits to be hit, then releases its item and an explosion, remembering that it was collected. */
-void breakable_pickup_update(u8 *moby) {
-    u8 *vars=*(u8 **)(moby+0x68), *hit;
+void breakable_pickup_update(Moby *moby) {
+    u8 *vars=moby->pvars, *hit;
     float point_a[4] __attribute__((aligned(16))), point_b[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
@@ -36,14 +37,14 @@ void breakable_pickup_update(u8 *moby) {
             part_explode_object_into_pieces(moby,point_a,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,-1,g_pickup_piece_lifetime,9,1,255,0);
             moby_set_state(moby,2,-1);
         }
-        moby[0xA8]=255;
+        moby->hit_slot=255;
         break;
     case 2:
         if((unsigned)*(int *)(vars+4)>=8 || (((g_breakable_pickup_mask>>*(int *)(vars+4))^1)&1)) {
             part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,16,254,255,0);
             if((unsigned)*(int *)(vars+4)<8) g_game_flag_table.bits |= 1<<*(int *)(vars+4);
         } else part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,0,254,255,0);
-        SpawnExplosion(moby+0x10,0,5,5,5,5,5,0,*(float *)(moby+0x2C)*10.0f,20.0f,1,0,1,0);
+        SpawnExplosion(moby->position,0,5,5,5,5,5,0,moby->scale*10.0f,20.0f,1,0,1,0);
         DeleteMoby(moby);
         break;
     }

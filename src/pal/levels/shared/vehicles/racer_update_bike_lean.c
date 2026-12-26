@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 typedef unsigned int B781AimQuad __attribute__((mode(TI)));
@@ -21,7 +22,7 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void FastVecSub(void *, void *, void *);
 
 /* Leans the bike into its turns, keeps its child (rider) moby posed on it, and draws the boost flame and the race-item effect. */
-void racer_update_bike_lean_pal(unsigned char *moby, unsigned char *vars)
+void racer_update_bike_lean_pal(Moby *moby, unsigned char *vars)
 {
     float point[4];
     float end[4];
@@ -35,7 +36,7 @@ void racer_update_bike_lean_pal(unsigned char *moby, unsigned char *vars)
     c = 1.0f - (1.0f - c) * (1.0f - c);
     if (b > 1.0f) b = 1.0f;
     if (*(float *)(vars + 0x1f4) != 0.0f) {
-        if (math_fabs(*(float *)(moby + 0xf0) - *(float *)(vars + 0x1f4)) < 0.003f) *(float *)(vars + 0x1f4) = 0.0f;
+        if (math_fabs(moby->rot[0] - *(float *)(vars + 0x1f4)) < 0.003f) *(float *)(vars + 0x1f4) = 0.0f;
         factor = *(float *)(vars + 0x1f8);
         angle = *(float *)(vars + 0x1f4);
     } else {
@@ -45,14 +46,14 @@ void racer_update_bike_lean_pal(unsigned char *moby, unsigned char *vars)
         if (angle < -1.0f) angle = -1.0f;
         angle *= -0.52359885f;
     }
-    math_approach_with_velocity(moby + 0xf0, vars + 0x128, angle, factor * 0.050400004f, 0.648f, factor * 0.03316126f, 0);
+    math_approach_with_velocity(moby->rot, vars + 0x128, angle, factor * 0.050400004f, 0.648f, factor * 0.03316126f, 0);
     if (*(unsigned char **)(vars + 0x8c)) {
         unsigned char *child = *(unsigned char **)(vars + 0x8c);
         if ((child[0x60] & 2) && child[0x42]) anim_start_blended_pal(child, 0, 0, 2);
         *(short *)(*(unsigned char **)(vars + 0x8c) + 0x32) = 30;
         (*(unsigned char **)(vars + 0x8c))[0x31] = 1;
-        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(B781AimQuad *)(moby + 0x10);
-        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(B781AimQuad *)(moby + 0xf0);
+        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(B781AimQuad *)moby->position;
+        *(B781AimQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(B781AimQuad *)moby->rot;
         (*(unsigned char **)(vars + 0x8c))[0x30] = 0;
         func_PAL_002A0F68(*(void **)(vars + 0x8c));
         func_002A0F48(*(void **)(vars + 0x8c));
@@ -67,11 +68,11 @@ void racer_update_bike_lean_pal(unsigned char *moby, unsigned char *vars)
         }
     }
     if (*(int *)(vars + 0x244)) {
-        FastVecSub(point, *(unsigned char **)(vars + 0x164) + 0x10, moby + 0x10);
+        FastVecSub(point, *(unsigned char **)(vars + 0x164) + 0x10, moby->position);
         if (func_L00_002EE290(point) < 100.0f) {
-            *(B781AimQuad *)(point) = *(B781AimQuad *)(moby + 0x10);
+            *(B781AimQuad *)(point) = *(B781AimQuad *)moby->position;
             point[2] -= 0.25f;
-            *(B781AimQuad *)(end) = *(B781AimQuad *)(moby + 0x10);
+            *(B781AimQuad *)(end) = *(B781AimQuad *)moby->position;
             emit_trail_effects_pal(moby, end, vars + 0xd0, *(float *)(vars + 0x138) + *(float *)(vars + 0x13c));
         }
     }

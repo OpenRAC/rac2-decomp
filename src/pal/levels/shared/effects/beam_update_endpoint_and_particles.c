@@ -1,6 +1,7 @@
 /* func_PAL_L02_00426890, the PAL copy of func_L02_00421860: the same C, where the particles' 60 becomes 50, the
  * state counter's 16 and 15 become 13 and 12, and D_L02_001B1FB8 is scaled by 1.44f (1.2f squared) for 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -31,17 +32,17 @@ extern void moby_update_spinning_frame_orientation_pal(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.
  * The interleaved particle arguments preserve the EE integer/FP register banks. */
-void beam_update_endpoint_and_particles_pal(u8 *object)
+void beam_update_endpoint_and_particles_pal(Moby *object)
 {
     BeamQuery query;
     ImpactInfo impact;
-    u8 *state=*(u8 **)(object+0x68);
+    u8 *state=object->pvars;
 
-    qcopy(&query.previous,object+0x10);
-    gravity_get_up_direction(object+0x10,&query.normal,1);
-    qcopy(&query.start,object+0x10);
-    if(object[0x20]==0) {
-        FastVecAdd(object+0x10,object+0x10,state+0x40);
+    qcopy(&query.previous,object->position);
+    gravity_get_up_direction(object->position,&query.normal,1);
+    qcopy(&query.start,object->position);
+    if(object->state==0) {
+        FastVecAdd(object->position,object->position,state+0x40);
         query.impact.source=object;
         query.impact.mask=0x10000;
         query.impact.strength=*(float *)(state+0x64);
@@ -51,8 +52,8 @@ void beam_update_endpoint_and_particles_pal(u8 *object)
         query.impact.direction.f[3]=5627.9248046875f;
         query.impact.kind=1;
         query.impact.enabled=1;
-        query.impact.type=*(u16 *)(object+0xAA);
-        if(CollLine(&query.start,object+0x10,0,object,0) && g_collision_l02_result.other!=*(u8 **)(state+0x50)) {
+        query.impact.type=(u16)object->oclass;
+        if(CollLine(&query.start,object->position,0,object,0) && g_collision_l02_result.other!=*(u8 **)(state+0x50)) {
             PlayMobySound(0,0,object);
             if(!g_collision_l02_result.other) part_spawn_impact_particles_pal(&g_collision_l02_result.position,5,0);
             else if(*(int *)(g_collision_l02_result.other+0x98)) part_spawn_impact_particles_pal(&g_collision_l02_result.position,10,1);
@@ -66,7 +67,7 @@ void beam_update_endpoint_and_particles_pal(u8 *object)
         }
     }
     if(fast_dec_word_timer((int *)(state+0x58))) {
-        u8 *position=object+0x10;
+        u8 *position=object->position;
         float size;
         int sign,left;
         size=math_random_float_range(g_impact_size_min,g_impact_size_max);
@@ -101,12 +102,12 @@ void beam_update_endpoint_and_particles_pal(u8 *object)
             query.impact.direction.f[1]=math_random_float_range(-1.0f,1.0f);
             query.impact.direction.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.direction,&query.impact.direction,0.025f);
-            part_spawn_ground_effect(object+0x10,50,g_ground_effect_color_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_gravity*1.44f);
-            part_spawn_ground_effect(object+0x10,50,g_ground_effect_color_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_gravity*1.44f);
+            part_spawn_ground_effect(object->position,50,g_ground_effect_color_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_gravity*1.44f);
+            part_spawn_ground_effect(object->position,50,g_ground_effect_color_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_gravity*1.44f);
         }
     }
-    if(*(float *)(object+0x10)<2.0f || *(float *)(object+0x10)>1021.0f ||
-       *(float *)(object+0x14)<2.0f || *(float *)(object+0x14)>1021.0f ||
-       *(float *)(object+0x18)<2.0f || *(float *)(object+0x18)>1021.0f) DeleteMoby(object);
+    if(object->position[0]<2.0f || object->position[0]>1021.0f ||
+       object->position[1]<2.0f || object->position[1]>1021.0f ||
+       object->position[2]<2.0f || object->position[2]>1021.0f) DeleteMoby(object);
     else moby_update_spinning_frame_orientation_pal(object);
 }

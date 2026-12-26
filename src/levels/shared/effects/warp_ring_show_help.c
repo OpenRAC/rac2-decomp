@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
+#include "structs/moby.h"
 
 extern int TryClaimNotice(int, int, int);
 
@@ -8,8 +7,8 @@ extern int TryClaimNotice(int, int, int);
    its own: with one shared body the five labels would collapse into three ranges and
    the switch would become a compare tree. */
 /* Shows the help message that matches the warp ring's current state. */
-void warp_ring_show_help(u8 *moby) {
-    int v = *(int *)(*(void **)(moby + 0x68) + 0x10);
+void warp_ring_show_help(Moby *moby) {
+    int v = *(int *)(moby->pvars + 0x10);
 
     switch (v) {
     case 0:

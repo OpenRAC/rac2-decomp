@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad[0xc28];
     int flags;
@@ -12,9 +13,9 @@ extern ResidentState g_hero_state;
 extern void set_hero_animation_pal(int, int, float);
 
 /* Switches the player between the push animation states depending on the object's value (PAL). */
-void hero_switch_push_anim_state_pal(char *object)
+void hero_switch_push_anim_state_pal(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     if ((g_hero_state.flags & 2) && *(unsigned char *)(g_hero_state.current + 0x43) == 0x44)
         set_hero_animation_pal(0x3f, 0, 6.0f);
     else if (*(unsigned char *)(g_hero_state.current + 0x43) == 0x3f && *(float *)(vars + 0x30) != 0.0f)

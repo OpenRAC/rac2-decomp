@@ -10,6 +10,7 @@
    func_L05_00379B60: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
    in retail too (its backward branch and padding). */
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct MissionContext {
@@ -94,9 +95,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* The level's mission update (setup, timer, completion) (PAL). */
-void mission_timer_update_pal(char *moby)
+void mission_timer_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby+0x68);
+    char *vars = moby->pvars;
     float point_a[4] __attribute__((aligned(16)));
     float point_b[4] __attribute__((aligned(16)));
     float cam_pos[4] __attribute__((aligned(16)));
@@ -130,7 +131,7 @@ void mission_timer_update_pal(char *moby)
         active = 1;
         level_select_random_object();
         level_store_pair_with_increment(label_y(moby, -224.0f, g_hud_screen_scale, 0.5f, 1),2);
-        qcopy(moby+0x10,(void *)((I(vars,0x20)<<8) + g_mission_entity_base + 0x10));
+        qcopy(moby->position,(void *)((I(vars,0x20)<<8) + g_mission_entity_base + 0x10));
         if (g_pad_held_flags&0x10) snd_play_from_class_bank(0,0,moby,0xeee);
         if (g_hud_l25_resource_base && !g_mission_timer_active) {
             level_store_value_pair_pal(0,DrawWupashCombatHud);

@@ -4,6 +4,7 @@
    func_PAL_002AC290; func_002AB8C0 becomes func_PAL_002AC3C0; 1.0f / 6.0f becomes 0.20000002f;
    0.15f becomes 0.18f; func_002B0A68 becomes func_PAL_002B15D8. */
 #include "common.h"
+#include "structs/moby.h"
 extern unsigned char g_moby_nibble_table[];
 extern struct { char pad[0x464]; u8 state[0]; } g_trigger_active_table;
 extern int g_current_map_index SDATA(D_001A79F0);
@@ -21,13 +22,13 @@ extern void gfx_start_color_fade_pal(void *, void *), anim_start_immediate(void 
 extern int math_random_int_range(int,int);
 extern int PlayMobySound(int,int,void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
-extern char *CreateMoby(int);
 extern void func_002A0F48(void *), hero_copy_field_to_moby(void *);
 /* Remove the object when its persistence state says so; otherwise apply hit damage
  * and spawn object kind 0x1266 when health runs out. */
 void UpdateBreakablePickupSpawner_pal(char *moby)
 {
- char *vars, *hit_info, *drop_moby;
+ char *vars, *hit_info;
+ Moby *drop_moby;
  float *health; char *color;
  float scratch_a[4] __attribute__((aligned(16))), scratch_b[4] __attribute__((aligned(16)));
  float damage;
@@ -66,10 +67,10 @@ void UpdateBreakablePickupSpawner_pal(char *moby)
   part_spawn_masked_debris_pal(moby,15,scratch_a,3,6,3,6,255);
   drop_moby=CreateMoby(0x1266);
   if(drop_moby) {
-   *(u8 *)(drop_moby+0x23)=0x50;*(u16 *)(drop_moby+0x34)|=0x800;
-   *(float *)(drop_moby+0x2c)=*(float *)(*(char **)(drop_moby+0x24)+0x24)*0.65f;
-   *(u8 *)(drop_moby+0x30)=255;*(u16 *)(drop_moby+0x32)=255;*(u8 *)(drop_moby+0x31)=1;*(u8 *)(drop_moby+0x20)=0;*(u8 *)(drop_moby+0xbc)=0;
-   qcopy(drop_moby+0x10,moby+0x10);func_002A0F48(drop_moby);hero_copy_field_to_moby(drop_moby);PlayMobySound(3,0,moby);*(char **)(*(char **)(drop_moby+0x68)+4)=moby;
+   drop_moby->alpha=0x50;drop_moby->flags|=0x800;
+   drop_moby->scale=*(float *)(drop_moby->pclass+0x24)*0.65f;
+   drop_moby->update_dist=255;drop_moby->draw_dist=255;drop_moby->in_view=1;drop_moby->state=0;drop_moby->unk_BC=0;
+   qcopy(drop_moby->position,moby+0x10);func_002A0F48(drop_moby);hero_copy_field_to_moby(drop_moby);PlayMobySound(3,0,moby);*(char **)(drop_moby->pvars+4)=moby;
   }
   *(u8 *)(moby+0x20)=2;*(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xefff;*(int *)(moby+0x98)=0;
  }

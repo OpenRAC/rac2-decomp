@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef int s32;
-typedef float f32;
 
 /* The current level: read through $gp only from a branch delay slot, absolute elsewhere. */
 extern s32 g_current_map_index __attribute__((section(".sdata")));
@@ -64,8 +61,8 @@ extern void gfx_draw_glow_ring_sprites_pal(u8 *);
 /* A three-state object: state 0 arms it (and on level 5 finds the entity of class 0xFBF),
    state 1 spins its four angles and throws four particles each frame until the player (or that
    entity on level 5) comes near, state 2 marks its slot done and removes it. */
-void nanotech_l06_upgrade_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void nanotech_l06_upgrade_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     f32 rot_matrix[12];
     f32 drift_dir[4];
     f32 pos[4];
@@ -79,11 +76,11 @@ void nanotech_l06_upgrade_update_pal(u8 *moby) {
     s32 i;
     f32 hero_dist;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 1;
-        moby[0xBC] = 0;
-        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 1.1f;
+        moby->state = 1;
+        moby->unk_BC = 0;
+        moby->scale = *(f32 *)(moby->pclass + 0x24) * 1.1f;
         if (g_collection_progress_flags[*(s32 *)vars] == 1) {
             DeleteMoby(moby);
             return;
@@ -103,15 +100,15 @@ void nanotech_l06_upgrade_update_pal(u8 *moby) {
     case 1:
         /* Retail keeps the position in two registers (the first test's and a copy for the
            rest); with this unit's -fno-gcse the copy after the first call gives both. */
-        moby_pos = moby + 0x10;
-        *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), 0.03f);
+        moby_pos = moby->position;
+        moby->rot[2] = FastAddRotations(moby->rot[2], 0.03f);
         hero_dist = fast_vec_dist(g_hero_position, moby_pos);
         moby_pos_copy = moby_pos;
         if (hero_dist < 1.5f)
-            moby[0x20] = 2;
+            moby->state = 2;
         if (g_current_map_index == 5 && g_nanotech_upgrade_moby != 0) {
             if (fast_vec_dist(g_nanotech_upgrade_moby + 0x10, moby_pos_copy) < 3.0f)
-                moby[0x20] = 2;
+                moby->state = 2;
         }
         center = moby_pos_copy;
         *(f32 *)(vars + 0x50) = FastAddRotations(*(f32 *)(vars + 0x50), g_nanotech_spin_rate * 0.0003490659f);
@@ -130,8 +127,8 @@ void nanotech_l06_upgrade_update_pal(u8 *moby) {
             part_spawn_fading_drift(pos, drift_dir, ((s32)(g_nanotech_particle_size) * 5 + 2) / 6, 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         }
-        *(f32 *)(moby + 0xF0) = FastCos(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
-        *(f32 *)(moby + 0xF4) = FastSin(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
+        moby->rot[0] = FastCos(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
+        moby->rot[1] = FastSin(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
         gfx_draw_glow_ring_sprites_pal(moby);
         return;
     case 2:

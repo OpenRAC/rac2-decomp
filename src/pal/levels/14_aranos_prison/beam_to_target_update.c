@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void *moby_get_hit(char *a0, int a1, int a2);
 typedef int TI128 __attribute__((mode(TI)));
@@ -15,12 +15,12 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(char *a0);
 
 /* Finds a nearby object, fires a beam toward it with a sound, then removes itself. (PAL) */
-void beam_to_target_update_pal(char *moby) {
+void beam_to_target_update_pal(Moby *moby) {
     float pts[2][4] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *effect_slot;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -39,7 +39,7 @@ void beam_to_target_update_pal(char *moby) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         DeleteMoby(moby);

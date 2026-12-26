@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_spark_slot_pool MACRO_ADDR;
 extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
 extern float g_coll_ground_height;
@@ -66,14 +66,14 @@ extern int flag_set_second_pending(char *);
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
 
 /* func_PAL_003198A4, the PAL copy of func_00318340: the same C, with the 50 Hz values and scales. */
-void hover_enemy_update_pal(char *obj)
+void hover_enemy_update_pal(Moby *obj)
 {
     f32 muzzle_pos[4] __attribute__((aligned(16)));
     f32 target_pos[4] __attribute__((aligned(16)));
     f32 aim_dir[4] __attribute__((aligned(16)));
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
-    char *pv = *(char **)(obj + 0x68);
+    char *pv = obj->pvars;
     char *tgt13, *tgt10, *tgt16;
     f32 *pos;
     s32 *path;
@@ -83,7 +83,7 @@ void hover_enemy_update_pal(char *obj)
 
     if (((Hero *)g_hero_state)->b[0x22B4] == 1)
         return;
-    switch (*(u8 *)(obj + 0x95)) {
+    switch (obj->behavior) {
     case 0:
         if (*(s32 *)(pv + 0x2E0) != 0 && flag_is_third_pending_set(obj) == 0)
             break;
@@ -93,7 +93,7 @@ void hover_enemy_update_pal(char *obj)
         if (mode0 == 1 && *(s32 *)(pv + 0x2A4) != 0) {
             if (fast_dec_word_timer(pv + 0x2D0) != 0) {
                 moby_set_state(obj, 9, 3);
-                if (*(u8 *)(obj + 0x43) != mode0)
+                if (obj->next_seq != mode0)
                     anim_start_blended_pal(obj, 1, 0, 3);
             }
         } else if (*(s16 *)(pv + 0x286) != 0) {
@@ -106,16 +106,16 @@ void hover_enemy_update_pal(char *obj)
     case 2:
         if (flag_set_second_pending(obj) != 0) {
             moby_set_controller_speed_limits(obj, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
-            *(f32 *)(obj + 0x48) = 1.0f;
+            obj->anim_speed = 1.0f;
         }
         mode2 = *(s32 *)(pv + 0x34);
         if (mode2 == 1 && *(s32 *)(pv + 0x2A4) != 0) {
             moby_set_state(obj, 9, 3);
-            if (*(u8 *)(obj + 0x43) != mode2)
+            if (obj->next_seq != mode2)
                 anim_start_blended_pal(obj, 1, 0, 3);
         } else if (*(s16 *)(pv + 0x280) == 0) {
             moby_set_state(obj, 2, 0);
-            if (*(u8 *)(obj + 0x43) != 2)
+            if (obj->next_seq != 2)
                 anim_start_blended_pal(obj, 2, 0, 8);
         }
         break;
@@ -131,22 +131,22 @@ void hover_enemy_update_pal(char *obj)
             *(s16 *)(pv + 0x286) = 0;
         }
         moby_set_state(obj, 0xD, 3);
-        if (*(u8 *)(obj + 0x43) != 0x19)
+        if (obj->next_seq != 0x19)
             anim_start_blended_pal(obj, 0x19, 0, 3);
         break;
     case 3:
         if (flag_set_second_pending(obj) != 0) {
             moby_set_controller_speed_limits(obj, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
-            *(f32 *)(obj + 0x48) = 1.0f;
+            obj->anim_speed = 1.0f;
         }
-        if (*(s32 *)(pv + 0x34) != 1 && *(u8 *)(obj + 0x20) != 0xD && *(u8 *)(obj + 0x20) != 0xC && *(u8 *)(obj + 0x20) != 0xF) {
+        if (*(s32 *)(pv + 0x34) != 1 && obj->state != 0xD && obj->state != 0xC && obj->state != 0xF) {
             moby_set_state(obj, 8, 2);
-            if (*(u8 *)(obj + 0x43) != 6)
+            if (obj->next_seq != 6)
                 anim_start_blended_pal(obj, 6, 0, 8);
             *(s16 *)(pv + 0x280) = ((s32)(math_random_int_range(0x244, 0x258)) * 5 + 2) / 6;
             if (*(s32 *)(pv + 0x28C) != 0) {
                 moby_set_state(obj, 3, 1);
-                if (*(u8 *)(obj + 0x43) != 0xB)
+                if (obj->next_seq != 0xB)
                     anim_start_blended_pal(obj, 0xB, 0, 0x11);
             }
         }
@@ -156,7 +156,7 @@ void hover_enemy_update_pal(char *obj)
             *(s16 *)(pv + 0x46) = 0x32;
         flags = moby_dispatch_action_by_kind_pal(obj, pv + 0x80);
         if ((flags & 1) || *(f32 *)(pv + 0x40) <= 0.0f) {
-            part_spawn_explosion_with_sparks_pal(obj, obj + 0x10, -1, 1.0f, 13.0f);
+            part_spawn_explosion_with_sparks_pal(obj, obj->position, -1, 1.0f, 13.0f);
             SetDeathBits_pal(obj, 0, 3);
             DeleteMoby(obj);
             return;
@@ -164,11 +164,11 @@ void hover_enemy_update_pal(char *obj)
         if (flags & 2) {
             if (*(s32 *)(pv + 0x34) == 1) {
                 moby_set_state(obj, 7, 3);
-                if (*(u8 *)(obj + 0x43) != 7)
+                if (obj->next_seq != 7)
                     anim_start_blended_pal(obj, 7, 0, 5);
             } else {
                 moby_set_state(obj, 8, 2);
-                if (*(u8 *)(obj + 0x43) != 6)
+                if (obj->next_seq != 6)
                     anim_start_blended_pal(obj, 6, 0, 8);
                 *(s16 *)(pv + 0x280) = ((s32)(math_random_int_range(0x244, 0x258)) * 5 + 2) / 6;
             }
@@ -178,7 +178,7 @@ void hover_enemy_update_pal(char *obj)
         break;
     }
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 2:
         break;
     case 7:
@@ -186,7 +186,7 @@ void hover_enemy_update_pal(char *obj)
             moby_turn_toward_target(obj);
         } else {
             moby_set_state(obj, 0xA, -1);
-            if (*(u8 *)(obj + 0x43) != 0x1E)
+            if (obj->next_seq != 0x1E)
                 anim_start_blended_pal(obj, 0x1E, 0, 5);
         }
         break;
@@ -198,19 +198,19 @@ void hover_enemy_update_pal(char *obj)
         *(s32 *)(pv + 0x2C0) += 1;
         if (tgt13 != 0) {
             moby_turn_toward_position(obj, tgt13, pv + 0x29C, 0.001f, 0.01f, 0.1f);
-            math_spring_float_to_goal(obj + 0xF4, 0.0f, pv + 0x2A0, 0.020000001f, 0.0f, 0.080000006f);
-            math_spring_float_to_goal(obj + 0xF0, 0.0f, pv + 0x2A0, 0.020000001f, 0.0f, 0.080000006f);
-            h13 = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-            if (*(f32 *)(obj + 0x18) - h13 > 0.05f) {
-                *(f32 *)(obj + 0x18) -= h13 * 0.00025f;
+            math_spring_float_to_goal(&obj->rot[1], 0.0f, pv + 0x2A0, 0.020000001f, 0.0f, 0.080000006f);
+            math_spring_float_to_goal(obj->rot, 0.0f, pv + 0x2A0, 0.020000001f, 0.0f, 0.080000006f);
+            h13 = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+            if (obj->position[2] - h13 > 0.05f) {
+                obj->position[2] -= h13 * 0.00025f;
             } else {
                 moby_set_state(obj, 6, -1);
-                if (*(u8 *)(obj + 0x43) != 0xE)
+                if (obj->next_seq != 0xE)
                     anim_start_blended_pal(obj, 0xE, 0, 2);
             }
-            if (*(u8 *)(obj + 0x60) & 2) {
+            if (obj->anim_flags & 2) {
                 moby_set_state(obj, 0xC, -1);
-                if (*(u8 *)(obj + 0x43) != 0x1A)
+                if (obj->next_seq != 0x1A)
                     anim_start_blended_pal(obj, 0x1A, 0, 0xC);
             }
         }
@@ -218,15 +218,15 @@ void hover_enemy_update_pal(char *obj)
     case 12:
         *(s32 *)(pv + 0x2C0) += 1;
         moby_turn_toward_target(obj);
-        h12 = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-        y12 = *(f32 *)(obj + 0x18);
+        h12 = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+        y12 = obj->position[2];
         floor12 = *(f32 *)(pv + 0x2DC);
         diff12 = y12 - h12;
         h12 -= 3.0f;
         if (floor12 != -1.0f && y12 <= floor12) {
             if (group_is_moby_member(obj) == 0) {
                 moby_set_state(obj, 0x10, -1);
-                if (*(u8 *)(obj + 0x43) != 0x1D)
+                if (obj->next_seq != 0x1D)
                     anim_start_blended_pal(obj, 0x1D, 0, 2);
             } else {
                 *(s32 *)(pv + 0x354) = 0;
@@ -234,79 +234,79 @@ void hover_enemy_update_pal(char *obj)
                 moby_set_state(obj, 0xE, -1);
             }
         } else if (diff12 > 0.05f) {
-            math_step_value_toward_target(obj + 0x18, pv + 0x290, h12, 0.020000001f, 0.19600002f, 0.20000002f);
+            math_step_value_toward_target(&obj->position[2], pv + 0x290, h12, 0.020000001f, 0.19600002f, 0.20000002f);
         } else {
             STUB_printf(g_str_hover_enemy_debug, *(s32 *)(pv + 0x2C0));
             moby_set_state(obj, 6, -1);
-            if (*(u8 *)(obj + 0x43) != 0xE)
+            if (obj->next_seq != 0xE)
                 anim_start_blended_pal(obj, 0xE, 0, 2);
         }
         break;
     case 14:
         if (flag_set_first_pending(obj) != 0) {
-            *(Quadword *)(pv + 0x360) = *(Quadword *)(obj + 0x10);
+            *(Quadword *)(pv + 0x360) = *(Quadword *)obj->position;
             if (*(s32 *)(pv + 0x350) != 0)
                 *(f32 *)(pv + 0x368) = *(f32 *)(pv + 0x2DC) + math_random_float_range(4.0f, 7.0f);
             else
                 *(f32 *)(pv + 0x368) = *(f32 *)(pv + 0x2DC) + math_random_float_range(-3.0f, 3.0f);
         }
-        if (fast_vec_dist(obj + 0x10, pv + 0x360) < 0.05f) {
+        if (fast_vec_dist(obj->position, pv + 0x360) < 0.05f) {
             *(s32 *)(pv + 0x354) = 0;
             moby_set_state(obj, 0x10, -1);
         }
         *(s32 *)(pv + 0x2C0) += 1;
         moby_turn_toward_target(obj);
-        math_step_value_toward_target(obj + 0x18, pv + 0x290, *(f32 *)(pv + 0x368), 0.0050000004f, 0.0050000004f, 0.20000002f);
+        math_step_value_toward_target(&obj->position[2], pv + 0x290, *(f32 *)(pv + 0x368), 0.0050000004f, 0.0050000004f, 0.20000002f);
         break;
     case 4:
-        if (*(u8 *)(obj + 0x60) & 2) {
+        if (obj->anim_flags & 2) {
             moby_set_state(obj, 5, -1);
-            if (*(u8 *)(obj + 0x43) != 0xD)
+            if (obj->next_seq != 0xD)
                 anim_start_blended_pal(obj, 0xD, 0, 0xC);
         }
         break;
     case 5:
         if (*(char **)(pv + 0x30) != 0) {
-            math_spring_float_to_goal(obj + 0xF4, 0.0f, pv + 0x2A0, 0.020000001f, 0.0f, 0.080000006f);
-            euler_rotation_basis(obj + 0xC0, obj + 0xF0);
+            math_spring_float_to_goal(&obj->rot[1], 0.0f, pv + 0x2A0, 0.020000001f, 0.0f, 0.080000006f);
+            euler_rotation_basis(obj->rot_rows, obj->rot);
             moby_turn_toward_position(obj, *(char **)(pv + 0x30), pv + 0x29C, 0.001f, 0.01f, 0.1f);
-            h5 = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-            diff5 = *(f32 *)(obj + 0x18) - h5;
+            h5 = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+            diff5 = obj->position[2] - h5;
             h5 -= 3.0f;
             if (diff5 > 0.05f) {
-                math_step_value_toward_target(obj + 0x18, pv + 0x290, h5, 0.030000001f, 0.19600002f, 0.3f);
+                math_step_value_toward_target(&obj->position[2], pv + 0x290, h5, 0.030000001f, 0.19600002f, 0.3f);
             } else {
                 moby_set_state(obj, 6, -1);
-                if (*(u8 *)(obj + 0x43) != 0xE)
+                if (obj->next_seq != 0xE)
                     anim_start_blended_pal(obj, 0xE, 0, 2);
             }
         }
         break;
     case 6:
-        if (*(u8 *)(obj + 0x60) & 2) {
+        if (obj->anim_flags & 2) {
             moby_set_state(obj, 0xA, 3);
-            if (*(u8 *)(obj + 0x43) != 0x1E)
+            if (obj->next_seq != 0x1E)
                 anim_start_blended_pal(obj, 0x1E, 0, 5);
-            *(f32 *)(obj + 0x18) = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
+            obj->position[2] = coll_probe_ground_height_below(obj->position, 0, 0.5f);
         }
         break;
     case 9:
-        if (*(u8 *)(obj + 0x60) & 2) {
+        if (obj->anim_flags & 2) {
             moby_set_controller_speed_limits(obj, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
             moby_set_state(obj, 7, -1);
-            if (*(u8 *)(obj + 0x43) != 7)
+            if (obj->next_seq != 7)
                 anim_start_blended_pal(obj, 7, 0, 5);
         }
         break;
     case 10:
-        if (*(u8 *)(obj + 0x60) & 2) {
+        if (obj->anim_flags & 2) {
             if (moby_is_target_outside_turn_limit(obj, 10.0f) != 0) {
                 moby_set_state(obj, 7, -1);
-                if (*(u8 *)(obj + 0x43) != 7)
+                if (obj->next_seq != 7)
                     anim_start_blended_pal(obj, 7, 0, 5);
             } else if (((Hero *)g_hero_state)->ptr[0x249C / 4] == (u8 *)obj || math_random_int_below(6) == 1) {
                 moby_set_state(obj, 0xB, -1);
-                if (*(u8 *)(obj + 0x43) != 0x10)
+                if (obj->next_seq != 0x10)
                     anim_start_blended_pal(obj, 0x10, 0, 6);
             }
         }
@@ -328,7 +328,7 @@ void hover_enemy_update_pal(char *obj)
                 FastVecSub(to_target, pos, muzzle_pos);
                 qcopy(aim_dir, g_default_effect_vector);
                 aim_dir[0] = 1.0f;
-                matrix_mul_vec3(aim_dir, aim_dir, obj + 0xC0);
+                matrix_mul_vec3(aim_dir, aim_dir, obj->rot_rows);
                 FastVecCross(axis, aim_dir, to_target);
                 dot = FastVecDot(aim_dir, to_target);
                 if (dot > 0.0f)
@@ -340,26 +340,26 @@ void hover_enemy_update_pal(char *obj)
             }
             vec_scale_to_length(aim_dir, aim_dir, 0.40000004f);
             part_spawn_spinning_effect_moby_pal(obj, aim_dir, muzzle_pos, 0, 0, *(u8 *)(pv + 0x54));
-        } else if (dist10 < 17.0f && *(u8 *)(obj + 0x43) == 0x1E) {
+        } else if (dist10 < 17.0f && obj->next_seq == 0x1E) {
             moby_transform_joint_to_world(obj, 4, muzzle_pos);
         }
         break;
     case 11:
-        if (*(u8 *)(obj + 0x60) & 2) {
-            if (vec_distance_xy(obj + 0x10, g_hero_position) > 4.0f) {
+        if (obj->anim_flags & 2) {
+            if (vec_distance_xy(obj->position, g_hero_position) > 4.0f) {
                 moby_set_controller_speed_limits(obj, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
                 moby_set_state(obj, 0xA, -1);
-                if (*(u8 *)(obj + 0x43) != 0x1E)
+                if (obj->next_seq != 0x1E)
                     anim_start_blended_pal(obj, 0x1E, 0, 5);
             } else {
                 moby_set_controller_speed_limits(obj, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
                 moby_set_state(obj, 0xA, -1);
-                if (*(u8 *)(obj + 0x43) != 0x1E)
+                if (obj->next_seq != 0x1E)
                     anim_start_blended_pal(obj, 0x1E, 0, 5);
             }
         }
         dist11 = moby_get_anim_value(obj);
-        if (*(u8 *)(obj + 0x42) == 0x10 && (dist11 <= 5.0f || (dist11 >= 12.0f && dist11 <= 15.0f)))
+        if (obj->seq == 0x10 && (dist11 <= 5.0f || (dist11 >= 12.0f && dist11 <= 15.0f)))
             *(s32 *)(pv + 0x2C8) = 1;
         else
             *(s32 *)(pv + 0x2C8) = 0;
@@ -375,24 +375,24 @@ void hover_enemy_update_pal(char *obj)
         } else {
             path = (s32 *)g_path_table[*(s32 *)(pv + 0x370)];
             math_step_value_toward_target(pv + 0x374, pv + 0x378, (f32)(*path - 1), 0.020000001f, 0.002f, 0.40000004f);
-            path_sample_position(path, 0, obj + 0x10, obj + 0xF0, 0, *(f32 *)(pv + 0x374));
-            euler_rotation_basis(obj + 0xC0, obj + 0xF0);
+            path_sample_position(path, 0, obj->position, obj->rot, 0, *(f32 *)(pv + 0x374));
+            euler_rotation_basis(obj->rot_rows, obj->rot);
             if ((f32)(*path - 1) <= *(f32 *)(pv + 0x374))
                 moby_set_state(obj, 0xA, 3);
         }
         break;
     case 16:
-        if ((*(u8 *)(obj + 0x60) & 2) && group_is_moby_member(obj) != 0) {
+        if ((obj->anim_flags & 2) && group_is_moby_member(obj) != 0) {
             *(s32 *)(pv + 0x354) += 1;
             if (*(s32 *)(pv + 0x350) != 0) {
                 if (*(s32 *)(pv + 0x354) >= 3 && group_pass_lead_token(obj) != 0) {
                     moby_set_state(obj, 0xE, -1);
-                    if (*(u8 *)(obj + 0x43) != 0x1A)
+                    if (obj->next_seq != 0x1A)
                         anim_start_blended_pal(obj, 0x1A, 0, 0xC);
                 }
             } else {
                 moby_set_state(obj, 0xE, -1);
-                if (*(u8 *)(obj + 0x43) != 0x1A)
+                if (obj->next_seq != 0x1A)
                     anim_start_blended_pal(obj, 0x1A, 0, 0xC);
             }
         }
@@ -414,7 +414,7 @@ void hover_enemy_update_pal(char *obj)
             vec_scale_to_length(aim_dir, aim_dir, 0.40000004f);
             PlayMobySound(0xB, 0, obj);
             part_spawn_spinning_effect_moby_pal(obj, aim_dir, muzzle_pos, 0, 0, *(u8 *)(pv + 0x54));
-        } else if (dist16 < 17.0f && *(u8 *)(obj + 0x43) == 0x1E) {
+        } else if (dist16 < 17.0f && obj->next_seq == 0x1E) {
             moby_transform_joint_to_world(obj, 4, muzzle_pos);
             sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
             sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
@@ -424,7 +424,7 @@ void hover_enemy_update_pal(char *obj)
         break;
     }
 
-    state_now = *(u8 *)(obj + 0x20);
+    state_now = obj->state;
     if (state_now == 12 || state_now == 13 || state_now == 14 || state_now == 16) {
         u8 *recA;
         recA = *(s32 *)(pv + 0x2C4) * 0x70 + g_sound_state;
@@ -449,13 +449,13 @@ void hover_enemy_update_pal(char *obj)
 /* func_00319780 is in 00319780-g8.c. */
 
 /* Sets up the hovering enemy the first time it runs: speeds, sizes, start position and first animation (PAL: 50 Hz timings). */
-void hover_enemy_init_pal(char *self)
+void hover_enemy_init_pal(Moby *self)
 {
-    char *data = *(char **)(self + 0x68);
+    char *data = self->pvars;
     *(u8 *)(data+0x68) = FloatToInt(15.0f);
     *(u8 *)(data+0x6A) = FloatToInt(12.0f);
-    *(float *)(self+0x2C) *= 1.1f;
-    *(u16 *)(self+0x34) |= 0x8100;
+    self->scale *= 1.1f;
+    self->flags |= 0x8100;
     *(char **)(data+0x18) = data+0x130;
     *(u8 *)(data+0x48)=3;
     *(u8 *)(data+0x90)=17;
@@ -481,7 +481,7 @@ void hover_enemy_init_pal(char *self)
     *(float *)(data+352)=0.523598849773407f;
     *(int *)(data+0x168)|=5;
     moby_set_controller_speed_limits(self,0.0048f,0.120000005f,0.0016755164f,0.12566373f);
-    qcopy(data+0x220,self+0x10);
+    qcopy(data+0x220,self->position);
     *(float *)(data+0x230)=1.0f;
     *(float *)(data+0x23C)=3.0f;
     *(float *)(data+0x240)=10.0f;
@@ -493,7 +493,7 @@ void hover_enemy_init_pal(char *self)
     *(int *)(data+0x2C4)=1;
     *(float *)(data+0x2BC)=0.0f;
     *(int *)(data+0x2C0)=0;
-    qcopy(data+0x340,self+0x10);
+    qcopy(data+0x340,self->position);
     *(float *)(data+0x290)=0.0f;
     *(int *)(data+0x2C8)=0;
     *(int *)(data+0x2CC)=0;
@@ -504,20 +504,20 @@ void hover_enemy_init_pal(char *self)
     if (CollLine(data+0x300,data+0x2F0,0,self,0))
         *(float *)(data+0x2F8)=g_coll_ground_height;
     *(int *)(data+0x168)|=4;
-    *(u16 *)(self+0x34)|=0x100;
+    self->flags|=0x100;
     *(float *)(data+0x140)=12.56637191772461f;
     *(int *)(data+0x168)|=1;
     if (*(int *)(data+0x28C)==0) {
         if (*(int *)(data+0x370)!=-1) {
             moby_set_state(self,15,3);
-            if (*(u8 *)(self+0x43)!=7) anim_start_blended_pal(self,7,0,0);
+            if (self->next_seq!=7) anim_start_blended_pal(self,7,0,0);
         } else {
             moby_set_state(self,1,0);
-            if (*(u8 *)(self+0x43)!=0) anim_start_blended_pal(self,0,0,0);
+            if (self->next_seq!=0) anim_start_blended_pal(self,0,0,0);
         }
     } else {
         moby_set_state(self,3,1);
-        if (*(u8 *)(self+0x43)!=11) anim_start_blended_pal(self,11,0,0);
+        if (self->next_seq!=11) anim_start_blended_pal(self,11,0,0);
     }
 }
 

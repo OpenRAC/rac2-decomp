@@ -1,5 +1,6 @@
 /* Its own unit: the branch to the hazard nop at the end needs -frac2-hazard-labels. */
 #include "common.h"
+#include "structs/moby.h"
 typedef union { struct { float x,y,z,w; } v; unsigned int quad __attribute__((mode(TI))); } SparkVector;
 typedef struct { unsigned char b[8]; } OrbTable;
 extern const OrbTable g_spark_orb_table_a, g_spark_orb_table_b;
@@ -38,11 +39,11 @@ extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern void vec_random_direction(void *,float,float);
 /* Updates an orb with sparks circling it (moby classes 4330 and 4492): when it is hit it bursts,
    spawns a child moby (class 4331 or 4493) and the sparks drift away and fade. */
-void spark_orb_update(char *moby) {
+void spark_orb_update(Moby *moby) {
  OrbTable table_a = g_spark_orb_table_a, table_b = g_spark_orb_table_b;
  SparkVector bounds[2], small, offset;
  SparkVector temp, center, v, axis;
- char *pvars=*(char **)(moby+0x68);
+ char *pvars=moby->pvars;
  int child_class=0x10eb;
  float height=18;
  int none=-1;
@@ -62,7 +63,7 @@ void spark_orb_update(char *moby) {
  for(i=0;i<I(pvars,0x10);i++) {
  SparkVector *point=(SparkVector *)(pvars+0x20+i*16);
  a=math_random_float_range(0.75f,1.25f); b=math_random_angle(); c=math_random_angle();
- vec_build_spherical_offset(point,a,b,c); FastVecAdd(point,moby+0x10,point);
+ vec_build_spherical_offset(point,a,b,c); FastVecAdd(point,moby->position,point);
  }
  moby_set_state(moby,1,-1); break;
  }
@@ -73,7 +74,7 @@ void spark_orb_update(char *moby) {
  vec_local_offset_to_world(moby,&center,0,0,height);
  for(i=0;i<I(pvars,0x10);i++) {
  SparkVector *point=(SparkVector *)(pvars+0x20+i*16);
- FastVecSub(&temp,moby+0x10,point);
+ FastVecSub(&temp,moby->position,point);
  a=fast_arc_tan(point->v.x-center.v.x,point->v.y-center.v.y);
  radius=vec_distance_xy(&center,point);
  b=fast_arc_tan(radius,point->v.z-center.v.z);
@@ -97,18 +98,18 @@ void spark_orb_update(char *moby) {
  vec_local_offset_to_world(moby,&offset,0,0,18);
  SpawnExplosionEffects(moby,&temp,&offset,0,0,10,3,5,0,1,9,0.5f,-1,0,0,0,none,0,0x810001);
  part_kill(I(pvars,4));part_kill(I(pvars,8));moby_l00_spawn_child(moby,child_class,0);
- *(unsigned short *)(moby+0x34)|=1;I(moby,0x98)=0;B(moby,0x31)=0;
+ moby->flags|=1;I(moby,0x98)=0;B(moby,0x31)=0;
  I(pvars,0xc)=120; I(pvars,0x14)=600;moby_set_state(moby,3,-1);break;
  case 3: {
  int i,n;
  float a;
  if(fast_dec_word_timer(pvars+0xc) || I(pvars,0xc)>=91) {
  temp.quad=0;temp.v.x=0.033333335f;temp.v.z=0.033333335f;
- matrix_mul_vec3(&temp,&temp,moby+0xc0);
+ matrix_mul_vec3(&temp,&temp,moby->rot_rows);
  a=19; if(H(moby,0xaa)==0x10ea /* moby class 4330 */) a=17; offset.v.z=a;
  part_l00_spawn_spark_burst(moby,&offset,0,&temp,0.033333335f,math_random_int_range(3,6),0,0.5f,15,1);
  temp.v.x=-0.033333335f;temp.v.z=0.04000000283122063f;
- matrix_mul_vec3(&temp,&temp,moby+0xc0);
+ matrix_mul_vec3(&temp,&temp,moby->rot_rows);
  part_l00_spawn_spark_burst(moby,&offset,0,&temp,0.033333335f,math_random_int_range(3,6),1,0.5f,15,1);
  I(pvars,0xc)=math_random_int_range(45,90);
  }
@@ -117,7 +118,7 @@ void spark_orb_update(char *moby) {
  gfx_add_draw_callback_third(gfx_draw_orbiting_sparks,moby);
  for(i=0;i<I(pvars,0x10);i++) {
  SparkVector *point=(SparkVector *)(pvars+0x20+i*16);
- FastVecSub(&temp,point,moby+0x10);temp.v.z=0;
+ FastVecSub(&temp,point,moby->position);temp.v.z=0;
  vec_scale_to_length(&temp,&temp,1);
  axis.quad=0;axis.v.z=1;
  math_apply_axis_rotation_to_quat(&center,&temp,&axis,(float)I(pvars,0x14)*-0.002617994323372841f);

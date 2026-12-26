@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 typedef struct {
@@ -24,26 +25,26 @@ extern int math_random_int_range(int, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Every so often fires two sparks from the object and plays a sound. */
-void spark_emitter_update_pal(u8 *self)
+void spark_emitter_update_pal(Moby *self)
 {
     L02Range_C4ED8 range = g_spark_l02_range;
     L02Pair_C4ED8 speed = g_spark_speed_pair;
     f32 origin[4] __attribute__((aligned(16)));
     f32 dir0[4] __attribute__((aligned(16)));
     f32 dir1[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
 
     if (fast_dec_word_timer(state + 0x124) == 0)
         return;
     if (*(s32 *)(state + 0x18) != 0) {
-        qcopy(origin, self + 0x10);
+        qcopy(origin, self->position);
     } else {
-        matrix_mul_vec3(origin, g_spark_origin_vector, self + 0xC0);
-        FastVecAdd(origin, origin, self + 0x10);
+        matrix_mul_vec3(origin, g_spark_origin_vector, self->rot_rows);
+        FastVecAdd(origin, origin, self->position);
     }
-    matrix_mul_vec3(dir0, D_L02_001AFE70_gp, self + 0xC0);
+    matrix_mul_vec3(dir0, D_L02_001AFE70_gp, self->rot_rows);
     vec_scale_to_length(dir0, dir0, speed.a * 0.020000001f);
-    matrix_mul_vec3(dir1, g_spark_dir_b, self + 0xC0);
+    matrix_mul_vec3(dir1, g_spark_dir_b, self->rot_rows);
     vec_scale_to_length(dir1, dir1, speed.b * 0.020000001f);
     g_spark_dir_a[1] = -g_spark_dir_a[1];
     g_spark_dir_b[1] = -g_spark_dir_b[1];

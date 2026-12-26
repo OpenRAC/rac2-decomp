@@ -1,9 +1,7 @@
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
 
-typedef unsigned int u32;
 
 typedef struct {
     u32 field00,field04;
@@ -26,12 +24,12 @@ void ReleaseDeadOrExpiredSlots(u32 key)
 
     for (i = 0; i < 32; i++, entry++) {
         if (entry->field04 == key) {
-            u8 *moby = (u8 *)entry->field00;
+            Moby *moby = (u8 *)entry->field00;
             OrbitalPairTableView16 *entryCopy = entry;
 
-            if ((*(unsigned short *)(moby + 0x34) & 0x1000) == 0) {
+            if ((moby->flags & 0x1000) == 0) {
                 entry->field04 = 0;
-            } else if (moby == 0 || moby[0x20] == 0xFE || moby[0x20] == 0xFD) {
+            } else if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD) {
                 entryCopy->field04 = 0;
             } else if (fast_dec_word_timer(&entry->field08) != 0) {
                 entry->field04 = 0;

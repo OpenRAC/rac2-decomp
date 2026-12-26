@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_sideways_push_hit_param __attribute__((sda));
 extern float g_sideways_push_length __attribute__((sda));
@@ -11,19 +12,19 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 
 /* Pushes every nearby object (and the player) sideways around this object, like a whirl. Some objects are skipped. */
-void moby_push_nearby_sideways(u8 *self)
+void moby_push_nearby_sideways(Moby *self)
 {
     f32 seen[4] __attribute__((aligned(16)));
     f32 diff[4] __attribute__((aligned(16)));
     f32 push[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(self + 0x68);
-    u8 *obj;
+    u8 *state = self->pvars;
+    Moby *obj;
     u8 *pos;
     int n;
     int i;
     char *game;
 
-    n = coll_process_hit(g_sideways_push_hit_param, self + 0x10, 0, self, 0);
+    n = coll_process_hit(g_sideways_push_hit_param, self->position, 0, self, 0);
     if (n == 0)
         return;
     for (i = 0; i < n; i++) {
@@ -33,26 +34,26 @@ void moby_push_nearby_sideways(u8 *self)
             qcopy(seen, game + 0x80);
             if (*(s32 *)(game + 0x340) == 0)
                 continue;
-            pos = obj + 0x10;
+            pos = obj->position;
         } else {
-            qcopy(seen, obj + 0x10);
-            pos = obj + 0x10;
-            if (*(u16 *)(obj + 0x34) & 0x20) {
-                u8 *other = *(u8 **)(*(u8 **)(obj + 0x68) + 0x18);
+            qcopy(seen, obj->position);
+            pos = obj->position;
+            if (obj->flags & 0x20) {
+                u8 *other = *(u8 **)(obj->pvars + 0x18);
 
                 if (other != 0 && *(s16 *)(other + 0xC0) == 0)
                     continue;
-                if (self[0x31] == 0)
+                if (self->in_view == 0)
                     continue;
-                if (obj[0x31] == 0)
+                if (obj->in_view == 0)
                     continue;
-                if (*(s16 *)(obj + 0xAA) == 0xA44 /* moby class 2628 */)
+                if (obj->oclass == 0xA44 /* moby class 2628 */)
                     continue;
-                if (*(s16 *)(obj + 0xAA) == 0xA4B /* moby class 2635 */)
+                if (obj->oclass == 0xA4B /* moby class 2635 */)
                     continue;
             }
         }
-        FastVecSub(diff, pos, self + 0x10);
+        FastVecSub(diff, pos, self->position);
         push[0] = -diff[1];
         push[1] = diff[0];
         push[2] = 0.0f;

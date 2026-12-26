@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -9,14 +10,14 @@ extern int PlayMobySound(int, int, char *);
 extern void DeleteMoby(char *);
 
 /* Waits until the two linked objects are gone, then plays a spark effect and removes itself. */
-void linked_pair_watcher_update(char *obj) {
+void linked_pair_watcher_update(Moby *obj) {
     char *child;
     char *table;
     unsigned int value;
     union { TI128 q; float f[4]; } words;
 
-    child = *(char **)(obj + 0x68);
-    switch (*(unsigned char *)(obj + 0x20)) {
+    child = obj->pvars;
+    switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         return;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_hero_prev_position[];
 extern u8 g_hero_l12_state_records[];
 extern s32 func_315148();
@@ -19,21 +20,20 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_unlocked_item_flags MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern u8 g_requirement_queue[];
-extern u8 *CreateMoby(int);
 extern char *GetLocalizedString(int);
 extern s32 *g_path_zone_table[];
 extern s32 point_in_path_xy(void *, void *, s32);
 
 /* Advances the measured state machine of the given object. */
-void rising_object_update_pal(u8 *moby) {
-    switch (moby[0x20]) {
+void rising_object_update_pal(Moby *moby) {
+    switch (moby->state) {
     case 0:
         if (flag_is_third_pending_set(moby) != 0)
             moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (*(f32 *)(moby + 0x18) < 160.0f)
-            *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + 0.10000001f;
+        if (moby->position[2] < 160.0f)
+            moby->position[2] = moby->position[2] + 0.10000001f;
         break;
     }
 }

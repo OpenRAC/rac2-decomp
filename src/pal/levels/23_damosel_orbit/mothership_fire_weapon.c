@@ -12,6 +12,7 @@
    lui/addiu pairs; D_L23_001B3850 is MACRO_ADDR so each use rematerializes its address. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_mothership_aim_dot __attribute__((sda));
 
@@ -37,11 +38,11 @@ extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float
 
 extern void mothership_turn_joints_pal(char *, float, float);
 
-int mothership_fire_weapon_pal(char *boss, char *target_pos) {
-    char *state = *(char **)(boss + 0x68);
+int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
+    char *state = boss->pvars;
     float shot_scale;
     float shot_vel[4];
-    int kind = *(unsigned char *)(boss + 0x20);
+    int kind = boss->state;
 
     if (kind != 0xF) {
         if (kind == 0x10 || kind == 0xC) {
@@ -50,7 +51,7 @@ int mothership_fire_weapon_pal(char *boss, char *target_pos) {
         } else
             return 0;
     } else {
-        if ((*(unsigned short *)(boss + 0x96) & 3) != 2)
+        if ((boss->state_time & 3) != 2)
             return 1;
         do {
             vec_scale_to_length((char *)shot_vel, g_mothership_aim_direction, *(short *)(state + 0x33A) * 0.020000001f);
@@ -63,9 +64,9 @@ int mothership_fire_weapon_pal(char *boss, char *target_pos) {
     if (!(g_mothership_aim_dot >= g_mothership_fire_threshold))
         return 1;
     mothership_turn_joints_pal(boss, 2.0f, 2.0f);
-    if (*(unsigned char *)(boss + 0x20) == 0x10) {
+    if (boss->state == 0x10) {
         int blink_level = *(short *)(state + 0x336);
-        if ((*(unsigned short *)(boss + 0x96) & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
+        if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
         FastVecSub((char *)shot_vel, target_pos, g_mothership_shot_origin);
         vec_scale_to_length((char *)shot_vel, (char *)shot_vel, *(short *)(state + 0x33C) * 0.020000001f);
@@ -74,7 +75,7 @@ int mothership_fire_weapon_pal(char *boss, char *target_pos) {
         snd_start_in_slot(0x1A, 0, 0);
     } else {
         int blink_level = *(short *)(state + 0x334);
-        if ((*(unsigned short *)(boss + 0x96) & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
+        if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
         FastVecSub((char *)shot_vel, target_pos, g_mothership_aim_direction);
         vec_scale_to_length((char *)shot_vel, (char *)shot_vel, *(short *)(state + 0x33A) * 0.020000001f);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI16 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[0x80];
@@ -75,7 +76,7 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_l19_apply_contact_push_us2(s32 apply_push) {
     TI16 push_vector;
     Entry *contact;
-    u8 *moby;
+    Moby *moby;
     u8 *other_moby;
     s32 is_special;
     s32 unused_bits;
@@ -94,10 +95,10 @@ s32 hero_l19_apply_contact_push_us2(s32 apply_push) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.f2290;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact = &g_contact_l19_push_table[moby[0xA8]];
+    contact = &g_contact_l19_push_table[moby->hit_slot];
     if (contact->f38 != moby) {
         return 0;
     }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 extern f32 func_2E5318(f32 a, f32 b);
 
@@ -59,20 +60,20 @@ extern char DrawSegmentedBeam[];
 /* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
    spin and the two sampled vectors. */
 /* Updates the beam: fades it in, then fades it out and removes it. While alive it spins, draws itself and hurts what it touches. */
-void beam_update(u8 *moby)
+void beam_update(Moby *moby)
 {
-    u8 *beam_moby = moby;
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 state = *(u8 *)(moby + 0x20);
+    Moby *beam_moby = moby;
+    u8 *vars = moby->pvars;
+    u8 state = moby->state;
     f32 start_point[4];
     f32 end_point[4];
 
     switch (state) {
     case 0:
         {
-            u32 frame_count = *(u16 *)(beam_moby + 0x96) + 1;
+            u32 frame_count = beam_moby->state_time + 1;
 
-            *(u16 *)(beam_moby + 0x96) = frame_count;
+            beam_moby->state_time = frame_count;
             if ((u16)frame_count == 1) {
                 break;
             }
@@ -94,7 +95,7 @@ void beam_update(u8 *moby)
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam_moby);
     if (0.333f < *(f32 *)(vars + 0x24)) {
         beam_get_end_points(beam_moby, start_point, end_point);
-        coll_cast_object_line(*(u32 *)(beam_moby + 0xB8), start_point, end_point, 1, *(f32 *)(vars + 0x2C), 1.0f, 0, 1, 0);
+        coll_cast_object_line((u32)beam_moby->parent, start_point, end_point, 1, *(f32 *)(vars + 0x2C), 1.0f, 0, 1, 0);
     }
 }
 
@@ -182,13 +183,13 @@ extern u8 *cam_alloc_override_slot(s32);
 typedef struct { f32 x, y; u8 pad08[0x2C]; u32 color; } Effect;
 typedef struct { u8 pad[0x450]; Effect *effect; } EffectState;
 /* Sets up the screen effect of the boss. For one variant it also creates the effect record once and fills it in. */
-void boss_setup_screen_effect(u8 *moby)
+void boss_setup_screen_effect(Moby *moby)
 {
-    EffectState *vars = *(EffectState **)(moby + 0x68);
+    EffectState *vars = moby->pvars;
 
     follow_camera_set_distance(0, g_boss_cam_distance, 0.003f);
     follow_camera_set_height(g_boss_cam_height, 0.003f);
-    if (*(u8 *)(moby + 0x95) != 0) {
+    if (moby->behavior != 0) {
         if (vars->effect == 0)
             vars->effect = (Effect *)cam_alloc_override_slot(5);
         {
@@ -230,7 +231,7 @@ extern u8 g_aim_yaw_init_flag;
 
 /* Steers the object's two angles: the yaw toward the argument, the pitch from the shared
    record, and the two scaled fields of the state record. */
-void moby_steer_aim_yaw(u8 *moby)
+void moby_steer_aim_yaw(Moby *moby)
 {
     u8 *owner;
     u8 *vars;
@@ -255,7 +256,7 @@ void moby_steer_aim_yaw(u8 *moby)
     }
     pi = 3.14159274f;
     owner = *(u8 **)(world_info + 0x70);
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     dir_xy = (f32 *)(owner + 0x160);
     target_yaw = func_2E5318(*(f32 *)(target_obj + 0xF8), pi);
     record = owner + 0x1C0;
@@ -280,35 +281,35 @@ extern f32 fast_vec_dist(u8 *a, u8 *b);
 typedef struct { u8 pad[0xA8]; s32 ids[4]; } Rec;
 
 /* Updates the four attached parts of the object: places each one, and lets the player grab a Swingshot Node part or shows and hides it. */
-void swingshot_nodes_update_attached(u8 *moby)
+void swingshot_nodes_update_attached(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u32 frame_slot = ((s32)moby >> 8) & 7;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         s32 id = ((Rec *)vars)->ids[i];
-        u8 *part;
+        Moby *part;
         if (id == -1)
             continue;
         part = g_moby_l07_array + (id << 8);
-        coll_apply_push_to_object(part, moby, vars + 0x120 + i * 0x10, vars + 0x160 + i * 0x10, part + 0x10, part + 0xF0);
+        coll_apply_push_to_object(part, moby, vars + 0x120 + i * 0x10, vars + 0x160 + i * 0x10, part->position, part->rot);
         func_002A0F48(part);
-        if (*(s16 *)(part + 0xAA) == MOBY_CLASS_SWINGSHOT_NODE) {
+        if (part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
             u8 *hero = g_hero_state;
             if (*(s32 *)(hero + 0x229C) == 13 && *(u8 **)(hero + 0xAA4) == part && *(u8 **)(hero + 0x3A0) != moby) {
-                if (fast_vec_dist(hero + 0x80, part + 0x10) < 8.0f)
+                if (fast_vec_dist(hero + 0x80, part->position) < 8.0f)
                     *(u8 **)(hero + 0x3A0) = moby;
                 continue;
             }
         }
-        if ((g_frame_l07_counter & 7) == frame_slot && *(s16 *)(part + 0xAA) == MOBY_CLASS_SWINGSHOT_NODE) {
+        if ((g_frame_l07_counter & 7) == frame_slot && part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
             u8 *hero_b = g_hero_state;
             if (*(s32 *)(hero_b + 0x229C) != 13) {
                 if (g_snowfall_target_moby == moby)
-                    *(u16 *)(part + 0x34) &= 0xEFFF;
+                    part->flags &= 0xEFFF;
                 else
-                    *(u16 *)(part + 0x34) |= 0x1000;
+                    part->flags |= 0x1000;
             }
         }
     }
@@ -329,7 +330,7 @@ extern void homing_bomb_move_to_target(u8 *self, float *target);
 extern void part_spawn_falling_puff(u8 *a0);
 
 /* Updates the homing bomb: it flies toward the player and, when it touches something, explodes with a sound and damage, then waits to be reset. */
-void homing_bomb_update(u8 *moby)
+void homing_bomb_update(Moby *moby)
 {
     u8 *vars;
     u8 *hit_cursor;
@@ -338,29 +339,29 @@ void homing_bomb_update(u8 *moby)
     f32 dir[4];
     s32 hit_count, remaining;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] != 1)
+    vars = moby->pvars;
+    if (moby->state != 1)
         homing_bomb_tick_fuse(moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 2:
-        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * g_bomb_scale;
+        moby->scale = *(f32 *)(moby->pclass + 0x24) * g_bomb_scale;
         homing_bomb_move_to_target(moby, (float *)g_hero_position);
         part_spawn_falling_puff(moby);
-        hit_count = coll_process_hit(moby + 0x10, 0.333f, 0, (char *)moby, 0);
+        hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
         if (hit_count > 0) {
             hit_cursor = (u8 *)g_hit_object_list;
             for (remaining = hit_count; remaining != 0; remaining--, hit_cursor += 4) {
                 u8 *other = *(u8 **)hit_cursor;
                 if (other == moby)
                     continue;
-                if (other != *(u8 **)(moby + 0xB8))
+                if (other != moby->parent)
                     moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
         snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
-        pos = (char *)moby + 0x10;
+        pos = moby->position;
         coll_sweep_from_object((char *)moby, pos, 0x10000, 6.0f, 5.0f, 1.0f, 0, 1, 0);
         coll_sweep_from_object((char *)moby, pos, 1, 4.0f, (f32)vars[0x34], 1.0f, 0, 1, 0);
         FastVecSub(dir, g_hero_position_block, pos);
@@ -372,8 +373,8 @@ void homing_bomb_update(u8 *moby)
         *(f32 *)(tuning_base + 0x160) = 0.2f;
         *(s32 *)(tuning_base + 0x168) = 0x3C;
         *(s32 *)(tuning_base + 0x16C) = 0;
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
         break;
     }

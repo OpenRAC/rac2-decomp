@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define H(p,o) (*(short *)((char *)(p)+(o)))
@@ -73,13 +74,13 @@ extern void snd_stop_voice(int);
 extern void anim_start_blended_with_flags(void *,int,int,int,int);
 
 /* Updates the Black Sheepinator (moby class 3757): while the button is held, it fires the beam, locks onto a target and turns it into a sheep when the charge runs out. */
-void MorphorayUpdate(char *object)
+void MorphorayUpdate(Moby *object)
 {
     Vec offset;
     Vec direction;
     Vec matrix[3];
     Vec basis[4];
-    Ray *state=*(Ray **)(object+0x68);
+    Ray *state=object->pvars;
     char *target, *info; Light *entry;
     int special=0;
     float rate, value;
@@ -113,8 +114,8 @@ void MorphorayUpdate(char *object)
         if (!state->timer) state->timer=15;
         *(Quad *)&offset=0;
         offset.x=0.15f; offset.y=-1.0f; offset.z=0.06f; offset.w=1.0f;
-        matrix_mul_vec3(&offset,&offset,object+0xc0);
-        FastVecAdd(state,object+0x10,&offset);
+        matrix_mul_vec3(&offset,&offset,object->rot_rows);
+        FastVecAdd(state,object->position,&offset);
         if (g_hero_state.current==1) hero_l00_set_move_state(29,1);
         *(Quad *)&direction=0;
         if (g_hero_state.current==29 && (U(g_hero_state.object,0x34)&1)) {
@@ -122,7 +123,7 @@ void MorphorayUpdate(char *object)
             matrix_from_basis_rows(basis,matrix);
             direction.z=1.0f;
             transform_vector(&direction,&direction,basis);
-        } else if (g_hero_state.direction==1) FastVecScale(&direction,object+0xd0,-1.0f);
+        } else if (g_hero_state.direction==1) FastVecScale(&direction,object->rot_rows[1],-1.0f);
         else {
             direction.x=1.0f;
             matrix_mul_vec3(&direction,&direction,g_hero_state.basis);
@@ -175,10 +176,10 @@ clear_target:
             dark_sheep_spawn_from_object(state->target); state->target=0;
         }
         sheepinator_update_beam_shape(object);
-        if (g_sheepinator_l00_light_2==-1) g_sheepinator_l00_light_2=gfx_add_point_light(object+0x10,7.5f,0.0f,0x207f7f);
+        if (g_sheepinator_l00_light_2==-1) g_sheepinator_l00_light_2=gfx_add_point_light(object->position,7.5f,0.0f,0x207f7f);
         if (g_sheepinator_l00_light_2>=0) {
             g_sheepinator_l00_light_timer_2=20;
-            vec_scale_to_length(matrix,object+0xd0,-0.5f);
+            vec_scale_to_length(matrix,object->rot_rows[1],-0.5f);
             FastVecAdd(&matrix[1],state,matrix);
             { Light *light=&g_light_table[g_sheepinator_l00_light_2];
             float x=matrix[1].x, y=matrix[1].y, z=matrix[1].z; light->pos[0]=x; light->pos[1]=y; light->pos[2]=z; light->radius=7.5f; }
@@ -187,7 +188,7 @@ clear_target:
     } else {
         state->target=0; state->seen=0; state->delay=0; g_sheepinator_l00_beam_reset_2=1;
         if (g_sheepinator_l00_light_2>=0) {
-            vec_scale_to_length(&offset,object+0xd0,-0.5f);
+            vec_scale_to_length(&offset,object->rot_rows[1],-0.5f);
             FastVecAdd(&direction,state,&offset);
             entry=&g_light_table[g_sheepinator_l00_light_2];
             { float x=direction.x, y=direction.y, z=direction.z; entry->pos[0]=x; entry->pos[1]=y; entry->pos[2]=z; entry->radius=7.5f; }

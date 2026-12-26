@@ -4,6 +4,7 @@
    (see src/game/moby/group_destroy_attached_parts.c); its redundant inner `rec != 0` keeps jump1 from
    duplicating the exit test, and -frac2-keep-block-order keeps the rotated test after the body. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float component[4]; } Vector431E0;
@@ -17,8 +18,8 @@ extern int moby_fuse_linked_objects(char *, char *, char *, char **, int);
 extern char *glow_effect_create(char *, char *, int, int);
 
 /* Takes the first usable object of the enemy group, moves it to the given place and starts it with a small effect. Returns that object. */
-char *yeedil_boss_place_group_member(char *moby, TI128 *position) {
-    char *state = *(char **)(moby + 0x68);
+char *yeedil_boss_place_group_member(Moby *moby, TI128 *position) {
+    char *state = moby->pvars;
     u16 *rec;
     char *found = 0;
     Vector431E0 buf;

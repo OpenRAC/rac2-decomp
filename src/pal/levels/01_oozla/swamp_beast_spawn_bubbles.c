@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int V4 __attribute__((mode(TI)));
 extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
 extern int GetCollHitMaterial(void);
@@ -14,18 +15,18 @@ extern void part_spawn_water_splash_effects_pal(void *a0, int a1, int a2, int a3
 extern f32 g_water_l01_height[];
 
 /* Makes bubbles rise from the object when it is over water, and a splash when it is moving fast (PAL version). */
-void swamp_beast_spawn_bubbles_pal(u8 *moby)
+void swamp_beast_spawn_bubbles_pal(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     float bubble_pos[4];
     float value;
     int i;
 
-    coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
+    coll_probe_ground_height_below(moby->position, 0, 0.5f);
     if (GetCollHitMaterial() != 3)
         return;
     {
-        u8 *moby_pos = moby + 0x10;
+        u8 *moby_pos = moby->position;
         u8 *state_vel = state + 0xE0;
         i = 0;
         while (i >= 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float g_shooter_attack_distance __attribute__((sda));
 extern u16 g_enemy_timer_reset_value __attribute__((sda)), g_shooter_cooldown_reset __attribute__((sda));
 extern u16 g_shooter_cooldown __attribute__((sda));
@@ -18,28 +19,28 @@ extern int math_random_int_range(int, int), func_001163B0(void);
 extern void STUB_printf(const char *, ...);
 
 /* Advance the shared enemy's ranged attack and its two muzzle timers. */
-int shooter_update_ranged_attack(u8 *object)
+int shooter_update_ranged_attack(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     int changed = 0;
-    switch (*(short *)(object + 0xAA)) {
+    switch (object->oclass) {
     case 0xEC0 /* moby class 3776 */:
-        if (object[0xBC] != 1) {
-            if (vec_distance_xy(object + 0x10, state + 0x220) < g_shooter_attack_distance)
+        if (object->unk_BC != 1) {
+            if (vec_distance_xy(object->position, state + 0x220) < g_shooter_attack_distance)
                 moby_step_at_own_position(object);
             else moby_l01_turn_toward_target(object, state + 0x220);
         } else {
             if (g_pad_pressed_flags[1] & 0x80) *(u16 *)(state + 0x392) = g_enemy_timer_reset_value;
             FastDecTimer((short *)(state + 0x392));
         }
-        if (*(float *)(object + 0x18) < *(float *)(state + 0x90)) {
+        if (object->position[2] < *(float *)(state + 0x90)) {
             SetDeathBits(object, 0, 3);
             changed = 1;
             moby_set_state(object, 12, -1);
         }
         enemy_aim_at_target(object);
         if (*(short *)(state + 0x392) == 0) {
-            if (object[0xBC] != 1) {
+            if (object->unk_BC != 1) {
                 moby_apply_pending_speed_limits(object);
                 changed = 1;
                 *(u16 *)(state + 0x396) = g_shooter_cooldown_reset;
@@ -50,16 +51,16 @@ int shooter_update_ranged_attack(u8 *object)
         break;
     case 0xED4 /* moby class 3796 */:
     case MOBY_CLASS_RECEIVER_BOT:
-        if (object[0xBC] != 1) {
+        if (object->unk_BC != 1) {
             u8 *target = *(u8 **)(state + 0x230);
-            moby_step_at_own_position_factor(object, fast_arc_tan(*(float *)(target + 0x10) - *(float *)(object + 0x10),
-                                             *(float *)(target + 0x14) - *(float *)(object + 0x14)));
+            moby_step_at_own_position_factor(object, fast_arc_tan(*(float *)(target + 0x10) - object->position[0],
+                                             *(float *)(target + 0x14) - object->position[1]));
         }
-        switch (object[0x42]) {
+        switch (object->seq) {
         case 10:
-            if (object[0x60] & 2) {
+            if (object->anim_flags & 2) {
                 moby_start_or_forward_anim(object, 11, 0, 10.0f);
-                *(float *)(object + 0x48) = 3.0f;
+                object->anim_speed = 3.0f;
                 {
                     u8 bursts = g_shooter_burst_count;
                     *(short *)(state + 0x394) = 0;
@@ -68,25 +69,25 @@ int shooter_update_ranged_attack(u8 *object)
             }
             break;
         case 11:
-            if (*(short *)(object + 0xAA) == MOBY_CLASS_RECEIVER_BOT) {
+            if (object->oclass == MOBY_CLASS_RECEIVER_BOT) {
                 if (*(short *)(state + 0x394) % 6 == 0) {
                     shooter_fire_shot(object, 0);
                     fast_dec_byte_timer(state + 0x39D);
                 }
                 if ((*(short *)(state + 0x394) + 3) % 6 == 0) shooter_fire_shot(object, 1);
-            } else if (*(short *)(object + 0xAA) == 0xED4 /* moby class 3796 */ && *(short *)(state + 0x394) % 6 != 0) {
+            } else if (object->oclass == 0xED4 /* moby class 3796 */ && *(short *)(state + 0x394) % 6 != 0) {
                 shooter_fire_shot(object, 0);
                 fast_dec_byte_timer(state + 0x39D);
             }
             {
-                int controlled = object[0xBC];
+                int controlled = object->unk_BC;
                 if (controlled == 1) {
                     changed = (g_pad_pressed_flags[0] & 0x80) ? changed : controlled;
                 } else if (state[0x39D] == 0) moby_start_or_forward_anim(object, 12, 0, 10.0f);
             }
             break;
         case 12:
-            if (object[0x60] & 2) {
+            if (object->anim_flags & 2) {
                 changed = 1;
                 {
                     int delay = math_random_int_range(g_shooter_burst_delay_min, g_shooter_burst_delay_max);

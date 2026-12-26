@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
 extern s32 snd_is_voice_playing_for_owner(u8 *arg0, s32 arg1);
 extern s32 PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
@@ -26,16 +27,16 @@ extern u8 g_hero_l11_state_data[];
 /* Updates an arachnoid enemy. It starts up in state 0; afterwards it applies damage and runs the
    state machine, orbit and effects, and checks the ground when the hero is near. */
 void arachnoid_update_pal(u8 *object) {
-    u8 *moby = object;
-    if (*(u8 *)(moby + 0x20) == 0) {
+    Moby *moby = object;
+    if (moby->state == 0) {
         joba_enemy_init();
     } else {
         if (joba_enemy_is_active(moby) != 0)
             return;
-        if (*(u8 *)(moby + 0x31) != 0
-            && fast_vec_dist(moby + 0x10, g_camera_l11_position) < 48.0f) {
+        if (moby->in_view != 0
+            && fast_vec_dist(moby->position, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(moby);
-            *(u8 *)(moby + 0x6F) = 0x2D;
+            moby->shadow_range = 0x2D;
         }
         joba_enemy_apply_damage(moby);
         joba_enemy_update_state_machine(moby);

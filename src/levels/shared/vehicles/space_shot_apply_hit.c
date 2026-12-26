@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
 extern char g_collision_l05_result[];
@@ -23,7 +24,7 @@ struct HitRecord {
 };
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is
    a special one. */
-void space_shot_apply_hit(char *moby, char *shot_pvars, float *spark_position)
+void space_shot_apply_hit(Moby *moby, char *shot_pvars, float *spark_position)
 {
     struct HitRecord impact __attribute__((aligned(16)));
     float center[4] __attribute__((aligned(16)));
@@ -43,13 +44,13 @@ void space_shot_apply_hit(char *moby, char *shot_pvars, float *spark_position)
     impact.pos[3] = 5627.9248046875f;
     impact.type = 3;
     impact.subtype = 2;
-    impact.id = *(unsigned short *)(moby + 0xAA);
+    impact.id = (u16)moby->oclass;
     if (*(char **)(collision + 0x18))
         QueueMobyImpact(*(char **)(collision + 0x18), &impact);
-    space_explosion_allocate_slot(moby + 0x10, 0, 0);
+    space_explosion_allocate_slot(moby->position, 0, 0);
     if (*(char **)(collision + 0x18) && *(short *)(*(char **)(collision + 0x18) + 0xAA) == 0x956) {
         float count = 20.0f, size = 3.0f, spread = 2.0f;
-        qcopy(center, moby + 0x10);
+        qcopy(center, moby->position);
         for (i = 0; (float)i < count; i++) {
             float angle_a, angle_b;
             char *particle;

@@ -2,6 +2,7 @@
 /* func_PAL_L00_004169B0, the PAL copy of func_L00_00411B30: the same C, where 0.033333335f becomes
    0.040000003f; func_L00_00412928 becomes func_PAL_L00_004177A8. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 
@@ -94,7 +95,7 @@ extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void QueueMobyImpact(void *, void *);
 extern void part_emit_spark_particle_pairs_pal(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed (PAL: 50 Hz hit speed). */
-void tumbling_pieces_update_pal(char *moby)
+void tumbling_pieces_update_pal(Moby *moby)
 {
     Vector128 offset_vec[1];
     char hit_event[48];
@@ -157,11 +158,11 @@ void tumbling_pieces_update_pal(char *moby)
             FastVecSub(offset_vec, current_pos, start_pos);
             vec_scale_to_length(offset_vec, offset_vec, 0.040000003f);
             amount = *(float *)(active_record + 0xc8);
-            *(int *)(moby + 0xb8) = *(int *)(*(char **)(active_record + 0xcc) + 0x20);
+            *(int *)&moby->parent = *(int *)(*(char **)(active_record + 0xcc) + 0x20);
             make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);
             hit_event[0x18] = 5;
             hit_event[0x19] = 3;
-            *(short *)(hit_event + 0x1a) = *(short *)(moby + 0xaa);
+            *(short *)(hit_event + 0x1a) = moby->oclass;
             QueueMobyImpact(*(char **)(active_record + 0xb0), hit_event);
             *(int *)(active_record + 0xc0) = 1;
             part_emit_spark_particle_pairs_pal(current_pos, 10, 1);

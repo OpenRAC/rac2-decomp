@@ -3,6 +3,7 @@
  * the 50 Hz values: per-frame rates and speeds scaled by 6/5 or (6/5)^2, timers by 5/6, 30.0f
  * becoming 25.0f and 1.2f becoming 1.24f. The modulus % 60 stays. */
 #include "common.h"
+#include "structs/moby.h"
 typedef float VecE[4] __attribute__((aligned(16)));
 extern VecE g_coll_hit_point, g_coll_hit_position;
 typedef struct {
@@ -47,34 +48,34 @@ extern s32 subtract_integer_with_clamp(s32);
 #define EI(p, n) (*(s32 *)((u8 *)(p) + (n)))
 
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL). */
-void ammo_pickup_update_pal(u8 *moby)
+void ammo_pickup_update_pal(Moby *moby)
 {
     VecE start, next;
     f32 alpha;
-    u8 *vars = *(u8 **)(moby+0x68);
+    u8 *vars = moby->pvars;
     fast_dec_word_timer((s32 *)(vars+0x20));
-    if (moby[0x20] == 1 || moby[0x20] == 4 || moby[0x20] == 3) {
+    if (moby->state == 1 || moby->state == 4 || moby->state == 3) {
         if (FastVecLength(vars+0x10) != 0.0f) {
-            qcopy(start, moby+0x10);
+            qcopy(start, moby->position);
             start[2] += 0.5f;
             if (coll_test_point(start,2,0,0.4f)) {
-                qcopy(moby+0x10,g_coll_hit_point);
+                qcopy(moby->position,g_coll_hit_point);
                 EF(moby,0x18) -= 0.5f;
             }
         }
         EF(vars,0x18) -= 0.00196f;
-        FastVecAdd(next,moby+0x10,vars+0x10);
+        FastVecAdd(next,moby->position,vars+0x10);
         EF(vars,0x18) -= 0.00196f;
-        qcopy(start,moby+0x10);
+        qcopy(start,moby->position);
         start[2] += 0.1f;
         if (CollLine(start,next,2,0,0)) {
             vec_clear_128(vars+0x10);
-            qcopy(moby+0x10,g_coll_hit_position);
-        } else qcopy(moby+0x10,next);
+            qcopy(moby->position,g_coll_hit_position);
+        } else qcopy(moby->position,next);
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20]=1;
+        moby->state=1;
         break;
     case 1: {
         AmmoDef *entry, *defs;
@@ -82,14 +83,14 @@ void ammo_pickup_update_pal(u8 *moby)
         s32 *counts;
         s32 eligible, old, current, difference, item, sound_item, sound;
         s32 elapsed;
-        alpha = (f32)moby[0x23];
+        alpha = (f32)moby->alpha;
         ApproachValue(&alpha,128.0f,5.0f);
-        moby[0x23] = FloatToInt(alpha);
+        moby->alpha = FloatToInt(alpha);
         if (EI(vars,0x20)>0) break;
         if (FastVecLength(vars+0x10) != 0.0f) break;
         eligible=1;
         if (math_fabs(EF(moby,0x18)-g_hero_state.position[2]) > g_hero_state.reach_height) eligible=0;
-        else if (vec_distance_xy(moby+0x10,g_hero_state.position)>g_hero_state.reach_distance) eligible=0;
+        else if (vec_distance_xy(moby->position,g_hero_state.position)>g_hero_state.reach_distance) eligible=0;
         item=EI(vars,8);
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -109,7 +110,7 @@ void ammo_pickup_update_pal(u8 *moby)
                 else sound=defs[mapping[sound_item]].sound_multiple;
                 value_forward_three_args_pal(sound,difference,-1);
             }
-            moby[0x20]=2;
+            moby->state=2;
             EF(moby,0x2C)*=1.24f;
             vec_clear_128(vars+0x10);
             elapsed=g_game_time[0]-g_ammo_pickup_time[0];
@@ -120,9 +121,9 @@ void ammo_pickup_update_pal(u8 *moby)
                 D_001B24A8_gp=g_game_time[0];
             }
         } else {
-            if (moby[0x23]<255) moby[0x23]++;
+            if (moby->alpha<255) moby->alpha++;
             if (func_002A0558(moby,g_hero_state.moby)<=-0.2f) {
-                moby[0x20]=3;
+                moby->state=3;
                 *(s16 *)(vars+6)=50;
             }
         }
@@ -134,14 +135,14 @@ void ammo_pickup_update_pal(u8 *moby)
         EF(moby,0x18)+=EF(vars,0x24);
         speed=FastVecLength(vars+0x10);
         ApproachValue(&speed,1.2800001f,0.0096f);
-        FastVecSub(vars+0x10,g_hero_state.pickup_target,moby+0x10);
+        FastVecSub(vars+0x10,g_hero_state.pickup_target,moby->position);
         if (EF(moby,0x2C)==0.0f || FastVecLength(vars+0x10)<speed) { DeleteMoby(moby); break; }
         vec_scale_to_length(vars+0x10,vars+0x10,speed);
-        FastVecAdd(moby+0x10,moby+0x10,vars+0x10);
-        ease=fast_vec_dist(moby+0x10,g_hero_state.pickup_target)/(speed*25.0f+0.01f);
+        FastVecAdd(moby->position,moby->position,vars+0x10);
+        ease=fast_vec_dist(moby->position,g_hero_state.pickup_target)/(speed*25.0f+0.01f);
         if (ease>1.0f) ease=1.0f;
         else if (ease<0.3f) ease=0.3f;
-        ApproachValue((f32 *)(moby+0x2C),EF(*(u8 **)(moby+0x24),0x24)*ease,EF(*(u8 **)(moby+0x24),0x24)*0.1f);
+        ApproachValue(&moby->scale,EF(moby->pclass,0x24)*ease,EF(moby->pclass,0x24)*0.1f);
         break;
     }
     case 3: {
@@ -151,11 +152,11 @@ void ammo_pickup_update_pal(u8 *moby)
         u8 *mapping;
         s32 *counts;
         phase = g_game_time[0]%60;
-        alpha=(f32)moby[0x23];
+        alpha=(f32)moby->alpha;
         ease=FastCos((f32)phase*0.104719676f-3.1415901f);
         pulse=FloatToInt(ease*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,5.0f);
-        moby[0x23]=FloatToInt(alpha);
+        moby->alpha=FloatToInt(alpha);
         if (func_002A0558(moby,g_hero_moby)>=0.0f) goto reactivate;
         item=EI(vars,8);
         mapping=g_item_slot_to_record;
@@ -164,16 +165,16 @@ void ammo_pickup_update_pal(u8 *moby)
         entry=&defs[mapping[item]];
         if (counts[item]>=entry->max_ammo) break;
     reactivate:
-        moby[0x20]=1;
+        moby->state=1;
         break;
     }
     case 4: {
         u8 *entry;
-        entry=*(u8 **)(moby+0x24);
+        entry=moby->pclass;
         EF(moby,0x2C)+=(EF(entry,0x24)-EF(moby,0x2C))*0.036000002f;
         if ((EF(entry,0x24)-EF(moby,0x2C))/EF(entry,0x24)<0.01f) {
             EF(moby,0x2C)=EF(entry,0x24);
-            moby[0x20]=1;
+            moby->state=1;
             EI(moby,0x98)=EI(entry,0x10);
         }
         break;

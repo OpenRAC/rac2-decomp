@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u8 *g_feltzin_target_mobys;
 extern u8 g_sound_state[];
@@ -33,11 +34,11 @@ typedef struct { u8 pad[0x270]; int id; } MissionState;
 
 /* Once per mission slot: pays the bolt reward for this completion (the table's column is capped
    at the third, times ten when D_001A7A0A is set), then waits for the prompt's buttons. */
-void UpdateFeltzinMissionReward(u8 *actor, int mission)
+void UpdateFeltzinMissionReward(Moby *actor, int mission)
 {
-    u8 *state = *(u8 **)(actor + 0x68);
-    u8 *owner = g_feltzin_target_mobys + (*(int *)(state + 0x24) << 8);
-    MissionState *ownerState = *(MissionState **)(owner + 0x68);
+    u8 *state = actor->pvars;
+    Moby *owner = g_feltzin_target_mobys + (*(int *)(state + 0x24) << 8);
+    MissionState *ownerState = owner->pvars;
     int sound = ownerState->id;
     if (sound != -1) {
         u8 *record = g_sound_state + sound * 0x70;

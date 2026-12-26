@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
@@ -16,23 +17,23 @@ extern void FastVecAdd(void *, void *, void *);
 extern void snd_stop_voice(int);
 /* Updates the moby that sprays a burst of randomly scattered particles: it waits, sprays for a
    while, then stops its sound and starts over. */
-void part_burst_update(unsigned char *obj)
+void part_burst_update(Moby *obj)
 {
     float matrix[16];
     Vec position, velocity, step, jitter, random;
-    char *state = *(char **)(obj + 0x68);
-    switch (*(unsigned char *)(obj + 0x20)) {
+    char *state = obj->pvars;
+    switch (obj->state) {
     case 0:
         *(int *)(state + 0xC) = *(int *)(state + 0x14);
-        obj[0x30] = 255;
-        obj[0x20] = 1;
-        *(float *)(obj + 0x18) -= 3.0f;
+        obj->update_dist = 255;
+        obj->state = 1;
+        obj->position[2] -= 3.0f;
         break;
     case 1:
         *(int *)(state + 0x10) = -1;
         if (fast_dec_word_timer(state + 0xC)) {
             *(int *)(state + 0xC) = *(int *)(state + 4);
-            obj[0x20] = 2;
+            obj->state = 2;
         }
         break;
     case 2:
@@ -41,8 +42,8 @@ void part_burst_update(unsigned char *obj)
         random.f[1] = math_random_float_range(-1.0f, 1.0f);
         random.f[2] = math_random_float_range(-1.0f, 1.0f);
         jitter.q = random.q;
-        qcopy(&position, obj + 0x10);
-        euler_to_matrix(matrix, obj + 0xF0);
+        qcopy(&position, obj->position);
+        euler_to_matrix(matrix, obj->rot);
         vec_clear_128(&velocity);
         velocity.f[0] = *(float *)state * (g_burst_l17_speed_scale * 3.0f) * 0.016666668f;
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
@@ -59,7 +60,7 @@ void part_burst_update(unsigned char *obj)
         if (fast_dec_word_timer(state + 0xC)) {
             int index;
             *(int *)(state + 0xC) = *(int *)(state + 8);
-            obj[0x20] = 1;
+            obj->state = 1;
             index = *(int *)(state + 0x10);
             if (index != -1) {
                 char *slot = g_sound_state + index * 0x70;

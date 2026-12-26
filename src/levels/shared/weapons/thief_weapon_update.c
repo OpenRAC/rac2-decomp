@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct AnalysisOwner {
@@ -28,11 +27,11 @@ extern void func_31A658(void *, int, int);
 extern void part_emit_colored_burst(void);
 
 /* Update step for an effect object: it keeps ticking a timer, registers its draw routine, and finishes the object when the timer runs out. */
-void thief_weapon_update(char *self)
+void thief_weapon_update(Moby *self)
 {
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
 
-    if (*(unsigned char *)(self + 0x20) == 1) {
+    if (self->state == 1) {
         func_31D8A0(vars, 1.0f, *(float *)(vars + 4));
         func_2E6CF0((void *)part_emit_colored_burst, self);
         if (func_2EDD48(vars + 8) != 0) {
@@ -114,9 +113,9 @@ extern void func_2E6EF8(void *, void *);
 extern void spark_trail_draw_ribbon_wide(void);
 
 /* Update step: when the timer runs out the object finishes, otherwise it registers its draw routine. */
-void timed_draw_object_update(char *self)
+void timed_draw_object_update(Moby *self)
 {
-    if (func_2EDD48(*(void **)(self + 0x68)) != 0) {
+    if (func_2EDD48(self->pvars) != 0) {
         func_310440(self);
     } else {
         func_2E6EF8((void *)spark_trail_draw_ribbon_wide, self);
@@ -162,41 +161,41 @@ extern unsigned char *g_tie_table __attribute__((sda));
    order (clearing loop first, setting loop last), which also keeps the two `sb` of the state from
    being cross-jumped into one. */
 /* Turns a group of linked records on and off depending on whether one of two triggers is active. */
-void trigger_linked_records_update(unsigned char *self)
+void trigger_linked_records_update(Moby *self)
 {
-    unsigned char *priv = *(unsigned char **)(self + 0x68);
+    unsigned char *priv = self->pvars;
     unsigned short *p;
     unsigned char *e;
     int id;
     int i;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (*(int *)(priv + 0x38) == -1 && *(int *)(priv + 0x3C) == -1) {
             DeleteMoby(self);
             return;
         }
-        self[0x30] = 0xFF;
-        self[0x20] = 1;
+        self->update_dist = 0xFF;
+        self->state = 1;
         break;
     case 1:
         if ((*(int *)(priv + 0x38) != -1 && IsPointInCuboid(g_camera_l00_position, *(int *)(priv + 0x38))) ||
             (*(int *)(priv + 0x3C) != -1 && coll_point_inside_region(g_camera_l00_position, *(int *)(priv + 0x3C)))) {
             MARK_LISTS(|= 4)
-            self[0x20] = 2;
+            self->state = 2;
         }
         break;
     case 2:
         if ((*(int *)(priv + 0x38) == -1 || IsPointInCuboid(g_camera_l00_position, *(int *)(priv + 0x38)) == 0) &&
             (*(int *)(priv + 0x3C) == -1 || coll_point_inside_region(g_camera_l00_position, *(int *)(priv + 0x3C)) == 0)) {
             MARK_LISTS(&= 0xFB)
-            self[0x20] = 1;
+            self->state = 1;
         } else {
             MARK_LISTS(|= 4)
         }
         break;
     }
-    *(unsigned short *)(self + 0x96) += 1;
+    self->state_time += 1;
 }
 
 
@@ -284,9 +283,9 @@ void moby_draw_attached_effect(AnalysisOwner *owner)
 
 /* takes the float array at +104 and writes four values returned by a call with argument 255, then four float constants (-1.0, -2.25, 1.25, 2.5) at +16..+28, a descending count 255/191/127/63 into the ints at +44..+32 and 2.5/3.0 pairs at +48..+60 */
 /* Sets the starting values of a glowing effect: four random phases, fixed sizes and fading brightness steps. */
-void glow_effect_init_vars(char *self)
+void glow_effect_init_vars(Moby *self)
 {
-    float *vars = *(float **)(self + 104);
+    float *vars = self->pvars;
     float *writePtr = vars;
     int *intPtr;
     int value;

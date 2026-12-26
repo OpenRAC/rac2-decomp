@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 
 /* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
 
@@ -28,8 +22,8 @@ extern char g_turret_debris_vectors[];
 /* func_L16_00417210 is defined in L16_00417210-g8.c. */
 
 /* the model index the object's data block points at */
-s32 turret_get_model_index_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+s32 turret_get_model_index_pal(Moby *moby) {
+    char *vars = moby->pvars;
     return *(s32 *)(vars + 0x60);
 }
 

@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 extern int g_burst_count __attribute__((sda));
 extern float math_random_signed_float_range(float, float);
@@ -13,7 +14,7 @@ extern char *bouncing_debris_create(void *, void *, void *);
 
 /* Spawns a bounded set of random vectors outside the central rectangle. */
 /* Spawns random bursts around the object, skipping a box in the middle. */
-void part_spawn_random_bursts_outside_box(char *object)
+void part_spawn_random_bursts_outside_box(Moby *object)
 {
     float position[4];
     float random[4];
@@ -28,10 +29,10 @@ void part_spawn_random_bursts_outside_box(char *object)
         *(Quadword *)position = *(Quadword *)random;
         if (math_fabs(position[0]) < 9.0f && math_fabs(position[2]) < 25.0f)
             continue;
-        scale = *(float *)(object + 44) / *(float *)(*(char **)(object + 36) + 36);
+        scale = object->scale / *(float *)(object->pclass + 36);
         FastVecScale(position, position, scale);
-        matrix_mul_vec3(position, position, object + 192);
-        FastVecAdd(position, position, object + 16);
+        matrix_mul_vec3(position, position, object->rot_rows);
+        FastVecAdd(position, position, object->position);
         *(Quadword *)direction = 0;
         direction[0] = math_random_angle();
         direction[1] = math_random_angle();

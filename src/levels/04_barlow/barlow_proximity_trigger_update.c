@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s8 g_hero_position[];
 extern s8 ref_L04_00441100_00[];
@@ -32,12 +33,12 @@ extern void ref_L04_00441100_02(s8 *);
 extern void ref_L04_00441100_03(s8 *, s32, s32);
 
 /* On its first update waits until the hero is at the linked spot, then sets a level flag and moves to the next state. */
-void barlow_proximity_trigger_update(s8 *object) {
+void barlow_proximity_trigger_update(Moby *object) {
     s32 *links;
     s32 linked_id;
 
-    if (*(u8 *)(object + 0x20) == 0) {
-        links = *(s32 **)(object + 0x68);
+    if (object->state == 0) {
+        links = object->pvars;
         linked_id = *links;
         if (linked_id != -1 && ref_L04_00441100_01(g_hero_position, linked_id) != 0) {
             ref_L04_00441100_02(ref_L04_00441100_00);

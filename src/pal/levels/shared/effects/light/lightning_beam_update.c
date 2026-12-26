@@ -6,6 +6,7 @@
  * function-scope declarations of color, count, a and b are part of that. The spawn copies use
  * qcopy_nc: the call that follows reads the copied vector itself. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -91,7 +92,7 @@ extern float FastSin(float);
 extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
-void lightning_l00_beam_update_pal(char *moby)
+void lightning_l00_beam_update_pal(Moby *moby)
 {
     float pull_dir[4], seg_delta[4], spark_local[4], beam_end[4], work_vec[4];
     char *disabled[128];
@@ -105,11 +106,11 @@ void lightning_l00_beam_update_pal(char *moby)
     float a, b;
 
     spark_local[3] = 1.0f;
-    beam_state = *(char **)(moby + 0x68);
+    beam_state = moby->pvars;
     *(int *)spark_local = 0;
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
-    vec_scale_to_length(pull_dir, moby + 0xD0, -g_lightning_l00_segment_length_2);
+    vec_scale_to_length(pull_dir, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
     if (*(char **)(beam_state + 0x10) != 0 && (target_info = moby_get_private_value_0(*(char **)(beam_state + 0x10))) != 0) {
         FastVecScale(work_vec, *(char **)(beam_state + 0x10) + 0xE0, *(float *)(target_info + 0x10));
         FastVecAdd(beam_end, *(char **)(beam_state + 0x10) + 0x10, work_vec);
@@ -227,7 +228,7 @@ void lightning_l00_beam_update_pal(char *moby)
     FastVecSub(tmp_a, &g_lightning_beam_points[1], &g_lightning_beam_points[0]);
     vec_scale_to_length(tmp_a, tmp_a, g_lightning_l00_segment_length * 1.2f);
     if (math_random_int_below(2) == 0) {
-        vec_scale_to_length(tmp_b, moby + 0xD0, g_lightning_sideways_length);
+        vec_scale_to_length(tmp_b, moby->rot_rows[1], g_lightning_sideways_length);
         FastVecAdd(work_vec, &g_lightning_beam_points[0], tmp_b);
         {
             Colors colors = g_lightning_beam_colors;

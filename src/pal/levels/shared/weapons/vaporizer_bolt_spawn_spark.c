@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L00_003FAD60, the PAL copy of func_L00_003F6900: the same C, where scale func_002A7820(D_L00_001B09C4, D_L00_001B09C8). */
 typedef int EffectWord128 __attribute__((mode(TI)));
 typedef union { EffectWord128 word; float xyzw[4]; } EffectVector;
@@ -31,8 +33,8 @@ extern float g_vaporizer_spark_angle_max __attribute__((sda));
 extern float g_vaporizer_spark_scale_min __attribute__((sda));
 extern float g_vaporizer_spark_scale_max __attribute__((sda));
 
-void vaporizer_bolt_spawn_spark_pal(char *object, EffectVector *position) {
-    char *state = *(char **)(object + 0x68);
+void vaporizer_bolt_spawn_spark_pal(Moby *object, EffectVector *position) {
+    char *state = object->pvars;
     char *base = level_get_slot_body(0xC04, *(short *)(state + 0x1A));
     EffectRecord64 *record;
     int i;

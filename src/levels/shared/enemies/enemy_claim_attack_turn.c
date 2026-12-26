@@ -23,24 +23,25 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s8 g_music_state[];
 
 /* Tries to claim the single attack turn: if nobody has it, records this enemy and starts a delay taken from its table. Returns 1 on success. */
-s32 enemy_claim_attack_turn(s8 *moby, u32 slot) {
-    s8 *turn_state;
+s32 enemy_claim_attack_turn(Moby *moby, u32 slot) {
+    Moby *turn_state;
     s8 *vars;
     s32 delay;
 
     turn_state = g_music_state;
-    if ((*(s32 *)(turn_state + 0x68) == 0) && (*(s32 *)(turn_state + 0x24) == -1)) {
-        vars = *(s8 **)(moby + 0x68);
+    if (((s32)turn_state->pvars == 0) && ((s32)turn_state->pclass == -1)) {
+        vars = moby->pvars;
         if (slot >= 10) {
             return 0;
         }
         delay = *(s32 *)(vars + (slot << 2) + 0x230);
-        *(s8 **)(turn_state + 0x28) = moby;
-        *(s32 *)(turn_state + 0x24) = delay + 0x7D0;
+        turn_state->next = moby;
+        *(s32 *)&turn_state->pclass = delay + 0x7D0;
         return 1;
     }
     return 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad0[0x160]; float velocity[4];
     float field_170, elapsed_174, speed_178;
@@ -73,12 +74,12 @@ void hero_update_anim_scale(void)
             if (g_hero_state.frame < 0) g_hero_state.frame = 0;
             if (g_hero_state.frame > 1) g_hero_state.frame = 1;
             if (old != g_hero_state.frame) {
-                char *object = g_hero_state.object;
-                struct { char pad[0x48]; unsigned char *entry[1]; } *frames = *(void **)(object + 0x24);
+                Moby *object = g_hero_state.object;
+                struct { char pad[0x48]; unsigned char *entry[1]; } *frames = object->pclass;
                 int before = frames->entry[old + 3][0x10];
                 int after = frames->entry[g_hero_state.frame + 3][0x10];
                 int offset = g_hero_anim_offset_table[old][g_hero_state.frame];
-                set_hero_animation(g_hero_state.frame + 3, ((unsigned char)object[0x41] * after / before + offset) % after, 8.0f);
+                set_hero_animation(g_hero_state.frame + 3, ((unsigned char)(s8)object->next_frame * after / before + offset) % after, 8.0f);
             }
         }
     }

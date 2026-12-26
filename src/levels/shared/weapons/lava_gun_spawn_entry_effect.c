@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -117,11 +117,11 @@ extern float math_step_spring_damper_clamped(float *, float, float, float, float
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
 /* Starts a small effect at an entry of the ring. It alternates between two choices each time it is called. */
-void lava_gun_spawn_entry_effect(char *object, void *entry)
+void lava_gun_spawn_entry_effect(Moby *object, void *entry)
 {
     int local[4];
     int sel[2];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float scale;
 
     func_2EE0D0(local);

@@ -1,18 +1,11 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
 
-typedef unsigned int u32;
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef short s16;
 
-typedef float f32;
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern s32 g_arena_intro_script_handle_a __attribute__((sda));
@@ -68,8 +61,8 @@ extern u32 g_arena_challenge_table __attribute__((sda));
 /* Checks the state's six counters against the class record and reports whether the
    class may still be used. */
 /* Tells whether the current wave is finished: all fighters of the wave were used and none are left alive. */
-s32 arena_l11_is_wave_complete(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+s32 arena_l11_is_wave_complete(Moby *obj) {
+    u8 *state = obj->pvars;
     s32 index = *(s16 *)(state + 0x1F0);
     s32 cls = *(s16 *)(state + 0x1F2);
     JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[index];
@@ -120,8 +113,8 @@ extern float vec_distance_xy(void *, void *);
    and that lies more than 30.0 from D_00189EA0 takes it. The table address is formed at each use
    (retail does), which lets GCSE hoist it ahead of the first walk. */
 /* Picks the next fighter that will lead the current squad. */
-void arena_choose_next_squad_member(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void arena_choose_next_squad_member(Moby *obj) {
+    u8 *state = obj->pvars;
     JobaClassTableView *entry = ((JobaClassTableView **)&g_arena_challenge_table)[*(s16 *)(state + 0x1F0)];
     JobaClassRecordView *rec = &entry->records[*(s16 *)(state + 0x1F2)];
     u8 *slot = *(u8 **)(state + (*(s32 *)(state + 0x18C) << 2) + 0x120);
@@ -247,8 +240,8 @@ void arena_update_intro_script(u8 *obj) {
 /* Turns the script's angle around the actor, hands the result to the level's helpers
    and counts the class the script's identifier names. */
 /* Places a fighter in the arena, turns it toward the middle and starts it. It also counts the fighter as used. */
-s32 arena_place_and_start_fighter(u8 *object, u8 *fighter) {
-    u8 *state = *(u8 **)(object + 0x68);
+s32 arena_place_and_start_fighter(Moby *object, u8 *fighter) {
+    u8 *state = object->pvars;
     f32 turnStep = g_arena_fighter_turn_step;
     f32 value;
 
@@ -360,8 +353,8 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
    group), hands the gathered entities, last first, to func_L02_00416720 together with entities
    of the group at state word 0x17C. */
 /* Hands waiting fighters to their spawn points until enough of each group are in the arena. */
-void arena_assign_fighters_to_spawns(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_assign_fighters_to_spawns(Moby *object) {
+    u8 *state = object->pvars;
     JobaClassTableView *entry =
         ((JobaClassTableView **)&g_arena_challenge_table)[*(s16 *)(state + 0x1F0)];
     u8 *rec = (u8 *)&entry->records[*(s16 *)(state + 0x1F2)];
@@ -399,10 +392,10 @@ extern void cam_set_strength_and_steer_target(void *, f32, f32);
 #define SET_GUIDE(x, y, z) (GUIDE[0] = (x), GUIDE[1] = (y), GUIDE[2] = (z))
 
 /* Sets the point the camera guide follows, depending on which kind of boss is fighting. */
-void arena_update_camera_guide(u8 *obj) {
-    u8 *s = *(u8 **)(obj + 0x68);
+void arena_update_camera_guide(Moby *obj) {
+    u8 *s = obj->pvars;
 
-    if (obj[0x20] == 8 || obj[0x20] == 9) {
+    if (obj->state == 8 || obj->state == 9) {
         if (GUIDE == 0) {
             GUIDE = cam_alloc_override_slot(5);
         } else if (*(void **)(s + 0x180) != 0) {
@@ -416,11 +409,11 @@ void arena_update_camera_guide(u8 *obj) {
                 SET_GUIDE(g_arena_camera_guide_e_x, g_arena_camera_guide_e_y, g_arena_camera_guide_e_z);
             else if (*(s16 *)(*(u8 **)(s + 0x184) + 0xAA) == MOBY_CLASS_ARACHNOID)
                 SET_GUIDE(g_arena_camera_guide_d_x, g_arena_camera_guide_d_y, g_arena_camera_guide_d_z);
-        } else if (obj[0x20] == 9) {
+        } else if (obj->state == 9) {
             u8 *player = g_hero_state;
             SET_GUIDE(g_arena_camera_guide_b_x, g_arena_camera_guide_b_y, g_arena_camera_guide_b_z);
             if (*(f32 *)(player + 0x88) > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
-                if (*(u16 *)(obj + 0x96) < 500)
+                if (obj->state_time < 500)
                     cam_set_strength_and_steer_target(arena_get_center_point(obj), 0.17453295f, 0.0f);
                 else
                     cam_set_strength_and_steer_target(arena_get_center_point(obj), 0.008726647f, 0.0f);

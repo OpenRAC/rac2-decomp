@@ -6,6 +6,7 @@
  * Built with -frac2-frame-pointer-liveness, as in v2.00: the flag lets flow2 drop a dead set-once
  * store left in $fp. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u16 w[12];
@@ -171,7 +172,7 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
 
 /* Draws the Joba arena challenge HUD for the running challenge: timers or kill counters, the
    wave label and the boss health bar (PAL: 50 Hz frame counter; PAL copy of joba_hud_draw_challenge). */
-void joba_hud_draw_challenge_pal(u8 *moby)
+void joba_hud_draw_challenge_pal(Moby *moby)
 {
     char buf[0x40];
     Rect r50;
@@ -204,7 +205,7 @@ void joba_hud_draw_challenge_pal(u8 *moby)
     }
     gfx_append_draw_list_packet_c();
     half = 0.5f;
-    data = *(u8 **)(moby + 0x68);
+    data = moby->pvars;
     x = hud_coord((f32)g_challenge_hud_f_x, g_hud_label_y_param, half, 1);
     y = hud_coord((f32)g_challenge_hud_f_y[0], g_hud_label_y_param, half, 1);
     h = hud_coord((f32)g_challenge_hud_f_height, g_hud_label_y_param, half, 1);
@@ -295,11 +296,11 @@ void joba_hud_draw_challenge_pal(u8 *moby)
             do { DRAWBUF(text_draw_window_large, &r90); } while (0);
         }
         DRAW(text_draw_window_medium, &rB0, ((char *)GetLocalizedString(0xE88)));
-        if (moby[0xBC] != 0) {
+        if (moby->unk_BC != 0) {
             s32 ofs = 0x8710; f32 half = 0.5f;
             LABEL( one, one);
             SUM();
-            if (moby[0xBC] < 2) {
+            if (moby->unk_BC < 2) {
                 sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_c[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
                 DRAWBUF(text_draw_window_large, &r50);
             } else {

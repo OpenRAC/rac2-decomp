@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_museum_tweak_menu_active __attribute__((sda));
 extern short g_menu_command_flag;
 extern unsigned long long g_pad_state[];
@@ -66,8 +67,8 @@ extern void func_316DB8(char *);
 extern int g_slot_index_first;
 
 /* Restores a saved setting and removes the helper object this object created. */
-void museum_effect_object_release(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void museum_effect_object_release(Moby *moby) {
+    char *vars = moby->pvars;
 
     func_42C028(3);
     g_slot_index_first = *(int *)(vars + 0x5C);
@@ -76,8 +77,8 @@ void museum_effect_object_release(char *moby) {
 
 
 /* Updates the tuning menu: draws it, moves the cursor, and changes the chosen value with left and right. */
-void museum_tweak_menu_update(char *moby) {
-    int *vars = *(int **)(moby + 0x68);
+void museum_tweak_menu_update(Moby *moby) {
+    int *vars = moby->pvars;
     int step = 0;
     g_museum_tweak_menu_active = 1;
     g_menu_command_flag = 5;
@@ -97,8 +98,8 @@ void museum_tweak_menu_update(char *moby) {
     } else if (((int *)g_pad_state)[0x1A0 / 4] & 0x8000) {
         step = (((int *)g_pad_state)[0x1A0 / 4] & 15) ? -5 : -1;
     }
-    if (step && *(unsigned short *)(moby + 0x96) >= 5) {
-        *(unsigned short *)(moby + 0x96) = 0;
+    if (step && moby->state_time >= 5) {
+        moby->state_time = 0;
         switch (g_tweak_item_types[vars[0]]) {
         case 0: {
             int value = *(int *)g_tweak_item_ptrs[vars[0]];
@@ -133,7 +134,7 @@ void museum_tweak_menu_update(char *moby) {
         }
         }
     }
-    (*(unsigned short *)(moby + 0x96))++;
+    (moby->state_time)++;
 }
 
 
@@ -203,15 +204,14 @@ void UpdateMuseumExplosionTester(char *moby) {
 
 /* func_L30_00417988 is defined in L30_00417988-g8.c. */
 
-typedef unsigned short u16;
 
 extern char *func_316A50(int);
 extern void func_32BFF0(void *, void *);
 extern void func_2F56B0(void *, void *);
 
 /* Creates a helper effect object linked to this one and stores it in this object's variables. */
-void museum_effect_object_spawn(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void museum_effect_object_spawn(Moby *moby) {
+    char *vars = moby->pvars;
     char *spawned;
 
     spawned = func_316A50(0xB28 /* moby class 2856 */);
@@ -224,12 +224,12 @@ void museum_effect_object_spawn(char *moby) {
 
 
 /* Updates the particle tester: opens the tuning menu on a button press and emits a test particle at random intervals. */
-void UpdateMuseumParticleTester(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void UpdateMuseumParticleTester(Moby *moby) {
+    char *vars = moby->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
     unsigned char *particle;
 
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         if (bounds->maximum < 0) bounds->maximum = 0;
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
@@ -278,7 +278,7 @@ void UpdateMuseumParticleTester(char *moby) {
         if (bounds->minimum > bounds->maximum) bounds->minimum = bounds->maximum;
         else if (bounds->minimum < 0) bounds->minimum = 0;
         *(float *)(vars + 0xC) = math_random_int_range(bounds->minimum, bounds->maximum);
-        particle = part_spawn_gravity_fade(moby + 0x10, vars, *(int *)(vars + 0x10),
+        particle = part_spawn_gravity_fade(moby->position, vars, *(int *)(vars + 0x10),
                                  (*(int *)(vars + 0x1C) << 16) | (*(int *)(vars + 0x18) << 8) | *(int *)(vars + 0x14),
                                  *(int *)(vars + 0x20), *(int *)(vars + 0x24), *(int *)(vars + 0x28),
                                  *(float *)(vars + 0x2C) * 210000.0f, *(float *)(vars + 0x30) * 210000.0f,
@@ -291,8 +291,8 @@ void UpdateMuseumParticleTester(char *moby) {
 }
 
 /* Draws a screen flash and fades a light near the end of a countdown. */
-void museum_draw_countdown_effect(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void museum_draw_countdown_effect(Moby *moby) {
+    char *vars = moby->pvars;
     if (*(short *)(vars + 2) - *(short *)vars < 2 && *(short *)(vars + 4)) {
         if (*(int *)(vars + 0x1C)) {
             VU1_addGSregister(0x42, 0x48);
@@ -302,10 +302,10 @@ void museum_draw_countdown_effect(char *moby) {
     if (*(int *)(vars + 0x18)) {
         if (*(short *)(vars + 2) - *(short *)vars < 10) {
             float blend = (*(short *)(vars + 2) - *(short *)vars) * 0.1f;
-            gfx_l05_draw_jittered_billboard_quad(moby + 0x10, 0x3C, *(float *)(vars + 8) + (*(float *)(vars + 12) - *(float *)(vars + 8)) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, *(float *)(vars + 8) + (*(float *)(vars + 12) - *(float *)(vars + 8)) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         } else if ((unsigned short)(*(unsigned short *)vars - 0x2E) < 4) {
             float blend = (*(short *)vars - 0x2D) * 0.1f;
-            gfx_l05_draw_jittered_billboard_quad(moby + 0x10, 0x3C, *(float *)(vars + 8) + (*(float *)(vars + 12) - *(float *)(vars + 8)) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
+            gfx_l05_draw_jittered_billboard_quad(moby->position, 0x3C, *(float *)(vars + 8) + (*(float *)(vars + 12) - *(float *)(vars + 8)) * blend, 0.5f, 0.0f, 0.0f, 0.0f, 0);
         }
     }
 }
@@ -315,8 +315,8 @@ extern void func_2EDD78(void *, char *);
 extern void screen_flash_and_glow_draw(char *);
 
 /* Runs the next step once the first check passes, otherwise removes this object. */
-void museum_run_follow_up_step(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void museum_run_follow_up_step(Moby *moby) {
+    char *vars = moby->pvars;
 
     if (func_2F4B08(vars) == 0) {
         func_2F4B08(vars + 4);

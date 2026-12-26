@@ -85,6 +85,7 @@ void feltzin_enemy_a_update_pal(char *object)
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_306630(char *dst, char *src, char *src2);
 extern float func_332B50(float a, float b);
 extern float func_332C18(void);
@@ -156,15 +157,15 @@ extern char g_beam_records[];
    clears the owners of the 128 interpolation records; afterwards it creates the two
    func_L05_00416D68 children once, points the record at moby state+0x260, and renews the
    D_00188660 slot in state+0x274 when the object no longer owns it. */
-void feltzin_enemy_b_update_pal(char *object)
+void feltzin_enemy_b_update_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     Target05 *motion;
     char *sound_rec;
     char buf[0x10];
 
-    if (*(unsigned char *)(object + 0x20) == 0) {
-        *(unsigned char *)(object + 0x30) = 0xFF;
+    if (object->state == 0) {
+        object->update_dist = 0xFF;
         if (state_get_stored_pointer_value(object) == 0)
             return;
         feltzin_enemy_init_with_helpers_pal(object);
@@ -192,8 +193,8 @@ void feltzin_enemy_b_update_pal(char *object)
     if (*(int *)(state + 0x26C) == 0 && *(int *)(state + 0x270) == 0) {
         *(int *)(state + 0x26C) = (int)feltzin_helper_create(object, 0);
         *(int *)(state + 0x270) = (int)feltzin_helper_create(object, 1);
-        *(float *)(*(int *)(state + 0x26C) + 0x2C) = *(float *)(object + 0x2C);
-        *(float *)(*(int *)(state + 0x270) + 0x2C) = *(float *)(object + 0x2C);
+        *(float *)(*(int *)(state + 0x26C) + 0x2C) = object->scale;
+        *(float *)(*(int *)(state + 0x270) + 0x2C) = object->scale;
     }
     {
         int one = 1;

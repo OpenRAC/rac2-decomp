@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_searchlight_glow_color_a __attribute__((sda));
 extern int g_searchlight_glow_color_b;
@@ -10,12 +11,12 @@ extern void func_3030C0(int, int, int, int, int, int);
 
 /* Draws a screen-wide additive color wash, blended between two glow colors by the beam level in
    the moby's pvars. */
-void searchlight_draw_glow(char *self)
+void searchlight_draw_glow(Moby *self)
 {
     char *vars;
     int color;
 
-    vars = *(char **)(self + 0x68);
+    vars = self->pvars;
     color = FastTweenColor(g_searchlight_glow_color_a, g_searchlight_glow_color_b, *(float *)vars);
     func_385CB8(0x42, 0x8000000044UL);
     func_3030C0(0, 0, 600, 500, color, 0);
@@ -40,9 +41,9 @@ typedef struct {
 
 /* While the hero is inside one of the four cuboids listed in the pvars, holds a camera override
    slot and writes the two effect settings into it; otherwise releases the slot. */
-void part_update_slot_triggered_record(char *self)
+void part_update_slot_triggered_record(Moby *self)
 {
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int *cuboid_id = (int *)(vars + 0x20);
     int i;
 
@@ -184,17 +185,17 @@ extern void SetDeathBits(char *a0, int a1, int a2);
 /* Updates a falling object that dies when it runs out of health or drops too low, and fixes the size of its Protopet child. */
 void protopet_holder_update(char *moby)
 {
-    char *self = moby;
+    Moby *self = moby;
     char *vars;
     char *child_model;
     char *child;
 
-    vars = *(char **)(self + 0x68);
+    vars = self->pvars;
     child = (char *)moby_get_hit(moby, 0x10000, 1);
     if (child != 0) {
         child_model = *(char **)(child + 0x20);
         if (child_model != 0 && *(short *)(child_model + 0xAA) == MOBY_CLASS_PROTOPET) {
-            if (*(unsigned char *)(self + 0x31) == 0)
+            if (self->in_view == 0)
                 *(float *)(child + 0x2C) = 0.0f;
             else
                 *(float *)(child + 0x2C) = 1.0f;
@@ -202,10 +203,10 @@ void protopet_holder_update(char *moby)
     }
     moby_apply_damage_to_object(self, vars + 0x60, 0);
     if (*(float *)(vars + 0x20) <= 0.0f) {
-        part_spawn_explosion_with_sparks(self, self + 0x10, 1.0f, 13.0f, -1);
+        part_spawn_explosion_with_sparks(self, self->position, 1.0f, 13.0f, -1);
         SetDeathBits(self, 0, 3);
         DeleteMoby(self);
-    } else if (*(float *)(self + 0x18) < g_protopet_distance_threshold) {
+    } else if (self->position[2] < g_protopet_distance_threshold) {
         SetDeathBits(self, 0, 3);
         DeleteMoby(self);
     }
@@ -225,8 +226,8 @@ extern char g_ribbon_buffers[][0x280];
 extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, float, float, float);
 
 /* Draws the two glowing ribbons of the moby, scrolling the texture a little each frame. */
-void gfx_draw_ribbon_pair(char *object) {
-    char *state = *(char **)(object + 0x68);
+void gfx_draw_ribbon_pair(Moby *object) {
+    char *state = object->pvars;
 
     g_ribbon_l14_uv_scroll -= g_ribbon_scroll_speed;
     if (g_ribbon_l14_uv_scroll <= -8.0f)
@@ -251,16 +252,16 @@ extern int FastTweenColor(int a, int b, float c);
 /* Pulses the moby's tint, gray while idle and amber once triggered. When the hero is on it in
    state 0 (probably standing on it), it sets a flag on the linked moby, if any, and switches to
    state 1. */
-void pulsing_tint_update(char *self)
+void pulsing_tint_update(Moby *self)
 {
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int color_a = 0x808C8C8C;
     int color_b = 0x80282828;
     int moby_index;
     float phase;
     int target_color;
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         if (hero_is_current_selected_id(self) != 0) {
             moby_index = *(int *)(vars + 0);
@@ -281,7 +282,7 @@ void pulsing_tint_update(char *self)
     phase = FastAddRotations(*(float *)(vars + 4), 0.10762865f);
     *(float *)(vars + 4) = phase;
     target_color = FastTweenColor(color_a, color_b, FastSin(phase) * 0.5f + 0.5f);
-    *(int *)(self + 0x78) = FastTweenColor(*(int *)(self + 0x78), target_color, 0.15f);
+    self->glow_color = FastTweenColor(self->glow_color, target_color, 0.15f);
 }
 
 /* The id-list walks below (func_L14_00426D18, func_L14_00428A08, func_L14_00428BA0) read
@@ -296,9 +297,9 @@ extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribu
 
 /* Sets the flag bit (+0xBE, 4) of every entity in the id list the state's group word names,
    unless the word is -1. */
-void moby_activate_group_entities(char *self)
+void moby_activate_group_entities(Moby *self)
 {
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
 

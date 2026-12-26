@@ -3,6 +3,7 @@
  * It needs -G8 and -g (the line labels give the nop pair before its div.s), so it has a
  * unit of its own; see config/cflags.txt. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { char pad0[0x24]; float scale; } Model1006;
 typedef struct {
@@ -60,7 +61,6 @@ extern int fast_dec_word_timer(void *);
 extern void FastVecSub(void *,void *,void *);
 extern float func_L00_002EE290(void *);
 extern void moby_update_eased_node(void *,void *,int,float,float);
-extern void *CreateMoby(int);
 extern void moby_init_child_from_parent(void *,void *);
 extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
 extern void moby_transform_joint_point(void *,int,void *);
@@ -69,7 +69,7 @@ extern void racer_spawn_exhaust_effects_pal(void *);
 extern void emit_trail_effects_pal(char *,void *,void *,float);
 
 /* Updates the racer bike animation: leans the bike, plays the rider animation and spawns the effects (PAL: 50 Hz timings). */
-void racer_update_bike_animation_pal(char *moby,char *s) {
+void racer_update_bike_animation_pal(Moby *moby,char *s) {
  float v[4] __attribute__((aligned(16)));
  float mat[16] __attribute__((aligned(16)));
  float a,b,c,target,scale,d,angle,period=0.6f; Object1006 *obj;
@@ -94,12 +94,12 @@ void racer_update_bike_animation_pal(char *moby,char *s) {
   target*=-0.52359885f;
   if(B(moby,0x20)!=3 && g_bike_speed_ratio<0.2f) target=0;
  }
- math_approach_with_velocity(moby+0xf0,target,s+0x300,scale*0.050400004f,0.648f,scale*0.03316126f,0);
+ math_approach_with_velocity(moby->rot,target,s+0x300,scale*0.050400004f,0.648f,scale*0.03316126f,0);
  obj=(Object1006 *)(g_moby_l04_pool+(I(s,0x1dc)<<8));
  if(obj) {
   obj->scale=obj->model->scale*0.25f;
   obj->opacity=127; obj->enabled=1;
-  obj->pos=*(Quadword *)(moby+0x10); obj->rotation=*(Quadword *)(moby+0xf0);
+  obj->pos=*(Quadword *)moby->position; obj->rotation=*(Quadword *)moby->rot;
   obj->state=0;
   func_PAL_002A0F68(obj);func_002A0F48(obj);
   obj->flags|=6;
@@ -120,7 +120,7 @@ void racer_update_bike_animation_pal(char *moby,char *s) {
    F(s,0x424)=math_fabs(F(moby,0xf0))*-0.6f-F(moby,0xf4);
   } else { F(s,0x424)=F(s,0x428)=0; }
   if(P(s,0x3b0) && g_race_time_ticks>=101) {
-   FastVecSub(v,(char *)P(s,0x3b0)+0x10,moby+0x10);
+   FastVecSub(v,(char *)P(s,0x3b0)+0x10,moby->position);
    if(func_L00_002EE290(v)<9.0f) {
     angle=fast_arc_tan(v[0],v[1]);
     angle=fast_subtract_rotations(F(moby,0xf8),angle);
@@ -152,7 +152,7 @@ void racer_update_bike_animation_pal(char *moby,char *s) {
   }
  }
   if(g_race_bike_mode) {
-   *(Quadword *)v=*(Quadword *)(moby+0x10);v[2]=g_height_threshold;*(Quadword *)mat=*(Quadword *)(moby+0x10);
+   *(Quadword *)v=*(Quadword *)moby->position;v[2]=g_height_threshold;*(Quadword *)mat=*(Quadword *)moby->position;
    emit_trail_effects_pal(moby,mat,s+0x290,F(s,0x30c)+F(s,0x27c));
   }
   F(s,0x6c0)=FastAddRotations(F(s,0x6c0),(F(s,0x30c)+F(s,0x27c)*4.0f)*0.2f+0.01f);

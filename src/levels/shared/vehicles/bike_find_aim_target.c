@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int AimTargetQuad __attribute__((mode(TI)));
 extern unsigned char *g_moby_list[];
 extern float fast_arc_tan(float, float);
@@ -15,7 +16,8 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, AimTargetQuad *origi
 {
     float start[4], dir[4], delta[4], unit[4], target[4];
     float *startp=start, *dirp=dir;
-    unsigned char *best_target=0, *candidate;
+    unsigned char *best_target=0;
+    Moby *candidate;
     float distance, dot;
     *(AimTargetQuad *)startp=*origin;
     *(AimTargetQuad *)dir=*direction;
@@ -24,16 +26,16 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, AimTargetQuad *origi
     { int index;
     for(index=0;(candidate=g_moby_list[index])!=0;index++) {
         int type;
-        if((signed char)candidate[0x20]<0)continue;
-        type=*(short *)(candidate+0xaa);
+        if((signed char)candidate->state<0)continue;
+        type=candidate->oclass;
         if(type!=0x8ba /* moby class 2234 */ && type!=MOBY_CLASS_ENEMY_HOVERBIKE && type!=MOBY_CLASS_HOVERBIKE_RACE_BOMB)continue;
-        if(type==MOBY_CLASS_ENEMY_HOVERBIKE && candidate[0x20]==3)continue;
-        qcopy(target,candidate+0x10);
+        if(type==MOBY_CLASS_ENEMY_HOVERBIKE && candidate->state==3)continue;
+        qcopy(target,candidate->position);
         target[2]+=0.5f;
         FastVecSub(delta,target,startp);
         distance=FastVecLength(delta);
         FastVecScale(unit,delta,1.0f/distance);
-        if((*(short *)(candidate+0xaa)!=MOBY_CLASS_ENEMY_HOVERBIKE || (best_target && *(short *)(best_target+0xaa)==*(short *)(candidate+0xaa))) && distance>range)continue;
+        if((candidate->oclass!=MOBY_CLASS_ENEMY_HOVERBIKE || (best_target && *(short *)(best_target+0xaa)==candidate->oclass)) && distance>range)continue;
         dot=FastVecDot(unit,shooter+0xc0);
         if(dot>0.707f || (dot>0.0f && distance<3.0f)) {
             if(CollLine(startp,target,2,shooter,0))continue;

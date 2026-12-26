@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 ref_L00_00410430_00(s32, s32);
 extern s32 ref_L00_00410430_01(s32, s32, void *);
 extern void *ref_L00_00410430_02(void *, s32, s32, void *, f32, f32, f32, f32);
@@ -9,8 +10,8 @@ extern u8 ref_L00_00410430_04[];
 extern volatile s32 ref_L00_00410430_05;
 
 /* Starts an effect on the object. Mode 0 creates a new one; other modes set up counters and start it differently. */
-void charge_shot_start_effect_pal(void *moby, s32 param, s32 mode) {
-    u8 *state = *(u8 **)((u8 *)moby + 0x68);
+void charge_shot_start_effect_pal(Moby *moby, s32 param, s32 mode) {
+    u8 *state = moby->pvars;
     void *result;
     s32 count_minus_one;
     if (mode == 0) {

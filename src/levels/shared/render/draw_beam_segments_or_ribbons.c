@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_state[];
 extern char g_camera_l00_position[];
@@ -17,7 +18,7 @@ extern void DrawRibbonWithHalo(void *, int, int, float, float, float, int, int, 
 
 /* Draws two camera-facing beam segments outside the angle threshold,
  * or four glowing point chains with intensity selected by the state flag. */
-void DrawBeamSegmentsOrRibbons(char *object)
+void DrawBeamSegmentsOrRibbons(Moby *object)
 {
     struct {
         float position[16];
@@ -28,7 +29,7 @@ void DrawBeamSegmentsOrRibbons(char *object)
     char *packet = (char *)&buffer;
     float delta[4], camera[4], normal[4];
     char *position, *third, *start, *end;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *globals = g_hero_state;
     char *target = *(char **)(globals + 0x18d0);
     float angle = fast_arc_tan(*(float *)(target + 0x10) - *(float *)(globals + 0x80),
@@ -38,7 +39,7 @@ void DrawBeamSegmentsOrRibbons(char *object)
     if (g_clank_zapper_cone_angle * 0.017453294f < angle) {
         if (*(int *)(state + 0x1c)) {
             gfx_init_quad_packet_state(packet, 0x17, 1, 0x80);
-            position = object + 0x10;
+            position = object->position;
             *(int *)(packet + 0x40) = *(int *)(packet + 0x44) =
                 *(int *)(packet + 0x48) = *(int *)(packet + 0x4c) =
                 (*(int *)(state + 0x10) << 27) | 0xa0aff;

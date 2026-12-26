@@ -1,12 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_current_map_index;
 extern int TryClaimNotice(int, int, int);
 
 /* Picks the message to show for an event (0 to 4), depending on the current level and a value in the moby data. */
-void hud_show_event_notice_pal(char *moby, unsigned event) {
-    char *vars=*(char **)(moby+0x68);
+void hud_show_event_notice_pal(Moby *moby, unsigned event) {
+    char *vars=moby->pvars;
     switch(event) {
     case 0:
         if(g_current_map_index==13) {

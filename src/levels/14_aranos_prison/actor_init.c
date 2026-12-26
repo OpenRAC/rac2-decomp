@@ -7,6 +7,7 @@
  * (type 3 needs i730 set).
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int L14_TI128 __attribute__((mode(TI)));
 
@@ -83,9 +84,9 @@ typedef struct {
 } L14State;
 
 /* Sets the actor's speeds, sizes and hit settings on its first frame, then starts its first animation state. */
-void actor_init(char *self)
+void actor_init(Moby *self)
 {
-    L14State *s = *(L14State **)(self + 0x68);
+    L14State *s = self->pvars;
     short start_state;
 
     s->b70 = 8;
@@ -111,8 +112,8 @@ void actor_init(char *self)
     s->bD3 = 0x1A;
     s->h24 = 0x10;
     s->b28 = 3;
-    *(unsigned char *)(self + 0x30) = 0xC8;
-    *(unsigned short *)(self + 0x32) = 0xC8;
+    self->update_dist = 0xC8;
+    self->draw_dist = 0xC8;
     s->f144 = 0.25f;
     s->f110 = 0.4000000059604645f;
     s->f114 = 0.5f;
@@ -133,7 +134,7 @@ void actor_init(char *self)
     s->i750 = path_build_route_nodes(self, s->i73C, s->area200, 0x20);
     s->h77C = math_random_int_below(2);
 
-    s->vec710 = *(L14_TI128 *)(self + 0x10);
+    s->vec710 = *(L14_TI128 *)self->position;
 
     start_state = s->h774;
     if (start_state > 0 && (start_state != 3 || s->i730 != -1))

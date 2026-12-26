@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -16,7 +16,7 @@ extern void vec_scale_to_length(char *, char *, float);
 extern char *turret_spawn_from_group(char *, int, TI128 *, TI128 *);
 
 /* Launches the group shot from the enemy muzzle toward the hero. */
-char *yeedil_boss_launch_group_shot(char *moby) {
+char *yeedil_boss_launch_group_shot(Moby *moby) {
     TI128 launchPos;
     TI128 launchVelocity;
     TI128 *pa = &launchPos;
@@ -25,14 +25,14 @@ char *yeedil_boss_launch_group_shot(char *moby) {
     float aimAngle;
 
     aimAngle = 0.78539824f;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     yeedil_boss_compute_shot_launch(moby, (char *)pa, (char *)pb, &aimAngle);
     return turret_spawn_from_group(moby, *(int *)(state + 0x240), pa, pb);
 }
 
 /* Launches a damaging shot from the enemy muzzle, scaled by its speed and damage settings. */
-void yeedil_boss_launch_damage_shot(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void yeedil_boss_launch_damage_shot(Moby *moby) {
+    char *state = moby->pvars;
     TI128 launchPos;
     TI128 launchVelocity;
     float aimAngle;

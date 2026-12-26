@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L05_004225D0, the PAL copy of func_L05_003CD598: the same C, where 0xFF becomes 0xD4;
    0.0039215689f becomes 0.004716981f; 0x50FF4040 becomes 0x5040FF40; 0x10FF4040 becomes
    0x1040FF40. */
-#include "include_asm.h"
 typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_pickup_glow_away_point[];
 extern void FastVecSub(float *, void *, float *);
@@ -19,15 +20,15 @@ extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float)
 
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 /* Draws four pulsing glow sprites trailing behind the object, each fading in and out (PAL: 50 Hz scale). */
-void glow_ring_draw_pulsing_sprites_2_pal(unsigned char *actor)
+void glow_ring_draw_pulsing_sprites_2_pal(Moby *actor)
 {
-    GlowState *state = *(GlowState **)(actor + 0x68);
+    GlowState *state = actor->pvars;
     float sprite_pos[4];
     float step[4];
     float origin[4];
     int i;
 
-    *(Quadword *)origin = *(Quadword *)(actor + 0x10);
+    *(Quadword *)origin = *(Quadword *)actor->position;
     origin[2] += 0.25f;
     FastVecSub(sprite_pos, g_pickup_glow_away_point, origin);
     vec_scale_to_length(sprite_pos, sprite_pos, -0.3f);

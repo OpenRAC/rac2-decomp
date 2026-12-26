@@ -1,19 +1,15 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_OWNER_F9E2CD219
 
-typedef int s32;
-
-typedef unsigned char u8;
-
-typedef unsigned int u32;
 
 
 
-typedef float f32;
+
+
 
 typedef unsigned long long NativeCompactU64;
 
@@ -124,7 +120,6 @@ extern void F9e2cd219_FUN_00305310(void *owner, void *out);
 
 extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
-    extern void moby_transform_joint_to_world(void *, int, void *);
 
     extern int coll_test_point(void *, int, void *, float);
 
@@ -163,7 +158,6 @@ extern void gfx_draw_twin_beam_strips(void *);
 
 extern void projectile_move_owner_entries(void *);
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 
 extern int coll_test_point(void *, int, void *, float);
 
@@ -345,15 +339,15 @@ void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, 
 /* Puts a pickup into the flying state (4) toward `target`, storing a sideways and an upward kick
    angle in radians (random when 0) and a spin axis in its pvars. Returns 0 if it was already
    flying. */
-int pickup_start_fly_to_target(char *moby, char *target, float side_angle, float lift_angle)
+int pickup_start_fly_to_target(Moby *moby, char *target, float side_angle, float lift_angle)
 {
     V4 axis, to_target, m2;
     char *vars;
     char *velocity;
     float zero;
 
-    vars = *(char **)(moby + 104);
-    if (*(unsigned char *)(moby + 32) == 4)
+    vars = moby->pvars;
+    if (moby->state == 4)
         return 0;
     zero = 0.0f;
     if (side_angle == 0.0f)
@@ -361,7 +355,7 @@ int pickup_start_fly_to_target(char *moby, char *target, float side_angle, float
     if (lift_angle == 0.0f)
         lift_angle = F213135aa_FUN_002A7878(zero, 30.0f) * 1.7453294247388839721680e-02f;
     velocity = vars + 32;
-    if (*(unsigned char *)(moby + 32) == 3) {
+    if (moby->state == 3) {
         F213135aa_FUN_002833F0((char *)&axis, vars + 16);
         F213135aa_FUN_00282F20(velocity, (char *)&m2, 1.3333334028720855712891e-01f);
     }
@@ -369,21 +363,21 @@ int pickup_start_fly_to_target(char *moby, char *target, float side_angle, float
     *(float *)(vars + 76) = side_angle;
     *(float *)(vars + 72) = lift_angle;
     *(char **)(vars + 96) = target;
-    F213135aa_FUN_00282CF0((char *)&to_target, target + 16, moby + 16);
+    F213135aa_FUN_00282CF0((char *)&to_target, target + 16, moby->position);
     /* From here on this points at the spin vector in the pvars. */
     vars = vars + 48;
     F213135aa_FUN_00282DD8((char *)&axis, velocity, (char *)&to_target);
     F213135aa_FUN_00282F20(vars, (char *)&axis, 1.0f);
     F213135aa_FUN_002AB668(vars, vars, 2.0943954586982727050781e-01f);
-    *(unsigned char *)(moby + 32) = 4;
+    moby->state = 4;
     return 1;
 }
 
 /* Starts the pickup flying toward its target with random kick angles if it is in state 3 (idle);
    otherwise returns 3. */
-int pickup_start_fly_if_idle(char *moby, char *target)
+int pickup_start_fly_if_idle(Moby *moby, char *target)
 {
-    if (*(u8 *)(moby + 32) != 3)
+    if (moby->state != 3)
         return 3;
     return pickup_start_fly_to_target(moby, target, 0.0f, 0.0f);
 }
@@ -401,9 +395,9 @@ int pickup_start_fly_if_idle(char *moby, char *target)
 
 
 /* Resolve the player onto the surface grid and blend their height into it. */
-void surface_grid_update(char *moby)
+void surface_grid_update(Moby *moby)
 {
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     float center, ceiling, blend;
     int index;
     if (*(int *)(vars+0x98)==-1) {
@@ -448,7 +442,6 @@ void surface_grid_update(char *moby)
     }
 }
 
-typedef unsigned long long u64;
 
 typedef struct {
     u8 pad00[0x40];
@@ -477,9 +470,9 @@ extern void surface_grid_fill_vertex(void *, void *, int, int, int);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws the 7 by 7 grid of squares that make up a water-like surface. */
-void surface_grid_draw(u8 *moby)
+void surface_grid_draw(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     int cuboid = *(int *)(vars + 0x44);
 
     if (cuboid != -1 && IsPointInCuboid(g_hero_position, cuboid) != 0 && (*(u32 *)(vars + 0x4C) & 4) == 0) {
@@ -519,26 +512,26 @@ void surface_grid_draw(u8 *moby)
 }
 
 /* Regenerate the 8 by 8 mesh from four surface control points. */
-void surface_grid_build_control(char *moby)
+void surface_grid_build_control(Moby *moby)
 {
-    char *state=*(char **)(moby+0x68);
+    char *state=moby->pvars;
     unsigned short *entry;
-    char *control;
+    Moby *control;
     SurfaceControlSettings *settings;
     ParticleVector first, second, right, left;
     float columnWeight;
     int column, row, surface;
-    if (moby_count_group_not_in_state((u8)moby[0x21],-1)==5) {
-        entry=g_moby_group_lists[(u8)moby[0x21]];
-        while ((u8)moby[0x21]!=255 && (u8)moby[0x21]<=g_moby_group_count && entry && ((entry && (short)entry[-1]>=0) || entry==g_moby_group_lists[(u8)moby[0x21]])) {
+    if (moby_count_group_not_in_state((u8)(s8)moby->group,-1)==5) {
+        entry=g_moby_group_lists[(u8)(s8)moby->group];
+        while ((u8)(s8)moby->group!=255 && (u8)(s8)moby->group<=g_moby_group_count && entry && ((entry && (short)entry[-1]>=0) || entry==g_moby_group_lists[(u8)(s8)moby->group])) {
             control=g_moby_pool_start+(*entry&0x7fff)*256;
             if (!control) break;
-            if (*(short *)(control+0xaa)==0x1130 /* moby class 4400 */) {
-                settings=*(SurfaceControlSettings **)(control+0x68);
+            if (control->oclass==0x1130 /* moby class 4400 */) {
+                settings=control->pvars;
                 if (settings->selector>3) settings->selector=0;
-                ((SurfaceGridControl *)state)->x[settings->selector]=*(float *)(control+0x10);
-                ((SurfaceGridControl *)state)->y[settings->selector]=*(float *)(control+0x14);
-                if (!settings->selector) *(float *)(state+0x70)=*(float *)(control+0x18);
+                ((SurfaceGridControl *)state)->x[settings->selector]=control->position[0];
+                ((SurfaceGridControl *)state)->y[settings->selector]=control->position[1];
+                if (!settings->selector) *(float *)(state+0x70)=control->position[2];
             }
             entry++;
         }
@@ -592,17 +585,17 @@ void surface_grid_build_control(char *moby)
 /* func_00304AD0 uses the profile in 00304AD0-g8-qcopy.c. */
 
 /* Gives a nearby object a small random push each frame, unless a random check says to skip it. */
-void projectile_apply_random_push(char *moby)
+void projectile_apply_random_push(Moby *moby)
 {
     char local[16];
     float base;
-    int vars = *(int *)(moby + 104);
+    int vars = (int)moby->pvars;
 
     if (F6eb4f363_FUN_002A77E0(5))
         return;
-    base = F6eb4f363_FUN_002A90F8(moby + 16, local);
+    base = F6eb4f363_FUN_002A90F8(moby->position, local);
     F6eb4f363_FUN_00282D30(local, vars, 0.25f);
-    F6eb4f363_FUN_002BF728(moby + 16, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
+    F6eb4f363_FUN_002BF728(moby->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Checks if a thrown object has hit something and, if so, switches it to its break state. */
@@ -615,7 +608,7 @@ void projectile_check_hit_break(void *object) {
 
 /* Takes the position of the owner's child, and lets the child's motion take it over
    once the motion is of the right kind and is not busy. */
-void moby_follow_attached_motion(void *object)
+void moby_follow_attached_motion(Moby *object)
 {
     MotionVector local;
     float tmp[4];
@@ -623,19 +616,19 @@ void moby_follow_attached_motion(void *object)
     MotionState *motion;
 
     local.w = 0;
-    child = *(MotionChild **)((char *)object + 0x68);
+    child = object->pvars;
     local.x = child->field74;
     local.y = child->field78;
     local.z = child->field7C;
     FastVecSub(tmp, (char *)child->motion + 0x10, &local);
-    FastVecAdd((char *)object + 0x10, tmp, (char *)object + 0x10);
+    FastVecAdd(object->position, tmp, object->position);
     motion = child->motion;
     child->field74 = motion->field10;
     child->field78 = motion->field14;
     child->field7C = motion->field18;
     if (*(short *)((char *)motion->field24 + 0x46) == 0x12) {
         if (*(u8 *)((char *)motion->field68 + 0x14) == 0)
-            *(u8 *)((char *)object + 0x20) = 7;
+            object->state = 7;
     }
 }
 
@@ -725,9 +718,9 @@ void gfx_init_effect_packet(char *packet)
 }
 
 /* Draws the thrown object trail effects unless the object is hidden. */
-void projectile_draw_effects(void *owner)
+void projectile_draw_effects(Moby *owner)
 {
-    void *vars = *(void **)((char *)owner + 0x68);
+    void *vars = owner->pvars;
     if (fast_dec_word_timer((char *)vars + 0x44) == 0)
         gfx_draw_twin_beam_strips(owner);
     projectile_move_owner_entries(owner);
@@ -867,17 +860,17 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
 /* func_00307298 uses the profile in 00307298-g8-qcopy.c. */
 
 /* Gives a nearby object a small random push each frame, unless a random check says to skip it. */
-void projectile_apply_random_push_2(char *moby)
+void projectile_apply_random_push_2(Moby *moby)
 {
     char local[16];
     float base;
-    int vars = *(int *)(moby + 104);
+    int vars = (int)moby->pvars;
 
     if (F6eb4f363_FUN_002A77E0(5))
         return;
-    base = F6eb4f363_FUN_002A90F8(moby + 16, local);
+    base = F6eb4f363_FUN_002A90F8(moby->position, local);
     F6eb4f363_FUN_00282D30(local, vars, 0.25f);
-    F6eb4f363_FUN_002BF728(moby + 16, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
+    F6eb4f363_FUN_002BF728(moby->position, local, F6eb4f363_FUN_002A7878(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Checks if a thrown object has hit something and, if so, switches it to its break state. */
@@ -890,7 +883,7 @@ void projectile_check_hit_break_2(void *owner)
 }
 
 /* The same as func_00304C78: the retail holds the two copies byte for byte the same. */
-void moby_follow_attached_motion_2(void *object)
+void moby_follow_attached_motion_2(Moby *object)
 {
     MotionVector local;
     float tmp[4];
@@ -898,19 +891,19 @@ void moby_follow_attached_motion_2(void *object)
     MotionState *motion;
 
     local.w = 0;
-    child = *(MotionChild **)((char *)object + 0x68);
+    child = object->pvars;
     local.x = child->field74;
     local.y = child->field78;
     local.z = child->field7C;
     FastVecSub(tmp, (char *)child->motion + 0x10, &local);
-    FastVecAdd((char *)object + 0x10, tmp, (char *)object + 0x10);
+    FastVecAdd(object->position, tmp, object->position);
     motion = child->motion;
     child->field74 = motion->field10;
     child->field78 = motion->field14;
     child->field7C = motion->field18;
     if (*(short *)((char *)motion->field24 + 0x46) == 0x12) {
         if (*(u8 *)((char *)motion->field68 + 0x14) == 0)
-            *(u8 *)((char *)object + 0x20) = 7;
+            object->state = 7;
     }
 }
 
@@ -947,7 +940,7 @@ void projectile_cleanup_table_2(void) {
 }
 
 /* Draws the thrown object trail effects unless the object is hidden. */
-void projectile_draw_effects_2(void *owner) { void *vars = *(void **)((char *)owner + 0x68); if (fast_dec_word_timer((char *)vars + 0x44) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
+void projectile_draw_effects_2(Moby *owner) { void *vars = owner->pvars; if (fast_dec_word_timer((char *)vars + 0x44) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
 
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
 void gfx_init_effect_packet_2(char *packet)

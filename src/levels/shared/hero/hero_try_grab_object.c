@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     unsigned char pad0[476];
@@ -52,7 +53,8 @@ extern void FastVecAdd(void *, void *, void *);
 int hero_try_grab_object(int apply)
 {
     float push_vec[4] __attribute__((aligned(16)));
-    char *target_moby, *slot, *other;
+    char *target_moby, *slot;
+    Moby *other;
     int special;
     float scale;
 
@@ -105,7 +107,7 @@ int hero_try_grab_object(int apply)
     switch (g_hero_state.vehicle_mode) {
     case 0: {
         other = g_hero_state.contact;
-        if (other && (*(short *)(other + 0xaa) == 1259 /* moby class 1259 */ || *(short *)(other + 0xaa) == 1368 /* moby class 1368 */)) {
+        if (other && (other->oclass == 1259 /* moby class 1259 */ || other->oclass == 1368 /* moby class 1368 */)) {
             ref_L00_002B2CC8_0(125, 1);
             return 1;
         }
@@ -113,7 +115,7 @@ int hero_try_grab_object(int apply)
             !(SI(0x24) & 8)) {
             other = moby_get_hit(g_hero_state.moby, 1, 0);
             if (other)
-                AdjustPlayerHealth(FloatToInt(*(float *)(other + 0x2c)));
+                AdjustPlayerHealth(FloatToInt(other->scale));
             if (!g_hero_state.health)
                 ref_L00_002B2CC8_0(22, 1);
             g_hero_state.timer = 77;

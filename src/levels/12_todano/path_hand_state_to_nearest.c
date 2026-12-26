@@ -1,16 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L12_00413CE0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern u16 *g_moby_l12_group_lists[];
@@ -47,14 +42,14 @@ extern u8 *g_path_zone_table[];
 extern f32 vec_distance_xy(void *a, void *b);
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
-void path_hand_state_to_nearest(u8 *moby)
+void path_hand_state_to_nearest(Moby *moby)
 {
-    PathState *state = *(PathState **)(moby + 0x68);
+    PathState *state = moby->pvars;
     u8 *bestEntity;
     f32 bestDistance;
     f32 origin[4];
     u16 *entry;
-    u8 *entity;
+    Moby *entity;
     PathState *entityState;
     f32 distance;
 
@@ -62,15 +57,15 @@ void path_hand_state_to_nearest(u8 *moby)
         *(TI128 *)origin = *(TI128 *)(g_path_zone_table[state->f2C0] + 0x10);
         bestEntity = 0;
         bestDistance = 100000.0f;
-        for (entry = g_moby_l12_group_lists[moby[0x21]];
-             moby[0x21] != 0xFF && moby[0x21] <= g_moby_l12_group_count && entry != 0 &&
-             ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby[0x21]]);
+        for (entry = g_moby_l12_group_lists[moby->group];
+             moby->group != 0xFF && moby->group <= g_moby_l12_group_count && entry != 0 &&
+             ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby->group]);
              entry++) {
             entity = D_L12_001B2E9C_base[0] + ((*entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            entityState = *(PathState **)(entity + 0x68);
-            distance = vec_distance_xy(entity + 0x10, origin);
+            entityState = entity->pvars;
+            distance = vec_distance_xy(entity->position, origin);
             if (entityState != 0 && (entityState->f302 & 1)) {
                 if (distance < bestDistance) {
                     bestDistance = distance;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 typedef int V4 __attribute__((mode(TI)));
@@ -14,18 +15,18 @@ extern f32 g_water_l01_height[];
 
 /* Same body as func_L01_003B4480, with this function's own callees. */
 /* Makes bubbles while the object moves and spawns a splash when it is fast enough. */
-void part_spawn_moving_bubbles(u8 *moby)
+void part_spawn_moving_bubbles(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     float bubble_pos[4];
     float size;
     int i;
 
-    coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
+    coll_probe_ground_height_below(moby->position, 0, 0.5f);
     if (GetCollHitMaterial() != 3)
         return;
     {
-        u8 *obj_pos = moby + 0x10;
+        u8 *obj_pos = moby->position;
         u8 *velocity_vec = state + 0x190;
         i = 0;
         while (i >= 0) {

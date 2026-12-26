@@ -233,7 +233,7 @@ Moby *SpawnChildMoby(Moby *parent, Vec *position)
             info->unk_20 = 0;
             info->health = (float)info->max_health;
         }
-        child->unk_7E[1] = 0;
+        child->unk_7F = 0;
     } else {
         ref_L04_003EDD40_06(g_spawn_child_failed_format, parent->uid, ref_L04_003EDD40_08[0]);
     }

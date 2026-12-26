@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(char *first, char *second, char *third);
 extern void vec_scale_to_length(char *dst, char *src, float x);
@@ -11,11 +11,11 @@ extern void gfx_add_draw_callback_first(char *table, char *object);
 extern char g_projectile_draw_callback[];
 
 /* rebuilds the object's orientation matrix from its stored angles and hands it to the stage */
-void projectile_update_orientation_pal(char *object)
+void projectile_update_orientation_pal(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     float quat[4];
-    char *position = object + 0x10;
+    char *position = object->position;
     char *offset = vars + 0x10;
 
     vec_scale_to_length((char *)quat, vars + 0x30, 1.0f);

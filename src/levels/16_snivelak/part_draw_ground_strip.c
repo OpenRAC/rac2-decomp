@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_ground_strip_texture_id __attribute__((sda));
 extern float math_random_signed_float_range(float,float);
 extern int FloatToInt(float);
@@ -34,7 +35,7 @@ typedef struct {
 
 /* The caller supplies an unused scale in F12; the body replaces it before use. */
 /* Draws two fading, randomly tinted strips of ground effect around a hit point. */
-void part_draw_ground_strip(char *moby, char *hit_point, float unused_scale, int base_color, int fade_a, int fade_b) {
+void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int base_color, int fade_a, int fade_b) {
     frame fr;
     char *vars;
     long long texture_id;
@@ -42,7 +43,7 @@ void part_draw_ground_strip(char *moby, char *hit_point, float unused_scale, int
     long long tw;
     long long tv;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
 
     fade_a = fade_a - ((int)FloatToInt(math_random_signed_float_range(0.0f, 5.0f)) << 24);
     gfx_init_quad_packet_table(&fr.rec);
@@ -70,8 +71,8 @@ void part_draw_ground_strip(char *moby, char *hit_point, float unused_scale, int
     fade_a = fade_a - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
     fr.rec.p[3] = base_color + fade_a;
 
-    fr.dir[2] = *(float *)(moby + 0xF8);
-    fr.dir[1] = *(float *)(moby + 0xF4);
+    fr.dir[2] = moby->rot[2];
+    fr.dir[1] = moby->rot[1];
     fr.dir[0] = 1.5707965f;
     fr.dir[3] = 0.0f;
     euler_to_matrix(fr.mat, fr.dir);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /*
  * Counterpart of RAC1's draw_pokitaru_ocean (homing_missile_and_water_sheet.c): a fading edge
@@ -54,12 +55,12 @@ extern void draw_world_quad(void *, int, int);
 extern float vec_length_xy(void *);
 extern void raise_kernel_trap(void);
 /* Draws the ocean: a fading strip at the shore, a far-away sheet of water, and two moving layers of water tiles around the camera. */
-void DrawWaterSheet(char *object)
+void DrawWaterSheet(Moby *object)
 {
     Vector point, scratch, right, up;
     Vector corners[4], along_left, along_right;
     SurfacePacket packet;
-    GridSettings *settings = *(GridSettings **)(object + 0x68);
+    GridSettings *settings = object->pvars;
     float saved1, saved0;
     float x, y, t, factor;
     float grid_start;

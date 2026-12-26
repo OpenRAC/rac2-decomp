@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern u8 *g_moby_pool_base[] __attribute__((sda));
@@ -25,13 +26,13 @@ extern void gfx_add_draw_callback_third(void *, void *);
 
 /* Update of the beam moby. It starts up, then each frame it follows a joint of its target
    moby, slowly turns around its own axis and draws the beam. */
-void hrugis_beam_update(u8 *moby) {
+void hrugis_beam_update(Moby *moby) {
     f32 up_vector[4] __attribute__((aligned(16)));
     f32 joint_matrix[4][4] __attribute__((aligned(16)));
     f32 new_position[4] __attribute__((aligned(16)));
     f32 spin_quat[4] __attribute__((aligned(16)));
     f32 spin_matrix[12] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *forward;
     f32 *right;
     f32 angle;
@@ -39,9 +40,9 @@ void hrugis_beam_update(u8 *moby) {
 
     *(TI128 *)up_vector = 0;
     up_vector[2] = 1.0f;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0) {
             return;
         }
@@ -52,8 +53,8 @@ void hrugis_beam_update(u8 *moby) {
         *(f32 *)(vars + 0x27C) = math_random_angle();
         break;
     case 1:
-        forward = moby + 0xC0;
-        right = (f32 *)(moby + 0xD0);
+        forward = moby->rot_rows;
+        right = moby->rot_rows[1];
         *(int *)(moby_get_motion_data(moby) + 0x14C) = 0;
         angle = func_00309B38(*(f32 *)(vars + 0x27C), 0.011635531f);
         target = g_moby_pool_base[0] + (*(int *)(vars + 0x260) << 8);
@@ -64,12 +65,12 @@ void hrugis_beam_update(u8 *moby) {
         vec_scale_to_length(forward, joint_matrix[1], -1.0f);
         FastVecCross(right, forward, up_vector);
         vec_scale_to_length(right, right, 1.0f);
-        FastVecCross(moby + 0xE0, right, forward);
+        FastVecCross(moby->rot_rows[2], right, forward);
         FastVecScale(spin_quat, forward, FastSin(*(f32 *)(vars + 0x27C) * 0.5f));
         spin_quat[3] = FastCos(*(f32 *)(vars + 0x27C) * 0.5f);
         quaternion_to_rotation_basis(spin_quat, spin_matrix);
         multiply_matrix3x3(forward, spin_matrix, forward);
-        qcopy(moby + 0x10, new_position);
+        qcopy(moby->position, new_position);
         moby_process_collision_hit(moby, 0, 0, 0);
         break;
     }

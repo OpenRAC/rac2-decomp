@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L11_0039A270, the PAL copy of func_L11_003974A8: the same C, where rename func_L11_00397A30 becomes func_PAL_L11_0039A880; scale (f32)D_L11_001AEC68; scale D_L11_001AEC68; scale (f32)D_L11_001AEC6C; wrap func_00283D38(D_L11_001AEC78[1], D_L11_001AEC78[2], fad; wrap D_L11_001AEC6C (((int)({e}) * 5 + 2) / 6); rewrap (*(u16 *)(obj + 0x96)  becomes  (((int)(D_L11_001AEC6C) * 5 +; rewrap D_L11_001AEC6C; rewrap D_L11_001AEC68. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 FloatToInt(f32 value);
 extern void vec_scale_to_length(void *out, void *in, f32 scale);
@@ -54,11 +55,11 @@ typedef struct {
    vectors by a growing factor and raises the target's alpha; then, for D_L11_001AEC6C
    frames, scales back toward 1 before restoring the mode bits and freeing itself. Every
    frame it queues func_L11_003982F0 and func_L11_00397820 with itself. */
-void part_update_grow_fade_glow_pal(u8 *obj) {
-    Grow *ctx = *(Grow **)(obj + 0x68);
+void part_update_grow_fade_glow_pal(Moby *obj) {
+    Grow *ctx = obj->pvars;
     f32 t;
 
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         ctx->savedModeBits = ctx->target->modeBits;
         ctx->target->modeBits |= 0x100;
@@ -83,11 +84,11 @@ void part_update_grow_fade_glow_pal(u8 *obj) {
         FastVecAdd(ctx->target->pos, ctx->target->pos, ctx);
         vec_scale_to_length(ctx->target->points[ctx->point], ctx->target->points[ctx->point], ctx->scale);
         ctx->scale += ctx->scaleStep;
-        t = IntToFloat(*(u16 *)(obj + 0x96)) / (f32)(((int)(g_glow_grow_frames) * 5 + 2) / 6);
+        t = IntToFloat(obj->state_time) / (f32)(((int)(g_glow_grow_frames) * 5 + 2) / 6);
         ctx->target->alpha = FloatToInt(t * 128.0f);
         ctx->curExtent = ctx->extent * t;
         ctx->color = FastTweenColor(g_glow_colors[0], g_glow_colors[1], t);
-        if (*(u16 *)(obj + 0x96) > (((int)(g_glow_grow_frames) * 5 + 2) / 6))
+        if (obj->state_time > (((int)(g_glow_grow_frames) * 5 + 2) / 6))
             moby_set_state(obj, 2, -1);
         break;
     case 2: {
@@ -99,10 +100,10 @@ void part_update_grow_fade_glow_pal(u8 *obj) {
         }
         vec_scale_to_length(ctx->target->points[ctx->point], ctx->target->points[ctx->point], ctx->scale);
         ctx->scale += ctx->scaleStep;
-        fade = IntToFloat(*(u16 *)(obj + 0x96)) / (f32)(((int)(g_glow_fade_frames) * 5 + 2) / 6);
+        fade = IntToFloat(obj->state_time) / (f32)(((int)(g_glow_fade_frames) * 5 + 2) / 6);
         ctx->curExtent = ctx->extent + -ctx->extent * fade;
         ctx->color = FastTweenColor(g_glow_colors[1], g_glow_colors[2], fade);
-        if (((int)((*(u16 *)(obj + 0x96) > (((int)(g_glow_fade_frames) * 5 + 2) / 6))) * 5 + 2) / 6) {
+        if (((int)((obj->state_time > (((int)(g_glow_fade_frames) * 5 + 2) / 6))) * 5 + 2) / 6) {
             ctx->target->modeBits = ctx->savedModeBits;
             ctx->target->modeBits &= 0xFFFE;
             ctx->target->drawn = 1;
@@ -115,6 +116,6 @@ void part_update_grow_fade_glow_pal(u8 *obj) {
     }
     gfx_add_draw_callback_third(gfx_draw_random_ribbon, obj);
     gfx_add_draw_callback_third(gfx_draw_facing_quad, obj);
-    if (*(u16 *)(obj + 0x96) < 0xFFFF)
-        ++*(u16 *)(obj + 0x96);
+    if (obj->state_time < 0xFFFF)
+        ++obj->state_time;
 }

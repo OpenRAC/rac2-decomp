@@ -3,6 +3,7 @@
  * scaled for 50 Hz and the launch speed and gravity constants change.  slot is declared at its first
  * use: its later pseudo number gives the gcse buckets, and so the spill slots, retail's order. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer_pal(char *, char *);
@@ -27,7 +28,6 @@ extern void math_random_planar_offset(void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_add_random_offset(float *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern char *flock_create_member_pal(void *, void *, void *, int, int);
@@ -49,7 +49,7 @@ typedef struct {
 } SpawnerSlots;
 
 /* Select a spawn point, launch a child and retire the spawner when destroyed. */
-void spawner_moby_update_pal(char *moby)
+void spawner_moby_update_pal(Moby *moby)
 {
     Vector point, delta, origin, step;
     char *region;
@@ -60,17 +60,17 @@ void spawner_moby_update_pal(char *moby)
     char *path;
     char *target;
     int first;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
     spawner_update_damage_timer_pal(moby, state);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0: {
         char *child;
         if (g_game_l06_frame_counter) {
             child = 0;
             while (!GetFirstMobyInGroup(&child, *(int *)(state + 0x84), 0, 0))
                 DeleteMoby(child);
-            *(unsigned char *)(moby + 0x20) = 1;
+            moby->state = 1;
         }
         break;
     }
@@ -127,13 +127,13 @@ void spawner_moby_update_pal(char *moby)
                     }
                 }
                 if (!region) {
-                    FastVecSub(point, state + 0xF0, moby + 0x10);
+                    FastVecSub(point, state + 0xF0, moby->position);
                     FastVecScale(point, point, 0.5f);
                     if (*(float *)(state + 0x70) > 3.0f)
                         clamp_vector_length(point, point, 3.0f);
                     if (FastVecLength(point) < 3.0f)
                         vec_scale_to_length(point, point, 3.0f);
-                    FastVecAdd(point, point, moby + 0x10);
+                    FastVecAdd(point, point, moby->position);
                 } else {
                     qcopy(point, region + 0x30);
                 }
@@ -155,7 +155,7 @@ void spawner_moby_update_pal(char *moby)
                     if (radius < 3.0f)
                         radius = 3.0f;
                     math_random_planar_offset(point, radius);
-                    FastVecAdd(point, point, moby + 0x10);
+                    FastVecAdd(point, point, moby->position);
                 } else {
                     qcopy(point, region + 0x30);
                 }
@@ -171,7 +171,7 @@ void spawner_moby_update_pal(char *moby)
                 if (height != 0.0f)
                     point[2] = height;
             }
-            FastVecSub(delta, point, moby + 0x10);
+            FastVecSub(delta, point, moby->position);
             {
                 float distance = FastVecLength(delta) * 0.012000001f;
                 vec_scale_to_length(delta, delta, distance);
@@ -193,17 +193,17 @@ void spawner_moby_update_pal(char *moby)
         SpawnExplosionEffects(moby, state + 0x60, 0, 0.0f, 0.0f, 30, 8, 20, 8.0f, 4.0f, 18.0f, 1.0f, 1, 15.0f, 1, 1, -1, 0,
                       0x810001);
         snd_play_from_class_bank(1, 0, moby, 0x75D);
-        part_spawn_flying_fragment(moby, 0x6C5, moby + 0x10, moby + 0xF0, 0, 0, 0.0f,
+        part_spawn_flying_fragment(moby, 0x6C5, moby->position, moby->rot, 0, 0, 0.0f,
                           g_effect_vector, g_effect_vector, g_effect_vector);
-        part_spawn_flying_fragment(moby, 0x6C6, moby + 0x10, moby + 0xF0, 0, 0, 0.0f,
+        part_spawn_flying_fragment(moby, 0x6C6, moby->position, moby->rot, 0, 0, 0.0f,
                           g_effect_vector, g_effect_vector, g_effect_vector);
-        part_spawn_flying_fragment(moby, 0x6C7, moby + 0x10, moby + 0xF0, 0, 0, 0.0f,
+        part_spawn_flying_fragment(moby, 0x6C7, moby->position, moby->rot, 0, 0, 0.0f,
                           g_effect_vector, g_effect_vector, g_effect_vector);
         DeleteMoby(moby);
         return;
     }
-    if (*(unsigned char *)(moby + 0x31) && fast_vec_dist(moby + 0x10, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
         moby_update_ground_check(moby);
-        *(unsigned char *)(moby + 0x6F) = 0x16;
+        moby->shadow_range = 0x16;
     }
 }

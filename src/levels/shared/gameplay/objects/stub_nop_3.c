@@ -1,9 +1,5 @@
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef unsigned short u16;
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int V1306TI __attribute__((mode(TI)));
 typedef union { V1306TI q; float f[4]; } V1306Vec;
@@ -343,17 +339,17 @@ void moby_update_via_shared_handler(void)
 
 /* Family 6eb4f363e5305bed: seed body at func_L00_00387408. */
 /* Throws out a small burst of effect at the object's position. */
-void part_l00_spawn_object_effect_burst(char *object)
+void part_l00_spawn_object_effect_burst(Moby *object)
 {
     char local[16];
     float base;
-    int value = *(int *)(object + 104);
+    int value = (int)object->pvars;
 
     if (math_random_int_below(5))
         return;
-    base = coll_get_ground_height_at_position(object + 16, local);
+    base = coll_get_ground_height_at_position(object->position, local);
     func_00282D30_7(local, value, 0.25f);
-    part_spawn_bubble(object + 16, local, func_002A7878_1(0.05f, 0.1f) * 210000.0f, base);
+    part_spawn_bubble(object->position, local, func_002A7878_1(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
@@ -363,7 +359,7 @@ void moby_l00_follow_source_position(void *object)
     FamilyNative192Vector output;
     char *base = (char *)object;
     char *state;
-    char *source;
+    Moby *source;
     char *kind;
     char *extra;
 
@@ -374,16 +370,16 @@ void moby_l00_follow_source_position(void *object)
     input.z = *(float *)(state + 0x7c);
     source = *(char **)(state + 0x70);
     func_00282CF0_11(&output,
-        (const FamilyNative192Vector *)(source + 0x10), &input);
+        (const FamilyNative192Vector *)source->position, &input);
     func_00282CC0_23((FamilyNative192Vector *)(base + 0x10), &output,
         (const FamilyNative192Vector *)(base + 0x10));
     source = *(char **)(state + 0x70);
-    *(float *)(state + 0x74) = *(float *)(source + 0x10);
-    *(float *)(state + 0x78) = *(float *)(source + 0x14);
-    *(float *)(state + 0x7c) = *(float *)(source + 0x18);
-    kind = *(char **)(source + 0x24);
+    *(float *)(state + 0x74) = source->position[0];
+    *(float *)(state + 0x78) = source->position[1];
+    *(float *)(state + 0x7c) = source->position[2];
+    kind = source->pclass;
     if (*(short *)(kind + 0x46) == 0x12) {
-        extra = *(char **)(source + 0x68);
+        extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
             *(unsigned char *)(base + 0x20) = 7;
         }
@@ -476,17 +472,17 @@ void gfx_l00_init_default_block(char *block)
 
 /* Family 6eb4f363e5305bed: seed body at func_L00_00387408. */
 /* Throws out a small burst of effect at the object's position. */
-void part_l00_spawn_object_effect_burst_2(char *object)
+void part_l00_spawn_object_effect_burst_2(Moby *object)
 {
     char local[16];
     float base;
-    int value = *(int *)(object + 104);
+    int value = (int)object->pvars;
 
     if (math_random_int_below(5))
         return;
-    base = coll_get_ground_height_at_position(object + 16, local);
+    base = coll_get_ground_height_at_position(object->position, local);
     func_00282D30_7(local, value, 0.25f);
-    part_spawn_bubble(object + 16, local, func_002A7878_1(0.05f, 0.1f) * 210000.0f, base);
+    part_spawn_bubble(object->position, local, func_002A7878_1(0.05f, 0.1f) * 210000.0f, base);
 }
 
 /* Update the owner vector using the two bound vector helpers, refresh the three saved source coordinates, and conditionally set the measured owner byte to 7; original game role is unknown. */
@@ -496,7 +492,7 @@ void moby_l00_follow_source_position_2(void *object)
     FamilyNative192Vector output;
     char *base = (char *)object;
     char *state;
-    char *source;
+    Moby *source;
     char *kind;
     char *extra;
 
@@ -507,16 +503,16 @@ void moby_l00_follow_source_position_2(void *object)
     input.z = *(float *)(state + 0x7c);
     source = *(char **)(state + 0x70);
     func_00282CF0_12(&output,
-        (const FamilyNative192Vector *)(source + 0x10), &input);
+        (const FamilyNative192Vector *)source->position, &input);
     func_00282CC0_24((FamilyNative192Vector *)(base + 0x10), &output,
         (const FamilyNative192Vector *)(base + 0x10));
     source = *(char **)(state + 0x70);
-    *(float *)(state + 0x74) = *(float *)(source + 0x10);
-    *(float *)(state + 0x78) = *(float *)(source + 0x14);
-    *(float *)(state + 0x7c) = *(float *)(source + 0x18);
-    kind = *(char **)(source + 0x24);
+    *(float *)(state + 0x74) = source->position[0];
+    *(float *)(state + 0x78) = source->position[1];
+    *(float *)(state + 0x7c) = source->position[2];
+    kind = source->pclass;
     if (*(short *)(kind + 0x46) == 0x12) {
-        extra = *(char **)(source + 0x68);
+        extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
             *(unsigned char *)(base + 0x20) = 7;
         }
@@ -764,9 +760,9 @@ void vec_scale_by_angle_limit(char *object)
 /* Updates this object each frame: in the first state it turns and fades, in the second it refreshes its position. */
 void turning_fading_moby_update(char *object)
 {
-    char *moby = object;
-    unsigned char mode = *(unsigned char *)(moby + 32);
-    char *vars = *(char **)(moby + 104);
+    Moby *moby = object;
+    unsigned char mode = moby->state;
+    char *vars = moby->pvars;
     float result;
 
     switch (mode) {
@@ -776,14 +772,14 @@ void turning_fading_moby_update(char *object)
         } else {
             projectile_falling_update(moby);
         }
-        result = func_00283B98_5(*(float *)(moby + 240), 3.4906592220067977905273e-02f);
-        *(float *)(moby + 240) = result;
-        result = func_00283B98_5(*(float *)(moby + 244), 1.3089971244335174560547e-01f);
-        *(float *)(moby + 244) = result;
+        result = func_00283B98_5(moby->rot[0], 3.4906592220067977905273e-02f);
+        moby->rot[0] = result;
+        result = func_00283B98_5(moby->rot[1], 1.3089971244335174560547e-01f);
+        moby->rot[1] = result;
         moby_fade_colour_by_countdown(moby);
         break;
     case 1:
-        func_00300190_3((char *)(moby + 16), (char *)(moby + 16));
+        func_00300190_3((char *)moby->position, (char *)moby->position);
         shop_trigger_current_state_effect(vars, vars);
         weapon_update_hit_sweep(moby);
         break;
@@ -792,7 +788,7 @@ void turning_fading_moby_update(char *object)
 
 
 /* Makes a big explosion with sparks, smoke and glow at the object, and shakes the camera more when the player is close. */
-void part_spawn_big_explosion(char *object, char *direction, char *axis)
+void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
 {
     V1306Packet packet;
     V1306Vec delta, temp, vector, random;
@@ -802,16 +798,16 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
     int i, n, counter, asset1, asset2, life1, life2;
     float scale, length, twice, speed, force;
     packet = g_particle_packet_template;
-    child = *(int **)(object + 0x68);
+    child = object->pvars;
     scale = IntToFloat(V1306_FLAG) + 1.0f;
     FastVecScale(direction, direction, scale);
-    FastVecSub((char *)&delta, g_camera_l00_position, object + 0x10);
+    FastVecSub((char *)&delta, g_camera_l00_position, object->position);
     length = FastVecLength((char *)&delta);
-    i = coll_process_hit(object + 0x10, 16, object, 0, scale * 0.5f);
-    vector.q = *(V1306TI *)(object + 0x10);
+    i = coll_process_hit(object->position, 16, object, 0, scale * 0.5f);
+    vector.q = *(V1306TI *)object->position;
     moby_queue_knockback_for_nodes(object, (char *)&vector, g_area_hit_targets, i, 0, 0x830000, 2, 1,
         V1306Current()->f70, 1.0f, 1.0f);
-    object[0x20] = 1;
+    object->state = 1;
     for (counter = 0; counter < 10; counter++) {
         random.q = 0;
         random.f[0] = func_002A7878_1(-1.0f, 1.0f);
@@ -824,7 +820,7 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
         vec_scale_to_length((char *)&vector, (char *)&vector, scale * func_002A7878_1(3.5f, 6.5f) * (1.0f/60.0f));
         FastVecAdd((char *)&vector, (char *)&vector, direction);
         life1 = math_random_int_range(60,120);
-        part_spawn_spinning_debris(object+0x10, (char *)&vector, life1, 0, V1306_FLAG);
+        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 0, V1306_FLAG);
     }
     twice = length + length;
     for (n = 0; n < 4; n++) {
@@ -839,7 +835,7 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
         vec_scale_to_length((char *)&vector, (char *)&vector, scale * func_002A7878_1(6.5f, 10.0f) * (1.0f/60.0f));
         FastVecAdd((char *)&vector, (char *)&vector, direction);
         life1 = math_random_int_range(60,90);
-        part_spawn_spinning_debris(object+0x10, (char *)&vector, life1, 1, V1306_FLAG);
+        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, V1306_FLAG);
     }
     random.q = 0;
     random.f[0] = func_002A7878_1(-1.0f, 1.0f);
@@ -852,7 +848,7 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
     FastVecAdd((char *)&vector, (char *)&vector, (char *)&delta);
     clamp_vector_length((char *)&vector, (char *)&vector, 1.0f/6.0f);
     life1 = math_random_int_range(60,90);
-    part_spawn_spinning_debris(object+0x10, (char *)&vector, life1, 1, V1306_FLAG);
+    part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, V1306_FLAG);
     if (length < 6.0f) i = FloatToInt(length) + 1;
     else i = 4;
     twice = 0.0f;
@@ -871,26 +867,26 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
         asset2 = gfx_swap_packed_color_channels(second.entry[math_random_int_below(6)], V1306_FLAG);
         life1 = math_random_int_range(15,20);
         life2 = math_random_int_range(25,30);
-        part_spawn_firework_spark(object+0x10, direction, asset1, asset2, force, life1, life2, speed, 0, 0);
+        part_spawn_firework_spark(object->position, direction, asset1, asset2, force, life1, life2, speed, 0, 0);
     }
     if (length > 9.0f) {
         float size = scale * 4.0f;
-        part_create_explosion(object,object+0x10,direction,15,127,127,127,32,size);
+        part_create_explosion(object,object->position,direction,15,127,127,127,32,size);
         red=127; green=32; blue=0;
         swap_color_channel_words(&red,&green,&blue,V1306_FLAG);
-        part_create_explosion(object,object+0x10,direction,24,(unsigned char)red,(unsigned char)green,(unsigned char)blue,32,size);
+        part_create_explosion(object,object->position,direction,24,(unsigned char)red,(unsigned char)green,(unsigned char)blue,32,size);
     }
     red2=127; green2=63; blue2=0;
     swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
-    part_create_explosion(object,object+0x10,direction,20,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,48,scale*4.0f);
+    part_create_explosion(object,object->position,direction,20,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,48,scale*4.0f);
     red2=96; green2=16; blue2=0;
     swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
-    part_create_explosion(object,object+0x10,direction,27,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,64,scale*3.5f);
+    part_create_explosion(object,object->position,direction,27,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,64,scale*3.5f);
     red2=32; green2=0; blue2=0;
     swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
-    part_create_explosion(object,object+0x10,direction,29,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,32,scale*3.0f);
+    part_create_explosion(object,object->position,direction,29,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,32,scale*3.0f);
     *child = 0;
-    object[0xBC] = 0;
+    object->unk_BC = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
     { ScalarTransitionPulseView *camera = &g_camera_l00_state;
@@ -899,7 +895,7 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
     }
     g_camera_l00_state.duration=25;
     g_camera_l00_state.state=0;
-    moby_spawn_template_effect(&packet,object+0x10,0,0);
+    moby_spawn_template_effect(&packet,object->position,0,0);
 }
 
 /* func_L00_0038E880 is defined in L00_0038E880-g8.c. */

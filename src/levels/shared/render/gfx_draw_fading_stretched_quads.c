@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int QuadWord __attribute__((mode(TI)));
 typedef union { QuadWord word; float v[4]; } Vector;
@@ -21,11 +22,11 @@ extern void draw_world_quad(char *, int, int);
 
 /* Debug line labels reproduce the measured assembler division padding. */
 /* Draws a stretched square many times along a line, with each copy fainter than the one before. */
-void gfx_draw_fading_stretched_quads(char *moby)
+void gfx_draw_fading_stretched_quads(Moby *moby)
 {
     RenderPacket packet;
     Vector travel_step, corner_step0, corner_step1, corner_step2, corner_step3, center, scaled;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int count = *(int *)(vars + 0x20);
     int i = 0;
     float scale_step, divisor;

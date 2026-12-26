@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef signed short s16;
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef float f32;
 
 extern s32 fast_dec_word_timer(u8 *a0);
 extern void music_Unpause(void);
@@ -28,9 +23,9 @@ extern u8 *g_feltzin_enemy_table;
 
 /* Controls the second Feltzin mission: sets up the scene once, then starts the reward when the
    timer is done or reports a failure when the time runs out. */
-void feltzin_mission_two_update(u8 *moby)
+void feltzin_mission_two_update(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 **objects;
     u32 count;
     s32 index;
@@ -50,9 +45,9 @@ void feltzin_mission_two_update(u8 *moby)
         if (objectCount > 0) {
             count = objectCount;
             do {
-                u8 *object = *objects;
+                Moby *object = *objects;
 
-                if (*(s16 *)(object + 0xAA) == 0x10F5 /* moby class 4341 */) {
+                if (object->oclass == 0x10F5 /* moby class 4341 */) {
                     f32 scale = 64.0f;
 
                     entry_spawn_list_objects_with_flag(object, 1);

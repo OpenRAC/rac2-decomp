@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void func_002A05A8(char *);
 
@@ -20,7 +19,6 @@ extern void moby_detach_manipulator(char *, char *);
 
 extern void AttachManipulator(char *, int, char *);
 
-extern void *CreateMoby(int);
 
 extern void value_set_and_smooth(char *, char *, int, int, float);
 
@@ -28,7 +26,7 @@ extern void moby_copy_joint_transform_to_object(char *, char *, int, int);
 
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 
-extern void chainblade_free_chain_links(char *);
+extern void chainblade_free_chain_links(Moby *);
 
 extern void chainblade_free_effect_trail(char *);
 
@@ -78,17 +76,17 @@ extern char *g_active_attacker_robot;
 /* func_L02_003D4308 is defined in L02_003D4308-g8.c. */
 
 /* Per-frame upkeep for the Chainblade: jet puffs while flying, glow drawing, timers, and a timer reset when it is the target. */
-void chainblade_update_effects_timers(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_update_effects_timers(Moby *self) {
+    char *state = self->pvars;
 
-    if (*(unsigned char *)(self + 0x95) == 2 ||
-        *(unsigned char *)(self + 0x20) == 0x12) {
+    if (self->behavior == 2 ||
+        self->state == 0x12) {
         SpawnJointParticleBursts(self, 2, 0);
         SpawnJointParticleBursts(self, 3, 1);
     }
     gfx_add_draw_callback_third(chainblade_draw_glows, self);
-    if (*(unsigned short *)(self + 0x96) < 0xFFFF) {
-        (*(unsigned short *)(self + 0x96))++;
+    if (self->state_time < 0xFFFF) {
+        (self->state_time)++;
     }
     if (g_active_attacker_robot != 0 &&
         (g_active_attacker_robot == self || *(short *)(g_active_attacker_robot + 0xAA) == MOBY_CLASS_CHAINBLADE)) {
@@ -102,8 +100,8 @@ void chainblade_update_effects_timers(char *self) {
 /* func_L02_003D47B0 is matched in L02_003D47B0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Puts the Chainblade back to its idle pose: frees its chain links, plays the idle animation and clears the hit flags. */
-void chainblade_reset_to_idle(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_reset_to_idle(Moby *self) {
+    char *state = self->pvars;
 
     if (*(int *)(state + 0x2A0) != 0) {
         chainblade_free_chain_links(self);
@@ -111,22 +109,22 @@ void chainblade_reset_to_idle(char *self) {
     anim_start_blended(self, 0, 0, 3);
     func_002A05A8(self);
     moby_set_state(self, 1, 0);
-    *(unsigned short *)(self + 0x34) =
-        (*(unsigned short *)(self + 0x34) & 0xEFFF) | 3;
-    *(int *)(self + 0x98) = 0;
-    *(unsigned char *)(self + 0x31) = 0;
+    self->flags =
+        (self->flags & 0xEFFF) | 3;
+    self->collision = 0;
+    self->in_view = 0;
 }
 
 /* Remembers which helper unit the Chainblade is working with. */
-void chainblade_set_helper(char *self, int helper) {
-    *(int *)(*(char **)(self + 0x68) + 0x310) = helper;
+void chainblade_set_helper(Moby *self, int helper) {
+    *(int *)(self->pvars + 0x310) = helper;
 }
 
 /* Advances the actor's step counter until the float at +0x20 no longer lies below the share
    (3 - step) / 3 of the count at +0x24, then latches the done flag; once only. */
 /* Moves the boss to its next health phase once its health has dropped far enough, and flags the change. */
-void chainblade_advance_health_phase(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_advance_health_phase(Moby *self) {
+    char *state = self->pvars;
 
     if (*(short *)(state + 0x318) != 0)
         return;
@@ -138,8 +136,8 @@ void chainblade_advance_health_phase(char *self) {
 }
 
 /* Clears the flag that says a health phase change just happened. */
-void chainblade_clear_phase_flag(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_clear_phase_flag(Moby *self) {
+    char *state = self->pvars;
 
     if (*(short *)(state + 0x318) != 0) {
         *(short *)(state + 0x318) = 0;
@@ -147,8 +145,8 @@ void chainblade_clear_phase_flag(char *self) {
 }
 
 /* Tells if the helper unit is active and the boss health has dropped below the current phase limit. */
-int chainblade_is_helper_ready(char *self) {
-    char *state = *(char **)(self + 0x68);
+int chainblade_is_helper_ready(Moby *self) {
+    char *state = self->pvars;
     char *helper = *(char **)(state + 0x310);
     unsigned char helperState;
     int hit = 0;
@@ -171,8 +169,8 @@ int chainblade_is_helper_ready(char *self) {
 }
 
 /* Decides if the boss should take off: after a wait, with rising odds the longer it waits. */
-int chainblade_should_take_off(char *self) {
-    char *state = *(char **)(self + 0x68);
+int chainblade_should_take_off(Moby *self) {
+    char *state = self->pvars;
     short timer = *(short *)(state + 0x32E);
     int delta;
 
@@ -205,17 +203,17 @@ extern void func_322330(char *, char *, float, float, float, float, int);
 extern void func_327620(char *, char *, char *, float, float, float);
 
 /* Steers the Chainblade smoothly towards a goal position, a heading and a tilt. */
-void chainblade_steer_toward(char *self, TI128 *goal, float heading, float tilt) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_steer_toward(Moby *self, TI128 *goal, float heading, float tilt) {
+    char *state = self->pvars;
     TI128 vec = *goal;
     float *v = (float *)&vec;
 
-    func_321E78(self + 0x10, state + 0x1B0, v[0], 0.025f, 0.025f, 1.5000001f);
-    func_321E78(self + 0x14, state + 0x1B4, v[1], 0.025f, 0.025f, 1.5000001f);
-    func_321E78(self + 0x18, state + 0x1B8, v[2], 0.025f, 0.025f, 1.5000001f);
-    func_322330(self + 0xF8, state + 0x1C4, heading, 0.003490659f, 0.003490659f,
+    func_321E78(self->position, state + 0x1B0, v[0], 0.025f, 0.025f, 1.5000001f);
+    func_321E78(&self->position[1], state + 0x1B4, v[1], 0.025f, 0.025f, 1.5000001f);
+    func_321E78(&self->position[2], state + 0x1B8, v[2], 0.025f, 0.025f, 1.5000001f);
+    func_322330(&self->rot[2], state + 0x1C4, heading, 0.003490659f, 0.003490659f,
                 0.22107507f, 0);
-    func_322330(self + 0xF4, state + 0x2F0, tilt, *(float *)(state + 0x124),
+    func_322330(&self->rot[1], state + 0x2F0, tilt, *(float *)(state + 0x124),
                 *(float *)(state + 0x128), *(float *)(state + 0x12C), 0);
     func_327620(self, state + 0x2F4, state + 0x304, 0.5f, 0.087266475f, -1.0f);
 }
@@ -223,8 +221,8 @@ void chainblade_steer_toward(char *self, TI128 *goal, float heading, float tilt)
 /* func_L02_003D5118 is matched in L02_003D5118.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Creates the five chain link objects and prepares the two joint blocks they hang from. */
-void chainblade_spawn_chain_links(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_spawn_chain_links(Moby *self) {
+    char *state = self->pvars;
     char **slots = (char **)(state + 0x2A0);
     int i;
 
@@ -238,9 +236,9 @@ void chainblade_spawn_chain_links(char *self) {
         *slots = link;
         if (link != 0) {
             *(unsigned char *)(*slots + 0x30) = 0;
-            *(unsigned short *)(*slots + 0x32) = *(unsigned short *)(self + 0x32);
+            *(unsigned short *)(*slots + 0x32) = (u16)self->draw_dist;
             *(unsigned long long *)(*slots + 0x38) =
-                *(unsigned long long *)(self + 0x38);
+                *(unsigned long long *)&self->light;
             *(unsigned short *)(*slots + 0x34) |= 1;
             *(unsigned char *)(*slots + 0x31) = 0;
         }
@@ -249,8 +247,8 @@ void chainblade_spawn_chain_links(char *self) {
 }
 
 /* Starts a chain throw on one side: shows the five chain links and resets the throw counters. */
-void chainblade_start_chain_throw(char *self, int side) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_start_chain_throw(Moby *self, int side) {
+    char *state = self->pvars;
     char **slots;
     int i;
 
@@ -286,8 +284,8 @@ void chainblade_start_chain_throw(char *self, int side) {
 /* func_L02_003D5748 is defined in L02_003D5748-g8-dbg.c. */
 
 /* Ends the chain throw: frees the effect trail, hides the chain links and restores the joint settings. */
-void chainblade_end_chain_throw(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_end_chain_throw(Moby *self) {
+    char *state = self->pvars;
     char *trail = *(char **)(state + 0x300);
     char **slots;
     char *node;
@@ -317,8 +315,8 @@ void chainblade_end_chain_throw(char *self) {
 }
 
 /* Frees the chain links and the effect trail and releases the joint blocks they used. */
-void chainblade_free_chain_links(char *self) {
-    char *state = *(char **)(self + 0x68);
+void chainblade_free_chain_links(Moby *self) {
+    char *state = self->pvars;
     char *trail = *(char **)(state + 0x300);
     char **slots;
     char *leftBlock;
@@ -404,8 +402,8 @@ void chainblade_draw_blade_flares(char *self) {
 
 /* Whether the object's variant byte is one of the later ones. */
 /* Tells if the Chainblade's state number is 3 or higher. */
-int chainblade_is_state_active(char *self) {
-    return *(unsigned char *)(self + 0x20) >= 3;
+int chainblade_is_state_active(Moby *self) {
+    return self->state >= 3;
 }
 
 /* func_L02_003D7330 is defined in L02_003D7330-g8.c. */
@@ -438,9 +436,9 @@ extern Hero g_hero_state;
    records of the actor's state from it, then walks the three actors the state points at:
    each gets the angle to the hero written at 0xF8 and the behaviour its type selects. */
 /* Places the three actors the Chainblade was holding around its body, turns each towards the hero, resets each by its type, then lets go of them. */
-void chainblade_release_held_actors(char *self) {
+void chainblade_release_held_actors(Moby *self) {
     float anchor[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     char *actor;
     int i;
     int count;
@@ -449,8 +447,8 @@ void chainblade_release_held_actors(char *self) {
     anchor[1] = -9.0f;
     anchor[2] = -3.3f;
     anchor[3] = 0.0f;
-    matrix_mul_vec3(anchor, anchor, self + 0xC0);
-    FastVecAdd(anchor, anchor, self + 0x10);
+    matrix_mul_vec3(anchor, anchor, self->rot_rows);
+    FastVecAdd(anchor, anchor, self->position);
     if (*(char **)(state + 0x10) != 0) {
         *(float *)(*(char **)(state + 0x10) + 0x10) = anchor[0] - 2.0f;
         *(float *)(*(char **)(state + 0x10) + 0x14) = anchor[1];
@@ -512,8 +510,8 @@ void chainblade_release_held_actors(char *self) {
 /* func_L02_003D91A0 is defined in L02_003D91A0.c. */
 
 /* Updates the turret's linked object each frame: animates it, copies its tint, draws effects and hides it when the camera is very close. */
-void turret_update_linked_object(char *self) {
-    char *state = *(char **)(self + 0x68);
+void turret_update_linked_object(Moby *self) {
+    char *state = self->pvars;
     int red, green, blue;
 
     gfx_update_color_fade(self, state + 0x140);
@@ -529,23 +527,22 @@ void turret_update_linked_object(char *self) {
     get_moby_color(self, &red, &green, &blue);
     set_moby_color(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)),
+                 (*(int *)(self->pvars + 0x244) << 8)),
         red, green, blue);
     gfx_add_draw_callback_third(heavy_lancer_update, self);
-    if (*(unsigned char *)(self + 0x31) != 0) {
-        if (fast_vec_dist(self + 0x10, &g_camera_l02_position) < 64.0f) {
+    if (self->in_view != 0) {
+        if (fast_vec_dist(self->position, &g_camera_l02_position) < 64.0f) {
             moby_update_ground_check(self);
-            *(unsigned char *)(self + 0x6F) = 0x3C;
+            self->shadow_range = 0x3C;
         }
     }
-    *(float *)(self + 0x74) = 1.0f;
-    if (*(unsigned short *)(self + 0x96) <= 0xFFFE) {
-        *(unsigned short *)(self + 0x96) += 1;
+    self->height_max = 1.0f;
+    if (self->state_time <= 0xFFFE) {
+        self->state_time += 1;
     }
 }
 
 
-extern void moby_transform_joint_to_world(char *, int, void *);
 
 extern float coll_project_point_on_segment(void *, void *, void *, char *);
 
@@ -574,8 +571,8 @@ typedef struct {
    record started from it (func_002A8C00), and two func_00277F48 calls on that record (0.65 and
    0.95). */
 /* Fires four beam hits from pairs of joints at the target, each leaving a hit effect. */
-void turret_spawn_beam_hits(char *self) {
-    char *state = *(char **)(self + 0x68);
+void turret_spawn_beam_hits(Moby *self) {
+    char *state = self->pvars;
     float jointStart[4];
     float jointEnd[4];
     float hit[4];
@@ -597,7 +594,7 @@ void turret_spawn_beam_hits(char *self) {
         saved = *(int *)(obj + 0x98);
         *(int *)(obj + 0x98) = 0;
         offset = diff;
-        selfPos = self + 0x10;
+        selfPos = self->position;
         for (i = 0; i < 4; i++) {
             startJoint = i * 2 + 1;
             endJoint = i * 2 + 2;
@@ -614,34 +611,34 @@ void turret_spawn_beam_hits(char *self) {
             make_hit_descriptor(&rec, self, 0x10001, perp, (float)*(unsigned char *)(state + 0x35));
             rec.b18 = 0;
             rec.b19 = 1;
-            rec.h1a = *(unsigned short *)(self + 0xAA);
+            rec.h1a = (u16)self->oclass;
             coll_process_hit(0.65f, hit, 0, self, &rec);
             coll_process_hit(0.95f, jointEnd, 0, self, &rec);
         }
-        *(int *)((*(int *)(*(char **)(self + 0x68) + 0x244) << 8) + g_moby_l02_pool + 0x98) = saved;
+        *(int *)((*(int *)(self->pvars + 0x244) << 8) + g_moby_l02_pool + 0x98) = saved;
     }
 }
 
 /* Updates the joints and effects of the linked object one by one. */
-void turret_update_linked_joints(char *self) {
+void turret_update_linked_joints(Moby *self) {
     boss_draw_joint_glow_facing_cam(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)), 0);
+                 (*(int *)(self->pvars + 0x244) << 8)), 0);
     boss_draw_joint_glow_facing_cam(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)), 1);
+                 (*(int *)(self->pvars + 0x244) << 8)), 1);
     boss_draw_joint_glow(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)), 5);
+                 (*(int *)(self->pvars + 0x244) << 8)), 5);
     boss_draw_joint_glow(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)), 6);
+                 (*(int *)(self->pvars + 0x244) << 8)), 6);
     boss_draw_joint_four_glow(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)));
+                 (*(int *)(self->pvars + 0x244) << 8)));
     boss_draw_joint_four_glow_facing_cam(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(*(char **)(self + 0x68) + 0x244) << 8)));
+                 (*(int *)(self->pvars + 0x244) << 8)));
 }
 
 /* func_L02_003DAE60 is matched in L02_003DAE60-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */

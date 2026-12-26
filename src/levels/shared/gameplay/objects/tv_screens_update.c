@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L07_00409300_00 __attribute__((sda));
 
@@ -31,12 +32,12 @@ extern void ref_L07_00409300_01(s8 *, s32, s32);
 extern void ref_L07_00409300_02(s8 *, s8 *, s32, s32, f32);
 
 /* Updates a TV Screens moby: sets it up in state 0, then keeps its screen picture running in state 1. */
-void tv_l07_screens_update(s8 *moby) {
+void tv_l07_screens_update(Moby *moby) {
     s8 *vars;
     u8 state;
 
-    state = *(u8 *)(moby + 0x20);
-    vars = *(s8 **)(moby + 0x68);
+    state = moby->state;
+    vars = moby->pvars;
     switch (state) {
     case 0:
         ref_L07_00409300_01(moby, 1, -1);

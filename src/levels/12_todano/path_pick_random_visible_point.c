@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int L12_25178Quad __attribute__((mode(TI)));
 
@@ -15,12 +16,12 @@ extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
    (+0x2B4) is taken only if it is no more steps away than the current one. The point may
    be at most 2.0 above the object and has to be in sight. Returns its index, or the
    current one when no try succeeds. */
-s32 path_pick_random_visible_point(u8 *object, s32 limit)
+s32 path_pick_random_visible_point(Moby *object, s32 limit)
 {
     f32 from[4] __attribute__((aligned(16)));
     f32 target[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     s32 *list = g_path_zone_table[*(s32 *)(state + 0x298)];
     f32 dist;
     s32 steps;
@@ -28,7 +29,7 @@ s32 path_pick_random_visible_point(u8 *object, s32 limit)
     s32 pick;
     s32 i;
 
-    qcopy(from, object + 0x10);
+    qcopy(from, object->position);
     from[2] += 0.5f;
     qcopy(target, (L12_25178Quad *)list + *(s32 *)(state + 0x2B4) + 1);
     for (i = 0; i < 30; i++) {

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(char *a, char *b, char *c, char *d);
@@ -20,12 +21,12 @@ extern char g_hero_state[];
 struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; };
 
 /* Launch volume of a platform: throws every entity of its group that stands inside the box to the platform height, and does the same for the hero. */
-void UpdateLaunchVolume_pal(char *self) {
+void UpdateLaunchVolume_pal(Moby *self) {
     float mtx[16] __attribute__((aligned(16)));
     float off[4] __attribute__((aligned(16)));
     float tmp[4] __attribute__((aligned(16)));
     float vec[4] __attribute__((aligned(16)));
-    struct OwnerPrefix *state = *(struct OwnerPrefix **)(self + 0x68);
+    struct OwnerPrefix *state = self->pvars;
     unsigned short *list;
     unsigned char *rider;
     char *hero;
@@ -36,7 +37,7 @@ void UpdateLaunchVolume_pal(char *self) {
     float fall;
     float duration;
 
-    matrix_from_basis_rows(mtx, self + 0xC0);
+    matrix_from_basis_rows(mtx, self->rot_rows);
     for (list = g_group_entity_lists[state->groupIndex];
          (state->groupIndex & 0xFF) != 0xFF && state->groupIndex <= g_group_link_limit &&
          list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->groupIndex]);
@@ -46,7 +47,7 @@ void UpdateLaunchVolume_pal(char *self) {
             break;
         if (rider[0x20] != 0xFE) {
             if (rider[0x20] != 0xFD) {
-                FastVecSub(off, rider + 0x10, self + 0x10);
+                FastVecSub(off, rider + 0x10, self->position);
                 vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
                 off[3] = 1.0f;
                 off[0] = off[0] + 2.0f;
@@ -64,7 +65,7 @@ void UpdateLaunchVolume_pal(char *self) {
     hero = g_hero_state;
     if ((*(char **)(hero + 0x33C) == self && *(int *)(hero + 0x340) != 0) ||
         *(float *)(hero + 0x31C) < 0.5f) {
-        FastVecSub(off, g_hero_state + 0x80, self + 0x10);
+        FastVecSub(off, g_hero_state + 0x80, self->position);
         vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
         off[3] = 1.0f;
         off[0] = off[0] + 2.0f;

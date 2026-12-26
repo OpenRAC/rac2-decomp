@@ -13,6 +13,7 @@
  * (tools/compiler/transformers/restrict_mtc1_exemption.py).
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -62,7 +63,7 @@ extern s32 math_lerp_int(s32, s32, f32);
 extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Updates the sheep board: moves the grid of tiles, respawns it when all are cleared, and lets a random live tile launch a hoverbomb (PAL: 50 Hz timings). */
-void sheep_board_update_pal(char *obj)
+void sheep_board_update_pal(Moby *obj)
 {
     Board *board;
     float base[4] __attribute__((aligned(16)));
@@ -73,7 +74,7 @@ void sheep_board_update_pal(char *obj)
     int scan = 0, remaining = 0, count;
     float blend;
 
-    board = *(Board **)(obj + 0x68);
+    board = obj->pvars;
     if (0.0f < board->drop)
         ApproachValue(&board->drop, 0.0f, 0.0050000004f);
     else

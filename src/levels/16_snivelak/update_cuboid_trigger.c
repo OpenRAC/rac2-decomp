@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_position[];
 extern char *g_moby_instance_table;
@@ -8,12 +9,12 @@ extern int IsPointInCuboid(char *, int);
 extern int moby_count_group_not_in_state(int, int);
 
 /* Waits for its linked object or trigger, then wakes the eight targets it lists. */
-void UpdateCuboidTrigger(char *obj) {
-    int *vars = *(int **)(obj + 0x68);
+void UpdateCuboidTrigger(Moby *obj) {
+    int *vars = obj->pvars;
     int i;
     char *linked_moby;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         if (vars[1] == -1 && vars[2] == -1) {
             moby_set_state(obj, 4, -1);

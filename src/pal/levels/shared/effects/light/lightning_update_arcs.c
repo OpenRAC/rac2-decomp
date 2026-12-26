@@ -2,6 +2,7 @@
 /* func_PAL_L00_003D7400, the PAL copy of func_L00_003D3388: the same C, where scale D_L00_001B2B00[i]. */
 /* func_PAL_L00_003D7400: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int ArcQuad __attribute__((mode(TI)));
 typedef union { ArcQuad q; float f[4]; } ArcVector;
 extern short g_lightning_arc_timers[] MACRO_ADDR;
@@ -18,10 +19,10 @@ extern float math_random_float_range(float, float), math_random_signed_float_ran
 extern int FloatToInt(float);
 extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-void lightning_update_arcs_pal(char *object)
+void lightning_update_arcs_pal(Moby *object)
 {
     ArcVector local, direction, position, eye, delta[5];
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     int i, j;
     int shortArc;
     float angle, turn, sign, ratio;

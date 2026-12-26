@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int fast_dec_float_timer(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
@@ -16,7 +17,6 @@ typedef struct { char pad[0x1F]; unsigned char selected; } Selection;
 extern Selection g_item_slot_to_record;
 extern unsigned char *g_effect_param_pointer_b NOT_SDA;
 extern char g_default_vector[] __attribute__((sda));
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
@@ -41,10 +41,11 @@ typedef struct {
 } State;
 
 /* Lets a Synthenoid pick a target in front of it and, when ready, fire a homing shot at it (PAL: 50 Hz cooldown). */
-void synthenoid_fire_homing_shot_pal(char *self, State *state)
+void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
 {
     float pos[4], v[4], target[4], dir[4];
-    char *obj, *part, *bone;
+    Moby *obj;
+    char *part, *bone;
     int angle;
     float dot;
     char *entry;
@@ -57,23 +58,23 @@ void synthenoid_fire_homing_shot_pal(char *self, State *state)
                             g_homing_pitch_degrees * 0.01745329424738884f, g_homing_param,
                             g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f);
     if (obj) {
-        if ((*(short *)(obj + 0xAA) == 0xEE1 || *(short *)(obj + 0xAA) == 0xEC0 || *(short *)(obj + 0xAA) == 0xED4) &&
-            *(unsigned char *)(*(char **)(obj + 0x68) + 0x3B1) == 255) {
+        if ((obj->oclass == 0xEE1 || obj->oclass == 0xEC0 || obj->oclass == 0xED4) &&
+            *(unsigned char *)(obj->pvars + 0x3B1) == 255) {
             state->target = 0;
             return;
         }
-        if (*(short *)(obj + 0xAA) == 0xEF4) {
+        if (obj->oclass == 0xEF4) {
             state->target = 0;
             return;
         }
         state->target = obj;
-        if (*(unsigned char *)(self + 0x43) != 2)
+        if (self->next_seq != 2)
             anim_start_blended_pal(self, 2, 0, 4);
-        FastVecSub(v, self + 0x10, g_hero_position);
-        dot = FastVecDot(v, self + 0xE0);
-        if (g_game_l00_mode[0] != 2 && *(unsigned char *)(self + 0x42) == *(unsigned char *)(self + 0x43) &&
-            *(unsigned char *)(self + 0x42) == 2 && dot > 1.1f) {
-            qcopy_nc(target, obj + 0x10);
+        FastVecSub(v, self->position, g_hero_position);
+        dot = FastVecDot(v, self->rot_rows[2]);
+        if (g_game_l00_mode[0] != 2 && self->seq == self->next_seq &&
+            self->seq == 2 && dot > 1.1f) {
+            qcopy_nc(target, obj->position);
             bone = moby_get_private_value_0(obj);
             if (bone)
                 target[2] += *(float *)(bone + 0x10);

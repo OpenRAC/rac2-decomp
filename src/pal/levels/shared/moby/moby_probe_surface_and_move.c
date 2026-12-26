@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003E2820, the PAL copy of func_00327038: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The two small constants this probe reads through $gp, and the world axis
    beside them, which is too large for $gp and is reached with a full address. */
@@ -30,11 +31,11 @@ extern int CollLine(void *, void *, int, void *, int);
    5 changes both states. Keep the pointer locals, in this order: spilled, they
    take the stack slots after count, and only the position's address is left
    to gcse. */
-void moby_l00_probe_surface_and_move_pal(char *self)
+void moby_l00_probe_surface_and_move_pal(Moby *self)
 {
     float origin[4], total[4], offset[4], rotated[4], quat[4], temp[4];
     float inverse[4], end[4], opposite[4], normal[4], hit[4];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     int negative, count;
     char *rowD, *rowE;
     float *inverse_ptr, *end_ptr;
@@ -48,14 +49,14 @@ void moby_l00_probe_surface_and_move_pal(char *self)
     vec_clear_128(total);
     vec_scale_to_length(origin, g_gravity_direction, -g_vehicle_probe_lift);
     count = 0;
-    FastVecAdd(origin, origin, self + 0x10);
+    FastVecAdd(origin, origin, self->position);
     if (!g_surface_probe_skip && coll_process_triangles(origin, g_vehicle_probe_radius)) {
         FastVecSub(offset, g_coll_hit_point, origin);
-        FastVecAdd(self + 0x10, offset, self + 0x10);
+        FastVecAdd(self->position, offset, self->position);
     }
     end_ptr = end;
-    rowD = self + 0xD0;
-    rowE = self + 0xE0;
+    rowD = self->rot_rows[1];
+    rowE = self->rot_rows[2];
     inverse_ptr = inverse;
     for (i = 0; i < 32; i++) {
         angle = IntToFloat(i);
@@ -84,13 +85,13 @@ void moby_l00_probe_surface_and_move_pal(char *self)
             result = g_collision_hit;
             if (*(char **)(result + 0x18) != 0
                 && *(short *)(*(char **)(*(char **)(result + 0x18) + 0x24) + 0x46) == 5) {
-                *(unsigned char *)(self + 0x20) = 9;
+                self->state = 9;
                 *(int *)(state + 0x20) = 8;
             }
         }
     }
     if (count) {
         divide_vector_xyz(total, total, (float)count);
-        FastVecAdd(self + 0x10, self + 0x10, total);
+        FastVecAdd(self->position, self->position, total);
     }
 }

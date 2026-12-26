@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int PickupQuad __attribute__((mode(TI)));
 extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
@@ -39,16 +40,16 @@ typedef struct { u8 p[0x8e]; short lock; } VData;
 typedef struct { u8 p[0x31]; u8 held; u8 p2[2]; u16 flags; u8 p3[0x12]; float scale; } OView;
 /* Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the
    mining vehicle, then follows the hero while its amount drains, and disappears when used up. */
-void raritanium_pickup_update(u8 *object)
+void raritanium_pickup_update(Moby *object)
 {
-    PickupState *vars = *(PickupState **)(object + 0x68);
-    u8 *vehicle;
+    PickupState *vars = object->pvars;
+    Moby *vehicle;
     u8 *vehicle_vars;
     unsigned short pickup_id;
     float drain_step;
     float pull[4] __attribute__((aligned(16)));
-    if (object[0xb0] != 255) {
-        pickup_id = *(unsigned short *)(object + 0xb2);
+    if (object->mission != 255) {
+        pickup_id = (u16)object->uid;
         {
         int saved_bits;
         if (((Hist *)g_moby_spawn_state_flags_b)->x[(short)pickup_id])
@@ -58,31 +59,31 @@ void raritanium_pickup_update(u8 *object)
         else if (saved_bits & 7) goto kill;
         }
     }
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0: {
         float value;
-        object[0x30] = 255;
-        object[0x31] = 0;
-        *(unsigned short *)(object + 0x34) |= 1;
+        object->update_dist = 255;
+        object->in_view = 0;
+        object->flags |= 1;
         vars->timer = vars->duration * 60;
-        if (object[0x43])
+        if (object->next_seq)
             anim_start_blended(object, 0, 0, 2);
-        object[0x20] = 1;
-        value = coll_probe_ground_height_below(object + 0x10, 0, 200.0f);
+        object->state = 1;
+        value = coll_probe_ground_height_below(object->position, 0, 200.0f);
         if (value != 0.0f)
-            *(float *)(object + 0x18) = value;
+            object->position[2] = value;
         break;
     }
     case 1: {
         float value;
         vehicle = g_hero_state.vehicle;
-        if (vehicle == 0 || *(short *)(vehicle + 0xaa) != MOBY_CLASS_MINING_VEHICLE ||
-            vehicle[0x20] == 254 || vehicle[0x20] == 253 ||
+        if (vehicle == 0 || vehicle->oclass != MOBY_CLASS_MINING_VEHICLE ||
+            vehicle->state == 254 || vehicle->state == 253 ||
             g_hero_state.mode != 0x31)
             return;
-        vehicle_vars = *(u8 **)(vehicle + 0x68);
+        vehicle_vars = vehicle->pvars;
         *(u8 **)(vehicle_vars + 0x1b0) = object;
-        value = vec_distance_xy(object + 0x10, &g_hero_state.position);
+        value = vec_distance_xy(object->position, &g_hero_state.position);
         if (value < *(float *)(vehicle_vars + 0x68)) {
             *(float *)(vehicle_vars + 0x68) = value;
             *(u8 **)(vehicle_vars + 0x6c) = object;
@@ -92,23 +93,23 @@ void raritanium_pickup_update(u8 *object)
         { u8 *activeVehicle = g_hero_state.vehicle;
         if (activeVehicle == 0 || (activeVehicle[0x42] != 2 && activeVehicle[0x43] != 2))
             return; }
-        FastVecSub(pull, &g_hero_state.position, object + 0x10);
+        FastVecSub(pull, &g_hero_state.position, object->position);
         FastVecScale(pull, pull, 0.1f);
         pull[2] = 0;
         clamp_vector_length(pull, pull, g_pickup_pull_scale * 0.0166666675f);
-        FastVecAdd(object + 0x10, object + 0x10, pull);
+        FastVecAdd(object->position, object->position, pull);
         if (!fast_dec_word_timer(&vars->timer))
             return;
         ((VData *)vehicle_vars)->lock = 180;
         vars->timer = g_raritanium_pickup_timer;
-        qcopy(object + 0x10, &g_hero_state.position);
+        qcopy(object->position, &g_hero_state.position);
         ((OView *)object)->held = 1;
         ((OView *)object)->flags = (((OView *)object)->flags & 0xfffe) | 0x800;
         vars->progress = g_raritanium_pickup_start_progress;
-        if (object[0x43] != 1)
+        if (object->next_seq != 1)
             anim_start_blended(object, 1, 0, 30);
         ((OView *)object)->scale = vars->progress * 2.0f;
-        object[0x20] = 2;
+        object->state = 2;
         break;
     }
     case 2: {
@@ -116,18 +117,18 @@ void raritanium_pickup_update(u8 *object)
         value = vars->progress;
         value += (1.0f - value) * g_raritanium_pickup_blend;
         vars->progress = value;
-        *(float *)(object + 0x48) = value * 2.0f;
-        qcopy(object + 0x10, &g_hero_state.position);
-        if (fast_dec_word_timer(&vars->timer) || *(float *)(object + 0x2c) <= 0.0f) {
-            drain_step = g_raritanium_pickup_drain_scale * *(float *)(*(u8 **)(object + 0x24) + 0x24);
-            if (drain_step < *(float *)(object + 0x2c) || g_hero_state.world == 20 ||
+        object->anim_speed = value * 2.0f;
+        qcopy(object->position, &g_hero_state.position);
+        if (fast_dec_word_timer(&vars->timer) || object->scale <= 0.0f) {
+            drain_step = g_raritanium_pickup_drain_scale * *(float *)(object->pclass + 0x24);
+            if (drain_step < object->scale || g_hero_state.world == 20 ||
                 g_hero_state.world == 25 ||
                 g_hero_state.mode == 0x39 ||
                 g_hero_state.mode == 0x6f) {
-                *(float *)(object + 0x2c) -= drain_step;
+                object->scale -= drain_step;
             } else {
                 g_current_map_index[3]++;
-                { unsigned short pickup_id2 = *(unsigned short *)(object + 0xb2);
+                { unsigned short pickup_id2 = (u16)object->uid;
                 if (pickup_id2 & 1) {
                     u8 *saved_byte = &g_moby_nibble_table[((short)pickup_id2 >> 1) + (g_current_map_index[0] << 10)];
                     if (((*saved_byte >> 4) & 7) != 7)

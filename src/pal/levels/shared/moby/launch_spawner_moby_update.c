@@ -3,6 +3,7 @@
  * 0.01, -0.00272222 and 60 become 4, 0.012, -0.00392 and 50, and p->delay is scaled to 50 Hz. The
  * timer's store moves ahead of p->fired++ so that the division guard precedes that store. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int UpdateQuad __attribute__((mode(TI)));
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
@@ -32,7 +33,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void math_random_planar_offset(void *, float);
 extern float math_random_float_range(float, float);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_add_random_offset(void *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern unsigned char *SpawnChildMoby(void *, void *);
@@ -72,20 +72,21 @@ typedef struct {
 
 /* Launcher: pick a target point near a record (nearest to the player, or a
  * random one), fire a child towards it, and retire after enough shots. */
-void LaunchSpawnerMobyUpdate_pal(unsigned char *moby)
+void LaunchSpawnerMobyUpdate_pal(Moby *moby)
 {
     float target[4], delta[4], rotation[4], axis[4], position[4], velocity[4];
-    L04_EE090Vars *vars = *(L04_EE090Vars **)(moby + 0x68);
-    unsigned char *cursor, *chosen, *child;
+    L04_EE090Vars *vars = moby->pvars;
+    unsigned char *cursor, *chosen;
+    Moby *child;
     int count, index;
     float scale, z;
 
     moby_start_timed_effect(moby, (unsigned char *)vars);
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 22;
+        moby->shadow_range = 22;
     }
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         vars->active = 1;
         vars->speed = 1.0f;
@@ -99,14 +100,14 @@ void LaunchSpawnerMobyUpdate_pal(unsigned char *moby)
             }
             if (count < vars->limit)
                 vars->limit = count;
-            moby[0x20] = 1;
+            moby->state = 1;
         }
         break;
     case 1: {
         float best, distance;
 
         moby_start_timed_effect(moby, (unsigned char *)vars);
-        if (moby[0x43] == 1 && (moby[0x60] & 2))
+        if (moby->next_seq == 1 && (moby->anim_flags & 2))
             anim_start_blended_pal(moby, 0, 0, 4);
         if (!FastDecTimer(&vars->timer))
             break;
@@ -159,13 +160,13 @@ void LaunchSpawnerMobyUpdate_pal(unsigned char *moby)
                 }
             }
             if (!chosen) {
-                FastVecSub(target, &vars->goal, moby + 0x10);
+                FastVecSub(target, &vars->goal, moby->position);
                 FastVecScale(target, target, 0.5f);
                 if (vars->range > 1.0f)
                     clamp_vector_length(target, target, 1.0f);
                 if (FastVecLength(target) < 1.0f)
                     vec_scale_to_length(target, target, 1.0f);
-                FastVecAdd(target, target, moby + 0x10);
+                FastVecAdd(target, target, moby->position);
             } else {
                 qcopy_nc(target, chosen + 0x30);
             }
@@ -186,7 +187,7 @@ void LaunchSpawnerMobyUpdate_pal(unsigned char *moby)
                 if (radius < 1.0f)
                     radius = 1.0f;
                 math_random_planar_offset(target, radius);
-                FastVecAdd(target, target, moby + 0x10);
+                FastVecAdd(target, target, moby->position);
             } else {
                 qcopy_nc(target, chosen + 0x30);
             }
@@ -200,16 +201,16 @@ void LaunchSpawnerMobyUpdate_pal(unsigned char *moby)
         z = coll_probe_ground_height_below(target, 0, 3.0f);
         if (z != 0)
             target[2] = z;
-        FastVecSub(delta, target, moby + 0x10);
+        FastVecSub(delta, target, moby->position);
         scale = FastVecLength(delta) * 0.012000001f;
         vec_scale_to_length(delta, delta, scale);
         moby_transform_joint_to_world(moby, 0, rotation);
         vec_scale_to_length(axis, delta, 0.05f);
         vec_add_random_offset(axis, 0.025f);
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, scale, -0.00392f);
-        *(UpdateQuad *)position = *(UpdateQuad *)(moby + 0x10);
+        *(UpdateQuad *)position = *(UpdateQuad *)moby->position;
         child = SpawnChildMoby(moby, position);
-        *(float *)(child + 0x2C) = *(float *)(*(unsigned char **)(child + 0x24) + 0x24);
+        child->scale = *(float *)(child->pclass + 0x24);
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);
@@ -222,12 +223,12 @@ void LaunchSpawnerMobyUpdate_pal(unsigned char *moby)
         if (++vars->shots >= 19)
             moby_set_state(moby, 2, -1);
         PlayMobySound(0, 0, moby);
-        if (moby[0x43] != 1)
+        if (moby->next_seq != 1)
             anim_start_blended_pal(moby, 1, 0, 4);
         break;
     }
     case 2:
-        SpawnExplosion_pal(moby + 0x10, 0, 25, 20, 20, 20, 20, 0, 1, 0, 0, 0, 0.75f, 20.0f);
+        SpawnExplosion_pal(moby->position, 0, 25, 20, 20, 20, 20, 0, 1, 0, 0, 0, 0.75f, 20.0f);
         vars->speed = 0;
         PlayMobySound(1, 0, moby);
         SetDeathBits_pal(moby, 0, 3);

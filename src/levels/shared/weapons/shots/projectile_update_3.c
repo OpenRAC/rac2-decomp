@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
@@ -33,21 +34,21 @@ extern float g_projectile_spin_degrees __attribute__((sda));
  * Both blast branches are written out in full; the compiler's cross-jumping merges
  * their common tails, as in retail. */
 /* Updates a flying projectile (moby class 3773): it moves, explodes on a hit and disappears after a while. */
-void projectile_l16_update(char *object)
+void projectile_l16_update(Moby *object)
 {
     ProjectileWorkspace local;
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     (*(int *)(state+0x24))++;
     if (*(int *)(state+0x24)>240) {
-        coll_sweep_from_object(object,0.6f,(float *)(object+0x10),0x10003,*(float *)(state+0x14),0.0f,0,1,0);
+        coll_sweep_from_object(object,0.6f,object->position,0x10003,*(float *)(state+0x14),0.0f,0,1,0);
         moby_set_state((unsigned char *)object,1,-1);
     }
-    switch (*(unsigned char *)(object+0x20)) {
+    switch (object->state) {
     case 0:
-        FastVecAdd(&local.next,object+0x10,state);
+        FastVecAdd(&local.next,object->position,state);
         make_hit_descriptor((char *)&local.move,(int)object,3,*(float *)(state+0x14),(Quad16 *)state);
-        local.move.id=*(unsigned short *)(object+0xaa);
-        if (CollLine(object+0x10,&local.next,0,object,&local.move)!=0 || coll_test_point(object+0x10,0,object,0.3f)!=0) {
+        local.move.id=(u16)object->oclass;
+        if (CollLine(object->position,&local.next,0,object,&local.move)!=0 || coll_test_point(object->position,0,object,0.3f)!=0) {
             if (g_aim_target_moby!=0) {
                 if (g_aim_target_moby!=*(char **)(state+0x10)) {
                     qcopy(&local.direction,state);
@@ -56,9 +57,9 @@ void projectile_l16_update(char *object)
                     ((float *)&local.direction)[3]=5627.9248f;
                     make_hit_descriptor((char *)&local.area,(int)object,0x10003,*(float *)(state+0x14),(Quad16 *)&local.direction);
                     local.area.kind=1;
-                    local.area.id=*(unsigned short *)(object+0xaa);
+                    local.area.id=(u16)object->oclass;
                     local.area.enabled=0;
-                    coll_process_hit(object+0x10,0,object,&local.area,0.6f);
+                    coll_process_hit(object->position,0,object,&local.area,0.6f);
                     moby_set_state((unsigned char *)object,1,-1);
                     return;
                 }
@@ -69,24 +70,24 @@ void projectile_l16_update(char *object)
                 ((float *)&local.direction)[3]=5627.9248f;
                 make_hit_descriptor((char *)&local.area,(int)object,0x10003,*(float *)(state+0x14),(Quad16 *)&local.direction);
                 local.area.kind=1;
-                local.area.id=*(unsigned short *)(object+0xaa);
+                local.area.id=(u16)object->oclass;
                 local.area.enabled=0;
-                coll_process_hit(object+0x10,0,object,&local.area,0.6f);
+                coll_process_hit(object->position,0,object,&local.area,0.6f);
                 moby_set_state((unsigned char *)object,1,-1);
                 return;
             }
         }
-        qcopy(object+0x10,&local.next);
+        qcopy(object->position,&local.next);
         FastVecScale(&local.direction,state,-0.5f);
         vec_clear_128((Vector128 *)&local.area);
         break;
     case 1:
-        part_create_flash(0.25f,object+0x10,0,25,20,20,20,0,0,1,0);
+        part_create_flash(0.25f,object->position,0,25,20,20,20,0,0,1,0);
         PlayMobySound(0,0,object);
         DeleteMoby(object);
         return;
     }
-    math_apply_axis_rotation_to_quat(object+0xe0,object+0xe0,object+0xd0,g_projectile_spin_degrees*0.017453294f);
-    math_apply_axis_rotation_to_quat(object+0xc0,object+0xc0,object+0xd0,g_projectile_spin_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(object->rot_rows[2],object->rot_rows[2],object->rot_rows[1],g_projectile_spin_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(object->rot_rows,object->rot_rows,object->rot_rows[1],g_projectile_spin_degrees*0.017453294f);
     ref_L16_004051A8_01(ref_L16_004051A8_00,object);
 }

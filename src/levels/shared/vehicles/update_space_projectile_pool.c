@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     float position[4], previous[4], origin[4], target[4], velocity[4];
     u8 *object;
@@ -41,7 +42,9 @@ void UpdateSpaceProjectilePool(void *unused)
 {
     float step[4],check[4];
     float scale,speed,angle;
-    u8 *state,*target,*sound;
+    u8 *state;
+    Moby *target;
+    u8 *sound;
     L05Projectile *record; float *pos;
     int i,j;
     (void)unused;
@@ -70,7 +73,7 @@ void UpdateSpaceProjectilePool(void *unused)
             g_camera_l05_state.frames = 30;
             g_camera_l05_state.slow = 0.05f;
             g_camera_l05_state.flags = 0;
-            if (math_random_int_below(6) && (target=*(u8 **)(state+0x120)) && *(s16 *)(target+0xAA) == 0xFBF) {
+            if (math_random_int_below(6) && (target=*(u8 **)(state+0x120)) && target->oclass == 0xFBF) {
                 sound = g_sound_state+g_marker_sound_handle*0x70;
                 if ((*(u8 **)(sound+0x88) != target || !sound[0x74]) && g_current_map_index != 10)
                     g_marker_sound_handle = snd_play_from_class_bank(14,0,(char *)target,0xFBF);

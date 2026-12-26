@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
 extern void moby_set_state(char *, int, int);
@@ -18,26 +19,26 @@ extern float g_spark_local_offset_x __attribute__((sda));
 extern float g_spark_local_offset_y, g_spark_local_point_z;
 
 /* Updates a spark effect object: once its effect ends it breaks into pieces and sparks, then removes itself. */
-void spark_l06_effect_update_pal(char *moby) {
+void spark_l06_effect_update_pal(Moby *moby) {
     float pos[4], vel[4];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int i;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0: {
         float scale;
         *(u128 *)pos = 0;
         pos[2] = 3.75f;
-        scale = *(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24);
+        scale = moby->scale / *(float *)(moby->pclass + 0x24);
         pos[2] *= scale;
         part_spawn_object_following_effect(pos, moby, 0x300033FF, -1, 1, -1, 0, scale * 525000.0f, 0.75f, -1);
         part_spawn_object_following_effect(pos, moby, 0x280033FF, -1, 0, -1, 0, scale * 525000.0f, 0.75f, -1);
-        *(int *)(moby + 0x78) = -16192;
+        moby->glow_color = -16192;
         moby_set_state(moby, 1, -1);
         /* fall through */
     }
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) && *(int *)vars == 0) moby_set_state(moby, 2, -1);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_spark_effect_param_a, &g_spark_effect_param_b, &g_spark_effect_param_c, 0xFFFF, 0, -1, 6, 0xFF, 0xFF, 0);
@@ -47,7 +48,7 @@ void spark_l06_effect_update_pal(char *moby) {
             vel[0] = (i / 2 * 2 - 1) * 0.060000002f;
             vel[1] = (i % 2 * 2 - 1) * 0.060000002f;
             vel[2] = 0.14000002f;
-            matrix_mul_vec3(vel, vel, moby + 0xC0);
+            matrix_mul_vec3(vel, vel, moby->rot_rows);
             part_spawn_glow_fade_effects_pal(moby, pos, 3, 0.2f, 1, vel, 5.0f, 0x7F40FFFF, 1.45f, 2.2f, 0);
         }
         DeleteMoby(moby);

@@ -1,5 +1,6 @@
-#include "names.h"
-#include "moby_classes.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern char *moby_get_private_value_0(char *);
@@ -38,7 +39,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
 {
     float pos[4], offset[4], delta[4], axis[4], projection[4], side[4], component[4], other[4], combined[4];
     char *best = 0;
-    char *node;
+    Moby *node;
     float bestScore = 999999.0f;
     int index;
     int special;
@@ -65,7 +66,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             goto next;
         if (*info <= 0.0f && !special)
             goto next;
-        if (!(node && *(char **)(node + 0x24) && *(short *)(*(char **)(node + 0x24) + 0x46) == 5) && !special)
+        if (!(node && node->pclass && *(short *)(node->pclass + 0x46) == 5) && !special)
             goto next;
         if (exclude) {
             for (k = 0; exclude[k] && node != exclude[k]; k++)
@@ -74,14 +75,14 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 goto next;
         }
         if (types) {
-            for (j = 0; types[j] != -1 && *(short *)(node + 0xAA) != types[j]; j++)
+            for (j = 0; types[j] != -1 && node->oclass != types[j]; j++)
                 ;
             if (types[j] != -1)
                 goto next;
         }
-        *(TI128 *)pos = *(TI128 *)(node + 0x10);
+        *(TI128 *)pos = *(TI128 *)node->position;
         if (g_ground_check_inhibit || g_hero_busy_flag) {
-            FastVecScale(offset, node + 0xE0, info[4]);
+            FastVecScale(offset, node->rot_rows[2], info[4]);
             FastVecAdd(pos, pos, offset);
         } else {
             pos[2] += info[4];

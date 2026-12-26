@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003B0230, the PAL copy of func_L00_003ACA60: emits randomized particles along the motion from the previous position. */
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 #define FIELD_F32(p,o) (*(float *)((char *)(p)+(o)))
 extern void FastVecSub(void *,void *,void *);
@@ -19,7 +20,7 @@ typedef struct {char pad[0x5C]; unsigned char *data;} ParticleGlobals;
 extern ParticleGlobals g_part_tex_l00_by_type;
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 /* Emits randomized smoke particles along the moby's motion since its previous position (PAL: lifetimes at 50 Hz). */
-void part_emit_shot_trail_pal(char *moby,void *previous)
+void part_emit_shot_trail_pal(Moby *moby,void *previous)
 {
  float initial[4],velocity[4],position[4],step[4];
  float scale, speed, ratio;
@@ -30,11 +31,11 @@ void part_emit_shot_trail_pal(char *moby,void *previous)
  int n,type,time,flags,color;
  char *particle;
  *(Quadword *)start=*(Quadword *)previous;
- scale=FIELD_F32(*(char **)(moby+0x68),0x18);
+ scale=FIELD_F32(moby->pvars,0x18);
  n=FloatToInt(scale*10.0f);
  point=position;
  qcopy(point,start);
- FastVecSub(step,moby+0x10,initial);
+ FastVecSub(step,moby->position,initial);
  ratio=IntToFloat(n);
  ratio=scale/ratio;
  vec_scale_to_length(step,step,ratio);

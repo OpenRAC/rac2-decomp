@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int QuadWord __attribute__((mode(TI)));
-extern void *CreateMoby(void *);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
@@ -40,20 +40,20 @@ extern void FastVecCross(void *, void *, void *);
 typedef struct __attribute__((packed, aligned(4))) { long a; int b; } TurnRecord;
 
 /* Moves a homing shot with its trail of followers; breaks up on contact, on timeout or out of bounds. */
-void homing_l04_shot_update(unsigned char *moby)
+void homing_l04_shot_update(Moby *moby)
 {
     float prev_pos[4];
     TurnRecord turn = *(TurnRecord *)g_homing_turn_record;
     SweepProbe probe;
     float delta[4], spark_dir[4], spark[4], velocity[4];
-    unsigned char *vars = *(unsigned char **)(moby + 0x68), *particle;
+    unsigned char *vars = moby->pvars, *particle;
     int i, trail_index, shot_age;
     unsigned char **trail;
     float scale, length;
-    qcopy(prev_pos, (moby + 0x10));
-    FastVecAdd(moby + 0x10, moby + 0x10, vars);
-    if (*(float *)(moby + 0x10) < 0 || *(float *)(moby + 0x14) < 0 ||
-        *(float *)(moby + 0x18) < 0 || 64.0f < vec_distance_xy(moby + 0x10, g_camera_l04_position)) {
+    qcopy(prev_pos, moby->position);
+    FastVecAdd(moby->position, moby->position, vars);
+    if (moby->position[0] < 0 || moby->position[1] < 0 ||
+        moby->position[2] < 0 || 64.0f < vec_distance_xy(moby->position, g_camera_l04_position)) {
         moby_destroy_effects_with_burst(moby, 0);
         DeleteMoby(moby);
         return;
@@ -68,17 +68,17 @@ void homing_l04_shot_update(unsigned char *moby)
     probe.v[3] = 5627.9248046875f;
     probe.mode = 1;
     probe.enabled = 1;
-    probe.kind = *(unsigned short *)(moby + 0xAA);
+    probe.kind = (u16)moby->oclass;
     if (fast_dec_word_timer(vars + 0x10)) {
         moby_destroy_effects_with_burst(moby, 0);
         DeleteMoby(moby);
         return;
     }
-    if (CollLine(prev_pos, moby + 0x10, 0, *(void **)(vars + 0x18), &probe)) {
+    if (CollLine(prev_pos, moby->position, 0, *(void **)(vars + 0x18), &probe)) {
         if (!GetCollHitMaterial()) {
             if (*(int *)(vars + 0x10) >= 4) *(int *)(vars + 0x10) = 3;
         } else {
-            qcopy((moby + 0x10), g_spark_origin_quad);
+            qcopy(moby->position, g_spark_origin_quad);
             for (i = 4; i >= 0; i--) {
                 *(QuadWord *)spark_dir = 0;
                 spark_dir[0] = math_random_float_range(-1, 1);
@@ -89,20 +89,20 @@ void homing_l04_shot_update(unsigned char *moby)
                 vec_scale_to_length((char *)delta, (char *)delta, FastVecLength(spark_dir) * 0.5f);
                 FastVecAdd(spark_dir, spark_dir, delta);
                 vec_scale_to_length((char *)spark_dir, (char *)spark_dir, math_random_float_range(0.050000004f, 0.10000001f));
-                part_spawn_velocity_particle(moby + 0x10, spark_dir, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
+                part_spawn_velocity_particle(moby->position, spark_dir, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
             }
             moby_destroy_effects_with_burst(moby, 0);
             DeleteMoby(moby);
             return;
         }
     }
-    *(float *)(moby + 0xF4) = FastAddRotations(*(float *)(moby + 0xF4), ((float *)&turn)[1]);
+    moby->rot[1] = FastAddRotations(moby->rot[1], ((float *)&turn)[1]);
     shot_age = *(int *)(vars + 0x14) - *(int *)(vars + 0x10);
     if (shot_age < 13) scale = (IntToFloat(shot_age) / IntToFloat(13)) * 0.15f;
     else scale = 0.15f;
-    FastVecSub(delta, prev_pos, moby + 0x10);
+    FastVecSub(delta, prev_pos, moby->position);
     vec_scale_to_length((char *)delta, (char *)delta, scale);
-    qcopy(spark_dir, (moby + 0x10));
+    qcopy(spark_dir, moby->position);
     { unsigned char *head = *(unsigned char **)(vars + 0x1C);
       if (head) qcopy(head + 0x10, spark_dir); }
     for (trail_index = 0; trail_index < 16; trail_index++) {
@@ -122,7 +122,7 @@ void homing_l04_shot_update(unsigned char *moby)
         length = FastVecLength(spark);
         if (length != 0) {
             FastVecScale(velocity, spark, math_random_float_range(0.008333334f, 0.033333335f) / length);
-            part_spawn_velocity_particle(moby + 0x10, velocity, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
+            part_spawn_velocity_particle(moby->position, velocity, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
         }
     }
 }

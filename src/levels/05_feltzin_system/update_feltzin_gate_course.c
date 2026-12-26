@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Built with -G8 and -frac2-zero-ti-por: the course state is reached through $gp, and the
    opening quadword clear of the up vector at 0($sp) keeps its por-materialised zero. */
@@ -73,10 +74,10 @@ extern char *pickup_spawn_if_not_taken(void *pos, s32 a1, s32 a2, s32 a3);
    a pass within 1.25 units of the gate scores, otherwise the miss count rises and the next gate
    takes over. Twelve misses or func_L05_00417748 fail the mission; once no gate is left, the
    reward is paid through func_L05_00420788. */
-void UpdateFeltzinGateCourse(u8 *actor)
+void UpdateFeltzinGateCourse(Moby *actor)
 {
     struct { Vec up, pos, toward, away; } v;
-    u8 *state = *(u8 **)(actor + 0x68);
+    u8 *state = actor->pvars;
     GatePath *path;
     GateMoby *gate;
     u8 *player;

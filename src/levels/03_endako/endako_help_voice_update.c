@@ -8,6 +8,7 @@
  * reaches the timer test in retail.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 prefix[0x80]; float position[4];
@@ -63,15 +64,15 @@ extern void gfx_add_draw_callback_first(void *,void *);
 extern void blast_call_helper_no_args(void *);
 #define I(p,n) (*(int *)((p)+(n)))
 /* Per-frame update of moby class 3109: at Endako it watches where the hero is and starts the right help voice-over lines. */
-void endako_help_voice_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby+0x68);
-    int moby_state = moby[0x20];
+void endako_help_voice_update(Moby *moby) {
+    u8 *vars = moby->pvars;
+    int moby_state = moby->state;
     u16 *id_cursor;
     u8 *record;
     union { float f[4]; unsigned int q __attribute__((mode(TI))); } point;
     switch (moby_state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         I(vars,0x74) = 0;
         if (g_player_bolts.mapDataSet) {
             if (!g_game_flag_table.bytes[0xD]) {

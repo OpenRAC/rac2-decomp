@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float FastAddRotations(float a0, float a1);
 typedef struct {
     char pad_000[0x140];
@@ -32,9 +33,9 @@ extern void DeleteMoby(char *a0);
    colours; when it changed, its three bytes go to every entity of the group's id list. State 2
    re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
    record's word at +0x68 either supplies its low byte or the object gets 0xFF. */
-void color_l00_fade_update_pal(char *obj)
+void color_l00_fade_update_pal(Moby *obj)
 {
-    unsigned char *vars = *(unsigned char **)(obj + 0x68);
+    unsigned char *vars = obj->pvars;
     int group;
     int prev_color;
     int stamp;
@@ -45,7 +46,7 @@ void color_l00_fade_update_pal(char *obj)
     unsigned char *tie;
     int r, g, b;
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         group = *(int *)vars;
         if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
@@ -58,13 +59,13 @@ void color_l00_fade_update_pal(char *obj)
         *(int *)(vars + 0x18) = vars[0x25] << 16 | vars[0x24] << 8 | vars[0x23];
         if (*(int *)(vars + 0x68) != 0) {
             stamp = vars[0x68];
-            obj[0x30] = stamp;
+            obj->update_dist = stamp;
         } else {
             stamp = 0xFF;
-            obj[0x30] = stamp;
+            obj->update_dist = stamp;
         }
         if (*(int *)(vars + 0x1C) != 0) {
-            obj[0x20] = 1;
+            obj->state = 1;
             return;
         }
         word_a = vars[0x29] << 24 | vars[0x28] << 16;
@@ -79,7 +80,7 @@ void color_l00_fade_update_pal(char *obj)
             *(float *)(vars + 0x48) == 0.0f)
             *(int *)(vars + 0x6C) = 1;
         ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
-        obj[0x20] = 2;
+        obj->state = 2;
         return;
     case 1:
         if (*(int *)(vars + 0x64) != -1) {

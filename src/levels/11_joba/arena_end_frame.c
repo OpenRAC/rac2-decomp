@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 
 
@@ -28,9 +29,9 @@ extern void func_2F8AD0(void *, void *);
 extern void func_31F338(void);
 
 /* Counts one more frame for the arena and starts its timer. */
-void arena_end_frame(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
-    u16 *counter = (u16 *)(obj + 0x96);
+void arena_end_frame(Moby *obj) {
+    u8 *state = obj->pvars;
+    u16 *counter = (u16 *)&obj->state_time;
     if (*counter <= 0xFFFE) {
         *counter = *counter + 1;
     }
@@ -43,8 +44,8 @@ void arena_end_frame(u8 *obj) {
 extern void func_32C9E0();
 
 /* Clears the arena's counters and slots so a new challenge can start. */
-void arena_reset_state(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void arena_reset_state(Moby *obj) {
+    u8 *state = obj->pvars;
     s32 i;
     s32 *word_ptr = (s32 *)(state + 0x134);
     *(s16 *)(state + 0x1F0) = -1;
@@ -76,11 +77,11 @@ extern void joba_rail_reset(u8 *);
 extern void rotor_reset_group(u8 *);
 
 /* Wakes up the boss of the asked kind and counts it. */
-u8 *arena_activate_boss_of_class(u8 *obj, s32 id) {
-    u8 *state = *(u8 **)(obj + 0x68);
+u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
+    u8 *state = obj->pvars;
     s32 index = *(s32 *)(state + 0xC0);
     u16 *cursor;
-    u8 *record;
+    Moby *record;
     u8 *list;
 
     if (index == 0xFF) {
@@ -95,9 +96,9 @@ u8 *arena_activate_boss_of_class(u8 *obj, s32 id) {
         u16 value = *cursor & 0x7FFF;
         record = g_moby_l11_table + (value << 8);
 
-        if (record != 0 && record[0x20] != 0xFE && record[0x20] != 0xFD &&
-            *(s16 *)(record + 0xAA) == id && record[0x20] == 1) {
-            *(u32 *)(record + 0xB8) = (u32)obj;
+        if (record != 0 && record->state != 0xFE && record->state != 0xFD &&
+            record->oclass == id && record->state == 1) {
+            *(u32 *)&record->parent = (u32)obj;
             switch (id) {
             case 0xD4A /* moby class 3402 */:
                 rotor_reset_group(record);
@@ -144,7 +145,7 @@ extern void euler_rotation_basis(void *, void *);
 extern void enemy_init_state(void *, int, int);
 
 /* Sends the first free fighter of one kind toward a target point. */
-int arena_launch_fighter_toward_target(u8 *object, float *target)
+int arena_launch_fighter_toward_target(Moby *object, float *target)
 {
     GroupMoby *member;
     unsigned short *list;
@@ -152,7 +153,7 @@ int arena_launch_fighter_toward_target(u8 *object, float *target)
     int group;
     float dx;
 
-    group = ((GroupVars *)*(u8 **)(object + 0x68))->group;
+    group = ((GroupVars *)((u8 *)object->pvars))->group;
     if (group == 0xFF)
         return 0;
     list = g_fighter_target_lists[group];
@@ -179,8 +180,8 @@ int arena_launch_fighter_toward_target(u8 *object, float *target)
 
 /* Returns the state's 0x200 halfword. */
 /* Returns how many fighters of one kind the arena counted. */
-s16 arena_get_fighter_count(u8 *obj) {
-    return *(s16 *)(*(u8 **)(obj + 0x68) + 0x200);
+s16 arena_get_fighter_count(Moby *obj) {
+    return *(s16 *)(obj->pvars + 0x200);
 }
 
 extern s32 moby_has_free_child_slot_state2(u8 *);
@@ -195,9 +196,9 @@ extern void moby_attach_child_first_free_slot(u8 *, u8 *);
    0xDF4 +0x108, 0xDF7 +0x10C, 0xDF9 +0x110 unless the group refuses it, 0xD37 +0x114) and
    its state's weight set to 1.0. Returns 1 when added, else 0. */
 /* Adds a fighter to the current squad and counts it by kind. Returns 1 when it was added. */
-s32 arena_add_fighter_to_squad(u8 *obj, u8 *other)
+s32 arena_add_fighter_to_squad(Moby *obj, u8 *other)
 {
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     u8 *slots = state + 0x120;
 
     if (*(u8 **)(slots + (*(s32 *)(state + 0x18C) << 2)) != 0 &&
@@ -246,8 +247,8 @@ extern s32 func_417238(s32);
 extern void func_4172E8(s32);
 
 /* Refreshes every squad slot that is in use. */
-void arena_refresh_squad_slots(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void arena_refresh_squad_slots(Moby *obj) {
+    u8 *state = obj->pvars;
     s32 i;
     for (i = 0; i <= *(s32 *)(state + 0x18C); i++) {
         s32 *slot = (s32 *)(state + 0x120 + i * 4);
@@ -265,8 +266,8 @@ void arena_refresh_squad_slots(u8 *obj) {
 extern s32 func_417270(s32);
 
 /* Empties all squad slots once every squad is finished. */
-void arena_clear_squad_slots_when_done(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void arena_clear_squad_slots_when_done(Moby *obj) {
+    u8 *state = obj->pvars;
     s32 i;
     s32 accepted = 1;
     for (i = 0; i <= *(s32 *)(state + 0x18C); i++) {
@@ -318,9 +319,9 @@ extern void joba_enemy_reset(u8 *);
 extern u8 *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda));
 
 /* Calls the matching handler for every fighter in the arena group. */
-void arena_run_member_handlers(u8 *obj)
+void arena_run_member_handlers(Moby *obj)
 {
-    s32 index = *(s32 *)(*(u8 **)(obj + 0x68) + 0xC0);
+    s32 index = *(s32 *)(obj->pvars + 0xC0);
     u16 *cursor;
     u8 *list;
     u8 *entry;
@@ -374,8 +375,8 @@ typedef struct { u8 pad[0x284]; s32 field284; s32 field288; } JobaFlagBlockView;
 extern JobaFlagBlockView g_camera_l11_state;
 
 /* Remembers which boss is in charge of the arena music and its health bar. */
-void arena_set_boss_owner(u8 *object, s32 value) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_set_boss_owner(Moby *object, s32 value) {
+    u8 *state = object->pvars;
     if (g_camera_l11_state.field284 == *(s32 *)(state + 0x184)) {
         g_camera_l11_state.field284 = 0;
     }
@@ -390,15 +391,15 @@ void arena_set_boss_owner(u8 *object, s32 value) {
 extern u8 *g_arena_camera_table __attribute__((sda));
 
 /* Returns the position of the arena's center point. */
-u8 *arena_get_center_point(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+u8 *arena_get_center_point(Moby *object) {
+    u8 *state = object->pvars;
     return g_arena_camera_table + (*(s32 *)(state + 0x168) << 7) + 0x30;
 }
 
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */
 /* Tells whether a point is inside the arena's floor shape. */
-s32 arena_is_point_in_polygon(u8 *object, f32 *point) {
-    u8 *state = *(u8 **)(object + 0x68);
+s32 arena_is_point_in_polygon(Moby *object, f32 *point) {
+    u8 *state = object->pvars;
     s32 index = *(s32 *)(state + 0x164);
     JobaPolygonHeaderView *header;
     s32 result;
@@ -413,14 +414,14 @@ s32 arena_is_point_in_polygon(u8 *object, f32 *point) {
 
 /* Returns the state's 0xC0 word. */
 /* Returns the number of the arena's main group. */
-s32 arena_get_group_index(u8 *obj) {
-    return *(s32 *)(*(u8 **)(obj + 0x68) + 0xC0);
+s32 arena_get_group_index(Moby *obj) {
+    return *(s32 *)(obj->pvars + 0xC0);
 }
 
 /* consumes one positive signed state counter selected by a measured class identifier and reports success */
 /* Uses up one waiting fighter of the asked kind. Returns 1 if there was one. */
-s32 arena_consume_waiting_fighter(u8 *object, s32 class_id) {
-    JobaClassCounterView *state = *(JobaClassCounterView **)(object + 0x68);
+s32 arena_consume_waiting_fighter(Moby *object, s32 class_id) {
+    JobaClassCounterView *state = object->pvars;
     switch (class_id) {
         case 0xd98 /* Joba security robot */:
             if (state->fielde0 > 0) { state->fielde0--; return 1; }
@@ -447,8 +448,8 @@ s32 arena_consume_waiting_fighter(u8 *object, s32 class_id) {
 /* increments one signed state counter selected by a measured class identifier */
 /* Increments the state counter selected by the measured class identifier. */
 /* Adds one waiting fighter of the asked kind. */
-void arena_add_waiting_fighter(u8 *object, s32 class_id) {
-    JobaClassCounterView *state = *(JobaClassCounterView **)(object + 0x68);
+void arena_add_waiting_fighter(Moby *object, s32 class_id) {
+    JobaClassCounterView *state = object->pvars;
     switch (class_id) {
         case 0xd98 /* Joba security robot */: state->fielde0++; break;
         case 0xdcf /* Joba smasher robot */: state->fielde4++; break;
@@ -480,8 +481,8 @@ extern void moby_clear_vars_counter(u8 *);
    holds, then sets (func_L02_004024B0) or clears (func_L02_004024C0) entities until the count
    equals the second argument. */
 /* Switches fighters in the first group on or off until the wanted number are active. */
-void arena_set_group_a_active_count(u8 *object, s32 count) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_set_group_a_active_count(Moby *object, s32 count) {
+    u8 *state = object->pvars;
     u16 *cursor;
     u8 *member;
     s32 active_count = 0;
@@ -528,8 +529,8 @@ extern void moby_clear_busy_flag(u8 *);
    holds, then sets (func_L02_003D7310) or clears (func_L02_003D7320) entities until the count
    equals the second argument. */
 /* Switches fighters in the second group on or off until the wanted number are active. */
-void arena_set_group_b_active_count(u8 *object, s32 count) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_set_group_b_active_count(Moby *object, s32 count) {
+    u8 *state = object->pvars;
     u16 *cursor;
     u8 *member;
     s32 active_count = 0;
@@ -577,11 +578,11 @@ extern char g_hero_position[];
    and at least 4, halfword not 1) that func_L02_002F21C0 puts nearest to D_00189EA0, and arms
    its halfword when func_L11_00441868 consumes the class's counter. */
 /* Marks the fighters nearest to the player as the next ones to attack. */
-void arena_mark_nearest_fighters_to_attack(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_mark_nearest_fighters_to_attack(Moby *object) {
+    u8 *state = object->pvars;
     u16 *cursor;
-    u8 *member;
-    u8 *nearest;
+    Moby *member;
+    Moby *nearest;
     f32 best_distance;
     f32 distance;
     s32 i;
@@ -591,29 +592,29 @@ void arena_mark_nearest_fighters_to_attack(u8 *object) {
         member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
         if (member == 0)
             break;
-        switch (*(s16 *)(member + 0xAA)) {
+        switch (member->oclass) {
         case 0xD98 /* Joba security robot */:
-            if (*(s16 *)(*(u8 **)(member + 0x68) + 0x366) == 1) {
-                *(s16 *)(*(u8 **)(member + 0x68) + 0x366) = 0;
-                arena_add_waiting_fighter(object, *(s16 *)(member + 0xAA));
+            if (*(s16 *)(member->pvars + 0x366) == 1) {
+                *(s16 *)(member->pvars + 0x366) = 0;
+                arena_add_waiting_fighter(object, member->oclass);
             }
             break;
         case 0xDCF /* Joba smasher robot */:
-            if (*(s16 *)(*(u8 **)(member + 0x68) + 0x4CA) == 1) {
-                *(s16 *)(*(u8 **)(member + 0x68) + 0x4CA) = 0;
-                arena_add_waiting_fighter(object, *(s16 *)(member + 0xAA));
+            if (*(s16 *)(member->pvars + 0x4CA) == 1) {
+                *(s16 *)(member->pvars + 0x4CA) = 0;
+                arena_add_waiting_fighter(object, member->oclass);
             }
             break;
         case 0xDF9 /* Joba fighter */:
-            if (*(s16 *)(*(u8 **)(member + 0x68) + 0x256) == 1) {
-                *(s16 *)(*(u8 **)(member + 0x68) + 0x256) = 0;
-                arena_add_waiting_fighter(object, *(s16 *)(member + 0xAA));
+            if (*(s16 *)(member->pvars + 0x256) == 1) {
+                *(s16 *)(member->pvars + 0x256) = 0;
+                arena_add_waiting_fighter(object, member->oclass);
             }
             break;
         case 0xD37 /* moby class 3383 */:
-            if (*(s16 *)(*(u8 **)(member + 0x68) + 0x282) == 1) {
-                *(s16 *)(*(u8 **)(member + 0x68) + 0x282) = 0;
-                arena_add_waiting_fighter(object, *(s16 *)(member + 0xAA));
+            if (*(s16 *)(member->pvars + 0x282) == 1) {
+                *(s16 *)(member->pvars + 0x282) = 0;
+                arena_add_waiting_fighter(object, member->oclass);
             }
             break;
         }
@@ -627,40 +628,40 @@ void arena_mark_nearest_fighters_to_attack(u8 *object) {
             if (member == 0)
                 break;
             ready_flag = -1;
-            switch (*(s16 *)(member + 0xAA)) {
+            switch (member->oclass) {
             case 0xD98 /* Joba security robot */:
-                ready_flag = *(s16 *)(*(u8 **)(member + 0x68) + 0x366);
+                ready_flag = *(s16 *)(member->pvars + 0x366);
                 break;
             case 0xDCF /* Joba smasher robot */:
-                ready_flag = *(s16 *)(*(u8 **)(member + 0x68) + 0x4CA);
+                ready_flag = *(s16 *)(member->pvars + 0x4CA);
                 break;
             case 0xDF9 /* Joba fighter */:
-                ready_flag = *(s16 *)(*(u8 **)(member + 0x68) + 0x256);
+                ready_flag = *(s16 *)(member->pvars + 0x256);
                 break;
             case 0xD37 /* moby class 3383 */:
-                ready_flag = *(s16 *)(*(u8 **)(member + 0x68) + 0x282);
+                ready_flag = *(s16 *)(member->pvars + 0x282);
                 break;
             }
             /* Retail tests the entity again after the switch and reads its class a second time as
                an unsigned halfword: both are needed for the same words. */
             if (member == 0)
                 continue;
-            if (member[0x20] == 0xFE)
+            if (member->state == 0xFE)
                 continue;
-            if (member[0x20] == 0xFD)
+            if (member->state == 0xFD)
                 continue;
-            if ((s16)*(u16 *)(member + 0xAA) != 0xD98 /* Joba security robot */ && (s16)*(u16 *)(member + 0xAA) != 0xDCF /* Joba smasher robot */ &&
-                (s16)*(u16 *)(member + 0xAA) != 0xDF9 /* Joba fighter */ && (s16)*(u16 *)(member + 0xAA) != 0xD37 /* moby class 3383 */)
+            if ((s16)(u16)member->oclass != 0xD98 /* Joba security robot */ && (s16)(u16)member->oclass != 0xDCF /* Joba smasher robot */ &&
+                (s16)(u16)member->oclass != 0xDF9 /* Joba fighter */ && (s16)(u16)member->oclass != 0xD37 /* moby class 3383 */)
                 continue;
             if (ready_flag == 1)
                 continue;
-            if (member[0x20] < 4)
+            if (member->state < 4)
                 continue;
             if (nearest == 0) {
                 nearest = member;
-                best_distance = vec_distance_squared_xy(nearest + 0x10, g_hero_position);
+                best_distance = vec_distance_squared_xy(nearest->position, g_hero_position);
             } else {
-                distance = vec_distance_squared_xy(member + 0x10, g_hero_position);
+                distance = vec_distance_squared_xy(member->position, g_hero_position);
                 if (distance < best_distance) {
                     nearest = member;
                     best_distance = distance;
@@ -668,22 +669,22 @@ void arena_mark_nearest_fighters_to_attack(u8 *object) {
             }
         }
         if (nearest != 0) {
-            switch (*(s16 *)(nearest + 0xAA)) {
+            switch (nearest->oclass) {
             case 0xD98 /* Joba security robot */:
                 if (arena_consume_waiting_fighter(object, 0xD98 /* Joba security robot */))
-                    *(s16 *)(*(u8 **)(nearest + 0x68) + 0x366) = 1;
+                    *(s16 *)(nearest->pvars + 0x366) = 1;
                 break;
             case 0xDCF /* Joba smasher robot */:
                 if (arena_consume_waiting_fighter(object, 0xDCF /* Joba smasher robot */))
-                    *(s16 *)(*(u8 **)(nearest + 0x68) + 0x4CA) = 1;
+                    *(s16 *)(nearest->pvars + 0x4CA) = 1;
                 break;
             case 0xDF9 /* Joba fighter */:
                 if (arena_consume_waiting_fighter(object, 0xDF9 /* Joba fighter */))
-                    *(s16 *)(*(u8 **)(nearest + 0x68) + 0x256) = 1;
+                    *(s16 *)(nearest->pvars + 0x256) = 1;
                 break;
             case 0xD37 /* moby class 3383 */:
                 if (arena_consume_waiting_fighter(object, 0xD37 /* moby class 3383 */))
-                    *(s16 *)(*(u8 **)(nearest + 0x68) + 0x282) = 1;
+                    *(s16 *)(nearest->pvars + 0x282) = 1;
                 break;
             }
         }
@@ -704,8 +705,8 @@ extern u8 g_hero_state[];
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
    halfword at +0xAA); then runs the test once more on the entity D_00189E20 holds at +0x2290. */
 /* Lets every fighter that is inside the arena act, and checks the player too. */
-void arena_update_fighters_inside(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_update_fighters_inside(Moby *object) {
+    u8 *state = object->pvars;
     u16 *cursor;
     u8 *member;
     u8 *player;
@@ -768,8 +769,8 @@ extern void moby_finish_release_child(u8 *);
 /* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* Runs the same helper on every member of the two spawn point groups. */
-void arena_run_helper_on_spawn_groups(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_run_helper_on_spawn_groups(Moby *object) {
+    u8 *state = object->pvars;
     u16 *cursor;
     u16 *first_entry;
     u8 *member;
@@ -883,8 +884,8 @@ extern u8 g_music_state[];
    selects, unless the slot is already busy or waiting. */
 
 /* Starts a voice line for the arena. Returns 1 if the line could be started. */
-s32 arena_queue_voice_line(u8 *obj, s32 idx) {
-    u8 *state = *(u8 **)(obj + 0x68);
+s32 arena_queue_voice_line(Moby *obj, s32 idx) {
+    u8 *state = obj->pvars;
     s32 line_value;
 
     if ((u32)idx >= 0x27) {
@@ -925,7 +926,7 @@ fail:
 extern int coll_point_inside_record_volume(void *, int);
 
 /* Tells whether a point is inside the arena's inner zone. */
-int arena_is_point_in_inner_zone(u8 *object, u8 *point) {
-    u8 *state = *(u8 **)(object + 0x68);
+int arena_is_point_in_inner_zone(Moby *object, u8 *point) {
+    u8 *state = object->pvars;
     return coll_point_inside_record_volume(point, *(int *)(state + 0x1C4));
 }

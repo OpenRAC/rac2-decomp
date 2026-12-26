@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct {
@@ -54,7 +55,7 @@ extern void level_apply_data_blocks(void);
 
 /* Puts Ratchet back to the saved position, view and settings when a level is reloaded. */
 void RestoreSavedHeroState(void) {
-    unsigned char *entity;
+    Moby *entity;
     int kind;
     int i;
     g_hero_state.state = 15;
@@ -95,7 +96,7 @@ void RestoreSavedHeroState(void) {
             raise_kernel_trap();
         }
         for (i = 0; (entity = g_moby_array_base[0] + (i << 8)) < g_moby_array_end_sentinel[0]; i++) {
-            if (*(short *)(entity + 0xAA) == kind) {
+            if (entity->oclass == kind) {
                 SetHeroMode(g_controller_level_state.field54, g_controller_level_state.field5C, entity);
                 break;
             }

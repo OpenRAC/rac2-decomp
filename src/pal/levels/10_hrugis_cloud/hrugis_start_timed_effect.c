@@ -1,11 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef signed int s32;
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef float f32;
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
@@ -33,8 +29,8 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* arms one timed effect slot and records it in the state word, skipping out while the
    object is inactive */
-void hrugis_start_timed_effect_pal(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void hrugis_start_timed_effect_pal(Moby *moby) {
+    u8 *state = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
     if (motion == 0) return;
     if (*(s32 *)(motion + 0x120) == 0) return;

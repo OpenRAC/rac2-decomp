@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_l07_array __attribute__((sda));
 extern int moby_get_attachment_rotation_angles(u8 *,u8 *,u8 *,u8 *,u8 *,u8 *);
 /* Places each of the four attached parts relative to the object. */
-void boss_place_attached_parts(u8 *moby)
+void boss_place_attached_parts(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *out_b = vars + 0x160;
     u8 *out_a = vars + 0x120;
     s32 *ids = (s32 *)(vars + 0xA8);

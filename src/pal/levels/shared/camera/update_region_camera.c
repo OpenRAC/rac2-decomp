@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef struct {
     char pad[0x1C];
@@ -38,16 +39,16 @@ extern void UpdatePlayerRelativeCameraPosition_pal(void *);
 void UpdateRegionCamera_pal(char *obj)
 {
     char *definition = g_moby_definition_table[*(short *)(obj + 0x84)].definition;
-    char *moby = g_moby_l04_pool + (*(int *)(definition + 0x60) << 8);
+    Moby *moby = g_moby_l04_pool + (*(int *)(definition + 0x60) << 8);
     int follow = 0;
     int i;
     float sine;
 
-    if (*(unsigned char *)(moby + 0x20) == 3) {
+    if (moby->state == 3) {
         g_cam_follow_index = -1;
         for (i = 0; i < 16; i++) {
             if (*(int *)(definition + 0x20 + i * 4) != -1
-                && IsPointInCuboid(moby + 0x10, *(int *)(definition + 0x20 + i * 4)))
+                && IsPointInCuboid(moby->position, *(int *)(definition + 0x20 + i * 4)))
                 g_cam_follow_index = i;
         }
         if (g_cam_follow_index == -1) {
@@ -94,7 +95,7 @@ void UpdateRegionCamera_pal(char *obj)
             }
         }
     } else {
-        follow = *(unsigned char *)(moby + 0xBC) != 0;
+        follow = moby->unk_BC != 0;
     }
     if (follow) {
         UpdatePlayerRelativeCameraPosition_pal(obj);

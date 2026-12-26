@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 #define H(p,o) (*(s16 *)((char *)(p)+(o)))
 #define U(p,o) (*(u16 *)((char *)(p)+(o)))
@@ -50,8 +51,8 @@ extern void hopping_enemy_tick_timers(void *);
 extern void pulsing_group_update(void *);
 
 /* Updates a hopping enemy: idles, hops towards the hero and reacts to hits, depending on its state (v2.00 copy). */
-void hopping_enemy_update_us2(char *moby) {
-    char *vars = *(char **)(moby+0x68);
+void hopping_enemy_update_us2(Moby *moby) {
+    char *vars = moby->pvars;
     /* The aligned local preserves the old position or a temporary vector. */
     typedef int Quad __attribute__((mode(TI)));
     Quad vec;
@@ -100,11 +101,11 @@ void hopping_enemy_update_us2(char *moby) {
         }
         break;
     case 3:
-        vec=*(Quad *)(moby+0x10);
+        vec=*(Quad *)moby->position;
         flags=moby_dispatch_action_by_kind(moby,vars+0x50);
         if (flags&1) hopping_enemy_play_death_blast(moby);
-        else if (!coll_point_inside_region(moby+0x10,W(vars,0x230))) {
-            qcopy(moby+0x10,&vec);
+        else if (!coll_point_inside_region(moby->position,W(vars,0x230))) {
+            qcopy(moby->position,&vec);
             vec_clear_128(vars+0xD0);
         } else if (flags&2) {
             if (H(vars,0x334)==1) moby_set_state(moby,9,2);
@@ -149,7 +150,7 @@ void hopping_enemy_update_us2(char *moby) {
         if (flag_set_first_pending(moby)) {
             if (B(moby,0x43)!=math_random_int_below(2)+4) anim_start_blended(moby,math_random_int_below(2)+4,0,10);
         }
-        if (fast_vec_dist(moby+0x10,g_hero_position)<D_L12_001B21C8_gp[0]) moby_set_state(moby,4,-1);
+        if (fast_vec_dist(moby->position,g_hero_position)<D_L12_001B21C8_gp[0]) moby_set_state(moby,4,-1);
         else if (B(moby,0x60)&2) {
             switch (math_random_int_below(3)) {
             case 0:moby_set_state(moby,6,-1);break;
@@ -175,7 +176,7 @@ void hopping_enemy_update_us2(char *moby) {
             if (B(moby,0x43)!=6) anim_start_blended(moby,6,0,10);
             F(vars,0x354)=math_random_float_range(D_L12_001B21C8_gp[0],g_hopping_enemy_random_range[1])+0.5f;
         }
-        if ((moby_step_shared_movement(moby,vars+0x300,0)&128) || vec_distance_xy(moby+0x10,g_hero_position)>F(vars,0x354)) {
+        if ((moby_step_shared_movement(moby,vars+0x300,0)&128) || vec_distance_xy(moby->position,g_hero_position)>F(vars,0x354)) {
             if (math_random_int_below(2)) moby_set_state(moby,6,-1);
             else moby_set_state(moby,7,-1);
         }
@@ -226,7 +227,7 @@ void hopping_enemy_update_us2(char *moby) {
         vec_scale_to_length(&vec,vars+0x1A0,1.0f);
         moby_step_shared_movement(moby,&vec,0);
         part_spawn_falling_puff(moby);
-        coll_sweep_from_object(moby,moby+0x10,0x4000000,0,1,0,0.6f,(float)B(vars,0x34),1.0f);
+        coll_sweep_from_object(moby,moby->position,0x4000000,0,1,0,0.6f,(float)B(vars,0x34),1.0f);
         if (F(vars,0x190)>=F(moby,0x18)) {
             if (H(vars,0x334)==1) moby_set_state(moby,8,2);
             else moby_set_state(moby,2,0);

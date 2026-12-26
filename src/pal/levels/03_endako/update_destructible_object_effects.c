@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
@@ -22,14 +23,14 @@ extern void DeleteMoby(void *);
 typedef struct { int enabled; void *handle; int timer; } DestructionState;
 
 /* Destructible object: follows effect, explodes into pieces, then fades out debris sparks (PAL). */
-void UpdateDestructibleObjectEffects_pal(u8 *moby) {
-    DestructionState *state=*(DestructionState **)(moby+0x68);
+void UpdateDestructibleObjectEffects_pal(Moby *moby) {
+    DestructionState *state=moby->pvars;
     Vec pos, a,b,c,d,f,g,h,i,j,k,l,m;
     pos.q=0; pos.f[2]=-8.0f;
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0:
-        FastVecScale(&pos,&pos,*(float *)(moby+0x2c));
-        state->handle=part_spawn_object_following_effect(&pos,moby,0x40202080,*(float *)(moby+0x2c)*4200000.0f,-1,1,1.5f,-1,0,-1);
+        FastVecScale(&pos,&pos,moby->scale);
+        state->handle=part_spawn_object_following_effect(&pos,moby,0x40202080,moby->scale*4200000.0f,-1,1,1.5f,-1,0,-1);
         moby_set_state(moby,1,-1);
         if (state->enabled) g_arc_effect_count--;
         break;
@@ -37,14 +38,14 @@ void UpdateDestructibleObjectEffects_pal(u8 *moby) {
         if(moby_get_hit(moby,0x4010000,0) && !state->enabled) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
-        moby[0xa8]=255;
+        moby->hit_slot=255;
         break;
     case 2: {
         int skip = g_explode_skip_flag;
         part_explode_object_into_pieces_pal(moby,g_explode_piece_lifetimes,g_explode_piece_spin,g_explode_piece_speeds,63,0,skip,0,65535,255,0);
         PlayMobySound(0,0,moby);
-        SpawnExplosion_pal(moby+0x10,0,25,20,20,20,45,1,0.75f,20.0f,1,1,0,0);
-        { u16 *flags=(u16 *)(moby+0x34);
+        SpawnExplosion_pal(moby->position,0,25,20,20,20,45,1,0.75f,20.0f,1,1,0,0);
+        { u16 *flags=(u16 *)&moby->flags;
           *flags |= 0x41;
           state->timer=25; }
         moby_l00_spawn_child(moby,0xf40,0);

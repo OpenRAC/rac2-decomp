@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0041EC50, the PAL copy of func_L05_00419F10: the same C, where the speed scale becomes 0.02, the sprite lifetime 50 and the sprite gravity is scaled by 1.44. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int BurstVector __attribute__((mode(TI)));
 extern float g_sprite_burst_speed_min __attribute__((sda));
@@ -24,7 +25,7 @@ extern int FloatToInt(float);
 
 /* Emits count pairs of sprites (func_002C2210) at a jittered pos, each heading along
    the direction to D_L05_001B96C0 turned by a random angle about the up axis. */
-void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, char *owner)
+void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *owner)
 {
     float dir[4], midpoint[4], toward[4], up[4], half[4];
     int i, sign;
@@ -34,7 +35,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, char *ow
     *(BurstVector *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    if (*(int *)(*(char **)(owner + 0x68) + 0x30)) {
+    if (*(int *)(owner->pvars + 0x30)) {
         g_sprite_burst_speed_min = 0.1f;
         g_sprite_burst_speed_max = 6.0f;
         g_sprite_burst_lift_min = 2.0f;

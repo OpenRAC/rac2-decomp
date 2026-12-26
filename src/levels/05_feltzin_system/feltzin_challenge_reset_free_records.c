@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* Built with -G8: the three small-data globals are reached through $gp in retail,
    the rest of the file's symbols are addressed absolutely. */
@@ -143,7 +144,7 @@ void feltzin_challenge_reset_free_records(void)
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */
-int feltzin_target_damage(char *obj, int flag)
+int feltzin_target_damage(Moby *obj, int flag)
 {
     char *attached;
     float *health;
@@ -153,8 +154,8 @@ int feltzin_target_damage(char *obj, int flag)
     int ret = 0;
 
     hit_source = moby_get_hit(obj, (char *)0x230000, 0);
-    *(unsigned char *)(obj + 0xA8) = 0xFF;
-    vars = *(char **)(obj + 0x68);
+    obj->hit_slot = 0xFF;
+    vars = obj->pvars;
     attached = *(char **)(vars + 0x10);
     health = *(float **)(vars + 0x0);
     if (attached != 0) {
@@ -166,10 +167,10 @@ int feltzin_target_damage(char *obj, int flag)
             gfx_start_color_fade(obj, attached);
         }
         *health = *health - *(float *)(hit_source + 0x2C);
-        if (*(short *)(obj + 0xAA) != 0xB73) {
+        if (obj->oclass != 0xB73) {
             snd_play_from_class_bank(0xD, 0, obj, 0xFBF);
             if (math_random_int_below(3) == 0) {
-                if (*(short *)(obj + 0xAA) == 0x10F5) {
+                if (obj->oclass == 0x10F5) {
                     snd_play_from_class_bank(1, 0, obj, 0x10F5);
                 } else {
                     snd_play_from_class_bank(0xB, 0, obj, 0xFBF);
@@ -178,20 +179,20 @@ int feltzin_target_damage(char *obj, int flag)
         }
         if (*health <= 0.0f) {
             *health = 0.0f;
-            if (*(short *)(obj + 0xAA) == 0x10F5) {
-                space_explosion_emit_burst(obj + 0x10, 0, 0x19, 0, 0, 0x1E, 0, 1, 0.8f);
-            } else if (*(short *)(obj + 0xAA) == 0x111A) {
-                space_explosion_emit_burst(obj + 0x10, 0, 0xF, 0, 0, 0x1E, 0, 0, 2.0f);
-                burst_pos[0] = *(float *)(obj + 0x10) + math_random_float_range(1.5f, -1.5f);
-                burst_pos[1] = *(float *)(obj + 0x14) + math_random_float_range(1.5f, -1.5f);
-                burst_pos[2] = *(float *)(obj + 0x18) + math_random_float_range(1.5f, -1.5f);
+            if (obj->oclass == 0x10F5) {
+                space_explosion_emit_burst(obj->position, 0, 0x19, 0, 0, 0x1E, 0, 1, 0.8f);
+            } else if (obj->oclass == 0x111A) {
+                space_explosion_emit_burst(obj->position, 0, 0xF, 0, 0, 0x1E, 0, 0, 2.0f);
+                burst_pos[0] = obj->position[0] + math_random_float_range(1.5f, -1.5f);
+                burst_pos[1] = obj->position[1] + math_random_float_range(1.5f, -1.5f);
+                burst_pos[2] = obj->position[2] + math_random_float_range(1.5f, -1.5f);
                 space_explosion_emit_burst(burst_pos, 0, 0xF, 0, 0, 0x1E, 0, 0, 2.0f);
-                burst_pos[0] = *(float *)(obj + 0x10) + math_random_float_range(1.5f, -1.5f);
-                burst_pos[1] = *(float *)(obj + 0x14) + math_random_float_range(1.5f, -1.5f);
-                burst_pos[2] = *(float *)(obj + 0x18) + math_random_float_range(1.5f, -1.5f);
+                burst_pos[0] = obj->position[0] + math_random_float_range(1.5f, -1.5f);
+                burst_pos[1] = obj->position[1] + math_random_float_range(1.5f, -1.5f);
+                burst_pos[2] = obj->position[2] + math_random_float_range(1.5f, -1.5f);
                 space_explosion_emit_burst(burst_pos, 0, 0xF, 0, 0, 0x1E, 0, 0, 2.0f);
             } else {
-                part_spawn_shockwave_burst(obj + 0x10, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
+                part_spawn_shockwave_burst(obj->position, 0, 0x32, 0x1E, 0x1E, 0x1E, 0x28, 1, 1, 0, 0, 0.75f);
             }
             if (g_feltzin_challenge_data == 0) {
                 space_drop_random_bonus(obj, 1, 5);

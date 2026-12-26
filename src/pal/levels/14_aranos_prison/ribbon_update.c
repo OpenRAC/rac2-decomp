@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_ribbon_l14_core_color __attribute__((sda));
 extern int g_ribbon_l14_halo_color __attribute__((sda));
 extern void FastVecAdd(void *, void *, void *);
@@ -35,15 +36,15 @@ extern char g_ribbon_buffers[][0x280];
 /* Moves the ribbon's head to the object's position, eases its height and adds it to the
    head; when the state is dirty, refreshes the newest four points of the ribbon's row from
    the shape table and queues the draw callback. On the first update it resets the state. */
-void ribbon_update_pal(char *moby)
+void ribbon_update_pal(Moby *moby)
 {
-    RibbonOwnerState *ribbon = *(RibbonOwnerState **)(moby + 0x68);
+    RibbonOwnerState *ribbon = moby->pvars;
     float up[4] __attribute__((aligned(16)));
     char *path;
     int count;
     int i;
 
-    qcopy(&ribbon->pos, moby + 0x10);
+    qcopy(&ribbon->pos, moby->position);
     qcopy(&ribbon->next, &ribbon->pos);
     ribbon->height += (6.0f - ribbon->height) * 0.08400001f + 12.0f;
     up[0] = 0;
@@ -65,10 +66,10 @@ void ribbon_update_pal(char *moby)
         gfx_add_draw_callback_third(gfx_draw_ribbon_pair_pal, moby);
     }
 
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         ribbon->dirty = 0;
         ribbon->handle = gfx_add_point_light((float *)&ribbon->pos, 0.0f, 0.0f, 0);
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
         ribbon->count = g_ribbon_l14_segment_count;
         ribbon->coreColor = g_ribbon_l14_core_color;
         ribbon->haloColor = g_ribbon_l14_halo_color;

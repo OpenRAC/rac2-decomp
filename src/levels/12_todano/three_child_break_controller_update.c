@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
@@ -19,19 +20,19 @@ extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
 extern void DeleteMoby(void *);
 
 /* Waits for three linked mobys to be ready, lifts them all, then blows them up together and counts the break as saved progress. */
-void three_child_break_controller_update(u8 *self)
+void three_child_break_controller_update(Moby *self)
 {
-    u8 *state = *(u8 **)(self + 0x68);
+    u8 *state = self->pvars;
     float vec[4];
     int ready;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0: {
         u16 id;
 
-        self[0x20] = 1;
-        *(float *)(state + 0x10) = *(float *)(self + 0x18);
-        id = *(u16 *)(self + 0xB2);
+        self->state = 1;
+        *(float *)(state + 0x10) = self->position[2];
+        id = (u16)self->uid;
         if (g_object_flags.flags[(s16)id])
             goto Destroy0;
         {
@@ -60,7 +61,7 @@ Destroy0:
             }
         }
         if (ready)
-            self[0x20] = 2;
+            self->state = 2;
         break;
     }
     case 4: {
@@ -69,14 +70,14 @@ Destroy0:
         u8 *base = g_moby_list_start;
 
         *(float *)(state + 0xC) += 0.0013888889225199819f;
-        *(float *)(self + 0x18) += *(float *)(state + 0xC);
+        self->position[2] += *(float *)(state + 0xC);
         child_ids = (int *)state;
         for (i = 0; i < 3; i++) {
             if (child_ids[i] != -1)
                 *(float *)((child_ids[i] << 8) + (u32)base + 0x18) += *(float *)(state + 0xC);
         }
-        if (*(float *)(state + 0x10) + 8.0f < *(float *)(self + 0x18))
-            self[0x20] = 5;
+        if (*(float *)(state + 0x10) + 8.0f < self->position[2])
+            self->state = 5;
         break;
     }
     case 2:
@@ -90,9 +91,9 @@ Destroy0:
         u16 id;
 
         if (fast_dec_word_timer(state + 0x14)) {
-            *(int *)(self + 0x98) = 0;
-            *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
-            vec_scale_to_length(vec, self + 0xC0, -0.10000000894f);
+            self->collision = 0;
+            self->flags = (self->flags | 0x41) & 0xEFFF;
+            vec_scale_to_length(vec, self->rot_rows, -0.10000000894f);
             part_spawn_masked_debris(self, 63, vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             child_ids = (int *)state;
             for (i = 0; i < 3; i++, child_ids++) {
@@ -104,7 +105,7 @@ Destroy0:
                     DeleteMoby(g_moby_list_start + (*child_ids << 8));
                 }
             }
-            id = *(u16 *)(self + 0xB2);
+            id = (u16)self->uid;
             if (id & 1) {
                 u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
                 u8 packed = *counter;
@@ -146,7 +147,7 @@ Destroy0:
                 DeleteMoby(base + (*(int *)state << 8));
             }
         }
-        id = *(u16 *)(self + 0xB2);
+        id = (u16)self->uid;
         if (id & 1) {
             u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
             u8 packed = *counter;

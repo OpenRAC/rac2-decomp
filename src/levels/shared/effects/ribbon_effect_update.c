@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern char g_str_ribbon_error_a[], g_str_ribbon_error_b[];
@@ -60,7 +61,7 @@ extern float g_ripple_fade_duration __attribute__((sda));
 extern void gfx_draw_ripple_grid(void);
 
 /* Updates moby class 1067, a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near. */
-void ribbon_effect_update(char *obj) {
+void ribbon_effect_update(Moby *obj) {
     Object *moby = (Object *)obj;
     Data *data = moby->data;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
@@ -71,7 +72,7 @@ void ribbon_effect_update(char *obj) {
     } buffer;
     if (data->valid == -1) {
         STUB_printf(g_str_ribbon_error_a);
-        STUB_printf(g_str_ribbon_error_b, *(short *)(obj + 0xB2));
+        STUB_printf(g_str_ribbon_error_b, obj->uid);
         DeleteMoby(obj);
     }
     switch (moby->state) {
@@ -106,10 +107,10 @@ void ribbon_effect_update(char *obj) {
         float sphere[4];
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        *(Quad *)sphere = *(Quad *)(obj + 0x10);
+        *(Quad *)sphere = *(Quad *)obj->position;
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj + 0x10, g_hero_l06_position) < 80.0f) {
+        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect, obj);
         }
@@ -130,10 +131,10 @@ void ribbon_effect_update(char *obj) {
         data->effect = -1;
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        buffer.q = *(Quad *)(obj + 0x10);
+        buffer.q = *(Quad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj + 0x10, g_hero_l06_position) < 80.0f &&
+        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_l06_draw_ribbon_effect, obj);
         break;
@@ -142,7 +143,7 @@ void ribbon_effect_update(char *obj) {
 }
 
 /* Updates moby class 2208, another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing. */
-void ribbon_effect_update_variant(char *obj) {
+void ribbon_effect_update_variant(Moby *obj) {
     Object *moby = (Object *)obj;
     Data *data = moby->data;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
@@ -153,7 +154,7 @@ void ribbon_effect_update_variant(char *obj) {
     } buffer;
     if (data->valid == -1) {
         STUB_printf(g_str_ripple_error_a);
-        STUB_printf(g_str_ripple_error_b, *(short *)(obj + 0xB2));
+        STUB_printf(g_str_ripple_error_b, obj->uid);
         DeleteMoby(obj);
     }
     switch (moby->state) {
@@ -188,10 +189,10 @@ void ribbon_effect_update_variant(char *obj) {
         float sphere[4];
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        *(Quad *)sphere = *(Quad *)(obj + 0x10);
+        *(Quad *)sphere = *(Quad *)obj->position;
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj + 0x10, g_hero_l06_position) < 80.0f) {
+        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f) {
             if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_draw_ripple_grid, obj);
         }
@@ -212,10 +213,10 @@ void ribbon_effect_update_variant(char *obj) {
         data->effect = -1;
         sphere_radius = data->radius * 0.5f;
         half_height = (float)data->count * data->step * 0.5f;
-        buffer.q = *(Quad *)(obj + 0x10);
+        buffer.q = *(Quad *)obj->position;
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + sphere_radius * sphere_radius);
-        if (fast_vec_dist(obj + 0x10, g_hero_l06_position) < 80.0f &&
+        if (fast_vec_dist(obj->position, g_hero_l06_position) < 80.0f &&
             (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_draw_ripple_grid, obj);
         break;

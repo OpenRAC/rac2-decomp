@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern double g_fade_in_param_c __attribute__((sda));
 extern double g_fade_in_param_b __attribute__((sda));
@@ -13,10 +13,10 @@ extern char *moby_l00_spawn_child(void *, int, int);
 extern void DeleteMoby(void *);
 
 /* Moby class 4871 update. Waits for a hit, then plays its effect and sound (PAL: its own object-explode helper). */
-void hit_trigger_update_pal(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void hit_trigger_update_pal(Moby *moby) {
+    unsigned char *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -25,7 +25,7 @@ void hit_trigger_update_pal(unsigned char *moby) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, moby);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_fade_in_param_a, &g_fade_in_param_b, &g_fade_in_param_c, 0xFFFF, 0, g_level_effect_param, 0,

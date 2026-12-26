@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -8,8 +8,8 @@ extern int *g_ship_path_table[];
 extern int list_is_key_missing(int);
 
 /* Finds the lane point closest to a position and copies it to the output. */
-void lane_find_nearest_point(char *obj, char *out, char *pos, int flag) {
-    char *slots = *(char **)(obj + 0x68) + 0x2A0;
+void lane_find_nearest_point(Moby *obj, char *out, char *pos, int flag) {
+    char *slots = obj->pvars + 0x2A0;
     float best = 30000.0f;
     int i;
 

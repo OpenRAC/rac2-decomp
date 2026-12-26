@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_hero_prev_position[];
 extern u8 g_hero_l12_state_records[];
 extern s32 func_315148();
@@ -22,22 +23,21 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_unlocked_item_flags MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern u8 g_requirement_queue[];
-extern u8 *CreateMoby(int);
 extern char *GetLocalizedString(int);
 extern s32 *g_path_zone_table[];
 extern s32 point_in_path_xy(void *, void *, s32);
 
 /* Re-arms the measured two-slot primitive after the counter step. */
-void joint_pair_advance_counter_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void joint_pair_advance_counter_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     u16 counter;
 
     gfx_update_color_fade_pal(moby, vars + 0x50);
     moby_update_eased_node(moby, vars + 0x6C0, 1, 0.0432f, 0.43200004f);
     moby_update_eased_node(moby, vars + 0x640, 0, 0.0432f, 0.43200004f);
-    counter = *(u16 *)(moby + 0x96);
+    counter = moby->state_time;
     if (counter <= 0xFFFE)
-        *(u16 *)(moby + 0x96) = counter + 1;
+        moby->state_time = counter + 1;
 }
 
 

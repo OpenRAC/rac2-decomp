@@ -1,6 +1,7 @@
 #include "names.h"
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "common.h"
+#include "structs/moby.h"
 extern void path_sample_position(char *, int, float *, float *, int, float);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -50,9 +51,9 @@ void InitializePathMobyGroup(int group)
     entry = g_group_l06_id_lists[group];
     reverse = count - 1;
     do {
-        char *moby = (char *)&g_moby_l06_table[*entry & 0x7FFF];
+        Moby *moby = (char *)&g_moby_l06_table[*entry & 0x7FFF];
         float position;
-        state = *(char **)(moby + 0x68);
+        state = moby->pvars;
         *(float *)(state + 0x14) = (reciprocal * (1.0f / 60.0f)) *
                                   math_random_float_range(*(float *)(state + 8), *(float *)(state + 0xC));
         *(float *)(state + 0x18) = (reciprocal * 0.0002777777845f) *
@@ -75,25 +76,25 @@ void InitializePathMobyGroup(int group)
         *(int *)(state + 0x48) = math_random_int_range(g_spawn_timer_min, g_spawn_timer_max);
         *(float *)(state + 0x4C) = math_random_angle();
         *(float *)(state + 0x50) = math_random_signed_float_range(g_spawn_spin_min, g_spawn_spin_max) * 0.0002908882452f;
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(unsigned short *)(moby + 0x32) = 0xFF;
+        moby->state = 1;
+        moby->draw_dist = 0xFF;
         *(int *)(state + 0x54) = -1;
         last = moby;
     } while ((short)*entry++ >= 0);
 }
 
 /* Advance a moving object's path and keep its spacing from the next object. */
-void UpdatePathMobySpacing(char *moby)
+void UpdatePathMobySpacing(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *next;
     float phase, pathPosition;
     int length;
     path_sample_position(*(char **)(state + 0x30), *(int *)(state + 0x40),
-                 (float *)(moby + 0x10), (float *)(moby + 0xF0), 0, *(float *)(state + 0x10));
+                 moby->position, moby->rot, 0, *(float *)(state + 0x10));
     phase = FastAddRotations(*(float *)(state + 0x4C), *(float *)(state + 0x50));
     *(float *)(state + 0x4C) = phase;
-    *(float *)(moby + 0x18) += g_bob_l06_amplitude * FastSin(phase);
+    moby->position[2] += g_bob_l06_amplitude * FastSin(phase);
     length = **(int **)(state + 0x30);
     pathPosition = *(float *)(state + 0x10) + *(float *)(state + 0x14);
     *(float *)(state + 0x10) = pathPosition;

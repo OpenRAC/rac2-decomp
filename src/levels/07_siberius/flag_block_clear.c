@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -45,17 +46,17 @@ extern f32 g_lift_state[];
 extern void swing_update_yaw(u8 *a0, f32 x);
 
 /* Starts the swinging turret: switches to state 2, picks which way to turn toward the player and aims it. */
-void turret_start_swinging(u8 *moby)
+void turret_start_swinging(Moby *moby)
 {
     u8 *pvars;
     f32 side;
 
     func_3109C8(moby, 2, -1);
-    pvars = *(u8 **)(moby + 0x68);
-    *(u8 *)(moby + 0x7F) = 0;
+    pvars = moby->pvars;
+    moby->unk_7F = 0;
     *(f32 *)(pvars + 0x20) = (f32)*(s16 *)(pvars + 0x24);
-    side = func_2E5360(func_2E49C8(g_lift_state[0x20] - *(f32 *)(moby + 0x10),
-                                g_lift_state[0x21] - *(f32 *)(moby + 0x14)),
+    side = func_2E5360(func_2E49C8(g_lift_state[0x20] - moby->position[0],
+                                g_lift_state[0x21] - moby->position[1]),
                     *(f32 *)(pvars + 0x60));
     if (side > 0.0f) {
         *(f32 *)(pvars + 0x54) = -1.5707964f;
@@ -160,9 +161,9 @@ void boss_reset_with_children(SibNode *moby)
 /* func_L07_003F7968 is defined in L07_003F7968-g32.c. */
 
 /* Returns the boss's current attack mode. */
-u8 *boss_get_attack_mode(u8 *moby)
+u8 *boss_get_attack_mode(Moby *moby)
 {
-    return *(u8 **)(*(u8 **)(moby + 0x68) + 0x420);
+    return *(u8 **)(moby->pvars + 0x420);
 }
 
 /* func_L07_003F7BF0 is defined in L07_003F7BF0-g8.c. */
@@ -220,33 +221,33 @@ extern SibRec128 *g_shooter_mount_table;
 extern void anim_start_blended(u8 *a0, s32 a1, s32 a2, s32 a3);
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
-void boss_select_idle_anim(u8 *moby)
+void boss_select_idle_anim(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     if (*(u32 *)(vars + 0x420) == 0) {
-        if (*(u8 *)(moby + 0x43) != 2) {
+        if (moby->next_seq != 2) {
             anim_start_blended(moby, 2, 0, 10);
         }
         return;
     }
-    if (*(u8 *)(moby + 0x43) != 8) {
+    if (moby->next_seq != 8) {
         anim_start_blended(moby, 8, 0, 10);
     }
 }
 
 /* Picks the boss's attack animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
-void boss_select_attack_anim(u8 *moby)
+void boss_select_attack_anim(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     if (*(u32 *)(vars + 0x420) == 0) {
-        if (*(u8 *)(moby + 0x43) != 3) {
+        if (moby->next_seq != 3) {
             anim_start_blended(moby, 3, 0, 10);
         }
         return;
     }
-    if (*(u8 *)(moby + 0x43) != 9) {
+    if (moby->next_seq != 9) {
         anim_start_blended(moby, 9, 0, 10);
     }
 }
@@ -256,10 +257,10 @@ extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 extern void UpdateCuboidTriggeredMoby(u8 *a0);
 
 /* Updates the object with the standard code, unless a global flag is set, in which case it only marks the object. */
-void moby_update_unless_paused(u8 *moby)
+void moby_update_unless_paused(Moby *moby)
 {
     if (g_moby_update_inhibit_flag != 0) {
-        *(u16 *)(moby + 0x34) |= 0x2;
+        moby->flags |= 0x2;
         return;
     }
     UpdateCuboidTriggeredMoby(moby);
@@ -348,9 +349,9 @@ typedef struct {
 
 /* Walks the id list of each of the object's three groups, stopping at the first id with no
    entity; the walk itself does nothing. */
-void group_walk_entities(u8 *moby)
+void group_walk_entities(Moby *moby)
 {
-    GroupState *pvars = *(GroupState **)(moby + 0x68);
+    GroupState *pvars = moby->pvars;
     s32 i;
     u16 *id_ptr;
     u8 *entity;
@@ -415,11 +416,11 @@ extern void func_2E4DD8(void *, void *);
 extern void func_2E47F8(void *, void *, void *);
 
 /* Turns the stored path points into world positions using the object's own matrix and position, and saves them for its record. */
-void path_upload_points_to_world(u8 *moby, s32 index)
+void path_upload_points_to_world(Moby *moby, s32 index)
 {
     f32 matrix[16];
     f32 end_point[4];
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     s32 *dest;
     u8 *record;
     f32 radius;
@@ -430,8 +431,8 @@ void path_upload_points_to_world(u8 *moby, s32 index)
     record = g_shooter_path_table + *(s32 *)(state + 0xBC) * 0x30;
     dest = g_path_l07_table[**(s32 **)(record + 0x3C)];
     *dest = 0;
-    func_2E4DD8(matrix, moby + 0xC0);
-    qcopy(matrix + 12, moby + 0x10);
+    func_2E4DD8(matrix, moby->rot_rows);
+    qcopy(matrix + 12, moby->position);
     matrix[15] = 1.0f;
     for (i = 0; (g_path_points[index] + i)->w == 1.0f; i++) {
         func_2E47F8(dest + 4 + i * 4, g_path_points[index] + i, matrix);
@@ -457,11 +458,11 @@ extern void euler_rotation_basis(u8 *a, u8 *b);
 extern void moby_update_attached_transforms(u8 *a, u8 *b);
 
 /* Builds the object's matrix from its angles, then updates its attached record. */
-void moby_build_matrix(u8 *moby)
+void moby_build_matrix(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
-    euler_rotation_basis(moby + 0xC0, moby + 0xF0);
+    euler_rotation_basis(moby->rot_rows, moby->rot);
     moby_update_attached_transforms(moby, vars + 0x1B0);
 }
 

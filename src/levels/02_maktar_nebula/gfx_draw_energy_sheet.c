@@ -12,6 +12,7 @@
    it separates the U-destination copy from the V-source set. That live length is what gives the
    V source $s7 and the U destination $fp. Direct loads do not: they also move the lui+lw. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     float vertex[4][4];
@@ -36,14 +37,14 @@ extern void draw_world_quad(void *, void *, int);
 
 /* Draws a glowing energy sheet made of thin slices, with its colors blending
    between two tints. */
-void gfx_draw_energy_sheet(char *actor) {
+void gfx_draw_energy_sheet(Moby *actor) {
     SurfacePacket packet[2];
     typedef struct { float weights[2]; } BlendWeights;
     BlendWeights blend;
     BlendWeights calculated __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     int i, slice, count;
     float step;
     unsigned int *tint;

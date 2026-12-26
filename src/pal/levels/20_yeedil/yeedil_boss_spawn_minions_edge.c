@@ -3,6 +3,7 @@
  * delay scale 60.0f becomes 50.0f, its base 1200 becomes 1000, and the spawn call
  * is PAL's own. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_yeedil_no_minions_flag __attribute__((sda));
 extern char *g_path_point_tables[];
@@ -18,12 +19,12 @@ extern int coll_test_point(void *, int, void *, float);
 extern u8 *trooper_spawn_from_free_slot_pal(void *, int, const float *);
 
 /* Every so often tries to place new helper enemies at random spots along the edge of the arena, four at a time or six when the boss is angry. (PAL: 50 Hz timings) */
-void yeedil_boss_spawn_minions_edge_pal(char *object)
+void yeedil_boss_spawn_minions_edge_pal(Moby *object)
 {
     /* Interpolation, ground probing and collision use the complete quadword,
      * including the fourth lane even though this controller edits only XYZ. */
     float point[4] __attribute__((aligned(16)));
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *polygon;
     float rate, interval;
     int requested, attempts, spawned;
@@ -32,7 +33,7 @@ void yeedil_boss_spawn_minions_edge_pal(char *object)
 
     if (*(int *)(state + 0x182C) <= 0 && g_yeedil_no_minions_flag == 0)
         return;
-    if (*(u8 *)(object + 0x95) == 5)
+    if (object->behavior == 5)
         return;
     if (group_count_live_members(*(int *)(state + 0x23C)) != 0)
         return;

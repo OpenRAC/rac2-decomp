@@ -1,6 +1,7 @@
 #include "names.h"
 /* Uses -g to preserve the measured line-label padding before four divisions. */
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_game_flag_table[];
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern u8 *g_snivelak_target __attribute__((sda));
@@ -10,7 +11,6 @@ extern void SetMobyAndGroupsEnabled(u8 *, int);
 extern void DeleteMoby(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(u8 *, u8 *);
 extern void FastMemSet(void *, int, int);
 extern void snivelak_copy_position_pair_after_setup(u8 *);
@@ -27,15 +27,16 @@ extern void snivelak_play_voice_cues(u8 *);
 extern int weapon_select_aim_target(u8 *, int, void *, void *, float, float);
 
 /* Initializes the boss hierarchy and applies damage, phase changes and speech. */
-void UpdateSnivelakBossDamage(u8 *moby)
+void UpdateSnivelakBossDamage(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
-    u8 *child, *attacker, *damage;
+    u8 *state = moby->pvars;
+    Moby *child;
+    u8 *attacker, *damage;
     u8 **arms;
     u8 *speech;
     int i, threshold, sound;
     float quantum, amount, divisor;
-    if (!moby[0x20]) {
+    if (!moby->state) {
         if (g_game_flag_table[0x83] == 2) {
             SetMobyAndGroupsEnabled(moby, 0);
             DeleteMoby(g_moby_instance_table[0] + *(int *)(state + 0x174) * 256);
@@ -58,23 +59,23 @@ void UpdateSnivelakBossDamage(u8 *moby)
             child = CreateMoby(0x7e8);
             if (child) {
                 moby_init_child_from_parent(child, moby);
-                *(unsigned short *)(child + 0x34) |= 0x4100;
+                child->flags |= 0x4100;
                 *arms = child;
             }
         }
         {
             int bodyIndex = *(int *)(state + 0x174);
             u8 *pool = g_moby_instance_table[0];
-            float initialHeight = *(float *)(moby + 0x18);
+            float initialHeight = moby->position[2];
             g_snivelak_target = 0;
             *(float *)(state + 0x264) = initialHeight;
             *(u8 **)(state + 0x1f0) = pool + bodyIndex * 256;
         }
-        *(unsigned short *)(moby + 0x34) |= 0x4000;
+        moby->flags |= 0x4000;
         *(unsigned short *)(*(u8 **)(state + 0x1f0) + 0x34) |= 0x4000;
-        *(unsigned short *)(moby + 0x32) = 500;
+        moby->draw_dist = 500;
         *(unsigned short *)(*(u8 **)(state + 0x1f0) + 0x32) = 500;
-        *(unsigned short *)(moby + 0x34) |= 0x400;
+        moby->flags |= 0x400;
         FastMemSet(speech, 0, 48);
         *(int *)(state + 0x350) = 0;
         *(int *)(state + 0x354) = -1;
@@ -86,14 +87,14 @@ void UpdateSnivelakBossDamage(u8 *moby)
             SetMobyAndGroupsEnabled(moby, 1);
         } else SetMobyAndGroupsEnabled(moby, 0);
     }
-    if (!moby[0x95] || moby[0x95] == 5) return;
+    if (!moby->behavior || moby->behavior == 5) return;
     damage = moby_get_hit(moby, 0x10000, 0);
     if (!damage) damage = moby_get_hit(*(u8 **)(state + 0x1f0), 0x10000, 0);
     if (!damage) damage = moby_get_hit(*(u8 **)(state + 0x238), 0x10000, 0);
     if (!damage) damage = moby_get_hit(*(u8 **)(state + 0x23c), 0x10000, 0);
     if (damage) {
         *(float *)(damage + 0x2c) *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
-        if (moby[0x95] == 3) *(float *)(damage + 0x2c) *= 0.333f;
+        if (moby->behavior == 3) *(float *)(damage + 0x2c) *= 0.333f;
         attacker = *(u8 **)(damage + 0x20);
         if (attacker && *(short *)(attacker + 0xaa) != 0xea7) {
             *(float *)(damage + 0x2c) *= 0.2f;
@@ -102,7 +103,7 @@ void UpdateSnivelakBossDamage(u8 *moby)
         else gfx_start_color_fade((int)moby, (char *)(state + 0x50));
         amount = moby_update_aim_target_strength(moby, damage);
         ApproachValue((float *)(state + 0x20), 0.0f, amount);
-        if (g_snivelak_target && moby[0x95] != 3 && *(float *)(state + 0x20) < *(float *)(state + 0x248)) {
+        if (g_snivelak_target && moby->behavior != 3 && *(float *)(state + 0x20) < *(float *)(state + 0x248)) {
             divisor = IntToFloat(g_snivelak_divisor);
             quantum = (float)*(short *)(state + 0x24);
             quantum /= divisor;
@@ -131,7 +132,7 @@ void UpdateSnivelakBossDamage(u8 *moby)
         }
     }
     snivelak_play_voice_cues(moby);
-    moby[0xa8] = 255;
+    moby->hit_slot = 255;
     (*(u8 **)(state + 0x1f0))[0xa8] = 255;
     (*(u8 **)(state + 0x238))[0xa8] = 255;
     (*(u8 **)(state + 0x23c))[0xa8] = 255;

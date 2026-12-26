@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_00418768, the PAL copy of func_L00_00413870: the same C, where the step is scaled by 1.2f for 50 Hz. */
 extern float g_wave_line_scroll_step __attribute__((sda));
@@ -11,9 +11,9 @@ extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void wave_line_draw_ribbon(char *, int, int, int, int);
 
 /* Scrolls the wave line texture and draws its two ribbons (PAL: 1.2x scroll step). */
-void wave_line_draw_effect_pal(char *object)
+void wave_line_draw_effect_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float scroll = *(float *)(state + 0x14) - g_wave_line_scroll_step * 1.2f;
 
     *(float *)(state + 0x14) = scroll;

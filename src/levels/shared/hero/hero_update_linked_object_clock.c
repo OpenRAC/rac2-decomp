@@ -1,7 +1,5 @@
-typedef unsigned char u8;
-typedef signed int s32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_movement_mode_fields[];
 
@@ -148,9 +146,9 @@ void hero_sync_linked_object_clock(void)
 /* updates the resident selection and index after validating the selected table entry */
 void hero_select_anim_frame(s32 selected, s32 index) {
     if (selected >= 0) {
-        u8 *object = g_hero_state_object_view.object;
-        s32 offset = object[0x43] * 4;
-        u8 *table = *(u8 **)(object + 0x24);
+        Moby *object = g_hero_state_object_view.object;
+        s32 offset = object->next_seq * 4;
+        u8 *table = object->pclass;
         u8 *entry = *(u8 **)(table + offset + 0x48);
         if (index < entry[0x10]) {
             g_hero_state_object_view.selected = selected;
@@ -185,29 +183,29 @@ void hero_set_anim_mode(int value)
 void hero_clear_objects_flag_bit(void)
 {
     char *hero = g_hero_state_object_flags_base;
-    char *obj;
+    Moby *obj;
     int i;
 
     obj = *(char **)(hero + 3096);
-    *(unsigned short *)(obj + 52) &= 0xFFFE;
+    obj->flags &= 0xFFFE;
 
     for (i = 0; i < 7; i++) {
         obj = *(char **)(hero + 4640 + i * 80);
         if (obj != 0)
-            *(unsigned short *)(obj + 52) &= 0xFFFE;
+            obj->flags &= 0xFFFE;
         obj = *(char **)(hero + 4644 + i * 80);
         if (obj != 0)
-            *(unsigned short *)(obj + 52) &= 0xFFFE;
+            obj->flags &= 0xFFFE;
         obj = *(char **)(hero + 4648 + i * 80);
         if (obj != 0)
-            *(unsigned short *)(obj + 52) &= 0xFFFE;
+            obj->flags &= 0xFFFE;
     }
 
     if (1) {
         char *heroBlock = g_hero_state_object_flags_base;
         obj = *(char **)(heroBlock + 4892);
         if (obj != 0)
-            *(unsigned short *)(obj + 52) &= 0xFFFE;
+            obj->flags &= 0xFFFE;
     }
 
     if (1) {
@@ -216,7 +214,7 @@ void hero_clear_objects_flag_bit(void)
             heroBlock = g_hero_state_object_flags_base;
             obj = *(char **)(heroBlock + 6244);
             if (obj != 0)
-                *(unsigned short *)(obj + 52) &= 0xFFFE;
+                obj->flags &= 0xFFFE;
         }
     }
 
@@ -226,15 +224,15 @@ void hero_clear_objects_flag_bit(void)
             heroBlock = g_hero_state_object_flags_base;
             obj = *(char **)(heroBlock + 4880);
             if (obj != 0)
-                *(unsigned short *)(obj + 52) |= 0x41;
+                obj->flags |= 0x41;
             heroBlock = g_hero_state_object_flags_base;
             obj = *(char **)(heroBlock + 4884);
             if (obj != 0)
-                *(unsigned short *)(obj + 52) |= 0x41;
+                obj->flags |= 0x41;
             heroBlock = g_hero_state_object_flags_base;
             obj = *(char **)(heroBlock + 4892);
             if (obj != 0)
-                *(unsigned short *)(obj + 52) |= 0x41;
+                obj->flags |= 0x41;
         }
     }
 
@@ -245,7 +243,7 @@ void hero_clear_objects_flag_bit(void)
             char *heroBlock2 = g_hero_state_object_flags_base;
             obj = *(char **)(heroBlock2 + 4640);
             if (obj != 0)
-                *(unsigned short *)(obj + 52) |= 0x41;
+                obj->flags |= 0x41;
         }
     }
 }

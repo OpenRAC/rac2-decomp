@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L19_00427570, the PAL copy of func_L19_00421E80: the same behaviour, where the first
    countdown becomes ((x + 60) * 5 + 2) / 6 and its 60 becomes 50. The division's trap check keeps
    stores from crossing it, so the setup here runs in field order. */
-typedef unsigned char u8;
 /* The resident position is copied as a complete 16-byte vector elsewhere. */
 extern float g_hero_position[4];
 typedef struct { u8 prefix[0x160]; float strength; u8 unknown164[4]; int ticks,mode; } CameraShakeView;
@@ -17,10 +18,10 @@ extern float math_fabs(float);
 extern void part_spawn_dust_puffs(void *);
 
 /* Trigger the rise, wait and fall cycle while maintaining the attached effects. */
-void rise_slam_object_update_pal(u8 *moby)
+void rise_slam_object_update_pal(Moby *moby)
 {
-    char *vars=*(char **)(moby+0x68);
-    switch(moby[0x20]) {
+    char *vars=moby->pvars;
+    switch(moby->state) {
     case 0:
         *(int *)(vars+0x0C)=0;
         *(float *)(vars+0x10)=0.55f;
@@ -53,9 +54,9 @@ void rise_slam_object_update_pal(u8 *moby)
         *(float *)(vars+0x24)+=(float)(60-*(int *)(vars+0x1C))*0.25f;
         break;
     case 3:
-        if (*(float *)(moby+0x18)<*(float *)(vars+8)) moby_set_state(moby,4,-1);
+        if (moby->position[2]<*(float *)(vars+8)) moby_set_state(moby,4,-1);
         *(float *)(vars+0x24)+=1.5f;
-        math_step_value_toward_target((float *)(moby+0x18),(float *)(vars+0x0C),
+        math_step_value_toward_target(&moby->position[2],(float *)(vars+0x0C),
             *(float *)(vars+8)-20.0f,*(float *)(vars+0x14),99999.0f,*(float *)(vars+0x10));
         break;
     case 4:
@@ -65,9 +66,9 @@ void rise_slam_object_update_pal(u8 *moby)
             g_hero_l19_state_block.ticks=20;
             g_hero_l19_state_block.mode=0;
         }
-        if (math_fabs((*(float *)(moby+0x18)-*(float *)(vars+8))+*(float *)(vars+0x28))<0.03f)
+        if (math_fabs((moby->position[2]-*(float *)(vars+8))+*(float *)(vars+0x28))<0.03f)
             moby_set_state(moby,5,-1);
-        math_step_value_toward_target((float *)(moby+0x18),(float *)(vars+0x0C),
+        math_step_value_toward_target(&moby->position[2],(float *)(vars+0x0C),
             *(float *)(vars+8)-*(float *)(vars+0x28),99999.0f,*(float *)(vars+0x18),*(float *)(vars+0x10));
         break;
     case 5:

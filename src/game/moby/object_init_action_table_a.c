@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Functions of 0032EB28.c whose retail body reaches its resident object through $gp
    (`addiu $v0,$gp,-0x16C8`). A file named *-g8.c is built with -G8 (config/cflags.txt),
@@ -44,11 +44,11 @@ extern void gfx_draw_shockwave_ring(void *);
 extern void part_draw_spinning_billboard_pair(void *, void *, int, float);
 extern float g_ring_effect_draw_limit __attribute__((sda));
 /* Draws the ring effect while it is small and draws its trail while it is active. */
-void part_draw_ring_effect_and_trail(char *owner)
+void part_draw_ring_effect_and_trail(Moby *owner)
 {
     char *data;
     gfx_append_vu1_preset_c();
-    data = *(char **)(owner + 0x68);
+    data = owner->pvars;
     if (*(float *)(data + 0x64) < g_ring_effect_draw_limit)
         gfx_draw_shockwave_ring(owner);
     if (*(int *)(data + 0x78))
@@ -96,9 +96,9 @@ extern void SweepMobyArcProbe(void *);
 extern void vehicle_settle_on_ground(void *);
 
 /* Speeds up or slows down the vehicle and moves it forward by that speed. It then updates its corners, ground probes and ground contact. */
-void vehicle_update_speed_and_move(char *object)
+void vehicle_update_speed_and_move(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     float value;
     int flag;
     char buffer[16];
@@ -114,12 +114,12 @@ void vehicle_update_speed_and_move(char *object)
 
     flag = g_vehicle_steer_active_flag;
     value = *(float *)(data + 0x58) * 25.0f;
-    *(float *)(object + 0x48) = value;
+    object->anim_speed = value;
     if (flag == 0)
-        *(float *)(object + 0x48) = value + (g_vehicle_steer_damping + g_vehicle_steer_damping);
+        object->anim_speed = value + (g_vehicle_steer_damping + g_vehicle_steer_damping);
 
-    vec_scale_to_length(buffer, object + 0xC0, *(float *)(data + 0x58));
-    FastVecAdd(object + 0x10, object + 0x10, buffer);
+    vec_scale_to_length(buffer, object->rot_rows, *(float *)(data + 0x58));
+    FastVecAdd(object->position, object->position, buffer);
     BuildObjectBasisVectors(object);
     SweepMobyArcProbe(object);
     vehicle_settle_on_ground(object);

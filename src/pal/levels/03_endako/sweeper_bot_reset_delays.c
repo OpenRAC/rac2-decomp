@@ -1,11 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L03_004224D0, the PAL copy of func_L03_0041D128: the same C, where scale func_31BA30(0x28, 0x32); lit 0x6 becomes 0x5; rename func_31BA30 becomes func_002A7820. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef int s32;
 
 extern int math_random_int_range(int a, int b);
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
@@ -102,20 +99,20 @@ extern L03VoiceState g_music_state;
 
 /* walks moby's stream, asking func_002A7820 for the value it stores at +0x2D8
  * of every record whose halfword at +0xAA is 0xFF3 */
-void sweeper_bot_reset_delays_pal(u8 *moby) {
+void sweeper_bot_reset_delays_pal(Moby *moby) {
     StreamEntry *entry;
     StreamEntry *cursor;
-    u8 *record;
+    Moby *record;
 
-    if (moby[0x21] == 0xFF) return;
-    entry = (StreamEntry *)g_entity_id_lists[moby[0x21]];
+    if (moby->group == 0xFF) return;
+    entry = (StreamEntry *)g_entity_id_lists[moby->group];
     if (entry == 0) return;
     cursor = entry;
     do {
         record = g_moby_record_base + ((cursor->raw & 0x7FFF) << 8);
-        if (*(signed char *)(record + 0x20) >= 0) {
-            if (*(short *)(record + 0xAA) == 0xff3) {
-                u8 *owner = *(u8 **)(record + 0x68);
+        if ((signed char)record->state >= 0) {
+            if (record->oclass == 0xff3) {
+                u8 *owner = record->pvars;
 
                 *(int *)(owner + 0x2D8) = (((int)(math_random_int_range(0x28, 0x32)) * 5 + 2) / 6);
             }

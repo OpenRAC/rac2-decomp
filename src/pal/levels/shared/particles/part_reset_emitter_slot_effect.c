@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_float_range(float a, float b);
 extern float g_emitter_vertex_offsets[][4][137][4];
 extern float g_emitter_vertex_speeds[][4][137];
@@ -17,10 +18,10 @@ extern void vec_clear_128(void *);
 
 /* Clears the four emitters' 137 vectors of the object's slot, gives each a random speed, and
    starts the emitters around the object's position with random fades and lifetimes. */
-void part_reset_emitter_slot_effect_pal(char *obj)
+void part_reset_emitter_slot_effect_pal(Moby *obj)
 {
-    int *state = *(int **)(obj + 0x68);
-    char *position = obj + 0x10;
+    int *state = obj->pvars;
+    char *position = obj->position;
     int i, j;
     float *emitter_pos;
 

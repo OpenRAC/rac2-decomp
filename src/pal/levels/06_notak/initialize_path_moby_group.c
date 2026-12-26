@@ -2,6 +2,7 @@
 /* func_PAL_L06_00401AA0, the PAL copy of func_L06_003FDEB8: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state (((int)({e}) * 5 + 2) / 6); rewrap func_002A7820(D_L06_001AFC58, D_L06_001AFC5C). */
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_float_range(float, float);
 extern unsigned short *g_group_l06_id_lists[];
 typedef struct { char prefix[0x68]; char *state; char tail[0x94]; } PathMoby;
@@ -46,9 +47,9 @@ void initialize_path_moby_group_pal(int group)
     entry = g_group_l06_id_lists[group];
     reverse = count - 1;
     do {
-        char *moby = (char *)&g_moby_l06_table[*entry & 0x7FFF];
+        Moby *moby = (char *)&g_moby_l06_table[*entry & 0x7FFF];
         float position;
-        state = *(char **)(moby + 0x68);
+        state = moby->pvars;
         *(float *)(state + 0x14) = (reciprocal * (0.020000001f)) *
                                   math_random_float_range(*(float *)(state + 8), *(float *)(state + 0xC));
         *(float *)(state + 0x18) = (reciprocal * 0.00040000002f) *
@@ -71,8 +72,8 @@ void initialize_path_moby_group_pal(int group)
         *(int *)(state + 0x48) = (((int)(math_random_int_range(g_spawn_timer_min, g_spawn_timer_max)) * 5 + 2) / 6);
         *(float *)(state + 0x4C) = math_random_angle();
         *(float *)(state + 0x50) = math_random_signed_float_range(g_spawn_spin_min, g_spawn_spin_max) * 0.0003490659f;
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(unsigned short *)(moby + 0x32) = 0xFF;
+        moby->state = 1;
+        moby->draw_dist = 0xFF;
         *(int *)(state + 0x54) = -1;
         last = moby;
     } while ((short)*entry++ >= 0);

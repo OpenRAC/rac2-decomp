@@ -1,5 +1,6 @@
 /* func_PAL_L01_003D8528, the PAL copy of func_L01_003D4270: the same C, where rename func_L00_002D70A0 becomes func_PAL_L00_002D7850. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Own unit: retail's PRE leaves the `!active && d->state` arm's load in place,
  * which takes gcse on the unsplit flow graph (tools/compiler/README.md). */
@@ -57,12 +58,12 @@ extern int fast_bsphere_check(void *, float);
 #define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
 
 /* Camera trigger area: while the hero is inside it and its conditions are clear, it overrides the camera (or points it at a target), and gives the camera back when the hero leaves. */
-void trigger_area_effect_update_pal(char *moby)
+void trigger_area_effect_update_pal(Moby *moby)
 {
     float pos[4] __attribute__((aligned(16)));
     float rot[4];
     int clear = 1;
-    TriggerData *vars = *(TriggerData **)(moby + 0x68);
+    TriggerData *vars = moby->pvars;
     int active = IsPointInCuboid(g_hero_position, vars->volume);
     Pool *slot;
 

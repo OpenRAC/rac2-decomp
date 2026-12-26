@@ -1,5 +1,6 @@
 /* func_L16_00418E38: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Per-segment tuning tables (three entries each), read $gp-relative through explicit SDATA
    views: the blend limits in degrees and the blend gains per second, then the weight above
@@ -23,17 +24,17 @@ extern char *part_spawn_blast_effect_moby(char *, char *, char *, f32);
 extern s32 coll_sweep_from_object(char *, char *, f32, u32, s32, s32, s32, f32, f32);
 
 /* Blends three motion segments and finishes with the object's destruction effect. */
-void snivelak_curved_projectile_update(char *self) {
+void snivelak_curved_projectile_update(Moby *self) {
     char delta[16] __attribute__((aligned(16)));
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     char *current;
     char *next;
     f32 *weight, *rate;
     f32 *w;
     s32 i;
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
-        qcopy(self + 16, vars);
+        qcopy(self->position, vars);
         i = 0;
         current = vars;
         next = vars + 16;
@@ -48,18 +49,18 @@ void snivelak_curved_projectile_update(char *self) {
                               D_L16_001B1C50_gp[i] * 0.01666666753590107f);
             FastVecSub(delta, next, current);
             FastVecScale(delta, delta, *weight);
-            FastVecAdd(self + 16, self + 16, delta);
+            FastVecAdd(self->position, self->position, delta);
         }
         EmitSnivelakFallingParticles(self);
         if (moby_get_hit(self, 0x10000, 0)) {
-            SpawnExplosion(self + 16, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 1.0f, 20.0f);
+            SpawnExplosion(self->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 1.0f, 20.0f);
             DeleteMoby(self);
-        } else if (*(f32 *)(vars + 0x48) >= 1.0f || (*(f32 *)(vars + 0x44) >= 0.5f && coll_test_point(self + 16, 0, self, 0.5f)))
+        } else if (*(f32 *)(vars + 0x48) >= 1.0f || (*(f32 *)(vars + 0x44) >= 0.5f && coll_test_point(self->position, 0, self, 0.5f)))
             moby_set_state(self, 1, -1);
         break;
     case 1:
     {
-        char *endPosition = self + 16;
+        char *endPosition = self->position;
         FastVecSub(delta, g_camera_l16_position, endPosition);
         vec_scale_to_length(delta, delta, 1.0f);
         part_spawn_blast_effect_moby(self, endPosition, delta, 0.0f);

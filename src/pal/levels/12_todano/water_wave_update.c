@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_0038C940, the PAL copy of func_L12_00389BC0: the same C, where wrap state[5] (({e}) * 8.0f). */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float rows[4][4]; } TodanoMatrix;
 extern TodanoMatrix g_water_wave_matrix __attribute__((sda));
@@ -43,11 +44,11 @@ extern float FastSin(float);
 /* func_L12_00389988 is defined in L12_00389988-g64.c. */
 
 /* Updates the Todano water surface: sets up the wave offsets, then animates the wave matrix and draws it when the hero is near. */
-void water_wave_update_pal(unsigned char *moby)
+void water_wave_update_pal(Moby *moby)
 {
-    float *wave_state = *(float **)(moby + 0x68);
+    float *wave_state = moby->pvars;
     float wave_a, wave_b, wave_c, wave_d;
-    int row_count, state_id = moby[0x20];
+    int row_count, state_id = moby->state;
     float *vec;
     switch (state_id) {
     case 0:
@@ -59,8 +60,8 @@ void water_wave_update_pal(unsigned char *moby)
         wave_state[9] = 1.25f;
         wave_state[10] = 1.5f;
         wave_state[11] = 1.75f;
-        moby[0x20] = 1;
-        moby[0x30] = 255;
+        moby->state = 1;
+        moby->update_dist = 255;
         if (matrixGP.rows[0][0] > 1000.0f) {
             vec = matrixGP.rows[0];
             row_count = 3;
@@ -103,7 +104,7 @@ void water_wave_update_pal(unsigned char *moby)
         wave_state[5] = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
         break;
     case 2:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 64.0f)
+        if (vec_distance_xy(moby->position, g_hero_position) < 64.0f)
             gfx_add_draw_callback_third(gfx_draw_water_wave_strips, moby);
         break;
     }

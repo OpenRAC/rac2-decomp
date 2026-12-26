@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 typedef unsigned int QuadWord __attribute__((mode(TI)));
@@ -28,7 +29,6 @@ extern float math_random_float_range(float, float);
 extern void draw_world_quad(char *, int, int);
 
 typedef int Vector128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(char *, char *, int);
@@ -170,14 +170,14 @@ extern int CollLine(void *, void *, int, void *, int);
 extern void spark_record_claim(char *, void *, int);
 extern void part_spawn_drifting_particles(char *);
 extern void beam_glow_sprites_update_owned(char *);
-extern void spark_records_update(char *);
+extern void spark_records_update(Moby *);
 extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
 
 /* Updates the wave line effect (moby class 4501). It follows the hero and its target, and lets go of its sound when it stops. */
-void wave_line_update(char *object)
+void wave_line_update(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char local[32];
     char *child;
     int code, index;
@@ -187,7 +187,7 @@ void wave_line_update(char *object)
         return;
     }
     FastVecScale(local, ((EffectHero *)g_hero_state)->ptr[2212] + 0xE0, 0.75f);
-    FastVecAdd(object + 0x10, &((EffectHero *)g_hero_state)->f[32], local);
+    FastVecAdd(object->position, &((EffectHero *)g_hero_state)->f[32], local);
     if (*(char **)(state + 0x20) != 0) {
         code = *(unsigned char *)(*(char **)(state + 0x20) + 0x20);
         if (code == 254)
@@ -204,7 +204,7 @@ void wave_line_update(char *object)
             }
         }
     }
-    if (*(unsigned char *)(object + 0x20) == 1) {
+    if (object->state == 1) {
         func_L00_00414018_1(object);
         UpdateWaveLineEffect(object);
     } else {
@@ -223,9 +223,9 @@ void wave_line_update(char *object)
 
 /* Clear both entry tables and reset the record state. */
 /* Clears the two point lists of the wave line effect and resets its counters. */
-void wave_line_reset_effect(char *object)
+void wave_line_reset_effect(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
 
     for (i = 0; i < 10; i++) {
@@ -260,24 +260,24 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
                         char *parent)
 {
     Vector128 direction[1], up[1], attachment[1], sphere[1], difference[1];
-    char *object = CreateMoby(0x139c /* moby class 5020 */);
+    Moby *object = CreateMoby(0x139c /* moby class 5020 */);
     ParentedSpawnState *state;
     SpawnObject *self;
     if (object != 0) {
         self = (SpawnObject *)object;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        object[0x20] = 0;
-        *(short *)(object + 0x32) = 0xff;
+        object->update_dist = 0xff;
+        object->state = 0;
+        object->draw_dist = 0xff;
         state = (ParentedSpawnState *)self->state;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
-        FastVecSub(direction, g_camera_l00_state + 0x140, object + 0x10);
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
+        FastVecSub(direction, g_camera_l00_state + 0x140, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         self->forward[3] = self->right[3] = self->up[3] = 0.0f;
         state->size = size;
         state->kind = kind;
@@ -296,8 +296,8 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
         state->parent = parent;
         qzero_nc(attachment);
         if (parent)
-            moby_transform_point_by_attachment(object, parent, object + 0x10, (char *)attachment);
-        qcopy(sphere, object + 0x10);
+            moby_transform_point_by_attachment(object, parent, object->position, (char *)attachment);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
@@ -309,7 +309,7 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
                 *(float *)(manager + 0x160) = 0.075f;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
                     state->flags = 1;
@@ -326,13 +326,13 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
 }
 
 /* Forwards the cached sub-object into the pair update when it is present, then releases the handle pair or re-arms the module callback. */
-void parented_explosion_update(char *object)
+void parented_explosion_update(Moby *object)
 {
-    char *handle = *(char **)(object + 0x68);
+    char *handle = object->pvars;
 
     if (*(int *)(handle + 0x3C) != 0)
-        func_00320DE0(object, *(int *)(handle + 0x3C), object + 0x10, object + 0xF0,
-                      object + 0x10, object + 0xF0);
+        func_00320DE0(object, *(int *)(handle + 0x3C), object->position, object->rot,
+                      object->position, object->rot);
 
     if (func_002EDD78(handle) == 0) {
         func_002EDD78(handle + 4);
@@ -463,7 +463,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vector *position, float size, float of
 char *explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     Vector128 direction[1], up[1], sphere[1], difference[1];
-    char *object = CreateMoby(0x139d /* moby class 5021 */);
+    Moby *object = CreateMoby(0x139d /* moby class 5021 */);
     SpawnState *state;
     SpawnObject *self;
     char *camera;
@@ -471,19 +471,19 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
     if (object != 0) {
         self = (SpawnObject *)object;
         state = self->state;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
         camera = g_camera_l00_state + 0x140;
-        FastVecSub(direction, camera, object + 0x10);
+        FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         self->forward[3] = self->right[3] = self->up[3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
@@ -498,7 +498,7 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
         state->control = control;
         state->flags = flags;
         state->size = size;
-        qcopy(sphere, object + 0x10);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
@@ -510,7 +510,7 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
@@ -529,9 +529,9 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
 
 
 /* Releases the object's cached handle pair when free and otherwise re-arms the module's tick callback. */
-void explosion_update(char *object)
+void explosion_update(Moby *object)
 {
-    char *handle = *(char **)(object + 0x68);
+    char *handle = object->pvars;
 
     if (func_002EDD78(handle) == 0) {
         func_002EDD78(handle + 4);
@@ -662,27 +662,27 @@ void gfx_draw_jittered_billboard_quad_copy(Vector *position, float size, float o
 char *spark_effect_spawn(Vector128 *position, int kind, char *parent)
 {
     Vector128 direction[1], up[1];
-    char *object = CreateMoby(0x139E /* moby class 5022 */);
+    Moby *object = CreateMoby(0x139E /* moby class 5022 */);
     if (object != 0) {
         SpawnObject *self = (SpawnObject *)object;
         AttachedSpawnState *state = (AttachedSpawnState *)self->state;
-        char *first = object + 0x10;
+        char *first = object->position;
         char *second;
         char *third;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
         qcopy(first, position);
-        *(float *)(object + 0x1c) = 1.0f;
-        second = object + 0xc0;
+        object->position[3] = 1.0f;
+        second = object->rot_rows;
         FastVecSub(direction, g_camera_l00_state + 0x140, first);
         vec_scale_to_length(direction, direction, 1.0f);
         gravity_get_up_direction(first, (char *)up, 1);
         qcopy(second, direction);
-        third = object + 0xd0;
+        third = object->rot_rows[1];
         FastVecCross(third, second, up);
         vec_scale_to_length(third, third, 1.0f);
-        FastVecCross(object + 0xe0, third, second);
+        FastVecCross(object->rot_rows[2], third, second);
         self->forward[3] = self->right[3] = self->up[3] = 0.0f;
         state->life = 60;
         state->kind = kind;
@@ -725,10 +725,10 @@ void part_spawn_drifting_particles(char *object)
    object's position or to an offset from its parent, advances the two angle triples (faster
    while the timer runs), blends point between start and end, and releases the record when
    its release timer expires after the main timer. */
-void spark_records_update(char *object)
+void spark_records_update(Moby *object)
 {
     Vector delta, transformed, offset;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
 
     for (i = 0; i < 24; ++i) {
@@ -743,7 +743,7 @@ void spark_records_update(char *object)
         record->start.v[2] += math_random_float_range(-0.1f, 0.1f);
         FastVecSub(&delta, &record->end, &record->start);
         if (*(int *)(state + 4) == 0) {
-            qcopy(&record->start, object + 0x10);
+            qcopy(&record->start, object->position);
         } else {
             offset.word = 0;
             offset.v[0] = -0.15f;
@@ -836,7 +836,7 @@ void effect_init_transform_record(char *record)
 char *blue_explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     Vector128 direction[1], up[1], sphere[1], difference[1];
-    char *object = CreateMoby(0x139f /* moby class 5023 */);
+    Moby *object = CreateMoby(0x139f /* moby class 5023 */);
     SpawnState *state;
     SpawnObject *self;
     char *camera;
@@ -844,19 +844,19 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
     if (object != 0) {
         self = (SpawnObject *)object;
         state = self->state;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
         camera = g_camera_l00_state + 0x140;
-        FastVecSub(direction, camera, object + 0x10);
+        FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         self->forward[3] = self->right[3] = self->up[3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
@@ -871,7 +871,7 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
         state->control = control;
         state->flags = flags;
         state->size = size;
-        qcopy(sphere, object + 0x10);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
@@ -883,7 +883,7 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
@@ -902,9 +902,9 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
 
 
 /* Tests the handle cached in the object and, while the handle reports itself already released, drops the next sub-handle, otherwise runs the object's destroy helper. */
-void explosion_release_handle(char *object)
+void explosion_release_handle(Moby *object)
 {
-    char *handle = *(char **)(object + 104);
+    char *handle = object->pvars;
 
     if (func_00282978_5(handle) == 0)
         func_00282978_5(handle + 4);
@@ -916,15 +916,15 @@ void explosion_release_handle(char *object)
 
 /* Runs the destroy helper once the child's status goes negative; otherwise re-arms the module callback
    when the timer at 0x3C is zero or the sphere test accepts the record at 0x30. */
-void effect_with_child_update(char *object)
+void effect_with_child_update(Moby *object)
 {
-    char *handle = *(char **)(object + 0x68);
+    char *handle = object->pvars;
     char *child = *(char **)(handle + 0x44);
 
     if (child != 0 && *(signed char *)(child + 0x20) < 0) {
         func_00310440(object);
     } else if (*(float *)(handle + 0x3C) == 0.0f ||
-               fast_bsphere_check(handle + 0x30, (float)*(short *)(object + 0x32)) != 0) {
+               fast_bsphere_check(handle + 0x30, (float)object->draw_dist) != 0) {
         func_002E6EF8(ref_L00_004195C8_00, object);
     }
 }
@@ -933,11 +933,11 @@ void effect_with_child_update(char *object)
 
 
 /* Marks the object as started and raises the high bit of its flag word, once. */
-void effect_moby_start(char *object)
+void effect_moby_start(Moby *object)
 {
-    if (*(unsigned char *)(object + 0x20) == 0) {
-        *(unsigned char *)(object + 0x20) = 1;
-        *(unsigned short *)(object + 0x34) |= 0x800;
+    if (object->state == 0) {
+        object->state = 1;
+        object->flags |= 0x800;
     }
 }
 

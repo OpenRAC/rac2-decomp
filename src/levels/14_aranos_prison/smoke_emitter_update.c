@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -45,15 +46,15 @@ typedef struct {
    and color ramped over that count; once the count is done it moves to state 3. State 3 claims a
    sound slot if self does not own one and keeps spawning at the end rate until triggered. */
 /* Updates the moby of class 2829: a smoke-like particle emitter that builds up, bursts, then trickles. */
-void smoke_emitter_update(char *self)
+void smoke_emitter_update(Moby *self)
 {
-    Emitter *st = *(Emitter **)(self + 0x68);
+    Emitter *st = self->pvars;
     Vec pos;
     Vec vel;
     Vec tmp;
     float rate;
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
         st->trigger = 0.0f;
         st->rate_start = 2.0f;
@@ -110,13 +111,13 @@ void smoke_emitter_update(char *self)
             rate *= 0.016666668f;
             st->accum += rate;
             while (st->accum > 1.0f) {
-                char *src = self + 0x10;
+                char *src = self->position;
 
                 qcopy(&pos, src);
                 qcopy(&vel, g_identity_l14_matrix);
                 qcopy(&tmp, g_identity_l14_matrix);
                 tmp.f[0] += 1.1f;
-                matrix_mul_vec3(&tmp, &tmp, self + 0xC0);
+                matrix_mul_vec3(&tmp, &tmp, self->rot_rows);
                 FastVecAdd(&pos, &pos, &tmp);
                 a = FastTweenColor(st->color[0], st->color[2], math_random_float_range(0.0f, 1.0f));
                 color = FastTweenColor(FastTweenColor(st->color[1], st->color[3], math_random_float_range(0.0f, 1.0f)), a,
@@ -136,7 +137,7 @@ void smoke_emitter_update(char *self)
                     vel.f[2] += math_random_float_range(-st->spread[2], 0.0f);
                     rotation = st->rotation;
                 }
-                matrix_mul_vec3(&vel, &vel, self + 0xC0);
+                matrix_mul_vec3(&vel, &vel, self->rot_rows);
                 part_spawn_spinning_particle(&pos, &vel, color, value, life, st->size, 0, rotation, 2, -1, 0);
                 st->accum -= 1.0f;
             }
@@ -163,11 +164,11 @@ void smoke_emitter_update(char *self)
                 int value;
                 float life;
 
-                qcopy(&pos, self + 0x10);
+                qcopy(&pos, self->position);
                 qcopy(&vel, g_identity_l14_matrix);
                 qcopy(&tmp, g_identity_l14_matrix);
                 tmp.f[0] += 1.1f;
-                matrix_mul_vec3(&tmp, &tmp, self + 0xC0);
+                matrix_mul_vec3(&tmp, &tmp, self->rot_rows);
                 FastVecAdd(&pos, &pos, &tmp);
                 color = FastTweenColor(st->color[1], st->color[3], math_random_float_range(0.0f, 1.0f));
                 value = color & 0xFFFFFF;
@@ -177,7 +178,7 @@ void smoke_emitter_update(char *self)
                 vel.f[1] += math_random_float_range(0.0f, st->spread[1] * 2.0f);
                 vel.f[2] += math_random_float_range(-st->spread[2], 0.0f);
                 life *= 1.5f;
-                matrix_mul_vec3(&vel, &vel, self + 0xC0);
+                matrix_mul_vec3(&vel, &vel, self->rot_rows);
                 part_spawn_spinning_particle(&pos, &vel, color, value, life, st->size, 0, 0.0f, 2, -1, 0);
                 st->accum -= 1.0f;
             }

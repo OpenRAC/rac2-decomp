@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
 /* Integer and FP arguments retain their order within the EE ABI register banks. */
@@ -21,10 +22,10 @@ extern float g_cam_blend_end_rotation[4] MACRO_ADDR;
 extern float g_cam_blend_start_offset[4] MACRO_ADDR;
 extern float g_cam_blend_end_offset[4] MACRO_ADDR;
 /* Blends the camera smoothly from its start view to the target view over time and applies the result. */
-void BlendCameraPose(char *object)
+void BlendCameraPose(Moby *object)
 {
     BlendWorkspace local;
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     float startAngle,endAngle,startLength,endLength,startHeight,endHeight,angle,length;
     float *position;
     if (*(int *)(state+4)==-1) return;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 #ifndef RAC2_T_V4_002AE8C0
 #define RAC2_T_V4_002AE8C0
@@ -33,7 +33,7 @@ extern GameState g_hero_state;
    reaches addiu/lq/sq, and -g for the two nops in front of the division. */
 void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed, float slopeLimit)
 {
-    char *obj = objectPtr;
+    Moby *obj = objectPtr;
     char *st = statePtr;
     Quadword *pos;
     float nextPos[4];
@@ -46,20 +46,20 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
         *(short *)(st + 0x2A) = math_random_int_range(*(short *)(st + 0x2C), *(short *)(st + 0x2E));
         *(short *)(st + 0x28) = 1;
     } else {
-        StepAngleTowardTarget((float *)(obj + 0xF8), 0, *(float *)(st + 0x24), *(float *)(st + 0x18));
+        StepAngleTowardTarget(&obj->rot[2], 0, *(float *)(st + 0x24), *(float *)(st + 0x18));
         if (FastDecTimer(st + 0x2A) != 0)
             *(short *)(st + 0x28) = 0;
     }
-    pos = (Quadword *)(obj + 0x10);
+    pos = (Quadword *)obj->position;
     *(Quadword *)nextPos = *pos;
-    nextPos[0] = nextPos[0] + FastCos(*(float *)(obj + 0xF8)) * *(float *)(st + 0x14);
-    nextPos[1] = nextPos[1] + FastSin(*(float *)(obj + 0xF8)) * *(float *)(st + 0x14);
+    nextPos[0] = nextPos[0] + FastCos(obj->rot[2]) * *(float *)(st + 0x14);
+    nextPos[1] = nextPos[1] + FastSin(obj->rot[2]) * *(float *)(st + 0x14);
     moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, 0, speed, *(float *)(st + 0x10), slopeLimit, 0.52359885f);
-    *(float *)(obj + 0x18) = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
+    obj->position[2] = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
     distance = vec_distance_xy((char *)pos, st);
     if (moveResult == 0 || *(float *)(st + 0x1C) < distance) {
-        *(float *)(st + 0x24) = fast_arc_tan(*(float *)(st + 0x0) - *(float *)(obj + 0x10),
-                                              *(float *)(st + 0x4) - *(float *)(obj + 0x14));
+        *(float *)(st + 0x24) = fast_arc_tan(*(float *)(st + 0x0) - obj->position[0],
+                                              *(float *)(st + 0x4) - obj->position[1]);
         *(short *)(st + 0x2A) = math_random_int_range(30, 90);
         *(short *)(st + 0x28) = 1;
     } else {
@@ -70,8 +70,8 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
         if (distance < limit) {
             ratio = distance / limit;
             *(float *)(st + 0x24) = math_move_angle_toward_target(*(float *)(st + 0x24),
-                    fast_arc_tan(*(float *)(obj + 0x10) - g_hero_state.pos[0],
-                                  *(float *)(obj + 0x14) - g_hero_state.pos[1]), ratio);
+                    fast_arc_tan(obj->position[0] - g_hero_state.pos[0],
+                                  obj->position[1] - g_hero_state.pos[1]), ratio);
         }
     }
 }

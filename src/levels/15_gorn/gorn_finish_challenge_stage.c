@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_base;
 extern char g_sound_state[];
 
@@ -26,9 +27,9 @@ extern void hero_set_state_value_c(int);
 extern void ResetGornStageCounters(void *);
 extern int request_begin_slot(int,int,int,int,int);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
-void gorn_finish_challenge_stage(char *moby, int stage_num)
+void gorn_finish_challenge_stage(Moby *moby, int stage_num)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *target_moby = g_moby_base + (*(int *)(vars + 0x20) << 8);
     GornData *data = *(GornData **)(target_moby + 0x68);
     int sound_id = data->id;

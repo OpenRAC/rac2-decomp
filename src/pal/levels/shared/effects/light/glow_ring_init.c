@@ -1,11 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int math_random_int_below(int);
 
 /* func_PAL_L04_003FA088, the PAL copy of func_L04_003F5F30: the same C, where the alpha steps take PAL's 50 Hz scale. */
-void glow_l04_ring_init_pal(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void glow_l04_ring_init_pal(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     float *phase;
     int *delay;
     int i;
@@ -43,15 +43,15 @@ extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x14]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow ring: moves four pulsing sprites around the ring, fading their colour, and spawns one particle for each. */
-void glow_ring_update_pal(unsigned char *moby)
+void glow_ring_update_pal(Moby *moby)
 {
-    GlowState *glow = *(GlowState **)(moby + 0x68);
+    GlowState *glow = moby->pvars;
     float point[4];
     float step[4];
     float src[4];
     int i;
 
-    *(Quadword *)src = *(Quadword *)(moby + 0x10);
+    *(Quadword *)src = *(Quadword *)moby->position;
     src[2] += 0.25f;
     FastVecSub(point, g_glow_ring_pulse_away_point, src);
     vec_scale_to_length(point, point, -0.3f);
@@ -78,8 +78,8 @@ void glow_ring_update_pal(unsigned char *moby)
 
 
 /* func_PAL_L04_003FD168, the PAL copy of func_L04_003F8FA0: the same C as func_PAL_L04_003FA088, every field four bytes lower. */
-void glow_ring_init_variant_pal(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void glow_ring_init_variant_pal(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     float *phase;
     int *delay;
     int i;

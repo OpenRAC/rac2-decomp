@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_003EAE90, the PAL copy of func_L00_003E6C10: the same C, where the
    fade threshold 38 becomes 32, the fade length is scaled to 50 Hz and 30/55 become 25/46.
@@ -37,7 +38,8 @@ void part_update_owned_effect_pal(char *owner)
 {
     Vector displacement, axis, velocity;
     Effect *record;
-    char *object, *data;
+    Moby *object;
+    char *data;
     float numerator, denominator, fraction, first, second, curve;
     int i;
 
@@ -73,9 +75,9 @@ interpolate:
             if (record->kind != 1)
                 FastVecAdd(record, &displacement, record);
             object = *(char **)(record->owner + 0x30);
-            data = *(char **)(object + 0x68);
+            data = object->pvars;
             record->phase = FastAddRotations(record->phase, record->spin);
-            if (*(unsigned char *)(object + 0x20) == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
+            if (object->state == 2 && *(int *)(data + 0x14) < 32 && record->kind != 2) {
                 record->state = 1;
                 record->duration = record->remaining = ((s32)(math_random_int_range(30, 45)) * 5 + 2) / 6;
                 record->sizeStart = record->size;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern short g_lock_on_param_c[] MACRO_ADDR;
 extern short g_lock_on_param_d[] MACRO_ADDR;
 extern short g_lock_on_param_h[] MACRO_ADDR;
@@ -28,9 +29,9 @@ extern int g_beam_ribbon_ints_a[];
 extern int g_beam_ribbon_ints_b[];
 /* Same family as func_0030A188 (RAC1 initialize_electric_water_bolt_effect). */
 /* Resets the twenty beam chain points to a straight line when the beam starts (level-specific version). */
-void InitializeBoltPointChain(char *moby) {
+void InitializeBoltPointChain(Moby *moby) {
     Vec delta, step;
-    Vec *vars = *(Vec **)(moby + 0x68);
+    Vec *vars = moby->pvars;
     int i;
     Vec *points;
     if (g_current_map_index == 1 && g_current_game_mode == 2) vars = g_beam_level_params_first;

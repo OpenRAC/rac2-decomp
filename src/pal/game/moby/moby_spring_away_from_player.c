@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_state[];
 extern char ref_0030E8A8_00[];
@@ -15,9 +16,9 @@ extern float math_spring_float_to_goal(void *, float, void *, float, float, floa
 extern int moby_move_and_collide(char *, float *, float, float, float, int);
 
 /* Pushes a springy object down when the player stands on it and lets it bounce back up. Keeps it above the floor (PAL copy). */
-void moby_spring_away_from_player_game_pal(char *obj)
+void moby_spring_away_from_player_game_pal(Moby *obj)
 {
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *hero = g_hero_state;
     short flag = *(short *)(hero + 0x202);
     float facing[4] __attribute__((aligned(16)));
@@ -37,18 +38,18 @@ void moby_spring_away_from_player_game_pal(char *obj)
 
     if (*(int *)(vars + 0x44) == 0 && flag == 0)
         return;
-    moby_get_facing_direction(obj + 0x10, facing);
+    moby_get_facing_direction(obj->position, facing);
     ground_gap = 0.0f;
-    FastVecSub(to_object, obj + 0x10, hero + 0x80);
+    FastVecSub(to_object, obj->position, hero + 0x80);
     projection = FastVecDot(to_object, facing);
     FastVecScale(along_up, facing, projection);
     FastVecSub(side_offset, to_object, along_up);
     height_along = FastVecLength(along_up);
     side_distance = FastVecLength(side_offset);
     FastVecScale(probe_below, facing, -2.5f);
-    FastVecAdd(probe_below, obj + 0x10, probe_below);
+    FastVecAdd(probe_below, obj->position, probe_below);
     FastVecScale(probe_above, facing, 0.5f);
-    FastVecAdd(probe_above, obj + 0x10, probe_above);
+    FastVecAdd(probe_above, obj->position, probe_above);
     if (CollLine(probe_above, probe_below, 2, 0, 0)) {
         qcopy(ground_point, ref_0030E8A8_00);
         mode = 0;
@@ -56,7 +57,7 @@ void moby_spring_away_from_player_game_pal(char *obj)
         mode = 1;
     }
     if (mode == 0) {
-        FastVecSub(push, ground_point, obj + 0x10);
+        FastVecSub(push, ground_point, obj->position);
         projection = FastVecDot(push, facing);
         FastVecScale(ground_along, facing, projection);
         ground_gap = FastVecLength(ground_along);
@@ -84,22 +85,22 @@ void moby_spring_away_from_player_game_pal(char *obj)
     moby_move_and_collide(obj, push, 0.5f, 0.4f, 0.0f, 0);
     if (mode == 0) {
         if (FastVecDot(ground_along, facing) > 0.0f) {
-            qcopy(obj + 0x10, ground_point);
+            qcopy(obj->position, ground_point);
             *(float *)(vars + 0x4C) = 0.0f;
         } else {
             new_speed = *(float *)(vars + 0x4C) - 0.0096000005f;
             *(float *)(vars + 0x4C) = new_speed;
             FastVecScale(push, facing, new_speed);
-            FastVecAdd(obj + 0x10, push, obj + 0x10);
-            FastVecSub(ground_to_object, ground_point, obj + 0x10);
+            FastVecAdd(obj->position, push, obj->position);
+            FastVecSub(ground_to_object, ground_point, obj->position);
             if (FastVecDot(ground_to_object, facing) > 0.0f) {
-                qcopy(obj + 0x10, ground_point);
+                qcopy(obj->position, ground_point);
                 *(float *)(vars + 0x4C) = 0.0f;
             }
         }
     } else {
         *(float *)(vars + 0x4C) -= 0.0096000005f;
         FastVecScale(push, facing, *(float *)(vars + 0x4C));
-        FastVecAdd(obj + 0x10, push, obj + 0x10);
+        FastVecAdd(obj->position, push, obj->position);
     }
 }

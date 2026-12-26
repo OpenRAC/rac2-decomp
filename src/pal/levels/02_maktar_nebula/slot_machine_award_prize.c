@@ -4,6 +4,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
 extern void FastVecAdd(void *, void *, void *);
@@ -43,9 +44,9 @@ extern u8 g_actor_match_key;
    one-shot (the flag at D_001A7A00 + 0x79, func_002E5E58, func_002B0A18 and D_L02_001A903C) and
    adds 300 to D_001A79F8. Modes 1, 3, 4 and 5 call func_002E5CF8 with 2 first, any other mode
    with 3. */
-void slot_machine_award_prize_pal(char *moby) {
+void slot_machine_award_prize_pal(Moby *moby) {
     static void *tab[] = { &&c1, &&c2, &&c3, &&c4, &&c5 };
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     float spawn_point[4];
     float offset[4];
     int ammo_item;

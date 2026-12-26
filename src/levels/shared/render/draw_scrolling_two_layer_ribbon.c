@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad98A __attribute__((mode(TI)));
 typedef union {
@@ -27,12 +28,12 @@ extern char g_camera_l05_position[];
 
 /* Draw two textured strips along the points, scrolling the wider strip's U coordinate. */
 /* Draws a two-layer scrolling ribbon through a list of points, one band at a time. */
-void DrawScrollingTwoLayerRibbon(char *obj, int count, Vec98A *points, int n)
+void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec98A *points, int n)
 {
     Ribbon98A inner, outer;
     Vec98A tangent, view, right, pos, thin, wide;
     int color = 0x80ff4000;
-    char *data = *(char **)(obj + 0x68);
+    char *data = obj->pvars;
     float u, v;
 
     if (*(int *)(data + 0x24))

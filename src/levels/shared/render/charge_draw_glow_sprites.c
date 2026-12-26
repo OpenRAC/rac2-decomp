@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float FastSin(float);
@@ -20,10 +21,10 @@ extern int g_item_ammo_counts[];
    func_L00_00410840) are transformed by the object, and each draws two sprites.
    The global loads pass the float phase store only under -fstrict-aliasing, and
    D_0018B068, far from $gp, is split into %hi/%lo by nosda as retail does. */
-void charge_draw_glow_sprites(char *object)
+void charge_draw_glow_sprites(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float fraction, size;
     int alpha, count, grade, i;
     unsigned int color;
@@ -40,8 +41,8 @@ void charge_draw_glow_sprites(char *object)
     grade = weapon_get_charge_grade(object);
     if (grade < count) count = grade;
     for (i = 0; i < count; i++) {
-        matrix_mul_vec3(position, g_charge_glow_offset_table[i], object + 0xc0);
-        FastVecAdd(position, object + 0x10, position);
+        matrix_mul_vec3(position, g_charge_glow_offset_table[i], object->rot_rows);
+        FastVecAdd(position, object->position, position);
         gfx_draw_billboard_quad(position, 11, color, 1, size, 0.0f, 0.0f);
         gfx_draw_billboard_quad(position, 11, 0x80808080, 1, size * 0.3f, 0.0f, 0.0f);
     }

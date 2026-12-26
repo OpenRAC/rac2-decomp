@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -22,9 +23,9 @@ extern void draw_world_quad(void *, void *, int);
    the vertex/face tables twice, with UVs scrolled and colours blended from the object's private
    phase values (+0x0/+0x4 for the blend, +0x8/+0xC for the scroll). The state words are cleared and
    then accumulated field by field; `face` is scoped to the loop block. */
-void DrawDoubleLayerQuadMesh(char *object) {
+void DrawDoubleLayerQuadMesh(Moby *object) {
     DrawPacket packet;
-    float *private = *(float **)(object + 0x68);
+    float *private = object->pvars;
     float blend;
     int j;
     packet.state[1] = GetEffectTextureDescriptor(g_effect_l26_texture_id);

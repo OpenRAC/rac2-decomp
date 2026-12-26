@@ -2,6 +2,7 @@
 /* Per-frame step over a ring of 35 entries of 0x40 bytes: now and then hands one entry to a
    helper, and now and then fires a second helper on it. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern int func_001163B0(void);
@@ -11,9 +12,9 @@ extern void part_spawn_white_flash(void *entry, void *next, int zero, float scal
 /* Each frame, about one time in seven starts a small effect at one live entry of the Lava Gun's
    35-entry ring, and about one time in 22 spawns a white flash there. The entry is picked from
    near the tail of the live ones. */
-void lava_gun_update_ring_entries(char *moby)
+void lava_gun_update_ring_entries(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int ring_head = *(int *)(vars + 0x48);
     int ring_count = *(int *)(vars + 0x44);
     int head_plus_two;

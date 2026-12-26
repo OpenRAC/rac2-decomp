@@ -1,15 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00425848 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef int s32;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -32,33 +29,33 @@ extern s32 fast_dec_word_timer(void *);
    when its payload has no timer; otherwise it counts one more frame */
 /* Per-frame update of a ribbon trail. It follows its start point, redraws the ribbon, and
    removes itself when it leaves the level or runs out of time. */
-void ribbon_trail_update(u8 *obj) {
+void ribbon_trail_update(Moby *obj) {
     TI128 loc[3];
-    u8 *vars = *(u8 **)(obj + 0x68);
-    TI128 *pos = (TI128 *)(obj + 0x10);
+    u8 *vars = obj->pvars;
+    TI128 *pos = (TI128 *)obj->position;
 
     *pos = **(TI128 **)(vars + 0x24);
     loc[0] = *pos;
     gravity_get_up_direction(pos, &loc[1], 1);
     loc[2] = *pos;
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
-        obj[0x20] = 1;
-        *(u16 *)(obj + 0x34) |= 0x41;
-        *(u16 *)(obj + 0x96) = math_random_int_below(0xFFFF);
+        obj->state = 1;
+        obj->flags |= 0x41;
+        obj->state_time = math_random_int_below(0xFFFF);
         break;
     case 1:
         trail_build_curve_points(obj);
         gfx_add_draw_callback_third((void *)trail_draw_ribbon, obj);
         break;
     }
-    if (*(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f
-        || *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f
-        || *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f
+    if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f
+        || obj->position[1] < 2.0f || obj->position[1] > 1021.0f
+        || obj->position[2] < 2.0f || obj->position[2] > 1021.0f
         || *(s32 *)(vars + 0x2C) == 0) {
         DeleteMoby(obj);
     } else {
-        u16 *cp = (u16 *)(obj + 0x96);
+        u16 *cp = (u16 *)&obj->state_time;
         *cp = *cp + 1;
         if (*cp > 0xFFFE) {
             *cp = 0;

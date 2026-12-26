@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* Defined in L11_004618C0-g8.c. */
 
@@ -13,8 +13,8 @@ extern float math_random_angle(void);
 extern int FloatToInt(float f12);
 
 /* Emits two coloured passes over each 16-byte entry. */
-void gfx_draw_orbiting_sparks(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void gfx_draw_orbiting_sparks(Moby *moby) {
+    char *vars = moby->pvars;
     float baseSize = 0.2f;
     float scaledSize;
     unsigned int colorA, colorB;
@@ -37,14 +37,14 @@ void gfx_draw_orbiting_sparks(char *moby) {
 /* func_L11_004702F0 is in L11_004618C0-state-g8.c ($gp height-control reads). */
 
 /* Wakes a moby from its first state and makes it visible and active. */
-void moby_wake_from_idle(unsigned char *moby) {
+void moby_wake_from_idle(Moby *moby) {
     unsigned short flags;
 
-    if (moby[0x20] != 0)
+    if (moby->state != 0)
         return;
-    flags = *(unsigned short *)(moby + 0x34);
-    moby[0x20] = 1;
-    *(unsigned short *)(moby + 0x34) = flags | 0x41;
+    flags = moby->flags;
+    moby->state = 1;
+    moby->flags = flags | 0x41;
 }
 
 /* func_L11_00472E10 lives in L11_00472E10-g8.c. */

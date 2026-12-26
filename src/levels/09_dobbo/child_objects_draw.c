@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern int fast_bsphere_check(void *, float);
 extern int g_track_entry_ids[];
@@ -36,14 +37,14 @@ void child_objects_draw(unsigned char *moby)
         int none_id = -1;
         int *table_slot = table;
         do {
-            char *child = (char *)track_find_farthest_entry(moby_bytes[0x21], table);
+            Moby *child = (char *)track_find_farthest_entry(moby_bytes[0x21], table);
             unsigned char *child_vars;
-            *table_slot = *(short *)(child + 0xB2);
+            *table_slot = child->uid;
             table_slot++;
-            qcopy(&sphere, child + 0x10);
+            qcopy(&sphere, child->position);
             sphere.f[3] = 4.0f;
-            if (fast_bsphere_check(&sphere, IntToFloat(*(short *)(child + 0x32))) != none_id) {
-                child_vars = *(unsigned char **)(child + 0x68);
+            if (fast_bsphere_check(&sphere, IntToFloat(child->draw_dist)) != none_id) {
+                child_vars = child->pvars;
                 if (*(int *)(child_vars + 0x42C) & 8)
                     gfx_draw_spinning_layered_quads(child);
                 if (*(int *)(child_vars + 0x42C) & 2)

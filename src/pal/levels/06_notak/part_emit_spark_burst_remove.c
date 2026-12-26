@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(void *, void *, void *);
 extern float math_fabs(float);
 extern float math_random_float_range(float, float);
@@ -44,7 +45,7 @@ extern char *cam_moby_create_pal(char *, int, int, int, char *, char *,
                            float *, int, float, float);
 
 /* Spawns a drifting debris particle for each bit set in the mask, with random speed and life. */
-void part_spawn_debris_mask_pal(char *object, int mask, void *offset, int color,
+void part_spawn_debris_mask_pal(Moby *object, int mask, void *offset, int color,
                       float speed_min, float speed_max,
                       float vertical_min, float vertical_max)
 {
@@ -66,8 +67,8 @@ void part_spawn_debris_mask_pal(char *object, int mask, void *offset, int color,
         FastVecAdd(velocity, velocity, offset);
         life = math_random_float_range(90.0f, 270.0f);
         size = math_random_float_range(10.0f, 20.0f);
-        particle = cam_moby_create_pal(object, 2, *(short *)(object + 0xAA), i,
-                                object + 0x10, object + 0xF0, velocity, shade,
+        particle = cam_moby_create_pal(object, 2, object->oclass, i,
+                                object->position, object->rot, velocity, shade,
                                 life, size);
         if (particle)
             *(unsigned short *)(particle + 0x34) |= 0x10;

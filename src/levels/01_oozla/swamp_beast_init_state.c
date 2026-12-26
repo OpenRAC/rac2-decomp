@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #define F(p,o) (*(float *)((u8 *)(p)+(o)))
 #define I(p,o) (*(int *)((u8 *)(p)+(o)))
@@ -23,23 +24,23 @@ extern float coll_probe_ground_height_below(void *,int,float);
 extern void *moby_spawn_linked_helper(u8 *,void *,u32,float,float);
 
 /* Sets up a swimming creature when it appears: fixes its water height, speeds, turn rates and starting animation. */
-void swamp_beast_init_state(u8 *object)
+void swamp_beast_init_state(Moby *object)
 {
-    u8 *state = *(u8 **)(object+0x68);
+    u8 *state = object->pvars;
     float height, scale, angularStep, movementStep;
     float acceleration, velocity, angularAcceleration, angularVelocity;
     int handle;
-    if (g_oozla_intro_stage == 0 && object[0x21] != 255) *P(state,0x33C) = 0;
+    if (g_oozla_intro_stage == 0 && object->group != 255) *P(state,0x33C) = 0;
     height = level_get_water_height();
     if (height > 0.0f) F(state,0x34C) = height;
     if (!(height > 0.0f) && g_oozla_intro_stage < 4) return;
     I(state,0x378) = 0;
-    if (object[0x21] != 255) {
+    if (object->group != 255) {
         *P(state,0x368) = 0;
         *P(state,0x36C) = -1;
         *P(state,0x370) = -1;
     }
-    qcopy((state+0x2D0), (object+0x10));
+    qcopy((state+0x2D0), object->position);
     state[0x48] = FloatToInt(10.0f);
     state[0x4A] = FloatToInt(8.0f);
     I(state,0xA8) = 5;
@@ -89,29 +90,29 @@ void swamp_beast_init_state(u8 *object)
         F(object,0x18) = F(state,0x34C) + -2.0f;
     }
     I(object,0x98) = 0;
-    if (object[0x43] != 4) anim_start_blended(object,4,0,2);
+    if (object->next_seq != 4) anim_start_blended(object,4,0,2);
     goto next;
 grounded:
-    F(object,0x18) = coll_probe_ground_height_below(object+0x10,0,0.5f);
+    F(object,0x18) = coll_probe_ground_height_below(object->position,0,0.5f);
     if (I(state,0x364) != -1)
         I(state,0x14C) = I(state,0x364);
     else
         I(state,0x14C) = I(state,0x30C);
-    object[0xBC] = 0;
+    object->unk_BC = 0;
     I(state,0x398) = I(state,0x394);
     F(state,0x39C) = F(state,0x388);
     moby_set_state(object,1,3);
-    if (object[0x43] != 0) anim_start_blended(object,0,0,2);
+    if (object->next_seq != 0) anim_start_blended(object,0,0,2);
 next:
     if (I(state,0x380) != -1) {
-        if (object[0x43] != 20) anim_start_blended(object,20,0,2);
+        if (object->next_seq != 20) anim_start_blended(object,20,0,2);
         I(state,0x14C) = I(state,0x30C);
         I(state,0x398) = I(state,0x390);
         F(state,0x39C) = F(state,0x388);
         moby_set_state(object,6,3);
     }
-    qcopy((state+0x200), (object+0x10));
-    moby_spawn_linked_helper(object,object+0x10,5,0.2f,2.0f);
+    qcopy((state+0x200), object->position);
+    moby_spawn_linked_helper(object,object->position,5,0.2f,2.0f);
     I(state,0x39C) = 0;
     I(state,0x398) = I(state,0x390);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L17_0041F478 has a unit of its own: retail's max.s needs -ffast-math, and its jump table
    is this unit's only .rodata. */
@@ -17,9 +18,10 @@ extern float IntToFloat(int);
 extern void STUB_printf(char *,...);
 /* Tracks up to five linked entities, syncs the target's position/rotation, and steps the
    target's timed state. */
-void UpdateLinkedMobyController(unsigned char *moby)
+void UpdateLinkedMobyController(Moby *moby)
 {
-    unsigned char *vars=*(unsigned char **)(moby+0x68),*target;
+    unsigned char *vars=moby->pvars;
+    Moby *target;
     Link *row=(Link *)(vars+0x18),*link;
     int active,id,bits,half;
     float factor;
@@ -27,10 +29,10 @@ void UpdateLinkedMobyController(unsigned char *moby)
         unsigned char *linked=(unsigned char *)entity_base_abs[0]+(*(int *)(vars+0x10)<<8);
         linked[0x20]=2;
         if(!flag_is_third_pending_set(moby)) {
-            unsigned short flags=*(unsigned short *)(moby+0x34);
-            *(int *)(moby+0x98)=0;
-            moby[0x31]=0;
-            *(unsigned short *)(moby+0x34)=flags|0x41;
+            unsigned short flags=moby->flags;
+            moby->collision=0;
+            moby->in_view=0;
+            moby->flags=flags|0x41;
             return;
         }
         *(int *)(vars+0x54)=-1;
@@ -40,7 +42,7 @@ void UpdateLinkedMobyController(unsigned char *moby)
     active=0;
     target=0;
     if(*(int *)(vars+0x10)!=-1)target=(unsigned char *)entity_base_abs[0]+(*(int *)(vars+0x10)<<8);
-    if((moby[0xb0]==0xff || !(g_moby_group_flags[moby[0xb0]+(g_current_map_index<<4)]&0x80)) && moby[0x20]!=0) {
+    if((moby->mission==0xff || !(g_moby_group_flags[moby->mission+(g_current_map_index<<4)]&0x80)) && moby->state!=0) {
         int i;
         link=row;
         for(i=0;i<5;++i,++link) {
@@ -63,15 +65,15 @@ clear_active:
 next_row:;
         }
     }
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0:
         if(target) {
-            *(unsigned short *)(vars+0x14)=*(unsigned short *)(target+0xaa);
-            *(float *)(vars+0x44)=IntToFloat(target[0x23]);
-            if(*(int *)(vars+8)&0x10)qcopy(moby+0x10,target+0x10);
-            else if(*(int *)(vars+8)&0x40)qcopy(target+0x10,moby+0x10);
-            if(*(int *)(vars+8)&0x20)qcopy(moby+0xf0,target+0xf0);
-            else if(*(int *)(vars+8)&0x80)qcopy(target+0xf0,moby+0xf0);
+            *(unsigned short *)(vars+0x14)=(u16)target->oclass;
+            *(float *)(vars+0x44)=IntToFloat(target->alpha);
+            if(*(int *)(vars+8)&0x10)qcopy(moby->position,target->position);
+            else if(*(int *)(vars+8)&0x40)qcopy(target->position,moby->position);
+            if(*(int *)(vars+8)&0x20)qcopy(moby->rot,target->rot);
+            else if(*(int *)(vars+8)&0x80)qcopy(target->rot,moby->rot);
         } else STUB_printf(g_str_l17_link_debug_a);
         { int i; unsigned char *diag;
         for(diag=(unsigned char *)row,i=0;i<5;++i,diag+=8) {
@@ -84,16 +86,16 @@ next_row:;
             } else STUB_printf(g_str_l17_link_debug_c,((char *)moby-entity_base_abs[0])>>8,i);
         }
         }
-        { float factor=*(float *)(*(char **)(moby+0x24)+0x24);
+        { float factor=*(float *)(moby->pclass+0x24);
         float width=*(float *)vars,height=*(float *)(vars+4);
-        moby[0x20]=1;
-        *(float *)(moby+0x2c)=(height>width?height:width)*factor; }
+        moby->state=1;
+        moby->scale=(height>width?height:width)*factor; }
         break;
     case 1:
         if(!active) {
-            if(target && *(signed char *)(vars+0x16)!=-1)target[0x20]=vars[0x16];
+            if(target && *(signed char *)(vars+0x16)!=-1)target->state=vars[0x16];
             *(int *)(vars+0x40)=*(int *)(vars+0xc);
-            moby[0x20]=2;
+            moby->state=2;
         }
         coll_hit_mobys_inside_box(moby,vars);
         break;
@@ -101,10 +103,10 @@ next_row:;
         if(target && !(*(int *)(vars+8)&2)) {
             factor=IntToFloat(*(int *)(vars+0x40));
             factor=*(float *)(vars+0x44)*factor/IntToFloat(*(int *)(vars+0xc));
-            target[0x23]=FloatToInt(factor);
+            target->alpha=FloatToInt(factor);
         }
-        if(!(*(int *)(vars+8)&4) && target && *(signed char *)(vars+0x17)!=-1 && target[0x20]==*(signed char *)(vars+0x17))moby[0x20]=3;
-        if(!(*(int *)(vars+8)&8) && fast_dec_word_timer(vars+0x40))moby[0x20]=3;
+        if(!(*(int *)(vars+8)&4) && target && *(signed char *)(vars+0x17)!=-1 && target->state==*(signed char *)(vars+0x17))moby->state=3;
+        if(!(*(int *)(vars+8)&8) && fast_dec_word_timer(vars+0x40))moby->state=3;
         coll_hit_mobys_inside_box(moby,vars);
         break;
     case 3:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 FloatToInt(f32);
 extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
@@ -7,20 +8,20 @@ extern s32 fast_dec_word_timer(void *);
 extern void lerp_vector(void *, void *, void *, f32);
 /* Moves the object along a stored path, waits at each end, then goes back the other way. */
 void path_l11_follower_update(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     u8 *path;
     s32 segment;
     f32 blend;
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(s32 *)vars == -1) {
-            *(u16 *)(moby + 0x34) |= 2;
+            moby->flags |= 2;
             break;
         }
-        *(u8 *)(moby + 0x30) = 255;
+        moby->update_dist = 255;
         moby_set_state(moby, 1, -1);
-        qcopy(moby + 0x10, g_path_l11_table[*(s32 *)vars] + 0x10);
+        qcopy(moby->position, g_path_l11_table[*(s32 *)vars] + 0x10);
         *(f32 *)(vars + 0x10) = 0.0011111111380159855f / (*(f32 *)(vars + 4) * *(f32 *)(vars + 4));
         *(s32 *)(vars + 0x1C) = (s32)(*(f32 *)(vars + 8) * 60.0f);
         break;
@@ -39,7 +40,7 @@ void path_l11_follower_update(u8 *moby_arg) {
             segment = *(s32 *)path - 2;
             blend = 1.0f;
         }
-        lerp_vector(moby + 0x10, path + 0x10 + segment * 16, path + 0x20 + segment * 16, blend);
+        lerp_vector(moby->position, path + 0x10 + segment * 16, path + 0x20 + segment * 16, blend);
         if (*(s32 *)(vars + 0x14) ? *(f32 *)(vars + 0x18) >= (f32)*(s32 *)(vars + 0x14) : *(f32 *)(vars + 0x18) <= (f32)*(s32 *)(vars + 0x14)) {
             moby_set_state(moby, 1, -1);
             *(s32 *)(vars + 0x1C) = (s32)(*(f32 *)(vars + 8) * 60.0f);

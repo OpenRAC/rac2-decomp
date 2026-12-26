@@ -22,6 +22,7 @@
  *   counter decrement. -g (config/cflags.txt) gives the line-label nop before div.s.
  */
 #include "common.h"
+#include "structs/moby.h"
 extern float *arena_get_center_point(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -29,15 +30,15 @@ extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 
 /* Pulls the chain points back to their set spacing in four passes, keeping them above the ground. */
-void chain_creature_solve_length(u8 *object)
+void chain_creature_solve_length(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float delta[4] __attribute__((aligned(16)));
     float *current, *next, *previous;
     float distance;
     int pass, forward = 1, i;
     int npass, nforward;
-    qcopy(state + 0x100, object + 0x10);
+    qcopy(state + 0x100, object->position);
     pass = 0;
     do {
         if (forward) {
@@ -47,8 +48,8 @@ void chain_creature_solve_length(u8 *object)
             previous = (float *)(state + 0x1D0);
             for (i = 0; i < 12; i++) {
                 float length;
-                if (object[0x20] >= 3 && current[2] < arena_get_center_point(*(void **)(object + 0xB8))[2]) {
-                    current[2] = arena_get_center_point(*(void **)(object + 0xB8))[2];
+                if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
+                    current[2] = arena_get_center_point(((void *)object->parent))[2];
                     previous[2] = current[2];
                 }
                 next = current + 4;
@@ -68,8 +69,8 @@ void chain_creature_solve_length(u8 *object)
             previous = (float *)(state + 0x290);
             for (i = 11; i >= 0; i--) {
                 float length;
-                if (object[0x20] >= 3 && current[2] < arena_get_center_point(*(void **)(object + 0xB8))[2]) {
-                    current[2] = arena_get_center_point(*(void **)(object + 0xB8))[2];
+                if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
+                    current[2] = arena_get_center_point(((void *)object->parent))[2];
                     previous[2] = current[2];
                 }
                 next = current - 4;
@@ -84,7 +85,7 @@ void chain_creature_solve_length(u8 *object)
             }
         }
         forward = nforward;
-        qcopy(state + 0x100, object + 0x10);
+        qcopy(state + 0x100, object->position);
         pass = npass;
     } while (pass < 4);
 }

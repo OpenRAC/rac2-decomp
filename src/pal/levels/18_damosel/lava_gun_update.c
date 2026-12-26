@@ -1,5 +1,6 @@
 /* func_PAL_L18_0044C9C0, the PAL copy of func_L18_00447128: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct DamoselHeroView {
     u8 pad0[0xBF8];
@@ -51,7 +52,6 @@ extern int AcquireEntitySlot(void *, int, void *);
 extern u8 *level_get_slot_body(int, int);
 extern unsigned char *mem_align_up_sixteen_alt(void *);
 extern void snd_stop_voice(int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int fast_dec_word_timer(void *);
 extern int get_ammo(int);
@@ -81,13 +81,13 @@ extern void gfx_add_draw_callback_third(void (*)(char *), void *);
 extern void lava_gun_draw_shot(char *);
 
 /* Updates the lava gun: spends ammo, damages what the flame touches, and draws the shot (PAL: 50 Hz timings). */
-void lava_l18_gun_update_pal(u8 *obj)
+void lava_l18_gun_update_pal(Moby *obj)
 {
     float velocity[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
     DamoselHitRecord hit;
     int scratch;
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     int i = 0, active, count;
     u8 *entry;
     u8 **targets;
@@ -100,9 +100,9 @@ void lava_l18_gun_update_pal(u8 *obj)
             }
         }
     }
-    if (!obj[0x20]) {
+    if (!obj->state) {
         *(int *)(state + 0x34) = AcquireEntitySlot(obj, 0, &scratch);
-        g_lava_gun_slot_body = level_get_slot_body(*(short *)(obj + 0xAA), *(int *)(state + 0x34));
+        g_lava_gun_slot_body = level_get_slot_body(obj->oclass, *(int *)(state + 0x34));
         g_lava_gun_buffer_b = mem_align_up_sixteen_alt(g_lava_gun_slot_body + 0x33E0);
         g_lava_gun_entries = mem_align_up_sixteen_alt(g_lava_gun_buffer_b + 0x1F40);
         {
@@ -121,7 +121,7 @@ void lava_l18_gun_update_pal(u8 *obj)
         *(int *)(state + 0x54) = 0; *(int *)(state + 0x50) = 0;
         *(int *)(state + 0x58) = 0; *(int *)(state + 0x5C) = 0;
         *(int *)(state + 0x60) = 0; *(int *)(state + 0x64) = 0;
-        obj[0x20] = 1; *(int *)(state + 0x38) = -1;
+        obj->state = 1; *(int *)(state + 0x38) = -1;
     }
     if (g_hero_state.mode == 3) {
         int handle = *(int *)(state + 0x38);
@@ -133,7 +133,7 @@ void lava_l18_gun_update_pal(u8 *obj)
         return;
     }
     moby_transform_joint_to_world(obj, 0, state);
-    if (obj[0x42] == obj[0x43] && (obj[0x60] & 2)) anim_start_blended_with_flags(obj, 1, 0, 2, 0);
+    if (obj->seq == obj->next_seq && (obj->anim_flags & 2)) anim_start_blended_with_flags(obj, 1, 0, 2, 0);
     active = 1;
     if (g_hero_state.action == 29) {
         if (!fast_dec_word_timer(&g_hero_state.timer)) active = 0;
@@ -143,7 +143,7 @@ void lava_l18_gun_update_pal(u8 *obj)
         if (*(int *)(state + 0x60) % 10 == 0) weapon_spend_ammo(-1, 1);
         ++*(int *)(state + 0x60);
         if (!snd_is_voice_playing_for_owner(obj, *(int *)(state + 0x38))) *(int *)(state + 0x38) = PlayMobySound(0, 4, obj);
-        if (obj[0x43] != 2) anim_start_blended_pal(obj, 2, 0, 0);
+        if (obj->next_seq != 2) anim_start_blended_pal(obj, 2, 0, 0);
         count = coll_process_hit(0.5f, state, 16, obj, 0);
         if (count > 0) {
             targets = g_nearby_hit_targets;
@@ -151,7 +151,7 @@ void lava_l18_gun_update_pal(u8 *obj)
                 int remaining = count;
                 do {
                     if (*targets != g_hero_state.moby) {
-                        FastVecSub(direction, *targets + 0x10, obj + 0x10);
+                        FastVecSub(direction, *targets + 0x10, obj->position);
                         vec_scale_to_length(direction, direction, 1.0f);
                         vec_scale_to_length(&hit, &hit, 1.0f);
                         make_hit_descriptor(&hit, obj, 0x910000,
@@ -185,14 +185,14 @@ void lava_l18_gun_update_pal(u8 *obj)
     moby_transform_joint_to_world(obj, 0, state);
     vec_clear_128(velocity);
     velocity[1] = -1.0f;
-    matrix_mul_vec3(velocity, velocity, obj + 0xC0);
+    matrix_mul_vec3(velocity, velocity, obj->rot_rows);
     velocity[2] += 0.02f;
     vec_scale_to_length(velocity, velocity, *(float *)(state + 0x50) * 0.05f);
     if (g_hero_state.vehicle) {
         g_hero_state.saved = g_hero_state.vehicle;
         vec_compute_object_to_target(g_hero_state.vehicle, state, velocity, *(float *)(state + 0x50) * 0.05f);
         if (g_hero_l18_busy_flag) {
-            FastVecScale(direction, obj + 0xE0, 0.02f);
+            FastVecScale(direction, obj->rot_rows[2], 0.02f);
             FastVecAdd(velocity, velocity, direction);
         } else {
             velocity[2] += 0.02f;
@@ -212,5 +212,5 @@ void lava_l18_gun_update_pal(u8 *obj)
         *(int *)(state + 0x48) = 0; *(int *)(state + 0x40) = 0;
     }
     part_l00_update_effect_slots_2_pal(obj);
-    if (g_game_l18_mode_state != 2 && obj[0x31]) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
+    if (g_game_l18_mode_state != 2 && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
 }

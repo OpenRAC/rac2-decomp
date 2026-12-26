@@ -1,6 +1,6 @@
-#include "names.h"
-typedef unsigned int u32;
-typedef unsigned long long u64;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union {TI128 q;float v[4];} Vector;
 typedef struct {Vector corners[4];u32 colors[4];Vector uv[2];u64 state[4];} SurfacePacket;
@@ -18,20 +18,20 @@ extern void VU1_addGSregister(u32,u64),draw_world_quad(void *,void *,int);
 /* Draws a small textured quad at the object, picking a random texture scroll each frame. */
 void gfx_draw_scrolling_surface_quad(void *argument)
 {
-    unsigned char *object=argument;
+    Moby *object=argument;
     SurfacePacket packet;
     float matrix[16];
     Vector transformed,source;
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     int texture;
     source.q=0;
     source.v[0]=F(state,0x10);source.v[1]=F(state,0x14);source.v[2]=F(state,0x18);source.v[3]=1.0f;
     transformed.q=source.q;
-    matrix_mul_vec3(&transformed,&transformed,object+0xC0);
-    mat_build_basis_from_vecs(matrix,object+0x10,&transformed);
+    matrix_mul_vec3(&transformed,&transformed,object->rot_rows);
+    mat_build_basis_from_vecs(matrix,object->position,&transformed);
     moby_add_scaled_vec_to_offset((char *)matrix,F(state,0x1C));
     gfx_build_transformed_rows(&packet,matrix,F(state,0x20),F(state,0x24),0.0f);
-    switch(object[0x20]) {
+    switch(object->state) {
     case 0:
     case 1:
     case 2:

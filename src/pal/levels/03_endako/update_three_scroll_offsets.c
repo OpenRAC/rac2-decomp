@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern s32  func_31BA30(s32 moby, s32 a1);
 extern s32  func_31B9F0(s32 moby);
@@ -27,14 +28,14 @@ extern f32 math_approach_target_with_direction_mode(char *moby, f32 *a1, f32 a3,
 /* case 0 makes the object opaque and moves it to state 1; case 1 scrolls the three
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
    its draw callback with the object as argument (AddDrawCallback in rac1-decomp) */
-void UpdateThreeScrollOffsets_pal(char *moby)
+void UpdateThreeScrollOffsets_pal(Moby *moby)
 {
-    s32 state = *(u8 *)(moby + 0x20);
-    char *vars = *(char **)(moby + 0x68);
+    s32 state = moby->state;
+    char *vars = moby->pvars;
 
     switch (state) {
     case 0:
-        *(u8 *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
         *(s32 *)(vars + 0xC) = 1;
         break;

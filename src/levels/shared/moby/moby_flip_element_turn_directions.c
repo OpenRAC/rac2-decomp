@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 
 extern void vec_clear_128(void *);
@@ -69,7 +70,6 @@ extern void func_002833F0_2(void *, void *);
 
 extern int snd_play_from_class_bank(int, int, void *, int);
 
-extern void moby_transform_joint_to_world(char *, int, void *);
 
 extern void *func_801234F0(float);
 
@@ -288,14 +288,14 @@ void part_l02_spawn_spinning_pairs(float *pos, int count) {
 /* Reads the object's angles and shows them on the debug display. */
 void moby_show_angles_debug(char *moby)
 {
-    char *obj = moby;
+    Moby *obj = moby;
     float angles[4];
     float bent_angle;
 
     moby_transform_joint_to_world(moby, 1, angles);
     /* retail holds 0x40490FD0 here; this spelling is what the rebuilt assembler reads to
        those bits */
-    bent_angle = func_00283B98_12(*(float *)(obj + 0xF8), 3.14159f);
+    bent_angle = func_00283B98_12(obj->rot[2], 3.14159f);
     STUB_printf(g_str_angles_debug, func_801234F0(angles[0]), func_801234F0(angles[1]),
                   func_801234F0(angles[2]), func_801234F0(bent_angle));
     hero_start_target_state(angles, 0, bent_angle);
@@ -317,7 +317,7 @@ struct L02Vec {
 } __attribute__((aligned(16)));
 
 /* Checks if the player is close to the object and inside its three boxes. Returns 1 when the player is in the zone. */
-int moby_is_hero_inside_trigger_boxes(char *moby)
+int moby_is_hero_inside_trigger_boxes(Moby *moby)
 {
     struct L02Boxes box;
     struct L02Vec vec;
@@ -325,13 +325,13 @@ int moby_is_hero_inside_trigger_boxes(char *moby)
     float distance;
 
     box = *(struct L02Boxes *)g_trigger_boxes;
-    vars = *(void **)(moby + 0x68);
-    distance = vec_distance_xy(moby + 0x10, g_hero_position);
+    vars = moby->pvars;
+    distance = vec_distance_xy(moby->position, g_hero_position);
     if (distance > 24.0f)
         return 0;
     if (*(int *)((char *)vars + 4) != -1)
         return IsPointInCuboid(g_hero_position, *(int *)((char *)vars + 4));
-    FastVecSub((float *)&vec, (float *)g_hero_position, (float *)(moby + 0x10));
+    FastVecSub((float *)&vec, (float *)g_hero_position, moby->position);
     vec_transform_by_object_or_given((unsigned char *)moby, (unsigned char *)&vec, (unsigned char *)&vec, 0);
     if (vec.x >= box.b[0].lo && vec.x <= box.b[0].hi &&
         vec.y >= box.b[1].lo && vec.y <= box.b[1].hi &&
@@ -351,44 +351,44 @@ extern void gfx_pack_render_command_fields(void *, u32, int, int, int);
    pulsing color between COLOR1 and COLOR2 on the group's 0xAF9-0xAFD, 0xB03 and 0x873
    mobys. */
 /* Makes a group of objects glow and pulse between two colors. In state 7 they glow blue, otherwise they stay dim. */
-void PulseGroupMobyColors(char *obj, u32 color1, u32 color2) {
-    char *vars = *(char **)(obj + 0x68);
+void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
+    char *vars = obj->pvars;
     u16 *list;
-    char *moby;
+    Moby *moby;
     char *child;
 
-    if (moby_count_group_not_in_state(*(u8 *)(obj + 0x21), -1) < 2)
+    if (moby_count_group_not_in_state(obj->group, -1) < 2)
         return;
-    list = (u16 *)g_entity_group_lists[*(u8 *)(obj + 0x21)];
+    list = (u16 *)g_entity_group_lists[obj->group];
     *(float *)(vars + 0x128) = FastAddRotations(*(float *)(vars + 0x128), 0.104719772f);
     do {
         moby = g_moby_l02_pool + ((*list & 0x7FFF) << 8);
-        if (*(u8 *)(obj + 0x20) == 7) {
-            if (*(short *)(moby + 0xAA) != 0x896 /* moby class 2198 */) {
+        if (obj->state == 7) {
+            if (moby->oclass != 0x896 /* moby class 2198 */) {
                 gfx_pack_render_command_fields(moby, PulseColor(*(float *)(vars + 0x128), 0x5050DD, 0x505050),
                               14, 14, 14);
-                if (*(short *)(moby + 0xAA) == 0x873) {
-                    child = *(char **)(moby + 0x68);
+                if (moby->oclass == 0x873) {
+                    child = moby->pvars;
                     gfx_pack_render_command_fields(*(void **)(child + 0x1C),
                                   PulseColor(*(float *)(vars + 0x128), 0x5050DD, 0x505050),
                                   14, 14, 14);
                 }
             }
-        } else if (*(short *)(moby + 0xAA) != 0x896 /* moby class 2198 */) {
+        } else if (moby->oclass != 0x896 /* moby class 2198 */) {
             gfx_pack_render_command_fields(moby, 0x505010, 14, 14, 14);
-            if (*(short *)(moby + 0xAA) == 0x873)
-                gfx_pack_render_command_fields(*(void **)(*(char **)(moby + 0x68) + 0x1C), 0x505010, 14, 14, 14);
+            if (moby->oclass == 0x873)
+                gfx_pack_render_command_fields(*(void **)(moby->pvars + 0x1C), 0x505010, 14, 14, 14);
         }
-        if (*(short *)(moby + 0xAA) == 0xAF9 || *(short *)(moby + 0xAA) == 0xAFA ||
-            *(short *)(moby + 0xAA) == 0xAFB || *(short *)(moby + 0xAA) == 0xAFD ||
-            *(short *)(moby + 0xAA) == 0xAFC || *(short *)(moby + 0xAA) == 0xB03 ||
-            *(short *)(moby + 0xAA) == 0x873) {
-            if (*(short *)(moby + 0xAA) == 0x873) {
-                child = *(char **)(moby + 0x68);
+        if (moby->oclass == 0xAF9 || moby->oclass == 0xAFA ||
+            moby->oclass == 0xAFB || moby->oclass == 0xAFD ||
+            moby->oclass == 0xAFC || moby->oclass == 0xB03 ||
+            moby->oclass == 0x873) {
+            if (moby->oclass == 0x873) {
+                child = moby->pvars;
                 *(u32 *)(*(char **)(child + 0x1C) + 0x78) =
                     PulseColor(*(float *)(vars + 0x128), color1, color2);
             } else {
-                *(u32 *)(moby + 0x78) = PulseColor(*(float *)(vars + 0x128), color1, color2);
+                moby->glow_color = PulseColor(*(float *)(vars + 0x128), color1, color2);
             }
         }
     } while ((short)*list++ >= 0);
@@ -411,15 +411,15 @@ extern float g_hero_target_point[];
 
 /* Works out how far to turn left or right and up or down to face the player. The turn amounts are limited to a small range. */
 void turret_l02_aim_at_hero(char *moby) {
-    char *self = moby;
-    char *vars = *(char **)(self + 0x68);
+    Moby *self = moby;
+    char *vars = self->pvars;
     TI128 v[2];
     float yaw;
     float pitch;
 
-    qcopy(&v[1], self + 0x10);
+    qcopy(&v[1], self->position);
     *(float *)((char *)&v[1] + 8) += 1.0f;
-    if (*(unsigned char *)(self + 0x20) == 0xB) {
+    if (self->state == 0xB) {
         FastVecSub((float *)&v[0], (float *)(vars + 0x360), (float *)&v[1]);
     } else {
         FastVecSub((float *)&v[0], g_hero_target_point, (float *)&v[1]);
@@ -466,7 +466,7 @@ void moby_delay_group_except_nearest(struct L02NearObject *owner)
     unsigned short *group_list;
     unsigned short *cursor;
     unsigned short *cursor2;
-    char *entity;
+    Moby *entity;
     char *nearest;
     struct L02NearBlock *vars;
     float min_dist;
@@ -485,7 +485,7 @@ void moby_delay_group_except_nearest(struct L02NearObject *owner)
         entity = g_moby_l02_pool + ((*cursor & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        dist = fast_vec_dist(entity + 0x10, g_hero_position);
+        dist = fast_vec_dist(entity->position, g_hero_position);
         if (dist < min_dist) {
             min_dist = dist;
             nearest = entity;
@@ -502,7 +502,7 @@ void moby_delay_group_except_nearest(struct L02NearObject *owner)
             if (entity == 0)
                 break;
             if (entity != nearest) {
-                vars = *(struct L02NearBlock **)(entity + 0x68);
+                vars = entity->pvars;
                 vars->f378 += 0x19;
             }
         }
@@ -567,7 +567,7 @@ extern int g_group_max_index __attribute__((sda));
 /* Puts every object in the group into the same state with a three second timer. */
 void moby_set_group_state_timer(unsigned char *owner) {
     unsigned short *cursor;
-    char *entity;
+    Moby *entity;
 
     if (owner[0x21] == 0xFF)
         return;
@@ -579,7 +579,7 @@ void moby_set_group_state_timer(unsigned char *owner) {
         entity = g_moby_l02_pool + ((*cursor & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        vars = *(char **)(entity + 0x68);
+        vars = entity->pvars;
         *(unsigned short *)(vars + 0x382) = 1;
         *(unsigned short *)(vars + 0x386) = 0xB4;
         cursor++;
@@ -597,21 +597,21 @@ extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks hits and plays its starting animation. */
-void enemy_init(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void enemy_init(Moby *obj) {
+    char *vars = obj->pvars;
     char *entry;
     int hit;
-    if (*(unsigned char *)(obj + 0x20) == 0) {
+    if (obj->state == 0) {
         if (g_current_map_index[0] == 26) {
             if (g_tether_lock_active == 0) return;
-            coll_get_ground_distance_below(obj + 0x10, obj, obj + 0x10);
+            coll_get_ground_distance_below(obj->position, obj, obj->position);
             *(short *)(vars + 0x338) = 1;
-            *(int *)(obj + 0x9c) = 3;
-            *(unsigned short *)(obj + 0x34) |= 0x100;
-            *(float *)(vars + 0x90) = fast_vec_dist(obj + 0x10, g_arena_anchor_pos) - 1.5f;
+            obj->ray_collision = 3;
+            obj->flags |= 0x100;
+            *(float *)(vars + 0x90) = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
         } else {
-            *(int *)(obj + 0x9c) = 12;
-            *(float *)(vars + 0x90) = *(float *)(obj + 0x18) - 1.0f;
+            obj->ray_collision = 12;
+            *(float *)(vars + 0x90) = obj->position[2] - 1.0f;
         }
         if (*(int *)(vars + 0x210) == -1) {
             DeleteMoby(obj);
@@ -622,7 +622,7 @@ void enemy_init(char *obj) {
             *(int *)(vars + 0x13c) = *(int *)(vars + 0x218) = **(int **)(entry + 0x3c);
         } else *(int *)(vars + 0x218) = -1;
         *(float *)(vars + 0x324) = func_002A7878_range(1.0f, 1.332999945f);
-        *(float *)(obj + 0x2c) = *(float *)(*(char **)(obj + 0x24) + 0x24) * *(float *)(vars + 0x324);
+        obj->scale = *(float *)(obj->pclass + 0x24) * *(float *)(vars + 0x324);
         *(char *)(vars + 0x48) = FloatToInt(15.0f);
         *(char *)(vars + 0x4a) = FloatToInt(6.4f);
         *(int *)(vars + 0x98) = 3;
@@ -649,36 +649,36 @@ void enemy_init(char *obj) {
         *(float *)(vars + 0x1d0) = 0.06666667014f;
         *(float *)(vars + 0x328) = math_random_angle();
         if (*(int *)(vars + 0x214)) {
-            *(int *)(obj + 0x98) = 0;
-            *(unsigned short *)(obj + 0x34) = (*(unsigned short *)(obj + 0x34) | 0x41) & 0xefff;
+            obj->collision = 0;
+            obj->flags = (obj->flags | 0x41) & 0xefff;
             moby_set_state(obj, 13, 4);
-            if (*(unsigned char *)(obj + 0x43) != 10) anim_start_blended(obj, 10, 0, 0);
+            if (obj->next_seq != 10) anim_start_blended(obj, 10, 0, 0);
         } else {
             moby_set_state(obj, 1, 0);
-            if (*(unsigned char *)(obj + 0x43)) anim_start_blended(obj, 0, 0, 0);
+            if (obj->next_seq) anim_start_blended(obj, 0, 0, 0);
         }
-        qcopy(vars + 0x2e0, obj + 0x10);
+        qcopy(vars + 0x2e0, obj->position);
     }
-    if (*(unsigned char *)(obj + 0x31) && fast_vec_dist(obj + 0x10, g_camera_l02_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_camera_l02_position) < 24.0f) {
         moby_update_ground_check(obj);
-        *(char *)(obj + 0x6f) = 22;
+        obj->shadow_range = 22;
     }
     hit = moby_apply_damage_to_object(obj, vars + 0x50, 0);
     if (hit) {
         chickenbot_alert_group(obj);
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
-    if ((unsigned int)(*(unsigned char *)(obj + 0x95) - 3) >= 2)
+    if ((unsigned int)(obj->behavior - 3) >= 2)
         *(short *)(vars + 0x314) = weapon_select_aim_target(obj, *(int *)(vars + 0x210), 16.0f, 0.0f, 0, 0);
-    if (*(short *)(vars + 0x338)) gravity_get_up_direction(obj + 0x10, vars + 0x300, 0);
+    if (*(short *)(vars + 0x338)) gravity_get_up_direction(obj->position, vars + 0x300, 0);
 }
 
 
 /* Runs the kind's entry hook: the first when the level flag is set, the second when the third
    argument is clear, the third with the object's own angle otherwise. */
 /* Runs one of three movement helpers on the object, depending on the level flag and the mode. */
-int moby_run_entry_hook_by_mode(char *moby, char *target, int mode) {
-    char *vars = *(char **)(moby + 0x68);
+int moby_run_entry_hook_by_mode(Moby *moby, char *target, int mode) {
+    char *vars = moby->pvars;
     int result;
 
     if (g_tether_lock_active)
@@ -693,16 +693,16 @@ int moby_run_entry_hook_by_mode(char *moby, char *target, int mode) {
 /* Clears the two angle words at +0x310 and +0x312 and counts up the +0x96 word, then runs the
    two placement helpers on the sub-object at +0x260. */
 /* Resets the object's turn values and counts up a frame counter. Then it moves the object with two helpers. */
-void moby_reset_turn_place(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void moby_reset_turn_place(Moby *moby) {
+    char *vars = moby->pvars;
     char *sub_obj;
     unsigned short counter;
 
     FastDecTimer(vars + 0x310);
     FastDecTimer(vars + 0x312);
-    counter = *(unsigned short *)(moby + 0x96);
+    counter = moby->state_time;
     if (counter <= 0xFFFE)
-        *(unsigned short *)(moby + 0x96) = counter + 1;
+        moby->state_time = counter + 1;
     sub_obj = vars + 0x260;
     moby_update_eased_node(moby, sub_obj, 0, 0.03f, 0.3000000119209289550781250f);
     value_set_and_smooth(moby, sub_obj, 0, 1.79999995231628417968750f, 1);
@@ -735,13 +735,13 @@ u8 *moby_find_group_in_state_13(int group) {
 }
 
 /* Reads the object's basis, clamps its pitch and yaw, and stores them back. */
-void turret_clamp_aim_yaw_pitch(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void turret_clamp_aim_yaw_pitch(Moby *moby) {
+    char *vars = moby->pvars;
     float offset[4];
     float yaw;
     float pitch;
 
-    FastVecSub(offset, (const float *)(vars + 0x1F0), (const float *)(moby + 0x10));
+    FastVecSub(offset, (const float *)(vars + 0x1F0), (const float *)moby->position);
     vec_transform_by_object_or_given((unsigned char *)moby, (unsigned char *)offset, (unsigned char *)offset, 0);
     yaw = fast_arc_tan(offset[0], offset[1]);
     *(float *)(vars + 0x2C0) = yaw;
@@ -760,7 +760,7 @@ void turret_clamp_aim_yaw_pitch(char *moby) {
 extern int coll_check_object_inside_polygon(unsigned char *object);
 
 /* Moves the object to a new place and facing, and switches it to its next state. It only works when the object is in state 0xD. */
-void moby_teleport_to_new_pose(char *moby, char *new_position, char *new_direction)
+void moby_teleport_to_new_pose(Moby *moby, char *new_position, char *new_direction)
 {
     union { TI128 q; float f[4]; } pose[2];
     TI128 *position_quad = &pose[0].q;
@@ -770,17 +770,17 @@ void moby_teleport_to_new_pose(char *moby, char *new_position, char *new_directi
 
     pose[0].q = *(TI128 *)new_position;
     pose[1].q = *(TI128 *)new_direction;
-    vars = *(char **)(moby + 0x68);
-    if (*(unsigned char *)(moby + 0x20) != 0xD)
+    vars = moby->pvars;
+    if (moby->state != 0xD)
         return;
-    flags = *(unsigned short *)(moby + 0x34);
+    flags = moby->flags;
     flags &= 0xFFBE;
     flags |= 0x1000;
-    *(unsigned short *)(moby + 0x34) = flags;
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->flags = flags;
+    moby->collision = *(int *)(moby->pclass + 0x10);
     moby_set_state((u8 *)moby, 0xE, -1);
-    qcopy(moby + 0x10, position_quad);
-    *(float *)(moby + 0xF8) = fast_arc_tan(pose[1].f[0], ((float *)direction_quad)[1]);
+    qcopy(moby->position, position_quad);
+    moby->rot[2] = fast_arc_tan(pose[1].f[0], ((float *)direction_quad)[1]);
     coll_check_object_inside_polygon((unsigned char *)moby);
     qcopy(vars + 0x1A0, direction_quad);
     *(int *)(vars + 0x124) = 0;
@@ -921,20 +921,20 @@ void part_spawn_two_puffs(u8 *self)
 
 
 /* Positions A0 with four angles, then moves it kind six to kind two of length ten. */
-void moby_start_anim_fast(char *moby) {
+void moby_start_anim_fast(Moby *moby) {
     moby_set_controller_speed_limits(moby, 0.0055555556900799274f, 0.03166666626930237f,
                   0.006981317885220051f, 0.8377581834793091f);
     moby_set_state(moby, 6, 3);
-    if (*(unsigned char *)(moby + 0x43) != 2)
+    if (moby->next_seq != 2)
         anim_start_blended(moby, 2, 0, 10);
 }
 
 /* Positions A0 with four angles, then moves it kind ten to kind six of length five. */
-void moby_start_anim_slow(char *moby) {
+void moby_start_anim_slow(Moby *moby) {
     moby_set_controller_speed_limits(moby, 0.0055555556900799274f, 0.06666667014360428f,
                   0.0034906589426100254f, 0.41887909173965454f);
     moby_set_state(moby, 10, 4);
-    if (*(unsigned char *)(moby + 0x43) != 6)
+    if (moby->next_seq != 6)
         anim_start_blended(moby, 6, 0, 5);
 }
 
@@ -955,9 +955,9 @@ float vec_normalized_direction_dot(char *moby, char *target) {
 
 /* When the +0x3C counter of the object at +0x68 is clear, runs the reset, then the dispatch. */
 void moby_reset_and_run_dispatch(char *moby) {
-    char *self = moby;
+    Moby *self = moby;
 
-    if (*(BatchA_A17_s32 *)(*(BatchA_A17_s32 *)(self + 0x68) + 0x3C) == 0)
+    if (*(BatchA_A17_s32 *)((BatchA_A17_s32)self->pvars + 0x3C) == 0)
         UpdateRotatingBouncingEffect();
     gfx_add_draw_callback_third((void *)part_spawn_fading_spark, self);
 }
@@ -966,14 +966,14 @@ void moby_reset_and_run_dispatch(char *moby) {
    work, the shared emitter table at D_00188660 holds the listeners. */
 void snd_emitter_update(char *moby)
 {
-    char *self = moby;
+    Moby *self = moby;
     char *vars;
     unsigned char buf[0x40];
 
-    vars = *(char **)(self + 0x68);
+    vars = self->pvars;
     platform_init(moby);
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (self->state) {
     case 2:
         if (*(int *)(vars + 0xBC) == 0)
             return;
@@ -982,7 +982,7 @@ void snd_emitter_update(char *moby)
         break;
     case 1:
         moby_push_nearby_sideways(self);
-        if (*(unsigned char *)(self + 0x31) != 0)
+        if (self->in_view != 0)
             part_spawn_puff_at_moby(self);
         if (*(int *)(vars + 0xBC) != 0)
             return;
@@ -990,11 +990,11 @@ void snd_emitter_update(char *moby)
         *(int *)(vars + 0xB4) = g_snd_emitter_cooldown;
         break;
     case 3:
-        multiply_matrix3x3(self + 0xC0, vars + 0x80, self + 0xC0);
+        multiply_matrix3x3(self->rot_rows, vars + 0x80, self->rot_rows);
         if (*(int *)(vars + 0xB4) == g_snd_emitter_cooldown)
             PlayMobySound(1, 0, self);
-        copy_matrix_rotation(buf, self + 0xC0);
-        mat_get_euler_angles((float *)buf, self + 0xF0);
+        copy_matrix_rotation(buf, self->rot_rows);
+        mat_get_euler_angles((float *)buf, self->rot);
         moby_update_attached_transforms(self, vars + 0x30);
         moby_push_nearby_sideways(self);
         fast_dec_word_timer(vars + 0xB4);
@@ -1005,9 +1005,9 @@ void snd_emitter_update(char *moby)
         *(short *)(vars + 0xC0) = PlayMobySound(0, 4, self);
         break;
     case 4:
-        multiply_matrix3x3(self + 0xC0, vars + 0x80, self + 0xC0);
-        copy_matrix_rotation(buf, self + 0xC0);
-        mat_get_euler_angles((float *)buf, self + 0xF0);
+        multiply_matrix3x3(self->rot_rows, vars + 0x80, self->rot_rows);
+        copy_matrix_rotation(buf, self->rot_rows);
+        mat_get_euler_angles((float *)buf, self->rot);
         moby_update_attached_transforms(self, vars + 0x30);
         moby_push_nearby_sideways(self);
         fast_dec_word_timer(vars + 0xB4);
@@ -1036,27 +1036,27 @@ void snd_emitter_update(char *moby)
 /* func_L02_003D7140 is defined in L02_003D7140-g8.c. */
 
 /* Returns the object's busy flag. */
-int moby_get_busy_flag(char *moby) {
-    return *(int *)(*(char **)(moby + 0x68) + 0xBC);
+int moby_get_busy_flag(Moby *moby) {
+    return *(int *)(moby->pvars + 0xBC);
 }
 
 /* Sets the object's busy flag. */
-void moby_set_busy_flag(char *moby) {
-    BatchA_A17_s32 vars = (BatchA_A17_s32)*(BatchA_A17_s32 *)(moby + 0x68);
+void moby_set_busy_flag(Moby *moby) {
+    BatchA_A17_s32 vars = (BatchA_A17_s32)(BatchA_A17_s32)moby->pvars;
     *(BatchA_A17_s32 *)((char *)vars + 0xBC) = 1;
 }
 
 /* Clears the object's busy flag. */
-void moby_clear_busy_flag(char *moby) {
-    *(int *)(*(char **)(moby + 0x68) + 0xBC) = 0;
+void moby_clear_busy_flag(Moby *moby) {
+    *(int *)(moby->pvars + 0xBC) = 0;
 }
 
 /* True when any of the three words at +0x10, +0x14, +0x18 of the object at +0x68 is set. */
-int moby_has_free_child_slot_state2(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+int moby_has_free_child_slot_state2(Moby *moby) {
+    char *vars = moby->pvars;
     int result = 0;
 
-    if (*(unsigned char *)(moby + 0x20) == 2) {
+    if (moby->state == 2) {
         if (*(int *)(vars + 0x10) == 0 || *(int *)(vars + 0x14) == 0 || *(int *)(vars + 0x18) == 0)
             result = 1;
     }
@@ -1064,8 +1064,8 @@ int moby_has_free_child_slot_state2(char *moby) {
 }
 
 /* True when any of the three words at +0x10, +0x14, +0x18 of the object at +0x68 is set. */
-int moby_has_any_child_slot_used(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+int moby_has_any_child_slot_used(Moby *moby) {
+    char *vars = moby->pvars;
     int result = 0;
 
     if (*(int *)(vars + 0x10) || *(int *)(vars + 0x14) || *(int *)(vars + 0x18))
@@ -1074,18 +1074,18 @@ int moby_has_any_child_slot_used(char *moby) {
 }
 
 /* Of kind two, reports whether the helper found nothing. */
-int moby_is_state_two_no_children(char *moby) {
+int moby_is_state_two_no_children(Moby *moby) {
     int result = 0;
 
-    if (*(unsigned char *)(moby + 0x20) == 2)
+    if (moby->state == 2)
         result = moby_has_any_child_slot_used(moby) == 0;
     return result;
 }
 
 /* True when the first free of the three words at +0x10, +0x14, +0x18 of the object at +0x68
    exists; A1 goes there and its kind byte is set to two. */
-void moby_attach_child_first_free_slot(char *owner, char *child) {
-    char *vars = *(char **)(owner + 0x68);
+void moby_attach_child_first_free_slot(Moby *owner, char *child) {
+    char *vars = owner->pvars;
 
     if (*(int *)(vars + 0x10) == 0)
         *(int *)(vars + 0x10) = (int)child;
@@ -1097,9 +1097,9 @@ void moby_attach_child_first_free_slot(char *owner, char *child) {
 }
 
 /* Resets the +0x48 float to one, then moves A0 from kind two to kind three. */
-void moby_reset_scale_switch_state3(char *moby) {
-    *(float *)(moby + 0x48) = 1.0f;
-    if (*(unsigned char *)(moby + 0x43) != 0)
+void moby_reset_scale_switch_state3(Moby *moby) {
+    moby->anim_speed = 1.0f;
+    if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 0);
     moby_set_state(moby, 3, -1);
 }
@@ -1115,8 +1115,8 @@ void moby_call_helper_10000(void) {
 
 
 /* Copies the byte at +0x40 of the object held at +0x68 over its byte at +0x25. */
-void moby_copy_vars_byte_40_to_25(char *moby) {
-    char *vars = (char *)*(BatchA_A17_s32 *)(moby + 0x68);
+void moby_copy_vars_byte_40_to_25(Moby *moby) {
+    char *vars = (char *)(BatchA_A17_s32)moby->pvars;
 
     *(unsigned char *)(vars + 0x25) = *(unsigned char *)(vars + 0x40);
 }
@@ -1187,8 +1187,8 @@ void moby_check_hero_values_call_helper(void) {
 }
 
 /* True when the byte at +0x20 is two or more. */
-int moby_is_state_at_least_2(unsigned char *moby) {
-    return *(unsigned char *)(moby + 0x20) >= 2;
+int moby_is_state_at_least_2(Moby *moby) {
+    return moby->state >= 2;
 }
 
 
@@ -1205,23 +1205,23 @@ extern void ref_L02_004012A0_05(void *, void *, void *, float);
 
 /* The kind at +0xAA decides the work: the second kind reports itself and leaves, every
    other kind turns the object's own basis, scales it and hands it on. */
-void moby_update_effect_by_class(char *moby) {
+void moby_update_effect_by_class(Moby *moby) {
     char *self = moby;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float v[4];
-    short kind = *(short *)(moby + 0xAA);
+    short kind = moby->oclass;
 
     switch (kind) {
     case 0xB1B:
         break;
     case 0xB5A:
-        ref_L02_004012A0_01(moby + 0x10, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 0.3f, 20.0f);
+        ref_L02_004012A0_01(moby->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 0.3f, 20.0f);
         return;
     }
-    ref_L02_004012A0_02(v, (const float *)ref_L02_004012A0_00, moby + 0x10);
+    ref_L02_004012A0_02(v, (const float *)ref_L02_004012A0_00, moby->position);
     ref_L02_004012A0_03(v, v, 1.0f);
-    ref_L02_004012A0_04(moby, moby + 0x10, 0x10001, 0, 1, 0, 0.25f, *(float *)(vars + 0x6C), 1.0f);
-    ref_L02_004012A0_05(moby, moby + 0x10, v, 0.0f);
+    ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, *(float *)(vars + 0x6C), 1.0f);
+    ref_L02_004012A0_05(moby, moby->position, v, 0.0f);
 }
 
 
@@ -1233,20 +1233,20 @@ void moby_update_effect_by_class(char *moby) {
 /* func_L02_00402440 lives in the -g8 sibling: it reads four $gp-relative scalars. */
 
 /* Returns the object's counter value. */
-int moby_get_vars_counter(char *moby) {
-    return *(short *)(*(char **)(moby + 0x68) + 0x30);
+int moby_get_vars_counter(Moby *moby) {
+    return *(short *)(moby->pvars + 0x30);
 }
 
 /* A17-ptr-store-16 freshly exact-verified under family reservation */
 /* Sets the object's counter value to 1. */
-void moby_set_vars_counter_to_1(char *moby) {
-    BatchA_A17_s32 vars = (BatchA_A17_s32)*(BatchA_A17_s32 *)(moby + 0x68);
+void moby_set_vars_counter_to_1(Moby *moby) {
+    BatchA_A17_s32 vars = (BatchA_A17_s32)(BatchA_A17_s32)moby->pvars;
     *(BatchA_A17_BatchAs16 *)((char *)vars + 0x30) = 1;
 }
 
 /* Clears the object's counter value. */
-void moby_clear_vars_counter(char *moby) {
-    *(short *)(*(char **)(moby + 0x68) + 0x30) = 0;
+void moby_clear_vars_counter(Moby *moby) {
+    *(short *)(moby->pvars + 0x30) = 0;
 }
 
 

@@ -3,6 +3,7 @@
    state 0x6F after the height gates, a new clear of the 0x34 bit on actors in state 4 and above, and
    the destroy path calling func_US2_002A7AA8 for func_002A6C58, with flag 0x1000 when the 0x18A byte is 2. */
 #include "common.h"
+#include "structs/moby.h"
 
 #define FIELD(base, type, offset) (*(type *)((base) + (offset)))
 
@@ -24,7 +25,6 @@ extern void sandfly_pick_flight_target(void *);
 extern int sandfly_move_toward_target(void *, float, float, float, float, float, float, float, float);
 extern void sandfly_pick_random_target(void *);
 extern float vec_distance_xy(void *, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern int coll_sweep_from_object(void *, void *, float, float, float, int, int, int, int);
 extern void snd_stop_queued(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -106,9 +106,9 @@ void sandfly_update_us2(char *actor) {
     case 0: {
         int id = *(int *)(p + 0x184);
         if (id != -1) {
-            char *other = (char *)g_moby_array + (id << 8);
-            if (*(unsigned char *)(other + 0xB0) != 255) {
-                unsigned short tag = *(unsigned short *)(other + 0xB2);
+            Moby *other = (char *)g_moby_array + (id << 8);
+            if (other->mission != 255) {
+                unsigned short tag = (u16)other->uid;
                 if (g_moby_spawn_state_flags_b.flags[(short)tag] ||
                     ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
                     unsigned short own_tag = *(unsigned short *)(actor + 0xB2);

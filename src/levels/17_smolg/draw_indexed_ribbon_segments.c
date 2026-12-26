@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -18,7 +19,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
 
 /* Draws successive textured ribbon segments from the indexed anchor. */
-void DrawIndexedRibbonSegments(char *obj)
+void DrawIndexedRibbonSegments(Moby *obj)
 {
     struct {
         Vec vertices[4];
@@ -27,7 +28,7 @@ void DrawIndexedRibbonSegments(char *obj)
         u64 primitive, texture, flags, blend;
     } frame;
     Vec start, current, offset, delta, camera, side, world;
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     float along, length, amount;
     u64 texture = GetEffectTextureDescriptor(15);
     u64 blend = (u64)g_blend_field_a | ((u64)g_blend_field_b << 2);
@@ -52,8 +53,8 @@ void DrawIndexedRibbonSegments(char *obj)
     frame.uv[7].f = 1.0f;
     qzero_nc(&offset);
     offset.f[2] = g_carrier_height_offset_c;
-    matrix_mul_vec3(&offset, &offset, obj + 0xC0);
-    add_vectors(&world, &offset, obj + 0x10);
+    matrix_mul_vec3(&offset, &offset, obj->rot_rows);
+    add_vectors(&world, &offset, obj->position);
     {
         unsigned int index = *(int *)(state + 0x10);
         unsigned int address = index << 8;

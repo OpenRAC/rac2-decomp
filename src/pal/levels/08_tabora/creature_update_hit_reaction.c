@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef int s32;
-typedef float f32;
 extern s32 g_moby_array __attribute__((sda));
 extern f32 math_random_float_range(f32, f32);
 extern f32 FastCos(f32);
@@ -25,12 +23,12 @@ extern s32 g_beam_slot_key[];
 
 /* The record's whole per-frame pass: the sibling step, the aim vector copied out of the
    sub-object, the shared sprite pass, then the dispatch the shared tag call returns. */
-void creature_update_hit_reaction_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void creature_update_hit_reaction_pal(Moby *moby) {
+    char *vars = moby->pvars;
     int result;
 
     moby_update_ground_probe(moby);
-    *(f32 *)(moby + 0x2C) = *(f32 *)(*(char **)(moby + 0x24) + 0x24);
+    moby->scale = *(f32 *)(moby->pclass + 0x24);
     moby_halve_linked_scale(moby);
     result = moby_apply_damage_to_object_pal(moby, vars + 0x50, 0);
     if (result == 0) {
@@ -39,7 +37,7 @@ void creature_update_hit_reaction_pal(char *moby) {
     if (result == 1) {
         float vec[4];
 
-        FastVecSub(vec, moby + 0x10, g_hero_position);
+        FastVecSub(vec, moby->position, g_hero_position);
         vec_scale_to_length(vars + 0x1A0, vec, 0.20000002f);
     } else {
         if (result == 4) {

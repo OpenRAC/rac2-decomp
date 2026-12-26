@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void moby_set_state(char *, int, int);
 extern s32 part_spawn_damage_debris_pal(char *, char *, char *);
@@ -9,8 +10,8 @@ extern void set_moby_color(void *, u8, u8, u8);
 /* The func_L02_003F17B0 reset for the level-11 mover: the same turn rates, its own state
    layout, and the path follower (func_PAL_002B3F18) restarted in place of the two child
    slots. */
-void path_mover_reset_pal(char *moby, int path_index) {
-    char *vars = *(char **)(moby + 0x68);
+void path_mover_reset_pal(Moby *moby, int path_index) {
+    char *vars = moby->pvars;
 
     *(float *)(vars + 0x20) = (float)*(short *)(vars + 0x24);
     *(u16 *)(vars + 0x256) = 0;
@@ -18,12 +19,12 @@ void path_mover_reset_pal(char *moby, int path_index) {
     moby_set_controller_speed_limits((u8 *)moby, 0.0064000003f, 0.16000001f,
                   0.0016755164f, 0.12566373f);
     moby_set_state(moby, 3, 0);
-    *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
+    moby->collision = *(int *)(moby->pclass + 0x10);
     *(u8 *)(vars + 0x6A) = 0;
     *(u8 *)(vars + 0x2E) = 1;
-    *(u8 *)(moby + 0x31) = 1;
-    *(u8 *)(moby + 0x7F) = 0;
-    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x1000) & 0xFFB8;
+    moby->in_view = 1;
+    moby->unk_7F = 0;
+    moby->flags = (moby->flags | 0x1000) & 0xFFB8;
     *(u16 *)(vars + 0x258) = path_index;
     *(int *)(vars + 0x200) = 0;
     part_spawn_damage_debris_pal(moby, vars + 0x1F0, vars + 0x20);

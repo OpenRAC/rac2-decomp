@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L02_003FF808: v2.00's copy of func_L02_003FE250 (src/levels/02_maktar_nebula/
  * L02_003FE250-g8.c), the Maktar Nebula menu panel, with the same flags and helpers. v2.00 moved the
@@ -90,11 +91,11 @@ static __inline__ int hud_coord(float value, float scale, float half)
 }
 
 /* Draws the arena challenge menu panel: the challenge name, its best result, play count and the hints. */
-void arena_draw_menu_panel_us2(unsigned char *object) {
+void arena_draw_menu_panel_us2(Moby *object) {
     unsigned char box[32]; char buffer[64];
     unsigned char *state; char *text,*unit,*str; int *x5,*x7,*x8; int i,value,y2,y3,y4,y5,y6,y7,y8,bx,by,bh; u64 c1,c2,c3,c4,c5,c6,c7,c8; float half,h;
     arena_draw_menu_help_prompts(object,1);
-    state=*(unsigned char **)(object+0x68);
+    state=object->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_name_text(SEL)));
     bx=hud_coord((float)g_arena_panel_box_x, g_hud_label_scale, 0.5f);
     by=hud_coord((float)g_arena_panel_box_y, g_hud_label_scale, 0.5f);

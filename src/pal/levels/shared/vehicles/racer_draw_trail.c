@@ -1,6 +1,7 @@
 /* func_PAL_L04_0040B8B8, the PAL copy of func_L04_004073E8: the same C with the trail keeps at
    most 25 points instead of 30. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vec73E8;
@@ -24,7 +25,7 @@ extern void draw_world_quad(void *, void *, int);
    The spelling of each access picks retail's addresses: `p + i` keeps the frame offset out of
    the index sum, `&p[i + 1]` folds it into the base, and one `side` array (left edge, then right
    edge) shares its base, so the right-edge store joins the points' induction variable. */
-void racer_draw_trail_pal(u8 *obj)
+void racer_draw_trail_pal(Moby *obj)
 {
     Packet73E8 pkt;
     float cam[12];
@@ -36,7 +37,7 @@ void racer_draw_trail_pal(u8 *obj)
     Vec73E8 normal;
     Vec73E8 tangent;
     Vec73E8 d;
-    u8 *st = *(u8 **)(obj + 0x68);
+    u8 *st = obj->pvars;
     int n;
     int i;
     int j;
@@ -51,7 +52,7 @@ void racer_draw_trail_pal(u8 *obj)
     n = *(short *)(st + 0x32);
     if (n > 25)
         n = 25;
-    pts[0].quad = *(Quad *)(obj + 0x10);
+    pts[0].quad = *(Quad *)obj->position;
     off.quad = *(Quad *)st;
     for (j = 1; j < n; j++) {
         (pts + j)->quad = pts[j - 1].quad;

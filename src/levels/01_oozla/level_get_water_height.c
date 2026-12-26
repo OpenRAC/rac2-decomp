@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_moby_probe_length __attribute__((sda));
 
@@ -50,11 +51,11 @@ void swamp_beast_alert_group(u8 *object) {
     entry = group_list;
     moby_base = g_moby_l01_table;
     for (;;) {
-        char *other = moby_base + ((*(unsigned short *)entry & 0x7FFF) << 8);
+        Moby *other = moby_base + ((*(unsigned short *)entry & 0x7FFF) << 8);
 
-        if (*(signed char *)(other + 0x20) >= 0) {
-            if (*(short *)(other + 0xAA) == MOBY_CLASS_MUTANT_SWAMP_BEAST) {
-                *(int *)(*(char **)(other + 0x68) + 0x350) = 1;
+        if ((signed char)other->state >= 0) {
+            if (other->oclass == MOBY_CLASS_MUTANT_SWAMP_BEAST) {
+                *(int *)(other->pvars + 0x350) = 1;
             }
         }
         if (*(short *)entry < 0)
@@ -93,13 +94,13 @@ extern void OozlaSpawnSplashParticles(void *);
 extern void part_spawn_scaled_bolts(void *,int,float);
 extern int fast_dec_word_timer(void *);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears. */
-void path_flying_target_update(u8 *object)
+void path_flying_target_update(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     u8 *path = g_path_l01_table[I(state,0x50)];
     float first, last, oldHeight;
     int mode, count;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         if (I(state,0x50) == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
@@ -108,24 +109,24 @@ void path_flying_target_update(u8 *object)
         F(state,0x74) = (g_flying_target_speed_scale * 0.016666668f) / first;
         I(state,0x70) = math_fabs(first-last) < 0.1f;
         F(state,0x5C) = F(state,0x58) * I(path,0);
-        object[0x20] = 1;
+        object->state = 1;
         F(object,0x2C) *= g_flying_target_damping;
-        object[0x30] = 255;
+        object->update_dist = 255;
     case 1:
         oldHeight = F(object,0x18);
-        path_sample_position(F(state,0x5C),path,I(state,0x70),object+0x10,object+0xF0,0);
+        path_sample_position(F(state,0x5C),path,I(state,0x70),object->position,object->rot,0);
         F(object,0xF4) *= 0.5f;
         F(object,0x18) += F(state,0x54);
         F(state,0x5C) += F(state,0x74);
         if (F(state,0x5C) > I(path,0)) F(state,0x5C) -= I(path,0);
-        if (object[0x60] & 2) {
+        if (object->anim_flags & 2) {
             if (oldHeight < F(object,0x18)) {
-                if (object[0x43] != 0) anim_start_blended(object,0,0,10);
-            } else if (object[0x43] != 1) anim_start_blended(object,1,0,10);
+                if (object->next_seq != 0) anim_start_blended(object,0,0,10);
+            } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         }
         if (!moby_get_hit(object,0x10000,0)) return;
         F(state,0x60) = g_flying_target_speed_scale * 0.008333334f;
-        matrix_mul_vec3(state+0x60,state+0x60,object+0xC0);
+        matrix_mul_vec3(state+0x60,state+0x60,object->rot_rows);
         count = g_flying_target_tick_count + 1;
         F(state,0x68) = -0.0500000045f;
         if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[13]) {
@@ -138,16 +139,16 @@ void path_flying_target_update(u8 *object)
         break;
     case 2:
         if (flag_set_first_pending(object)) {
-            part_spawn_explosion_with_sparks(object,object+0x10,-1,0.5f,13.0f);
+            part_spawn_explosion_with_sparks(object,object->position,-1,0.5f,13.0f);
             PlayMobySound(0,0,object);
         }
         F(object,0x48) = 0.5f;
-        FastVecAdd(object+0x10,object+0x10,state+0x60);
+        FastVecAdd(object->position,object->position,state+0x60);
         F(state,0x68) -= 0.003f;
         F(state,0x60) *= 0.98f;
         F(state,0x64) *= 0.98f;
         F(object,0xF0) = FastAddRotations(-3.1415927f,(F(object,0xF0)+3.1415927f)*0.95f);
-        if (math_fabs(coll_probe_ground_height_below(object+0x10,0,0.5f)-F(object,0x18)) < 0.5f) {
+        if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-F(object,0x18)) < 0.5f) {
             I(state,0x78) = 30;
             moby_set_state(object,3,-1);
         }
@@ -188,23 +189,23 @@ extern void swamp_beast_spawn_bubbles(void *);
 extern int GetFirstMobyInGroup(void *,int,int,int);
 extern int GetNextMobyInGroup(void *,void *,int,int);
 /* Main behaviour for a swimming creature. It checks for the player, steers toward its goal, makes bubbles near the surface and picks its group mates. */
-void swamp_beast_update_awareness(u8 *object)
+void swamp_beast_update_awareness(Moby *object)
 {
     OozlaQuad saved[2];
-    u8 *iterator;
+    Moby *iterator;
     u8 *common;
     u8 *state = C(object,0x68);
     u8 *target, *detail;
     float angle, distance, best;
-    if (object[0x31] && fast_vec_dist(object+0x10,g_camera_l01_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position,g_camera_l01_position) < 24.0f) {
         moby_update_ground_check(object);
-        object[0x6F] = 22;
+        object->shadow_range = 22;
     }
     saved[0] = *(OozlaQuad *)(state+0x230);
     saved[1] = *(OozlaQuad *)(state+0x240);
     if (weapon_select_aim_target(object,I(state,0x398),0,0,F(state,0x388),0.5f) != 1 && ((int *)saved)[5] == 1) {
         target = ((u8 **)saved)[4];
-        if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(object+0x10,target+0x10) < F(state,0x39C)) {
+        if (target && target[0x20] != 254 && target[0x20] != 253 && vec_distance_xy(object->position,target+0x10) < F(state,0x39C)) {
             *(OozlaQuad *)(state+0x230) = saved[0];
             *(OozlaQuad *)(state+0x240) = saved[1];
             target = C(state,0x240);
@@ -223,34 +224,34 @@ void swamp_beast_update_awareness(u8 *object)
         else I(common,0xDC) = I(common,0x14C);
         swamp_beast_release_group_slot(object);
         swamp_beast_alert_group(object);
-        if (object[0x95] < 3) {
+        if (object->behavior < 3) {
             common[0x7A] = 2;
-            if (object[0x43] != 4) anim_start_blended(object,4,0,15);
+            if (object->next_seq != 4) anim_start_blended(object,4,0,15);
             I(common,0x320) = 0;
             moby_set_state(object,1,1);
         }
     }
-    if (object[0x31]) {
+    if (object->in_view) {
         u8 *goal = C(state,0x240);
         angle = fast_arc_tan(F(goal,0x10)-F(object,0x10),F(goal,0x14)-F(object,0x14));
         F(state,0x2B8) = fast_subtract_rotations(angle,F(object,0xF8));
         moby_update_eased_node(object,state+0x250,4,0.03f,0.3f);
-        if (F(object,0x18) <= level_get_water_height()+0.3f && (object[0x95] >= 2 || math_random_int_below(9) == 0))
+        if (F(object,0x18) <= level_get_water_height()+0.3f && (object->behavior >= 2 || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles(object);
     }
-    if (object[0x21] != 255 && *P(state,0x368) != g_oozla_intro_stage) {
+    if (object->group != 255 && *P(state,0x368) != g_oozla_intro_stage) {
         if (*P(state,0x36C) == -1 || *P(state,0x368) < g_oozla_intro_stage-10) {
             *P(state,0x36C) = -1;
             *P(state,0x370) = -1;
             best = 100000.0f;
-            GetFirstMobyInGroup(&iterator,object[0x21],0,0);
+            GetFirstMobyInGroup(&iterator,object->group,0,0);
             while (iterator) {
-                if (*(short *)(iterator+0xAA) == *(short *)(object+0xAA)) {
-                    distance = vec_distance_xy(iterator+0x10,g_hero_position);
-                    if (distance < best && iterator[0x95] == 3 && iterator[0x20] < 3) {
+                if (iterator->oclass == object->oclass) {
+                    distance = vec_distance_xy(iterator->position,g_hero_position);
+                    if (distance < best && iterator->behavior == 3 && iterator->state < 3) {
                         best = distance;
                         *P(state,0x370) = *P(state,0x36C);
-                        *P(state,0x36C) = *(short *)(iterator+0xB2);
+                        *P(state,0x36C) = iterator->uid;
                     }
                 }
                 GetNextMobyInGroup(&iterator,iterator,0,0);

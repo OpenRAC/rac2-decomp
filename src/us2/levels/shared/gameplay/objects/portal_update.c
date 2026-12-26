@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern unsigned char g_game_flag_table[0x100];
 extern void FastVecSub(void *, void *, void *);
 extern char *g_moby_l02_pool __attribute__((sda));
@@ -40,23 +41,23 @@ extern void game_set_stored_value_pair(void (*)(void), void *);
 extern void moby_mark_flag_and_append_to_list(int);
 
 /* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it (USA v2.00). */
-void portal_update_us2(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void portal_update_us2(Moby *moby) {
+    char *vars = moby->pvars;
     float position[4];
     int dest;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0: {
         int zone;
-        if (*(unsigned char *)(moby + 0x43) != 2) anim_start_blended(moby, 2, 0, 1);
+        if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 1);
         moby_set_state(moby, 1, -1);
-        *(unsigned char *)(moby + 0x30) = 255;
-        if (g_current_map_index[0] == 26) *(short *)(moby + 0x32) = 255;
-        qcopy(vars + 0x20, moby + 0x10);
-        qcopy(vars + 0x30, moby + 0xf0);
+        moby->update_dist = 255;
+        if (g_current_map_index[0] == 26) moby->draw_dist = 255;
+        qcopy(vars + 0x20, moby->position);
+        qcopy(vars + 0x30, moby->rot);
         zone = g_current_map_index[0] << 4;
-        *(short *)(vars + 0x1e) = g_moby_group_flags[*(unsigned char *)(moby + 0xb0) + zone] >> 7;
-        if (g_moby_group_flags[*(unsigned char *)(moby + 0xb0) + zone] & 0x80) {
+        *(short *)(vars + 0x1e) = g_moby_group_flags[moby->mission + zone] >> 7;
+        if (g_moby_group_flags[moby->mission + zone] & 0x80) {
             if (*(int *)(vars + 4)) moby_set_flag_bit(g_moby_l02_pool + (*(int *)(vars + 4) << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
@@ -72,7 +73,7 @@ void portal_update_us2(char *moby) {
     }
     case 1:
         if (g_hero_state.portal == moby && g_hero_state.active) {
-            FastVecSub(position, g_hero_state.pos, moby + 0x10);
+            FastVecSub(position, g_hero_state.pos, moby->position);
             vec_transform_by_object_or_given(moby, position, position, 0);
             if (position[2] < -0.6f) {
                 int map_index;
@@ -82,7 +83,7 @@ void portal_update_us2(char *moby) {
                 if (map_index == 26) {
                     TryClaimNotice(8, 0x1303, 1);
                 } else {
-                    TryClaimNotice(8, g_moby_group_flags[*(unsigned char *)(moby + 0xb0) + (map_index << 4)] & 0x80 ? 0x131F : 0x1302, 1);
+                    TryClaimNotice(8, g_moby_group_flags[moby->mission + (map_index << 4)] & 0x80 ? 0x131F : 0x1302, 1);
                     dest = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
@@ -92,7 +93,7 @@ void portal_update_us2(char *moby) {
                 }
             }
         }
-        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + *(unsigned char *)(moby + 0xb0)] & 0x80)) {
+        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + moby->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
             if (req_push_queue(g_message_queue, 0xa7)) {
                 req_push_queue(g_message_queue, 4);

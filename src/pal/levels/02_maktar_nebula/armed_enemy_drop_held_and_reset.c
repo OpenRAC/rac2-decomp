@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -14,8 +15,8 @@ extern void enemy_release_effect_record(char *);
 
 /* func_PAL_L02_003D64F8, the PAL copy of func_L02_003D2488: the same C, where 1/60 and 0.05 become 0.02 and 0.06,
    and the 0x1000 flag at +0x34 is cleared after the word at +0x98. */
-void armed_enemy_drop_held_and_reset_pal(char *self, int flag1, int flag2) {
-    char *state = *(char **)(self + 0x68);
+void armed_enemy_drop_held_and_reset_pal(Moby *self, int flag1, int flag2) {
+    char *state = self->pvars;
     float vec[4];
 
     if (*(char **)(state + 0x2E4) != 0) {
@@ -30,8 +31,8 @@ void armed_enemy_drop_held_and_reset_pal(char *self, int flag1, int flag2) {
         vec_random_direction((char *)vec, 0.020000001f, 0.060000002f);
         part_spawn_masked_debris_pal(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    *(int *)(self + 0x98) = 0;
-    *(unsigned short *)(self + 0x34) &= 0xEFFF;
+    self->collision = 0;
+    self->flags &= 0xEFFF;
     if (flag1 == 0)
         moby_set_anim_type_three_pal(self, 0, -1);
     if (flag2 == 0)

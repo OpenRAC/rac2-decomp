@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float g_hit_damage_b __attribute__((sda));
 extern float g_hit_damage_a __attribute__((sda));
 extern char g_collision_l05_result[];
@@ -25,7 +26,7 @@ struct HitRecord {
 };
 
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is a special one (PAL). */
-void feltzin_shot_hit_pal(char *obj, char *input, float *output)
+void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
 {
     struct HitRecord hit __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
@@ -45,13 +46,13 @@ void feltzin_shot_hit_pal(char *obj, char *input, float *output)
     hit.pos[3] = 5627.9248046875f;
     hit.type = 3;
     hit.subtype = 2;
-    hit.id = *(unsigned short *)(obj + 0xAA);
+    hit.id = (u16)obj->oclass;
     if (*(char **)(table + 0x18))
         QueueMobyImpact(*(char **)(table + 0x18), &hit);
-    space_explosion_allocate_slot(obj + 0x10, 0, 0);
+    space_explosion_allocate_slot(obj->position, 0, 0);
     if (*(char **)(table + 0x18) && *(short *)(*(char **)(table + 0x18) + 0xAA) == 0x956) {
         float count = 20.0f, scale = 3.0f, spread = 2.0f;
-        qcopy(pos, obj + 0x10);
+        qcopy(pos, obj->position);
         for (i = 0; (float)i < count; i++) {
             float yaw, pitch;
             char *particle;

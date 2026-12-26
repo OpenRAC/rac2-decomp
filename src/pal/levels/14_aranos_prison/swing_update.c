@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
-extern char *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern int flag_set_first_pending(void *);
 extern int flag_is_third_pending_set(void *);
@@ -23,32 +23,32 @@ extern float g_swing_stop_angle __attribute__((sda));
 extern float g_swing_offset __attribute__((sda));
 
 /* Swinging platform: starts a child object, then swings back and forth about its pivot, bouncing off both ends with a sound until it rests. */
-void swing_update_pal(char *self) {
- char *vars = *(char **)(self+0x68);
- char *child;
+void swing_update_pal(Moby *self) {
+ char *vars = self->pvars;
+ Moby *child;
  float max_angle,delta,velocity,position,restitution;
- switch ((unsigned char)self[0x20]) {
+ switch ((unsigned char)(s8)self->state) {
  case 0:
   moby_set_state(self,1,-1);
   *(int *)(vars+0x5C) |= 1;
-  qcopy(vars+0x70,self+0x10);
+  qcopy(vars+0x70,self->position);
   *(float *)(vars+0x78) += g_swing_offset;
   child=CreateMoby(0xF4D);
   if(child) {
    unsigned short flags,link;
    moby_init_child_from_parent(child,self);
-   flags=*(unsigned short *)(child+0x34);
-   link=*(unsigned short *)(self+0x32);
-   *(unsigned short *)(child+0x32)=link;
-   *(unsigned short *)(child+0x34)=flags|2;
-   *(int *)(child+0x9C)=0x80000001;
-   child[0x30]=0;
-   *(unsigned short *)(child+0x7C)=0x8001;
-   *(int *)(self+0x9C)=6;
+   flags=child->flags;
+   link=(u16)self->draw_dist;
+   child->draw_dist=link;
+   child->flags=flags|2;
+   child->ray_collision=0x80000001;
+   child->update_dist=0;
+   child->parts_left=0x8001;
+   self->ray_collision=6;
   }
   break;
  case 1:
-  if(flag_set_first_pending(self))mat_combine_and_store(vars+0x20,g_identity_l14_matrix,self+0xF0,self+0xF0);
+  if(flag_set_first_pending(self))mat_combine_and_store(vars+0x20,g_identity_l14_matrix,self->rot,self->rot);
   if(g_platform_actor_ref==self)lift_clamp_group_riders_wide_pal(self);
   if(flag_is_third_pending_set(self)) {
    moby_set_state(self,2,-1);

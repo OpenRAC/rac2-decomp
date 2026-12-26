@@ -1,9 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
-typedef short s16;
 
 extern s32 g_record_list_count;
 extern u16 **g_record_lists;
@@ -23,8 +21,8 @@ extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 /* Draws a glowing marker at each record in the list the moby selects (index at pvars +0x104)
    that faces the camera closely enough. The more directly a record faces the camera, the
    brighter its marker. */
-void gfx_draw_record_glow_markers(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void gfx_draw_record_glow_markers(Moby *moby) {
+    char *vars = moby->pvars;
     s32 list_index = *(s32 *)(vars + 0x104);
     u16 *list_start;
     u16 *entry;

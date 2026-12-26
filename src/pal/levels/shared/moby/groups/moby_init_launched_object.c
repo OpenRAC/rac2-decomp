@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float FastCos(float);
 extern float FastSin(float);
 extern float FastCos(float);
@@ -26,7 +27,7 @@ struct LaunchState {
 };
 
 /* Sets up a launched object: places it on a circle around its owner, starts its timer and plays the launch animation. */
-void moby_init_launched_object_pal(unsigned char *moby, struct LaunchState *launch, int animation, int flags, int frames, float angle)
+void moby_init_launched_object_pal(Moby *moby, struct LaunchState *launch, int animation, int flags, int frames, float angle)
 {
     int effect;
     int active;
@@ -47,7 +48,7 @@ void moby_init_launched_object_pal(unsigned char *moby, struct LaunchState *laun
     effect = moby_get_private_value_0(moby);
     if (effect && *(float *)effect == 0.0f) {
         launch->flags |= 0x20;
-        *(int *)(moby + 0x98) = 0;
+        moby->collision = 0;
     }
     if (launch->flags & 2)
         anim_start_blended_with_flags(moby, animation, frames, flags, active);

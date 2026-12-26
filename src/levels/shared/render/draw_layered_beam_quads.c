@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -25,12 +26,12 @@ extern void draw_world_quad(char *, char *, int);
 extern char g_camera_l09_position[];
 
 /* Draws three textured strips between the two stored endpoints, facing the camera. */
-void DrawLayeredBeamQuads(char *object)
+void DrawLayeredBeamQuads(Moby *object)
 {
     BeamPacket beam, glow, core;
     BeamVector matrix[4];
     BeamVector beamWidth, glowWidth, coreWidth;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
 
     beam.texture = GetEffectTextureDescriptor(16);
     beam.control = 0x0000FF9000000260ULL;

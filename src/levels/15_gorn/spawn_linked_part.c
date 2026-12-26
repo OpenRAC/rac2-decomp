@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int GornQuad __attribute__((mode(TI)));
 
@@ -9,7 +10,6 @@ static __inline__ void GornCopyQuad(void *dst, void *src) {
 
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern char *CreateMoby(int);
 extern void scale_vector(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -18,8 +18,8 @@ extern void mat_get_euler_angles(void *, void *);
 /* Spawns a class 0x1211 part at the record that the object's table links to from slot idx, unless
    the link byte is the empty value 0xFF. The byte is read twice: `link_or_class` going on to hold the class
    keeps cse from sharing the first read, and the second becomes a register copy after reload. */
-void SpawnLinkedPart(char *moby, int slot) {
-    char *class_data = *(char **)(moby + 0x24);
+void SpawnLinkedPart(Moby *moby, int slot) {
+    char *class_data = moby->pclass;
     int table_offset = *(short *)(class_data + 0x2E);
 
     if (table_offset != 0) {
@@ -29,9 +29,9 @@ void SpawnLinkedPart(char *moby, int slot) {
 
         if (link_or_class != no_link) {
             char *point;
-            char *rotation = moby + 0xC0;
-            char *position = moby + 0x10;
-            char *part;
+            char *rotation = moby->rot_rows;
+            char *position = moby->position;
+            Moby *part;
             char *part_pvars;
             char *spawn_position;
             char *velocity;
@@ -40,29 +40,29 @@ void SpawnLinkedPart(char *moby, int slot) {
             link_or_class = 0x1211;
             point = link_table + (((u8 *)link_table)[slot + 1] << 4);
             part = CreateMoby(link_or_class);
-            part_pvars = *(char **)(part + 0x68);
+            part_pvars = part->pvars;
             spawn_position = part_pvars + 0x420;
             velocity = part_pvars + 0x410;
-            scale_vector(spawn_position, point, *(float *)(moby + 0x2C) * 0.0009765599970705807f);
+            scale_vector(spawn_position, point, moby->scale * 0.0009765599970705807f);
             matrix_mul_vec3(spawn_position, spawn_position, rotation);
             FastVecAdd(spawn_position, spawn_position, position);
-            part[0x30] = no_link;
-            *(u16 *)(part + 0x32) = 0x1FF;
-            *(float *)(part + 0x2C) = *(float *)(moby + 0x2C);
-            *(u16 *)(part + 0x34) |= 0x100;
+            part->update_dist = no_link;
+            part->draw_dist = 0x1FF;
+            part->scale = moby->scale;
+            part->flags |= 0x100;
             FastVecSub(velocity, spawn_position, position);
             vec_scale_to_length(velocity, velocity, 0.26666668f);
-            GornCopyQuad(part + 0xC0, rotation);
-            GornCopyQuad(part + 0xD0, moby + 0xD0);
-            GornCopyQuad(part + 0xE0, moby + 0xE0);
+            GornCopyQuad(part->rot_rows, rotation);
+            GornCopyQuad(part->rot_rows[1], moby->rot_rows[1]);
+            GornCopyQuad(part->rot_rows[2], moby->rot_rows[2]);
             GornCopyQuad(matrix, rotation);
-            GornCopyQuad(matrix + 0x10, moby + 0xD0);
-            GornCopyQuad(matrix + 0x20, moby + 0xE0);
+            GornCopyQuad(matrix + 0x10, moby->rot_rows[1]);
+            GornCopyQuad(matrix + 0x20, moby->rot_rows[2]);
             mat_get_euler_angles(matrix, part_pvars + 0x400);
-            part[0x20] = 7;
-            *(u16 *)(part + 0x7C) = (1 << slot) | 0x8000;
-            GornCopyQuad(part + 0x10, position);
-            *(int *)(part + 0x98) = 0;
+            part->state = 7;
+            part->parts_left = (1 << slot) | 0x8000;
+            GornCopyQuad(part->position, position);
+            part->collision = 0;
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -30,7 +31,7 @@ extern void part_spawn_trail_at_owner(void *);
 extern char *g_hit_l02_result;
 
 /* Update for a projectile moby. It flies along its direction, leaves a trail of points, hits things or leaves the map, then removes itself. */
-void projectile_l02_update(unsigned char *moby)
+void projectile_l02_update(Moby *moby)
 {
     float old_position[4] __attribute__((aligned(16)));
     union {
@@ -40,14 +41,14 @@ void projectile_l02_update(unsigned char *moby)
     float step[4] __attribute__((aligned(16)));
     char hit_packet[48] __attribute__((aligned(16)));
     float impact[4] __attribute__((aligned(16)));
-    unsigned char *pvars = *(unsigned char **)(moby + 0x68);
+    unsigned char *pvars = moby->pvars;
     char *hit_moby, *info;
     int i;
 
     tail_point.q = 0;
     tail_point.f[0] = -0.3f;
     tail_point.f[3] = 1.0f;
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)moby->state) {
     case 0: {
         int random;
         moby_set_state(moby, 1, -1);
@@ -55,11 +56,11 @@ void projectile_l02_update(unsigned char *moby)
         *(int *)(pvars + 0x60) = 0;
         *(int *)(pvars + 0x7c) = -1;
         pvars[0x74] = random & 1;
-        *(float *)(moby + 0xf8) = fast_arc_tan(*(float *)pvars, *(float *)(pvars + 4));
-        *(float *)(moby + 0xf4) = -fast_arc_tan(vec_length_xy(pvars), *(float *)(pvars + 8));
-        euler_rotation_basis(moby + 0xc0, moby + 0xf0);
-        matrix_mul_vec3(&tail_point, &tail_point, moby + 0xc0);
-        FastVecAdd(&tail_point, &tail_point, moby + 0x10);
+        moby->rot[2] = fast_arc_tan(*(float *)pvars, *(float *)(pvars + 4));
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), *(float *)(pvars + 8));
+        euler_rotation_basis(moby->rot_rows, moby->rot);
+        matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
+        FastVecAdd(&tail_point, &tail_point, moby->position);
         vec_scale_to_length((char *)&step, (char *)&tail_point, 0.01f);
         qcopy(pvars + 0x20, &tail_point);
         for (i = 0; i < 3; i++) {
@@ -71,28 +72,28 @@ void projectile_l02_update(unsigned char *moby)
     case 1: {
         unsigned char *sound_slot;
         int sound_id;
-        *(float *)(moby + 0xf8) = fast_arc_tan(*(float *)pvars, *(float *)(pvars + 4));
-        *(float *)(moby + 0xf4) = -fast_arc_tan(vec_length_xy(pvars), *(float *)(pvars + 8));
+        moby->rot[2] = fast_arc_tan(*(float *)pvars, *(float *)(pvars + 4));
+        moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), *(float *)(pvars + 8));
         *(float *)(pvars + 0x60) -= 0.1f;
         if (*(float *)(pvars + 0x60) <= -8.0f) {
             *(float *)(pvars + 0x60) += 8.0f;
         }
-        matrix_mul_vec3(&tail_point, &tail_point, moby + 0xc0);
-        FastVecAdd(&tail_point, &tail_point, moby + 0x10);
-        qcopy(&old_position, moby + 0x10);
-        FastVecAdd(moby + 0x10, moby + 0x10, pvars);
+        matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
+        FastVecAdd(&tail_point, &tail_point, moby->position);
+        qcopy(&old_position, moby->position);
+        FastVecAdd(moby->position, moby->position, pvars);
         sound_id = *(int *)(pvars + 0x7c);
         sound_slot = g_sound_state + sound_id * 0x70;
         if (*(char **)(sound_slot + 0x88) != moby || !sound_slot[0x74]) {
             *(int *)(pvars + 0x7c) = PlayMobySound(0, 4, moby);
         }
-        if (CollLine(&old_position, moby + 0x10, 0, *(int *)(moby + 0xb8), 0)) {
+        if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
             hit_moby = g_hit_l02_result;
             if (hit_moby) {
                 make_hit_descriptor(hit_packet, moby, 0x10001, pvars, *(float *)(pvars + 0x6c));
                 hit_packet[0x18] = 5;
                 hit_packet[0x19] = 3;
-                *(unsigned short *)(hit_packet + 0x1a) = *(unsigned short *)(moby + 0xaa);
+                *(unsigned short *)(hit_packet + 0x1a) = (u16)moby->oclass;
                 QueueMobyImpact(hit_moby, hit_packet);
                 PlayMobySound(1, 0, moby);
                 info = moby_get_private_value_0(hit_moby);
@@ -105,16 +106,16 @@ void projectile_l02_update(unsigned char *moby)
                 PlayMobySound(1, 0, moby);
             }
             moby_update_effect_by_class(moby);
-            moby[0x20] = 2;
-            *(unsigned short *)(moby + 0x34) |= 0x41;
+            moby->state = 2;
+            moby->flags |= 0x41;
         }
         if (fast_dec_word_timer(pvars + 0x70) ||
-            *(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
-            *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
-            *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
-            moby[0x20] = 2;
-            *(unsigned short *)(moby + 0x34) |= 0x41;
-            qcopy(moby + 0x10, &old_position);
+            moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+            moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+            moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
+            moby->state = 2;
+            moby->flags |= 0x41;
+            qcopy(moby->position, &old_position);
             break;
         }
         if (!pvars[0x7a]) {
@@ -158,7 +159,7 @@ void projectile_l02_update(unsigned char *moby)
         return;
     }
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         gfx_add_draw_callback_third(part_spawn_trail_at_owner, moby);
     }
 }

@@ -4,6 +4,7 @@
  * at gcse; the locals' initialisers are part of that. The spawn copies use qcopy_nc:
  * the call that follows reads the copied vector itself. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float dot[4]; } Vec;
@@ -90,7 +91,7 @@ extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. */
-void sheepinator_update_beam_shape(char *object)
+void sheepinator_update_beam_shape(Moby *object)
 {
     float sag[4], segment[4], ring_offset[4], beam_end[4], temp[4];
     char *disabled[128];
@@ -102,11 +103,11 @@ void sheepinator_update_beam_shape(char *object)
     Particle *particle = 0;
 
     ring_offset[3] = 1.0f;
-    obj = *(char **)(object + 0x68);
+    obj = object->pvars;
     *(int *)ring_offset = 0;
     sheepinator_reset_beam(object);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
-    FastVecScale(sag, object + 0xD0, -g_sheepinator_segment_length);
+    FastVecScale(sag, object->rot_rows[1], -g_sheepinator_segment_length);
     if (*(char **)(obj + 0x10) != 0 && (target_info = moby_get_private_value_0(*(char **)(obj + 0x10))) != 0) {
         FastVecScale(temp, *(char **)(obj + 0x10) + 0xE0, *(float *)(target_info + 0x10));
         FastVecAdd(beam_end, *(char **)(obj + 0x10) + 0x10, temp);
@@ -224,7 +225,7 @@ void sheepinator_update_beam_shape(char *object)
     FastVecSub(edge, &g_sheepinator_beam_points[1], &g_sheepinator_beam_points[0]);
     vec_scale_to_length(edge, edge, g_sheepinator_beam_segment_length);
     if (math_random_int_below(2) == 0) {
-        vec_scale_to_length(side, object + 0xD0, g_sheepinator_beam_offset_length);
+        vec_scale_to_length(side, object->rot_rows[1], g_sheepinator_beam_offset_length);
         FastVecAdd(temp, &g_sheepinator_beam_points[0], side);
         {
             Colors colors = g_sheepinator_beam_colors;

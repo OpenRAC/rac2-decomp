@@ -1,6 +1,7 @@
 #include "names.h"
 /* Draws the menu panel: header box, value line, count line and labels. */
 #include "common.h"
+#include "structs/moby.h"
 extern void arena_draw_menu_help_prompts(char *,int);
 extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(int), moby_compute_scaled_entry_value(int);
 extern char *GetLocalizedString(int);
@@ -82,11 +83,11 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 /* Draws the challenge selection menu for the challenge at +0x118 of the arena's pvars: its name,
    a score line, the value stored for it in the game flags, button hints and, when a later
    challenge is available, one more hint. */
-void arena_draw_menu_panel(unsigned char *moby) {
+void arena_draw_menu_panel(Moby *moby) {
     unsigned char window[32]; char buffer[64];
     unsigned char *state; char *text,*unit,*str; int i,value,score_y,value_y,hint_y,note_y,label_y,footer_y,extra_y,box_x,box_y,box_height; u64 title_color,score_color,value_color,hint_color,note_color,label_color,footer_color,extra_color; float half,h;
     arena_draw_menu_help_prompts(moby,1);
-    state=*(unsigned char **)(moby+0x68);
+    state=moby->pvars;
     text=((char *)GetLocalizedString(arena_get_challenge_name_text(SEL)));
     box_x=hud_coord((float)g_arena_panel_box_x, g_hud_label_scale, 0.5f);
     box_y=hud_coord((float)g_arena_panel_box_y, g_hud_label_scale, 0.5f);

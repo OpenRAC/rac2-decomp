@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern void moby_set_state(void *, int, int);
@@ -16,16 +15,16 @@ extern float g_effect_explode_params_b __attribute__((sda));
 extern float g_effect_explode_params_a __attribute__((sda));
 
 /* Three-state effect object: spawns its first effect, waits for the hit, then fires the closing effects and retires itself. */
-void three_state_effect_update_pal(u8 *moby)
+void three_state_effect_update_pal(Moby *moby)
 {
     EffectVector offset;
     EffectVector drift;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     offset.bits = 0;
     offset.value[1] = -0.14f;
     offset.value[2] = 0.14f;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         part_spawn_object_following_effect(offset.value, moby, 0x50088030, -1, 1, -1, 0, -1, 136500.0f, 0.75f);
         moby_set_state(moby, 1, -1);
@@ -35,7 +34,7 @@ void three_state_effect_update_pal(u8 *moby)
             if (*(int *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         drift.bits = 0;

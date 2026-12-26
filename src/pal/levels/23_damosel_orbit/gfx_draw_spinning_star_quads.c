@@ -1,5 +1,6 @@
 /* func_PAL_L23_0042F560, the PAL copy of func_L23_0042A018: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L23_0042F560 is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
@@ -110,7 +111,7 @@ extern void draw_world_quad(void *, void *, s32);
 /* updates the spin state at +0x68 and draws 72 quads of four corners each (corner positions from
    one table, uv from another; the colour and two GS words sit in the packet), the packet's matrix
    being the object's rotation rows turned about the spin angle */
-void gfx_draw_spinning_star_quads_pal(u8 *moby) {
+void gfx_draw_spinning_star_quads_pal(Moby *moby) {
     L23Spin *vars;
     L23Quad pkt;
     TI16 matrix[4];
@@ -131,10 +132,10 @@ void gfx_draw_spinning_star_quads_pal(u8 *moby) {
     float *uv_x_start;
 
     if (D_L23_001B1484_2 != 0) {
-        vars = *(L23Spin **)(moby + 0x68);
+        vars = moby->pvars;
         g_star_quad_scale = g_mothership_scale_factor * 1.1f;
         vars->turn = FastAddRotations(vars->turn, (float)g_spinning_quad_turn_speed * 0.0003490659f);
-        wave = FastSin((float)(*(u16 *)(moby + 0x96) % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
+        wave = FastSin((float)(moby->state_time % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
         vars->alpha = (s32)(wave * g_spinning_quad_alpha_scale);
         vars->alpha += g_spinning_quad_alpha_base;
         alpha_reg = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);

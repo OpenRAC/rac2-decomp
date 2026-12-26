@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "names.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct ListMoby {
     char pad0[0x28];
@@ -18,7 +19,6 @@ extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern ListMoby *g_pickup_first_moby __attribute__((sda));
 extern ListMoby *g_moby_l05_list_head;
-extern char *CreateMoby(s32 a0);
 extern float math_random_angle(void);
 extern void moby_init_randomized_vars_pal(char *a0);
 extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
@@ -26,7 +26,7 @@ extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected (PAL). */
 char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
 {
-    char *moby;
+    Moby *moby;
     char *vars;
     ListMoby *p;
     u8 *collected = g_level_progress_flags;
@@ -37,23 +37,23 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
     if (moby != 0) {
         float x, y, z, r;
 
-        vars = *(char **)(moby + 0x68);
-        *(long *)(moby + 0x38) = *(long *)(g_hero_moby + 0x38);
-        qcopy(moby + 0x10, pos);
-        *(s16 *)(moby + 0x32) = 0x40;
-        *(u8 *)(moby + 0x30) = 0x40;
-        *(u8 *)(moby + 0x31) = 1;
+        vars = moby->pvars;
+        moby->light = *(long *)(g_hero_moby + 0x38);
+        qcopy(moby->position, pos);
+        moby->draw_dist = 0x40;
+        moby->update_dist = 0x40;
+        moby->in_view = 1;
         *(u32 *)vars = kind;
-        qcopy(vars + 0x10, moby + 0x10);
-        *(float *)(vars + 0x1C) = *(float *)(moby + 0xF8);
-        *(float *)(moby + 0xF0) = math_random_angle();
-        *(float *)(moby + 0xF4) = math_random_angle();
-        *(float *)(moby + 0xF8) = math_random_angle();
+        qcopy(vars + 0x10, moby->position);
+        *(float *)(vars + 0x1C) = moby->rot[2];
+        moby->rot[0] = math_random_angle();
+        moby->rot[1] = math_random_angle();
+        moby->rot[2] = math_random_angle();
         r = math_random_angle();
         x = g_collectible_spin_x;
         y = g_collectible_spin_y;
         z = g_collectible_spin_z;
-        *(float *)(moby + 0xFC) = r;
+        moby->rot[3] = r;
         *(s32 *)(vars + 8) = a3;
         *(s32 *)(vars + 4) = a2;
         x *= 0.0003490659f;
@@ -62,7 +62,7 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         *(float *)(vars + 0x60) = z;
         *(float *)(vars + 0x68) = x;
         *(float *)(vars + 0x64) = y;
-        *(u8 *)(moby + 0x20) = 1;
+        moby->state = 1;
         moby_init_randomized_vars_pal(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);
         if (g_pickup_first_moby == 0) {

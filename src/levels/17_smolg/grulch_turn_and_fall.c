@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
@@ -19,10 +20,10 @@ extern int moby_transform_point_and_rotation_by_parent(void *,void *,void *,void
 
 /* Turns the creature toward its target and lets gravity pull it down onto the ground (or
    onto a moving object it lands on). */
-void grulch_turn_and_fall(char *obj) {
+void grulch_turn_and_fall(Moby *obj) {
     float tmp[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
-    char *state=*(char **)(obj+0x68);
+    char *state=obj->pvars;
     char *target;
     float ground, angle, frame;
     int frames;
@@ -36,7 +37,7 @@ void grulch_turn_and_fall(char *obj) {
         I(state,0x140)=frames;
         F(state,0x144)=frame;
         coll_probe_ahead_of_moby(obj,state+0x140);
-        if(I(state,0x444)!=-1) path_push_point_away(I(state,0x444),obj+0x10,obj+0x10,g_grulch_frame_scalar);
+        if(I(state,0x444)!=-1) path_push_point_away(I(state,0x444),obj->position,obj->position,g_grulch_frame_scalar);
     } else if(B(obj,0x20)==5) {
         target=*(char **)(state+0x408);
         angle=fast_arc_tan(F(target,0x10)-F(obj,0x10),F(target,0x14)-F(obj,0x14));
@@ -45,19 +46,19 @@ void grulch_turn_and_fall(char *obj) {
     }
     if(I(state,0x420)) {
         *(Quad *)tmp=0;
-        moby_transform_point_and_rotation_by_parent(obj,*(void **)(state+0x420),obj+0x10,obj+0xf0,obj+0x10,tmp);
+        moby_transform_point_and_rotation_by_parent(obj,*(void **)(state+0x420),obj->position,obj->rot,obj->position,tmp);
         F(obj,0xf8)=tmp[2];
     }
     F(state,0x424)+=0.0055555557f;
     F(obj,0x18)-=F(state,0x424)-2.0f;
-    ground=coll_probe_ground_height_below(obj+0x10,0,0.5f);
+    ground=coll_probe_ground_height_below(obj->position,0,0.5f);
     F(obj,0x18)-=2.0f;
     if(F(obj,0x18)<ground) {
         if(g_collision_l17_result.object && moby_get_private_value_2(g_collision_l17_result.object)) I(state,0x420)=(int)g_collision_l17_result.object;
         else if(I(state,0x420)) I(state,0x420)=0;
         F(obj,0x18)=ground; F(state,0x424)=0;
         if(I(state,0x420)) {
-            *(Quad *)rot=*(Quad *)(obj+0xf0); *(Quad *)tmp=*(Quad *)(g_rotation_template_quad);
+            *(Quad *)rot=*(Quad *)obj->rot; *(Quad *)tmp=*(Quad *)(g_rotation_template_quad);
             mat_build_axis_angle_rotation(tmp,rot,F(obj,0xf8));
         }
     }

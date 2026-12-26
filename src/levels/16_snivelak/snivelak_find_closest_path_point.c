@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 /* Partial table view: retail visits up to eight four-short rows. GP access
@@ -14,7 +15,7 @@ extern float vec_distance_xy(void *, void *);
 
 /* Walks the level's table of short rows, keeping the closest match of the handle's
    measured pair in the handle and the winning row in the handle's second half. */
-void snivelak_find_closest_path_point(u8 *moby, u8 *point)
+void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 {
     TI128 best_point;
     TI128 work;
@@ -30,7 +31,7 @@ void snivelak_find_closest_path_point(u8 *moby, u8 *point)
     s16 neighbor;
     s16 *row_ptr;
 
-    vars = *(u32 **)(moby + 0x68);
+    vars = moby->pvars;
     best = 2001.0f;
     path = *(u8 **)(g_path_l16_table + vars[92]);
     qcopy(&best_point, point);
@@ -65,7 +66,7 @@ void snivelak_find_closest_path_point(u8 *moby, u8 *point)
 }
 
 /* Picks which two path points the boss should walk between next when it has moved onto a different part of the path. */
-void snivelak_pick_next_path_segment(u8 *moby)
+void snivelak_pick_next_path_segment(Moby *moby)
 {
     s32 *vars;
     s32 mask;
@@ -74,7 +75,7 @@ void snivelak_pick_next_path_segment(u8 *moby)
     s32 j;
     s32 neighbor;
 
-    vars = *(s32 **)(moby + 0x68);
+    vars = moby->pvars;
     if (vars[0x7D] == vars[0x88] || vars[0x7D] == vars[0x89]) {
         vars[0x8A] = vars[0x7D];
         vars[0x8B] = vars[0x7E];

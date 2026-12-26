@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
@@ -36,10 +37,10 @@ typedef struct {
 extern EffectState g_camera_state;
 
 /* Runs a destructible machine: it waits until hit, then charges up and finally blows apart with a big effect. */
-void destructible_machine_update(unsigned char *obj)
+void destructible_machine_update(Moby *obj)
 {
-    char *vars = *(char **)(obj + 0x68);
-    switch (obj[0x20]) {
+    char *vars = obj->pvars;
+    switch (obj->state) {
     case 0:
         part_spawn_radial_emitters((char *)obj);
         g_machine_hit_counter = 10;
@@ -53,14 +54,14 @@ void destructible_machine_update(unsigned char *obj)
             !moby_count_group_not_in_state(*(int *)(vars + 0x6C), -1) &&
             !moby_count_group_not_in_state(*(int *)(vars + 0x60), -1))
             moby_set_state((char *)obj, 3, -1);
-        obj[0xA8] = 255;
+        obj->hit_slot = 255;
         break;
     case 3:
         if (flag_set_first_pending((char *)obj)) {
             part_spawn_debris_pieces((char *)obj);
-            *(float *)(obj + 0x2C) *= .9f;
+            obj->scale *= .9f;
             set_moby_color((char *)obj, 255, 127, 127);
-            *(unsigned short *)(obj + 0x34) |= 0x200;
+            obj->flags |= 0x200;
             *(int *)(vars + 0x130) = 180;
             g_camera_state.speed = .02f;
             g_camera_state.limit = 180;
@@ -82,7 +83,7 @@ void destructible_machine_update(unsigned char *obj)
                 value_set_entry_by_index(0x1233, -1);
                 g_machine_destroyed_flag = 1;
             }
-            part_spawn_shockwave_burst((char *)obj + 0x10, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
+            part_spawn_shockwave_burst(obj->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);
             part_spawn_scaled_bolts((char *)obj, 20, 0);
             g_machine_hit_flag[0] = 1;
             g_camera_state.speed = .05f;

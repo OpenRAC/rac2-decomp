@@ -7,6 +7,7 @@
    several values gives it the references and live length that win $s0 over `s`; separate
    locals, or one local holding one address throughout, leave `s` in $s0. */
 #include "common.h"
+#include "structs/moby.h"
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 extern char g_hero_position[], g_hero_state_ptr[];
@@ -83,8 +84,8 @@ extern int subtitle_request_voice_line(int,int);
 extern int arena_is_challenge_running(void *),fast_dec_word_timer(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
 extern void state_set_flag_one(void),hero_reset_position_and_direction(void *,void *,int,int);
 /* Watches how the player is doing and shows a help hint or message when the player seems stuck and has not seen it recently. Update handler of moby class 3108. */
-void hint_trigger_update(char *moby) {
-    HintState *hints=*(HintState **)(moby+0x68);
+void hint_trigger_update(Moby *moby) {
+    HintState *hints=moby->pvars;
 
     switch(B(moby,0x20)) { default: return; case 0: {
         B(moby,0x30)=255; hints->value60=0;hints->value64=0;hints->value50=0;hints->value90=0;

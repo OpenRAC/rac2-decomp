@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003BF548, the PAL copy of func_L00_003BB8B8: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -45,12 +46,12 @@ extern void FastVecScale(void *, void *, float);
    counts it in self's data, copies self's position, draws three triples from the ranges
    below, stores count, target and the timer, and starts it at target (offset through
    func_L00_003252A8 when func_002AB1F0 finds target's info). */
-void spark_spawn_orbiting_record_pal(char *self, char *target, int count)
+void spark_spawn_orbiting_record_pal(Moby *self, char *target, int count)
 {
     char *pool = (char *)g_spark_slot_records;
-    char *position = self + 0x10;
+    char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = *(char **)(self + 0x68);
+    char *data = self->pvars;
     char *record;
     char *info;
     float v[4];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int SibQuad __attribute__((mode(TI)));
 typedef union { SibQuad quad; float value[4]; } SibVector;
 extern float g_bomb_rate __attribute__((sda));
@@ -12,21 +13,21 @@ extern void vec_clamp_length(float *, float);
 extern void FastVecAdd(void *, void *, void *);
 /* The incoming second pointer is live at the first vector subtraction. */
 /* Moves the homing bomb toward a target point with smooth speed changes and turns it to face the way it moves. */
-void homing_bomb_move_to_target(u8 *self, float *target)
+void homing_bomb_move_to_target(Moby *self, float *target)
 {
     SibVector offset, velocity, delta, angles, rotationInput;
     float matrix[12] __attribute__((aligned(16)));
     u8 *state;
     u8 *movement;
-    u8 *position = self + 0x10;
+    u8 *position = self->position;
     float rate, elapsed;
-    state = *(u8 **)(self + 0x68);
+    state = self->pvars;
     FastVecSub(&offset, target, position);
     rate = g_bomb_rate * (1.0f / 3600.0f);
     elapsed = g_bomb_elapsed_param * (1.0f / 60.0f);
     movement = state + 0x50;
     offset.value[2] = 0.0f;
-    math_step_value_toward_target((float *)(self + 0x18), (float *)(state + 0x5C), *(float *)(state + 0x60), rate, rate, elapsed);
+    math_step_value_toward_target(&self->position[2], (float *)(state + 0x5C), *(float *)(state + 0x60), rate, rate, elapsed);
     vec_scale_to_length(&velocity, &offset, elapsed);
     rotationInput.quad = 0;
     rotationInput.value[2] = *(float *)(state + 0x64);

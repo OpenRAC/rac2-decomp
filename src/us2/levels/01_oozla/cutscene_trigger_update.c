@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
@@ -51,23 +52,23 @@ extern f32 IntToFloat(s32);
    the entry its vars name at +8, flags the object named at +0xC once, steps the subtitle history
    timer of entry 16 (TryQueueSubtitleSelection 0x9B9 after 180 frames) and frees the moby.
    The timer's three loads keep their retail order only when the frame counter is read last. */
-void cutscene_trigger_update_us2(u8 *moby)
+void cutscene_trigger_update_us2(Moby *moby)
 {
-    u8 *p = *(u8 **)(moby + 0x68), *q;
+    u8 *p = moby->pvars, *q;
     int mode;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (g_swamp_cutscene_flag) {
             DeleteMoby(moby);
             break;
         }
-        *(float *)(moby + 0x18) += 0.75f;
-        *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 1.5f;
+        moby->position[2] += 0.75f;
+        moby->scale = *(float *)(moby->pclass + 0x24) * 1.5f;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), 0.078539826f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
         if (IsPointInCuboid(g_hero_position, *(int *)(p + 4))) {
             p = g_cutscene_vars;
             if (req_push_queue(p, 0x26)) {
@@ -75,15 +76,15 @@ void cutscene_trigger_update_us2(u8 *moby)
                 moby_set_state(moby, 2, -1);
             }
         }
-        if (moby[0x31])
+        if (moby->in_view)
             part_spawn_sparkles_and_glow_rings(moby);
         break;
     case 2:
         mode = g_hero_l01_control_mode;
-        (*(u16 *)(moby + 0x96))++;
+        (moby->state_time)++;
         if (mode == 2) {
-            moby[0x31] = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;

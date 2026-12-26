@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_0041B6D8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -30,8 +30,8 @@ extern void FastVecCross(char *, char *, char *);
 extern void mothership_project_point_onto_surface(char *, float);
 
 /* Turns the gun joint toward its target, or keeps it turning while a shot is active. */
-void boss_turn_gun_toward_target(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void boss_turn_gun_toward_target(Moby *moby) {
+    char *state = moby->pvars;
     float gunMatrix[16];
     float aimPoint[4];
     float aimDir[4];
@@ -50,7 +50,7 @@ void boss_turn_gun_toward_target(char *moby) {
     } else if (*(int *)(state + 0x60C) != -1) {
         FastVecSub((char *)aimDir, state + 0x3F0, state + 0x3E0);
         vec_scale_to_length((char *)aimDir, (char *)aimDir, 10.0f);
-        FastVecAdd((char *)aimPoint, (char *)aimDir, moby + 0x10);
+        FastVecAdd((char *)aimPoint, (char *)aimDir, moby->position);
         mothership_project_point_onto_surface((char *)aimPoint, 0.0f);
         FastVecSub((char *)aimDir, (char *)aimPoint, state + 0x3E0);
         vec_scale_to_length((char *)aimDir, (char *)aimDir, 1.0f);

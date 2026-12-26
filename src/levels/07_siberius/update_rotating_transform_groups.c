@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(unsigned char *, int, int);
 extern float FastAddRotations(float, float);
@@ -18,9 +19,9 @@ typedef struct {
 } RotState;
 
 /* Slowly spins the linked groups of level pieces around their own centers. */
-void UpdateRotatingTransformGroups(unsigned char *moby)
+void UpdateRotatingTransformGroups(Moby *moby)
 {
-    RotState *group_state = *(RotState **)(moby + 0x68);
+    RotState *group_state = moby->pvars;
     int i;
     unsigned short *matrix_index_ptr;
     unsigned char *matrix_entry;
@@ -32,9 +33,9 @@ void UpdateRotatingTransformGroups(unsigned char *moby)
     float scale;
     float new_angle;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
         break;
     case 1:

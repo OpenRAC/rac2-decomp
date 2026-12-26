@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void TriggerSubtitleInCuboid(s32, s32, s32, s32, s32);
 extern s32 IsPointInCuboid(void *, s32);
@@ -14,16 +15,16 @@ extern u8 g_inventory_have_flags[0x38] __attribute__((sda));
 extern s32 g_arena_l11_active_flag[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
-void UpdateJobaSubtitleTriggers(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void UpdateJobaSubtitleTriggers(Moby *object) {
+    u8 *state = object->pvars;
 
-    if (*(u8 *)(object + 0x20) == 0) {
-        *(u8 *)(object + 0x20) = 1;
-        *(u8 *)(object + 0x30) = 0xFF;
+    if (object->state == 0) {
+        object->state = 1;
+        object->update_dist = 0xFF;
         *(s32 *)(state + 0x8) = 0x1A4;
         *(s32 *)(state + 0x10) = 0x12C;
     }
-    if (*(u8 *)(object + 0x20) != 1) {
+    if (object->state != 1) {
         return;
     }
     if (g_inventory_have_flags[0]) {

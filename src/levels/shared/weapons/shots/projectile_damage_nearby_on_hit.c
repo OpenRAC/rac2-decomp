@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef int s32;
-typedef float f32;
+#include "common.h"
+#include "structs/moby.h"
+
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 
 extern void vec_scale_to_length(void *, void *, float);
@@ -41,7 +40,7 @@ typedef struct {
 #endif
 
 /* Hurts everything near a projectile when it blows up, and plays the hit sound for each thing hit. */
-void projectile_damage_nearby_on_hit(char *moby, char *vars, char *position)
+void projectile_damage_nearby_on_hit(Moby *moby, char *vars, char *position)
 {
     Trail s;
     int count;
@@ -57,15 +56,15 @@ void projectile_damage_nearby_on_hit(char *moby, char *vars, char *position)
     s.pos[3] = 5627.9248046875f;
     s.kind = 3;
     s.kind2 = 2;
-    s.id = *(unsigned short *)(moby + 0xAA);
+    s.id = (u16)moby->oclass;
     count = coll_process_hit(6.0f, (int)position, 1, g_hero_moby, (int)&s);
     if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x19] * 224))->flag != 0) {
         p = g_area_hit_targets;
         for (i = 0; i < count; i++)
-            StartAttachedEffect(g_area_hit_targets[i], 0x46, *(int *)(moby + 0xB8));
+            StartAttachedEffect(g_area_hit_targets[i], 0x46, (int)moby->parent);
     } else {
         p = g_area_hit_targets;
         for (i = 0; i < count; i++)
-            StartAttachedEffect(g_area_hit_targets[i], 0x19, *(int *)(moby + 0xB8));
+            StartAttachedEffect(g_area_hit_targets[i], 0x19, (int)moby->parent);
     }
 }

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int,
@@ -15,16 +16,16 @@ extern int g_spark_explode_color __attribute__((sda));
 /* a moby's three states: idle, hit, and gone */
 void spark_burst_on_hit_update_pal(char *obj)
 {
-    char *moby = obj;
+    Moby *moby = obj;
     char *state;
     float point[4];
 
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)(state + 4) != 0)
-            *(unsigned short *)(moby + 0x34) |= 0x8000;
+            moby->flags |= 0x8000;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -32,7 +33,7 @@ void spark_burst_on_hit_update_pal(char *obj)
             if (*(int *)state == 0)
                 moby_set_state(moby, 2, -1);
         }
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_explode_object_into_pieces(moby, &g_spark_explode_param_a, &g_spark_explode_param_b, &g_spark_explode_param_c,

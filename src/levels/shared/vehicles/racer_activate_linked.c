@@ -23,11 +23,12 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s8 *g_linked_racer_moby_pool;
 
 /* Wakes up every racer linked to this one: sets a flag in its variables and puts it in state 2. */
-void racer_activate_linked(s8 *moby) {
+void racer_activate_linked(Moby *moby) {
     s8 *vars;
     s32 *slot_ptr;
     s32 racer_index;
@@ -36,7 +37,7 @@ void racer_activate_linked(s8 *moby) {
     s32 flag_on;
     s32 active_state;
 
-    vars = *(s8 **)(moby + 0x68);
+    vars = moby->pvars;
     no_racer = -1;
     flag_on = 1;
     active_state = 2;

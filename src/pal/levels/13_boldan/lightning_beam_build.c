@@ -7,6 +7,7 @@
  * RAC1 counterpart: plasmabot.c start_vendor_beam_pulse.
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vq_02C80;
 typedef struct { int idx; char pad4[14]; short s12; char pad14[4]; unsigned char cnt[8]; Vq_02C80 pts[32],off[32],a[4][4],b[4][4]; int r620; char pad624[0x650-0x624]; float rotation[3]; } D_02C80;
 extern int math_random_int_range(int,int),math_random_int_below(int),FloatToInt(float);
@@ -22,8 +23,8 @@ extern char g_camera_l13_position[];
 extern const int D_L13_001B16C0_1[], D_L13_001B16C4_1[];
 typedef struct { char pad0[0x10]; float position[4]; } MobyHead;
 /* Builds one lightning beam: a random jagged 32-point path with four side branches, then spawns trail particles along it. */
-void lightning_beam_build_pal(char *moby) {
-    D_02C80 *beam = (*(D_02C80 **)(moby+0x68));
+void lightning_beam_build_pal(Moby *moby) {
+    D_02C80 *beam = (moby->pvars);
     Vq_02C80 path[32];
     Vq_02C80 path_steps[32];
     Vq_02C80 work, delta;
@@ -102,7 +103,7 @@ void lightning_beam_build_pal(char *moby) {
         }
     }
 
-    if (vec_distance_xy(moby+0x10, g_camera_l13_position) >= 4.0f) {
+    if (vec_distance_xy(moby->position, g_camera_l13_position) >= 4.0f) {
         int color;
         int l;
         char *frame=(char *)((beam->idx<<7)+(int)g_moby_slot_table);
@@ -111,7 +112,7 @@ void lightning_beam_build_pal(char *moby) {
         beam->rotation[1]+=math_random_signed_float_range(0.0f,30.0f)*0.0174532942f;
         beam->rotation[0]=math_random_angle();
         euler_to_matrix(matrix,beam->rotation);
-        qcopy(&matrix[3], moby+0x10);
+        qcopy(&matrix[3], moby->position);
         for (l = 0; l < 32; l += 8) {
             transform_vector(&work, &beam->pts[l], matrix);
             qcopy(&delta, &beam->off[l]);

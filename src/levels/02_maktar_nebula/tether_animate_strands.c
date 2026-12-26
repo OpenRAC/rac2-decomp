@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern float g_tether_strand_length __attribute__((sda));
 extern float g_tether_height_phase_spacing __attribute__((sda)), g_tether_height_min __attribute__((sda)), g_tether_height_max __attribute__((sda));
@@ -38,8 +39,8 @@ typedef struct {
     int count;
 } TetherState;
 /* Relaxes and animates a pair of twenty-point tether strands, then emits sparks. */
-void tether_animate_strands(char *actor) {
-    TetherState *state = *(TetherState **)(actor + 0x68);
+void tether_animate_strands(Moby *actor) {
+    TetherState *state = actor->pvars;
     float endpoint[4], direction[4], delta[4], blended[4], tangent[4], sideways[4], toward[4];
     float length = g_tether_strand_length * 0.05f;
     float phase, span, distance, oscillation, lateral, radius;

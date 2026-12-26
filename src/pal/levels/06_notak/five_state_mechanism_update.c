@@ -5,6 +5,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_byte_on_group(int, int);
 extern int fast_dec_word_timer(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -24,54 +25,54 @@ extern void *D_L06_002E1F00[];
 void five_state_mechanism_update_pal(char *obj)
 {
     static void *cases[5] = {&&c0, &&c1, &&c2, &&c3, &&c4};
-    char *moby = obj;
+    Moby *moby = obj;
     char *state;
     unsigned int state_index;
 
-    state_index = *(unsigned char *)(moby + 0x20);
-    state = *(char **)(moby + 0x68);
+    state_index = moby->state;
+    state = moby->pvars;
     if (state_index < 5)
         goto *D_L06_002E1F00[state_index];
     goto done;
 c0:
-    *(unsigned char *)(moby + 0x20) = 1;
+    moby->state = 1;
     *(int *)state = 0x4E2;
     goto done;
 c1:
-    if (*(unsigned char *)(moby + 0xBC) == 0)
+    if (moby->unk_BC == 0)
         goto done;
-    *(unsigned char *)(moby + 0x20) = 2;
-    if (*(unsigned char *)(moby + 0x43) != 1)
+    moby->state = 2;
+    if (moby->next_seq != 1)
         anim_start_blended_pal(moby, 1, 0, 0);
-    *(int *)(moby + 0x98) = 0;
+    moby->collision = 0;
     goto done;
 c2:
-    if ((*(unsigned char *)(moby + 0x60) & 2) == 0)
+    if ((moby->anim_flags & 2) == 0)
         goto done;
-    *(unsigned char *)(moby + 0x20) = 3;
-    if (*(unsigned char *)(moby + 0x43) == 2)
+    moby->state = 3;
+    if (moby->next_seq == 2)
         goto done;
     anim_start_blended_pal(moby, 2, 0, 0);
     goto done;
 c3:
     if (fast_dec_word_timer(state) == 0)
         goto done;
-    *(unsigned char *)(moby + 0x20) = 4;
-    if (*(unsigned char *)(moby + 0x43) == 3)
+    moby->state = 4;
+    if (moby->next_seq == 3)
         goto done;
     anim_start_blended_pal(moby, 3, 0, 0);
     goto done;
 c4:
-    if ((*(unsigned char *)(moby + 0x60) & 2) == 0)
+    if ((moby->anim_flags & 2) == 0)
         goto done;
-    *(unsigned char *)(moby + 0x20) = 1;
-    if (*(unsigned char *)(moby + 0x43) == 0)
+    moby->state = 1;
+    if (moby->next_seq == 0)
         goto tail;
     anim_start_blended_pal(moby, 0, 0, 0);
 tail:
-    *(int *)(moby + 0x98) = *(int *)(*(int *)(moby + 0x24) + 0x10);
+    moby->collision = *(int *)((int)moby->pclass + 0x10);
     *(int *)state = 0x4E2;
-    moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 0);
+    moby_set_byte_on_group(moby->group, 0);
     goto done;
 done:
     return;
@@ -83,9 +84,9 @@ extern int func_36C158();
 extern int func_36C1B0(float);
 
 /* Starts or stops the actor's glow effect. */
-int actor_set_glow_effect_pal(char *obj, int unused, int glow_mode)
+int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     int result;
 
     if (glow_mode == 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
 extern int g_hero_l19_mode[] __attribute__((sda));
@@ -56,25 +57,25 @@ typedef struct {
 } GrelbinState;
 
 /* Per-frame update for the Infiltrator Ball moby. It steps through its states, tracks its charge level and sounds, and removes itself when the sequence ends. */
-void infiltrator_ball_update(char *moby)
+void infiltrator_ball_update(Moby *moby)
 {
     GrelbinState *vars;
     int i, sound, kind;
 
-    vars = *(GrelbinState **)(moby + 0x68);
+    vars = moby->pvars;
     if (g_hero_l19_mode[0] != 7) {
-        if (*(unsigned char *)(moby + 0x20))
+        if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
     }
     ApproachValue(g_infiltrator_ball_value, 0.0f, 1.0f / 6.0f);
     g_infiltrator_state_flags[0] = 1;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
         func_L19_003D3358(moby);
-        *(unsigned short *)(moby + 0x34) |= 0x100;
+        moby->flags |= 0x100;
         func_L19_003D3CA8(moby);
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;
@@ -149,24 +150,24 @@ void infiltrator_ball_update(char *moby)
         break;
     case 5:
         if (flag_set_first_pending(moby))
-            *(unsigned short *)(moby + 0x96) = 120;
-        if (!*(unsigned short *)(moby + 0x96)) {
+            moby->state_time = 120;
+        if (!moby->state_time) {
             g_infiltrator_ball_id = 65535;
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
             goto destroy;
         }
-        (*(unsigned short *)(moby + 0x96))--;
+        (moby->state_time)--;
         break;
     }
     if (g_pad_held_flags & 16) {
-        if (*(unsigned char *)(moby + 0x20) == 5)
+        if (moby->state == 5)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
     destroy:
         request_end_slot(0, 0);
         DeleteMoby(moby);
         return;
     }
-    if (*(unsigned char *)(moby + 0x20) != 5 && vars->field6a)
+    if (moby->state != 5 && vars->field6a)
         FastDecTimer(&vars->field68);
     if (vars->field6a && vars->field68) {
         char *sound_slot = g_sound_state + vars->sound * 0x70;

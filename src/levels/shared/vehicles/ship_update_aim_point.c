@@ -1,14 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void func_3066A0(char *, char *, float);
 
 extern void func_306630(char *, char *, char *);
 
 /* Works out where the ship is aiming from its lean and turn, and stores that aim point in the driven moby. */
-void ship_update_aim_point(char *obj, char *moby)
+void ship_update_aim_point(char *obj, Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *obj_alias = obj;
     char *input = *(char **)(obj + 0x70) + 0x50;
     char blend[16];

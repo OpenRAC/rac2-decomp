@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_state[];
 /* Read at +0xC0: a symbol-plus-offset address stays one two-instruction macro load, which reorg
@@ -17,16 +18,16 @@ extern float FastAddRotations(float, float);
 /* Per-frame update of the Levitator Pad (moby class 2274). */
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
-void levitator_l11_pad_update(char *obj)
+void levitator_l11_pad_update(Moby *obj)
 {
-    char *rig = *(char **)(obj + 0x68);
+    char *rig = obj->pvars;
     char *hero, *other;
     int word, level, glow;
     float turn, pulse;
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
-        *(unsigned short *)(obj + 0x34) |= 0x10;
+        obj->flags |= 0x10;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
@@ -56,7 +57,7 @@ void levitator_l11_pad_update(char *obj)
         }
         break;
     }
-    if (*(unsigned char *)(obj + 0x31) != 0) {
+    if (obj->in_view != 0) {
         pulse = FastAddRotations(*(float *)(rig + 4), 0.10471977f);
         *(float *)(rig + 4) = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
@@ -65,8 +66,8 @@ void levitator_l11_pad_update(char *obj)
         else if (glow < 0x20)
             glow = 0x20;
         if (g_unlocked_item_flags[0xC0] != 0)
-            *(int *)(obj + 0x78) = (glow << 8) | 0x80000000;
+            obj->glow_color = (glow << 8) | 0x80000000;
         else
-            *(int *)(obj + 0x78) = glow | 0x80000000;
+            obj->glow_color = glow | 0x80000000;
     }
 }

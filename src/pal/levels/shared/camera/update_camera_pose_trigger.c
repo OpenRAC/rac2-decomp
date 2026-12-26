@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L01_00397578, the PAL copy of func_L01_00394240 (L01_002A7248-cam.c): the same
    C, where switching the camera on rescales its timer to 50 Hz, and the trigger taken
@@ -180,8 +181,8 @@ extern s32 math_random_int_below(s32);
 extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, s64, u64);
 
 /* Tiles an alpha-blended texture over the current viewport. */
-void tile_texture_fade_draw_pal(void *moby) {
-    char *state = *(char **)((char *)moby + 0x68);
+void tile_texture_fade_draw_pal(Moby *moby) {
+    char *state = moby->pvars;
     u64 texture;
     int color;
     int columns, rows, row, column, next_row;
@@ -217,8 +218,8 @@ void tile_texture_fade_draw_pal(void *moby) {
 
 /* func_PAL_L01_0039AD60, the PAL copy of func_L01_00397950: the same stores, where the second loop
  * scales each value to 50 Hz and counts up. */
-void moby_init_randomized_vars_pal(void *moby) {
-    s32 *base = *(s32 **)((u8 *)moby + 0x68);
+void moby_init_randomized_vars_pal(Moby *moby) {
+    s32 *base = moby->pvars;
     f32 *values = (f32 *)((u8 *)base + 0x20);
     s32 *slot;
     s32 i;

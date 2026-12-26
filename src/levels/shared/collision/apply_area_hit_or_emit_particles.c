@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern unsigned char g_hero_state[];
 
 typedef int HitWord128 __attribute__((mode(TI)));
@@ -37,9 +38,9 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 /* Apply the configured area hit, or emit eight pairs of particles around the impact.
  * The hit request and particle vectors share one scratch area. Integer and FP
  * arguments retain the measured order within their independent EE register banks. */
-void ApplyAreaHitOrEmitParticles(char *object, HitVector *source)
+void ApplyAreaHitOrEmitParticles(Moby *object, HitVector *source)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     struct {
         HitVector position;
         union { HitRequest request; struct { HitVector zero, jitter; } particles; } u;
@@ -49,7 +50,7 @@ void ApplyAreaHitOrEmitParticles(char *object, HitVector *source)
 
     qcopy(&scratch.position, source);
     if (g_weapon_l00_table[g_item_slot_to_record[0x17]].enabled) {
-        SpawnExplosion(object + 0x10, 1.0f, 20.0f, 1, 0x28, 0x14, 0x1E, 0x28, 0x32, 1,
+        SpawnExplosion(object->position, 1.0f, 20.0f, 1, 0x28, 0x14, 0x1E, 0x28, 0x32, 1,
                       1, 1, 0, g_active_tether_object);
         scratch.u.request.flags = 0x810000;
         scratch.u.request.active = 1;
@@ -60,10 +61,10 @@ void ApplyAreaHitOrEmitParticles(char *object, HitVector *source)
         scratch.u.request.direction.values[3] = 5627.9248046875f;
         scratch.u.request.enabled = 3;
         scratch.u.request.kind = 2;
-        scratch.u.request.classId = *(unsigned short *)(object + 0xAA);
+        scratch.u.request.classId = (u16)object->oclass;
         count = coll_process_hit(&scratch.position, 1, *(char **)(g_hero_state + 0x2290), &scratch.u.request, 2.0f);
         for (i = 0; i < count; i++)
-            weapon_start_health_drain(g_area_hit_targets[i], 0x42, *(int *)(object + 0xB8));
+            weapon_start_health_drain(g_area_hit_targets[i], 0x42, (int)object->parent);
     } else {
         int negative;
         HitVector *jitter, *zero;

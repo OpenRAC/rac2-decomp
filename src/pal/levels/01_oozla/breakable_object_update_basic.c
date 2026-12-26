@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
 extern s32 g_breakable_count SDATA(D_L01_001B3468);
@@ -20,11 +21,11 @@ extern void part_spawn_scaled_bolts_pal(char *, s32, float);
 typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x62]; int target; } RetiringObject;
 
 /* Basic breakable object: waits for a hit, scatters debris and bolts, then hides and deletes itself after a short count (PAL copy). */
-void breakable_object_update_basic_pal(char *moby)
+void breakable_object_update_basic_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         D_L01_001B3468_1 = 0;
         g_oozla_intro_timer = g_oozla_intro_timer + 1;
@@ -35,10 +36,10 @@ void breakable_object_update_basic_pal(char *moby)
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(moby, 2, -1);
         }
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         return;
     case 2:
-        if (*(u8 *)(moby + 0x31) != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f && g_breakable_count < g_breakable_active_limit)
+        if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f && g_breakable_count < g_breakable_active_limit)
             part_spawn_masked_debris_pal(moby, 0x7F, g_zero_l01_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         else
             part_spawn_masked_debris_pal(moby, 0xD, g_zero_l01_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

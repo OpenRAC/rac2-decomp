@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
@@ -62,7 +63,7 @@ typedef struct {
 /* Updates a launcher (moby class 4440) that hops up and down and shoots out child objects when the player triggers it. It breaks when its health runs out. */
 void UpdateBouncingChildLauncher(LauncherObject *obj) {
     LauncherState *vars = obj->state;
-    u8 *child;
+    Moby *child;
     float damage, z;
     float velocity[4] __attribute__((aligned(16)));
     float muzzle_pos[4] __attribute__((aligned(16)));
@@ -132,7 +133,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
                 matrix_mul_vec3(muzzle_pos, g_turret_l18_muzzle_offset, obj->matrix);
                 FastVecAdd(muzzle_pos, muzzle_pos, obj->position);
                 protopet_launch_shot(child, muzzle_pos, velocity);
-                *(s32 *)(child + 0xB8) = (s32)obj;
+                *(s32 *)&child->parent = (s32)obj;
                 vars->fireTimer = math_random_int_range(g_turret_fire_timer_min, g_turret_fire_timer_max);
             }
         } else if (vars->fireTimer == -1) {

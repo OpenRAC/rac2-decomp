@@ -1,5 +1,6 @@
 /* Contact response (the level-23 copy of func_L11_002CB130's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "structs/moby.h"
 
 
 typedef int TI16 __attribute__((mode(TI)));
@@ -82,8 +83,8 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_l23_apply_contact_push(s32 apply_push) {
     TI16 vec;
     Entry *e;
-    u8 *moby;
-    u8 *other;
+    Moby *moby;
+    Moby *other;
     s32 flag;
     s32 bits;
 
@@ -101,10 +102,10 @@ s32 hero_l23_apply_contact_push(s32 apply_push) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.f2290;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    e = &g_contact_l23_push_table[moby[0xA8]];
+    e = &g_contact_l23_push_table[moby->hit_slot];
     if (e->f38 != moby) {
         return 0;
     }
@@ -151,7 +152,7 @@ s32 hero_l23_apply_contact_push(s32 apply_push) {
     switch (g_hero_state.f22B4) {
     case 0:
         other = g_hero_state.f249C;
-        if (other != 0 && (*(s16 *)(other + 0xAA) == 0x4EB /* moby class 1259 */ || *(s16 *)(other + 0xAA) == 0x558 /* moby class 1368 */)) {
+        if (other != 0 && (other->oclass == 0x4EB /* moby class 1259 */ || other->oclass == 0x558 /* moby class 1368 */)) {
             hero_l22_set_move_state(0x7D, 1);
             return 1;
         }

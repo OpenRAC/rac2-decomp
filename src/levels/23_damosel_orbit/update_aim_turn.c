@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The complete vector extents and macro address forms preserve retail's absolute
  * copies under -G8. Take the persistent direction pointer after the query so
@@ -24,7 +25,6 @@ extern char g_player_target_point[] MACRO_ADDR;
 extern char *g_hero_moby __attribute__((nosda));
 extern void vec_clear_128(Quad *);
 extern void moby_transform_joint_point(char *, int, char *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -40,9 +40,9 @@ extern float fast_subtract_rotations(float, float);
 extern void mothership_turn_joints(char *, float, float);
 
 /* Update the aiming direction and its signed turn rate. */
-int UpdateAimTurn(char *object, char *target) {
+int UpdateAimTurn(Moby *object, char *target) {
     struct { Quad zero, matrix[4], axis, direction, cross; } local;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *direction;
     float speed, dot, angle;
     unsigned int mode;
@@ -73,7 +73,7 @@ int UpdateAimTurn(char *object, char *target) {
             else if ((unsigned)(mode - 13) < 3) speed = g_boss_turn_speed_mode_thirteen * 0.00029088825f;
         }
         FastVecCross((char *)&local.cross, direction, (char *)&g_mothership_aim_direction);
-        dot = FastVecDot((char *)&local.cross, object + 0xD0);
+        dot = FastVecDot((char *)&local.cross, object->rot_rows[1]);
         angle = FastArcSin(dot);
         FastNormalizeAngle(angle + 1.5707964f);
         if (dot < 0.0f) *(float *)(state + 0x57C) = -speed;
@@ -85,7 +85,7 @@ int UpdateAimTurn(char *object, char *target) {
         mothership_turn_joints(object, 1.0f, 1.0f);
         return 1;
     }
-    if ((unsigned)((unsigned char)object[0x20] - 13) < 2) g_boss_part_mode_flag = 1;
+    if ((unsigned)((unsigned char)(s8)object->state - 13) < 2) g_boss_part_mode_flag = 1;
     if (!((unsigned char *)state)[0x404]) {
         *(float *)(state + 0x57C) = -(g_boss_turn_speed_negative * 0.00029088825f);
         if (*(float *)(state + 0x578) > 0.0f) {

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Spawns class 0xA77, copies its position and initializes its travel vector. */
-extern u8 *CreateMoby(s32 arg0);
 
 extern void moby_init_child_from_parent(void *a0, void *a1);
 
@@ -25,7 +25,7 @@ u8 *hoverbike_bomb_spawn(u8 *owner, u8 *start_pos, u8 *target_pos, f32 gravity) 
     u8 *start = start_pos;
     u8 *target = target_pos;
     f32 fall_rate = gravity;
-    u8 *bomb = CreateMoby(MOBY_CLASS_HOVERBIKE_RACE_BOMB);
+    Moby *bomb = CreateMoby(MOBY_CLASS_HOVERBIKE_RACE_BOMB);
 
     if (bomb != 0) {
         u8 *v1;
@@ -33,13 +33,13 @@ u8 *hoverbike_bomb_spawn(u8 *owner, u8 *start_pos, u8 *target_pos, f32 gravity) 
         f32 travel_time;
 
         v1 = owner_or_vars;
-        owner_or_vars = *(u8 **)(bomb + 0x68);
+        owner_or_vars = bomb->pvars;
         moby_init_child_from_parent(bomb, v1);
-        v1 = *(u8 **)(bomb + 0x24);
-        dst = (TI128 *)(bomb + 0x10);
+        v1 = bomb->pclass;
+        dst = (TI128 *)bomb->position;
 
-        *(f32 *)(bomb + 0x2C) = *(f32 *)(v1 + 0x24) * g_bomb_velocity_scale;
-        *(u16 *)(bomb + 0x34) |= 0x5000;
+        bomb->scale = *(f32 *)(v1 + 0x24) * g_bomb_velocity_scale;
+        bomb->flags |= 0x5000;
         *dst = *(TI128 *)start;
         FastVecSub((f32 *)owner_or_vars, (f32 *)target, (f32 *)start);
         *(s32 *)(owner_or_vars + 0x8) = 0;

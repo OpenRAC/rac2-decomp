@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern float g_slot_effect_scale_table[] __attribute__((sda));
 extern int g_slot_effect_alpha_table[] __attribute__((sda));
 extern int g_slot_effect_in_use[] __attribute__((sda));
@@ -13,21 +14,21 @@ extern void DrawExpandingBillboardEffect(void *);
 
 /* Per-frame update of an effect object. It picks its strength from the distance to the
    camera and removes itself when it is done. */
-void slot_effect_update(char *object)
+void slot_effect_update(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
 
-    if (!*(unsigned char *)(object + 0x20)) {
+    if (!object->state) {
         g_slot_effect_scale_table[*(int *)(state + 0x3C)] = 0.01f;
         g_slot_effect_alpha_table[*(int *)(state + 0x3C)] = 0xFF;
-        *(unsigned char *)(object + 0x20) = 1;
-        if (fast_vec_dist(object + 0x10, g_camera_l23_position) > 200.0f)
+        object->state = 1;
+        if (fast_vec_dist(object->position, g_camera_l23_position) > 200.0f)
             *(float *)(state + 0x40) = 4.0f;
-        else if (fast_vec_dist(object + 0x10, g_camera_l23_position) > 100.0f)
+        else if (fast_vec_dist(object->position, g_camera_l23_position) > 100.0f)
             *(float *)(state + 0x40) = 2.0f;
-        else if (fast_vec_dist(object + 0x10, g_camera_l23_position) > 25.0f)
+        else if (fast_vec_dist(object->position, g_camera_l23_position) > 25.0f)
             *(float *)(state + 0x40) = 1.0f;
-        else if (fast_vec_dist(object + 0x10, g_camera_l23_position) > 0.0f)
+        else if (fast_vec_dist(object->position, g_camera_l23_position) > 0.0f)
             *(float *)(state + 0x40) = 0.5f;
     }
     if (!FastDecTimer(state)) {

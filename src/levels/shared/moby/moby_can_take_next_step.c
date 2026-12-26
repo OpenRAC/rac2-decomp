@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The gate's word at $gp-0x2B14 is a small index into a table of live sub-objects. */
 extern int g_level_random_object_index __attribute__((sda));
@@ -32,7 +33,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
    0xD for it. */
 int moby_can_take_next_step(char *moby_arg)
 {
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     char *motion = func_379CA0(moby_arg);
     char *challenge_state = g_feltzin_challenge_state;
     int can_step = 1;
@@ -41,7 +42,7 @@ int moby_can_take_next_step(char *moby_arg)
         return 0;
     if (motion == 0)
         return 0;
-    if (*(short *)(moby + 0xAA) != *(short *)(((char **)g_level_object_list)[g_level_random_object_index] + 0xAA))
+    if (moby->oclass != *(short *)(((char **)g_level_object_list)[g_level_random_object_index] + 0xAA))
         return 0;
     if (*(int *)(motion + 0x118) == 1)
         return 0;
@@ -58,7 +59,7 @@ int moby_can_take_next_step(char *moby_arg)
  * scaled results into its state. */
 void moby_randomize_reach_and_angles(char *moby_arg)
 {
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     char *pvars = *(char **)(moby_arg + 0x68);
     float value;
     float scale;
@@ -67,20 +68,20 @@ void moby_randomize_reach_and_angles(char *moby_arg)
     float one;
     int kind_index;
 
-    *(unsigned char *)(moby + 0x30) = 0xFF;
-    *(unsigned short *)(moby + 0x32) = 0x1FF;
-    kind_index = moby_class_id_to_table_index(*(short *)(moby + 0xAA));
+    moby->update_dist = 0xFF;
+    moby->draw_dist = 0x1FF;
+    kind_index = moby_class_id_to_table_index(moby->oclass);
     zero = 0.0f;
     degrees_to_radians = 0.01745329424738884f;
     one = 1.0f;
-    scale = *(float *)(moby + 0x2C) * *(float *)((char *)&g_shot_reach_table + 4 * kind_index);
-    *(float *)(moby + 0x2C) = scale;
+    scale = moby->scale * *(float *)((char *)&g_shot_reach_table + 4 * kind_index);
+    moby->scale = scale;
     value = math_random_angle();
-    *(float *)(moby + 0xF0) = value;
+    moby->rot[0] = value;
     value = math_random_angle();
-    *(float *)(moby + 0xF4) = value;
+    moby->rot[1] = value;
     value = math_random_angle();
-    *(float *)(moby + 0xF8) = value;
+    moby->rot[2] = value;
     value = math_random_float_range(zero, 0.5f) * degrees_to_radians;
     *(float *)(pvars + 0x0) = value;
     value = math_random_float_range(zero, one) * degrees_to_radians;
@@ -93,9 +94,9 @@ void moby_randomize_reach_and_angles(char *moby_arg)
 /* Spawns the object's effect once its guards clear, then runs the timer and marks the run.
  * The two words of the effect's parameters are the same in both calls, so the compiler
  * loads the constant once and copies it into the two argument registers. */
-void moby_spawn_effect_once(char *moby)
+void moby_spawn_effect_once(Moby *moby)
 {
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     char *motion;
 
     motion = moby_get_motion_data(moby);
@@ -105,7 +106,7 @@ void moby_spawn_effect_once(char *moby)
         return;
     if (*(int *)(pvars + 0x1B8) != 0)
         return;
-    if (*(unsigned char *)(moby + 0x20) == 1) {
+    if (moby->state == 1) {
         if (g_current_map_index == 0xF)
             SpawnSpaceProjectile(moby, 0x60008000, 1, 0, 0.6f, 2.0f, 1.0f, 1.0f, 0, -1, 0);
         else
@@ -134,14 +135,14 @@ extern ShakeCamera g_camera_l05_state;
  * camera position to func_L05_003CFB90, calls func_002E5DA0 and starts a camera shake (weaker
  * and shorter for class 0x955). The shake stores are the same in both arms; cross-jumping
  * shares them after scheduling. */
-void cam_shake_if_object_near(char *moby)
+void cam_shake_if_object_near(Moby *moby)
 {
-    float radius = *(float *)((char *)&g_shot_reach_table + 4 * moby_class_id_to_table_index(*(short *)(moby + 0xAA)));
+    float radius = *(float *)((char *)&g_shot_reach_table + 4 * moby_class_id_to_table_index(moby->oclass));
 
-    if (fast_vec_dist(moby + 0x10, g_camera_l05_state.f140) <= radius && *(short *)(moby + 0xAA) != 0x956) {
+    if (fast_vec_dist(moby->position, g_camera_l05_state.f140) <= radius && moby->oclass != 0x956) {
         space_apply_hit_record(moby, (char *)g_camera_l05_state.f140);
         snd_play_from_class_bank(7, 0, moby, 0xFBF);
-        if (*(short *)(moby + 0xAA) == 0x955) {
+        if (moby->oclass == 0x955) {
             g_camera_l05_state.f160 = 0.05f;
             g_camera_l05_state.f168 = 0x1E;
             g_camera_l05_state.f16C = 0;
@@ -207,48 +208,48 @@ extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, in
    runs out or it leaves the 2..1021 box it releases all twenty-four records, bursts and removes
    itself. Each time its second timer expires it throws a hit record towards a random point 21
    units away. On hitting the world it submits its hit record, bursts and removes itself. */
-void homing_l05_projectile_update(char *moby)
+void homing_l05_projectile_update(Moby *moby)
 {
     float previous_position[4];
     float target_point[4];
     ProjectileHitRecord hit;
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     float speed;
     int i;
     int hit_point_found;
 
-    qcopy(previous_position, moby + 0x10);
-    FastVecAdd(moby + 0x10, moby + 0x10, pvars);
+    qcopy(previous_position, moby->position);
+    FastVecAdd(moby->position, moby->position, pvars);
     speed = FastVecLength(pvars);
     if (*(int *)(pvars + 0x24))
         speed *= 0.986f;
     else
         speed *= 0.982f;
     vec_scale_to_length(pvars, pvars, speed);
-    *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), 0.05f);
-    *(float *)(moby + 0xF4) = FastAddRotations(*(float *)(moby + 0xF4), 0.03f);
+    moby->rot[2] = FastAddRotations(moby->rot[2], 0.05f);
+    moby->rot[1] = FastAddRotations(moby->rot[1], 0.03f);
 
     if (fast_dec_word_timer(pvars + 0x18)) {
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
-        space_explosion_allocate_slot(moby + 0x10, 0, 0);
+        space_explosion_allocate_slot(moby->position, 0, 0);
         DeleteMoby(moby);
         return;
     }
-    if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
-        *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
-        *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
+    if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+        moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+        moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
-        space_explosion_allocate_slot(moby + 0x10, 0, 0);
+        space_explosion_allocate_slot(moby->position, 0, 0);
         DeleteMoby(moby);
         return;
     }
 
     if (fast_dec_word_timer(pvars + 0x28)) {
         vec_build_spherical_offset(target_point, 21.0f, math_random_angle(), math_random_angle());
-        FastVecAdd(target_point, target_point, moby + 0x10);
-        if (CollLine(moby + 0x10, target_point, 0, moby, 0))
+        FastVecAdd(target_point, target_point, moby->position);
+        if (CollLine(moby->position, target_point, 0, moby, 0))
             qcopy(target_point, g_projectile_target_pos);
         space_debris_init_spin(moby, target_point, 1);
         record_animate_owned(moby);
@@ -266,26 +267,26 @@ void homing_l05_projectile_update(char *moby)
         hit.kind = 3;
         hit.v[3] = 5627.925f;
         hit.mode = 2;
-        hit.id = *(unsigned short *)(moby + 0xAA);
+        hit.id = (u16)moby->oclass;
         if (*(int *)(pvars + 0x24))
             speed = g_homing_speed_alt;
         else
             speed = g_homing_speed_normal;
-        coll_process_hit(moby + 0x10, speed, 1, *(char **)(pvars + 0x20), &hit);
+        coll_process_hit(moby->position, speed, 1, *(char **)(pvars + 0x20), &hit);
     }
 
     if (GetCollHitMaterial() != 6) {
         hit_point_found = 0;
-        if (coll_test_point(moby + 0x10, 1.0f, 16, *(void **)(pvars + 0x20))) {
+        if (coll_test_point(moby->position, 1.0f, 16, *(void **)(pvars + 0x20))) {
             hit_point_found = 1;
-            qcopy(moby + 0x10, g_projectile_pos_scratch);
+            qcopy(moby->position, g_projectile_pos_scratch);
         }
-        if (hit_point_found || CollLine(previous_position, moby + 0x10, 16, *(void **)(pvars + 0x20), 0)) {
-            qcopy(moby + 0x10, g_projectile_target_pos);
-            SubmitFlightStateHitRecord(moby, pvars, moby + 0x10);
+        if (hit_point_found || CollLine(previous_position, moby->position, 16, *(void **)(pvars + 0x20), 0)) {
+            qcopy(moby->position, g_projectile_target_pos);
+            SubmitFlightStateHitRecord(moby, pvars, moby->position);
             if (*(int *)(pvars + 0x24))
-                part_spawn_shockwave_burst(moby + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
-            space_explosion_allocate_slot(moby + 0x10, 0, 0);
+                part_spawn_shockwave_burst(moby->position, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
+            space_explosion_allocate_slot(moby->position, 0, 0);
             DeleteMoby(moby);
         }
     }

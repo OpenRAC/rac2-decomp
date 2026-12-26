@@ -1,14 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L18_00438248, the PAL copy of func_L18_004331D0: the same C, where the two particle
  * arguments 3 become 2, the integer argument 30 becomes 25, 0.0019444445f (both signs) becomes
  * 0.0028000001f (times 36/25) and the two 0.25f become 0.3f. That last edit makes them the same
  * value as the 0.3f before them, so all three share $f20 and z moves to $f21. */
 
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
 
 extern int math_random_int_below(int);
 extern u8 *part_spawn_gravity_fade(void *, void *, int, unsigned, int, int, int,
@@ -21,13 +18,12 @@ extern void FastVecAdd(void *, void *, void *);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 extern int PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
-extern void moby_transform_joint_to_world(s32 arg0, s32 arg1, void *arg2);
 
 /* Fires a shot: spawns two sparkles, then a projectile aimed toward a target point, with a sound. (PAL: 50 Hz values) */
-void extermibot_fire_shot_at_target_pal(u8 *moby)
+void extermibot_fire_shot_at_target_pal(Moby *moby)
 {
     float pos[4], delta[4], end[4], vel[4];
-    u8 *vars = *(u8 **)(moby + 0x68), *fireball, *particle;
+    u8 *vars = moby->pvars, *fireball, *particle;
     int color_seed;
     float launch_z;
 

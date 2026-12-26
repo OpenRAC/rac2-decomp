@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct { float x, y, z, w; } Vector;
 typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 typedef struct {
@@ -29,11 +30,11 @@ static inline float lerp(float a, float b, float t)
 }
 
 /* Flashes the screen white near the end of the effect, draws a glow, and shows a small sprite that fades with a timer. */
-void screen_flash_and_glow_draw(char *moby)
+void screen_flash_and_glow_draw(Moby *moby)
 {
     Packet packet;
     Vector up, to_moby, near_offset, center, horizontal, vertical, corner;
-    Context *vars = *(Context **)(moby + 0x68);
+    Context *vars = moby->pvars;
     float amount, opacity, width;
     int frames_left;
     unsigned int color;
@@ -46,15 +47,15 @@ void screen_flash_and_glow_draw(char *moby)
         frames_left = vars->end_frame - vars->frame;
         if (frames_left < 10) {
             amount = lerp(vars->first, vars->second, (float)frames_left * 0.1f);
-            ref_L00_00415AA0_00(moby + 0x10, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            ref_L00_00415AA0_00(moby->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         } else if ((unsigned short)(vars->frame - 46) < 4) {
             amount = lerp(vars->first, vars->second, (float)(vars->frame - 45) * 0.1f);
-            ref_L00_00415AA0_00(moby + 0x10, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
+            ref_L00_00415AA0_00(moby->position, amount, 0.5f, 0.0f, 0.0f, 0.0f, 60, 0);
         }
     }
     if (vars->active != 0) {
         width = 0.075f;
-        gravity_get_up_direction(moby + 0x10, (char *)&up, 1);
+        gravity_get_up_direction(moby->position, (char *)&up, 1);
         opacity = IntToFloat(vars->active);
         opacity *= vars->opacity;
         gfx_init_quad_packet_state(&packet, 11, 4, 0x80);
@@ -71,7 +72,7 @@ void screen_flash_and_glow_draw(char *moby)
         packet.uv[5] = 0.0f;
         packet.uv[6] = 1.0f;
         packet.uv[7] = 1.0f;
-        FastVecSub(&to_moby, moby + 0x10, &g_camera_l00_position);
+        FastVecSub(&to_moby, moby->position, &g_camera_l00_position);
         vec_scale_to_length(&near_offset, &to_moby, 0.1f);
         FastVecAdd(&center, &g_camera_l00_position, &near_offset);
         FastVecCross(&horizontal, &to_moby, &up);

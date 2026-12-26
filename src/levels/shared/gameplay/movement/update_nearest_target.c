@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
 extern float math_random_float_range(float, float);
 extern float FastVecLength(void *);
@@ -156,9 +156,9 @@ void UpdateNearestTarget(void *owner, void *pos)
 /* One resident word, two states, and a 16-byte table entry: hands the entry to
    func_L00_00326048 with an alpha of 0x3D7A35E0. */
 /* Updates a Glider Pad (moby class 2440): draws its glow effect once it has its data. */
-void glider_pad_update(u8 *moby)
+void glider_pad_update(Moby *moby)
 {
-    s32 effect_data = *(s32 *)(moby + 0x68);
+    s32 effect_data = (s32)moby->pvars;
 
     if (effect_data == 0)
         return;
@@ -168,24 +168,24 @@ void glider_pad_update(u8 *moby)
 
 /* Updates an effect object (moby class 2465): when its target is hit it plays an animation and
    throws a burst of sparks, and it removes itself when the target is gone. */
-void hit_effect_update(u8 *moby)
+void hit_effect_update(Moby *moby)
 {
     float direction[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float random_dir[4] __attribute__((aligned(16)));
-    u8 *target = *(u8 **)*(u32 *)(moby + 0x68);
+    u8 *target = *(u8 **)(u32)moby->pvars;
     int sparks_left;
     if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
         DeleteMoby(moby);
         return;
     }
-    if ((moby[0x60] & 2) && moby[0x43])
+    if ((moby->anim_flags & 2) && moby->next_seq)
         anim_start_blended(moby, 0, 0, 0);
-    if (moby[0xBC]) {
-        moby[0xBC] = 0;
-        if (moby[0x43] != 1) anim_start_blended(moby, 1, 0, 0);
-        vec_build_spherical_offset(direction, 1.0f, *(float *)(moby+0xF8), -*(float *)(moby+0xF4));
+    if (moby->unk_BC) {
+        moby->unk_BC = 0;
+        if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 0);
+        vec_build_spherical_offset(direction, 1.0f, moby->rot[2], -moby->rot[1]);
         moby_transform_joint_to_world(moby, 0, position);
         SpawnDirectedEffectObject(moby, position, direction, 0x5A);
         sparks_left = 4;
@@ -283,9 +283,9 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
 
 /* Copies a position value into the object's private data. */
 /* Stores one 16-byte block through the pointer at 0x68 of the argument. */
-void moby_store_position_private(u8 *moby, void *source)
+void moby_store_position_private(Moby *moby, void *source)
 {
-    *(volatile TI128 *)*(u32 *)(moby + 0x68) = *(TI128 *)source;
+    *(volatile TI128 *)*(u32 *)&moby->pvars = *(TI128 *)source;
 }
 
 /* func_L08_004356B8 is defined in L08_004356B8-g8.c. */
@@ -328,29 +328,29 @@ void mystic_handle_entity_list(L08Thing *sample)
 /* An interaction state machine at byte 0x20: offers an item for its price while
    the quantity at D_001A7A00+0x1A covers it, then buys the remaining quantity back
    at 1000 (10000 with the flag at D_001A7A00+0xA) each; afterwards aims the head at the hero. */
-void UpdateItemTraderNpc(u8 *mystic)
+void UpdateItemTraderNpc(Moby *mystic)
 {
     float look_target[4] __attribute__((aligned(16)));
     float head_pos[4] __attribute__((aligned(16)));
     float to_target[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(mystic + 0x68);
+    u8 *vars = mystic->pvars;
     int pay_multiplier, watching_hero;
     float blend_speed, yaw, pitch, angle;
     float blend_weight = 0.3f;
 
     mystic_handle_entity_list((L08Thing *)mystic);
     if (g_cutscene_l08_active_flag[0] == 6) {
-        mystic[0x31] = 0;
+        mystic->in_view = 0;
         H(mystic, 0x34) |= 1;
         F(mystic, 0xF4) = -3.14159274f;
     } else {
-        mystic[0x31] = 1;
+        mystic->in_view = 1;
         F(mystic, 0xF4) = 0;
         H(mystic, 0x34) &= 0xFFFE;
     }
     if (g_frame_l08_counter == 5)
         level_get_saved_count();
-    switch (mystic[0x20]) {
+    switch (mystic->state) {
     case 0:
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
@@ -385,7 +385,7 @@ void UpdateItemTraderNpc(u8 *mystic)
         break;
     case 2:
         if (g_cutscene_l08_active_flag[0] == 2) {
-            mystic[0x31] = 0;
+            mystic->in_view = 0;
             H(mystic, 0x34) |= 1;
         }
         if (I(vars, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
@@ -395,7 +395,7 @@ void UpdateItemTraderNpc(u8 *mystic)
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
-            mystic[0x31] = 1;
+            mystic->in_view = 1;
             H(mystic, 0x34) &= 0xFFFE;
             if (I(vars, 0x124) != -1) {
                 g_moby_array[I(vars, 0x124)].x34 &= 0xFFFE;
@@ -431,7 +431,7 @@ void UpdateItemTraderNpc(u8 *mystic)
         break;
     case 5:
         if (g_cutscene_l08_active_flag[0] == 2) {
-            mystic[0x31] = 0;
+            mystic->in_view = 0;
             H(mystic, 0x34) |= 1;
         }
         if (I(vars, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
@@ -441,10 +441,10 @@ void UpdateItemTraderNpc(u8 *mystic)
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
-            mystic[0x31] = 1;
+            mystic->in_view = 1;
             H(mystic, 0x34) &= 0xFFFE;
-            if (mystic[0x21] != 0xFF)
-                moby_set_byte_on_group(mystic[0x21], 1);
+            if (mystic->group != 0xFF)
+                moby_set_byte_on_group(mystic->group, 1);
             g_game_flag_table[0x1C] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
@@ -504,19 +504,19 @@ void UpdateItemTraderNpc(u8 *mystic)
             moby_set_state(mystic, 6, -1);
         break;
     }
-    if (mystic[0x20]) {
-        if (mystic[0x43] == 1 && FastDecTimer(vars + 0x11E)) {
+    if (mystic->state) {
+        if (mystic->next_seq == 1 && FastDecTimer(vars + 0x11E)) {
             H(vars, 0x11E) = FloatToInt(math_random_float_range(1200, 2400));
-            if (mystic[0x43] != 2)
+            if (mystic->next_seq != 2)
                 anim_start_blended(mystic, 2, 0, 10);
-        } else if ((mystic[0x60] & 2) && mystic[0x43] != 1)
+        } else if ((mystic->anim_flags & 2) && mystic->next_seq != 1)
             anim_start_blended(mystic, 1, 0, 10);
     }
     blend_speed = 0.02f;
     watching_hero = 0;
-    if (mystic[0x43] == 1) {
+    if (mystic->next_seq == 1) {
         watching_hero = 1;
-        if (vec_distance_xy((char *)mystic + 0x10, g_hero_state.x80) < 8 &&
+        if (vec_distance_xy(mystic->position, g_hero_state.x80) < 8 &&
             FastDiffRots(F(mystic, 0xF8), fast_arc_tan(g_hero_state.pos[0] - F(mystic, 0x10),
                                                        g_hero_state.pos[1] - F(mystic, 0x14))) < 1.57079649f) {
             if (FastVecLength(g_hero_state.x110) > 0.01f)
@@ -532,7 +532,7 @@ void UpdateItemTraderNpc(u8 *mystic)
             angle = FastAddRotations(F(mystic, 0xF8), math_random_float_range(-90, 90) * 0.0174532942f);
             pitch = math_random_float_range(0, 30) * 0.0174532942f;
             vec_build_spherical_offset(vars + 0x100, 6, angle, pitch);
-            FastVecAdd(vars + 0x100, vars + 0x100, mystic + 0x10);
+            FastVecAdd(vars + 0x100, vars + 0x100, mystic->position);
         }
         if (I(vars, 0x114)) {
             qcopy(look_target, g_hero_state.pos);
@@ -541,7 +541,7 @@ void UpdateItemTraderNpc(u8 *mystic)
             qcopy(look_target, vars + 0x100);
     }
     if (watching_hero) {
-        qcopy(head_pos, mystic + 0x10);
+        qcopy(head_pos, mystic->position);
         head_pos[2] += 2;
         FastVecSub(to_target, look_target, head_pos);
         yaw = fast_subtract_rotations(fast_arc_tan(to_target[0], to_target[1]), F(mystic, 0xF8));

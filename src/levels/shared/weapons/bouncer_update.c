@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad0000[0xBF8];
     char *f0BF8;
@@ -67,26 +68,26 @@ extern void moby_draw_attached_effect(void *);
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
 /* Per-frame update of the Bouncer weapon (also used by the Heavy Bouncer): aims, fires and runs the reload timer. */
-void bouncer_update(unsigned char *object) {
+void bouncer_update(Moby *object) {
     float origin[4];
     float aim[4];
     AimEntry *entry;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *target;
     s32 target_data;
     int allowed;
     int was_running;
     int handle;
 
-    if (object[0x20] == 0) {
-        object[0x20] = 1;
+    if (object->state == 0) {
+        object->state = 1;
         *(int *)(state + 0x28) = -1;
         *(float *)(state + 0x20) = 0.0f;
         *(int *)(state + 0x2C) = 0;
         g_bouncer_timer = 20;
     }
     if (g_hero_state.level == 1) hero_l00_set_move_state(29, 1);
-    if (object[0x42] == object[0x43] && (object[0x60] & 2)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
+    if (object->seq == object->next_seq && (object->anim_flags & 2)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
     moby_compute_offset_point(object, (char *)origin);
     target = 0;
     if (g_hero_state.target != 0 && (u8)g_hero_state.target[0x20] != 0xFE && (u8)g_hero_state.target[0x20] != 0xFD) {
@@ -109,7 +110,7 @@ void bouncer_update(unsigned char *object) {
         g_bouncer_timer = 20;
     }
     if (g_game_l00_mode == 0 && *(float *)(state + 0x20) == 0.0f && g_hero_state.busy == 0 &&
-        (u8)object[0x42] <= 1 && (g_pad_state.held & g_hero_state.buttons) && g_hero_state.resource >= 23 && allowed) {
+        (u8)object->seq <= 1 && (g_pad_state.held & g_hero_state.buttons) && g_hero_state.resource >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, object);
             weapon_spend_ammo(-1, 1);

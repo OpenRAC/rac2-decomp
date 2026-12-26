@@ -1,6 +1,7 @@
 /* func_PAL_L00_002FE768, the PAL copy of func_L00_002FCBE8: the same C, where the angle becomes
    0.07330384f (6/5 of USA's) and the 4000 moby is skipped when D_001A79F0[0] is 0x33. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
 } Context;
@@ -21,11 +22,11 @@ void tutorial_scene_objects_update_pal(void) {
     anim_start_startup_animations();
     for(i=0;i<g_tutorial_probe_context.count;i++) {
             char *context_base=(char *)&g_tutorial_probe_context;
-            char *moby=*(char **)(context_base+0x18C+i*4);
-            if (moby && *(short *)(moby+0xAA)==0xE29) *(unsigned short *)(moby+0x34)|=0x800;
-            if (*(short *)(moby+0xAA)==0xD54) update_equipment_pieces_pal(moby);
-            if (moby && *(short *)(moby+0xAA)== MOBY_CLASS_TV_SCREENS && g_current_map_index[0]!=0x33 && *(char **)(moby+0x68)) {
-                math_store_angle_update_result(moby,*(char **)(moby+0x68)+12,0x80AAAAD2,0x80396464,0.07330384f);
+            Moby *moby=*(char **)(context_base+0x18C+i*4);
+            if (moby && moby->oclass==0xE29) moby->flags|=0x800;
+            if (moby->oclass==0xD54) update_equipment_pieces_pal(moby);
+            if (moby && moby->oclass== MOBY_CLASS_TV_SCREENS && g_current_map_index[0]!=0x33 && moby->pvars) {
+                math_store_angle_update_result(moby,moby->pvars+12,0x80AAAAD2,0x80396464,0.07330384f);
             }
     }
     if(g_current_map_index[0]==0) {

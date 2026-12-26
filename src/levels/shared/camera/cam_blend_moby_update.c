@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
@@ -13,12 +14,12 @@ extern struct { unsigned char prefix[0x80]; Vector position; unsigned char unuse
 
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
 /* Same body as func_L01_00416E78, with this function's own callees. */
-void cam_blend_moby_update(char *object)
+void cam_blend_moby_update(Moby *object)
 {
-    int *state = *(int **)(object + 0x68);
+    int *state = object->pvars;
     Vector position, rotation, first, second;
     float weight, heading, value;
-    if (*(unsigned char *)(object + 0x42) == 1)
+    if (object->seq == 1)
         value = moby_get_anim_value(object);
     else
         value = 170.0f;

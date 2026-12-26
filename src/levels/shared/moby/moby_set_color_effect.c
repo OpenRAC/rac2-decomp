@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* -G8 for the nine $gp constants; -frac2-keep-block-order (config/cflags.txt) keeps the default
    case after the numbered ones, as retail lays the compare chain out. */
@@ -25,9 +26,9 @@ extern void cam_end_override(void *);
    (func_L00_002D70A0(5)) when it has none, else sets it to the constant triple of MODE (1, 2 or
    any other). Once D_L18_001C9D40 is set: frees the vector and clears the pointer. */
 /* Turns a colour effect on the object on or off, and picks one of three colours for it. */
-void moby_set_color_effect(char *object, s32 mode)
+void moby_set_color_effect(Moby *object, s32 mode)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
 
     if (g_color_effect_freed_flag == 0) {
         if (*(float **)(state + 0x80) == 0) {

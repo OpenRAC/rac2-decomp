@@ -7,6 +7,7 @@
  * for the timer, then calls func_003355A8 and func_PAL_L01_002BEC60 and deletes the moby, as state 1
  * does when the moby leaves the 2..1021 box. */
 #include "common.h"
+#include "structs/moby.h"
 
 #define F(p,o) (*(float *)((u8 *)(p)+(o)))
 #define I(p,o) (*(int *)((u8 *)(p)+(o)))
@@ -70,12 +71,12 @@ extern int SetHeroMoveState_pal(int,int);
 extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *,float);
 /* Updates a moby the player steers with the stick: it moves, slides along walls, and explodes on Circle (PAL version). */
-void steered_moby_update_pal(u8 *moby)
+void steered_moby_update_pal(Moby *moby)
 {
     float previous[4], velocity[4], position[4];
     float horizontal, vertical;
     float maximum, speed, progress, sign, angle, half;
-    u8 *state = *(u8 **)(moby+0x68);
+    u8 *state = moby->pvars;
     int collision, count;
     /* Arguments named for the callees' parameters. They are set before the switch and read
        in its cases, so gcse folds them; they bring the RTL count to the 536 insns (269 hash
@@ -89,12 +90,12 @@ void steered_moby_update_pal(u8 *moby)
     float *explosion_at = 0;     /* SpawnExplosionEffects position: the owner's */
     int sparks = 10, flashes = 3, smoke = 16;
 
-    qcopy(previous, (moby+0x10));
-    switch (moby[0x20]) {
+    qcopy(previous, moby->position);
+    switch (moby->state) {
     case 0:
         F(state,0x44) = F(state,0x18);
-        moby[0x20] = 1;
-        if (moby[0x43] != 1) anim_start_blended_pal(moby,1,0,10);
+        moby->state = 1;
+        if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         break;
     case 1:
         /* The vectors' block closes inside the matrices' block, so both sets of slots are freed
@@ -112,10 +113,10 @@ void steered_moby_update_pal(u8 *moby)
                 speed = F(state,0x4C)/maximum;
                 F(moby,0x48) = speed+speed+horizontal;
                 vec_scale_to_length(velocity,g_debris_velocity_vector,F(state,0x4C));
-                matrix_mul_vec3(velocity,velocity,moby+0xC0);
+                matrix_mul_vec3(velocity,velocity,moby->rot_rows);
                 velocity[2] += F(state,0x54);
-                FastVecAdd(position,moby+0x10,velocity);
-                qcopy((moby+0x10), position);
+                FastVecAdd(position,moby->position,velocity);
+                qcopy(moby->position, position);
                 moby_move_with_collision(moby);
                 if (F(state,0x4C) < 0.0f) F(state,0x4C) = -FastVecLength(velocity);
                 else F(state,0x4C) = FastVecLength(velocity);
@@ -131,12 +132,12 @@ void steered_moby_update_pal(u8 *moby)
                 collision = 0;
                 while (progress <= g_hover_path_length && !collision) {
                     sign = vertical < 0.0f ? -1.0f : 1.0f;
-                    vec_scale_to_length(angles,moby+0xE0,g_moby_probe_length);
-                    FastVecAdd(angles,angles,moby+0x10);
-                    vec_scale_to_length(shift,moby+0xC0,g_hover_shift_speed*progress*sign);
+                    vec_scale_to_length(angles,moby->rot_rows[2],g_moby_probe_length);
+                    FastVecAdd(angles,angles,moby->position);
+                    vec_scale_to_length(shift,moby->rot_rows,g_hover_shift_speed*progress*sign);
                     FastVecAdd(angles,angles,shift);
-                    vec_scale_to_length(offset,moby+0xE0,g_hover_offset_length);
-                    FastVecSub(finish,moby+0x10,offset);
+                    vec_scale_to_length(offset,moby->rot_rows[2],g_hover_offset_length);
+                    FastVecSub(finish,moby->position,offset);
                     FastVecScale(normal,velocity,math_fabs(vertical));
                     half = g_hover_path_length*0.5f;
                     FastVecScale(shift,normal,(g_hover_push_strength*(half-progress))/half);
@@ -146,41 +147,41 @@ void steered_moby_update_pal(u8 *moby)
                 }
                 if (collision) {
                     qcopy(hit, (g_collision_l01_hit+0x20));
-                    vec_scale_to_length(normal,moby+0xE0,1.0f);
+                    vec_scale_to_length(normal,moby->rot_rows[2],1.0f);
                     vec_scale_to_length(force,g_collision_l01_hit+0x40,1.0f);
                     angle = 1.5707964f-FastArcSin(FastVecDot(normal,force));
                     if (g_hover_max_angle_degrees*0.017453294f < angle) {
-                        qcopy((moby+0x10), previous);
+                        qcopy(moby->position, previous);
                     } else {
                         vec_scale_to_length(adjustment,g_collision_l01_hit+0x40,g_hover_adjust_length);
-                        vec_scale_to_length(angles,moby+0xE0,g_moby_probe_length);
-                        FastVecSub(finish,moby+0x10,angles);
-                        FastVecAdd(angles,angles,moby+0x10);
+                        vec_scale_to_length(angles,moby->rot_rows[2],g_moby_probe_length);
+                        FastVecSub(finish,moby->position,angles);
+                        FastVecAdd(angles,angles,moby->position);
                         if (CollLine(angles,finish,line_flags,moby,line_packet)) {
                             vec_scale_to_length(edge,g_collision_l01_hit+0x40,g_hover_edge_length_a);
                             FastVecAdd(adjustment,adjustment,edge);
                         }
-                        vec_scale_to_length(edge,moby+0xE0,g_hover_edge_length_b);
+                        vec_scale_to_length(edge,moby->rot_rows[2],g_hover_edge_length_b);
                         FastVecAdd(adjustment,adjustment,edge);
-                        copy_matrix_rotation(basis[0],moby+0xC0);
+                        copy_matrix_rotation(basis[0],moby->rot_rows);
                         vec_scale_to_length(basis[2],adjustment,-1.0f);
                         FastVecCross(basis[1],basis[2],basis[0]);
                         FastVecCross(basis[0],basis[1],basis[2]);
                         multiply_matrix(matrix,basis[0],rotation);
-                        mat_get_euler_angles(matrix,moby+0xF0);
-                        FastVecSub(edge,hit,moby+0x10);
+                        mat_get_euler_angles(matrix,moby->rot);
+                        FastVecSub(edge,hit,moby->position);
                         vec_scale_to_length(edge,edge,
                             g_hover_max_step_speed*0.020000001f < FastVecLength(edge)
                             ? g_hover_max_step_speed*0.020000001f : FastVecLength(edge));
-                        FastVecAdd(moby+0x10,moby+0x10,edge);
+                        FastVecAdd(moby->position,moby->position,edge);
                         F(state,0x54) = 0.0f;
                     }
                 } else {
-                    qcopy((moby+0x10), previous);
-                    copy_matrix_rotation(basis[0],moby+0xC0);
-                    copy_matrix3x4(moby+0xC0,matrix);
+                    qcopy(moby->position, previous);
+                    copy_matrix_rotation(basis[0],moby->rot_rows);
+                    copy_matrix3x4(moby->rot_rows,matrix);
                     multiply_matrix(matrix,basis[0],rotation);
-                    copy_matrix3x4(moby+0xC0,matrix);
+                    copy_matrix3x4(moby->rot_rows,matrix);
                 }
             }
         }
@@ -188,22 +189,22 @@ void steered_moby_update_pal(u8 *moby)
         {
             float displacement[4], inverse[16], center[4];
 
-            matrix_from_basis_rows(inverse,moby+0xC0);
-            FastVecSub(displacement,moby+0x10,previous);
+            matrix_from_basis_rows(inverse,moby->rot_rows);
+            FastVecSub(displacement,moby->position,previous);
             transform_vector(displacement,displacement,inverse);
             func_L00_002EE4D8(displacement,displacement,math_fabs(F(state,0x4C)));
-            matrix_mul_vec3(displacement,displacement,moby+0xC0);
-            FastVecAdd(moby+0x10,previous,displacement);
+            matrix_mul_vec3(displacement,displacement,moby->rot_rows);
+            FastVecAdd(moby->position,previous,displacement);
             if (((OozlaInput *)g_pad_state)->flags & detonate) {
                 SpawnExplosionEffects_pal((char *)moby,velocity,explosion_at,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
-                count = coll_process_hit(moby+0x10,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
-                *(OozlaQuad *)center = *(OozlaQuad *)(moby+0x10);
+                count = coll_process_hit(moby->position,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
+                *(OozlaQuad *)center = *(OozlaQuad *)moby->position;
                 moby_queue_knockback_for_nodes(moby,center,g_contact_moby_list,count,spared,0x830000,3,2,((OozlaMaterial *)((u32)g_action_table + g_item_slot_to_record[0x20]*sizeof(OozlaMaterial)))->material,1.0f,1.0f);
                 I(state,0x40) = (((int)(g_hover_state_flags) * 5 + 2) / 6);
                 I(moby,0x98) = 0;
-                *(u16 *)(moby+0x34) = (*(u16 *)(moby+0x34) | 0x41)&0xEFFF;
+                moby->flags = (moby->flags | 0x41)&0xEFFF;
                 g_hero_misc_flag = 0;
-                moby[0x20] = 2;
+                moby->state = 2;
             }
         }
         if (F(moby,0x10)<2.0f || F(moby,0x10)>1021.0f || F(moby,0x14)<2.0f || F(moby,0x14)>1021.0f || F(moby,0x18)<2.0f || F(moby,0x18)>1021.0f) {

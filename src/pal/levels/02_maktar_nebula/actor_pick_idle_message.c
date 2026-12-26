@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L02_00405040, the PAL copy of func_L02_00400720: the same C, where scale D_L02_001B1530 + func_002A77E0(D_L02_001B1530). */
 
 /* Four bytes: cc1 then emits the address as a single `la`, which gas expands to an adjacent
@@ -29,12 +31,6 @@ extern char *g_arena_challenge_table_2[] __attribute__((sda));
 /* Whether the pair of table entries the object names still agree with its own four words. */
 /* func_L02_003FCBF0 is defined in L02_003FCBF0-g8.c. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern s32 math_random_int_below(s32);
@@ -123,9 +119,9 @@ extern s32 fast_dec_word_timer(void *);
    high half and loads each id next to its store. */
 /* Picks an idle announcer message for the actor: timers and counters accumulate, and when they
    run out, one of the messages not yet played is chosen at random and started (PAL: 50 Hz timings). */
-void actor_pick_idle_message_pal(char *moby, s32 count_step, float time_step, float threshold) {
-    char *state = *(char **)(moby + 0x68);
-    char *music = g_music_state;
+void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, float threshold) {
+    char *state = moby->pvars;
+    Moby *music = g_music_state;
     char *hero;
     char *hero_again;
     s32 id23;
@@ -138,9 +134,9 @@ void actor_pick_idle_message_pal(char *moby, s32 count_step, float time_step, fl
     s32 count;
     float time_total;
 
-    if (*(s32 *)(music + 0x68) != 0)
+    if ((s32)music->pvars != 0)
         return;
-    if (*(s32 *)(music + 0x24) != -1)
+    if ((s32)music->pclass != -1)
         return;
     if (*(s32 *)(state + 0xE4) != 0)
         return;

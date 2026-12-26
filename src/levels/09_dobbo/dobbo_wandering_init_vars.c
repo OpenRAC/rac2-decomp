@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_dobbo_slow_move_speed __attribute__((sda));
 extern float math_random_float_range(float, float);
@@ -59,16 +60,16 @@ typedef struct DobboEmitter {
 
 /* Runs on the object's first update: copies its position into the record, rolls its size and
    timings and fills in the record's defaults. */
-void dobbo_wandering_init_vars(char *obj)
+void dobbo_wandering_init_vars(Moby *obj)
 {
-    DobboEmitter *rec = *(DobboEmitter **)(obj + 0x68);
+    DobboEmitter *rec = obj->pvars;
     float size, spin;
     int count;
 
-    qcopy((char *)rec + 0x300, obj + 0x10);
+    qcopy((char *)rec + 0x300, obj->position);
     size = math_random_float_range(1.0f, 1.333f);
     rec->f_344 = size;
-    *(float *)(obj + 0x2C) = *(float *)(*(char **)(obj + 0x24) + 0x24) * size;
+    obj->scale = *(float *)(obj->pclass + 0x24) * size;
     rec->f_48 = FloatToInt(15.0f);
     rec->f_4A = FloatToInt(4.0f);
     count = 3;
@@ -97,8 +98,8 @@ void dobbo_wandering_init_vars(char *obj)
     rec->f_1D0 = g_dobbo_slow_move_speed * 0.016666668f;
     rec->f_348 = math_random_angle();
     moby_set_state(obj, 1, 0);
-    if (*(u8 *)(obj + 0x43) != 0)
+    if (obj->next_seq != 0)
         anim_start_blended(obj, 0, 0, 0);
-    *(s32 *)(obj + 0x9C) = 0xC;
-    *(unsigned short *)(obj + 0x34) |= 0x1000;
+    obj->ray_collision = 0xC;
+    obj->flags |= 0x1000;
 }

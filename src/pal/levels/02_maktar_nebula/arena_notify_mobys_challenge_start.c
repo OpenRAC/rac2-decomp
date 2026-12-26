@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef short s16;
 extern s16 moby_get_vars_counter(char *);
 extern char *g_moby_l02_list_head __attribute__((sda));
 extern void explosion_effect_update(char *);
@@ -17,10 +16,10 @@ extern void DeleteMoby(char *);
 /* Walks the list of objects at D_L02_001B35A8 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
 void arena_notify_mobys_challenge_start_pal(void) {
-    char *moby;
+    Moby *moby;
 
-    for (moby = g_moby_l02_list_head; moby != 0; moby = *(char **)(moby + 0x28)) {
-        switch (*(s16 *)(moby + 0xAA)) {
+    for (moby = g_moby_l02_list_head; moby != 0; moby = moby->next) {
+        switch (moby->oclass) {
         case 0xE7D:
             explosion_effect_update(moby);
             break;

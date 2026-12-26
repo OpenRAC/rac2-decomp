@@ -1,5 +1,6 @@
 /* func_PAL_L00_00418250, the PAL copy of func_L00_00413358: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_00418250 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
@@ -80,11 +81,11 @@ extern char *part_spawn_ground_effect(void *position, int size, int color, int m
  * wave from their phases, registers the draw callback, and bursts into particles at the end.
  * third and frame stay locals of the burst loop, and size starts at zero there, for the sake of
  * loop.c: frame leaves the loop after third and the colour stays inside it. */
-void wave_line_update_effect_pal(char *object)
+void wave_line_update_effect_pal(Moby *object)
 {
     BoltHit scratch;
-    BoltState *state = *(BoltState **)(object + 0x68);
-    float distance = fast_vec_dist(object + 0x10, &state->pos);
+    BoltState *state = object->pvars;
+    float distance = fast_vec_dist(object->position, &state->pos);
     float burst, ratio, spacing, step, speed, azimuth, elevation;
     float point10, amp10, point19, phase19, wave19, amp19, rate19;
     int i, sign, i10, i19;
@@ -95,12 +96,12 @@ void wave_line_update_effect_pal(char *object)
             scratch.packet.enabled = 1;
             scratch.packet.owner = object;
             scratch.packet.scale = ((HitRecord *)(g_wave_line_weapon_index[0] * sizeof(HitRecord) + (int)g_weapon_l00_table))->scale;
-            FastVecSub(&scratch, &state->pos, object + 0x10);
+            FastVecSub(&scratch, &state->pos, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
             scratch.vector.f[3] = 5627.925f;
             scratch.packet.kind = 3;
             scratch.packet.mode = 2;
-            scratch.packet.id = *(unsigned short *)(object + 0xAA);
+            scratch.packet.id = (u16)object->oclass;
             QueueMobyImpact(state->target, &scratch);
         }
     }

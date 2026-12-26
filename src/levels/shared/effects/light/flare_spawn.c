@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 typedef union { Vector128 bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
 
-extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -146,7 +146,7 @@ typedef struct {
 char *flare_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
     Vector128 direction[1], up[1], sphere[1], difference[1];
-    char *object = CreateMoby(0xf6d /* moby class 3949 */);
+    Moby *object = CreateMoby(0xf6d /* moby class 3949 */);
     SpawnState *state;
     SpawnObject *moby_view;
     char *camera;
@@ -154,19 +154,19 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
     if (object != 0) {
         moby_view = (SpawnObject *)object;
         state = moby_view->state;
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x20] = 0;
-        qcopy(object + 0x10, position);
-        *(float *)(object + 0x1c) = 1.0f;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->state = 0;
+        qcopy(object->position, position);
+        object->position[3] = 1.0f;
         camera = g_camera_l00_state + 0x140;
-        FastVecSub(direction, camera, object + 0x10);
+        FastVecSub(direction, camera, object->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(object + 0x10, (char *)up, 1);
-        qcopy(object + 0xc0, direction);
-        FastVecCross(object + 0xd0, object + 0xc0, up);
-        vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
-        FastVecCross(object + 0xe0, object + 0xd0, object + 0xc0);
+        gravity_get_up_direction(object->position, (char *)up, 1);
+        qcopy(object->rot_rows, direction);
+        FastVecCross(object->rot_rows[1], object->rot_rows, up);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         moby_view->forward[3] = moby_view->right[3] = moby_view->up[3] = 0.0f;
         /* Both countdowns start together. */
         state->timer = state->life = 60;
@@ -181,7 +181,7 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
         state->control = control;
         state->flags = flags;
         state->size = size;
-        qcopy(sphere, object + 0x10);
+        qcopy(sphere, object->position);
         ((float *)sphere)[3] = size*3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
@@ -193,7 +193,7 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
+                FastVecSub(difference, object->position, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
                 angle = FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
@@ -213,9 +213,9 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
 
 /* Tests the handle cached in the object and, while the handle reports itself already released, drops the next sub-handle, otherwise runs the object's destroy helper. */
 /* Per-frame update for the flare effect (moby class 3949): waits for its handle to be released, then removes the object. */
-void flare_update(char *object)
+void flare_update(Moby *object)
 {
-    char *handle = *(char **)(object + 104);
+    char *handle = object->pvars;
 
     if (func_00282978_5(handle) == 0)
         func_00282978_5(handle + 4);
@@ -237,9 +237,9 @@ void flare_update(char *object)
    2 above 30, else 1. The two lower bounds stay in variables, which is what keeps them in
    registers instead of an immediate compare. */
 /* Turns the object's charge level into a grade from 1 (low) to 4 (full). */
-int weapon_get_charge_grade(char *object)
+int weapon_get_charge_grade(Moby *object)
 {
-    int value = *(short *)(*(int *)(object + 0x68) + 0x1A);
+    int value = *(short *)((int)object->pvars + 0x1A);
     int upper = 0x3C;
     int lower = 0x1E;
     int result = 1;
@@ -330,7 +330,7 @@ extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void QueueMobyImpact(void *, void *);
 extern void part_emit_spark_particle_pairs(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed. */
-void tumbling_pieces_update(char *moby)
+void tumbling_pieces_update(Moby *moby)
 {
     Vector128 offset_vec[1];
     char hit_event[48];
@@ -393,11 +393,11 @@ void tumbling_pieces_update(char *moby)
             FastVecSub(offset_vec, current_pos, start_pos);
             vec_scale_to_length(offset_vec, offset_vec, 0.033333335f);
             amount = *(float *)(active_record + 0xc8);
-            *(int *)(moby + 0xb8) = *(int *)(*(char **)(active_record + 0xcc) + 0x20);
+            *(int *)&moby->parent = *(int *)(*(char **)(active_record + 0xcc) + 0x20);
             make_hit_descriptor(hit_event, moby, 0x210000, offset_vec, amount);
             hit_event[0x18] = 5;
             hit_event[0x19] = 3;
-            *(short *)(hit_event + 0x1a) = *(short *)(moby + 0xaa);
+            *(short *)(hit_event + 0x1a) = moby->oclass;
             QueueMobyImpact(*(char **)(active_record + 0xb0), hit_event);
             *(int *)(active_record + 0xc0) = 1;
             part_emit_spark_particle_pairs(current_pos, 10, 1);

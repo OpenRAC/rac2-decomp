@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_group_l20_id_lists[];
 extern int g_group_count;
@@ -11,8 +12,8 @@ extern float vec_distance_xy(void *, void *);
    split addresses: the list limit and the moby bank are single absolute loads, the
    list table is reached through a %hi/%lo pair. */
 /* Looks through the groups linked to the given object and returns the last enabled member that is close to this enemy, or 0 if none is. */
-char *FindLastGroupMemberInRange(char *moby, char *owner) {
-    char *state = *(char **)(moby + 0x68);
+char *FindLastGroupMemberInRange(Moby *moby, Moby *owner) {
+    char *state = moby->pvars;
     /* Retail's frame has 0x20 bytes of locals for this list; only two slots are used. */
     int group_ids[8];
     int list_count = 0;
@@ -20,7 +21,7 @@ char *FindLastGroupMemberInRange(char *moby, char *owner) {
     float range;
     int i;
 
-    switch (*(s16 *)(owner + 0xAA)) {
+    switch (owner->oclass) {
     case MOBY_CLASS_MEGACORP_TROOPER_LEGS:
         list_count = 2;
         group_ids[0] = *(int *)(state + 0x21C);
@@ -47,7 +48,7 @@ char *FindLastGroupMemberInRange(char *moby, char *owner) {
                 break;
             }
             if (!(*(u16 *)(member + 0x34) & 1)) {
-                if (vec_distance_xy(member + 0x10, moby + 0x10) < range) {
+                if (vec_distance_xy(member + 0x10, moby->position) < range) {
                     best = member;
                 }
             }

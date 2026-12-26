@@ -5,6 +5,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void func_324168(s32 a0, s32 a1);
 extern void func_30D710(s32 a0, s32 a1);
 extern s32  func_32AB10(char *a0);
@@ -14,9 +15,9 @@ extern void func_30D710(s32 a0, s32 a1);
 
 /* Restores the linked object after the scene: puts the hero state back, shows the object again
    and clears its timer. */
-void object_restore_linked_after_scene_pal(char *moby)
+void object_restore_linked_after_scene_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     func_324168(*(s32 *)(vars + 0x18), *(s32 *)(vars + 0x1C));
     func_30D710(0, -1);
@@ -38,24 +39,24 @@ typedef int TI128 __attribute__((mode(TI)));
 
 /* The actor's per-frame update: the entry's flags are cleared, its record is copied
    and rotated by pi/3, and the resident block's float is turned the other way. */
-void clank_scene_finish_pal(char *moby)
+void clank_scene_finish_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
-    char *record = g_moby_record_base[0] + *(s32 *)vars * 0x100;
-    u16 flags = *(u16 *)(record + 0x34);
-    char *rotation_ptr = record + 0xF0;
-    s32 info_ptr = *(s32 *)(record + 0x24);
+    char *vars = moby->pvars;
+    Moby *record = g_moby_record_base[0] + *(s32 *)vars * 0x100;
+    u16 flags = record->flags;
+    char *rotation_ptr = record->rot;
+    s32 info_ptr = (s32)record->pclass;
     TI128 rotation;
     f32 *yaw;
     char *hero_base;
 
     flags = (flags & 0xFFBE) | 0x1000;
-    *(u16 *)(record + 0x34) = flags;
-    *(s32 *)(record + 0x98) = *(s32 *)(info_ptr + 0x10);
+    record->flags = flags;
+    record->collision = *(s32 *)(info_ptr + 0x10);
     qcopy(&rotation, rotation_ptr);
     yaw = (f32 *)((char *)&rotation + 8);
     *yaw = FastAddRotations(*yaw, -1.0471977f);
-    hero_reset_position_and_direction_pal(record + 0x10, (char *)&rotation, 0, 1);
+    hero_reset_position_and_direction_pal(record->position, (char *)&rotation, 0, 1);
     SetHeroMode_pal(1, 0x3F, record);
     hero_base = g_hero_state;
     *(f32 *)(hero_base + 0x98) = FastAddRotations(*(f32 *)(hero_base + 0x98), 1.0471977f);

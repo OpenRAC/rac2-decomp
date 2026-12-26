@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad128 __attribute__((mode(TI)));
 typedef struct { u8 pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
 typedef struct { Quad128 vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } StripPayload;
@@ -23,7 +24,8 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
 {
     StripPacket packet;
     Quad128 direction,side;
-    char *object=self,*state=*(char **)(object+0x68);
+    Moby *object=self;
+    char *state=object->pvars;
     Quad128 **table;
     int index;
     float fraction,uv_step,width;
@@ -42,13 +44,13 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
     }
     packet.view.colors[3]=color|alpha<<24; packet.view.colors[2]=color|alpha<<24; packet.view.colors[1]=color|alpha<<24; packet.view.colors[0]=color|alpha<<24;
     width=0.5f; if(!*(int *)(state+0x68)) width=0.25f;
-    FastVecSub(&direction,object+0x10,table[*(int *)(state+0x30)]);
-    FastVecCross(&side,&direction,object+0xe0); vec_scale_to_length(&side,&side,width);
-    FastVecAdd(&packet.view.vertices[0],object+0x10,&side); FastVecSub(&packet.view.vertices[1],object+0x10,&side);
+    FastVecSub(&direction,object->position,table[*(int *)(state+0x30)]);
+    FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
+    FastVecAdd(&packet.view.vertices[0],object->position,&side); FastVecSub(&packet.view.vertices[1],object->position,&side);
     uv_step=0.5f/IntToFloat(*(int *)(state+0x54)-2);
     for(index=0;index<*(int *)(state+0x54);index++) {
         if(index>0) FastVecSub(&direction,&table[*(int *)(state+0x30)][index-1],table[*(int *)(state+0x30)]+index);
-        FastVecCross(&side,&direction,object+0xe0); vec_scale_to_length(&side,&side,width);
+        FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
         FastVecAdd(&packet.view.vertices[2],table[*(int *)(state+0x30)]+index,&side);
         FastVecSub(&packet.view.vertices[3],table[*(int *)(state+0x30)]+index,&side);
         draw_world_quad(&packet,0,0);

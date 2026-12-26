@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, s32, s32);
 extern u8 *moby_get_hit(void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *);
@@ -23,13 +24,13 @@ extern f32 g_spark_burst_saved_value __attribute__((sda));
 extern f32 g_spark_burst_scale __attribute__((sda));
 
 /* Updates a Siberius trigger object: waits for a touch, plays an effect and sound once, then removes itself after a timer (PAL). */
-void siberius_trigger_update_pal(u8 *moby)
+void siberius_trigger_update_pal(Moby *moby)
 {
     f32 moby_pos[4], target_pos[4];
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *target;
     s32 blocked;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -37,7 +38,7 @@ void siberius_trigger_update_pal(u8 *moby)
         if (!*(s32 *)vars) {
             target = moby_get_hit(moby, 0x4010000, 0);
             if (target) {
-                qcopy(moby_pos, moby + 0x10);
+                qcopy(moby_pos, moby->position);
                 moby_pos[2] += 0.5f;
                 blocked = 1;
                 if (*(u8 **)(target + 0x20)) {
@@ -51,7 +52,7 @@ void siberius_trigger_update_pal(u8 *moby)
                 if (blocked) moby_set_state(moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         PlayMobySound(0, 0, moby);
@@ -64,8 +65,8 @@ void siberius_trigger_update_pal(u8 *moby)
             value_set_entry_by_index_pal(0x1233, -1);
             g_siberius_trigger_flags[0] = 1;
         }
-        if (g_trigger_explode_sound_slot >= 0) *(u16 *)(moby + 0x7C) = (1 << g_trigger_explode_sound_slot) | 0x8000;
-        else *(u16 *)(moby + 0x34) |= 0x41;
+        if (g_trigger_explode_sound_slot >= 0) moby->parts_left = (1 << g_trigger_explode_sound_slot) | 0x8000;
+        else moby->flags |= 0x41;
         moby_set_state(moby, 3, -1);
         break;
     case 3:

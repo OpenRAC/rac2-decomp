@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00418BC8 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
@@ -18,8 +18,8 @@ extern void mothership_project_point_onto_surface(char *, float);
 extern int CollLine(char *, char *, int, int, int);
 
 /* Walks from one point to another over the planet surface in small steps and says whether nothing blocks the way. */
-int mothership_check_clear_path(char *obj, TI128 *startPos, TI128 *endPos) {
-    char *state = *(char **)(obj + 0x68);
+int mothership_check_clear_path(Moby *obj, TI128 *startPos, TI128 *endPos) {
+    char *state = obj->pvars;
     TI128 points[6];
     int found;
 

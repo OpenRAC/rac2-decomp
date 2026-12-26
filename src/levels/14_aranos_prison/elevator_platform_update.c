@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -38,20 +39,20 @@ extern float vec_distance_xy(void *, void *);
 /* Move between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
 /* Updates moby classes 2792 and 2793: a platform that rises and lowers between two heights when the player calls it, and carries the player. */
-void elevator_platform_update(char *self) {
+void elevator_platform_update(Moby *self) {
     Vec move_delta, velocity;
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     float target, speed;
     int active, blocked;
 
-    switch ((unsigned char)self[0x20]) {
+    switch ((unsigned char)(s8)self->state) {
     case 0:
         if (!vars || *(int *)(vars + 0x60) == -1) {
             DeleteMoby(self);
             return;
         }
         {
-            float originalHeight = *(float *)(self + 0x18);
+            float originalHeight = self->position[2];
             *(int *)(vars + 0x7C) = 0;
             *(float *)(vars + 0x70) = originalHeight;
         }
@@ -74,13 +75,13 @@ void elevator_platform_update(char *self) {
              * compiler share the floating-point branch, as retail does. */
             if (*(int *)(vars + 0x7C)) {
                 if (g_hero_state.pos[2] - *(float *)(vars + 0x70) > -0.25f) {
-                    if (vec_distance_xy(g_hero_state.pos, self + 0x10) < 24.0f)
+                    if (vec_distance_xy(g_hero_state.pos, self->position) < 24.0f)
                         active = 1;
                 }
             } else {
                 PlayerState *player = &g_hero_state;
                 if (math_fabs(player->pos[2] - g_platform_projection_table[*(int *)(vars + 0x60)].height) < 1.0f) {
-                    if (vec_distance_xy(player->pos, self + 0x10) < 24.0f)
+                    if (vec_distance_xy(player->pos, self->position) < 24.0f)
                         active = 1;
                 }
             }
@@ -98,27 +99,27 @@ void elevator_platform_update(char *self) {
             target = *(float *)(vars + 0x70);
         speed = 0.00111111114f;
         blocked = 0;
-        if (*(int *)(vars + 0x7C) && g_hero_state.pos[2] < *(float *)(self + 0x18) - 1.0f &&
+        if (*(int *)(vars + 0x7C) && g_hero_state.pos[2] < self->position[2] - 1.0f &&
             IsPointInCuboid(g_hero_state.pos, *(int *)(vars + 0x60))) {
             blocked = 1;
             target += 1.5f;
             speed = 0.00222222228f;
         }
-        if (!blocked && math_fabs(*(float *)(self + 0x18) - target) <= *(float *)(vars + 0x74)) {
-            *(float *)(self + 0x18) = target;
+        if (!blocked && math_fabs(self->position[2] - target) <= *(float *)(vars + 0x74)) {
+            self->position[2] = target;
             *(float *)(vars + 0x74) = 0.0f;
             func_321F58(self, 1, -1);
             gfx_draw_moby_edge_lines(self, 0);
             {
                 char *collision = vars + 0x20;
-                func_328DA8(collision, g_identity_l14_matrix, self + 0xF0, self + 0xF0);
+                func_328DA8(collision, g_identity_l14_matrix, self->rot, self->rot);
             }
         } else {
-            math_step_value_toward_target(self + 0x18, vars + 0x74, target, 0.00055555557f, speed, 0.166666672f);
+            math_step_value_toward_target(&self->position[2], vars + 0x74, target, 0.00055555557f, speed, 0.166666672f);
             velocity.q = 0;
             velocity.f[2] = *(float *)(vars + 0x74);
             move_delta.q = velocity.q;
-            func_328DA8(vars + 0x20, &move_delta, self + 0xF0, self + 0xF0);
+            func_328DA8(vars + 0x20, &move_delta, self->rot, self->rot);
         }
         break;
     }

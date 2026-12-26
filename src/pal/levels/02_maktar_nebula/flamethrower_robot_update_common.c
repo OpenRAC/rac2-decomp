@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
 extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
@@ -12,7 +8,6 @@ extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
@@ -43,16 +38,16 @@ extern u8 g_moby_nibble_table[];
    +0x2E0 handle. Retail passes the actor to func_002B60B0 (a0 is reloaded before the call), which
    the four-float declaration at the top of the file leaves out: the second name carries the
    five-argument prototype. */
-void flamethrower_robot_update_common_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void flamethrower_robot_update_common_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     float matrix[16];
     float turn_rate;
     u8 *track;
     u8 *hit;
-    u8 *target;
+    Moby *target;
     short target_class;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         *(u8 **)(vars + 0x18) = vars + 0x100;
         vars[0x48] = FloatToInt(15.0f);
         vars[0x4A] = FloatToInt(12.0f);
@@ -61,7 +56,7 @@ void flamethrower_robot_update_common_pal(u8 *moby) {
             turn_rate = -turn_rate;
         *(float *)(vars + 0x2D8) = turn_rate;
         if (math_random_int_below(2) == 1)
-            *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x8000;
+            moby->flags = moby->flags | 0x8000;
         vars[0x60] = 8;
         *(float *)(vars + 0x80) = 0.5f;
         *(float *)(vars + 0x84) = 0.5f;
@@ -79,10 +74,10 @@ void flamethrower_robot_update_common_pal(u8 *moby) {
         vars[0x28] = 3;
         flamethrower_robot_knock_out_pal(moby);
     }
-    if (moby[0x31] != 0) {
-        if (fast_vec_dist(moby + 0x10, g_camera_l02_position) < 24.0f) {
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, g_camera_l02_position) < 24.0f) {
             moby_update_ground_check(moby);
-            moby[0x6F] = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
     moby_transform_joint_to_world(moby, 1, vars + 0x290);
@@ -94,12 +89,12 @@ void flamethrower_robot_update_common_pal(u8 *moby) {
     *(int *)(vars + 0x2B8) = 0;
     transform_vector(track, track, matrix);
     FastVecAdd(track, track, matrix + 12);
-    if (moby[0x31] != 0 && moby[0x20] >= 3) {
+    if (moby->in_view != 0 && moby->state >= 3) {
         hit = moby_get_hit(moby, 0x10000, 1);
         if (hit != 0) {
             target = *(u8 **)(hit + 0x20);
-            if (target != 0 && moby[0x31] == 0) {
-                target_class = *(short *)(target + 0xAA);
+            if (target != 0 && moby->in_view == 0) {
+                target_class = target->oclass;
                 if (target_class == 0xA03 || target_class == 0xB89)
                     *(int *)(hit + 0x2C) = 0;
             }
@@ -108,7 +103,7 @@ void flamethrower_robot_update_common_pal(u8 *moby) {
             *(int *)(vars + 0xE0) = 0;
             *(float *)(vars + 0xE4) = 1.0053098f;
         }
-        if (moby[0x20] >= 2 && vars[0x2E] == 2)
+        if (moby->state >= 2 && vars[0x2E] == 2)
             flamethrower_robot_knock_out_pal(moby);
         *(s16 *)(vars + 0x2E0) = weapon_select_aim_target(moby, *(u32 *)(vars + 0x2DC), 100.0f, 100.0f, 0, 0);
         *(int *)(vars + 0x2D4) = *(int *)(vars + 0x200);

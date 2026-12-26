@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef signed int s32;
 extern void moby_set_state();
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
@@ -22,10 +20,10 @@ extern void DeleteMoby(u8 *);
    record, then queues the messages 0x2D, 3 and 0x2E on D_L02_001C0700, sets the byte and calls
    func_002A7750 with 2. Kind 2 runs func_002AD7B8 and func_002AF0A8 with 3 and calls
    func_002A7750 with 3, unless func_002F5D10 answers yes. */
-void message_sequence_update_us2(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void message_sequence_update_us2(Moby *moby) {
+    u8 *state = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (state == 0)
             DeleteMoby(moby);

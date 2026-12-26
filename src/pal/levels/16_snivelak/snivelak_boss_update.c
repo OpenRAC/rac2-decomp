@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef signed int s32;
 extern void moby_set_state(void *, s32, s32);
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
 extern s32 g_snivelak_attach_offset __attribute__((sda));
@@ -37,7 +33,7 @@ extern u8 g_turret_aim_vector[] __attribute__((nosda));
 
 /* Arms the object the level has just spawned: the entry latch, the two measured speed
    ratios, the object's own timer, then the two children and the hero sensor. */
-s32 snivelak_boss_update_pal(u8 *moby)
+s32 snivelak_boss_update_pal(Moby *moby)
 {
     u8 *vars;
     u8 *effect_slot;
@@ -46,13 +42,13 @@ s32 snivelak_boss_update_pal(u8 *moby)
     float zero;
     float damage;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (*(u8 *)(moby + 0x20) == 0) {
+    vars = moby->pvars;
+    if (moby->state == 0) {
         if (g_current_map_index[0] == 0x10
-            && (*(s16 *)(moby + 0xB2) == 0x27 || *(s16 *)(moby + 0xB2) == 0x114))
+            && (moby->uid == 0x27 || moby->uid == 0x114))
             *(s32 *)(vars + 0x2AC) = 1;
         if (*(s32 *)(vars + 0x2AC) != 0)
-            *(float *)(vars + 0x28C) = *(float *)(moby + 0x18) + 300.0f;
+            *(float *)(vars + 0x28C) = moby->position[2] + 300.0f;
         *(u8 *)(vars + 0x150) = 8;
         *(s32 *)(vars + 0x188) = 3;
         *(float *)(vars + 0x17C) = 0.15000001f;
@@ -77,15 +73,15 @@ s32 snivelak_boss_update_pal(u8 *moby)
         *(float *)(vars + 0x80) = 1.5533432f;
         moby_set_controller_speed_limits(moby, speed_rate_a, speed_rate_b, 0.0025132746f, 0.25132746f);
         moby_set_state(moby, 1, 0);
-        if (*(u8 *)(moby + 0x43) != 0)
+        if (moby->next_seq != 0)
             anim_start_blended_pal(moby, 0, 0, 0);
         *(u8 *)(vars + 0x48) = FloatToInt(17.0f);
         *(u8 *)(vars + 0x4A) = FloatToInt(32.0f);
     }
-    if (*(u8 *)(moby + 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_camera_l16_position) < 24.0f) {
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, g_camera_l16_position) < 24.0f) {
             moby_update_ground_check(moby);
-            *(u8 *)(moby + 0x6F) = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
     math_update_wrapped_angle_offset(moby, vars + 0x284, vars + 0x278, g_snivelak_angle_limit,
@@ -99,15 +95,15 @@ s32 snivelak_boss_update_pal(u8 *moby)
 
         if (*(float *)(vars + 0x1E8) != 0.0f
             && *(u8 **)(effect_slot + 0x20) != 0
-            && *(s16 *)(moby + 0xAA) == *(s16 *)(*(u8 **)(effect_slot + 0x20) + 0xAA))
+            && moby->oclass == *(s16 *)(*(u8 **)(effect_slot + 0x20) + 0xAA))
             *(float *)(effect_slot + 0x2C) = effect_strength * *(float *)(vars + 0x1E8);
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
     }
     damage = moby_update_aim_target_strength_pal(moby, effect_slot);
-    *(u8 *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     *(float *)(vars + 0x20) = *(float *)(vars + 0x20) - damage;
     if ((float)*(s16 *)(vars + 0x24) * 0.33000001f <= damage || *(float *)(vars + 0x20) <= 0.0f) {
-        if (*(u8 *)(moby + 0x43) != 4)
+        if (moby->next_seq != 4)
             anim_start_blended_pal(moby, 4, 0, 2);
         moby_set_state(moby, 9, 3);
     }

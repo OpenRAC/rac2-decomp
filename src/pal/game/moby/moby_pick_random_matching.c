@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
 
-typedef unsigned char u8;
 extern u8 g_save_baseline_count;
 extern int F9a90bcc4_FUN_002A77E0(int count);
 extern u8 g_smooth_value_flag __attribute__((sda));
@@ -14,7 +13,7 @@ extern u8 g_item_enabled_flags[] __attribute__((sda));
 /* func_002B1350 is defined in 002B00B0-reaction-g8.c. */
 
 /* Picks one at random of the entries whose first byte matches, and returns its scaled values (PAL). */
-int moby_pick_random_matching_pal(u8 *owner, int match_id, int *out_index,
+int moby_pick_random_matching_pal(Moby *owner, int match_id, int *out_index,
                                        float *out0, float *out1, float *out2, float *out3,
                                        float *out4, float *out5, float *out6)
 {
@@ -26,9 +25,9 @@ int moby_pick_random_matching_pal(u8 *owner, int match_id, int *out_index,
     u8 *record;
 
     match_count = 0;
-    count = *(u8 *)(*(int *)(owner + 36) + 12);
+    count = *(u8 *)((int)owner->pclass + 12);
     if (count != 0) {
-        int *table_ptr = (int *)(*(int *)(owner + 36) + 72);
+        int *table_ptr = (int *)((int)owner->pclass + 72);
         u8 *slot_data;
         remaining = count;
         do {
@@ -58,8 +57,8 @@ found:
 
 second:
     pick = F9a90bcc4_FUN_002A77E0(match_count);
-    for (i = 0; i < *(u8 *)(*(int *)(owner + 36) + 12); i++) {
-        char *table = (char *)(*(int *)(owner + 36) + 72);
+    for (i = 0; i < *(u8 *)((int)owner->pclass + 12); i++) {
+        char *table = (char *)((int)owner->pclass + 72);
         char *slot = *(char **)(table + i * 4);
         record = *(u8 **)(slot + 20);
         if (record == 0 || *record != match_id)

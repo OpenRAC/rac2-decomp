@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 extern int save_is_record_value(int, int);
 extern void DeleteMoby(void *);
@@ -12,41 +13,41 @@ extern int FastDecTimer(void *);
 
 /* Advance a moving effect, clip its path and schedule its next update. */
 /* Per-frame update for the moving beam moby (class 1494): moves it, checks what it hits and removes it when done. */
-void moving_beam_update(char *moby)
+void moving_beam_update(Moby *moby)
 {
     float previous[4], midpoint[4];
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *position;
     if (!save_is_record_value(MOBY_CLASS_PULSE_RIFLE, *(short *)(state + 0x1A))) {
         DeleteMoby(moby);
         return;
     }
-    if (*(unsigned char *)(moby + 0x20) == 2) {
-        vec_transform_or_copy(moby + 0x10, moby + 0x10);
+    if (moby->state == 2) {
+        vec_transform_or_copy(moby->position, moby->position);
         beam_l00_effect_update(moby);
         return;
     }
     if (*(short *)(state + 0x12) == 1) {
         *(VectorBits *)previous = *(VectorBits *)(state + 0x30);
-        position = moby + 0x10;
+        position = moby->position;
     } else {
-        *(VectorBits *)previous = *(VectorBits *)(moby + 0x10);
-        position = moby + 0x10;
+        *(VectorBits *)previous = *(VectorBits *)moby->position;
+        position = moby->position;
     }
     FastVecAdd(position, position, state);
     if (*(short *)(state + 0x12) == 1)
         FastVecAdd(state + 0x30, state + 0x30, state + 0x20);
-    if (*(unsigned char *)(moby + 0x20) == 0)
-        *(unsigned char *)(moby + 0x20) = 1;
+    if (moby->state == 0)
+        moby->state = 1;
     else
         beam_spawn_particle(previous, *(short *)(state + 0x1A));
     lerp_vector(midpoint, previous, position, 0.5f);
     beam_spawn_particle(midpoint, *(short *)(state + 0x1A));
-    if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
-        *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
-        *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f ||
+    if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+        moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+        moby->position[2] < 2.0f || moby->position[2] > 1021.0f ||
         beam_test_segment_hit(moby, previous) || FastDecTimer(state + 0x10))
-        *(unsigned char *)(moby + 0x20) = 2;
+        moby->state = 2;
     else
         beam_l00_effect_update(moby);
 }

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float g_tether_glow_angle_degrees __attribute__((sda));
 
@@ -16,8 +16,8 @@ extern void func_2F8EA8(char *, int, float);
 extern float func_2F91F0(float, float);
 
 /* Updates the tether glow of an object: starts its effect once, then advances the glow angle each frame. */
-void tether_update_glow(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void tether_update_glow(Moby *moby) {
+    char *state = moby->pvars;
 
     if (*(unsigned char *)(state + 0x371) == 0)
         func_31AF00(*(int *)(state + 0x2A0), 2, state + 0x370);
@@ -27,19 +27,19 @@ void tether_update_glow(char *moby) {
 }
 
 /* Starts an object: sets its look and size according to its initial state, then runs the shared setup. */
-void moby_init_look(char *moby) {
-    char *state = *(char **)(moby + 0x68);
-    unsigned char kind = *(unsigned char *)(moby + 0x20);
+void moby_init_look(Moby *moby) {
+    char *state = moby->pvars;
+    unsigned char kind = moby->state;
 
     if (kind == 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x100;
-        *(unsigned short *)(moby + 0x32) = 0xFF;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
+        moby->flags |= 0x100;
+        moby->draw_dist = 0xFF;
+        moby->update_dist = 0xFF;
         *(float *)(state + 0x20) = 2000.0f;
         *(short *)(state + 0x24) = 2000;
-        *(short *)(moby + 0x7C) = 0x3FF;
+        moby->parts_left = 0x3FF;
         func_3242D0(moby, 1, 0);
-        *(unsigned short *)(moby + 0x34) |= 0x4000;
+        moby->flags |= 0x4000;
     } else if (kind == 1) {
         float f = g_mothership_hit_damage_scale;
 
@@ -67,16 +67,16 @@ extern float FastVecDot(char *a, char *b);
 /* in state 8, with the flag at 0x001B36B0 clear, the object drawn and the half-word at +0x324 of
    its state set: compares the normalised offset from D_00189EA0 with the vector at +0xC0 of the
    object D_00189EA0 holds at +0x2210, and within the threshold hands back the float at +0x27C */
-int weapon_get_targetable_point(char *moby, float *outValue) {
-    char *state = *(char **)(moby + 0x68);
+int weapon_get_targetable_point(Moby *moby, float *outValue) {
+    char *state = moby->pvars;
     char dir[16];
 
-    if (*(unsigned char *)(moby + 0x20) == 8 && g_selected_moby == 0 &&
-        *(unsigned char *)(moby + 0x31) != 0 && *(short *)(state + 0x324) != 0) {
-        FastVecSub(dir, moby + 0x10, g_hero_position);
+    if (moby->state == 8 && g_selected_moby == 0 &&
+        moby->in_view != 0 && *(short *)(state + 0x324) != 0) {
+        FastVecSub(dir, moby->position, g_hero_position);
         vec_scale_to_length(dir, dir, 1.0f);
         if (FastVecDot(dir, (char *)(*(int *)(g_hero_position + 0x2210) + 0xC0)) <= g_target_point_dot_threshold) {
-            *outValue = *(float *)(*(char **)(moby + 0x68) + 0x27C);
+            *outValue = *(float *)(moby->pvars + 0x27C);
             return 1;
         }
     }

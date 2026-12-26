@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(float *off, float *v, char *p);
 extern void vec_scale_to_length(float *dst, float *src, float angle);
 typedef unsigned int JointEffectQuad __attribute__((mode(TI)));
@@ -86,23 +87,23 @@ extern int cam_moby_update_pal(char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 
 /* Updates one piece of robot debris: it flies, then fades out and goes away. */
-void part_update_fading_debris_pal(char *object)
+void part_update_fading_debris_pal(Moby *object)
 {
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     *(float *)(data + 4) -= 0.012f;
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         if (cam_moby_update_pal(object)) {
             moby_set_state((unsigned char *)object, 1, -1);
-            *(unsigned short *)(object + 0x34) |= 0x2800;
+            object->flags |= 0x2800;
         }
         break;
     case 1:
         cam_moby_update_pal(object);
-        if (*(unsigned char *)(object + 0x23) < 2)
+        if (object->alpha < 2)
             DeleteMoby(object);
         else
-            *(unsigned char *)(object + 0x23) -= 2;
+            object->alpha -= 2;
         break;
     }
 }

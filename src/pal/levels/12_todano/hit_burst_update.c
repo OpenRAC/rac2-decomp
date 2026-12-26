@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
 extern f32 g_burst_piece_params_b[] SDATA(D_L12_001B1F58);
 extern f32 g_burst_piece_params_c[] SDATA(D_L12_001B1F60);
@@ -24,15 +25,14 @@ extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_explosion_piece_table_c[] SDATA(D_L12_001B2280);
 extern f32 g_explosion_piece_table_b[] SDATA(D_L12_001B2288);
 extern f32 g_explosion_piece_offsets[] SDATA(D_L12_001B22B0);
-extern u8 *CreateMoby(int);
 
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself (PAL: 50 Hz timings). */
-void hit_l12_burst_update_pal(u8 *moby)
+void hit_l12_burst_update_pal(Moby *moby)
 {
-    s32 *vars = *(s32 **)(moby + 0x68);
+    s32 *vars = moby->pvars;
     f32 pos[4];
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -41,7 +41,7 @@ void hit_l12_burst_update_pal(u8 *moby)
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, (s32)moby);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, g_burst_piece_params_c, g_burst_piece_params_b, g_burst_piece_params_a, 0xFFFF, 0,
@@ -49,7 +49,7 @@ void hit_l12_burst_update_pal(u8 *moby)
         part_explode_object_into_pieces_pal(moby, g_burst_piece_params_d, g_burst_piece_params_b, g_burst_piece_params_a, 0xFFFF, 0,
                           g_burst_piece_effect_id, 1, 0x1FE, 0xFF, 0);
         vec_local_offset_to_world(moby, pos, g_burst_offset_x, g_burst_offset_y, g_burst_offset_z);
-        SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, *(f32 *)(moby + 0x2C) * 20.0f, 20.0f,
+        SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 20.0f, 20.0f,
                       1, 0, 1, 0);
         DeleteMoby(moby);
         break;

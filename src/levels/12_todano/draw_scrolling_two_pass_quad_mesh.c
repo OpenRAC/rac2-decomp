@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int L12_TI128 __attribute__((mode(TI)));
 
@@ -43,9 +44,9 @@ extern float math_random_float_range(float low, float high);
 extern float vec_distance_xy(void *a, void *b);
 
 /* Draws the water-like mesh twice with scrolling texture. */
-void DrawScrollingTwoPassQuadMesh(u8 *object)
+void DrawScrollingTwoPassQuadMesh(Moby *object)
 {
-    float *data = *(float **)(object + 0x68);
+    float *data = object->pvars;
     L12Buf buf;
     int i;
     int j;
@@ -85,14 +86,14 @@ void DrawScrollingTwoPassQuadMesh(u8 *object)
 }
 
 /* Makes the mesh ripple in waves while the hero is close enough to see it. */
-void UpdateWaveMesh(u8 *object)
+void UpdateWaveMesh(Moby *object)
 {
-    float *data = *(float **)(object + 0x68);
+    float *data = object->pvars;
     int i;
     float angle;
     float wave0, wave1, wave2, wave3, wave4, wave5, wave6, wave7;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         data[0] = 0.0f;
         data[1] = 0.25f;
@@ -102,8 +103,8 @@ void UpdateWaveMesh(u8 *object)
         data[9] = 1.25f;
         data[10] = 1.5f;
         data[11] = 1.75f;
-        object[0x20] = 1;
-        object[0x30] = 255;
+        object->state = 1;
+        object->update_dist = 255;
         if (g_barrier_vertex_table[0][0] > 1000.0f) {
             for (i = 0; i < 294; i++) {
                 g_barrier_vertex_table[i][0] *= 0.01f;
@@ -188,7 +189,7 @@ void UpdateWaveMesh(u8 *object)
         data[5] = math_random_float_range(g_quad_random_min, g_quad_random_max);
         break;
     case 2:
-        if (vec_distance_xy(object + 0x10, g_hero_position) < 64.0f)
+        if (vec_distance_xy(object->position, g_hero_position) < 64.0f)
             gfx_add_draw_callback_third(DrawScrollingTwoPassQuadMesh, object);
         break;
     }

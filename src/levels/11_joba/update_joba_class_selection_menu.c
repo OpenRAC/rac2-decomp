@@ -1,6 +1,7 @@
 #include "names.h"
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
@@ -40,9 +41,9 @@ extern int g_arena_challenge_table __attribute__((sda));
 #define H(o) (*(short *)(state+(o)))
 
 /* Runs the Joba selection menu each frame: moves the highlight, confirms, cancels and hands back to the drawing. */
-void UpdateJobaClassSelectionMenu(u8 *object)
+void UpdateJobaClassSelectionMenu(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;

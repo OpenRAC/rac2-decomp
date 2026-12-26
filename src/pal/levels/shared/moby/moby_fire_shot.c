@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L00_003C7548, the PAL copy of func_L00_003C37C8: the same C, where rename func_L00_003C3920 becomes func_PAL_L00_003C76A0; rename func_L00_003A98E8 becomes func_PAL_L00_003AD088. */
 
 /* Reads the small counter in the shared data area and reports whether it equals two. */
@@ -40,10 +42,10 @@ extern void *SpawnProjectile_pal(char *moby, void *muzzle_pos, char *a2, int a3,
    optional mode adjustment, then spawns through func_PAL_L00_003AD088 and links the result back to
    the object. The two record lookups use separate locals: one reused pointer becomes a global
    pseudo and loses the first lookup's tie to the multiply's register. */
-void moby_fire_shot_pal(char *moby, char *muzzle_pos)
+void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
 {
     char scratch[16];
-    char *ctx = *(char **)(moby + 0x68);
+    char *ctx = moby->pvars;
     char *rec;
     char *rec2;
     float step_speed;
@@ -58,7 +60,7 @@ void moby_fire_shot_pal(char *moby, char *muzzle_pos)
     step_speed = value * 0.020000001f;
     mode = g_hero_state_shot_view.state;
     if (mode == 1)
-        vec_scale_to_length(scratch, moby + 0xD0, -step_speed);
+        vec_scale_to_length(scratch, moby->rot_rows[1], -step_speed);
     else
         vec_scale_to_length(scratch, g_hero_state_shot_view.vector, step_speed);
 

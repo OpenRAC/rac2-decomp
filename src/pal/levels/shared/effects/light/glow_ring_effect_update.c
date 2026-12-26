@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_glow_ring_effect_away_point[];
 extern void FastVecSub(float *, void *, float *);
@@ -14,17 +14,17 @@ extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Each frame, spawns four fading glow particles in a row beside the object, with colours that pulse and phases that cycle (PAL: this release's copy of the glow ring update). */
-void glow_ring_effect_update_pal(unsigned char *moby)
+void glow_ring_effect_update_pal(Moby *moby)
 {
-    GlowState *vars = *(GlowState **)(moby + 0x68);
+    GlowState *vars = moby->pvars;
     float point[4];
     float step[4];
     int i;
 
-    FastVecSub(point, g_glow_ring_effect_away_point, (float *)(moby + 0x10));
+    FastVecSub(point, g_glow_ring_effect_away_point, moby->position);
     vec_scale_to_length(point, point, -0.3f);
     vec_scale_to_length(step, point, 0.1f);
-    FastVecAdd(point, point, (float *)(moby + 0x10));
+    FastVecAdd(point, point, moby->position);
 
     for (i = 0; i < 4; i++) {
         float value = vars->phase[i] + vars->rate[i];

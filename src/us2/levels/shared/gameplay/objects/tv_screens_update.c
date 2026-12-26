@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L01_0041264C, the USA v2.00 copy of func_L01_004110E0: the same C with one more
  * test first in case 1. */
@@ -11,12 +12,12 @@ extern void moby_set_state(s8 *, s32, s32);
 extern void math_store_angle_update_result(s8 *, s8 *, f32, s32, s32);
 
 /* Updates a level 1 TV screen moby, turning it with the hero control mode (USA v2.00, skipped on map 0x33). */
-void tv_l01_screens_update_us2(s8 *moby) {
+void tv_l01_screens_update_us2(Moby *moby) {
     s8 *vars;
     u8 state;
 
-    state = *(u8 *)(moby + 0x20);
-    vars = *(s8 **)(moby + 0x68);
+    state = moby->state;
+    vars = moby->pvars;
     switch (state) {
     case 0:
         moby_set_state(moby, 1, -1);

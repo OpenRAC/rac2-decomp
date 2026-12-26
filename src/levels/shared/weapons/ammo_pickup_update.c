@@ -1,5 +1,6 @@
 /* Updates an ammo pickup: tests collection, awards ammo, then homes in and fades out. */
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 #define S(p,o) (*(s16 *)((char *)(p)+(o)))
@@ -57,9 +58,9 @@ extern void quaternion_to_rotation_basis(void *,void *);
 extern void multiply_matrix3x3(void *,void *,void *);
 extern int spheres_intersect(void *,void *);
 /* Per-frame update of a dropped pickup (ammo and similar). It picks up its item when the player is close and not full, plays the pickup sound, and while collected flies toward the player before disappearing. */
-void AmmoPickupUpdate(char *moby)
+void AmmoPickupUpdate(Moby *moby)
 {
-    char *vars=*(char **)(moby+0x68);
+    char *vars=moby->pvars;
     PickupResource *resource;
     int j,i,can_pick_up,changed,old_count,delta,sound;
     float speed,time_left,target_speed;
@@ -92,17 +93,17 @@ void AmmoPickupUpdate(char *moby)
         if(B(vars,0x5c)||changed) {
             if(fast_dec_word_timer(vars+0x7c)) {
                 if(math_fabs(F(moby,0x18)-PLAYER->position[2])>PLAYER->height)can_pick_up=0;
-                else if(vec_distance_xy(moby+0x10,PLAYER->position)>PLAYER->range)can_pick_up=0;
+                else if(vec_distance_xy(moby->position,PLAYER->position)>PLAYER->range)can_pick_up=0;
             }
         } else {
             can_pick_up=0;
             if(math_fabs(F(moby,0x18)-PLAYER->position[2])<PLAYER->height &&
-               vec_distance_xy(moby+0x10,PLAYER->position)<PLAYER->range)I(vars,0x7c)=3;
+               vec_distance_xy(moby->position,PLAYER->position)<PLAYER->range)I(vars,0x7c)=3;
         }
         if(g_item_ammo_counts[I(vars,0x68)] >=
            ((PickupResource *)(g_item_slot_to_record[I(vars,0x68)] * 224 + (unsigned int)g_weapon_l00_table))->capacity)can_pick_up=0;
         if(g_hero_locked_flag[0]) {
-            if(gravity_get_center_distance(moby+0x10)<F(vars,0x78)-2.0f)goto force_pickup;
+            if(gravity_get_center_distance(moby->position)<F(vars,0x78)-2.0f)goto force_pickup;
         } else if(F(moby,0x18)<F(vars,0x78)-2.0f)goto force_pickup;
         if(!PLAYER->override)goto check_enabled;
 force_pickup:
@@ -132,32 +133,32 @@ check_enabled:
         }
         break;
     case 2:
-        FastVecSub(work,moby+0x10,PLAYER->position);
+        FastVecSub(work,moby->position,PLAYER->position);
         matrix_mul_vec3(work,work,PLAYER->matrix);
         target_speed=8.0f;
         if(work[2]>0.0f)target_speed=0.0f;
         ApproachValue(vars+0x74,target_speed,0.0066666668f);
         vec_scale_to_length(push,PLAYER->axis,F(vars,0x74));
-        FastVecAdd(moby+0x10,moby+0x10,push);
-        FastVecAdd(moby+0x10,moby+0x10,PLAYER->motion);
+        FastVecAdd(moby->position,moby->position,push);
+        FastVecAdd(moby->position,moby->position,PLAYER->motion);
         speed=FastVecLength(vars);
         ApproachValue(&speed,1.0666667f,0.0066666668f);
-        FastVecSub(to_target,PLAYER->target,moby+0x10);
+        FastVecSub(to_target,PLAYER->target,moby->position);
         time_left=FastVecLength(to_target)/speed;
-        if(time_left<30.0f)ApproachValue(moby+0x2c,0.0f,F(*(char **)(moby+0x24),0x24)*0.033333335f);
+        if(time_left<30.0f)ApproachValue(&moby->scale,0.0f,F(moby->pclass,0x24)*0.033333335f);
         if(F(moby,0x2c)==0.0f) {DeleteMoby(moby);return;}
         if(time_left<=1.0f) {DeleteMoby(moby);return;}
         vec_scale_to_length(vars,to_target,speed);
-        FastVecAdd(moby+0x10,moby+0x10,vars);
+        FastVecAdd(moby->position,moby->position,vars);
         FastVecCross(axis_cross,PLAYER->axis,vars);
         vec_set_direction_with_complement(axis_cross,axis_cross,0.087266475f);
         *(Quadword *)up=0;up[2]=0.3f;
-        matrix_mul_vec3(before,up,moby+0xc0);
+        matrix_mul_vec3(before,up,moby->rot_rows);
         quaternion_to_rotation_basis(axis_cross,matrix);
-        multiply_matrix3x3(moby+0xc0,matrix,moby+0xc0);
-        matrix_mul_vec3(after,up,moby+0xc0);
+        multiply_matrix3x3(moby->rot_rows,matrix,moby->rot_rows);
+        matrix_mul_vec3(after,up,moby->rot_rows);
         FastVecSub(shift,after,before);
-        FastVecSub(moby+0x10,moby+0x10,shift);
+        FastVecSub(moby->position,moby->position,shift);
         break;
     }
     if(B(moby,0x20)==1 && spheres_intersect(moby,g_hero_moby)) {
@@ -165,6 +166,6 @@ check_enabled:
     } else {
         B(moby,0x23)=B(moby,0x23)<124?B(moby,0x23)+4:128;
     }
-    if(*(s8 *)(moby+0x23)>=0)*(u16 *)(moby+0x34)|=0x2000;
-    else *(u16 *)(moby+0x34)&=0xdfff;
+    if((s8)moby->alpha>=0)moby->flags|=0x2000;
+    else moby->flags&=0xdfff;
 }

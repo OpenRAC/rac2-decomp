@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void F5a19df7a_FUN_002FC560(unsigned int a, unsigned long b);
 extern void F5a19df7a_FUN_0031E2A0(char *p);
@@ -9,7 +9,7 @@ extern float F5a19df7a_FUN_002A7940(void);
 extern void F5a19df7a_FUN_0031EB00(char *a, int b, float e, char *c, float f, int d, int g);
 
 /* Spawns a burst of glowing sparks at the object. */
-void part_spawn_spark_burst_pal(char *moby)
+void part_spawn_spark_burst_pal(Moby *moby)
 {
     char *position;
     char *data;
@@ -17,8 +17,8 @@ void part_spawn_spark_burst_pal(char *moby)
     float scale;
     float angle;
 
-    position = moby + 16;
-    data = *(char **)(moby + 104);
+    position = moby->position;
+    data = moby->pvars;
     F5a19df7a_FUN_002FC560(0x47, 0x53001UL);
     F5a19df7a_FUN_0031E2A0(moby);
     F5a19df7a_FUN_0031E560(moby);

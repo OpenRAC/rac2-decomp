@@ -3,6 +3,7 @@
    the level counter (D_L08_001B3AA0) is below 10. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 
 extern s32 g_moby_array __attribute__((sda));
@@ -21,9 +22,9 @@ extern void DeleteMoby(char *a0);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out. */
-void emitter_alt_update(char *spawner) {
-    char *vars = *(char **)(spawner + 0x68);
-    u8 state = *(u8 *)(spawner + 0x20);
+void emitter_alt_update(Moby *spawner) {
+    char *vars = spawner->pvars;
+    u8 state = spawner->state;
     char *hit;
     s32 child_index;
     u8 child_state;
@@ -38,7 +39,7 @@ void emitter_alt_update(char *spawner) {
             moby_set_state(spawner, 2, -1);
             return;
         }
-        *(u8 *)(spawner + 0xA8) = 0xFF;
+        spawner->hit_slot = 0xFF;
         child_index = *(s32 *)(vars + 4);
         if (child_index > 0) {
             char *child = (char *)(g_moby_array + (child_index << 8));
@@ -53,7 +54,7 @@ void emitter_alt_update(char *spawner) {
         }
         return;
     case 2:
-        if (*(u8 *)(spawner + 0x31) != 0 && g_emitter_spawn_fraction < 0.9f &&
+        if (spawner->in_view != 0 && g_emitter_spawn_fraction < 0.9f &&
             g_active_emitter_count < 10) {
             part_spawn_masked_debris(spawner, 3.0f, 6.0f, 15, g_str_effect_name, 3.0f, 6.0f, 0xFF);
         } else {
@@ -66,10 +67,10 @@ void emitter_alt_update(char *spawner) {
     case 3:
         if (flag_set_first_pending(spawner) != 0) {
             s32 count;
-            *(u8 *)(spawner + 0x31) = 0;
+            spawner->in_view = 0;
             count = g_active_emitter_count;
-            *(u16 *)(spawner + 0x34) |= 1;
-            *(s32 *)(spawner + 0x98) = 0;
+            spawner->flags |= 1;
+            spawner->collision = 0;
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x78;
         }

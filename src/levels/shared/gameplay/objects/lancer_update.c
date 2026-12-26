@@ -9,6 +9,7 @@
  * - The two identical light arms leave retail's dead 0x5D2 compare after cross-jumping.
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -39,7 +40,6 @@ extern WeaponEntry g_weapon_l00_table[];
 extern MuzzleLight g_light_table[];
 
 extern void lancer_init(char *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -89,7 +89,7 @@ void lancer_update(char *moby)
     char damage[0x30] __attribute__((aligned(16)));
     Vector center;
     char *state = *(char **)(moby + 0x68);
-    char *target = 0;
+    Moby *target = 0;
     float previousRange, horizontal, vertical;
     int specialMode = HERO->i[0x1244 / 4] == 3;
 
@@ -130,10 +130,10 @@ void lancer_update(char *moby)
             target = locked;
             component = moby_get_private_value_0(target);
             if (component) {
-                FastVecScale(offset, target + 0xE0, component[4]);
-                FastVecAdd(targetPosition, target + 0x10, offset);
+                FastVecScale(offset, target->rot_rows[2], component[4]);
+                FastVecAdd(targetPosition, target->position, offset);
             } else {
-                qcopy(targetPosition, target + 0x10);
+                qcopy(targetPosition, target->position);
             }
             if (!locked || *(u8 *)(locked + 0x20) == 0xFE || *(u8 *)(locked + 0x20) == 0xFD
                 || (component && *component <= 0.0f && !moby_is_in_special_class_range(locked))
@@ -157,7 +157,7 @@ void lancer_update(char *moby)
                     float *component;
                     target = candidate;
                     *(char **)state = target;
-                    *(short *)(state + 4) = *(short *)(target + 0xAA);
+                    *(short *)(state + 4) = target->oclass;
                     *(int *)(state + 8) = 0;
                     *(short *)(state + 6) = TYPE(moby) == MOBY_CLASS_LANCER ? g_lancer_state_short : g_other_weapon_state_short;
                     component = moby_get_private_value_0(candidate);

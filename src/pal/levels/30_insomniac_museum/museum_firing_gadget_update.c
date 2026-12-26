@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_gadget_position[] __attribute__((sda)), g_gadget_rotation[] __attribute__((sda)), g_hero_position[];
 extern float g_gadget_aim_offset[] __attribute__((sda));
 extern float g_museum_gadget_move_scale __attribute__((sda));
@@ -23,20 +24,20 @@ extern void part_spawn_glow_fade_effects_pal(void *,void *,float,int,int,void *,
 extern void cam_moby_init_tracking_pal(void *,int,int,void *,void *,int,float);
 
 /* Updates a museum gadget. When triggered it fires an effect from a fixed spot, waits for it to end, then fades and returns to its home place (PAL version). */
-void museum_firing_gadget_update_pal(unsigned char *obj) {
+void museum_firing_gadget_update_pal(Moby *obj) {
     struct { float v[4], axis[4], up[4], pos[4]; } fx;
-    switch(obj[0x20]) {
+    switch(obj->state) {
     case 0:
-        obj[0x30]=255; moby_set_state(obj,1,-1);
-        *(unsigned short *)(obj+0x34)|=0x100;
-        qcopy(g_gadget_position,obj+0x10); qcopy(g_gadget_rotation,obj+0xF0);
+        obj->update_dist=255; moby_set_state(obj,1,-1);
+        obj->flags|=0x100;
+        qcopy(g_gadget_position,obj->position); qcopy(g_gadget_rotation,obj->rot);
         vec_clear_128(g_gadget_aim_offset); g_gadget_aim_offset[2]=0.4f;
         break;
     case 1:
         if(moby_get_hit(obj,0x10000,0)) {
             float frame_time=0.020000001f;
             float angle_scale;
-            FastVecSub(fx.v,obj+0x10,g_hero_position);
+            FastVecSub(fx.v,obj->position,g_hero_position);
             angle_scale=0.0003490659f;
             vec_set_length_xy(fx.v,fx.v,g_museum_gadget_move_scale*frame_time);
             fx.v[2]=g_museum_gadget_lift_speed*frame_time;
@@ -44,20 +45,20 @@ void museum_firing_gadget_update_pal(unsigned char *obj) {
             FastVecCross(fx.axis,fx.v,fx.up);
             vec_scale_to_length(fx.axis,fx.axis,FastSin(-g_museum_gadget_angle_scale*angle_scale));
             fx.axis[3]=FastCos(g_museum_gadget_angle_scale*angle_scale);
-            matrix_mul_vec3(fx.pos,g_museum_gadget_muzzle_offset,obj+0xC0);
-            FastVecAdd(fx.pos,fx.pos,obj+0x10);
+            matrix_mul_vec3(fx.pos,g_museum_gadget_muzzle_offset,obj->rot_rows);
+            FastVecAdd(fx.pos,fx.pos,obj->position);
             part_spawn_glow_fade_effects_pal(obj,fx.pos,g_museum_gadget_fx_scale,g_museum_gadget_fx_count,g_museum_gadget_fx_life,g_museum_gadget_effect_vec,0x50404040,0,g_museum_gadget_fx_speed,g_museum_gadget_fx_spread,g_museum_gadget_fx_fade);
             cam_moby_init_tracking_pal(obj,0,-1,fx.v,fx.axis,255,15.0f);
-            *(int *)(obj+0x98)=0; moby_set_state(obj,2,-1);
+            obj->collision=0; moby_set_state(obj,2,-1);
         }
         break;
     case 2: if(cam_moby_update_pal(obj)) moby_set_state(obj,3,-1); break;
     case 3:
-        if(obj[0x23]<2) {
-            qcopy(obj+0x10,g_gadget_position); euler_rotation_basis(obj+0xC0,g_gadget_rotation);
-            obj[0x23]=128; *(int *)(obj+0x98)=*(int *)(*(char **)(obj+0x24)+0x10); moby_set_state(obj,1,-1);
-        } else obj[0x23]-=2;
+        if(obj->alpha<2) {
+            qcopy(obj->position,g_gadget_position); euler_rotation_basis(obj->rot_rows,g_gadget_rotation);
+            obj->alpha=128; obj->collision=*(int *)(obj->pclass+0x10); moby_set_state(obj,1,-1);
+        } else obj->alpha-=2;
         break;
     }
-    obj[0xA8]=255;
+    obj->hit_slot=255;
 }

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void gfx_l00_draw_billboard_quad(void *, void *, float, float);
 
@@ -156,9 +157,9 @@ extern char *g_matrix_l02_record_table;
    +0x1F0 axis and the +0x340 vector and picks the 1.5-scaled or negated one by the sign of the
    dot product; the other case uses the 0x80-byte record from the boot table. The shared tail
    copies the +0x340 vector to the stack and hands it to the level's nine-place routine. */
-int moby_compute_aligned_direction(char *object, char *output)
+int moby_compute_aligned_direction(Moby *object, char *output)
 {
-    char *pvars = *(char **)(object + 0x68);
+    char *pvars = object->pvars;
     TI128 scratch, axis, side_offset, opposite_offset, from_pivot;
     int result;
 
@@ -168,7 +169,7 @@ int moby_compute_aligned_direction(char *object, char *output)
         FastVecCross(&side_offset, &scratch, &axis);
         vec_scale_to_length((char *)&side_offset, (char *)&side_offset, 1.5f);
         FastVecScale(&opposite_offset, &side_offset, -1.0f);
-        FastVecSub((float *)&from_pivot, object + 0x10, (float *)(pvars + 0x340));
+        FastVecSub((float *)&from_pivot, object->position, (float *)(pvars + 0x340));
         if (FastVecDot(&from_pivot, &side_offset) < 0.0f) {
             FastVecAdd(output, &side_offset, pvars + 0x340);
             result = 1;
@@ -183,8 +184,8 @@ int moby_compute_aligned_direction(char *object, char *output)
         vec_set_length_xy((char *)&scratch, (char *)&scratch,
                       FastVecLength(g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7)));
         FastVecAdd(output, &scratch, g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7) + 0x30);
-        FastVecSub((float *)&axis, output, object + 0x10);
-        if (!(0.0f <= FastVecDot(&axis, object + 0xD0)))
+        FastVecSub((float *)&axis, output, object->position);
+        if (!(0.0f <= FastVecDot(&axis, object->rot_rows[1])))
             result = 0;
     }
     scratch = *(TI128 *)(pvars + 0x340);
@@ -231,23 +232,23 @@ extern void game_set_stored_value_pair(void (*)(void), void *);
 extern void moby_mark_flag_and_append_to_list(int);
 
 /* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it. */
-void portal_update(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void portal_update(Moby *obj) {
+    char *vars = obj->pvars;
     float delta[4];
     int dest_level;
 
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0: {
         int level_row;
-        if (*(unsigned char *)(obj + 0x43) != 2) anim_start_blended(obj, 2, 0, 1);
+        if (obj->next_seq != 2) anim_start_blended(obj, 2, 0, 1);
         moby_set_state(obj, 1, -1);
-        *(unsigned char *)(obj + 0x30) = 255;
-        if (g_current_map_index[0] == 26) *(short *)(obj + 0x32) = 255;
-        qcopy(vars + 0x20, obj + 0x10);
-        qcopy(vars + 0x30, obj + 0xf0);
+        obj->update_dist = 255;
+        if (g_current_map_index[0] == 26) obj->draw_dist = 255;
+        qcopy(vars + 0x20, obj->position);
+        qcopy(vars + 0x30, obj->rot);
         level_row = g_current_map_index[0] << 4;
-        *(short *)(vars + 0x1e) = g_moby_group_flags[*(unsigned char *)(obj + 0xb0) + level_row] >> 7;
-        if (g_moby_group_flags[*(unsigned char *)(obj + 0xb0) + level_row] & 0x80) {
+        *(short *)(vars + 0x1e) = g_moby_group_flags[obj->mission + level_row] >> 7;
+        if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
             if (*(int *)(vars + 4)) moby_set_flag_bit(g_moby_l02_pool + (*(int *)(vars + 4) << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
@@ -263,7 +264,7 @@ void portal_update(char *obj) {
     }
     case 1:
         if (g_hero_state.portal == obj && g_hero_state.active) {
-            FastVecSub(delta, g_hero_state.pos, obj + 0x10);
+            FastVecSub(delta, g_hero_state.pos, obj->position);
             vec_transform_by_object_or_given(obj, delta, delta, 0);
             if (delta[2] < -0.6f) {
                 int currentLevel;
@@ -273,7 +274,7 @@ void portal_update(char *obj) {
                 if (currentLevel == 26) {
                     TryClaimNotice(8, 0x27b1, 1);
                 } else {
-                    TryClaimNotice(8, g_moby_group_flags[*(unsigned char *)(obj + 0xb0) + (currentLevel << 4)] & 0x80 ? 0x27cd : 0x27b0, 1);
+                    TryClaimNotice(8, g_moby_group_flags[obj->mission + (currentLevel << 4)] & 0x80 ? 0x27cd : 0x27b0, 1);
                     dest_level = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
@@ -283,7 +284,7 @@ void portal_update(char *obj) {
                 }
             }
         }
-        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + *(unsigned char *)(obj + 0xb0)] & 0x80)) {
+        if (g_current_map_index[0] == 26 && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
             if (req_push_queue(g_message_queue, 0xa7)) {
                 req_push_queue(g_message_queue, 4);

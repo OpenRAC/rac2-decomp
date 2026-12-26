@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void vec_clear_128(void *a0);
 
@@ -16,8 +17,8 @@ typedef int TI128 __attribute__((mode(TI)));
 
 /* Swings the points of each of the two beam arms around toward their target angles, around the object. */
 void UpdateTwinRecordAnglesAndPositions(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     f32 center[4];
     u8 *arm;
     u8 *joint;
@@ -31,7 +32,7 @@ void UpdateTwinRecordAnglesAndPositions(u8 *moby_arg) {
         {
             u8 *flagRecord = vars + i * 2;
             if (*(s16 *)(flagRecord + 0x278) != 1) {
-                vec_scale_to_length(center, (f32 *)(moby + 0xE0), g_joba_beam_center_length);
+                vec_scale_to_length(center, moby->rot_rows[2], g_joba_beam_center_length);
             }
         }
         next_index = i + 1;

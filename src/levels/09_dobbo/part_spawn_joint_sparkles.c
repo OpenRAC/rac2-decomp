@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad_Dobbo __attribute__((mode(TI)));
 extern float math_random_float_range(float, float);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern float IntToFloat(int);
 extern char *part_spawn_scaling(void *, void *, int, int, int, int, int, int);
 
@@ -27,7 +27,7 @@ extern void func_322578(char *a0, char *a1, s32 a2, s32 a3, f32 f12);
 
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 
-extern void dobbo_apply_setting_linked(char *a0, char *a1, s32 a2, s32 a3, s32 a4);
+extern void dobbo_apply_setting_linked(char *a0, Moby *a1, s32 a2, s32 a3, s32 a4);
 
 extern s32 func_325E78(char *a0, s32 a1);
 
@@ -73,7 +73,7 @@ extern void func_2E8450(char *a0, float *a1, float *a2, int a3, int a4, float f1
 /* func_L09_003FEAE8 is defined in L09_003FEAE8-g8.c. */
 
 /* Spawns red and white sparkle particles that float up from two joints of the object. */
-void part_spawn_joint_sparkles(char *obj) {
+void part_spawn_joint_sparkles(Moby *obj) {
     EffectVector origin;
     EffectVector joint_pos;
     EffectVector velocity;
@@ -82,9 +82,9 @@ void part_spawn_joint_sparkles(char *obj) {
     int j;
     char *particle;
 
-    qcopy(origin.value, obj + 0x10);
+    qcopy(origin.value, obj->position);
     origin.value[3] = 6.0f;
-    if (func_2EB698(origin.value, func_2EB5C0(*(s16 *)(obj + 0x32))) == -1)
+    if (func_2EB698(origin.value, func_2EB5C0(obj->draw_dist)) == -1)
         return;
     for (i = 12; i < 14; i++) {
         drift.bits = 0;
@@ -98,10 +98,10 @@ void part_spawn_joint_sparkles(char *obj) {
             else
                 particle = func_32E560(joint_pos.value, velocity.value, 0x77FF0060, 0x00FF0000, 0x15, 300, -100, 1);
             if (particle)
-                particle[9] = ((*(s16 *)(obj + 0x32) >> 5) << 4) + func_2EB5D0(0.0f);
+                particle[9] = ((obj->draw_dist >> 5) << 4) + func_2EB5D0(0.0f);
             particle = func_32E560(joint_pos.value, velocity.value, 0x77FFFFFF, 0x00FF0000, 0xC, 100, -100, 1);
             if (particle)
-                particle[9] = ((*(s16 *)(obj + 0x32) >> 5) << 4) + func_2EB5D0(0.0f);
+                particle[9] = ((obj->draw_dist >> 5) << 4) + func_2EB5D0(0.0f);
         }
     }
 }
@@ -115,7 +115,7 @@ void part_spawn_joint_sparkles(char *obj) {
 void dobbo_alert_path_enemies(char *obj) {
     s16 *list;
     s32 list_ptr;
-    char *member;
+    Moby *member;
     char *moby_table;
     if (*(u8 *)(obj + 0x21) == 0xFF) {
         return;
@@ -128,9 +128,9 @@ void dobbo_alert_path_enemies(char *obj) {
     moby_table = g_moby_record_table;
     do {
         member = moby_table + ((*(u16 *)list & 0x7FFF) << 8);
-        if (*(s8 *)(member + 0x20) >= 0) {
-            if (*(s16 *)(member + 0xAA) == 0xD57 /* moby class 3415 */) {
-                *(u16 *)(*(char **)(member + 0x68) + 0x270) = 1;
+        if ((s8)member->state >= 0) {
+            if (member->oclass == 0xD57 /* moby class 3415 */) {
+                *(u16 *)(member->pvars + 0x270) = 1;
             }
         }
     } while (*(s16 *)list++ >= 0);
@@ -140,10 +140,10 @@ extern s32 moby_count_group_not_in_state(s32 a0, s32 a1);
 
 /* Alerts the group, and for modes 4 and 5 also makes the first idle group member start its next action. */
 void dobbo_alert_group_wake_first(char *obj, s32 mode) {
-    char *self = obj;
+    Moby *self = obj;
     char *moby_table;
     u16 *list;
-    char *member;
+    Moby *member;
     char *member_vars;
 
     if (mode == 0) {
@@ -153,18 +153,18 @@ void dobbo_alert_group_wake_first(char *obj, s32 mode) {
     if ((u32)(mode - 4) >= 2) {
         return;
     }
-    if (*(u8 *)(self + 0x21) == 0xFF) {
+    if (self->group == 0xFF) {
         return;
     }
-    if (moby_count_group_not_in_state(*(u8 *)(self + 0x21), -1) < 2) {
+    if (moby_count_group_not_in_state(self->group, -1) < 2) {
         return;
     }
     moby_table = g_moby_record_table;
-    list = (u16 *)D_L09_001FFFB560[*(u8 *)(self + 0x21)];
+    list = (u16 *)D_L09_001FFFB560[self->group];
     do {
         member = moby_table + ((*list & 0x7FFF) << 8);
-        if (*(s16 *)(member + 0xAA) == 0xD57 /* moby class 3415 */) {
-            member_vars = *(char **)(member + 0x68);
+        if (member->oclass == 0xD57 /* moby class 3415 */) {
+            member_vars = member->pvars;
             if (*(s16 *)(member_vars + 0x26A) == 0) {
                 *(s16 *)(member_vars + 0x26A) = 1;
                 return;
@@ -174,12 +174,12 @@ void dobbo_alert_group_wake_first(char *obj, s32 mode) {
 }
 
 /* Puts the object back at its saved height unless it is in state 9. */
-void dobbo_restore_saved_height(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
-    if (*(u8 *)(obj + 0x20) == 9) {
+void dobbo_restore_saved_height(Moby *obj) {
+    char *vars = obj->pvars;
+    if (obj->state == 9) {
         return;
     }
-    *(f32 *)(obj + 0x18) = *(f32 *)(vars + 0x288);
+    obj->position[2] = *(f32 *)(vars + 0x288);
 }
 
 /* func_L09_00403270 reads small data through $gp, so it is defined in
@@ -195,8 +195,8 @@ void dobbo_restore_saved_height(char *obj) {
 /* func_L09_00404C50 is in L09_00404C50-g8.c. */
 
 /* Moves the object toward a point, using one of two movement helpers depending on the mode. */
-int dobbo_move_toward_point(char *obj, char *dest, s32 mode) {
-    char *vars = *(char **)(obj + 0x68);
+int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
+    char *vars = obj->pvars;
     int result;
     if (mode == 0) {
         result = moby_l01_turn_toward_target(obj, dest);
@@ -207,14 +207,14 @@ int dobbo_move_toward_point(char *obj, char *dest, s32 mode) {
 }
 
 /* Counts down the object's two timers, bumps its frame counter and updates its two effects. */
-void dobbo_tick_timers_effects(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void dobbo_tick_timers_effects(Moby *obj) {
+    char *vars = obj->pvars;
     u16 frames;
     func_2EA110(vars + 0x330);
     func_2EA110(vars + 0x332);
-    frames = *(u16 *)(obj + 0x96);
+    frames = obj->state_time;
     if (frames < 0xFFFF) {
-        *(u16 *)(obj + 0x96) = frames + 1;
+        obj->state_time = frames + 1;
     }
     func_31F500(obj, vars + 0x280, 0, 0.03f, 0.3f);
     func_322578(obj, vars + 0x360, 0, 1, 1.5f);
@@ -224,7 +224,7 @@ void dobbo_tick_timers_effects(char *obj) {
 void dobbo_alert_wandering_group(char *obj) {
     s16 *list;
     s32 list_ptr;
-    char *member;
+    Moby *member;
     char *moby_table;
     if (*(u8 *)(obj + 0x21) == 0xFF) {
         return;
@@ -237,9 +237,9 @@ void dobbo_alert_wandering_group(char *obj) {
     moby_table = g_moby_record_table;
     do {
         member = moby_table + ((*(u16 *)list & 0x7FFF) << 8);
-        if (*(s8 *)(member + 0x20) >= 0) {
-            if (*(s16 *)(member + 0xAA) == 0xD90 /* moby class 3472 */) {
-                *(u16 *)(*(char **)(member + 0x68) + 0x336) = 1;
+        if ((s8)member->state >= 0) {
+            if (member->oclass == 0xD90 /* moby class 3472 */) {
+                *(u16 *)(member->pvars + 0x336) = 1;
             }
         }
     } while (*(s16 *)list++ >= 0);
@@ -287,8 +287,8 @@ void dobbo_activate_linked_if_valid(s32 moby_index) {
    Deposited in nonmatching/levels/func_L09_00406BF8.c. */
 
 /* Marks the linked object as finished and clears the link. */
-void dobbo_release_linked(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
+void dobbo_release_linked(Moby *obj) {
+    char *vars = obj->pvars;
     s32 link_index = *(s32 *)(vars + 0x5C);
     if (link_index == -1) {
         return;
@@ -304,7 +304,7 @@ void dobbo_release_linked(char *obj) {
 /* func_L09_00406FC8 is in L09_00406FC8-g8.c. */
 
 /* Sets an entity's colour key, or hands an off-kind entity to the shared body. */
-void dobbo_apply_setting_linked(char *controller, char *target, s32 enable, s32 active_mode, s32 model_mode)
+void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 active_mode, s32 model_mode)
 {
     u8 byte_value;
     s16 cls;
@@ -313,23 +313,23 @@ void dobbo_apply_setting_linked(char *controller, char *target, s32 enable, s32 
     if (target == 0) {
         return;
     }
-    byte_value = *(u8 *)(target + 0x20);
+    byte_value = target->state;
     if (byte_value == 0xFE) {
         return;
     }
     if (byte_value == 0xFD) {
         return;
     }
-    cls = *(s16 *)(target + 0xAA);
+    cls = target->oclass;
     if (cls == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
-        target_vars = *(char **)(target + 0x68);
+        target_vars = target->pvars;
         *(u8 *)(target_vars + 0x31C) = enable;
-        byte_value = *(u8 *)(target + 0x30);
+        byte_value = target->update_dist;
         if (byte_value != 0xFF) {
             *(u8 *)(target_vars + 0x31E) = byte_value;
         }
         if (enable != 0) {
-            *(u8 *)(target + 0x30) = 0xFF;
+            target->update_dist = 0xFF;
         }
         return;
     }
@@ -338,7 +338,7 @@ void dobbo_apply_setting_linked(char *controller, char *target, s32 enable, s32 
         return;
     }
     if (cls == 0xDE0 /* moby class 3552 */) {
-        *(u8 *)(target + 0x95) = *(u8 *)(controller + 0x95);
+        target->behavior = *(u8 *)(controller + 0x95);
         return;
     }
     dobbo_set_mode_flags(target, enable, active_mode, model_mode);
@@ -640,17 +640,17 @@ void part_spawn_death_sparks(char *obj)
 
 /* Gets a door ready to open: sets its starting slide values and picks which of its two halves moves first. */
 void door_init_slide_motion(char *obj) {
-    char *self = obj;
-    char *rotation = self + 0xC0;
-    char *vars = *(char **)(self + 0x68);
+    Moby *self = obj;
+    char *rotation = self->rot_rows;
+    char *vars = self->pvars;
     f32 angle_a, angle_b;
     *(s32 *)(vars + 0x8) = 0;
     *(s32 *)(vars + 0xC) = 0;
     *(f32 *)(vars + 0x0) = 0.2f;
     *(f32 *)(vars + 0x4) = 0.2f;
-    func_2EACD0(rotation, self + 0xF0);
+    func_2EACD0(rotation, self->rot);
     angle_a = func_2EA3E0(func_2EA578(rotation, g_camera_matrix));
-    angle_b = func_2EA3E0(func_2EA578(self + 0xD0, g_camera_matrix));
+    angle_b = func_2EA3E0(func_2EA578(self->rot_rows[1], g_camera_matrix));
     if (angle_b < angle_a) {
         *(s32 *)(vars + 0x14) = 1;
     } else {
@@ -659,16 +659,16 @@ void door_init_slide_motion(char *obj) {
 }
 
 /* Every so often puffs out a burst of particles, using a random timer between bursts. */
-void part_update_periodic_emitter(char *obj) {
-    char *vars = *(char **)(obj + 0x68);
-    switch (*(u8 *)(obj + 0x20)) {
+void part_update_periodic_emitter(Moby *obj) {
+    char *vars = obj->pvars;
+    switch (obj->state) {
     case 0:
         *(int *)vars = func_316A68(0, 0xF0);
         func_316958(obj, 1, -1);
         break;
     case 1:
         if (func_2EA0E0(vars)) {
-            if (*(u8 *)(obj + 0x31)) {
+            if (obj->in_view) {
                 EffectVector a;
                 EffectVector b;
                 a.bits = 0;

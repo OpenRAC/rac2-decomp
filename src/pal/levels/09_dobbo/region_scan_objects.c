@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L09_003E76B0, the PAL copy of func_L09_003E3288: the same C, where the clock is scaled
    for 50 Hz and its limit goes from 432000 to 360000 frames. In a unit of its own for the same
@@ -49,15 +50,15 @@ extern void value_set_entry_by_index_pal(int, int);
 extern int snd_play_from_global_bank(int, int, void *);
 
 /* Scans the nearby objects of this region and reacts to the ones it finds (PAL: 50 Hz clock). */
-void region_scan_objects_pal(unsigned char *moby)
+void region_scan_objects_pal(Moby *moby)
 {
-    RegionState *vars = *(RegionState **)(moby + 0x68);
+    RegionState *vars = moby->pvars;
     ScanMoby *scan_moby;
     int i;
 
-    if (!moby[0x20]) {
-        moby[0x20] = 1;
-        moby[0x30] = 255;
+    if (!moby->state) {
+        moby->state = 1;
+        moby->update_dist = 255;
         vars->entered = 0;
         if (g_game_flag_table[0x7a] >= 126)
             g_game_flag_table[0x7a] = 125;
@@ -65,7 +66,7 @@ void region_scan_objects_pal(unsigned char *moby)
             g_game_flag_table[0x79] = 125;
         vars->f2c = 0;
     }
-    if (moby[0x20] != 1)
+    if (moby->state != 1)
         return;
 
     /* Scan 40 mobys a frame, counting those of five classes whose state byte is non-negative

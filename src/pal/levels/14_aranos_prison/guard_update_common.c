@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define W(p, o) (*(int *)((char *)(p) + (o)))
 #define H(p, o) (*(short *)((char *)(p) + (o)))
 #define UH(p, o) (*(unsigned short *)((char *)(p) + (o)))
@@ -87,20 +88,20 @@ extern char g_guard_reference_point[] __attribute__((sda));
 extern char g_tether_l14_origin_vec[];
 
 /* Shared guard logic: sets up its stats on the first frame, then checks for the player getting close, damage and the path to the player. (PAL) */
-void guard_update_common_pal(char *moby)
+void guard_update_common_pal(Moby *moby)
 {
-    PrisonGuardVars *vars = *(PrisonGuardVars **)(moby + 0x68);
+    PrisonGuardVars *vars = moby->pvars;
     int hit;
 
     if (B(moby, 0x20) == 0) {
         if (g_current_map_index[0] == 2 && F(moby, 0x18) > 400.0f) {
             if (g_aim_l14_blocked_flag == 0)
                 return;
-            coll_get_ground_distance_below(moby + 0x10, moby, moby + 0x10);
+            coll_get_ground_distance_below(moby->position, moby, moby->position);
             vars->h338 = 1;
             W(moby, 0x9C) = 3;
             UH(moby, 0x34) |= 0x100;
-            vars->f90 = fast_vec_dist(moby + 0x10, g_guard_reference_point) - 1.5f;
+            vars->f90 = fast_vec_dist(moby->position, g_guard_reference_point) - 1.5f;
         } else {
             W(moby, 0x9C) = 12;
             vars->f90 = F(moby, 0x18) - 1.0f;
@@ -118,7 +119,7 @@ void guard_update_common_pal(char *moby)
             }
         }
         vars->f324 = math_random_float_range(1.0f, 1.333f);
-        F(moby, 0x2C) = F(*(char **)(moby + 0x24), 0x24) * vars->f324;
+        F(moby, 0x2C) = F(moby->pclass, 0x24) * vars->f324;
         vars->b48 = FloatToInt(15.0f);
         vars->b4A = FloatToInt(6.4f);
         vars->i98 = 3;
@@ -155,11 +156,11 @@ void guard_update_common_pal(char *moby)
             if (B(moby, 0x43) != 0)
                 anim_start_blended_pal(moby, 0, 0, 0);
         }
-        vars->v2E0 = *(PrisonQword *)(moby + 0x10);
+        vars->v2E0 = *(PrisonQword *)moby->position;
     }
 
     if (B(moby, 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_tether_l14_origin_vec) < 24.0f) {
+        if (fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
             moby_update_ground_check(moby);
             B(moby, 0x6F) = 22;
         }
@@ -175,5 +176,5 @@ void guard_update_common_pal(char *moby)
     if ((u8)(B(moby, 0x95) - 3) >= 2)
         vars->h314 = weapon_select_aim_target(moby, vars->i210, 0, 0, 16.0f, 0.0f);
     if (vars->h338 != 0)
-        gravity_get_up_direction(moby + 0x10, vars->area300, 0);
+        gravity_get_up_direction(moby->position, vars->area300, 0);
 }

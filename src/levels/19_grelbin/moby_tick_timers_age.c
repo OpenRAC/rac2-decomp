@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L19_003E9400 is defined in L19_003E9400-controller.c. */
 
@@ -24,14 +25,14 @@ extern float func_2EBF18(float);
 extern float func_2EBF30(float);
 
 /* Ticks two timers in the object's data and counts up its age, stopping at the maximum. */
-void moby_tick_timers_age(char *moby)
+void moby_tick_timers_age(Moby *moby)
 {
-    int vars_addr = *(int *)(moby + 0x68);
+    int vars_addr = (int)moby->pvars;
 
     func_2EB590(vars_addr + 0x218);
     func_2EB5C0(vars_addr + 0x21C);
-    if (*(unsigned short *)(moby + 0x96) < 0xFFFF) {
-        *(unsigned short *)(moby + 0x96) += 1;
+    if (moby->state_time < 0xFFFF) {
+        moby->state_time += 1;
     }
 }
 
@@ -67,7 +68,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern long GetEffectTextureDescriptor(int);
 
 /* Draws the glowing beam: glow sprites at the start, a line check to find where it ends, and two bright strips from the start to the end point. */
-void DrawGrelbinBeamEffect(char *moby)
+void DrawGrelbinBeamEffect(Moby *moby)
 {
     V matrix[4], origin, tmp, jitter, end;
     Quad quad;
@@ -79,7 +80,7 @@ void DrawGrelbinBeamEffect(char *moby)
     int i, hit, texture, tag, mode;
     int joint_index = 0, sprite = 0x31, layer = 1, mask = 2, flags = 0;
     float inner, outer;
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
 
     moby_transform_joint_point(moby, joint_index, matrix);
     qcopy(origin, matrix[3]);
@@ -167,7 +168,7 @@ extern s32 g_max_l19_group_index[] __attribute__((sda));
 void group_mark_entities(u8 *object)
 {
     u16 *group_ptr;
-    u8 *entity;
+    Moby *entity;
 
     if (object[0x21] == 0xFF)
         return;
@@ -177,7 +178,7 @@ void group_mark_entities(u8 *object)
         entity = g_moby_l19_array[0] + ((*group_ptr & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        *(s32 *)(*(u8 **)(entity + 0x68) + 0x240) = 1;
+        *(s32 *)(entity->pvars + 0x240) = 1;
         group_ptr++;
     }
 }
@@ -214,52 +215,52 @@ extern int CollLine(void *, void *, int, void *, void *);
    point (along the axis at 0xC0, raised by the first state word); state 1 waits for its trigger
    flag or for its linked entity to leave state 0; states 2 and 3 move it out and back, keeping
    its looping sound alive, and then cast a collision line along the axis at 0xE0. */
-void UpdateGrelbinTriggeredShuttle(char *moby)
+void UpdateGrelbinTriggeredShuttle(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     char query[0x30] __attribute__((aligned(16)));
     char *sound_slot;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        vec_scale_to_length(offset, moby + 0xC0, *(float *)(vars + 4));
-        FastVecAdd(vars + 0x30, offset, moby + 0x10);
+        vec_scale_to_length(offset, moby->rot_rows, *(float *)(vars + 4));
+        FastVecAdd(vars + 0x30, offset, moby->position);
         *(float *)(vars + 0x38) += *(float *)vars;
-        qcopy(vars + 0x20, moby + 0x10);
+        qcopy(vars + 0x20, moby->position);
         *(int *)(vars + 0x40) = -1;
     case 1:
-        if ((*(u8 *)(moby + 0xB0) != 0xFF && (g_moby_group_flags[*(u8 *)(moby + 0xB0) + (g_current_map_index << 4)] & 0x80)) ||
+        if ((moby->mission != 0xFF && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
             (*(int *)(vars + 0x1C) != -1 &&
              *(u8 *)((char *)((*(int *)(vars + 0x1C) << 8) + (int)g_moby_l19_array[0]) + 0x20) != 0))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby + 0x10, vars + 0x30, vars + 0x14, *(float *)(vars + 8) * 0.00027777778f,
+        vec_spring_to_target(moby->position, vars + 0x30, vars + 0x14, *(float *)(vars + 8) * 0.00027777778f,
                       *(float *)(vars + 8) * 0.00027777778f, *(float *)(vars + 8) * 0.016666668f);
         sound_slot = g_sound_state + *(int *)(vars + 0x40) * 0x70;
         if (*(char **)(sound_slot + 0x88) != moby || !*(u8 *)(sound_slot + 0x74))
             *(int *)(vars + 0x40) = PlayMobySound(0, 4, moby);
-        if (fast_vec_dist(moby + 0x10, vars + 0x30) < *(float *)(vars + 8) * 0.016666668f)
+        if (fast_vec_dist(moby->position, vars + 0x30) < *(float *)(vars + 8) * 0.016666668f)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
         sound_slot = g_sound_state + *(int *)(vars + 0x40) * 0x70;
         if (*(char **)(sound_slot + 0x88) != moby || !*(u8 *)(sound_slot + 0x74))
             *(int *)(vars + 0x40) = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby + 0x10, vars + 0x20, vars + 0x14, *(float *)(vars + 8) * 0.00027777778f,
+        vec_spring_to_target(moby->position, vars + 0x20, vars + 0x14, *(float *)(vars + 8) * 0.00027777778f,
                       *(float *)(vars + 8) * 0.00027777778f, *(float *)(vars + 8) * 0.016666668f);
-        if (fast_vec_dist(moby + 0x10, vars + 0x20) < *(float *)(vars + 8) * 0.016666668f)
+        if (fast_vec_dist(moby->position, vars + 0x20) < *(float *)(vars + 8) * 0.016666668f)
             moby_set_state(moby, 2, -1);
         break;
     }
-    if (*(u8 *)(moby + 0x20) >= 2) {
+    if (moby->state >= 2) {
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
         make_hit_descriptor(4.0f, query, moby, 1, g_particle_effect_template);
-        *(u16 *)(query + 0x1A) = *(u16 *)(moby + 0xAA);
-        vec_scale_to_length(offset, moby + 0xE0, *(float *)(vars + 0xC));
-        FastVecAdd(offset, moby + 0x10, offset);
-        CollLine(moby + 0x10, offset, 0, moby, query);
+        *(u16 *)(query + 0x1A) = (u16)moby->oclass;
+        vec_scale_to_length(offset, moby->rot_rows[2], *(float *)(vars + 0xC));
+        FastVecAdd(offset, moby->position, offset);
+        CollLine(moby->position, offset, 0, moby, query);
     }
 }
 
@@ -271,26 +272,26 @@ extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Arms the rig object once its data arrives, then, when the level word matches the rig's tag, applies the stored rotations to the object and to every joint record. */
-void rotated_rig_update(char *moby)
+void rotated_rig_update(Moby *moby)
 {
-    char *rig = *(char **)(moby + 0x68);
+    char *rig = moby->pvars;
     float turn[4] __attribute__((aligned(16)));
     char mat[0x30] __attribute__((aligned(16)));
     char *joint;
     int tag;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(long *)rig != -1) {
-            { u8 a = 0xFF; *(u8 *)(moby + 0x30) = a; }
+            { u8 a = 0xFF; moby->update_dist = a; }
             BuildObjectAttachmentTransforms(moby, rig + 0x30, 0x32, *(s32 *)(rig + 4), *(s32 *)rig, *(s32 *)(rig + 8), 7, 0);
             if (*(u8 *)(rig + 0x7A) == 0) {
                 DeleteMoby((u8 *)moby);
             } else {
                 *(u8 *)(rig + 0x7D) = 1;
-                *(u16 *)(moby + 0x34) |= 0x104;
-                euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-                *(u8 *)(moby + 0x20) = 1;
+                moby->flags |= 0x104;
+                euler_rotation_basis(moby->rot_rows, moby->rot);
+                moby->state = 1;
             }
         }
         return;
@@ -300,7 +301,7 @@ void rotated_rig_update(char *moby)
             turn[1] = *(float *)(rig + 0x14) * 0.00029088825f;
             turn[2] = *(float *)(rig + 0x18) * 0.00029088825f;
             euler_rotation_basis(mat, turn);
-            multiply_matrix3x3(moby + 0xC0, moby + 0xC0, mat);
+            multiply_matrix3x3(moby->rot_rows, moby->rot_rows, mat);
             joint = rig + 0x30;
             do {
                 turn[0] = *(float *)(rig + 0x1C) * 0.00029088825f;
@@ -345,9 +346,9 @@ typedef struct {
    is in neither state 0xFE nor 0xFD and the table byte of the object lacks bit 7; otherwise hands
    every entity of the three groups to func_0029F338, releases the four marks, counts one nibble of
    the table byte at 0xB2 up (saturating at 7) and releases the object. */
-void group_release_linked_when_triggered(u8 *moby)
+void group_release_linked_when_triggered(Moby *moby)
 {
-    GrelbinState *state = *(GrelbinState **)(moby + 0x68);
+    GrelbinState *state = moby->pvars;
     u16 *group_ptr;
     u8 *entity;
     u8 *first;
@@ -355,13 +356,13 @@ void group_release_linked_when_triggered(u8 *moby)
     s32 k;
     u16 flag_word;
 
-    if (moby[0xBC] == 0) {
+    if (moby->unk_BC == 0) {
         if (flag_is_third_pending_set(moby) == 0) {
             if (state->first != -1) {
                 first = (u8 *)((state->first << 8) + (int)g_moby_l19_array[0]);
                 if (first[0x20] != 0xFE) {
                     if (first[0x20] != 0xFD) {
-                        if ((g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80) == 0)
+                        if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) == 0)
                             return;
                     }
                 }
@@ -385,7 +386,7 @@ void group_release_linked_when_triggered(u8 *moby)
         if (state->marks[k] != -1)
             moby_set_group_enabled(state->marks[k], 1);
     }
-    flag_word = *(u16 *)(moby + 0xB2);
+    flag_word = (u16)moby->uid;
     if (flag_word & 1) {
         u8 *q = (u8 *)(((s16)flag_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
         u8 c = *q;
@@ -420,7 +421,6 @@ extern int g_group_release_fade_param_a[] SDATA(D_L19_001B1EFC);
 extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int math_random_int_below(int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_random_direction(float *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern void FastVecSub(void *, void *, void *);
@@ -434,7 +434,7 @@ extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, in
    velocities drift by random steps; every call it spawns four sprites in a line leading from
    the origin away from the point D_L19_001B9A40, coloured and faded by the counter at
    D_L19_001B2508 and scaled by the object's size. */
-void EmitGrelbinGlowSprites(char *moby)
+void EmitGrelbinGlowSprites(Moby *moby)
 {
     float origin[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
@@ -444,9 +444,9 @@ void EmitGrelbinGlowSprites(char *moby)
     int i, color, alpha, spriteAlpha;
     float inv255, half, three;
 
-    if (*(short *)(moby + 0xAA) == 0x11C7 /* moby class 4551 */) {
-        vec_scale_to_length(point, moby + 0xE0, 1.5f);
-        FastVecAdd(origin, moby + 0x10, point);
+    if (moby->oclass == 0x11C7 /* moby class 4551 */) {
+        vec_scale_to_length(point, moby->rot_rows[2], 1.5f);
+        FastVecAdd(origin, moby->position, point);
     } else {
         moby_transform_joint_to_world(moby, 0, origin);
     }
@@ -484,7 +484,7 @@ void EmitGrelbinGlowSprites(char *moby)
             alpha = 255 - alpha;
         spriteAlpha = (u8)alpha;
         part_spawn_fading(point, color, spriteAlpha, g_group_release_fade_param_b[0], g_group_release_fade_param_a[0], 2, 0,
-                      (IntToFloat(i) + three) * (*(float *)(moby + 0x2C) / *(float *)(*(char **)(moby + 0x24) + 0x24)));
+                      (IntToFloat(i) + three) * (moby->scale / *(float *)(moby->pclass + 0x24)));
         FastVecAdd(point, point, step);
     }
 }
@@ -502,23 +502,23 @@ extern void FastVecScale(void *, void *, float);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves the object down 6 units along a smooth curve once a linked object is done, and signals another object first. */
-void sinking_l19_platform_update(u8 *moby)
+void sinking_l19_platform_update(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     float oldPos[4] __attribute__((aligned(16)));
     float oldRot[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     int bits;
     float ease;
-    qcopy(oldPos, moby + 0x10);
-    qcopy(oldRot, moby + 0xF0);
-    switch (moby[0x20]) {
+    qcopy(oldPos, moby->position);
+    qcopy(oldRot, moby->rot);
+    switch (moby->state) {
     case 0: {
         u8 *other;
         u16 id;
         *(int *)(vars + 0x5C) |= 1;
         *(float *)(vars + 0x74) = 0;
-        qcopy(vars + 0x60, moby + 0x10);
+        qcopy(vars + 0x60, moby->position);
         if (*(int *)(vars + 0x7C) == -1) goto alreadyActive;
         other = (u8 *)((*(int *)(vars + 0x7C) << 8) + (int)g_moby_l19_array[0]);
         if (other[0x20] == 0xFE) goto alreadyActive;
@@ -531,12 +531,12 @@ void sinking_l19_platform_update(u8 *moby)
         } else if (bits & 7) goto alreadyActive;
         goto initialize;
     alreadyActive:
-        *(u16 *)(moby + 0x34) |= 2;
+        moby->flags |= 2;
         moby_set_state(moby, 4, -1);
         break;
     initialize:
-        moby[0x30] = 0xFF;
-        *(float *)(moby + 0x18) -= 6.0f;
+        moby->update_dist = 0xFF;
+        moby->position[2] -= 6.0f;
         moby_set_state(moby, 1, -1);
         break;
     }
@@ -567,16 +567,16 @@ void sinking_l19_platform_update(u8 *moby)
         qzero_nc(delta);
         delta[2] = -6.0f;
         FastVecScale(delta, delta, ease);
-        FastVecAdd(moby + 0x10, vars + 0x60, delta);
+        FastVecAdd(moby->position, vars + 0x60, delta);
         if (*(float *)(vars + 0x74) >= 1.0f) moby_set_state(moby, 4, -1);
         break;
     case 4:
         if (*(int *)(vars + 0x80) == -1 || ((u8 *)((*(int *)(vars + 0x80) << 8) + (int)g_moby_l19_array[0]))[0xBC] == 0)
-            *(u16 *)(moby + 0x34) |= 2;
+            moby->flags |= 2;
         break;
     }
-    if (moby[0x20] < 4) {
-        FastVecSub(delta, moby + 0x10, oldPos);
-        mat_combine_and_store(vars + 0x20, delta, oldRot, moby + 0xF0);
+    if (moby->state < 4) {
+        FastVecSub(delta, moby->position, oldPos);
+        mat_combine_and_store(vars + 0x20, delta, oldRot, moby->rot);
     }
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
@@ -24,31 +25,31 @@ extern float g_exhaust_rate_b __attribute__((sda));
 extern float g_exhaust_angle_degrees __attribute__((sda));
 
 /* Spawns glowing exhaust particles behind the object while it is active (PAL: 5/6 start delay). */
-void paired_spark_emitter_update_pal(unsigned char *moby) {
+void paired_spark_emitter_update_pal(Moby *moby) {
     struct {
         Vec velocity, forward, position, up, side;
     } frame;
-    char *vars = *(char **)(moby + 0x68), *glow_a, *glow_b, *glow_c;
-    if ((unsigned char)moby[0x20] == 0) {
+    char *vars = moby->pvars, *glow_a, *glow_b, *glow_c;
+    if ((unsigned char)moby->state == 0) {
         *(int *)(vars + 0x10) = ((s32)(math_random_int_below(40)) * 5 + 2) / 6;
-        moby[0x20] = 1;
-        moby[0x30] = 100;
+        moby->state = 1;
+        moby->update_dist = 100;
         *(int *)(vars + 0x18) = 0;
-        *(float *)(vars + 0x28) = *(float *)(moby + 0x18);
+        *(float *)(vars + 0x28) = moby->position[2];
     }
-    if ((unsigned char)moby[0x20] == 1) {
-        if (fast_dec_word_timer(vars + 0x10)) moby[0x20] = 2;
+    if ((unsigned char)moby->state == 1) {
+        if (fast_dec_word_timer(vars + 0x10)) moby->state = 2;
         {
             int angle;
-            vec_scale_to_length(&frame.velocity, moby + 0xC0, -0.15f);
+            vec_scale_to_length(&frame.velocity, moby->rot_rows, -0.15f);
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            qcopy(&frame.position, moby + 0x10);
-            vec_scale_to_length(&frame.forward, moby + 0xC0, -2.3f);
+            qcopy(&frame.position, moby->position);
+            vec_scale_to_length(&frame.forward, moby->rot_rows, -2.3f);
             FastVecAdd(&frame.position, &frame.position, &frame.forward);
-            vec_scale_to_length(&frame.up, moby + 0xE0, 0.75f);
+            vec_scale_to_length(&frame.up, moby->rot_rows[2], 0.75f);
             FastVecAdd(&frame.position, &frame.position, &frame.up);
-            vec_scale_to_length(&frame.side, moby + 0xD0, 0.25f);
+            vec_scale_to_length(&frame.side, moby->rot_rows[1], 0.25f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             glow_a = part_spawn_spinning_spark_pal(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
@@ -86,7 +87,7 @@ void paired_spark_emitter_update_pal(unsigned char *moby) {
             }
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            vec_scale_to_length(&frame.side, moby + 0xD0, -0.5f);
+            vec_scale_to_length(&frame.side, moby->rot_rows[1], -0.5f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             glow_a = part_spawn_spinning_spark_pal(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
@@ -124,7 +125,7 @@ void paired_spark_emitter_update_pal(unsigned char *moby) {
             }
         }
     }
-    if ((unsigned char)moby[0x20] == 2) {
+    if ((unsigned char)moby->state == 2) {
         math_update_wrapped_angle_offset(moby, vars + 0xC, vars, g_exhaust_angle_a,
             g_exhaust_angle_b * 0.0003490659f, *(float *)(vars + 0x28));
         moby_scale_owner_words_by_angles(moby, vars + 4, vars + 8,
@@ -132,15 +133,15 @@ void paired_spark_emitter_update_pal(unsigned char *moby) {
             g_exhaust_rate_b * 0.0003490659f);
         {
             int angle;
-            vec_scale_to_length(&frame.velocity, moby + 0xC0, -0.15f);
+            vec_scale_to_length(&frame.velocity, moby->rot_rows, -0.15f);
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            qcopy(&frame.position, moby + 0x10);
-            vec_scale_to_length(&frame.forward, moby + 0xC0, -2.3f);
+            qcopy(&frame.position, moby->position);
+            vec_scale_to_length(&frame.forward, moby->rot_rows, -2.3f);
             FastVecAdd(&frame.position, &frame.position, &frame.forward);
-            vec_scale_to_length(&frame.up, moby + 0xE0, 0.75f);
+            vec_scale_to_length(&frame.up, moby->rot_rows[2], 0.75f);
             FastVecAdd(&frame.position, &frame.position, &frame.up);
-            vec_scale_to_length(&frame.side, moby + 0xD0, 0.25f);
+            vec_scale_to_length(&frame.side, moby->rot_rows[1], 0.25f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             glow_a = part_spawn_spinning_spark_pal(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);
@@ -178,7 +179,7 @@ void paired_spark_emitter_update_pal(unsigned char *moby) {
             }
             angle = math_random_int_below(16);
             if (math_random_int_below(2)) angle = -angle;
-            vec_scale_to_length(&frame.side, moby + 0xD0, -0.5f);
+            vec_scale_to_length(&frame.side, moby->rot_rows[1], -0.5f);
             FastVecAdd(&frame.position, &frame.side, &frame.position);
             glow_a = part_spawn_spinning_spark_pal(&frame.position, 0.1f, 1.0f, 0.9f,
                 angle, &frame.velocity, 100000.0f, 0xDF204080, 0);

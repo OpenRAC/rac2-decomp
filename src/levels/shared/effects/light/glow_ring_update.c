@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Glow ring: four pulsing sprites along the actor's facing. */
 typedef int Quadword __attribute__((mode(TI)));
 extern unsigned char g_glow_ring_pulse_away_point[];
@@ -18,15 +19,15 @@ typedef struct { char pad[0x14]; float phase[4]; float phase_step[4]; int timer[
    moby, directed away from a fixed level point. Each sprite advances its own phase (kept within
    0 to 255) and blends between two blues as its countdown timer runs; the timer probably
    restarts at 255 when it runs out. */
-void glow_ring_update(unsigned char *moby)
+void glow_ring_update(Moby *moby)
 {
-    GlowState *glow = *(GlowState **)(moby + 0x68);
+    GlowState *glow = moby->pvars;
     float sprite_pos[4];
     float sprite_step[4];
     float origin[4];
     int i;
 
-    *(Quadword *)origin = *(Quadword *)(moby + 0x10);
+    *(Quadword *)origin = *(Quadword *)moby->position;
     origin[2] += 0.25f;
     FastVecSub(sprite_pos, g_glow_ring_pulse_away_point, origin);
     vec_scale_to_length(sprite_pos, sprite_pos, -0.3f);

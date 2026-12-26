@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *g_group_id_lists[];
 
@@ -20,7 +21,6 @@ extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
 extern char g_str_debug_lieutenant[];
 extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
-extern u8 *CreateMoby(s32);
 extern void DeleteMoby(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void anim_start_blended(void *, s32, s32, s32);
@@ -29,7 +29,6 @@ extern void moby_copy_joint_transform_to_object(void *, void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
 extern void moby_transform_joint_point(void *, s32, void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern void func_002A05A8(void *);
 extern void copy_matrix3x4(void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, f32);
@@ -45,17 +44,17 @@ extern s32 hero_check_distance_zones(void *, void *, s32, s32, f32, f32, s32);
 extern void SetDeathBits(void *, s32, s32);
 
 /* Initializes linked objects, updates damage, and releases children on removal. */
-s32 jobian_lieutenant_update(u8 *object) {
+s32 jobian_lieutenant_update(Moby *object) {
     f32 vectors[16];
     s32 damage;
     u16 *ids;
-    u8 *data = *(u8 **)(object + 0x68);
-    if (object[0x20] == 0) {
-        object[0x30] = 0x80;
+    u8 *data = object->pvars;
+    if (object->state == 0) {
+        object->update_dist = 0x80;
         g_active_rider_count++;
         *(s32 *)(data + 0x5B0) = 0;
         *(void **)(data + 0x18) = data + 0x140;
-        *(f32 *)(object + 0x18) = coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
+        object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f);
         *(s32 *)(data + 0x554) = 0;
         *(s32 *)(data + 0x560) = 0;
         *(s32 *)(data + 0x568) = 0;
@@ -70,7 +69,7 @@ s32 jobian_lieutenant_update(u8 *object) {
         else
             *(f32 *)(data + 0x298) *= 0.01745329424738884f;
         if (math_random_int_below(2) == 1) {
-            *(u16 *)(object + 0x34) |= 0x8000;
+            object->flags |= 0x8000;
             moby_set_flag_bit(object, 1);
         }
         data[0x70] = 31;
@@ -118,24 +117,24 @@ s32 jobian_lieutenant_update(u8 *object) {
             moby_set_state(object, 1, 5);
             if (*(s32 *)(data + 0x270) != -1) {
                 *(u8 **)(data + 0x274) = g_moby_l11_table + (*(s32 *)(data + 0x270) << 8);
-                qcopy_nc(object + 0x10, *(u8 **)(data + 0x274) + 0x10);
-                qcopy_nc(object + 0xF0, *(u8 **)(data + 0x274) + 0xF0);
-                *(s32 *)(object + 0x98) = 0;
-                *(u16 *)(object + 0x34) &= 0xAFFF;
+                qcopy_nc(object->position, *(u8 **)(data + 0x274) + 0x10);
+                qcopy_nc(object->rot, *(u8 **)(data + 0x274) + 0xF0);
+                object->collision = 0;
+                object->flags &= 0xAFFF;
                 *(u8 **)(*(u8 **)(*(u8 **)(data + 0x274) + 0x68) + 0x27C) = object;
                 *(u8 **)(data + 0x280) = CreateMoby(0x911 /* moby class 2321 */);
                 if (!*(u8 **)(data + 0x280)) return 1;
-                (*(u8 **)(data + 0x280))[0x30] = object[0x30];
+                (*(u8 **)(data + 0x280))[0x30] = object->update_dist;
                 (*(u8 **)(data + 0x280))[0x31] = 0;
                 func_002A0F48(*(u8 **)(data + 0x280));
-                qcopy_nc(*(u8 **)(data + 0x280) + 0x10, object + 0x10);
+                qcopy_nc(*(u8 **)(data + 0x280) + 0x10, object->position);
                 *(f32 *)(*(u8 **)(data + 0x280) + 0x18) += 0.75f;
                 *(u8 **)(data + 0x278) = CreateMoby(0xFF9 /* moby class 4089 */);
                 if (!*(u8 **)(data + 0x278)) return 1;
-                (*(u8 **)(data + 0x278))[0x30] = object[0x30];
-                *(u16 *)(*(u8 **)(data + 0x278) + 0x32) = *(u16 *)(object + 0x32);
+                (*(u8 **)(data + 0x278))[0x30] = object->update_dist;
+                *(u16 *)(*(u8 **)(data + 0x278) + 0x32) = (u16)object->draw_dist;
                 (*(u8 **)(data + 0x278))[0x31] = 1;
-                *(u64 *)(*(u8 **)(data + 0x278) + 0x38) = *(u64 *)(object + 0x38);
+                *(u64 *)(*(u8 **)(data + 0x278) + 0x38) = object->light;
                 func_002A0F48(*(u8 **)(data + 0x278));
                 moby_copy_joint_transform_to_object(object, *(u8 **)(data + 0x278), 1, 0);
                 *(s32 *)(data + 0x290) = 0;
@@ -147,49 +146,49 @@ s32 jobian_lieutenant_update(u8 *object) {
             }
         } else {
             moby_set_state(object, 4, 0);
-            if (object[0x43]) anim_start_blended(object, 0, 0, 0);
+            if (object->next_seq) anim_start_blended(object, 0, 0, 0);
             if (*(s32 *)(data + 0x540) == 1) {
                 *(u8 **)(data + 0x55C) = g_moby_l11_table + (*(s32 *)(data + 0x544) << 8);
                 moby_set_state(object, 5, 0);
-                if (object[0x43] != 13) anim_start_blended(object, 13, 0, 0);
+                if (object->next_seq != 13) anim_start_blended(object, 13, 0, 0);
             } else if (*(s32 *)(data + 0x540) == 2) {
                 *(u8 **)(data + 0x55C) = g_moby_l11_table + (*(s32 *)(data + 0x544) << 8);
                 moby_set_state(object, 5, 0);
-                if (object[0x43] != 15) anim_start_blended(object, 15, 5, 0);
+                if (object->next_seq != 15) anim_start_blended(object, 15, 5, 0);
             } else if (*(s32 *)(data + 0x540) == 3) {
                 *(u8 **)(data + 0x55C) = g_moby_l11_table + (*(s32 *)(data + 0x544) << 8);
                 moby_set_state(object, 5, 0);
-                if (object[0x43] != 15) anim_start_blended(object, 15, 0, 0);
+                if (object->next_seq != 15) anim_start_blended(object, 15, 0, 0);
             } else if (*(s32 *)(data + 0x54C) != -1) {
                 moby_set_state(object, 11, 0);
-                if (object[0x43] != 4) anim_start_blended(object, 4, 0, 0);
+                if (object->next_seq != 4) anim_start_blended(object, 4, 0, 0);
             }
             *(u8 **)(data + 0x29C) = CreateMoby(0x9AC /* moby class 2476 */);
             if (!*(u8 **)(data + 0x29C)) return 1;
-            (*(u8 **)(data + 0x29C))[0x30] = object[0x30];
-            *(u16 *)(*(u8 **)(data + 0x29C) + 0x32) = *(u16 *)(object + 0x32);
+            (*(u8 **)(data + 0x29C))[0x30] = object->update_dist;
+            *(u16 *)(*(u8 **)(data + 0x29C) + 0x32) = (u16)object->draw_dist;
             (*(u8 **)(data + 0x29C))[0x31] = 1;
-            *(u64 *)(*(u8 **)(data + 0x29C) + 0x38) = *(u64 *)(object + 0x38);
+            *(u64 *)(*(u8 **)(data + 0x29C) + 0x38) = object->light;
             func_002A0F48(*(u8 **)(data + 0x29C));
             *(s32 *)(*(u8 **)(data + 0x29C) + 0x98) = 0;
             moby_copy_joint_transform_to_object(object, *(u8 **)(data + 0x29C), 3, 0);
             *(u8 **)(data + 0x278) = CreateMoby(0xFF9 /* moby class 4089 */);
             if (!*(u8 **)(data + 0x278)) return 1;
-            (*(u8 **)(data + 0x278))[0x30] = object[0x30];
-            *(u16 *)(*(u8 **)(data + 0x278) + 0x32) = *(u16 *)(object + 0x32);
+            (*(u8 **)(data + 0x278))[0x30] = object->update_dist;
+            *(u16 *)(*(u8 **)(data + 0x278) + 0x32) = (u16)object->draw_dist;
             (*(u8 **)(data + 0x278))[0x31] = 1;
-            *(u64 *)(*(u8 **)(data + 0x278) + 0x38) = *(u64 *)(object + 0x38);
+            *(u64 *)(*(u8 **)(data + 0x278) + 0x38) = object->light;
             func_002A0F48(*(u8 **)(data + 0x278));
             moby_copy_joint_transform_to_object(object, *(u8 **)(data + 0x278), 2, 0);
         }
-        qcopy_nc(data + 0x110, object + 0x10);
+        qcopy_nc(data + 0x110, object->position);
         *(f32 *)(data + 0x120) = 1.0f;
         *(f32 *)(data + 0x12C) = 8.0f;
         *(f32 *)(data + 0x130) = 10.0f;
     }
-    if (object[0x31] && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
         moby_update_ground_check(object);
-        object[0x6F] = 22;
+        object->shadow_range = 22;
     }
     if (data[0x2E] == 2) {
         if (*(void **)(data + 0x29C)) {
@@ -235,9 +234,9 @@ s32 jobian_lieutenant_update(u8 *object) {
             if (cls != 0x47 /* moby class 71 */ && cls != 0xDD9 /* moby class 3545 */ && cls != 0xD1B /* moby class 3355 */ && cls != 0xCE7 /* moby class 3303 */ && cls != MOBY_CLASS_JOBIAN_SAUR_BEAST && cls != 0)
                 g_enemy_spawn_enabled = 0;
         }
-        if (object[0xBC] == 1)
+        if (object->unk_BC == 1)
             (g_moby_l11_table + (*(s32 *)(data + 0x548) << 8))[0x20] = 4;
-        if (*(f32 *)(object + 0x48) != 1.0f) *(f32 *)(object + 0x48) = 1.0f;
+        if (object->anim_speed != 1.0f) object->anim_speed = 1.0f;
         if (*(s32 *)(data + 0x290)) {
             moby_transform_joint_to_world(object, 3, vectors);
             part_l11_spawn_paired_sparks(vectors, 8);
@@ -254,9 +253,9 @@ s32 jobian_lieutenant_update(u8 *object) {
         *(s32 *)(data + 0x290) = 0;
         data[0x57] = 0xD2;
         gfx_start_color_fade(object, data + 0x50);
-        if (object[0x95] != 2) MarkGroupClassCF5CF6Members(object);
-        if ((u32)(damage - 4) < 2 && g_tribe_group_limit >= object[0x21] && moby_count_group_not_in_state(object[0x21], -1) >= 2) {
-            ids = g_group_id_lists[object[0x21]];
+        if (object->behavior != 2) MarkGroupClassCF5CF6Members(object);
+        if ((u32)(damage - 4) < 2 && g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
+            ids = g_group_id_lists[object->group];
             do {
                 u8 *entry = g_moby_l11_table + ((*ids & 0x7FFF) << 8);
                 if (*(s16 *)(entry + 0xAA) == 0xCF6 /* moby class 3318 */ && !*(s32 *)(*(u8 **)(entry + 0x68) + 0x294)) {
@@ -267,16 +266,16 @@ s32 jobian_lieutenant_update(u8 *object) {
         }
     }
     *(s16 *)(data + 0x264) = hero_check_distance_zones(object, data + 0x268, *(s32 *)(data + 0x250), *(s32 *)(data + 0x254), *(f32 *)(data + 0x258), *(f32 *)(data + 0x25C), 0);
-    if (object[0x95] != 4) {
-        f32 floor = coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
-        *(f32 *)(object + 0x18) -= 0.313333333f;
-        if (*(f32 *)(object + 0x18) < floor) *(f32 *)(object + 0x18) = floor;
+    if (object->behavior != 4) {
+        f32 floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
+        object->position[2] -= 0.313333333f;
+        if (object->position[2] < floor) object->position[2] = floor;
     }
-    if (*(f32 *)(object + 0x18) < 61.0f && g_arena_progress_level >= 6) {
+    if (object->position[2] < 61.0f && g_arena_progress_level >= 6) {
         DeleteMoby(*(void **)(data + 0x278));
         SetDeathBits(object, 0, 3);
-        if (g_tribe_group_limit >= object[0x21] && moby_count_group_not_in_state(object[0x21], -1) >= 2) {
-            u16 *deathIds = g_group_id_lists[object[0x21]];
+        if (g_tribe_group_limit >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
+            u16 *deathIds = g_group_id_lists[object->group];
             do {
                 u8 *entry = g_moby_l11_table + ((*deathIds & 0x7FFF) << 8);
                 if (!*(s32 *)(*(u8 **)(entry + 0x68) + 0x294)) {
@@ -297,23 +296,23 @@ s32 jobian_lieutenant_update(u8 *object) {
 }
 
 /* Flags every record of the id list whose class halfword is 0xD07. */
-void saur_beast_flag_id_list(u8 *moby) {
+void saur_beast_flag_id_list(Moby *moby) {
     void *list;
     u16 *id_ptr;
     u8 *moby_table;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    list = g_group_id_lists[moby[0x21]];
+    list = g_group_id_lists[moby->group];
     if (list == 0)
         return;
     id_ptr = list;
     moby_table = g_moby_l11_table;
     do {
-        u8 *entry = moby_table + ((*id_ptr & 0x7FFF) << 8);
+        Moby *entry = moby_table + ((*id_ptr & 0x7FFF) << 8);
 
-        if (*(s8 *)(entry + 0x20) >= 0 && *(s16 *)(entry + 0xAA) == MOBY_CLASS_JOBIAN_SAUR_BEAST)
-            *(s16 *)(*(u8 **)(entry + 0x68) + 0x276) = 1;
+        if ((s8)entry->state >= 0 && entry->oclass == MOBY_CLASS_JOBIAN_SAUR_BEAST)
+            *(s16 *)(entry->pvars + 0x276) = 1;
     } while (*(s16 *)id_ptr++ >= 0);
 }
 
@@ -351,14 +350,14 @@ extern float g_saur_beast_beam_uv_v[] __attribute__((sda));
 /* The quad between the two end points at +0x230 and +0x240: each side
    is pulled a tenth of the way toward the level's anchor, then the four
    corners are crossed out from the span and submitted. */
-void saur_beast_draw_beam_quad(char *obj, void *q)
+void saur_beast_draw_beam_quad(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
     char *vars;
     int i;
 
     quad_frame.saved = *(TI128 *)q;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub(quad_frame.c, vars + 0x230, vars + 0x240);
     FastVecSub(quad_frame.a, vars + 0x230, g_camera_l11_position);
     FastVecSub(quad_frame.b, vars + 0x240, g_camera_l11_position);
@@ -394,14 +393,14 @@ extern float g_saur_beast_beam_uv_v[] __attribute__((sda));
 /* The quad between the two end points at +0x230 and +0x240: each side
    is pulled a twentieth of the way toward the level's anchor, then the four
    corners are crossed out from the span and submitted (then drawn again as the overlay). */
-void saur_beast_draw_beam_quad_overlay(char *obj, void *q)
+void saur_beast_draw_beam_quad_overlay(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
     char *vars;
     int i;
 
     quad_frame.saved = *(TI128 *)q;
-    vars = *(char **)(obj + 0x68);
+    vars = obj->pvars;
     FastVecSub(quad_frame.c, vars + 0x230, vars + 0x240);
     FastVecSub(quad_frame.a, vars + 0x230, g_camera_l11_position);
     FastVecSub(quad_frame.b, vars + 0x240, g_camera_l11_position);

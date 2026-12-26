@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_camera_l02_position;
 extern char *g_route_polygons[];
 extern float math_fabs(float);
@@ -25,7 +26,7 @@ extern float FastAddRotations(float, float);
    heading towards it, weighted by the progress (+0x34, minus 6, over 8, at least 0). The heading
    is then copied into the hero's state at +0x1D4, +0x1DC gets 1.0 and, from a progress of 0.9, the
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
-void path_update_hero_heading_pal(char *moby) {
+void path_update_hero_heading_pal(Moby *moby) {
     char *hero = *(char **)(&g_camera_l02_position + 0x50);
     char *state;
     char *hero_state;
@@ -42,7 +43,7 @@ void path_update_hero_heading_pal(char *moby) {
 
     if (*(short *)(hero + 0x86) != 0)
         return;
-    state = *(char **)(moby + 0x68);
+    state = moby->pvars;
     hero_state = *(char **)(hero + 0x70);
     cam_state = hero_state + 0x1C0;
     hero_dir = (float *)(hero_state + 0x160);

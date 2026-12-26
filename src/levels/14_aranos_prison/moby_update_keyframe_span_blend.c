@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_L14_003E4EA0 is a unit of its own: it reads four float constants through $gp (hence
    -g8), and it is built with -g, whose line label in front of the `mul.s` before the second
    division makes the assembler pad that `div.s` with retail's `nop` (the division-floor class
@@ -8,11 +10,6 @@
    to one of three words (index == 0). Computing both results before the two stores gives
    retail's store order. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef int s32;
 
 extern float g_keyframe_blend_bias_a __attribute__((sda));
 extern float g_keyframe_blend_bias_b __attribute__((sda));
@@ -21,9 +18,9 @@ extern float g_keyframe_blend_scale_b __attribute__((sda));
 extern float math_fabs(float);
 
 /* Blends two numbers on a linked object based on how far its position has moved between two key points. */
-void moby_update_keyframe_span_blend(char *self)
+void moby_update_keyframe_span_blend(Moby *self)
 {
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     char *linked = *(char **)(state + 0x30);
     char *linkedVars;
     int nextKey;

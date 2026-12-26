@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_00422668 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy) for the grouped `lq`/`sq` of its else branch, and
@@ -8,10 +8,6 @@
    stays on each path, as retail has it, where it would otherwise take the `$a0` move from
    behind the copy and fill the return test's `beql` slot from the epilogue. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
-typedef int s32;
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -53,13 +49,13 @@ extern void part_start_random_scale_effect(void *, s32, s32);
 /* the object's first record is set up against the table entry, then its marker byte is set */
 /* Checks if a shot has hit something. On a hit it damages the target, plays a sound and
    spark, then moves the shot to its next state. */
-void shot_update_hit_check(u8 *moby, void *origin) {
-    u8 *payload = *(u8 **)(moby + 0x68);
+void shot_update_hit_check(Moby *moby, void *origin) {
+    u8 *payload = moby->pvars;
     L23Vec dir;
     L23Hit hit;
     u8 *hitMoby;
 
-    if (CollLine(origin, moby + 0x10, 0, moby, 0) == 0) {
+    if (CollLine(origin, moby->position, 0, moby, 0) == 0) {
         return;
     }
     hitMoby = g_last_ray_hit.f18;
@@ -71,15 +67,15 @@ void shot_update_hit_check(u8 *moby, void *origin) {
         make_hit_descriptor(*(float *)(payload + 0x1C), &hit, moby, 0x8B0003, &dir);
         hit.b18 = 5;
         hit.b19 = 3;
-        hit.h1A = *(u16 *)(moby + 0xAA);
+        hit.h1A = (u16)moby->oclass;
         if (g_last_ray_hit.f18 == g_hero_moby) {
             QueueMobyImpact(g_last_ray_hit.f18, &hit);
             actuator_play_pattern(0x2B);
         }
-        part_start_random_scale_effect(moby + 0x10, 0xA, 1);
+        part_start_random_scale_effect(moby->position, 0xA, 1);
     } else {
-        *(TI16 *)&dir = *(TI16 *)(moby + 0x10);
+        *(TI16 *)&dir = *(TI16 *)moby->position;
         part_start_random_scale_effect(&dir, 0xF, 0);
     }
-    moby[0x20] = 2;
+    moby->state = 2;
 }

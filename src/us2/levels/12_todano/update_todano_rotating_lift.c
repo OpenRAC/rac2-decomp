@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define F(vars, o) (*(f32 *)((u8 *)(vars) + (o)))
 typedef struct {
     u8 pad[0x60];
@@ -50,20 +51,20 @@ extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. (USA v2.00) */
-void UpdateTodanoRotatingLift_us2(u8 *self)
+void UpdateTodanoRotatingLift_us2(Moby *self)
 {
     f32 oldpos[4] __attribute__((aligned(16)));
     f32 oldrot[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
-    LiftVars *vars = *(LiftVars **)(self + 0x68);
+    LiftVars *vars = self->pvars;
     f32 target, speed, y;
 
-    qcopy(oldpos, self + 0x10);
-    qcopy(oldrot, self + 0xF0);
-    switch (self[0x20]) {
+    qcopy(oldpos, self->position);
+    qcopy(oldrot, self->rot);
+    switch (self->state) {
     case 0:
         F(self, 0xF8) = FastAddRotations(F(self, 0xF8), 1.5707964897155762f);
-        qcopy_nc(vars->origin, self + 0x10);
+        qcopy_nc(vars->origin, self->position);
         vars->origin[3] = F(self, 0xF8);
         moby_set_state(self, 2, -1);
         break;
@@ -82,19 +83,19 @@ void UpdateTodanoRotatingLift_us2(u8 *self)
             }
         } else if (vars->destination) {
             if (math_fabs(g_hero_state.position[2] - vars->origin[2]) < 4.0f &&
-                vec_distance_xy(g_hero_state.position, self + 0x10) < 32.0f) {
+                vec_distance_xy(g_hero_state.position, self->position) < 32.0f) {
                 vars->destination = 0;
                 moby_set_state(self, 1, -1);
             }
         } else if (math_fabs(g_hero_state.position[2] - y) < 4.0f &&
-                   vec_distance_xy(g_hero_state.position, self + 0x10) < 32.0f) {
+                   vec_distance_xy(g_hero_state.position, self->position) < 32.0f) {
             vars->destination = 1;
             moby_set_state(self, 1, -1);
         }
         break;
     case 3:
         if (flag_set_first_pending(self)) {
-            hero_start_target_state(self + 0x10, 0, F(g_hero_moby, 0xF8));
+            hero_start_target_state(self->position, 0, F(g_hero_moby, 0xF8));
             vars->timer = 0;
         }
         if (++vars->timer >= 361) {
@@ -125,7 +126,7 @@ void UpdateTodanoRotatingLift_us2(u8 *self)
                 target += 0.5f;
             }
         }
-        math_step_value_toward_target(self + 0x18, &vars->speed, target, 0.0019444445f, speed, 0.5f);
+        math_step_value_toward_target(&self->position[2], &vars->speed, target, 0.0019444445f, speed, 0.5f);
         if (math_fabs(vars->targetHeight - F(self, 0x18)) < 0.6f &&
             math_fabs(vars->speed) < 0.01f) {
             {
@@ -146,10 +147,10 @@ void UpdateTodanoRotatingLift_us2(u8 *self)
             if (entry->owner != self || !entry->active)
                 vars->sound = PlayMobySound(0, 4, self);
         }
-        math_approach_target_with_direction_mode(self + 0xF8, &vars->angularSpeed, vars->targetAngle,
+        math_approach_target_with_direction_mode(&self->rot[2], &vars->angularSpeed, vars->targetAngle,
                       0.00014544412260875106f, 0.00014544412260875106f, 0.10471977f, 0);
         break;
     }
-    FastVecSub(delta, self + 0x10, oldpos);
-    mat_combine_and_store((u8 *)vars + 0x20, delta, oldrot, self + 0xF0);
+    FastVecSub(delta, self->position, oldpos);
+    mat_combine_and_store((u8 *)vars + 0x20, delta, oldrot, self->rot);
 }

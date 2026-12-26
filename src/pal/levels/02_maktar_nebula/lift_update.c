@@ -1,5 +1,6 @@
 /* func_PAL_L02_00417A48, the PAL copy of func_L02_00412D50: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L02_00413730 becomes func_PAL_L02_00418428. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; } LiftVector;
@@ -91,7 +92,7 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
  * func_002AA800 returns a float (it ends by calling func_002AA738, like its sibling
  * func_002AA898): the ignored call_value is what orders the yaw loads.
  */
-void lift_l02_update_pal(u8 *object)
+void lift_l02_update_pal(Moby *object)
 {
     LiftVector old_position;
     LiftVector old_rotation;
@@ -100,18 +101,18 @@ void lift_l02_update_pal(u8 *object)
     LiftVector aim;
     LiftVector launch;
     LiftVector rotation;
-    LiftState *state = *(LiftState **)(object + 0x68);
+    LiftState *state = object->pvars;
     s32 side;
     float distance;
     float target;
     s32 i;
 
-    qcopy_nc(&old_position, (object + 0x10));
-    qcopy_nc(&old_rotation, (object + 0xF0));
-    switch (object[0x20]) {
+    qcopy_nc(&old_position, object->position);
+    qcopy_nc(&old_rotation, object->rot);
+    switch (object->state) {
     case 0: {
         s32 index;
-        object[0x30] = 0xFF;
+        object->update_dist = 0xFF;
         state->sound = -1;
         if (state->stops[0] == -1 || state->stops[1] == -1) {
             DeleteMoby(object);
@@ -126,15 +127,15 @@ void lift_l02_update_pal(u8 *object)
                 DeleteMoby(object);
                 return;
             }
-            *(s32 *)(object + 0x98) = 0;
+            object->collision = 0;
             {
-                s16 flags = (*(u16 *)(object + 0x34) | 0x41) & 0xEFFF;
-                *(u16 *)(object + 0x34) = flags;
+                s16 flags = (object->flags | 0x41) & 0xEFFF;
+                object->flags = flags;
             }
             moby_set_state(object, 4, -1);
         } else
             moby_set_state(object, 1, -1);
-        if (object[0x43] != 2)
+        if (object->next_seq != 2)
             anim_start_blended_pal(object, 2, 0, 1);
         index = state->stops[0];
         qcopy_nc(&state->position, &g_matrix_l02_record_table[index].position);
@@ -145,9 +146,9 @@ void lift_l02_update_pal(u8 *object)
         if (g_moby_group_flags[state->flag + (g_current_map_index[0] << 4)] & 0x80) {
             scale_vector(&delta, object, 0.0009765625f);
             if (fast_bsphere_check(&delta, 64.0f) == -1) {
-                s16 flags = (*(u16 *)(object + 0x34) & 0xFFBE) | 0x1000;
-                *(u16 *)(object + 0x34) = flags;
-                *(u32 *)(object + 0x98) = *(u32 *)(*(u8 **)(object + 0x24) + 0x10);
+                s16 flags = (object->flags & 0xFFBE) | 0x1000;
+                object->flags = flags;
+                object->collision = *(u32 *)(object->pclass + 0x10);
                 moby_set_state(object, 1, -1);
             }
         }
@@ -159,12 +160,12 @@ void lift_l02_update_pal(u8 *object)
             return;
         }
         if (g_hero_state.lift == object && g_hero_state.active) {
-            FastVecSub(&delta, g_hero_state.position, object + 0x10);
+            FastVecSub(&delta, g_hero_state.position, object->position);
             point.quad = 0;
             point.f[0] = -1.2f;
             point.f[2] = -0.69f;
-            matrix_mul_vec3(&point, &point, object + 0xC0);
-            FastVecAdd(&point, &point, object + 0x10);
+            matrix_mul_vec3(&point, &point, object->rot_rows);
+            FastVecAdd(&point, &point, object->position);
             FastVecSub(&aim, &point, g_hero_state.position);
             distance = vec_length_xy(&aim);
             vec_transform_by_object_or_given((char *)object, (char *)&delta, (char *)&delta, 0);
@@ -186,8 +187,8 @@ void lift_l02_update_pal(u8 *object)
                 index = state->stops[side];
                 qcopy_nc(&state->position, &g_matrix_l02_record_table[index].position);
                 qcopy_nc(&state->rotation, &g_matrix_l02_record_table[index].rotation);
-                qcopy_nc((object + 0x10), (&state->position));
-                qcopy_nc((object + 0xF0), (&state->rotation));
+                qcopy_nc(object->position, (&state->position));
+                qcopy_nc(object->rot, (&state->rotation));
             }
         }
         break;
@@ -205,16 +206,16 @@ void lift_l02_update_pal(u8 *object)
             delta.quad = 0;
             delta.f[0] = -1.2f;
             delta.f[2] = -0.69f;
-            matrix_mul_vec3(&delta, &delta, object + 0xC0);
-            FastVecAdd(&delta, &delta, object + 0x10);
-            hero_start_target_state(&delta, 0, *(float *)(object + 0xF8));
+            matrix_mul_vec3(&delta, &delta, object->rot_rows);
+            FastVecAdd(&delta, &delta, object->position);
+            hero_start_target_state(&delta, 0, object->rot[2]);
             g_hero_state.boarding = 1;
             PlayMobySound(1, 0, (char *)object);
-            if (object[0x43])
+            if (object->next_seq)
                 anim_start_blended_pal(object, 0, 0, 37);
         }
         ApproachValue(&state->speed, g_lift_target_speed * 0.020000001f, g_lift_accel_step * 0.00040000002f);
-        vec_scale_to_length(&delta, object + 0xC0, state->speed);
+        vec_scale_to_length(&delta, object->rot_rows, state->speed);
         delta.f[2] = 0.0f;
         FastVecAdd(&state->position, &state->position, &delta);
         i = 0;
@@ -224,8 +225,8 @@ void lift_l02_update_pal(u8 *object)
             qcopy_nc(&point, &g_lift_probe_offset);
             if (i)
                 point.f[1] = -point.f[1];
-            matrix_mul_vec3(&point, &point, object + 0xC0);
-            FastVecAdd(&point, &point, object + 0x10);
+            matrix_mul_vec3(&point, &point, object->rot_rows);
+            FastVecAdd(&point, &point, object->position);
             coll_sweep_from_object(object, &point, layer, g_lift_sweep_radius[0], 1.0f, 1.0f, 0, 1, 0);
         } while (++i < count);
         qcopy_nc(&point, g_camera_l02_position);
@@ -239,11 +240,11 @@ void lift_l02_update_pal(u8 *object)
         object_copy_vector_to_selected(&point);
         cam_set_state_rotation(&aim);
         {
-            u16 previous = *(u16 *)(object + 0x96);
+            u16 previous = object->state_time;
             s32 ticks = previous + 1;
             {
                 s16 stored = ticks;
-                *(u16 *)(object + 0x96) = stored;
+                object->state_time = stored;
             }
             if (previous >= 101)
                 ApproachValue(&g_grab_highlight_level[0], 1.0f, 0.040000003f);
@@ -276,7 +277,7 @@ void lift_l02_update_pal(u8 *object)
                 qcopy_nc(&state->position, &g_matrix_l02_record_table[index].position);
                 qcopy_nc(&state->rotation, &g_matrix_l02_record_table[index].rotation);
             }
-            euler_rotation_basis(object + 0xC0, &state->rotation);
+            euler_rotation_basis(object->rot_rows, &state->rotation);
             record = &g_matrix_l02_record_table[state->launch_nodes[state->side]];
             FastVecScale(&launch, record, -0.9f);
             FastVecAdd(&launch, &launch, &record->position);
@@ -297,8 +298,8 @@ void lift_l02_update_pal(u8 *object)
         }
         break;
     }
-    if (object[0x31])
+    if (object->in_view)
         lift_apply_wobble_pal(object);
-    FastVecSub(&delta, object + 0x10, &old_position);
-    mat_combine_and_store((u8 *)state + 0x20, &delta, &old_rotation, object + 0xF0);
+    FastVecSub(&delta, object->position, &old_position);
+    mat_combine_and_store((u8 *)state + 0x20, &delta, &old_rotation, object->rot);
 }

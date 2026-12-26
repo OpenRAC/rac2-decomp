@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } WeaponEntry;
 typedef struct {
@@ -15,7 +16,6 @@ extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern char g_camera_l00_position[];
 extern int save_is_record_value(int, int);
-extern char *CreateMoby(int);
 extern void vec_add_transformed_or_copy(void *, void *, void *);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
@@ -33,19 +33,19 @@ extern int beam_test_segment_hit(char *, void *);
 char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)
 {
     float normal[4], previous[4];
-    char *moby;
+    Moby *moby;
     BeamState *state;
     float speed;
     if (handle == -1 || !save_is_record_value(MOBY_CLASS_PULSE_RIFLE, handle))
         return 0;
     moby = CreateMoby(0x5D6 /* moby class 1494 */);
     if (moby != 0) {
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        *(unsigned short *)(moby + 0x32) = 0xFF;
-        *(unsigned char *)(moby + 0x31) = 1;
-        state = *(BeamState **)(moby + 0x68);
-        qcopy(moby + 0x10, position);
-        *(unsigned char *)(moby + 0x20) = 0;
+        moby->update_dist = 0xFF;
+        moby->draw_dist = 0xFF;
+        moby->in_view = 1;
+        state = moby->pvars;
+        qcopy(moby->position, position);
+        moby->state = 0;
         state->mode = mode;
         vec_add_transformed_or_copy(state, velocity, position);
         speed = (g_weapon_l00_table + g_beam_weapon_index[0])->speed * (1.0f / 60.0f);
@@ -53,7 +53,7 @@ char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)
         state->rate = 1.0f / IntToFloat(state->frames);
         state->handle = handle;
         state->target = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, handle);
-        gravity_get_up_direction(moby + 0x10, (char *)normal, 1);
+        gravity_get_up_direction(moby->position, (char *)normal, 1);
         FastVecScale(normal, normal, -1.0f);
         moby_build_axis_vectors(moby, (char *)normal);
         if (g_beam_spawn_slot_counter >= 4)
@@ -67,9 +67,9 @@ char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)
         }
         if (mode == 2) {
             qcopy(previous, position);
-            FastVecAdd(moby + 0x10, position, velocity);
+            FastVecAdd(moby->position, position, velocity);
             if (beam_test_segment_hit(moby, previous))
-                *(unsigned char *)(moby + 0x20) = 2;
+                moby->state = 2;
         }
     }
     return moby;

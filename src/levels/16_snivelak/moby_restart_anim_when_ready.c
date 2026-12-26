@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 typedef struct {
     u8 pad[0x274];
@@ -33,8 +28,8 @@ extern void anim_start_blended(void *, s32, s32, s32);
 
 /* runs the readiness helper once when the handle is in state 1 with flag 2 set */
 /* Restarts the object's animation once it is in state 1 and its ready flag is set. */
-void moby_restart_anim_when_ready(u8 *object) {
-    if (object[0x43] == 1 && (object[0x60] & 2) != 0) {
+void moby_restart_anim_when_ready(Moby *object) {
+    if (object->next_seq == 1 && (object->anim_flags & 2) != 0) {
         anim_start_blended(object, 0, 0, 1);
     }
 }
@@ -72,12 +67,12 @@ extern void DeleteMoby(char *);
    (state 1), chosen by the record's own state byte. */
 /* Shuts the object down in state 0, or fires off its effects once it is ready in state 1. */
 void spawner_l16_update(char *object) {
-    char *self = object;
+    Moby *self = object;
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0:
-        *(u16 *)(self + 0x32) = 0x200;
-        *(u16 *)(self + 0x34) |= 0x4000;
+        self->draw_dist = 0x200;
+        self->flags |= 0x4000;
         moby_set_state(self, 1, -1);
         break;
     case 1:

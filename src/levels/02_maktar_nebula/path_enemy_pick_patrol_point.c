@@ -1,12 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003CAE68 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef short s16;
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     float x, y, z, w;
@@ -37,8 +34,8 @@ extern float vec_distance_xy(void *, u8 *);
    group word before `g` takes it; that order gives retail's registers for the entry block. */
 /* The update caller also supplies an output pointer; this body derives it from self. */
 /* Picks a new spot for the enemy to walk to, near the middle of its path, and avoids spots where it would run into something. */
-void path_enemy_pick_patrol_point(char *self, char *unused_output) {
-    char *state = *(char **)(self + 0x68);
+void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
+    char *state = self->pvars;
     char *rec;
     Vec4 *path;
     Vec4 midPoint, toPoint;
@@ -66,9 +63,9 @@ void path_enemy_pick_patrol_point(char *self, char *unused_output) {
         entity = D_L02_001B359C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             return;
-        math_closest_point_on_segment(&toPoint, self + 0x10, state + 0x3A0, entity + 0x10);
-        if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self + 0x10, entity + 0x10) > 3.0f)
-            *(TI128 *)(state + 0x3A0) = *(TI128 *)(self + 0x10);
+        math_closest_point_on_segment(&toPoint, self->position, state + 0x3A0, entity + 0x10);
+        if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self->position, entity + 0x10) > 3.0f)
+            *(TI128 *)(state + 0x3A0) = *(TI128 *)self->position;
         group = *(int *)(state + 0x39C);
     }
 }

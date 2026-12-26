@@ -1,5 +1,6 @@
 /* func_L00_003D3388: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int ArcQuad __attribute__((mode(TI)));
 typedef union { ArcQuad q; float f[4]; } ArcVector;
 extern short g_lightning_arc_timers[] MACRO_ADDR;
@@ -17,10 +18,10 @@ extern int FloatToInt(float);
 extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 /* Updates six lightning arcs: restarts finished ones with new random points, jitters the rest and fades them. */
-void lightning_update_arcs(char *object)
+void lightning_update_arcs(Moby *object)
 {
     ArcVector local, direction, position, eye, delta[5];
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     int i, j;
     int shortArc;
     float angle, turn, sign, ratio;

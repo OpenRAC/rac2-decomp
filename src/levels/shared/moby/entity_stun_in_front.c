@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef int s32;
-typedef float f32;
 
 typedef struct {
     u32 field00;
@@ -41,7 +37,7 @@ extern void moby_set_state(u8 *, int, int);
 void entity_stun_in_front(u8 *obj, float value) {
     float offset[4];
     unsigned short *idPtr;
-    u8 *entity;
+    Moby *entity;
     u8 *entityVars;
 
     if (obj[0x21] == 0xFF)
@@ -53,17 +49,17 @@ void entity_stun_in_front(u8 *obj, float value) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity[0x20] == 1)
+        if (entity->state == 1)
             continue;
-        if (entity[0x95] < 2) {
-            FastVecSub(offset, entity + 0x10, obj + 0x10);
+        if (entity->behavior < 2) {
+            FastVecSub(offset, entity->position, obj + 0x10);
             vec_transform_by_object_or_given(obj, offset, offset, 0);
             if (offset[0] > 0.0f && offset[0] < 1.0f && math_fabs(offset[1]) < 0.7f &&
                 math_fabs(offset[2]) < 0.5f) {
-                entityVars = *(u8 **)(entity + 0x68);
+                entityVars = entity->pvars;
                 moby_set_state(entity, 5, 1);
                 *(float *)(entityVars + 0x374) = value;
-                *(short *)(entity + 0x96) = 0;
+                entity->state_time = 0;
             }
         }
     }
@@ -71,23 +67,23 @@ void entity_stun_in_front(u8 *obj, float value) {
 
 /* Answers 1 when the resident word at 0x18A15C equals the object's state word at +0x358, or
    when the state of an entity of the object's group holds it at +0x198; 0 otherwise. */
-int group_is_state_word_matching(u8 *obj) {
-    u8 *vars = *(u8 **)(obj + 0x68);
+int group_is_state_word_matching(Moby *obj) {
+    u8 *vars = obj->pvars;
     unsigned short *idPtr;
-    u8 *entity;
+    Moby *entity;
 
     if (g_platform_actor_ref == *(int *)(vars + 0x358))
         return 1;
-    if (obj[0x21] == 0xFF)
+    if (obj->group == 0xFF)
         return 0;
-    for (idPtr = g_entity_id_lists[obj[0x21]];
-         obj[0x21] != 0xFF && obj[0x21] <= g_object_group_count && idPtr != 0 &&
-         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj[0x21]]);
+    for (idPtr = g_entity_id_lists[obj->group];
+         obj->group != 0xFF && obj->group <= g_object_group_count && idPtr != 0 &&
+         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj->group]);
          idPtr++) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(int *)(*(u8 **)(entity + 0x68) + 0x198) == *(int *)(vars + 0x358))
+        if (*(int *)(entity->pvars + 0x198) == *(int *)(vars + 0x358))
             return 1;
     }
     return 0;
@@ -97,24 +93,24 @@ extern float vec_distance_xy(u8 *, u8 *);
 
 /* Answers 0 when another entity of the object's group, whose state holds the same word at
    +0x358, is nearer to a1 than the object is; 1 otherwise. */
-int group_is_nearest_to_target(u8 *obj, u8 *target) {
-    u8 *vars = *(u8 **)(obj + 0x68);
+int group_is_nearest_to_target(Moby *obj, u8 *target) {
+    u8 *vars = obj->pvars;
     float ownDist;
     unsigned short *idPtr;
-    u8 *entity;
+    Moby *entity;
 
-    ownDist = vec_distance_xy(obj + 0x10, target);
-    for (idPtr = g_entity_id_lists[obj[0x21]];
-         obj[0x21] != 0xFF && obj[0x21] <= g_object_group_count && idPtr != 0 &&
-         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj[0x21]]);
+    ownDist = vec_distance_xy(obj->position, target);
+    for (idPtr = g_entity_id_lists[obj->group];
+         obj->group != 0xFF && obj->group <= g_object_group_count && idPtr != 0 &&
+         ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_entity_id_lists[obj->group]);
          idPtr++) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             break;
         if (entity == obj)
             continue;
-        if (*(int *)(*(u8 **)(entity + 0x68) + 0x358) == *(int *)(vars + 0x358) &&
-            vec_distance_xy(entity + 0x10, target) < ownDist)
+        if (*(int *)(entity->pvars + 0x358) == *(int *)(vars + 0x358) &&
+            vec_distance_xy(entity->position, target) < ownDist)
             return 0;
     }
     return 1;
@@ -148,8 +144,8 @@ void moby_compute_opposite_points(u8 *obj, u8 *outA, u8 *outB) {
 }
 
 /* Moves the attached child object to a fixed spot, runs its callback if it has one, then refreshes it. */
-void moby_update_attached_child(u8 *obj) {
-    u8 *vars = *(u8 **)(obj + 0x68);
+void moby_update_attached_child(Moby *obj) {
+    u8 *vars = obj->pvars;
     u8 *child = *(u8 **)(vars + 0x58);
 
     vec_scale_to_length(child + 0x10, g_moby_basis_matrix, g_attached_child_speed);
@@ -199,19 +195,19 @@ extern void DeleteMoby(u8 *);
 /* Ages one entity: scales the rate the owner record holds by the shared $gp factor, drops
    the entity's own 1/240 timer, blends two matrix columns and then the three angles, and
    releases the entity when its 0xBC countdown runs out. */
-void entity_age_and_blend(u8 *obj) {
-    u8 *vars = *(u8 **)(obj + 0x68);
-    u8 *owner = *(u8 **)(obj + 0x24);
+void entity_age_and_blend(Moby *obj) {
+    u8 *vars = obj->pvars;
+    u8 *owner = obj->pclass;
 
-    *(f32 *)(obj + 0x2C) = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
+    obj->scale = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
     *(f32 *)(vars + 0x8) = *(f32 *)(vars + 0x8) - 0.0041666669f;
-    FastVecAdd(obj + 0x10, obj + 0x10, vars);
-    FastVecAdd(obj + 0xF0, obj + 0xF0, vars + 0x10);
-    *(f32 *)(obj + 0xF0) = FastAddRotations(*(f32 *)(obj + 0xF0), *(f32 *)(vars + 0x10));
-    *(f32 *)(obj + 0xF4) = FastAddRotations(*(f32 *)(obj + 0xF4), *(f32 *)(vars + 0x14));
-    *(f32 *)(obj + 0xF8) = FastAddRotations(*(f32 *)(obj + 0xF8), *(f32 *)(vars + 0x18));
-    obj[0xBC] = obj[0xBC] - 1;
-    if (obj[0xBC] == 0)
+    FastVecAdd(obj->position, obj->position, vars);
+    FastVecAdd(obj->rot, obj->rot, vars + 0x10);
+    obj->rot[0] = FastAddRotations(obj->rot[0], *(f32 *)(vars + 0x10));
+    obj->rot[1] = FastAddRotations(obj->rot[1], *(f32 *)(vars + 0x14));
+    obj->rot[2] = FastAddRotations(obj->rot[2], *(f32 *)(vars + 0x18));
+    obj->unk_BC = obj->unk_BC - 1;
+    if (obj->unk_BC == 0)
         DeleteMoby(obj);
 }
 
@@ -240,8 +236,8 @@ extern s32 SelectUnusedTableEntry(u8 *, u32, s32, u32 *, s32);
    neighbour of the step's path node, type 2 also a neighbour of that pick, type 3 a second
    neighbour of the path node other than the first. */
 /* Fills in the path choices for each step: picks one or two neighbouring nodes depending on the step type. */
-void SelectPathStepNodes(u8 *obj) {
-    PathState *state = *(PathState **)(obj + 0x68);
+void SelectPathStepNodes(Moby *obj) {
+    PathState *state = obj->pvars;
     s32 i;
     u32 node, prev, prev2;
 

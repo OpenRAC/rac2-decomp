@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -34,7 +35,7 @@ extern s8 *g_todano_moby_pool_base;
 void guard_alert_group(void *arg0, s32 group) {
     s8 *table ;
     s8 *entry ;
-    s8 *record;
+    Moby *record;
     s32 entry_value;
 
     if (group != 0xFF) {
@@ -43,8 +44,8 @@ void guard_alert_group(void *arg0, s32 group) {
             entry = table;
             do {
                 record = g_todano_moby_pool_base + ((*(u16 *)entry & 0x7FFF) << 8);
-                if (*(s8 *)(record + 0x20) >= 0 && *(s16 *)(record + 0xAA) == 0xF31 /* moby class 3889 */) {
-                    *(u8 *)(*(s8 **)(record + 0x68) + 0x2EA) = 1;
+                if ((s8)record->state >= 0 && record->oclass == 0xF31 /* moby class 3889 */) {
+                    *(u8 *)(record->pvars + 0x2EA) = 1;
                 }
                 entry_value = *(s16 *)entry;
                 entry += 2;

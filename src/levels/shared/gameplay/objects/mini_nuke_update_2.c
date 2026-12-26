@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_L04_003EE7C0: the level-04 copy of func_L00_003C2FC8 (aim-assist target query),
  * over level 04's tuning block and tables. Same -g unit reasons as the twin. */
 typedef int AimWord128 __attribute__((mode(TI)));
@@ -25,7 +26,6 @@ extern float g_nuke_launch_param_a __attribute__((sda));
 extern float g_nuke_l04_launch_speed __attribute__((sda));
 extern float g_nuke_launch_height __attribute__((sda));
 extern int g_nuke_pressed_flag;
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern char *moby_get_private_value_0(unsigned char *);
 extern int fast_dec_word_timer(void *);
@@ -45,8 +45,8 @@ extern void moby_apply_active_effect(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Updates the player's Mini-Nuke: finds an aim target and, when the fire button is pressed, launches the shot and starts its sound. */
-void mini_l04_nuke_update(unsigned char *moby) {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+void mini_l04_nuke_update(Moby *moby) {
+    unsigned char *vars = moby->pvars;
     unsigned char *aimTarget;
     char *targetInfo;
     AimVector position;
@@ -54,7 +54,7 @@ void mini_l04_nuke_update(unsigned char *moby) {
     AimVector scratch;
     int allowed;
     moby_transform_joint_to_world((char *)moby, 0, (char *)&position);
-    if (moby[0x42] == moby[0x43] && (moby[0x60] & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     aimTarget = 0;
     if (H->ptr[0x1450 / 4] && H->ptr[0x1450 / 4][0x20] != 0xFE && H->ptr[0x1450 / 4][0x20] != 0xFD) {
@@ -78,9 +78,9 @@ void mini_l04_nuke_update(unsigned char *moby) {
                    g_nuke_launch_height * 0.016666668f, g_nuke_l04_launch_speed * 0.00027777778f);
     *(int *)(vars + 0x24) = coll_trace_projectile_to_impact(&position, &config, vars, vars + 0x10, moby, 0, 0,
                                           g_nuke_l04_launch_speed * 0.00027777778f);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x20] = 1;
+        moby->state = 1;
         *(int *)(vars + 0x2C) = -1;
         *(float *)(vars + 0x20) = 0.0f;
         *(int *)(vars + 0x28) = 0;

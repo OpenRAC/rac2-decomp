@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
 
@@ -29,12 +30,12 @@ extern void UpdateFeltzinMissionReward_us2(char *, int);
 /* func_US2_L05_00422838, the v2.00 copy of func_L05_00420A88: the same C, where the timer arm calls
    func_002AD7B8(6) first, not last, and no longer runs func_L05_004222D8 and func_0029B3E0 under
    the D_L05_001B1350 count. */
-void feltzin_mission_one_update_us2(char *actor)
+void feltzin_mission_one_update_us2(Moby *actor)
 {
     Vector a;
     Vector b;
     Vector c;
-    char *state = *(char **)(actor + 0x68);
+    char *state = actor->pvars;
     char **item;
     int count;
     int count2;
@@ -77,7 +78,7 @@ void feltzin_mission_one_update_us2(char *actor)
         a.q = 0;
         b.q = 0;
         c.q = 0;
-        actor[0x20] = 3;
+        actor->state = 3;
         a.f[0] = 593.5f;
         a.f[1] = 599.0f;
         a.f[2] = 566.0f;

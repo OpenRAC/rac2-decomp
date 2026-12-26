@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -90,7 +91,6 @@ extern void QueueMobyImpact(u8 *, Hit *);
 extern int StartAttachedEffect(u8 *, int, u8 *);
 extern void euler_to_matrix(void *, void *);
 extern void copy_matrix3x4(void *, void *);
-extern void moby_transform_joint_to_world(u8 *, int, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern float math_random_float_range(float, float);
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -109,16 +109,16 @@ static inline void SetShake(float amount)
 }
 
 /* Per-frame update of the Blitz Cannon weapon (moby class 2801). It charges while fire is held, flashes and shakes the screen on firing, then hits nearby enemies and sends out 20 random damage bolts. */
-void UpdateSpreadWeapon(u8 *self)
+void UpdateSpreadWeapon(Moby *self)
 {
     Vec4 local_pos;
     Vec4 world_pos;
-    TurretState *vars = *(TurretState **)(self + 0x68);
+    TurretState *vars = self->pvars;
     int ready;
     u8 *hit_object;
 
-    if (self[0x20] == 0) {
-        self[0x20] = 1;
+    if (self->state == 0) {
+        self->state = 1;
         vars->handle = -1;
         vars->t8 = 0;
         vars->tA = 0;
@@ -126,9 +126,9 @@ void UpdateSpreadWeapon(u8 *self)
         vars->t44 = 0;
         vars->anim_frames = 0;
     }
-    if (self[0x20] == 6) {
+    if (self->state == 6) {
         if (FastDecTimer(&vars->cooldown_frames))
-            self[0x20] = 1;
+            self->state = 1;
     }
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
         ref_L00_003D1D28_00(0x1D, 1);
@@ -143,7 +143,7 @@ void UpdateSpreadWeapon(u8 *self)
     }
     if (vars->anim_frames != 0 && fast_dec_word_timer(&vars->anim_frames))
         cancel_hero_item_animation();
-    if (self[0x42] == self[0x43] && (self[0x60] & 2))
+    if (self->seq == self->next_seq && (self->anim_flags & 2))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
     /* moby/state and turret/shot are copies, and large..none are named constants, that gcse's cprop folds back:
      * they keep the insn count and the PRE expression numbers that give retail's spill slots at 0x23C-0x270. */
@@ -162,7 +162,7 @@ void UpdateSpreadWeapon(u8 *self)
         } else {
             ((Hero *)g_hero_state)->i[0x2534 / 4] = 0x28;
         }
-        if (self[0x20] == 1 && ((Hero *)g_hero_state)->b[0x22BC] == 0 && vars->timer == 0.0f && ((Hero *)g_hero_state)->i[0x1240 / 4] >= 0x17 && ready) {
+        if (self->state == 1 && ((Hero *)g_hero_state)->b[0x22BC] == 0 && vars->timer == 0.0f && ((Hero *)g_hero_state)->i[0x1240 / 4] >= 0x17 && ready) {
             if ((((Hero *)g_pad_state)->i[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) && weapon_spend_ammo(-1, 1)) {
                 if (((Hero *)g_hero_state)->ptr[0x2290 / 4][0x43] == ((WeaponEntry *)((u8 *)g_weapon_l00_table + g_hero_weapon_id_index * 0xE0))->id || ((Hero *)g_hero_state)->i[0x229C / 4] != 0 || ((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
                     vars->strong_shake = 1;
@@ -175,7 +175,7 @@ void UpdateSpreadWeapon(u8 *self)
                 vars->handle = actuator_play_waves(g_spread_weapon_rumble_waves);
                 anim_start_blended_with_flags(self, 2, 0, 2, 0);
                 vars->anim_frames = g_effect_state_param;
-                self[0x20] = 2;
+                self->state = 2;
                 vars->fC = math_random_angle();
                 vars->t8 = g_effect_state_param_b;
                 vars->f20 = 1.0f / IntToFloat(vars->t8);
@@ -206,7 +206,7 @@ void UpdateSpreadWeapon(u8 *self)
                 ref_L00_003D1D28_01(RenderRadialRingAndQuad, self);
             lightning_update_arcs(self);
         }
-        if (self[0x20] == 2 || self[0x20] == 3) {
+        if (self->state == 2 || self->state == 3) {
             u8 *cannon = moby;
             TurretState *shot_state = vars_copy;
             if (FastDecTimer(&shot_state->fire_delay)) {

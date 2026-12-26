@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef signed int s32;
-typedef signed short s16;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
 extern s32 fast_dec_word_timer(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
 extern u8 **func_00379EB8(void);
@@ -37,15 +32,15 @@ extern s32 g_sdata_word_unused_a __attribute__((sda));
 /* State 0 waits for func_L00_00367720, then enters state 1. State 1 calls func_L05_0037B538 and, when the
    +0x26C timer of its state expires, picks an entry of the object's id list and passes that object
    (this one when the list has fewer than two entries) to func_PAL_L05_00427D70. */
-void feltzin_target_spawner_update_pal(u8 *moby)
+void feltzin_target_spawner_update_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *target;
     s32 i;
     s32 list_count;
 
-    if (moby[0x20] == 0) {
-        moby[0x30] = 0xFF;
+    if (moby->state == 0) {
+        moby->update_dist = 0xFF;
         if (state_get_stored_pointer_value(moby) == 0)
             return;
         feltzin_target_spawner_init_pal(moby);
@@ -65,7 +60,7 @@ void feltzin_target_spawner_update_pal(u8 *moby)
 
     if (list_count >= 2) {
         s32 count = math_random_int_range(0, list_count - 1);
-        u16 *entry_ptr = (u16 *)g_spawn_list_table[moby[0x21]];
+        u16 *entry_ptr = (u16 *)g_spawn_list_table[moby->group];
         u16 entry;
         i = 0;
         do {

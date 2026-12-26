@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern unsigned char g_extras_unlocked_flag;
 
@@ -29,23 +28,23 @@ extern float g_map_difficulty_scales[][3];
 extern char *func_L00_0031E7A8(char *);
 
 /* Scales the health and glow of a spawned object by a per-level factor, except for crates. */
-void moby_scale_by_difficulty(char *object)
+void moby_scale_by_difficulty(Moby *object)
 {
     char *glow;
 
     if (g_extras_unlocked_flag == 0)
         return;
     {
-        short classId = *(short *)(object + 0xAA);
+        short classId = object->oclass;
 
         if (classId == MOBY_CLASS_CRATE || classId == 0x1F6 /* moby class 502 */ || classId == MOBY_CLASS_EXPLOSIVE_CRATE || classId == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
             return;
     }
     if (g_current_map_index >= 0x1C)
         return;
-    *(short *)(object + 0xB6) = (int)(*(short *)(object + 0xB6) * g_map_difficulty_scales[g_current_map_index][0]);
-    if (*(short *)(object + 0xB6) < 0)
-        *(short *)(object + 0xB6) = 0x7FFF;
+    object->full_bolts = (int)(object->full_bolts * g_map_difficulty_scales[g_current_map_index][0]);
+    if (object->full_bolts < 0)
+        object->full_bolts = 0x7FFF;
     glow = func_L00_0031E7A8(object);
     if (glow != 0) {
         int i = g_current_map_index;

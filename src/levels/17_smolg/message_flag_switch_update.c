@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_position[];
 extern u8 g_game_flag_table[];
@@ -18,11 +19,11 @@ extern void moby_set_state(u8 *, s32, s32);
 
 /* Switches between two settings depending on a player message flag and sets two level
    values while it is on. */
-void message_flag_switch_update(u8 *self) {
-    s32 *state = *(s32 **)(self + 0x68);
+void message_flag_switch_update(Moby *self) {
+    s32 *state = self->pvars;
     u8 mode;
 
-    self[0x30] = 0xFF;
+    self->update_dist = 0xFF;
     if (IsPointInCuboid(g_hero_position, state[0]) != 0) {
         g_message_switch_state[0] = 2;
         D_L17_001B2868_gp = 55.0f;
@@ -30,7 +31,7 @@ void message_flag_switch_update(u8 *self) {
         D_L17_001B27CC_gp = 0;
     }
 
-    mode = self[0x20];
+    mode = self->state;
     switch (mode) {
     case 0:
         if (IsPointInCuboid(g_hero_position, state[1]) != 0) {

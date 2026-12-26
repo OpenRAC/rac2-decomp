@@ -3,6 +3,7 @@
    effect table. Its own unit because the slot array has its real type here, where 00327038.c
    only has an opaque search view of it. D_001A7A80 is reached by an unsplit lui/addiu pair. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Declarations */
 extern s32 part_find_effect_slot_by_object(void *object);
@@ -55,7 +56,7 @@ static __inline__ int EffectThird(int kind)
 /* Attaches a timed health drain from the given weapon to a moby, using the first free of 30
    slots. It requires flag bit 3 to be set for the weapon and a target that is alive, damageable
    and not already affected. Returns 0 when it started and 1 otherwise. */
-int StartAttachedEffect(char *target, int weapon_id, int tag)
+int StartAttachedEffect(Moby *target, int weapon_id, int tag)
 {
     int base_weapon_id = g_weapon_table[weapon_id].kind;
     int result = 1, alternate;
@@ -66,10 +67,10 @@ int StartAttachedEffect(char *target, int weapon_id, int tag)
     if (!(g_movie_seen_flags[base_weapon_id] & 8)) return result;
     alternate = 0;
     if (EffectAlternate(base_weapon_id) || EffectThird(base_weapon_id)) alternate = 1;
-    if (*(short *)(*(char **)(target + 0x24) + 0x46) != 5) return 1;
-    if (!(*(unsigned short *)(target + 0x34) & 0x1000)) return 1;
-    if (*(signed char *)(target + 0x20) < 0) return 1;
-    if (!*(int *)(target + 0x98)) return 1;
+    if (*(short *)(target->pclass + 0x46) != 5) return 1;
+    if (!(target->flags & 0x1000)) return 1;
+    if ((signed char)target->state < 0) return 1;
+    if (!target->collision) return 1;
     health = moby_get_private_value_0(target);
     if (!health || *health <= 0.0f) return 1;
     if (part_find_effect_slot_by_object(target) != -1) return 1;
@@ -84,9 +85,9 @@ int StartAttachedEffect(char *target, int weapon_id, int tag)
         slot->object = target;
         slot->remaining = g_effect_params_table[alternate][weapon_id].ticks * 60;
         slot->rate = g_effect_params_table[alternate][weapon_id].scale * 0.01666667f;
-        flags = *(unsigned short *)(target + 0x34);
+        flags = target->flags;
         if (flags & 0x20) {
-            char *colour = *(char **)(*(char **)(target + 0x68) + 0x10);
+            char *colour = *(char **)(target->pvars + 0x10);
             if (colour && *(short *)colour) {
                 red = *(unsigned char *)(colour + 4);
                 green = *(unsigned char *)(colour + 5);

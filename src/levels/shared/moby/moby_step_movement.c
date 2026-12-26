@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L12_00427C58_00;
 extern void ref_L12_00427C58_01();
@@ -30,10 +31,10 @@ extern void ref_L12_00427C58_02();
 extern void ref_L12_00427C58_03(f32);
 
 /* Moves the object one step using one of three shared movement routines, chosen by a level flag and the mode. */
-void moby_step_shared_movement(void *moby, s32 a1, s32 mode) {
+void moby_step_shared_movement(Moby *moby, s32 a1, s32 mode) {
     s8 *vars;
 
-    vars = *(s8 **)((s8 *)moby + 0x68);
+    vars = moby->pvars;
     if (ref_L12_00427C58_00 != 0) {
         ref_L12_00427C58_01();
         return;

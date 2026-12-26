@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int u128 __attribute__((mode(TI), aligned(16)));
 typedef struct {
     float axis0[4], axis1[4], axis2[4], position[4];
@@ -34,7 +35,6 @@ extern float math_random_float_range(float, float), FastVecLength(void *), math_
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *), euler_rotation_basis(void *, void *), matrix_from_basis_rows(void *, void *);
 extern void func_002A0F48(void *), matrix_mul_vec3(void *, void *, void *);
 extern int PlayMobySound(int, int, void *);
@@ -44,17 +44,17 @@ extern void make_hit_descriptor(void *, void *, int, void *, float), QueueMobyIm
 extern void tracked_moby_set_state_pal(int, int), global_object_start_pal(int, int), gfx_add_draw_callback_first(void *, void *);
 
 /* Runs a beam that sweeps through its volume. It hurts the hero and the buddy when they stand in it, and plays a humming sound while the way is clear (PAL: 50 Hz timings). */
-void sweeping_beam_update_pal(u8 *self)
+void sweeping_beam_update_pal(Moby *self)
 {
     float start[4], end[4], delta[4], local[4];
     float matrix[12], inverse[16];
     u8 event[48];
-    BeamState *state = *(BeamState **)(self + 0x68);
+    BeamState *state = self->pvars;
 
     helper_clear_states(self);
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0: {
-        u16 id = *(u16 *)(self + 0xB2);
+        u16 id = (u16)self->uid;
         int i;
 
         if (g_object_flags.flags[(s16)id])
@@ -72,7 +72,7 @@ Destroy:
             }
         }
         state->sound = -1;
-        self[0x20] = 1;
+        self->state = 1;
         state->phase = math_random_float_range(0.0f, 1.0f);
         state->f30 = -10.0f;
         {
@@ -99,28 +99,28 @@ Destroy:
         while (CollLine(state->end, end, 2, 0, 0))
             FastVecSub(state->end, state->end, start);
         for (i = 0; i < 2; i++) {
-            u8 *obj;
+            Moby *obj;
 
             if (g_path_waypoint_table[state->index].axis2[2] < 2.0f && i > 0)
                 continue;
             obj = CreateMoby(0xFDF);
             if (obj) {
                 moby_init_child_from_parent(obj, self);
-                qcopy(obj + 0xF0, g_path_waypoint_table[state->index].rotation);
-                euler_rotation_basis(obj + 0xC0, obj + 0xF0);
-                obj[0x31] = 0;
-                *(u16 *)(obj + 0x34) |= 0x105;
+                qcopy(obj->rot, g_path_waypoint_table[state->index].rotation);
+                euler_rotation_basis(obj->rot_rows, obj->rot);
+                obj->in_view = 0;
+                obj->flags |= 0x105;
                 *(u128 *)local = 0;
                 local[1] = -1.0f;
                 local[2] = -1.0f;
                 matrix_mul_vec3(delta, local, &g_path_waypoint_table[state->index]);
-                FastVecAdd(obj + 0x10, delta, g_path_waypoint_table[state->index].position);
-                *(float *)(obj + 0x18) += i * 3.0f;
+                FastVecAdd(obj->position, delta, g_path_waypoint_table[state->index].position);
+                obj->position[2] += i * 3.0f;
                 func_002A0F48(obj);
                 {
-                    float radius = *(float *)(*(u8 **)(obj + 0x24) + 0x3C);
+                    float radius = *(float *)(obj->pclass + 0x3C);
 
-                    *(float *)(obj + 0xC) = radius + radius;
+                    obj->bsphere[3] = radius + radius;
                 }
             }
             state->objects[i] = obj;
@@ -154,7 +154,7 @@ Destroy:
             FastVecSub(delta, g_line_end_point, g_path_waypoint_table[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (state->heights[j] - delta[1] > 1.5f) {
-                u16 id = *(u16 *)(self + 0xB2);
+                u16 id = (u16)self->uid;
 
                 if (id & 1) {
                     u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;

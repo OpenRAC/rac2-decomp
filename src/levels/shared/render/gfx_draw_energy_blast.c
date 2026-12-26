@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
 extern long long GetEffectTextureDescriptor(int);
@@ -56,7 +57,7 @@ typedef struct {
 } EffectState;
 
 /* Draws the glowing energy blast: shaped outlines that grow, then spinning rings. Before it is switched on it just shows a few flat flashes. */
-void gfx_draw_energy_blast(char *object)
+void gfx_draw_energy_blast(Moby *object)
 {
     int colors[34];
     EffectPosition vertices[34];
@@ -64,7 +65,7 @@ void gfx_draw_energy_blast(char *object)
     float basis[4][4],view[4];
     union { int q __attribute__((mode(TI))); float f[4]; } uv;
     float rotation[4];
-    EffectState *effect=*(EffectState **)(object+0x68);
+    EffectState *effect=object->pvars;
     float width,height,radius;
     int j;
     if (effect->active) {
@@ -77,22 +78,22 @@ void gfx_draw_energy_blast(char *object)
         {
             float radius=g_energy_blast_radius_base_a+effect->size;
             float angle=math_random_angle();
-            gfx_draw_billboard_quad(object+0x10,0x31,0x40801010,1,radius,0.0f,angle);
+            gfx_draw_billboard_quad(object->position,0x31,0x40801010,1,radius,0.0f,angle);
         }
         {
             float radius=g_energy_blast_radius_base_b+effect->size;
             float angle=math_random_angle();
-            gfx_draw_billboard_quad(object+0x10,0x31,0x707F7F7F,1,radius,0.0f,angle);
+            gfx_draw_billboard_quad(object->position,0x31,0x707F7F7F,1,radius,0.0f,angle);
         }
         {
             float radius=g_energy_blast_radius_base_c+effect->size;
             float angle=math_random_angle();
-            gfx_draw_billboard_quad(object+0x10,0x2F,0x407F7F7F,1,radius,0.0f,angle);
+            gfx_draw_billboard_quad(object->position,0x2F,0x407F7F7F,1,radius,0.0f,angle);
         }
         {
             float radius=g_energy_blast_radius_base_d+effect->size;
             float angle=math_random_angle();
-            gfx_draw_billboard_quad(object+0x10,g_energy_blast_billboard_tex,0x407F7F7F,1,radius,0.0f,angle);
+            gfx_draw_billboard_quad(object->position,g_energy_blast_billboard_tex,0x407F7F7F,1,radius,0.0f,angle);
         }
         return;
     }
@@ -101,9 +102,9 @@ void gfx_draw_energy_blast(char *object)
     VU1_addGSregister(8,0);
     VU1_addGSregister(0x14,0xFF9000000260LL);
     font_queue_vu_state();
-    copy_matrix_rotation(basis[0],object+0xC0);
+    copy_matrix_rotation(basis[0],object->rot_rows);
     FastVecScale(&point,basis[0],-g_energy_blast_basis_scale);
-    FastVecAdd(basis[3],object+0x10,&point);
+    FastVecAdd(basis[3],object->position,&point);
     width=g_energy_blast_width;
     height=g_energy_blast_height;
     if (*(short *)(effect->owner+0xAA)==0x97C /* moby class 2428 */) width=height=0.2f;

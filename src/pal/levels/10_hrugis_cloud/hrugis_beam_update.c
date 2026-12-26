@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern u8 *g_moby_pool_base[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);
@@ -24,13 +25,13 @@ extern void multiply_matrix3x3(void *, void *, void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 
 /* Updates the Hrugis beam: spins it around the line from the boss joint and keeps it drawn (PAL copy of hrugis_beam_update). */
-void hrugis_beam_update_pal(u8 *moby) {
+void hrugis_beam_update_pal(Moby *moby) {
     f32 up[4] __attribute__((aligned(16)));
     f32 joint_matrix[4][4] __attribute__((aligned(16)));
     f32 target_pos[4] __attribute__((aligned(16)));
     f32 spin_quat[4] __attribute__((aligned(16)));
     f32 spin_basis[12] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *forward;
     f32 *right;
     f32 angle;
@@ -38,9 +39,9 @@ void hrugis_beam_update_pal(u8 *moby) {
 
     *(TI128 *)up = 0;
     up[2] = 1.0f;
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0) {
             return;
         }
@@ -51,8 +52,8 @@ void hrugis_beam_update_pal(u8 *moby) {
         *(f32 *)(vars + 0x27C) = math_random_angle();
         break;
     case 1:
-        forward = moby + 0xC0;
-        right = (f32 *)(moby + 0xD0);
+        forward = moby->rot_rows;
+        right = moby->rot_rows[1];
         *(int *)(moby_get_motion_data(moby) + 0x14C) = 0;
         angle = FastAddRotations(*(f32 *)(vars + 0x27C), 0.013962637f);
         obj = g_moby_pool_base[0] + (*(int *)(vars + 0x260) << 8);
@@ -63,12 +64,12 @@ void hrugis_beam_update_pal(u8 *moby) {
         vec_scale_to_length(forward, joint_matrix[1], -1.0f);
         FastVecCross(right, forward, up);
         vec_scale_to_length(right, right, 1.0f);
-        FastVecCross(moby + 0xE0, right, forward);
+        FastVecCross(moby->rot_rows[2], right, forward);
         FastVecScale(spin_quat, forward, FastSin(*(f32 *)(vars + 0x27C) * 0.5f));
         spin_quat[3] = FastCos(*(f32 *)(vars + 0x27C) * 0.5f);
         quaternion_to_rotation_basis(spin_quat, spin_basis);
         multiply_matrix3x3(forward, spin_basis, forward);
-        qcopy(moby + 0x10, target_pos);
+        qcopy(moby->position, target_pos);
         moby_process_collision_hit(moby, 0, 0, 0);
         break;
     }

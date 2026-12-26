@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
 extern int g_beam_slot_angle_z[] MACRO_ADDR;
@@ -35,12 +36,12 @@ typedef struct {
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
    quad per link, with a per-link scroll offset that advances while func_L02_002F1658() is true. */
-void DrawBeamLinks_pal(char *moby)
+void DrawBeamLinks_pal(Moby *moby)
 {
     Vec sphere, midpoint;
     int i, fade, x, y, big, small;
     char *small_tex;
-    DobboLinkScreen *screen = *(DobboLinkScreen **)(moby + 0x68);
+    DobboLinkScreen *screen = moby->pvars;
 
     VU1_addGSregister(0x47, 0x51001);
     for (i = 0; i < 16; i++) {

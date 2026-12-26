@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The trail drawn behind an object: three textured layers along the 35-entry
  * position ring at D_L00_001B144C. */
@@ -51,12 +52,12 @@ extern void ref_L00_0041B1B8_00(void *packet);
 /* Draw the three layers. The outer layer is six times wider, and both widths
  * taper by 0.94 per segment. */
 /* Draws a glowing three-layer trail behind an object, following its recent positions. */
-void DrawPositionRingTrail(char *self, float width)
+void DrawPositionRingTrail(Moby *self, float width)
 {
     TrailPacket core, streak, glow;
     /* func_002830C0 consumes all four consecutive columns. */
     TrailVector basis[4], narrowOffset, wideOffset, first, second;
-    TrailState *state = *(TrailState **)(self + 0x68);
+    TrailState *state = self->pvars;
     int index, next;
     float half;
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 typedef union { int q __attribute__((mode(TI))); float f[4]; } TI128;
@@ -13,9 +14,9 @@ extern char ref_00304128_00[];
 
 /* Emit an effect at a sampled surface point while its timer is active. */
 /* Spawns an effect at a random surface point each time the timer runs out. */
-void surface_grid_spawn_effect(void *obj)
+void surface_grid_spawn_effect(Moby *obj)
 {
-    void *state = *(void **)((char *)obj + 0x68);
+    void *state = obj->pvars;
     TI128 position;
     TI128 parameters;
     float distance;

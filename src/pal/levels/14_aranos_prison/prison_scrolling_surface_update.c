@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
@@ -23,10 +24,10 @@ extern char g_sound_state[];
 extern void gfx_draw_scrolling_surface_quad(void *);
 
 /* Scrolling-surface effect: waits a random time in states 2 and 3, plays its looping sound, and draws its quad. (PAL: 50 Hz timings) */
-void prison_scrolling_surface_update_pal(char *object)
+void prison_scrolling_surface_update_pal(Moby *object)
 {
-    int *state = *(int **)(object + 0x68);
-    switch ((unsigned char)object[0x20]) {
+    int *state = object->pvars;
+    switch ((unsigned char)(s8)object->state) {
     case 0:
         state[10] += 63;
         state[11] += 63;

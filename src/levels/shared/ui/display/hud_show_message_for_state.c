@@ -1,12 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Standalone declarations recovered from src/levels/shared/moby/moby_is_state_two.c. */
-typedef unsigned char u8;
 
 extern void func_0032B890(int, int, int);
 
 /* Shows one of several on-screen messages, chosen by a number kept in the object. */
-void hud_show_message_for_state(u8 *object) {
-    int selector = *(int *)(*(void **)(object + 0x68) + 0x10);
+void hud_show_message_for_state(Moby *object) {
+    int selector = *(int *)(object->pvars + 0x10);
     int message_id;
 
     switch (selector) {

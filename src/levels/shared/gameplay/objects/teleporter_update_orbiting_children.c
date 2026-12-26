@@ -1,5 +1,6 @@
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quad __attribute__((mode(TI)));
 extern float g_teleporter_child_height_offset __attribute__((sda));
 extern float g_teleporter_child_yaw_degrees __attribute__((sda));
@@ -8,10 +9,10 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Move the three children from the common orbit and tilt their frames. */
-void teleporter_update_orbiting_children(u8 *object)
+void teleporter_update_orbiting_children(Moby *object)
 {
     Quad displacement;
-    u8 *state=*(u8 **)(object+0x68);
+    u8 *state=object->pvars;
     u8 **slot=(u8 **)(state+0x14);
     int left=2;
     do {
@@ -19,7 +20,7 @@ void teleporter_update_orbiting_children(u8 *object)
         u8 *child=*slot;
         float height;
         float yaw;
-        *(Quad *)(child+0x10)=*(Quad *)(object+0x10);
+        *(Quad *)(child+0x10)=*(Quad *)object->position;
         height=*(float *)(child+0x18)+g_teleporter_child_height_offset;
         yaw=g_teleporter_child_yaw_degrees*0.017453294f;
         *(float *)(child+0x18)=height;

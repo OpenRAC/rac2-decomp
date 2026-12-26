@@ -2,6 +2,7 @@
 /* func_PAL_L06_004351A8, the PAL copy of func_L06_00430C60: the same C, where the frame counter is
    scaled to 50 Hz at each use and the limits become 900, 200 and 270000. */
 #include "common.h"
+#include "structs/moby.h"
 #define I(p,o) (*(int *)((p)+(o)))
 #define B(p,o) (*(unsigned char *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
@@ -46,7 +47,8 @@ static __inline__ unsigned int L06StatLevelMask(unsigned int flags, int level)
 /* Watches the hero inside the Notak trigger zones and awards the matching skill point or stat when its conditions are met (PAL: 50 Hz timings). */
 void skill_point_zone_update_pal(char *obj)
 {
-    char *state = *(char **)(obj+0x68), *p;
+    char *state = *(char **)(obj+0x68);
+    Moby *p;
     unsigned short idx;
     int value;
     switch (B(obj,0x20)) {
@@ -91,8 +93,8 @@ void skill_point_zone_update_pal(char *obj)
         if(IsPointInCuboid((char *)(&g_hero_state)->position,I(state,8))) {
             if((&g_hero_state)->mode2294==0x37) I(state,0x2c)=1;
             if(I(state,0x2c) && (&g_hero_state)->mode2294!=0x37) {
-                for(p=g_moby_l06_list_head;p;p=*(char **)(p+0x28)) {
-                    if(*(short *)(p+0xaa)==0xb57 && fast_vec_dist(p+0x10,(char *)(&g_hero_state)->position)<3.0f && F(*(char **)(p+0x68),0)!=1.0f && I(state,0x2c)) {
+                for(p=g_moby_l06_list_head;p;p=p->next) {
+                    if(p->oclass==0xb57 && fast_vec_dist(p->position,(char *)(&g_hero_state)->position)<3.0f && F(p->pvars,0)!=1.0f && I(state,0x2c)) {
                         I(state,0x2c)=0;
                         I(state,0x10)++;
                         if(I(state,0x10)==3 || I(state,0x10)==6) subtitle_request_voice_line_pal(0x9e2,0x39);

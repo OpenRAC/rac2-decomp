@@ -4,6 +4,7 @@
    and outbound + 5.0f in the phase tests and terms, 0.2916667f becomes 0.058333337f, 1.1666667f becomes
    1.4000001f and 1.5000001f becomes 1.8000001f. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector __attribute__((mode(TI)));
 /* The trajectory table has at least the five observed entries; full extent unknown. */
@@ -11,7 +12,6 @@ extern float g_chainblade_throw_trajectory[] SDATA(D_L02_001B0190);
 extern float g_chainblade_chain_offset_a __attribute__((sda));
 extern float g_chainblade_chain_offset_b __attribute__((sda));
 extern float g_chainblade_ground_height;
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void copy_matrix3x4(void *, void *);
 extern void mat_normalize_columns(void *);
@@ -32,7 +32,7 @@ extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, i
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 
 /* Plays the chain throw: five links fly out along the joint and back, and a hit effect fires at the impact point. Returns 1 when the links are out and 2 when the throw is over. */
-int chainblade_update_chain_throw_pal(char *self, int joint) {
+int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     float origin[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -41,7 +41,7 @@ int chainblade_update_chain_throw_pal(char *self, int joint) {
     float matrix[16] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     char **slots;
     float travel;
     float outbound;

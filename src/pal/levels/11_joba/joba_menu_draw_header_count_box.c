@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "include_asm.h"
 
 /* func_PAL_L11_0044B0B0, the PAL copy of func_L11_004456A0: the same C, where the text ids and
@@ -55,7 +56,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 
 /* Draws the header box of the Joba menu: the title and the count line for the selected
    challenge (PAL copy of joba_menu_draw_header_count_box). */
-void joba_menu_draw_header_count_box_pal(char *object) {
+void joba_menu_draw_header_count_box_pal(Moby *object) {
     char buf1[0x20];
     char buf2[0x70];
     char *state;
@@ -66,7 +67,7 @@ void joba_menu_draw_header_count_box_pal(char *object) {
 
     joba_menu_draw_help_prompts(object, 0);
     half = 0.5f;
-    state = *(char **)(object + 0x68);
+    state = object->pvars;
     text = (char *)GetLocalizedString(0xe6a);
     one = 1;
     s = g_hud_label_y_param;

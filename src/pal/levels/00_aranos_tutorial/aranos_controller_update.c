@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { char pad[0x464]; unsigned char collected[0]; } ControllerLevelState;
 extern ControllerLevelState g_controller_level_state;
 extern unsigned char g_moby_nibble_table[];
@@ -20,23 +21,23 @@ extern void STUB_printf(void *);
 typedef struct { char pad[0x20]; unsigned char state; char pad2[3]; char *classData; char pad3[0xC]; unsigned short flags; char pad4[0x62]; int field98; } ControllerMoby10;
 
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences (PAL: 50 Hz timings). */
-void aranos_controller_update_pal(unsigned char *object)
+void aranos_controller_update_pal(Moby *object)
 {
-    int *state = *(int **)(object + 0x68);
+    int *state = object->pvars;
     unsigned char *counter;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         state[9] = 0;
         state[10] = 0;
         state[12] = 0;
         state[13] = 0;
-        object[0x30] = 255;
-        object[0x20] = 1;
-        if (!g_controller_level_state.collected[(short)*(unsigned short *)(object + 0xb2)]) {
-            int n = g_moby_nibble_table[((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10)];
+        object->update_dist = 255;
+        object->state = 1;
+        if (!g_controller_level_state.collected[(short)(u16)object->uid]) {
+            int n = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
-            if (!((*(unsigned short *)(object + 0xb2) & 1) ? (n >> 4) & 7 : n & 7)) {
+            if (!(((u16)object->uid & 1) ? (n >> 4) & 7 : n & 7)) {
                 return;
             }
         }
@@ -64,13 +65,13 @@ void aranos_controller_update_pal(unsigned char *object)
                 if (state[16] != -1) {
                     DeleteMoby(g_moby_array_base + (state[16] << 8));
                 }
-                if (*(unsigned short *)(object + 0xb2) & 1) {
-                    counter = g_moby_nibble_table + (((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10));
+                if ((u16)object->uid & 1) {
+                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
                     if (((*counter >> 4) & 7) != 7) {
                         *counter += 16;
                     }
                 } else {
-                    counter = g_moby_nibble_table + (((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10));
+                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
                     if ((*counter & 7) != 7) {
                         ++*counter;
                     }

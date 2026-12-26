@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 
-extern void moby_transform_joint_to_world(u8 *,int,void *);
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern void moby_copy_color(u8 *,u8 *);
 extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
@@ -95,7 +95,6 @@ typedef struct HeroUpdateView {
 } HeroUpdateView;
 extern HeroUpdateView g_hero_state;
 extern void moby_reset_matching_effects(u8 *);
-extern u8 *CreateMoby(int);
 extern void func_002A0F48(u8 *);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_reset_vars_defaults(u8 *);
@@ -128,7 +127,7 @@ extern void moby_copy_joint_transform_to_object(u8 *,u8 *,int,int);
 /* func_L12_003A6F48 is defined in L12_00398E50-color-g8.c. */
 
 /* Scales the tracked object's field by the level's own rate, for every match. */
-void glow_resize_matching_mobys(u8 *object) {
+void glow_resize_matching_mobys(Moby *object) {
     s32 mode = g_current_map_index;
     f32 scale = 1.2f;
     u8 *out;
@@ -136,17 +135,17 @@ void glow_resize_matching_mobys(u8 *object) {
     if (mode == 0 || mode == 0x12) {
         scale = 1.0f;
     }
-    GetFirstMobyInGroup(&out, object[0x21], 0, 0);
+    GetFirstMobyInGroup(&out, object->group, 0, 0);
     while (out != 0) {
-        u8 *cur = out;
+        Moby *cur = out;
 
-        if (cur[0x31] != 0) {
-            u32 *cur_vars = *(u32 **)(cur + 0x68);
+        if (cur->in_view != 0) {
+            u32 *cur_vars = cur->pvars;
 
-            if (*(s16 *)(cur + 0xAA) == *(s16 *)(object + 0xAA)) {
-                f32 ratio = *(f32 *)(object + 0x2C) / *(f32 *)(*(u32 *)(object + 0x24) + 0x24);
+            if (cur->oclass == object->oclass) {
+                f32 ratio = object->scale / *(f32 *)((u32)object->pclass + 0x24);
 
-                gfx_l00_draw_billboard_quad(cur + 0x10, cur_vars[1], scale * ratio, 0.5f);
+                gfx_l00_draw_billboard_quad(cur->position, cur_vars[1], scale * ratio, 0.5f);
             }
         }
         GetNextMobyInGroup(&out, (u32)out, 0, 0);
@@ -161,8 +160,8 @@ static __inline__ void TurnJoint(void *self, void *joint, int index, float rate)
 
 /* Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero,
    and keeps turning its head to follow the hero or look around. */
-void UpdateTodanoItemTradeNpc(u8 *self) {
-    UpdateVars *vars = *(UpdateVars **)(self + 0x68);
+void UpdateTodanoItemTradeNpc(Moby *self) {
+    UpdateVars *vars = self->pvars;
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -171,16 +170,16 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
     int active;
     u8 *partner;
     moby_reset_matching_effects(self);
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (!g_item_owned_flags[7]) {
             partner = CreateMoby(0x127B /* moby class 4731 */);
             vars->partner = partner;
             if (partner) {
-                *(u16 *)(partner+0x32) = *(u16 *)(self+0x32);
-                vars->partner[0x30] = self[0x30];
-                *(u64 *)(vars->partner+0x38) = *(u64 *)(self+0x38);
-                *(u32 *)(vars->partner+0x78) = *(u32 *)(self+0x78);
+                *(u16 *)(partner+0x32) = (u16)self->draw_dist;
+                vars->partner[0x30] = self->update_dist;
+                *(u64 *)(vars->partner+0x38) = self->light;
+                *(u32 *)(vars->partner+0x78) = self->glow_color;
                 vars->partner[0x31] = 1;
                 func_002A0F48(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(self,2,-1);
@@ -204,11 +203,11 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
     case 2:
         g_glow_resize_flags[1] = 1;
         if (g_partner_mode_words[1] == 2) {
-            self[0x31] = 0;
+            self->in_view = 0;
             {
-                u16 flags = *(u16 *)(self+0x34) | 1;
+                u16 flags = self->flags | 1;
                 int partnerMode = g_partner_mode_words[1];
-                *(u16 *)(self+0x34) = flags;
+                self->flags = flags;
                 if (partnerMode == 2) {
                     *(u16 *)(vars->partner+0x34) |= 1;
                     vars->partner[0x31] = 0;
@@ -217,8 +216,8 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
         }
         if (!game_is_either_mode_two()) {
             g_glow_resize_flags[1] = 0;
-            self[0x31] = 1;
-            *(u16 *)(self+0x34) &= ~1;
+            self->in_view = 1;
+            self->flags &= ~1;
             *(u16 *)(vars->partner+0x34) &= ~1;
             vars->partner[0x31] = 1;
             if (g_item_owned_flags[0x31]) moby_set_state(self,4,-1);
@@ -246,11 +245,11 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
     case 5:
         g_glow_resize_flags[1] = 1;
         if (g_partner_mode_words[1] == 2) {
-            self[0x31] = 0;
+            self->in_view = 0;
             {
-                u16 flags = *(u16 *)(self+0x34) | 1;
+                u16 flags = self->flags | 1;
                 int partnerMode = g_partner_mode_words[1];
-                *(u16 *)(self+0x34) = flags;
+                self->flags = flags;
                 if (partnerMode == 2) {
                     *(u16 *)(vars->partner+0x34) |= 1;
                     vars->partner[0x31] = 0;
@@ -259,11 +258,11 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
         }
         if (!game_is_either_mode_two()) {
             g_glow_resize_flags[1] = 0;
-            self[0x31] = 1;
-            *(u16 *)(self+0x34) &= ~1;
+            self->in_view = 1;
+            self->flags &= ~1;
             DeleteMoby(vars->partner);
             vars->partner = 0;
-            if (self[0x21] != 0xFF) moby_set_byte_on_group(self[0x21],1);
+            if (self->group != 0xFF) moby_set_byte_on_group(self->group,1);
             if (!g_item_owned_flags[7]) {
                 g_item_owned_flags[0x31] = 0;
                 g_item_owned_flags[0x69] = 0;
@@ -276,20 +275,20 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
         }
         break;
     }
-    if (self[0x20] != 0) {
-        if (self[0x43] < 2 && fast_dec_word_timer(&vars->timer11C)) {
+    if (self->state != 0) {
+        if (self->next_seq < 2 && fast_dec_word_timer(&vars->timer11C)) {
             vars->timer11C = FloatToInt(math_random_float_range(1200.0f,2400.0f));
-            if (self[0x43] != 2) anim_start_blended(self,2,0,10);
+            if (self->next_seq != 2) anim_start_blended(self,2,0,10);
         }
-        else if ((self[0x60] & 2) && self[0x43] == math_random_int_below(2))
+        else if ((self->anim_flags & 2) && self->next_seq == math_random_int_below(2))
             anim_start_blended(self,math_random_int_below(2)==0,0,10);
     }
     rate = 0.02f;
     active = 0;
-    if (self[0x43] == 0 || self[0x43] == 2) {
+    if (self->next_seq == 0 || self->next_seq == 2) {
         active = 1;
-        if (vec_distance_xy(self+0x10,g_hero_state.pos) < 8.0f &&
-            FastDiffRots(*(float *)(self+0xF8),fast_arc_tan(g_hero_state.target[0]-*(float *)(self+0x10),g_hero_state.target[1]-*(float *)(self+0x14))) < 1.5707964897155762f) {
+        if (vec_distance_xy(self->position,g_hero_state.pos) < 8.0f &&
+            FastDiffRots(self->rot[2],fast_arc_tan(g_hero_state.target[0]-self->position[0],g_hero_state.target[1]-self->position[1])) < 1.5707964897155762f) {
                 if (FastVecLength(g_hero_state.velocity) > 0.01f) vars->timer114 = 120;
                 else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
@@ -299,10 +298,10 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
         if (fast_dec_word_timer(&vars->timer118)) {
             float randomTurn;
             vars->timer118 = FloatToInt(math_random_float_range(180.0f,300.0f));
-            randomTurn = FastAddRotations(*(float *)(self+0xF8),math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
+            randomTurn = FastAddRotations(self->rot[2],math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
             pitch = math_random_float_range(0.0f,30.0f)*0.01745329424738884f;
             vec_build_spherical_offset(vars->direction,6.0f,randomTurn,pitch);
-            FastVecAdd(vars->direction,vars->direction,self+0x10);
+            FastVecAdd(vars->direction,vars->direction,self->position);
         }
         if (vars->timer114) {
             qcopy(target,g_hero_state.target);
@@ -310,10 +309,10 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
         } else qcopy(target,vars->direction);
     }
     if (active) {
-        qcopy(position,self+0x10);
+        qcopy(position,self->position);
         position[2] += 2.0f;
         FastVecSub(delta,target,position);
-        turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),*(float *)(self+0xF8));
+        turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),self->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta),delta[2]);
         if (turn > 1.5707964897155762f) turn = 1.5707964897155762f;
         else if (turn < -1.5707964897155762f) turn = -1.5707964897155762f;
@@ -392,23 +391,23 @@ u8 *squirrel_alert_for_object(s32 index, u8 *obj)
     }
     entry = list;
     do {
-        u8 *rec = (u8 *)g_moby_list_start + (*entry & 0x7FFF) * 0x100;
+        Moby *rec = (u8 *)g_moby_list_start + (*entry & 0x7FFF) * 0x100;
 
-        if (*(s16 *)(rec + 0xAA) == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
-            u8 *vars = *(u8 **)(rec + 0x68);
+        if (rec->oclass == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
+            u8 *vars = rec->pvars;
             s32 *zone = g_path_zone_table[*(s32 *)(vars + 0x138)];
 
             if (point_in_path_xy(obj + 0x10, zone + 4, zone[0]) != 0) {
-                if (rec[0x20] == 9) {
-                    *(u16 *)(rec + 0x34) = (*(u16 *)(rec + 0x34) & 0xFFBE) | 0x1000;
-                    *(s32 *)(rec + 0x98) = *(s32 *)(*(u8 **)(rec + 0x24) + 0x10);
-                    if (rec[0x43] != 5) {
+                if (rec->state == 9) {
+                    rec->flags = (rec->flags & 0xFFBE) | 0x1000;
+                    rec->collision = *(s32 *)(rec->pclass + 0x10);
+                    if (rec->next_seq != 5) {
                         anim_start_blended(rec, 5, 0, 10);
                     }
                     moby_set_state(rec, 10, -1);
-                } else if (rec != 0 && rec[0x20] != 0xFE && rec[0x20] != 0xFD) {
+                } else if (rec != 0 && rec->state != 0xFE && rec->state != 0xFD) {
                     moby_set_state(rec, 11, 4);
-                    if (rec[0x43] != 7) {
+                    if (rec->next_seq != 7) {
                         anim_start_blended(rec, 7, 0, 0x14);
                     }
                 }
@@ -444,11 +443,11 @@ u8 *squirrel_alert_for_object(s32 index, u8 *obj)
 
 /* Handles the guard being hurt. When it is hit or dies, it hands its helper objects over to
    its partner object and resets itself. */
-void guard_handle_hit_handover(u8 *moby) {
-    u8 *vars = *(u8 **)(moby+0x68);
+void guard_handle_hit_handover(Moby *moby) {
+    u8 *vars = moby->pvars;
     int old_state, hit_result;
-    if (!moby[0x95]) InitStateDataWithPartner(moby);
-    if (moby[0xA8] == 255) {
+    if (!moby->behavior) InitStateDataWithPartner(moby);
+    if (moby->hit_slot == 255) {
         u8 *partner=*(u8 **)(vars+0x2F8);
         if (partner && *(short *)(partner+0xAA)==0x114B /* moby class 4427 */ && partner[0x20]!=254 && partner[0x20]!=253) {
             int index;
@@ -456,20 +455,20 @@ void guard_handle_hit_handover(u8 *moby) {
                 TodanoPartnerSlot *slots=g_contact_l12_push_table;
                 index=partner[0xA8];
                 if (slots[index].object==partner) {
-                    moby[0xA8]=index;
-                    slots[moby[0xA8]].object=moby;
+                    moby->hit_slot=index;
+                    slots[moby->hit_slot].object=moby;
                 }
             }
         }
     }
-    old_state=moby[0x20];
+    old_state=moby->state;
     hit_result=moby_apply_damage_to_object(moby,vars+0x50,0);
     if (hit_result) {
         enemy_apply_stored_values_helper(moby);
         if (*(u8 **)(vars+0x2F8)) {
             if (hit_result==4) {
                 u8 *p; int i; int alive;
-                *(u16 *)(moby+0x34)&=0xEFFF;
+                moby->flags&=0xEFFF;
                 *(u16 *)(*(u8 **)(vars+0x2F8)+0x34)&=0xEFFF;
                 *(u16 *)(*(u8 **)(vars+0x2F8)+0x7C)|=0x300;
                 *(int *)(vars+0x20)=0;
@@ -480,7 +479,7 @@ void guard_handle_hit_handover(u8 *moby) {
                 SpawnExplosionEffects(*(u8 **)(vars+0x2F8),vars+0xD0,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,0,0x810001);
                 moby_destroy_linked(moby);
                 if (old_state>=4 && !math_random_int_below(2)) {
-                    if (moby[0x43]!=17) anim_start_blended(moby,17,0,5);
+                    if (moby->next_seq!=17) anim_start_blended(moby,17,0,5);
                     *(float *)(vars+0xB0)=*(s8 *)(vars+0xBF);
                     *(float *)(vars+0xA4)=*(s8 *)(vars+0xBE);
                     *(int *)(vars+0xCC)=-1;
@@ -497,15 +496,15 @@ void guard_handle_hit_handover(u8 *moby) {
                     }
                 }
             } else {
-                u8 *p; u8 *other; int i;
+                u8 *p; Moby *other; int i;
                 p=*(u8 **)(*(u8 **)(vars+0x2F8)+0x68);
                 *(TodanoPartnerBlock *)(p+0x20)=*(TodanoPartnerBlock *)(vars+0x20);
                 part_spawn_damage_debris(*(u8 **)(vars+0x2F8),p+0x50,p+0x20);
-                anim_start_blended(*(u8 **)(vars+0x2F8),moby[0x43],0,3);
-                *(float *)(*(u8 **)(vars+0x2F8)+0x48)=*(float *)(moby+0x48);
+                anim_start_blended(*(u8 **)(vars+0x2F8),moby->next_seq,0,3);
+                *(float *)(*(u8 **)(vars+0x2F8)+0x48)=moby->anim_speed;
                 if (!(*(u16 *)(*(u8 **)(vars+0x2F8)+0x7C)&0x80)) {
                     vars[0x30F]=1;
-                    if(moby[0x95]!=9) func_31E1D0(moby,13,8);
+                    if(moby->behavior!=9) func_31E1D0(moby,13,8);
                 }
                 { u8 *partner=*(u8 **)(vars+0x2F8);
                 if(!(*(u16 *)(partner+0x7C)&0x10)) *(u16 *)(partner+0x7C)|=0x100; }
@@ -515,15 +514,15 @@ void guard_handle_hit_handover(u8 *moby) {
                     p=vars+0x2F0+i*4;
                     other=*(u8 **)p;
                     if(other && !((*(u16 *)(*(u8 **)(vars+0x2F8)+0x7C)>>(i+4))&1)) {
-                        *(u16 *)(other+0x34)&=0xFFFD;
+                        other->flags&=0xFFFD;
                         *(u8 **)p=0;
                     }
                 }
             }
         }
     }
-    if(moby[0x31] && fast_vec_dist(moby+0x10,g_hero_prev_position)<24.0f) {
-        moby_update_ground_check(moby); moby[0x6F]=22;
+    if(moby->in_view && fast_vec_dist(moby->position,g_hero_prev_position)<24.0f) {
+        moby_update_ground_check(moby); moby->shadow_range=22;
     }
     weapon_select_aim_target(moby,*(int *)(vars+0x2D8),0,0,0,0);
     guard_update_aim_point(moby);
@@ -531,15 +530,15 @@ void guard_handle_hit_handover(u8 *moby) {
 
 /* Aims the guard's partner object and its two hand objects at the target, and shakes them
    randomly when the guard is stunned. */
-void guard_aim_partner_hands(u8 *moby) {
-    u8 *vars=*(u8 **)(moby+0x68); float offset[4]; int i;
+void guard_aim_partner_hands(Moby *moby) {
+    u8 *vars=moby->pvars; float offset[4]; int i;
     u8 *p=*(u8 **)(vars+0x2F8);
     if(p && *(short *)(p+0xAA)==0x114B /* moby class 4427 */ && p[0x20]!=254 && p[0x20]!=253) {
         moby_copy_color(moby,p);
         moby_transform_joint_to_world(moby,0,*(u8 **)(vars+0x2F8)+0x10);
         math_approach_target_with_direction_mode(*(u8 **)(vars+0x2F8)+0xF8,vars+0x2FC,0,*(float *)(vars+0x2EC),*(float *)(vars+0x114),*(float *)(vars+0x118),*(float *)(vars+0x11C));
-        *(float *)(*(u8 **)(vars+0x2F8)+0x48)=*(float *)(moby+0x48);
-        if(moby[0x20]>=1 && moby[0x20]<=3) guard_spray_flame_sprites(moby);
+        *(float *)(*(u8 **)(vars+0x2F8)+0x48)=moby->anim_speed;
+        if(moby->state>=1 && moby->state<=3) guard_spray_flame_sprites(moby);
         if(*(int *)(vars+0x204)==1 && !vars[0x30F]) {
             moby_transform_joint_to_world(*(u8 **)(vars+0x2F8),4,offset);
             FastVecSub(offset,vars+0x1F0,offset);
@@ -571,35 +570,35 @@ void guard_aim_partner_hands(u8 *moby) {
 }
 
 /* Clears the measured state word and, for the tracked object, the mirror. */
-void guard_clear_hit_value(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
-    u8 *tracked;
+void guard_clear_hit_value(Moby *object) {
+    u8 *state = object->pvars;
+    Moby *tracked;
 
-    *(s32 *)(object + 0x98) = 0;
+    object->collision = 0;
     tracked = *(u8 **)(state + 0x2F8);
     if (tracked != 0) {
-        if (*(s16 *)(tracked + 0xAA) == 0x114B /* moby class 4427 */) {
-            if (*(u8 *)(tracked + 0x20) != 0xFE) {
-                if (*(u8 *)(tracked + 0x20) != 0xFD)
-                    *(s32 *)(tracked + 0x98) = 0;
+        if (tracked->oclass == 0x114B /* moby class 4427 */) {
+            if (tracked->state != 0xFE) {
+                if (tracked->state != 0xFD)
+                    tracked->collision = 0;
             }
         }
     }
 }
 
 /* Copies the tracked object's timer into the state word, for both objects. */
-void guard_restore_hit_value(u8 *object) {
+void guard_restore_hit_value(Moby *object) {
     if (object != 0) {
-        if (*(u8 *)(object + 0x20) != 0xFE) {
-            if (*(u8 *)(object + 0x20) != 0xFD) {
-                u8 *tracked;
-                *(s32 *)(object + 0x98) = *(s32 *)(*(u8 **)(object + 0x24) + 0x10);
-                tracked = *(u8 **)(*(u8 **)(object + 0x68) + 0x2F8);
+        if (object->state != 0xFE) {
+            if (object->state != 0xFD) {
+                Moby *tracked;
+                object->collision = *(s32 *)(object->pclass + 0x10);
+                tracked = *(u8 **)(object->pvars + 0x2F8);
                 if (tracked != 0) {
-                    if (*(s16 *)(tracked + 0xAA) == 0x114B /* moby class 4427 */) {
-                        if (*(u8 *)(tracked + 0x20) != 0xFE) {
-                            if (*(u8 *)(tracked + 0x20) != 0xFD)
-                                *(s32 *)(tracked + 0x98) = *(s32 *)(*(u8 **)(tracked + 0x24) + 0x10);
+                    if (tracked->oclass == 0x114B /* moby class 4427 */) {
+                        if (tracked->state != 0xFE) {
+                            if (tracked->state != 0xFD)
+                                tracked->collision = *(s32 *)(tracked->pclass + 0x10);
                         }
                     }
                 }
@@ -632,46 +631,46 @@ void rising_object_update(u8 *object) {
 }
 
 /* Re-arms the measured two-slot primitive after the counter step. */
-void joint_pair_advance_counter(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void joint_pair_advance_counter(Moby *object) {
+    u8 *state = object->pvars;
     u16 counter;
 
     func_322AF8(object, state + 0x50);
     func_326948(object, state + 0x6C0, 1, 0.03f, 0.3f);
     func_326948(object, state + 0x640, 0, 0.03f, 0.3f);
-    counter = *(u16 *)(object + 0x96);
+    counter = object->state_time;
     if (counter <= 0xFFFE)
-        *(u16 *)(object + 0x96) = counter + 1;
+        object->state_time = counter + 1;
 }
 
 /* Resets the measured slot state and re-arms the primitive. */
-void joint_slots_reset_advance(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void joint_slots_reset_advance(Moby *object) {
+    u8 *state = object->pvars;
     u16 counter;
 
     func_322AF8(object, state + 0x50);
     func_2F15C8(state + 0x360);
     func_2F15C8(state + 0x362);
-    counter = *(u16 *)(object + 0x96);
+    counter = object->state_time;
     if (counter <= 0xFFFE)
-        *(u16 *)(object + 0x96) = counter + 1;
+        object->state_time = counter + 1;
     func_326948(object, state + 0x240, 1, 0.03f, 0.3f);
     func_326948(object, state + 0x2C0, 0, 0.03f, 0.3f);
 }
 
 /* Opens the measured window and starts the sub-object. */
-void spinning_effect_update_todano(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void spinning_effect_update_todano(Moby *object) {
+    u8 *state = object->pvars;
     u8 *record;
     s32 index;
 
-    if (*(u8 *)(object + 0x20) == 0) {
-        *(u8 *)(object + 0x20) = 1;
-        *(u8 *)(object + 0x30) = 0x20;
-        *(u16 *)(object + 0x32) = 0x20;
+    if (object->state == 0) {
+        object->state = 1;
+        object->update_dist = 0x20;
+        object->draw_dist = 0x20;
         *(s32 *)(state + 0) = -1;
     }
-    *(f32 *)(object + 0xF8) = func_2F2950(*(f32 *)(object + 0xF8), 0.017453294f);
+    object->rot[2] = func_2F2950(object->rot[2], 0.017453294f);
     index = *(s32 *)(state + 0);
     record = g_hero_l12_state_records + index * 0x70;
     if (*(u8 **)(record + 0x88) != object || *(u8 *)(record + 0x74) == 0)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Word +4 of the player-stat block is read at an offset from the block's name: that form never
    fills a delay slot, where a bare small-data name would. */
@@ -21,29 +22,29 @@ extern int level_l00_call_module_handler_with_arg_9(int, int);
 /* Flies the object at the cached class-0xFBF moby. On arrival it plays a sound, bumps the
    player-stat counter and deletes itself; until then it keeps turning. */
 /* Moves the pickup toward the target object, speeding up as it gets close. When it arrives it counts one more pickup and removes itself. */
-void UpdateHomingPickup(char *object)
+void UpdateHomingPickup(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float distance;
 
     if (g_homing_pickup_target != 0) {
-        distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object + 0x10);
+        distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
 
         if (g_current_map_index[0] == 0x14) {
-            vec_spring_to_target(object + 0x10, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
         } else if (distance < 60.0f) {
-            float *class_data = *(float **)(object + 0x24);
+            float *class_data = object->pclass;
             float new_scale = class_data[9] * 0.02222222276031971f * distance;
 
-            *(float *)(object + 0x2C) = new_scale;
+            object->scale = new_scale;
             {
                 float min_scale = class_data[9] * 0.30000001192092896f;
 
                 if (new_scale < min_scale)
-                    *(float *)(object + 0x2C) = min_scale;
+                    object->scale = min_scale;
             }
-            vec_spring_to_target(object + 0x10, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
         if (distance < 0.5f) {
@@ -60,6 +61,6 @@ void UpdateHomingPickup(char *object)
         }
     }
     glow_l05_ring_draw_2(object);
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.03f);
-    *(float *)(object + 0xF0) = FastAddRotations(*(float *)(object + 0xF0), 0.01f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.03f);
+    object->rot[0] = FastAddRotations(object->rot[0], 0.01f);
 }

@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int math_random_int_range(int a0, int a1);
-extern void moby_transform_joint_to_world(char *object, int joint, void *out);
 extern float vec_distance_xy(void *a, void *b);
 extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int coll_sweep_from_object(void *owner, void *start, int queryMode, int first, int second, int mode,
@@ -26,8 +26,8 @@ typedef union {
 /* For joints 5 to 7: queries near D_00189EA0 when close enough, then spawns falling particles
    (two colours by the toggle word, then a third). While neither level weight is above 0.95
    and +0x31 is set, joints 3 and 4 also spawn particles along the +0xC0 vector. */
-void part_spawn_falling_pal(char *object) {
-    char *data = *(char **)(object + 0x68);
+void part_spawn_falling_pal(Moby *object) {
+    char *data = object->pvars;
     Quad pos, vel, zero;
     int i, j, size, life;
 
@@ -39,7 +39,7 @@ void part_spawn_falling_pal(char *object) {
             coll_sweep_from_object(object, &vel, 0x10001, 0, 1, 0, g_falling_part_sweep_radius,
                           (float)*(unsigned char *)(data + 0x35), 2.0f);
         }
-        if ((!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && *(unsigned char *)(object + 0x31))
+        if ((!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && object->in_view)
             || math_random_int_below(2)) {
             zero.q = 0;
             zero.f[2] = -(math_random_float_range(4.5f, 5.5f) * (0.020000001f));
@@ -53,9 +53,9 @@ void part_spawn_falling_pal(char *object) {
             part_spawn_scaling(&pos, &vel, 0xEFFF7F4F, 0xFF0000, size, life, -life, 1);
         }
     }
-    if (!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && *(unsigned char *)(object + 0x31)) {
+    if (!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && object->in_view) {
         for (j = 3; j < 5; j++) {
-            vec_scale_to_length(&vel, object + 0xC0, -(math_random_float_range(4.5f, 5.5f) * (0.020000001f)));
+            vec_scale_to_length(&vel, object->rot_rows, -(math_random_float_range(4.5f, 5.5f) * (0.020000001f)));
             moby_transform_joint_to_world(object, j, &pos);
             if (g_frame_l09_counter & 1)
                 part_spawn_scaling(&pos, &vel, 0xCF0000FF, 207, ((s32)(math_random_int_range(18, 22)) * 5 + 2) / 6, 50, -10, 1);

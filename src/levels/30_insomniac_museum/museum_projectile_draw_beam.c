@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_beam_width_a __attribute__((sda));
 extern float g_beam_width_b __attribute__((sda));
@@ -67,11 +68,11 @@ typedef struct {
 
 /* Draws the glowing scrolling beam of the museum projectile as layered textured strips, then adds two glow sprites. */
 void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unused3,
-                      int unused4, char *moby)
+                      int unused4, Moby *moby)
 {
     RenderQuad quad;
     float delta[4], offset[4], center[4], width[4], base[4], temp[4];
-    BeamState *state = *(BeamState **)(moby + 0x68);
+    BeamState *state = moby->pvars;
     float *vertices;
     float *u_coords;
     float *v_coords;
@@ -112,13 +113,13 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
     state->scroll += 0.1f;
     if (state->scroll >= 4.0f)
         state->scroll -= 4.0f;
-    FastVecSub(delta, moby + 0x10, g_camera_l30_position);
+    FastVecSub(delta, moby->position, g_camera_l30_position);
     vec_scale_to_length(offset, state, -g_beam_back_offset_a);
-    FastVecAdd(center, moby + 0x10, offset);
+    FastVecAdd(center, moby->position, offset);
     FastVecCross(width, delta, offset);
     vec_scale_to_length(width, width, g_beam_width_d);
     vec_scale_to_length(base, state, g_beam_length_params[0]);
-    FastVecAdd(base, moby + 0x10, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(quad.vertices[2], center, width);
@@ -172,7 +173,7 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_a);
     vec_scale_to_length(base, state, g_beam_length_params[0]);
-    FastVecAdd(base, moby + 0x10, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -191,7 +192,7 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_b);
     vec_scale_to_length(base, state, g_beam_l30_base_length_a);
-    FastVecAdd(base, moby + 0x10, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -210,7 +211,7 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_c);
     vec_scale_to_length(base, state, g_beam_l30_base_length_a);
-    FastVecAdd(base, moby + 0x10, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -229,7 +230,7 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_beam_width_a);
     vec_scale_to_length(base, state, g_beam_l30_base_length_b);
-    FastVecAdd(base, moby + 0x10, base);
+    FastVecAdd(base, moby->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     vec_scale_to_length(offset, state, -0.6f);
@@ -238,10 +239,10 @@ void museum_projectile_draw_beam(int unused0, int unused1, int unused2, int unus
     FastVecAdd(quad.vertices[2], center, width);
     FastVecSub(quad.vertices[3], center, width);
     draw_world_quad(&quad, 0, 0);
-    gfx_draw_billboard_quad(moby + 0x10, g_beam_l30_quad_texture, g_beam_l30_quad_color, 1,
+    gfx_draw_billboard_quad(moby->position, g_beam_l30_quad_texture, g_beam_l30_quad_color, 1,
                    g_beam_l30_glow_size, 0.08f, math_random_angle());
     glow = g_beam_l30_glow_size;
     glow *= 0.4f;
-    gfx_draw_billboard_quad(moby + 0x10, g_beam_l30_quad_texture, 0x80808080, 1,
+    gfx_draw_billboard_quad(moby->position, g_beam_l30_quad_texture, 0x80808080, 1,
                    glow, 0.08f, math_random_angle());
 }

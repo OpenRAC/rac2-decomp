@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { char pad[23]; unsigned char selected; } Selection;
 extern Selection g_item_slot_to_record;
@@ -16,12 +17,12 @@ extern float math_random_signed_float_range(float, float);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Emits impact effects using the current selection's effect configuration. */
-void SpawnConfiguredImpactEffects(char *object, void *point)
+void SpawnConfiguredImpactEffects(Moby *object, void *point)
 {
     float position[4];
     float normal[4];
     char query[48];
-    char *state = *(char **)(object + 104);
+    char *state = object->pvars;
     int i, effect, sign;
     *(Quadword *)position = *(Quadword *)point;
     if (g_weapon_l00_table[g_item_slot_to_record.selected].enabled) {
@@ -36,7 +37,7 @@ void SpawnConfiguredImpactEffects(char *object, void *point)
         *(float *)(query + 12) = 5627.925f;
         query[24] = 3;
         query[25] = 2;
-        *(unsigned short *)(query + 26) = *(unsigned short *)(object + 170);
+        *(unsigned short *)(query + 26) = (u16)object->oclass;
         coll_process_hit(position, 1, 2.0f, g_hero_moby, query);
     } else {
         int negative;

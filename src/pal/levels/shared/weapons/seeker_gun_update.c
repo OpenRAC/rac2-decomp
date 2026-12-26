@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } Hero;
 #define H ((Hero *)D_00189E20)
 #define PAD ((Hero *)D_00138180)
@@ -20,23 +21,22 @@ extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float,
 extern int fast_dec_word_timer(void *);
 extern int fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern int PlayMobySound(int, int, char *);
 extern char *hero_fire_effect_from_facing_pal(void *, void *);
 
 /* Update the firing effect and its input-controlled cooldown. */
-void seeker_gun_update_pal(char *moby)
+void seeker_gun_update_pal(Moby *moby)
 {
     float position[4];
-    float *cooldown = *(float **)(moby + 0x68);
+    float *cooldown = moby->pvars;
     int ready;
-    if (*(unsigned char *)(moby + 0x20) == 0)
-        *(unsigned char *)(moby + 0x20) = 1;
-    if (*(unsigned char *)(moby + 0x42) == *(unsigned char *)(moby + 0x43) &&
-        (*(unsigned char *)(moby + 0x60) & 2))
+    if (moby->state == 0)
+        moby->state = 1;
+    if (moby->seq == moby->next_seq &&
+        (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     ReleaseDeadOrExpiredSlots(H->ptr[0x2290 / 4]);
-    *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * g_seeker_gun_speed_scale;
+    moby->scale = *(float *)(moby->pclass + 0x24) * g_seeker_gun_speed_scale;
     g_weapon_effect_scale = 0.1f;
     if (H->i[0x2294 / 4] == 1)
         hero_l00_set_move_state_pal(29, 1);

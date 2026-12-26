@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern unsigned char g_sound_state[];
 extern int g_snd_emitter_cooldown __attribute__((sda));
@@ -20,14 +21,14 @@ extern int fast_dec_word_timer(void *);
    work, the shared emitter table at D_00188660 holds the listeners. */
 void snd_emitter_update_pal(char *moby)
 {
-    char *moby_ref = moby;
+    Moby *moby_ref = moby;
     char *vars;
     unsigned char matrix_buf[0x40];
 
-    vars = *(char **)(moby_ref + 0x68);
+    vars = moby_ref->pvars;
     platform_init(moby);
 
-    switch (*(unsigned char *)(moby_ref + 0x20)) {
+    switch (moby_ref->state) {
     case 2:
         if (*(int *)(vars + 0xBC) == 0)
             return;
@@ -36,7 +37,7 @@ void snd_emitter_update_pal(char *moby)
         break;
     case 1:
         moby_push_nearby_sideways(moby_ref);
-        if (*(unsigned char *)(moby_ref + 0x31) != 0)
+        if (moby_ref->in_view != 0)
             part_spawn_puff_at_moby(moby_ref);
         if (*(int *)(vars + 0xBC) != 0)
             return;
@@ -44,11 +45,11 @@ void snd_emitter_update_pal(char *moby)
         *(int *)(vars + 0xB4) = g_snd_emitter_cooldown;
         break;
     case 3:
-        multiply_matrix3x3(moby_ref + 0xC0, vars + 0x80, moby_ref + 0xC0);
+        multiply_matrix3x3(moby_ref->rot_rows, vars + 0x80, moby_ref->rot_rows);
         if (*(int *)(vars + 0xB4) == g_snd_emitter_cooldown)
             PlayMobySound(1, 0, moby_ref);
-        copy_matrix_rotation(matrix_buf, moby_ref + 0xC0);
-        mat_get_euler_angles((float *)matrix_buf, moby_ref + 0xF0);
+        copy_matrix_rotation(matrix_buf, moby_ref->rot_rows);
+        mat_get_euler_angles((float *)matrix_buf, moby_ref->rot);
         moby_update_attached_transforms(moby_ref, vars + 0x30);
         moby_push_nearby_sideways(moby_ref);
         fast_dec_word_timer(vars + 0xB4);
@@ -59,9 +60,9 @@ void snd_emitter_update_pal(char *moby)
         *(short *)(vars + 0xC0) = PlayMobySound(0, 4, moby_ref);
         break;
     case 4:
-        multiply_matrix3x3(moby_ref + 0xC0, vars + 0x80, moby_ref + 0xC0);
-        copy_matrix_rotation(matrix_buf, moby_ref + 0xC0);
-        mat_get_euler_angles((float *)matrix_buf, moby_ref + 0xF0);
+        multiply_matrix3x3(moby_ref->rot_rows, vars + 0x80, moby_ref->rot_rows);
+        copy_matrix_rotation(matrix_buf, moby_ref->rot_rows);
+        mat_get_euler_angles((float *)matrix_buf, moby_ref->rot);
         moby_update_attached_transforms(moby_ref, vars + 0x30);
         moby_push_nearby_sideways(moby_ref);
         fast_dec_word_timer(vars + 0xB4);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float vec_distance_xy(char *, void *);
 
@@ -6,7 +7,6 @@ extern void transform_vector(void *, void *, void *);
 
 extern void moby_transform_joint_point(char *, int, void *);
 
-extern void moby_transform_joint_to_world(char *, int, void *);
 
 extern int math_random_int_below(int);
 
@@ -53,12 +53,12 @@ void chainblade_reset_trail(void) {
 }
 
 /* Decides if the boss should land: only near the arena centre, after a long enough wait, with rising odds. */
-int chainblade_should_land(char *self) {
-    char *state = *(char **)(self + 0x68);
+int chainblade_should_land(Moby *self) {
+    char *state = self->pvars;
     short timer;
     int delta;
 
-    if (vec_distance_xy(self + 0x10, &g_chainblade_landing_point) > 18.0f) {
+    if (vec_distance_xy(self->position, &g_chainblade_landing_point) > 18.0f) {
         return 0;
     }
     timer = *(short *)(state + 0x32E);
@@ -85,7 +85,7 @@ int chainblade_should_land(char *self) {
  * strength-scaled number of particle pairs. The random term is an argument of each velocity
  * call, as in retail: hoisted into its own statement, the second loop's preheader copies swap
  * places. */
-void SpawnJointParticleBursts(char *self, int joint, int mirror) {
+void SpawnJointParticleBursts(Moby *self, int joint, int mirror) {
     float origin[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -99,7 +99,7 @@ void SpawnJointParticleBursts(char *self, int joint, int mirror) {
     moby_transform_joint_to_world(self, joint, origin);
     moby_transform_joint_point(self, joint, matrix);
     qcopy(direction, matrix + 8);
-    strength = FastVecLength(*(char **)(self + 0x68) + 0x1B0) * 3.333333f +
+    strength = FastVecLength(self->pvars + 0x1B0) * 3.333333f +
                math_random_float_range(0.0f, 0.1f);
     if (strength > 1.0f) strength = 1.0f;
     else if (strength < 0.0f) strength = 0.0f;

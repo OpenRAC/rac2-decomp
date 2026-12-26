@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int math_random_int_below(int);
 extern int g_nanotech_cooldown __attribute__((sda));
 extern void SetDeathBits_us2(void *, int, int);
@@ -9,13 +10,13 @@ extern char *SpawnWeaponAmmoPickup_us2(void *, int, int, int);
 
 /* Selects the object's drop kind, emits the requested count, and resets its
  * halfword at +0xB4 before handing it to the state helper. */
-void crate_drop_loot_us2(unsigned char *moby)
+void crate_drop_loot_us2(Moby *moby)
 {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     int item = *(short *)(vars + 0xC6) == 0;
     int count, i;
 
-    if (*(short *)(moby + 0xAA) == MOBY_CLASS_NANOTECH_CRATE || *(short *)(moby + 0xAA) == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
+    if (moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
         item = 0;
     if (item) {
         if (g_nanotech_cooldown >= 21)
@@ -26,7 +27,7 @@ void crate_drop_loot_us2(unsigned char *moby)
             i = 2;
         SetDeathBits_us2(moby, 256, math_random_int_below(2) + i);
     } else {
-        if (*(short *)(moby + 0xAA) != MOBY_CLASS_NANOTECH_CRATE && *(short *)(moby + 0xAA) != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
+        if (moby->oclass != MOBY_CLASS_NANOTECH_CRATE && moby->oclass != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
             {
                 int kind = vars[0xCB];
                 if (kind == 4)
@@ -56,13 +57,13 @@ void crate_drop_loot_us2(unsigned char *moby)
             if (count > 0) {
                 i = count;
                 do {
-                    SpawnWeaponAmmoPickup_us2(moby + 0x10, item, -1, 0);
+                    SpawnWeaponAmmoPickup_us2(moby->position, item, -1, 0);
                     --i;
                 } while (i);
             }
         }
-        if (*(short *)(moby + 0xB4))
-            *(short *)(moby + 0xB4) = 0;
+        if (moby->bolts)
+            moby->bolts = 0;
         SetDeathBits_us2(moby, 256, 0);
     }
 }

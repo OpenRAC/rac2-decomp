@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void *memset(void *, int, unsigned int);
 extern float g_hero_position[4];
 extern float vec_distance_squared_xy(void *, void *);
@@ -18,12 +19,12 @@ static __inline__ int L18_SelectionGroupId(char *p, int i, int base) {
 
 /* Selects the source, secondary member and target from the owner's three group
    lists. The first target scan prefers entries passing the flag and distance tests. */
-int SelectGroupMembersAndTarget_pal(char *owner, int slot) {
+int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
     char *secondary[2];
-    char *state = *(char **)(owner + 0x68);
+    char *state = owner->pvars;
     char *source = 0;
     char *selected = 0;
-    char *entity;
+    Moby *entity;
     int i;
 
     memset(secondary, 0, 8);
@@ -36,9 +37,9 @@ int SelectGroupMembersAndTarget_pal(char *owner, int slot) {
               entry == g_condition_target_lists[L18_SelectionGroupId(state, slot, 0)]); entry++) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
-            if (entity != 0 && *(unsigned char *)(entity + 0x20) != 0xfe &&
-                *(unsigned char *)(entity + 0x20) != 0xfd &&
-                (*(unsigned short *)(entity + 0x34) & 1) != 0) {
+            if (entity != 0 && entity->state != 0xfe &&
+                entity->state != 0xfd &&
+                (entity->flags & 1) != 0) {
                 source = entity;
                 break;
             }
@@ -56,9 +57,9 @@ int SelectGroupMembersAndTarget_pal(char *owner, int slot) {
                 entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
                 if (entity == 0) break;
                 if (entity != secondary[0] && entity != 0 &&
-                    *(unsigned char *)(entity + 0x20) != 0xfe &&
-                    *(unsigned char *)(entity + 0x20) != 0xfd &&
-                    (*(unsigned short *)(entity + 0x34) & 1) != 0) {
+                    entity->state != 0xfe &&
+                    entity->state != 0xfd &&
+                    (entity->flags & 1) != 0) {
                     secondary[i] = entity;
                     break;
                 }
@@ -75,8 +76,8 @@ int SelectGroupMembersAndTarget_pal(char *owner, int slot) {
               entry == g_condition_target_lists[L18_SelectionGroupId(state, slot, 0x10)]); entry++) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
-            if (*(unsigned char *)(entity + 0x31) != 0 &&
-                vec_distance_squared_xy(g_hero_position, entity + 0x10) > 16.0f &&
+            if (entity->in_view != 0 &&
+                vec_distance_squared_xy(g_hero_position, entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;

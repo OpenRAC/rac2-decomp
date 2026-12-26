@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 /* Measured resident-player prefix; the complete object extent is unknown. */
 typedef struct {
@@ -23,14 +24,14 @@ int moby_find_nearest_target(char *moby, char *target, float distance)
         kind = 2;
     }
     for (index = 1; index <= g_target_index_list[0]; index++) {
-        char *candidate = g_moby_l06_table + (g_target_index_list[index] << 8);
+        Moby *candidate = g_moby_l06_table + (g_target_index_list[index] << 8);
         if (candidate &&
-            (*(short *)(candidate + 0xAA) == MOBY_CLASS_DECOY ||
-             *(short *)(candidate + 0xAA) == 0x76C /* moby class 1900 */) &&
-            *(unsigned char *)(candidate + 0x20) != 0xFE &&
-            *(unsigned char *)(candidate + 0x20) != 0xFD &&
-            *(unsigned char *)(candidate + 0x20) == 3) {
-            float current = vec_distance_xy(moby + 0x10, candidate + 0x10);
+            (candidate->oclass == MOBY_CLASS_DECOY ||
+             candidate->oclass == 0x76C /* moby class 1900 */) &&
+            candidate->state != 0xFE &&
+            candidate->state != 0xFD &&
+            candidate->state == 3) {
+            float current = vec_distance_xy(moby + 0x10, candidate->position);
             if (current < distance) {
                 best = candidate;
                 distance = current;

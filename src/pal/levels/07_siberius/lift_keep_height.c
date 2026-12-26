@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 typedef struct { u8 pad[0x34]; f32 y; u8 rest[0x80 - 0x38]; } Record5B50;
 extern Record5B50 *g_shooter_mount_table[] __attribute__((sda));
@@ -22,11 +23,11 @@ extern s32 IsPointInCuboid(void *, s32);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 
 /* Nudges the object up or down in small steps to stay level with the lift beside it. It also turns the player to face it when the player stands on the lift. */
-void lift_keep_height_pal(u8 *moby)
+void lift_keep_height_pal(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
     u8 *lift = g_moby_l07_array[0] + (*(s32 *)(vars + 0xE8) << 8);
-    f32 height_diff = *(f32 *)(moby + 0x14) - g_shooter_mount_table[0][*(s32 *)(vars + 0xEC)].y;
+    f32 height_diff = moby->position[1] - g_shooter_mount_table[0][*(s32 *)(vars + 0xEC)].y;
     f32 step, saved_yaw;
     f32 max_step = 0.20000002f;
     u8 *lift_parent;
@@ -37,7 +38,7 @@ void lift_keep_height_pal(u8 *moby)
             else step = g_platform_height_tolerance - step;
             if (step > max_step) step = 0.20000002f;
             else if (step < -max_step) step = -max_step;
-            *(f32 *)(moby + 0x14) += step;
+            moby->position[1] += step;
             *(f32 *)(vars + 0x54) = 0.0f;
             *(f32 *)(vars + 0x64) += step;
         }
@@ -49,7 +50,7 @@ void lift_keep_height_pal(u8 *moby)
             else step = g_platform_height_tolerance - step;
             if (step > max_step) step = 0.20000002f;
             else if (step < -max_step) step = -max_step;
-            *(f32 *)(moby + 0x14) += step;
+            moby->position[1] += step;
             *(f32 *)(vars + 0x54) = 0.0f;
             *(f32 *)(vars + 0x64) += step;
         }
@@ -64,9 +65,9 @@ void lift_keep_height_pal(u8 *moby)
             hero_reset_position_and_direction_pal(g_lift_state.position, g_lift_state.rotation, 0, 0);
         }
     }
-    if (IsPointInCuboid(moby + 0x10, *(s32 *)(vars + 0xEC))) {
-        *(f32 *)(moby + 0x18) = *(f32 *)(lift + 0x18) + g_lift_height_offset;
-        *(f32 *)(vars + 0x68) = *(f32 *)(moby + 0x18);
+    if (IsPointInCuboid(moby->position, *(s32 *)(vars + 0xEC))) {
+        moby->position[2] = *(f32 *)(lift + 0x18) + g_lift_height_offset;
+        *(f32 *)(vars + 0x68) = moby->position[2];
         *(f32 *)(vars + 0x58) = 0.0f;
     }
 }

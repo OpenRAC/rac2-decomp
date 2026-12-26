@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void func_002F0538(int);
 
@@ -42,10 +43,10 @@ extern char g_camera_l00_position[];
 extern char g_default_vector[] MACRO_ADDR;
 
 /* Throws a burst of randomly aimed, randomly coloured particles from the controller's position. */
-void part_l00_spawn_random_burst(char *object)
+void part_l00_spawn_random_burst(Moby *object)
 {
     union { Quad q; float f[4]; } vectors[2];
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
     int saved=func_001163B0();
     int i=0;
     func_001163A0(*(int *)(state+0x68));
@@ -93,10 +94,10 @@ extern int D_L00_001AEEB0_gp SDATA(D_L00_001AEEB0);
 /* Draws "Score: %d" (data+0x60), "Level: %d" (data+0x70 plus one) and "Score: %d"
  * (data+0x64) from the object's data (object+0x68), each at its own position and
  * colour. */
-void DrawThreeObjectCounters(void *object)
+void DrawThreeObjectCounters(Moby *object)
 {
     char buffer[0x100];
-    char *state = *(char **)((char *)object + 0x68);
+    char *state = object->pvars;
 
     sprintf(buffer, g_str_burst_value_format, *(int *)(state + 0x60));
     text_draw_coloured(D_L00_001AEE98_gp, g_burst_text_params_a[1], g_burst_text_params_b[2], buffer, -1);
@@ -144,9 +145,9 @@ extern int g_burst_base_size[];
    through the screen centre, faded by distance and by how far off-centre it is
    (RAC1 draw_lens_flare; func_L08_003F7A48 draws 12). Both table bases are read
    through pointers set before the loop: reload rematerializes them inside it. */
-void DrawLevelLensFlare(char *object)
+void DrawLevelLensFlare(Moby *object)
 {
-    char *work = *(char **)(object + 0x68);
+    char *work = object->pvars;
     FlareVec screen;
     float center[4], delta[4], offset[4], location[4];
     float distance, fade, horizontal, vertical;

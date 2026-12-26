@@ -3,6 +3,7 @@
  * local (st) and p is formed from it before the hero distance call: that extra pseudo copy
  * gives sched1 the retail order (the parent load before the hero-pos loads, base still live). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_l20_extra_state[];
 
@@ -24,7 +25,7 @@ extern float fast_subtract_rotations(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 
 /* Turns the fight camera a little each frame so it keeps the enemy in view relative to the hero. */
-void yeedil_boss_update_camera(char *moby)
+void yeedil_boss_update_camera(Moby *moby)
 {
     char *cursor = moby;
     char *base = g_hero_l20_extra_state;
@@ -48,8 +49,8 @@ void yeedil_boss_update_camera(char *moby)
         cursor = st;
         p = (float *)(st + 0x160);
     }
-    angle_to_hero = fast_arc_tan(*(float *)(moby + 0x10) - g_hero_state.pos[0],
-                      *(float *)(moby + 0x14) - g_hero_state.pos[1]);
+    angle_to_hero = fast_arc_tan(moby->position[0] - g_hero_state.pos[0],
+                      moby->position[1] - g_hero_state.pos[1]);
     heading_x = p[0];
     cursor += 0x1C0;
     hero_heading = fast_arc_tan(heading_x, p[1]);

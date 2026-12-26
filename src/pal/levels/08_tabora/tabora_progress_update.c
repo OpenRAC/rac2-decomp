@@ -1,6 +1,7 @@
 /* func_PAL_L08_003FB594, the PAL copy of func_L08_003F6E18: the same C, with the block on the hero
  * before the D_L08_001CA080.state test added and the hero struct base moved. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     u8 pad00[0x20]; u8 state; u8 pad21[0x68-0x21];
     void *data; u8 pad6c[0xB0-0x6c]; u8 id; u8 padB1;
@@ -72,17 +73,17 @@ static __inline__ int TaboraStageComplete(void)
 }
 
 /* Per-frame update of the level's progress controller moby (class 3114): checks which goals are done, plays the talk lines, moves between states and retires its helper mobys (PAL version). */
-void tabora_progress_update_pal(u8 *moby)
+void tabora_progress_update_pal(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby+0x68);
+    u8 *state = moby->pvars;
     TaboraMoby *other_moby;
     int mode;
     int bits;
     unsigned int seen;
-    switch ((u8)moby[0x20]) {
+    switch ((u8)moby->state) {
     case 0:
-        moby[0x30]=255;
-        *(u16 *)(moby+0x96)=0;
+        moby->update_dist=255;
+        moby->state_time=0;
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
         if (*(int *)(state+4)!=-1 && g_hero_state.value < g_init_context.value) {
             other_moby=(g_moby_array+*(int *)(state+4));
@@ -136,7 +137,7 @@ relocate_child:
             STUB_printf(g_str_tabora_progress_fifth);
             state_set_flag_one();
             moby_set_state(moby,1,-1);
-            *(u16 *)(moby+0x96)=6;
+            moby->state_time=6;
         }
         if (g_item_owned_flags[0x15] && *(int *)(state+0x20)!=-1 &&
             (g_moby_array+*(int *)(state+0x20))->state!=0xFE &&
@@ -168,7 +169,7 @@ relocate_child:
         lens_flare_init(moby);
         break;
     case 1:
-        if (!game_is_either_mode_two() && *(u16 *)(moby+0x96)>=6) {
+        if (!game_is_either_mode_two() && moby->state_time>=6) {
             g_game_flag_table[0x19]=1;
             if (req_push_queue(g_request_l08_queue,0x55)) {
                 req_launch_queued(g_request_l08_queue);
@@ -184,7 +185,7 @@ relocate_child:
         }
         break;
     case 2:
-        if (!game_is_either_mode_two() && *(u16 *)(moby+0x96)>=6) {
+        if (!game_is_either_mode_two() && moby->state_time>=6) {
             g_game_flag_table[0x1A]=1;
             STUB_printf(g_str_tabora_progress_ninth);
             MemcardSave(0,-1);
@@ -205,7 +206,7 @@ relocate_child:
             DeleteMoby((g_moby_array+*(int *)(state+0x30)));
             *(int *)(state+0x30)=-1;
         }
-        if (!game_is_either_mode_two() && *(u16 *)(moby+0x96)>=6) {
+        if (!game_is_either_mode_two() && moby->state_time>=6) {
             if (flag_is_byte_set()) menu_seek_chain_entry(10,4);
             else menu_seek_chain_entry(10,1);
             gfx_run_screen_update_steps(1);
@@ -228,7 +229,7 @@ relocate_child:
         }
         break;
     }
-    ++*(u16 *)(moby+0x96);
+    ++moby->state_time;
     if (g_game_flag_table[0x1C]) {
         seen = (unsigned)g_tabora_seen_mask & (1 << g_current_map_index);
         if (!seen) subtitle_request_voice_line(0x9F9,0x50);

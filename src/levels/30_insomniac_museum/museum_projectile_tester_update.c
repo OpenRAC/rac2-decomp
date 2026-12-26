@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern void moby_set_state(void *, int, int);
 extern int IsPointInCuboid(void *, int);
 extern int ForceClaimNotice(int, int, int);
@@ -81,12 +82,12 @@ extern int g_beam_color_green[] __attribute__((sda));
 extern int g_beam_color_blue[] __attribute__((sda));
 
 /* Updates the projectile tester: opens one of two tuning menus on a button press, then fires a test projectile when the camera check passes. */
-void museum_projectile_tester_update(char *moby) {
+void museum_projectile_tester_update(Moby *moby) {
     float matrix[16];
     float velocity[4];
-    char *vars = *(char **)(moby+0x68);
+    char *vars = moby->pvars;
     unsigned int color;
-    switch ((unsigned char)moby[0x20]) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         color = g_beam_l30_quad_color;
         *(int *)(vars+0x10) = color & 0xff;
@@ -168,8 +169,8 @@ void museum_projectile_tester_update(char *moby) {
     }
     if (math_is_value_within_step(moby,1.0f)) {
         moby_transform_joint_point(moby,0,matrix);
-        velocity[0] = FastCos(*(float *)(moby+0xf8));
-        velocity[1] = FastSin(*(float *)(moby+0xf8));
+        velocity[0] = FastCos(moby->rot[2]);
+        velocity[1] = FastSin(moby->rot[2]);
         velocity[2] = 0;
         vec_scale_to_length(velocity,velocity,0.583333373f);
         if (*(int *)vars) {

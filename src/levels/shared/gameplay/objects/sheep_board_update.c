@@ -7,6 +7,7 @@
  * (retail f20/f22/f21).
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -56,7 +57,7 @@ extern s32 math_lerp_int(s32, s32, f32);
 extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Runs the board of 24 sheep: sways the grid, lifts hit sheep up and, when some are still standing, launches a Hoverbomb Projectile. */
-void sheep_board_update(char *owner)
+void sheep_board_update(Moby *owner)
 {
     Board *board;
     float base[4] __attribute__((aligned(16)));
@@ -67,7 +68,7 @@ void sheep_board_update(char *owner)
     int scan = 0, remaining, count;
     float lift_rate, half, one;
 
-    board = *(Board **)(owner + 0x68);
+    board = owner->pvars;
     if (0.0f < board->drop)
         ApproachValue(&board->drop, 0.0f, 0.004166667f);
     else

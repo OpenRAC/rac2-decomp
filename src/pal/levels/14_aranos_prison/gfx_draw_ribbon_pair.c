@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L14_00427E08, the PAL copy of func_L14_004228C0: the same C, where wrap D_L14_001B167C (({e}) * 1.2f). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int FastTweenColor(int a, int b, float c);
 /* Plays one sound effect derived from the owner's state block and then queues the level jingle. */
@@ -32,8 +33,8 @@ extern char g_ribbon_buffers[][0x280];
 extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, float, float, float);
 
 /* Draws the two scrolling ribbons (a core and a pair) of the effect, scrolling the texture (PAL: 1.2x speed for 50 Hz). */
-void gfx_draw_ribbon_pair_pal(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void gfx_draw_ribbon_pair_pal(Moby *moby) {
+    char *vars = moby->pvars;
 
     g_ribbon_l14_uv_scroll -= ((g_ribbon_scroll_speed) * 1.2f);
     if (g_ribbon_l14_uv_scroll <= -8.0f)

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float v[4]; } Vector;
 typedef struct {
@@ -23,14 +24,14 @@ extern void hud_add_moby_marker(void *,unsigned int,void *,int,int,int,float,flo
 
 /* Looks for an enemy in front of the player and locks on to it, drawing a marker on the target.
  * (PAL) */
-void weapon_update_target_lock_pal(unsigned char *object)
+void weapon_update_target_lock_pal(Moby *object)
 {
     Vector point,projection,facing;
-    char *context=*(char **)(object+0x68);
+    char *context=object->pvars;
     unsigned char *target,*descriptor;
     float aperture,distance;
     FastDecTimer(context+0x1E);
-    if(object[0x20]==1 && !((PartialRoot *)g_hero_state)->blocked && !((PartialRoot *)g_hero_state)->paused && !*(short *)((char *)(context) + 0x1E)) {
+    if(object->state==1 && !((PartialRoot *)g_hero_state)->blocked && !((PartialRoot *)g_hero_state)->paused && !*(short *)((char *)(context) + 0x1E)) {
         FastVecScale(&projection,((PartialRoot *)g_hero_state)->player+0xE0,0.75f);
         FastVecAdd(&projection,&((PartialRoot *)g_hero_state)->position,&projection);
         vec_build_spherical_offset(facing.v,1.0f,((PartialRoot *)g_hero_state)->yaw,((PartialRoot *)g_hero_state)->pitch);

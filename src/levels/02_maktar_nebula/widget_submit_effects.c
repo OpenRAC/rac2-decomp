@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_boss_rising_particle_count __attribute__((sda));
 
 extern void part_spawn_rising();
 
-extern void moby_transform_joint_to_world(char *arg0, int arg1, char *arg2);
 
 extern char g_widget_effect_params[4] __attribute__((sda));
 
@@ -16,8 +15,8 @@ extern int g_widget_effect_arg_b;
 extern void func_2EEFB0(char *, int, char *, char *, int, int, int, int, float);
 
 /* Hands the actor's four widget slots to the effect scheduler. */
-void widget_submit_effects(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void widget_submit_effects(Moby *moby) {
+    char *vars = moby->pvars;
 
     func_2EEFB0(g_widget_effect_params, 4, vars + 0x2A0, vars + 0x3A0,
                 *(int *)(vars + 0x4D4), *(int *)(vars + 0x4D0), g_widget_effect_arg_a,
@@ -48,22 +47,22 @@ extern unsigned short *g_entity_group_lists[];
 
 /* For each entity of the object's group that has class 0xAB0, sets its state byte (+0x20) from
    the first word of its private data: 1 gives 6, 2 gives 7, anything else 3. */
-void group_set_moby_states_from_mode(unsigned char *moby) {
+void group_set_moby_states_from_mode(Moby *moby) {
     unsigned short *groupEntry;
-    unsigned char *entity;
+    Moby *entity;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return;
-    groupEntry = g_entity_group_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_group_max_index && groupEntry != 0 &&
-           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby[0x21]])) {
+    groupEntry = g_entity_group_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
+           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group])) {
         entity = g_moby_l02_pool[0] + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(short *)(entity + 0xAA) == 0xAB0 /* moby class 2736 */) {
-            int kind = **(int **)(entity + 0x68);
+        if (entity->oclass == 0xAB0 /* moby class 2736 */) {
+            int kind = *((int *)entity->pvars);
 
-            entity[0x20] = (kind == 1) ? 6 : ((kind == 2) ? 7 : 3);
+            entity->state = (kind == 1) ? 6 : ((kind == 2) ? 7 : 3);
         }
         groupEntry++;
     }
@@ -71,20 +70,20 @@ void group_set_moby_states_from_mode(unsigned char *moby) {
 
 /* 0 when an entity of the object's group has class 0xAB0 and a state byte (+0x20) other than
    6 or 7, else 1. */
-int group_are_mobys_settled(unsigned char *moby) {
+int group_are_mobys_settled(Moby *moby) {
     unsigned short *groupEntry;
-    unsigned char *entity;
+    Moby *entity;
 
-    if (moby[0x21] == 0xFF)
+    if (moby->group == 0xFF)
         return 1;
-    groupEntry = g_entity_group_lists[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= g_group_max_index && groupEntry != 0 &&
-           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby[0x21]])) {
+    groupEntry = g_entity_group_lists[moby->group];
+    while (moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
+           ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group])) {
         entity = g_moby_l02_pool[0] + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
         groupEntry++;
-        if (*(short *)(entity + 0xAA) == 0xAB0 /* moby class 2736 */ && (unsigned char)(entity[0x20] - 6) >= 2)
+        if (entity->oclass == 0xAB0 /* moby class 2736 */ && (unsigned char)(entity->state - 6) >= 2)
             return 0;
     }
     return 1;
@@ -105,18 +104,18 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* For every entity of the object's group, copies the word at +0x10 of its +0x24 record into
    its word at +0x98. */
-void group_reset_moby_hit_points(unsigned char *moby) {
+void group_reset_moby_hit_points(Moby *moby) {
     unsigned short *groupEntry;
-    char *entity;
+    Moby *entity;
 
-    for (groupEntry = g_entity_group_lists[moby[0x21]];
-         moby[0x21] != 0xFF && moby[0x21] <= g_group_max_index && groupEntry != 0 &&
-         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby[0x21]]);
+    for (groupEntry = g_entity_group_lists[moby->group];
+         moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
+         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group]);
          groupEntry++) {
         entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        *(int *)(entity + 0x98) = *(int *)(*(char **)(entity + 0x24) + 0x10);
+        entity->collision = *(int *)(entity->pclass + 0x10);
     }
 }
 
@@ -133,19 +132,19 @@ void group_reset_moby_hit_points(unsigned char *moby) {
    scheduler leave the copy last (the delay slot of `b test`); the loop depth puts that copy in
    $s3 and a1 in $s4. CSE removes the repeated test afterwards. Without it the test is copied in
    front of the loop and the function grows to 364 bytes. */
-int group_update_effect_mobys(unsigned char *moby, void *effectArg) {
+int group_update_effect_mobys(Moby *moby, void *effectArg) {
     int result = 0;
     unsigned short *groupEntry;
-    char *entity;
+    Moby *entity;
 
-    for (groupEntry = g_entity_group_lists[moby[0x21]];
-         moby[0x21] != 0xFF && moby[0x21] <= g_group_max_index && groupEntry != 0 &&
-         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby[0x21]]);
+    for (groupEntry = g_entity_group_lists[moby->group];
+         moby->group != 0xFF && moby->group <= g_group_max_index && groupEntry != 0 &&
+         ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_entity_group_lists[moby->group]);
          groupEntry++) {
         entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(short *)(entity + 0xAA) == 0xAAF /* moby class 2735 */) {
+        if (entity->oclass == 0xAAF /* moby class 2735 */) {
             char *heroBlock = g_hero_state;
             void *effect;
 
@@ -155,7 +154,7 @@ int group_update_effect_mobys(unsigned char *moby, void *effectArg) {
             }
             effect = (void *)moby_get_private_value_2(entity);
             if (effect != 0)
-                mat_combine_and_store(effect, effectArg, moby + 0xF0, moby + 0xF0);
+                mat_combine_and_store(effect, effectArg, moby->rot, moby->rot);
         }
     }
     return result;
@@ -186,8 +185,8 @@ extern int math_random_int_range(int, int);
    they are not all the same. The jump pass peels the loop's first test in front of it; the unit
    is built with -frac2-gcse-unsplit-edges (config/cflags.txt), so the two high halves gcse hoists
    sit above that copy as in retail. */
-void slot_machine_roll_result(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void slot_machine_roll_result(Moby *moby) {
+    char *vars = moby->pvars;
     int roll;
     int i;
     int mode;
@@ -234,12 +233,12 @@ extern void hero_trigger_spawn_effect(void);
 extern void moby_set_state(char *, int, int);
 
 /* Per-frame update for moby class 2647. It sets itself up once, then keeps checking the hero for a special trigger. */
-void trigger_l02_update(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void trigger_l02_update(Moby *moby) {
+    char *vars = moby->pvars;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x30) = 0xFF;
+        moby->update_dist = 0xFF;
         if (g_barlow_hint_inside_flag == 0)
             g_hud_offset_flag[0] = 1;
         moby_set_state(moby, 1, -1);
@@ -291,13 +290,13 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
    D_L02_001B30C8 and, when func_002A9640 finds something and the private word is clear, lowers
    the counter and moves to state 2; it always ends by setting the byte at +0xA8. State 2 starts
    the effects and moves to state 3, which sets the half-word at +0x7C. */
-void effect_l02_spawner_update(unsigned char *moby) {
-    int stateByte = moby[0x20];
-    int *vars = *(int **)(moby + 0x68);
+void effect_l02_spawner_update(Moby *moby) {
+    int stateByte = moby->state;
+    int *vars = moby->pvars;
 
     switch (stateByte) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
         if (*vars != 0)
             g_hovering_object_count--;
@@ -312,18 +311,18 @@ void effect_l02_spawner_update(unsigned char *moby) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }
-            moby[0xA8] = 0xFF;
+            moby->hit_slot = 0xFF;
         }
         break;
     case 2:
         part_explode_object_into_pieces(moby, &g_piece_explode_param_a, &g_piece_explode_param_b, &g_piece_explode_param_c, 0xFFFF, 0,
                           g_spawner_explode_param, 1, 0xFFFF, 0xFF, 0);
         part_spawn_scaled_bolts(moby, 5, 0.5f);
-        SpawnExplosion(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
         moby_set_state(moby, 3, -1);
         break;
     case 3:
-        *(unsigned short *)(moby + 0x7C) = 0x8020;
+        moby->parts_left = 0x8020;
         break;
     }
 }

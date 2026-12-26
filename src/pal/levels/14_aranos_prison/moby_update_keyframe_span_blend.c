@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L14_003E92D8, the PAL copy of func_L14_003E4EA0: the same C, where both ends of the
    span are key positions scaled to 50 Hz and the current position stays unscaled. A unit of its
    own: it reads four float constants through $gp (hence -g8), and it is built with -g, whose line
@@ -11,11 +13,6 @@
    it as one multi-block variable. Computing both results before the two stores gives retail's
    store order. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef int s32;
 
 extern float g_keyframe_blend_bias_a __attribute__((sda));
 extern float g_keyframe_blend_bias_b __attribute__((sda));
@@ -24,9 +21,9 @@ extern float g_keyframe_blend_scale_b __attribute__((sda));
 extern float math_fabs(float);
 
 /* Blends the keyframe span of a group moby: works out how far the current position is between two keys and stores two blend values in the linked moby (PAL: keys scaled to 50 Hz). */
-void moby_update_keyframe_span_blend_pal(char *moby)
+void moby_update_keyframe_span_blend_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     char *linked = *(char **)(vars + 0x30);
     char *linked_vars;
     int span_end;

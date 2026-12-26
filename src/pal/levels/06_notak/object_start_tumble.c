@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecAdd(char *, char *, char *);
 extern int FloatToInt(float);
 extern void set_moby_color(char *, int, int, int);
@@ -14,19 +15,19 @@ extern void object_start_tumble(char *);
 extern int FloatToInt(float);
 
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
-void object_start_tumble_pal(char *moby)
+void object_start_tumble_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int red;
 
-    FastVecAdd(moby + 0x10, moby + 0x10, vars);
+    FastVecAdd(moby->position, moby->position, vars);
     red = FloatToInt((float)g_machine_hit_counter * 1.5f);
     set_moby_color(moby, red, FloatToInt((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
     if (g_machine_hit_flag != 0) {
         vec_scale_to_length(vars, vars, 0.14000002f);
         *(float *)(vars + 0x8) = *(float *)(vars + 0x8) + 0.22000001f;
-        *(unsigned int *)(moby + 0x64) = (unsigned int)moby_fade_out_update_pal;
-        *(float *)(moby + 0x2C) = *(float *)(moby + 0x2C) * 0.75f;
+        *(unsigned int *)&moby->update = (unsigned int)moby_fade_out_update_pal;
+        moby->scale = moby->scale * 0.75f;
         set_moby_color(moby, 0x10, 0x10, 0x10);
     }
 }
@@ -41,13 +42,13 @@ extern void FastVecScale(char *, char *, float);
 extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, float, float);
 
 /* A breakable object: waits to be hit, then bursts into particles and disappears. */
-void breakable_l06_object_update_pal(unsigned char *moby)
+void breakable_l06_object_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        moby->flags |= 0x800;
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
@@ -56,12 +57,12 @@ void breakable_l06_object_update_pal(unsigned char *moby)
                 moby_set_state((char *)moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)(moby + 0xD0), -0.040000003f);
+        FastVecScale(impulse, (char *)moby->rot_rows[1], -0.040000003f);
         part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
@@ -74,13 +75,13 @@ void breakable_l06_object_update_pal(unsigned char *moby)
 
 
 /* Same breakable object behaviour as breakable_l06_object_update_pal, used by another object type. */
-void breakable_object_alt_update_pal(unsigned char *moby)
+void breakable_object_alt_update_pal(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        moby->flags |= 0x800;
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
@@ -89,12 +90,12 @@ void breakable_object_alt_update_pal(unsigned char *moby)
                 moby_set_state((char *)moby, 2, -1);
             }
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         char impulse[16];
 
-        FastVecScale(impulse, (char *)(moby + 0xD0), -0.040000003f);
+        FastVecScale(impulse, (char *)moby->rot_rows[1], -0.040000003f);
         part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
@@ -112,18 +113,18 @@ extern void part_emit_spark_burst_remove_pal(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 
 /* When hit, wakes up the actors in its linked groups and then removes itself. */
-void wake_actors_trigger_update_pal(unsigned char *obj)
+void wake_actors_trigger_update_pal(Moby *obj)
 {
     char *data;
     char *hit;
     short *list, *cursor;
-    char *target;
+    Moby *target;
     char *state;
-    if (obj[0x20] == 0) {
-        *(unsigned short *)(obj + 0x34) |= 0x800;
-        obj[0x20] = 1;
+    if (obj->state == 0) {
+        obj->flags |= 0x800;
+        obj->state = 1;
     }
-    data = *(char **)(obj + 0x68);
+    data = obj->pvars;
     hit = (char *)moby_get_hit((char *)obj, 0x10000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
         if (*(int *)data == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
@@ -134,18 +135,18 @@ void wake_actors_trigger_update_pal(unsigned char *obj)
                 cursor = list;
                 do {
                     target = g_moby_l06_table[0] + ((*cursor & 0x7FFF) << 8);
-                    if (*(signed char *)(target + 0x20) >= 0 && *(short *)(target + 0xAA) == 0xBBA) {
-                        state = *(char **)(target + 0x68);
+                    if ((signed char)target->state >= 0 && target->oclass == 0xBBA) {
+                        state = target->pvars;
                         if (*(float *)(state + 0x20) > 0.0f) {
                             *(float *)(state + 0x5A4) = math_random_angle();
                             qcopy(state + 0x5B0, state + 0x460);
                             *(short *)(state + 0x24C) = 0xE1;
-                            target[0x20] = 4;
+                            target->state = 4;
                             anim_start_blended_pal(target, 6, 0, 8);
                             *(int *)(state + 0x5A0) = 0;
                             *(short *)(state + 0x492) = 0;
-                            target[0x20] = 5;
-                            target[0x95] = 1;
+                            target->state = 5;
+                            target->behavior = 1;
                         }
                     }
                 } while (*cursor++ >= 0);
@@ -161,21 +162,21 @@ void wake_actors_trigger_update_pal(unsigned char *obj)
             cursor = list;
             do {
                 target = g_moby_l06_table[0] + ((*cursor & 0x7FFF) << 8);
-                if (*(signed char *)(target + 0x20) >= 0 && *(short *)(target + 0xAA) == 0xBBA) {
-                    state = *(char **)(target + 0x68);
+                if ((signed char)target->state >= 0 && target->oclass == 0xBBA) {
+                    state = target->pvars;
                     *(float *)(state + 0x5A4) = math_random_angle();
                     qcopy(state + 0x5B0, state + 0x460);
                     *(short *)(state + 0x24C) = 0xE1;
-                    target[0x20] = 4;
+                    target->state = 4;
                     anim_start_blended_pal(target, 6, 0, 8);
-                    target[0x20] = 5;
-                    target[0x95] = 1;
+                    target->state = 5;
+                    target->behavior = 1;
                 }
             } while (*cursor++ >= 0);
         }
         part_emit_spark_burst_remove_pal((char *)obj);
     }
-    obj[0xA8] = 255;
+    obj->hit_slot = 255;
 }
 
 

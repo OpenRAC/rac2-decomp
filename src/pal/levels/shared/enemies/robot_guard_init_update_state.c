@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
 #define H(p, o) (*(short *)((char *)(p) + (o)))
 #define U(p, o) (*(unsigned short *)((char *)(p) + (o)))
@@ -142,7 +143,7 @@ void robot_guard_init_update_state_pal(char *obj) {
 extern int g_moby_init_state_value __attribute__((sda));
 
 /* Sets the object's byte at +0x95 to 9 and stores a level-wide halfword, scaled for 50 Hz, in its private data. */
-void moby_init_state_byte_pal(unsigned char *moby) {
-    *(unsigned char *)(moby + 0x95) = 9;
-    *(unsigned short *)(*(unsigned int *)(moby + 0x68) + 0x29E) = ((s32)(g_moby_init_state_value) * 5 + 2) / 6;
+void moby_init_state_byte_pal(Moby *moby) {
+    moby->behavior = 9;
+    *(unsigned short *)((unsigned int)moby->pvars + 0x29E) = ((s32)(g_moby_init_state_value) * 5 + 2) / 6;
 }

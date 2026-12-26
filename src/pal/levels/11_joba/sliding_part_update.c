@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char g_sound_state[];
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
@@ -32,26 +33,26 @@ extern int PlayMobySound(int index, int a1, char *a2);
    sound and moves out along its +0xE0 direction over half a turn (pi/120 a frame); when the
    parent leaves 2 it does the same back, only while D_00189EA0 is more than 6 away, and at a
    full turn returns to its saved position and waits again. */
-void sliding_part_update_pal(char *moby)
+void sliding_part_update_pal(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     char *parent = (char *)(g_moby_l11_table + (*(int *)(state + 8) << 8));
     float offset[4];
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
         *(float *)(state + 0xC) = 3.1415927f;
         *(float *)(state + 0x10) = 0;
-        qcopy(state + 0x20, moby + 0x10);
-        *(unsigned short *)(moby + 0x34) |= 0x800;
+        qcopy(state + 0x20, moby->position);
+        moby->flags |= 0x800;
     case 1:
         if (*(unsigned char *)(parent + 0x20) == 2) {
             char *entry = g_sound_state + *(int *)(state + 0x14) * 0x70;
 
             if (*(char **)(entry + 0x88) != moby || !*(unsigned char *)(entry + 0x74))
                 *(int *)(state + 0x14) = PlayMobySound(0, 4, moby);
-            *(unsigned char *)(moby + 0x20) = 2;
+            moby->state = 2;
             *(float *)(state + 0xC) = 3.1415927f;
             *(float *)(state + 0x10) = 0;
         } else {
@@ -63,10 +64,10 @@ void sliding_part_update_pal(char *moby)
         *(float *)(state + 0xC) = FastAddRotations(*(float *)(state + 0xC), 0.031415932f);
         if (*(float *)(state + 0x10) >= 3.1415927f) {
             stop_owned_sound(state, moby);
-            *(unsigned char *)(moby + 0x20) = 3;
+            moby->state = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby + 0xE0, (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
-            FastVecAdd(moby + 0x10, (char *)offset, state + 0x20);
+            vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
+            FastVecAdd(moby->position, (char *)offset, state + 0x20);
         }
         break;
     case 3:
@@ -75,24 +76,24 @@ void sliding_part_update_pal(char *moby)
 
             if (*(char **)(entry + 0x88) != moby || !*(unsigned char *)(entry + 0x74))
                 *(int *)(state + 0x14) = PlayMobySound(0, 4, moby);
-            *(unsigned char *)(moby + 0x20) = 4;
+            moby->state = 4;
         } else {
             stop_owned_sound(state, moby);
         }
         break;
     case 4:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) > 6.0f) {
+        if (vec_distance_xy(moby->position, g_hero_position) > 6.0f) {
             *(float *)(state + 0x10) += 0.031415932f;
             *(float *)(state + 0xC) = FastAddRotations(*(float *)(state + 0xC), 0.031415932f);
             if (*(float *)(state + 0x10) >= 6.2831855f) {
                 stop_owned_sound(state, moby);
-                *(unsigned char *)(moby + 0x20) = 1;
+                moby->state = 1;
                 *(float *)(state + 0xC) = 3.1415927f;
                 *(float *)(state + 0x10) = 0;
-                qcopy(moby + 0x10, state + 0x20);
+                qcopy(moby->position, state + 0x20);
             } else {
-                vec_scale_to_length((char *)offset, moby + 0xE0, (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
-                FastVecAdd(moby + 0x10, (char *)offset, state + 0x20);
+                vec_scale_to_length((char *)offset, moby->rot_rows[2], (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
+                FastVecAdd(moby->position, (char *)offset, state + 0x20);
             }
         }
         break;

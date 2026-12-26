@@ -9,6 +9,7 @@
  * Owner standard of 12 November 2026; forced on everywhere they change 136 and 436 functions.
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
@@ -51,36 +52,36 @@ extern int g_joba_shot_duration SDATA(D_L11_001B1FA4);
 typedef struct { float x,y,z; } FadeColor;
 extern FadeColor g_joba_shot_fade_color;
 /* Per-frame update of a flying shot (moby class 3616): it bounces off walls, fades its colour, explodes with damage when done, and drops out if it falls below the floor. */
-void joba_shot_update(char *moby) {
- char *pvars=*(char **)(moby+0x68),*center,*voice;
+void joba_shot_update(Moby *moby) {
+ char *pvars=moby->pvars,*center,*voice;
  union { struct { float a[4],b[4],c[4]; } v; char damage[48]; } scratch;
  float f; int i,n; unsigned int red,green,blue;
  /* States: 0 set up, 2 and 3 flying (3 is rising after a bounce), 4 color fade, 5 climbing and
     waiting for the target, 6 explode. */
- switch(*(u8 *)(moby+0x20)) {
+ switch(moby->state) {
  case 0: {
   *(u8 *)(pvars+0x148)=FloatToInt(15);*(u8 *)(pvars+0x14A)=FloatToInt(4);
   {float speed, max, damping, turn, gravity, limit;
   *(float *)(pvars+0x160)=math_random_float_range(-*(float *)(pvars+0x160),*(float *)(pvars+0x160))*0.017453294f;
-  *(u8 *)(moby+0x30)=128;*(int *)(pvars+0x24)=0;
+  moby->update_dist=128;*(int *)(pvars+0x24)=0;
   speed=0.3f;max=0.75f;damping=0.5f;turn=1.134464144706726f;gravity=0.0027777778450399637f;limit=0.523598849773407f;
   *(u8 *)(pvars+0x128)=3;*(int *)(pvars+0x130)=0;
   *(float *)(pvars+0x4C)=gravity;
   *(float *)(pvars+0x20)=speed;*(float *)(pvars+0x28)=max;*(float *)(pvars+0x2C)=damping;*(float *)(pvars+0x30)=turn;*(float *)(pvars+0x50)=limit;*(float *)(pvars+0x54)=0.1f;
-  *(int *)(pvars+0x58)|=0x14;*(float *)(moby+0x2C)*=g_joba_shot_speed_scale;*(int *)(pvars+0x170)=-1;
-  *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)&0xEFFF)|0x41;*(int *)(moby+0x98)=0;
+  *(int *)(pvars+0x58)|=0x14;moby->scale*=g_joba_shot_speed_scale;*(int *)(pvars+0x170)=-1;
+  moby->flags=(moby->flags&0xEFFF)|0x41;moby->collision=0;
   }
   moby_set_state(moby,1,-1);return;
  }
  case 2:case 3:
-  FastVecAdd(scratch.v.a,moby+0x10,pvars+0xC0);
+  FastVecAdd(scratch.v.a,moby->position,pvars+0xC0);
   *(float *)(pvars+0xC8)-=*(float *)(pvars+0x4C);
-  if(*(u8 *)(moby+0x20)==3 && *(float *)(pvars+0xC8)<0) *(u8 *)(moby+0x20)=2;
+  if(moby->state==3 && *(float *)(pvars+0xC8)<0) moby->state=2;
   FastDecTimer(pvars+0x16C);
   if(*(s16 *)(pvars+0x16C)) {
    Quad *axis=&g_identity_l11_matrix;
    for(i=0;i<3;i++) {
-    *(Quad *)scratch.v.c=*(Quad *)(moby+0x10);LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
+    *(Quad *)scratch.v.c=*(Quad *)moby->position;LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
     f=IntToFloat(g_joba_shot_lifetime);
     {
@@ -93,18 +94,18 @@ void joba_shot_update(char *moby) {
     }
    }
   }
-  if(CollLine(moby+0x10,scratch.v.a,0,moby,0) && !func_IsOwnerClass(g_collision_l11_result.hit,pvars)) qcopy(moby+0x10,g_collision_l11_result.point);
-  else qcopy(moby+0x10,scratch.v.a);
-  if(!coll_test_point(moby+0x10,0,moby,g_joba_shot_probe_distance))break;
-  if(*(u8 *)(moby+0x20)!=2) {Collision *col=&g_collision_l11_result;if(!(*(float *)(moby+0x18)-col->point[2]<0))break;}
+  if(CollLine(moby->position,scratch.v.a,0,moby,0) && !func_IsOwnerClass(g_collision_l11_result.hit,pvars)) qcopy(moby->position,g_collision_l11_result.point);
+  else qcopy(moby->position,scratch.v.a);
+  if(!coll_test_point(moby->position,0,moby,g_joba_shot_probe_distance))break;
+  if(moby->state!=2) {Collision *col=&g_collision_l11_result;if(!(moby->position[2]-col->point[2]<0))break;}
   {Collision *col=&g_collision_l11_result;
   if(func_IsOwnerClass(col->hit,pvars))break;}
   vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal,g_joba_shot_probe_distance);
-  FastVecAdd(moby+0x10,g_collision_l11_result.point,scratch.v.b);
+  FastVecAdd(moby->position,g_collision_l11_result.point,scratch.v.b);
   reflect_vector(pvars+0xC0,pvars+0xC0,g_collision_l11_result.normal);
   PlayMobySound(1,0,moby);
-  if(*(u8 *)(moby+0x20)==2) {float bounce;*(u8 *)(moby+0x20)=3;bounce=g_joba_shot_bounce_scale;(*(u16 *)(pvars+0x16E))++;FastVecScale(pvars+0xC0,pvars+0xC0,bounce);}
-  if(*(s16 *)(pvars+0x16E)>=g_joba_shot_max_bounces) *(u8 *)(moby+0x20)=5;
+  if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;(*(u16 *)(pvars+0x16E))++;FastVecScale(pvars+0xC0,pvars+0xC0,bounce);}
+  if(*(s16 *)(pvars+0x16E)>=g_joba_shot_max_bounces) moby->state=5;
   break;
  case 4: {
   float f;
@@ -116,38 +117,38 @@ void joba_shot_update(char *moby) {
   color|=0xFF000000;
   color|=green<<8;
   color|=red;
-  *(unsigned int *)(moby+0x78)=color;}
+  moby->glow_color=color;}
   if(fast_dec_word_timer(pvars+0x150))moby_set_state(moby,6,-1);
   break;
  }
  case 5: {
   float f,t;
   if(flag_set_first_pending(moby)) {
-   moby[0xBC]=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
+   moby->unk_BC=0;f=math_random_float_range(15,40)*0.017453294f;if(math_random_int_below(2))f=-f;
    t=g_joba_shot_float_param;
    *(float *)(pvars+0x160)=f;moby_set_controller_speed_limits(moby,(t+t)*0.00027777778450399637f,t*0.01666666753590107f,0.0011635529808700085f,0.10471977293491364f);
-  } else if(!*(u8 *)(moby+0xBC)) {
-   center=arena_get_center_point(*(void **)(moby+0xB8));
-   if(*(float *)(moby+0x18)<*(float *)(center+8)+g_joba_shot_height_offset) {
-    float *height=(float *)(moby+0x18);
-    center=arena_get_center_point(*(void **)(moby+0xB8));
+  } else if(!moby->unk_BC) {
+   center=arena_get_center_point(moby->parent);
+   if(moby->position[2]<*(float *)(center+8)+g_joba_shot_height_offset) {
+    float *height=&moby->position[2];
+    center=arena_get_center_point(moby->parent);
     math_step_value_toward_target(height,pvars+0xC8,*(float *)(center+8)+g_joba_shot_height_offset,*(float *)(pvars+0x40),*(float *)(pvars+0x40),*(float *)(pvars+0x48));
-   }else moby[0xBC]=1;
-  }else if(*(u8 *)(moby+0xBC)==1) {
-   if(*(u8 *)(moby+0x31))moby_turn_toward_target_and_step(moby,*(char **)(pvars+0x164)+16,*(float *)(pvars+0x160));
-   center=arena_get_center_point(*(void **)(moby+0xB8));*(float *)(moby+0x18)=*(float *)(center+8)+g_joba_shot_height_offset;
-   if(*(u8 *)(moby+0x31)) {f=vec_distance_squared_xy(moby+0x10,*(char **)(pvars+0x164)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(moby,4,-1);}
+   }else moby->unk_BC=1;
+  }else if(moby->unk_BC==1) {
+   if(moby->in_view)moby_turn_toward_target_and_step(moby,*(char **)(pvars+0x164)+16,*(float *)(pvars+0x160));
+   center=arena_get_center_point(moby->parent);moby->position[2]=*(float *)(center+8)+g_joba_shot_height_offset;
+   if(moby->in_view) {f=vec_distance_squared_xy(moby->position,*(char **)(pvars+0x164)+16);if(f<g_joba_shot_trigger_distance*g_joba_shot_trigger_distance)moby_set_state(moby,4,-1);}
   }
   if(!snd_is_voice_playing_for_owner(moby,*(int *)(pvars+0x170))) *(int *)(pvars+0x170)=PlayMobySound(2,4,moby);
   break;
  }
  case 6:
   if(flag_set_first_pending(moby)) {
-   SpawnExplosion(moby+16,1,10,10,2,20,60,1,g_joba_shot_explosion_size,0,1,1,0,0);
+   SpawnExplosion(moby->position,1,10,10,2,20,60,1,g_joba_shot_explosion_size,0,1,1,0,0);
    PlayMobySound(0,0,moby);part_init_effect_record(scratch.damage,moby,0x810001,*(float *)(pvars+0x158));
-   scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=*(u16 *)(moby+0xAA);
-   coll_process_hit(g_joba_shot_hit_damage,moby+16,16,moby,scratch.damage);
-   *(int *)(moby+0x98)=0;*(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xEFFF;moby_set_state(moby,1,-1);
+   scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=(u16)moby->oclass;
+   coll_process_hit(g_joba_shot_hit_damage,moby->position,16,moby,scratch.damage);
+   moby->collision=0;moby->flags=(moby->flags|0x41)&0xEFFF;moby_set_state(moby,1,-1);
   if(snd_is_voice_playing_for_owner(moby,*(int *)(pvars+0x170))) {
    int sound=*(int *)(pvars+0x170);if(sound!=-1){voice=g_sound_state+sound*0x70;if(*(char **)(voice+0x88)==moby&&*(u8 *)(voice+0x74))snd_stop_voice(sound);}
    *(int *)(pvars+0x170)=-1;
@@ -162,12 +163,12 @@ void joba_shot_update(char *moby) {
   f=vec_length_xy(pvars+0xC0);min=0.0033333336468786f;max=0.10000000894069672f;
   if(f<min)f=min;if(f>max)f=max;
   f=f-min;
-  *(float *)(moby+0xF4)=FastAddRotations(
+  moby->rot[1]=FastAddRotations(
     ({float fraction=f/0.09666667878627777f;
-      (fraction*7+1)*0.017453294f;}),*(float *)(moby+0xF4));
+      (fraction*7+1)*0.017453294f;}),moby->rot[1]);
  }
- if(*(u8 *)(moby+0x20)>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,moby);
- if(*(void **)(moby+0xB8)) {center=arena_get_center_point(*(void **)(moby+0xB8));if(*(float *)(moby+0x18)<*(float *)(center+8)-1){*(int *)(moby+0x98)=0;*(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xEFFF;moby_set_state(moby,1,-1);}}
+ if(moby->state>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,moby);
+ if(moby->parent) {center=arena_get_center_point(moby->parent);if(moby->position[2]<*(float *)(center+8)-1){moby->collision=0;moby->flags=(moby->flags|0x41)&0xEFFF;moby_set_state(moby,1,-1);}}
  if(moby_get_hit(moby,0x10000,0))moby_set_state(moby,6,-1);
- *(u8 *)(moby+0xA8)=255;if(*(u16 *)(moby+0x96)<0xFFFF)(*(u16 *)(moby+0x96))++;
+ moby->hit_slot=255;if(moby->state_time<0xFFFF)(moby->state_time)++;
 }

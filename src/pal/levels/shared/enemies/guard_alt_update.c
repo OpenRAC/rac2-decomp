@@ -4,6 +4,7 @@
    arguments and func_00282F20's factors take PAL's values, and states 21 and 22 call
    func_PAL_L12_0040CBA0 unconditionally, as in USA v2.00. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
@@ -25,7 +26,6 @@ extern char g_str_guard_alt_msg_d[];
 extern s32 g_current_map_index[] __attribute__((section(".sdata")));
 
 extern void STUB_printf(void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -61,17 +61,17 @@ extern void moby_turn_toward_hero_pal(void *);
 
 /* The per-frame update of the second level-13 guard kind, built like func_L13_00406F18:
    the action states (+0x95), the animation states (+0x20), then the shared timer update. */
-void guard_alt_update_pal(u8 *moby)
+void guard_alt_update_pal(Moby *moby)
 {
     float mat[4] __attribute__((aligned(16)));
     float vec[4] __attribute__((aligned(16)));
     u8 *vars;
 
-    vars = *(u8 **)(moby + 0x68);
+    vars = moby->pvars;
     if (guard_alt_init_check_pal(moby) != 0) {
         part_queue_moby_for_glow(moby, 0, 0);
     }
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 0: {
         s32 flag;
         flag = *(s32 *)(vars + 0x250);
@@ -79,23 +79,23 @@ void guard_alt_update_pal(u8 *moby)
             if (*(s32 *)(vars + 0x2A8) == 0 || ((Hero *)g_hero_state)->h[0x348 / 2] == flag) {
                 *(s32 *)(vars + 0x288) = flag;
                 moby_set_state(moby, 0x17, 2);
-                if (moby[0x43] != 6) {
+                if (moby->next_seq != 6) {
                     anim_start_blended_pal(moby, 6, 0, 0x8);
                 }
                 if (math_random_int_below(2) == flag) {
-                    if (moby[0x43] != 7) {
+                    if (moby->next_seq != 7) {
                         anim_start_blended_pal(moby, 7, 0, 0x8);
                     }
                 }
                 if (*(s32 *)(vars + 0x268) != -1) {
                     moby_set_state(moby, 0x12, 2);
-                    if (moby[0x43] != 3) {
+                    if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
                 }
                 if (*(s32 *)(vars + 0x294) != -1) {
                     moby_set_state(moby, 0xF, 2);
-                    if (moby[0x43] != 3) {
+                    if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
                 }
@@ -108,7 +108,7 @@ void guard_alt_update_pal(u8 *moby)
         } else if (*(s64 *)(vars + 0x280) == 1 && fast_dec_word_timer(vars + 0x248) != 0) {
             if (*(s32 *)(vars + 0x278) != -1) {
                 moby_set_state(moby, 0xE, -1);
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0x8);
                 }
                 *(s32 *)(vars + 0x284) = 1;
@@ -116,19 +116,19 @@ void guard_alt_update_pal(u8 *moby)
         } else if (*(s32 *)(vars + 0x24C) != 0) {
             if (*(s32 *)(vars + 0x250) == 1 || *(s32 *)(vars + 0x254) == 1) {
                 *(s32 *)(vars + 0x288) = 1;
-                if (moby[0x43] != 0xF) {
+                if (moby->next_seq != 0xF) {
                     anim_start_blended_pal(moby, 0xF, 0, 0x15);
                 }
                 moby_set_state(moby, 0x13, 2);
                 if (*(s32 *)(vars + 0x268) != -1) {
                     moby_set_state(moby, 0x12, 2);
-                    if (moby[0x43] != 3) {
+                    if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
                 }
                 if (*(s32 *)(vars + 0x294) != -1) {
                     moby_set_state(moby, 0xF, 2);
-                    if (moby[0x43] != 3) {
+                    if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
                 }
@@ -152,24 +152,24 @@ void guard_alt_update_pal(u8 *moby)
         if (*(s32 *)(vars + 0x298) != 0 && (i = *(s32 *)(vars + 0x29C)) != -1) {
             linked = g_object_table_base + (i << 8);
             if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
-                *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+                moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+                moby->collision = *(s32 *)(moby->pclass + 0x10);
                 *(u16 *)(*(u8 **)(vars + 0x25C) + 0x34) &= 0xFFBE;
                 *(u16 *)(*(u8 **)(vars + 0x25C) + 0x34) |= 0x1000;
                 *(s32 *)(*(u8 **)(vars + 0x25C) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(vars + 0x25C) + 0x24) + 0x10);
-                moby_fuse_linked_objects(moby, moby + 0x10, moby + 0xF0, 0, 0);
+                moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
                 *(s32 *)(vars + 0x298) = 0;
                 if (*(s32 *)(vars + 0x2A0) != -1) {
                     moby_set_state(moby, 0x1B, 7);
-                    if (moby[0x43] != 3) {
+                    if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0xC);
                     }
                 } else {
-                    if (moby[0x43] != 5) {
+                    if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 0x8);
                     }
                     if (*(s32 *)(vars + 0x290) == 1) {
-                        if (moby[0x43] != 0xC) {
+                        if (moby->next_seq != 0xC) {
                             anim_start_blended_pal(moby, 0xC, 0, 0x8);
                         }
                     }
@@ -180,40 +180,40 @@ void guard_alt_update_pal(u8 *moby)
             flag = *(s32 *)(vars + 0x250);
             if (flag == 1 && fast_dec_word_timer(vars + 0x248) != 0) {
                 *(s32 *)(vars + 0x288) = flag;
-                if (moby[0x43] != 5) {
+                if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x290) == flag) {
-                    if (moby[0x43] != 0xC) {
+                    if (moby->next_seq != 0xC) {
                         anim_start_blended_pal(moby, 0xC, 0, 0x8);
                     }
                 }
                 moby_set_state(moby, 0x15, 2);
-                *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+                moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+                moby->collision = *(s32 *)(moby->pclass + 0x10);
                 *(u16 *)(*(u8 **)(vars + 0x25C) + 0x34) &= 0xFFBE;
                 *(u16 *)(*(u8 **)(vars + 0x25C) + 0x34) |= 0x1000;
                 *(s32 *)(*(u8 **)(vars + 0x25C) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(vars + 0x25C) + 0x24) + 0x10);
-                moby_fuse_linked_objects(moby, moby + 0x10, moby + 0xF0, 0, 0);
+                moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
             } else {
-                flag = moby[0xBC];
+                flag = moby->unk_BC;
                 if (flag == 1) {
                     *(s32 *)(vars + 0x288) = flag;
-                    if (moby[0x43] != 5) {
+                    if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 0x8);
                     }
                     if (*(s32 *)(vars + 0x290) == flag) {
-                        if (moby[0x43] != 0xC) {
+                        if (moby->next_seq != 0xC) {
                             anim_start_blended_pal(moby, 0xC, 0, 0x8);
                         }
                     }
                     moby_set_state(moby, 0x15, 2);
-                    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-                    *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+                    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+                    moby->collision = *(s32 *)(moby->pclass + 0x10);
                     *(u16 *)(*(u8 **)(vars + 0x25C) + 0x34) &= 0xFFBE;
                     *(u16 *)(*(u8 **)(vars + 0x25C) + 0x34) |= 0x1000;
                     *(s32 *)(*(u8 **)(vars + 0x25C) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(vars + 0x25C) + 0x24) + 0x10);
-                    moby_fuse_linked_objects(moby, moby + 0x10, moby + 0xF0, 0, 0);
+                    moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
                 }
             }
         }
@@ -226,16 +226,16 @@ void guard_alt_update_pal(u8 *moby)
             *(s32 *)(vars + 0x298) = 0;
             if (*(s32 *)(vars + 0x2A0) != -1) {
                 moby_set_state(moby, 0x1B, 7);
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0xC);
                 }
             } else {
                 moby_set_state(moby, 0x15, 2);
-                if (moby[0x43] != 5) {
+                if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x290) == 1) {
-                    if (moby[0x43] != 0xC) {
+                    if (moby->next_seq != 0xC) {
                         anim_start_blended_pal(moby, 0xC, 0, 0x8);
                     }
                 }
@@ -247,16 +247,16 @@ void guard_alt_update_pal(u8 *moby)
         moby_step_at_own_position_pal(moby);
         if (*(s32 *)(vars + 0x250) == 1) {
             moby_set_state(moby, 0x13, 5);
-            if (moby[0x43] != 0xF) {
+            if (moby->next_seq != 0xF) {
                 anim_start_blended_pal(moby, 0xF, 0, 0x21);
             }
         }
         break;
     case 5:
         moby_step_at_own_position_pal(moby);
-        if (*(s32 *)(vars + 0x250) != 1 && *(s32 *)(vars + 0x254) != 1 && moby[0x20] != 0x12) {
+        if (*(s32 *)(vars + 0x250) != 1 && *(s32 *)(vars + 0x254) != 1 && moby->state != 0x12) {
             moby_set_state(moby, 1, 4);
-            if (moby[0x43] != 0xD) {
+            if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x19);
             }
         }
@@ -264,19 +264,19 @@ void guard_alt_update_pal(u8 *moby)
     case 1:
         if (*(s32 *)(vars + 0x250) == 1 || *(s32 *)(vars + 0x254) == 1) {
             *(s32 *)(vars + 0x288) = 1;
-            if (moby[0x43] != 0xF) {
+            if (moby->next_seq != 0xF) {
                 anim_start_blended_pal(moby, 0xF, 0, 0x15);
             }
             moby_set_state(moby, 0x13, 2);
             if (*(s32 *)(vars + 0x268) != -1) {
                 moby_set_state(moby, 0x12, 2);
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0xC);
                 }
             }
             if (*(s32 *)(vars + 0x294) != -1) {
                 moby_set_state(moby, 0xF, 2);
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0xC);
                 }
             }
@@ -294,9 +294,9 @@ void guard_alt_update_pal(u8 *moby)
         if (flag_set_second_pending(moby) != 0) {
             moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.010053098f, 1.0053098f);
         }
-        if (*(s32 *)(vars + 0x250) != 1 && *(s32 *)(vars + 0x254) != 1 && moby[0x20] != 0x12) {
+        if (*(s32 *)(vars + 0x250) != 1 && *(s32 *)(vars + 0x254) != 1 && moby->state != 0x12) {
             moby_set_state(moby, 0xD, 1);
-            if (moby[0x43] != 0xD) {
+            if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x19);
             }
             *(s32 *)(vars + 0x240) = (math_random_int_range(0x244, 0x258) * 5 + 2) / 6;
@@ -310,8 +310,8 @@ void guard_alt_update_pal(u8 *moby)
         s32 flag;
         flag = moby_dispatch_action_by_kind(moby, vars + 0x140);
         if (flag & 1) {
-            u8 *child = *(u8 **)(vars + 0x25C);
-            if (child != 0 && *(s16 *)(child + 0xAA) == 0xEA9) {
+            Moby *child = *(u8 **)(vars + 0x25C);
+            if (child != 0 && child->oclass == 0xEA9) {
                 DeleteMoby(child);
             }
             SetDeathBits_pal(moby, 0, 3);
@@ -320,27 +320,27 @@ void guard_alt_update_pal(u8 *moby)
         }
         if (flag & 2) {
             if (*(s32 *)(vars + 0x250) == 1 || *(s32 *)(vars + 0x254) == 1) {
-                if (moby[0x43] != 5) {
+                if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x290) == 1) {
-                    if (moby[0x43] != 0xC) {
+                    if (moby->next_seq != 0xC) {
                         anim_start_blended_pal(moby, 0xC, 0, 0x8);
                     }
                 }
                 moby_set_state(moby, 0x15, 2);
             } else {
                 if (math_random_int_below(2) == 1) {
-                    if (moby[0x43] != 1) {
+                    if (moby->next_seq != 1) {
                         anim_start_blended_pal(moby, 1, 0, 0x11);
                     }
                 } else {
-                    if (moby[0x43] != 0) {
+                    if (moby->next_seq != 0) {
                         anim_start_blended_pal(moby, 0, 0, 0x11);
                     }
                 }
                 if (math_random_int_below(5) == 1) {
-                    if (moby[0x43] != 0xE) {
+                    if (moby->next_seq != 0xE) {
                         anim_start_blended_pal(moby, 0xE, 0, 0x19);
                     }
                 }
@@ -349,13 +349,13 @@ void guard_alt_update_pal(u8 *moby)
             }
             if (*(s32 *)(vars + 0x278) != -1 && *(s32 *)(vars + 0x288) == 0) {
                 moby_set_state(moby, 0x10, -1);
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0x8);
                 }
             }
             if (*(s32 *)(vars + 0x294) != -1) {
                 moby_set_state(moby, 0xF, 2);
-                if (moby[0x43] != 3) {
+                if (moby->next_seq != 3) {
                     anim_start_blended_pal(moby, 3, 0, 0xC);
                 }
             }
@@ -364,17 +364,17 @@ void guard_alt_update_pal(u8 *moby)
     }
     }
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 9:
-        if (*(u16 *)(moby + 0x96) >= 0x38) {
+        if (moby->state_time >= 0x38) {
             moby_set_state(moby, 0xA, -1);
-            if (moby[0x43] != math_random_int_below(3) + 0x13) {
+            if (moby->next_seq != math_random_int_below(3) + 0x13) {
                 anim_start_blended_pal(moby, math_random_int_below(3) + 0x13, 0, 2);
             }
-            if (moby[0x43] == 0x13) {
+            if (moby->next_seq == 0x13) {
                 *(s32 *)(vars + 0x2C4) = 0;
                 STUB_printf(g_str_guard_alt_msg_a);
-            } else if (moby[0x43] == 0x15) {
+            } else if (moby->next_seq == 0x15) {
                 *(s32 *)(vars + 0x2C4) = 1;
                 STUB_printf(g_str_guard_alt_msg_b);
             } else {
@@ -384,15 +384,15 @@ void guard_alt_update_pal(u8 *moby)
         }
         break;
     case 12:
-        if (*(u16 *)(moby + 0x96) >= 0x47) {
+        if (moby->state_time >= 0x47) {
             moby_set_state(moby, 0xA, -1);
-            if (moby[0x43] != math_random_int_below(3) + 0x13) {
+            if (moby->next_seq != math_random_int_below(3) + 0x13) {
                 anim_start_blended_pal(moby, math_random_int_below(3) + 0x13, 0, 2);
             }
-            if (moby[0x43] == 0x13) {
+            if (moby->next_seq == 0x13) {
                 *(s32 *)(vars + 0x2C4) = 0;
                 STUB_printf(g_str_guard_alt_msg_a);
-            } else if (moby[0x43] == 0x15) {
+            } else if (moby->next_seq == 0x15) {
                 *(s32 *)(vars + 0x2C4) = 1;
                 STUB_printf(g_str_guard_alt_msg_b);
             } else {
@@ -403,21 +403,21 @@ void guard_alt_update_pal(u8 *moby)
         break;
     case 10: {
         s32 flag;
-        if (*(u16 *)(moby + 0x96) >= 0x3D) {
+        if (moby->state_time >= 0x3D) {
             flag = rps_judge_round(moby);
             if (flag == 2) {
                 moby_set_state(moby, 9, -1);
-                if (moby[0x43] != 0x12) {
+                if (moby->next_seq != 0x12) {
                     anim_start_blended_pal(moby, 0x12, 0, 2);
                 }
             } else if (flag == 0) {
                 moby_set_state(moby, 0xB, -1);
-                if (moby[0x43] != 7) {
+                if (moby->next_seq != 7) {
                     anim_start_blended_pal(moby, 7, 0, 0x8);
                 }
             } else {
                 moby_set_state(moby, 0xB, -1);
-                if (moby[0x43] != 0x16) {
+                if (moby->next_seq != 0x16) {
                     anim_start_blended_pal(moby, 0x16, 0, 0x8);
                 }
             }
@@ -425,9 +425,9 @@ void guard_alt_update_pal(u8 *moby)
         break;
     }
     case 11:
-        if (*(u16 *)(moby + 0x96) >= 0x49) {
+        if (moby->state_time >= 0x49) {
             moby_set_state(moby, 0xC, -1);
-            if (moby[0x43] != 0x12) {
+            if (moby->next_seq != 0x12) {
                 anim_start_blended_pal(moby, 0x12, 0, 0xF);
             }
         }
@@ -437,16 +437,16 @@ void guard_alt_update_pal(u8 *moby)
             if (AdvancePathWaypoint_pal(moby, g_guard_path_table[*(s32 *)(vars + 0x2B0)]) != 0) {
                 moby_set_state(moby, 8, -1);
                 if (math_random_int_below(2) == 1) {
-                    if (moby[0x43] != 1) {
+                    if (moby->next_seq != 1) {
                         anim_start_blended_pal(moby, 1, 0, 0x11);
                     }
                 } else {
-                    if (moby[0x43] != 0) {
+                    if (moby->next_seq != 0) {
                         anim_start_blended_pal(moby, 0, 0, 0x11);
                     }
                 }
                 if (math_random_int_below(5) == 1) {
-                    if (moby[0x43] != 0xE) {
+                    if (moby->next_seq != 0xE) {
                         anim_start_blended_pal(moby, 0xE, 0, 0x19);
                     }
                 }
@@ -455,16 +455,16 @@ void guard_alt_update_pal(u8 *moby)
             if (path_follow_nodes_pal(moby, g_guard_path_table[*(s32 *)(vars + 0x2B0)]) != 0) {
                 moby_set_state(moby, 8, -1);
                 if (math_random_int_below(2) == 1) {
-                    if (moby[0x43] != 1) {
+                    if (moby->next_seq != 1) {
                         anim_start_blended_pal(moby, 1, 0, 0x11);
                     }
                 } else {
-                    if (moby[0x43] != 0) {
+                    if (moby->next_seq != 0) {
                         anim_start_blended_pal(moby, 0, 0, 0x11);
                     }
                 }
                 if (math_random_int_below(5) == 1) {
-                    if (moby[0x43] != 0xE) {
+                    if (moby->next_seq != 0xE) {
                         anim_start_blended_pal(moby, 0xE, 0, 0x19);
                     }
                 }
@@ -474,46 +474,46 @@ void guard_alt_update_pal(u8 *moby)
     case 8: {
         s32 *path;
         float dist;
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             path = g_guard_path_table[*(s32 *)(vars + 0x2B0)];
-            dist = vec_distance_xy(moby + 0x10, path + 4);
-            if (vec_distance_xy(moby + 0x10, path + *path * 4) < dist) {
+            dist = vec_distance_xy(moby->position, path + 4);
+            if (vec_distance_xy(moby->position, path + *path * 4) < dist) {
                 path_set_follower_nodes(moby, g_guard_path_table[*(s32 *)(vars + 0x2B0)], 0, *path - 1);
             } else {
                 path_set_follower_nodes(moby, g_guard_path_table[*(s32 *)(vars + 0x2B0)], *path - 1, 0);
             }
             moby_set_state(moby, 7, -1);
-            if (moby[0x43] != 2) {
+            if (moby->next_seq != 2) {
                 anim_start_blended_pal(moby, 2, 0, 0x11);
             }
         }
         break;
     }
     case 5:
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             moby_set_state(moby, 6, 0);
-            if (moby[0x43] != 0xD) {
+            if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x21);
             }
         }
         break;
     case 4:
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             moby_set_state(moby, 1, 0);
-            if (moby[0x43] != 0xD) {
+            if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x11);
             }
         }
         break;
     case 6: {
         u8 *linked = g_object_table_base + (*(s32 *)(vars + 0x264) << 8);
-        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(linked + 0x10) - *(float *)(moby + 0x10),
-                                             *(float *)(linked + 0x14) - *(float *)(moby + 0x14)));
+        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(linked + 0x10) - moby->position[0],
+                                             *(float *)(linked + 0x14) - moby->position[1]));
         break;
     }
     case 13:
-        if (moby[0x60] & 2) {
-            if (moby[0x43] != 0xD) {
+        if (moby->anim_flags & 2) {
+            if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x8);
             }
             moby_set_state(moby, 1, -1);
@@ -526,12 +526,12 @@ void guard_alt_update_pal(u8 *moby)
         } else {
             flag = path_follow_nodes_pal(moby, g_guard_path_table[*(s32 *)(vars + 0x2A0)]);
         }
-        if (flag != 0 || vec_distance_xy(moby + 0x10, *(u8 **)(vars + 0x200) + 0x10) < 8.0f) {
-            if (moby[0x43] != 5) {
+        if (flag != 0 || vec_distance_xy(moby->position, *(u8 **)(vars + 0x200) + 0x10) < 8.0f) {
+            if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 0x8);
             }
             if (*(s32 *)(vars + 0x290) == 1) {
-                if (moby[0x43] != 0xC) {
+                if (moby->next_seq != 0xC) {
                     anim_start_blended_pal(moby, 0xC, 0, 0x8);
                 }
             }
@@ -541,7 +541,7 @@ void guard_alt_update_pal(u8 *moby)
     }
     case 14:
         moby_set_state(moby, 0x10, -1);
-        if (moby[0x43] != 3) {
+        if (moby->next_seq != 3) {
             anim_start_blended_pal(moby, 3, 0, 0x8);
         }
         break;
@@ -549,7 +549,7 @@ void guard_alt_update_pal(u8 *moby)
         if (path_follow_nodes_pal(moby, g_guard_path_table[*(s32 *)(vars + 0x278)]) != 0) {
             *(s32 *)(vars + 0x288) = 1;
             moby_set_state(moby, 0x11, -1);
-            if (moby[0x43] != 0xD) {
+            if (moby->next_seq != 0xD) {
                 anim_start_blended_pal(moby, 0xD, 0, 0x8);
             }
         }
@@ -580,19 +580,19 @@ void guard_alt_update_pal(u8 *moby)
         } else {
             moby_l01_turn_toward_target_pal(moby, mat);
         }
-        if (vec_distance_xy(moby + 0x10, mat) < 0.5f) {
+        if (vec_distance_xy(moby->position, mat) < 0.5f) {
             moby_set_state(moby, 0x15, -1);
-            if (moby[0x43] != 5) {
+            if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 0xC);
             }
             if (*(s32 *)(vars + 0x290) == 1) {
-                if (moby[0x43] != 0xC) {
+                if (moby->next_seq != 0xC) {
                     anim_start_blended_pal(moby, 0xC, 0, 0x8);
                 }
             }
             if (*(s32 *)(vars + 0x2A8) != 0) {
                 moby_set_state(moby, 0x18, -1);
-                if (moby[0x43] != 0x10) {
+                if (moby->next_seq != 0x10) {
                     anim_start_blended_pal(moby, 0x10, 0, 0x11);
                 }
             }
@@ -606,19 +606,19 @@ void guard_alt_update_pal(u8 *moby)
         } else {
             moby_l01_turn_toward_target_pal(moby, mat);
         }
-        if (vec_distance_xy(moby + 0x10, mat) < 0.5f) {
+        if (vec_distance_xy(moby->position, mat) < 0.5f) {
             moby_set_state(moby, 0x15, -1);
-            if (moby[0x43] != 5) {
+            if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 0xC);
             }
             if (*(s32 *)(vars + 0x290) == 1) {
-                if (moby[0x43] != 0xC) {
+                if (moby->next_seq != 0xC) {
                     anim_start_blended_pal(moby, 0xC, 0, 0x8);
                 }
             }
             if (*(s32 *)(vars + 0x2A8) != 0) {
                 moby_set_state(moby, 0x18, -1);
-                if (moby[0x43] != 0x10) {
+                if (moby->next_seq != 0x10) {
                     anim_start_blended_pal(moby, 0x10, 0, 0x11);
                 }
             }
@@ -628,24 +628,24 @@ void guard_alt_update_pal(u8 *moby)
         if (*(s32 *)(vars + 0x2A4) != 0) {
             if (AdvancePathWaypoint_pal(moby, g_guard_path_table[*(s32 *)(vars + 0x294)]) != 0) {
                 moby_set_state(moby, 0x15, -1);
-                if (moby[0x43] != 5) {
+                if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x290) == 1) {
-                    if (moby[0x43] != 0xC) {
+                    if (moby->next_seq != 0xC) {
                         anim_start_blended_pal(moby, 0xC, 0, 0x8);
                     }
                 }
                 *(s32 *)(vars + 0x294) = -1;
             }
         } else if (path_follow_nodes_pal(moby, g_guard_path_table[*(s32 *)(vars + 0x294)]) != 0
-                   || vec_distance_xy(moby + 0x10, *(u8 **)(vars + 0x200) + 0x10) < 8.0f) {
+                   || vec_distance_xy(moby->position, *(u8 **)(vars + 0x200) + 0x10) < 8.0f) {
             moby_set_state(moby, 0x15, -1);
-            if (moby[0x43] != 5) {
+            if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 0x8);
             }
             if (*(s32 *)(vars + 0x290) == 1) {
-                if (moby[0x43] != 0xC) {
+                if (moby->next_seq != 0xC) {
                     anim_start_blended_pal(moby, 0xC, 0, 0x8);
                 }
             }
@@ -653,12 +653,12 @@ void guard_alt_update_pal(u8 *moby)
         }
         break;
     case 19:
-        if (moby[0x60] & 2) {
-            if (moby[0x43] != 5) {
+        if (moby->anim_flags & 2) {
+            if (moby->next_seq != 5) {
                 anim_start_blended_pal(moby, 5, 0, 0x8);
             }
             if (*(s32 *)(vars + 0x290) == 1) {
-                if (moby[0x43] != 0xC) {
+                if (moby->next_seq != 0xC) {
                     anim_start_blended_pal(moby, 0xC, 0, 0x8);
                 }
             }
@@ -667,18 +667,18 @@ void guard_alt_update_pal(u8 *moby)
         break;
     case 25: {
         u8 *hit;
-        if (FastDiffRots(*(float *)(moby + 0xF8),
-                          fast_arc_tan(*(float *)(vars + 0x1F0) - *(float *)(moby + 0x10),
-                                        *(float *)(vars + 0x1F4) - *(float *)(moby + 0x14))) < 0.78539824f) {
+        if (FastDiffRots(moby->rot[2],
+                          fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
+                                        *(float *)(vars + 0x1F4) - moby->position[1])) < 0.78539824f) {
             moby_transform_joint_to_world(moby, 2, mat);
             FastVecSub(vec, vars + 0x1F0, mat);
             vec_scale_to_length(vec, vec, 0.6f);
             if (CollLine(mat, vars + 0x1F0, 0, moby, 0) == 0) {
-                if (moby[0x43] != 5) {
+                if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x290) == 1) {
-                    if (moby[0x43] != 0xC) {
+                    if (moby->next_seq != 0xC) {
                         anim_start_blended_pal(moby, 0xC, 0, 0x8);
                     }
                 }
@@ -689,11 +689,11 @@ void guard_alt_update_pal(u8 *moby)
                                  || *(s16 *)(hit + 0xAA) == 0xC87 || *(s16 *)(hit + 0xAA) == 0xC86
                                  || *(s16 *)(hit + 0xAA) == 0x1F4 || *(s16 *)(hit + 0xAA) == 0x200
                                  || *(s16 *)(hit + 0xAA) == 0x1FF)) {
-                    if (moby[0x43] != 5) {
+                    if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 0x8);
                     }
                     if (*(s32 *)(vars + 0x290) == 1) {
-                        if (moby[0x43] != 0xC) {
+                        if (moby->next_seq != 0xC) {
                             anim_start_blended_pal(moby, 0xC, 0, 0x8);
                         }
                     }
@@ -701,19 +701,19 @@ void guard_alt_update_pal(u8 *moby)
                 }
             }
         }
-        if (moby[0x60] & 2) {
-            if (moby[0x42] == 4) {
+        if (moby->anim_flags & 2) {
+            if (moby->seq == 4) {
                 if (math_random_int_below(2) == 1) {
-                    if (moby[0x43] != 1) {
+                    if (moby->next_seq != 1) {
                         anim_start_blended_pal(moby, 1, 0, 0x11);
                     }
                 } else {
-                    if (moby[0x43] != 0) {
+                    if (moby->next_seq != 0) {
                         anim_start_blended_pal(moby, 0, 0, 0x11);
                     }
                 }
             } else {
-                if (moby[0x43] != 4) {
+                if (moby->next_seq != 4) {
                     anim_start_blended_pal(moby, 4, 0, 0x11);
                 }
             }
@@ -721,15 +721,15 @@ void guard_alt_update_pal(u8 *moby)
         break;
     }
     case 21:
-        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - *(float *)(moby + 0x14)));
+        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - moby->position[0],
+                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - moby->position[1]));
         if (*(s32 *)(vars + 0x2A4) != 0) {
             moby_turn_toward_hero_pal(moby);
         }
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
-            if (FastDiffRots(*(float *)(moby + 0xF8),
-                              fast_arc_tan(*(float *)(vars + 0x1F0) - *(float *)(moby + 0x10),
-                                            *(float *)(vars + 0x1F4) - *(float *)(moby + 0x14))) < 0.78539824f) {
+            if (FastDiffRots(moby->rot[2],
+                              fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
+                                            *(float *)(vars + 0x1F4) - moby->position[1])) < 0.78539824f) {
                 moby_transform_joint_to_world(*(u8 **)(vars + 0x25C), 0, mat);
                 FastVecSub(vec, vars + 0x1F0, mat);
                 vec_scale_to_length(vec, vec, 0.6f);
@@ -737,20 +737,20 @@ void guard_alt_update_pal(u8 *moby)
                 (*(s32 *)(vars + 0x26C))++;
             }
         }
-        if (moby[0x60] & 2) {
+        if (moby->anim_flags & 2) {
             if (*(s32 *)(vars + 0x26C) <= 0) {
                 moby_set_state(moby, 0x19, -1);
-                if (moby[0x43] != 4) {
+                if (moby->next_seq != 4) {
                     anim_start_blended_pal(moby, 4, 0, 0x8);
                 }
             } else {
                 s32 flag;
                 moby_set_state(moby, 0x17, -1);
-                if (moby[0x43] != 6) {
+                if (moby->next_seq != 6) {
                     anim_start_blended_pal(moby, 6, 0, 0x8);
                 }
                 if (math_random_int_below(2) == 1) {
-                    if (moby[0x43] != 7) {
+                    if (moby->next_seq != 7) {
                         anim_start_blended_pal(moby, 7, 0, 0x8);
                     }
                 }
@@ -761,15 +761,15 @@ void guard_alt_update_pal(u8 *moby)
         }
         break;
     case 24:
-        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - *(float *)(moby + 0x14)));
+        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - moby->position[0],
+                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - moby->position[1]));
         if (*(s32 *)(vars + 0x2A4) != 0) {
             moby_turn_toward_hero_pal(moby);
         }
         if (math_is_value_within_step_pal(moby, 1.0f) != 0) {
-            if (FastDiffRots(*(float *)(moby + 0xF8),
-                              fast_arc_tan(*(float *)(vars + 0x1F0) - *(float *)(moby + 0x10),
-                                            *(float *)(vars + 0x1F4) - *(float *)(moby + 0x14))) < 0.78539824f) {
+            if (FastDiffRots(moby->rot[2],
+                              fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
+                                            *(float *)(vars + 0x1F4) - moby->position[1])) < 0.78539824f) {
                 (*(s32 *)(vars + 0x26C))++;
                 moby_transform_joint_to_world(*(u8 **)(vars + 0x25C), 0, mat);
                 FastVecSub(vec, vars + 0x1F0, mat);
@@ -777,14 +777,14 @@ void guard_alt_update_pal(u8 *moby)
                 blast_projectile_spawn_pal(moby, vec, mat, 0, vars[0x34]);
             }
         }
-        if ((moby[0x60] & 2) && *(s32 *)(vars + 0x26C) > 0) {
+        if ((moby->anim_flags & 2) && *(s32 *)(vars + 0x26C) > 0) {
             s32 flag;
             moby_set_state(moby, 0x17, -1);
-            if (moby[0x43] != 6) {
+            if (moby->next_seq != 6) {
                 anim_start_blended_pal(moby, 6, 0, 0x8);
             }
             if (math_random_int_below(2) == 1) {
-                if (moby[0x43] != 7) {
+                if (moby->next_seq != 7) {
                     anim_start_blended_pal(moby, 7, 0, 0x8);
                 }
             }
@@ -794,8 +794,8 @@ void guard_alt_update_pal(u8 *moby)
         }
         break;
     case 22:
-        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - *(float *)(moby + 0x14)));
+        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - moby->position[0],
+                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - moby->position[1]));
         if (*(s32 *)(vars + 0x2A4) != 0) {
             moby_turn_toward_hero_pal(moby);
         }
@@ -808,47 +808,47 @@ void guard_alt_update_pal(u8 *moby)
         }
         break;
     case 23:
-        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - *(float *)(moby + 0x10),
-                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - *(float *)(moby + 0x14)));
+        moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(*(u8 **)(vars + 0x200) + 0x10) - moby->position[0],
+                                             *(float *)(*(u8 **)(vars + 0x200) + 0x14) - moby->position[1]));
         if (g_current_map_index[0] != 0x10) {
-            if (moby[0x60] & 2) {
+            if (moby->anim_flags & 2) {
                 moby_set_state(moby, 0x19, -1);
-                if (moby[0x43] != 4) {
+                if (moby->next_seq != 4) {
                     anim_start_blended_pal(moby, 4, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x2A8) != 0) {
                     moby_set_state(moby, 0x18, -1);
-                    if (moby[0x43] != 0x10) {
+                    if (moby->next_seq != 0x10) {
                         anim_start_blended_pal(moby, 0x10, 0, 0x11);
                     }
                 }
-                if (*(s32 *)(vars + 0x358) != 0 && vec_distance_xy(moby + 0x10, vars + 0x360) > 4.0f) {
+                if (*(s32 *)(vars + 0x358) != 0 && vec_distance_xy(moby->position, vars + 0x360) > 4.0f) {
                     moby_set_state(moby, 0x1D, -1);
-                    if (moby[0x43] != 3) {
+                    if (moby->next_seq != 3) {
                         anim_start_blended_pal(moby, 3, 0, 0x8);
                     }
                 }
             }
         } else {
-            if (*(u16 *)(moby + 0x96) >= 0xB5) {
+            if (moby->state_time >= 0xB5) {
                 moby_set_state(moby, 0x15, -1);
-                if (moby[0x43] != 5) {
+                if (moby->next_seq != 5) {
                     anim_start_blended_pal(moby, 5, 0, 0x8);
                 }
                 if (*(s32 *)(vars + 0x290) == 1) {
-                    if (moby[0x43] != 0xC) {
+                    if (moby->next_seq != 0xC) {
                         anim_start_blended_pal(moby, 0xC, 0, 0x8);
                     }
                 }
                 if (*(s32 *)(vars + 0x2A8) != 0) {
                     moby_set_state(moby, 0x18, -1);
-                    if (moby[0x43] != 0x10) {
+                    if (moby->next_seq != 0x10) {
                         anim_start_blended_pal(moby, 0x10, 0, 0x11);
                     }
                 }
             }
-            if (moby[0x60] & 2) {
-                if (moby[0x43] != 4) {
+            if (moby->anim_flags & 2) {
+                if (moby->next_seq != 4) {
                     anim_start_blended_pal(moby, 4, 0, 4);
                 }
             }

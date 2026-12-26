@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(u8 *a0, u8 a1, s32 a2);
 
@@ -23,14 +24,14 @@ extern u8 g_level_progress_flag_b NOT_SDA;
 /* Watches a few level counters and, once they pass their limits, switches on two one-time
    flags. */
 void level_update_progress_flags(u8 *moby) {
-    u8 *self = moby;
-    int state = self[0x20];
+    Moby *self = moby;
+    int state = self->state;
     int enabled;
 
     if (state != 1) {
         if (state < 2) {
             if (state == 0) {
-                self[0x30] = 0xFF;
+                self->update_dist = 0xFF;
                 g_creature_burst_count = 0;
                 moby_set_state(self, 1, -1);
             }

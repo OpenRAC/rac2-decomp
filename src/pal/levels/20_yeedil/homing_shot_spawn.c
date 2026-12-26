@@ -4,13 +4,13 @@
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_homing_shot_speed_scale __attribute__((sda));
 extern int g_homing_shot_spark_count __attribute__((sda));
 
-extern void *CreateMoby(int);
 extern void moby_init_child_from_parent(u8 *, u8 *);
 extern float math_random_angle(void);
 extern float math_random_float_range(float a, float b);
@@ -25,7 +25,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 
 char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction, char *target_pos, int travel_frames,
                         float speed) {
-    char *homing_shot;
+    Moby *homing_shot;
     char *state;
     char *dst;
     TI128 buf;
@@ -34,11 +34,11 @@ char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction,
     homing_shot = CreateMoby(0x12F7);
     if (homing_shot != 0) {
         moby_init_child_from_parent((u8 *)homing_shot, (u8 *)template);
-        dst = homing_shot + 0x10;
+        dst = homing_shot->position;
         qcopy(dst, position);
-        *(float *)(homing_shot + 0x2C) =
-            *(float *)(*(u32 *)(homing_shot + 0x24) + 0x24) * g_homing_shot_speed_scale;
-        state = *(char **)(homing_shot + 0x68);
+        homing_shot->scale =
+            *(float *)((u32)homing_shot->pclass + 0x24) * g_homing_shot_speed_scale;
+        state = homing_shot->pvars;
         qcopy(state, direction);
         *(float *)(state + 0x20) = speed;
         *(float *)(state + 0x24) = math_random_angle();

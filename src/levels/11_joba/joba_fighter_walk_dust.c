@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* A unit of its own for -frac2-keep-block-order (config/cflags.txt): retail keeps the
    frame-15 joint call behind the frame-5 one, reached by a jump. */
 
@@ -11,7 +13,6 @@ extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern float fast_arc_tan(float, float);
 extern int moby_step_at_own_position_factor(char *, float);
-extern void moby_transform_joint_to_world(char *, int, float *);
 extern void vec_random_direction(float *, float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
@@ -20,7 +21,7 @@ extern char *SpawnSpinningSparkParticle(float *, float, float, float, int, float
 /* Steps along the vector at +0xC0, weighted by the walk table at the animation frame, and
    turns toward the target; on frames 5 and 15 it scatters ten dust particles at a joint
    (3, then 2). A state change hands over to the shared handler instead. */
-void joba_fighter_walk_dust(char *obj, float *target)
+void joba_fighter_walk_dust(Moby *obj, float *target)
 {
     float offset[4], origin[4], half[4], velocity[4], pos[4];
     float frame, t, scale;
@@ -28,7 +29,7 @@ void joba_fighter_walk_dust(char *obj, float *target)
     short lifetime;
     char *particle, *data;
 
-    if (*(unsigned char *)(obj + 0x42) != *(unsigned char *)(obj + 0x43)) {
+    if (obj->seq != obj->next_seq) {
         moby_l01_turn_toward_target(obj, target);
         return;
     }
@@ -36,16 +37,16 @@ void joba_fighter_walk_dust(char *obj, float *target)
     index = FloatToInt(frame);
     next = index + 1;
     t = IntToFloat(index);
-    FastVecScale((char *)offset, obj + 0xC0, g_fighter_dust_scale_curve[index] + (g_fighter_dust_scale_curve[next] - g_fighter_dust_scale_curve[index]) * (frame - t));
-    FastVecAdd(obj + 0x10, (char *)offset, obj + 0x10);
-    moby_step_at_own_position_factor(obj, fast_arc_tan(target[0] - *(float *)(obj + 0x10), target[1] - *(float *)(obj + 0x14)));
+    FastVecScale((char *)offset, obj->rot_rows, g_fighter_dust_scale_curve[index] + (g_fighter_dust_scale_curve[next] - g_fighter_dust_scale_curve[index]) * (frame - t));
+    FastVecAdd(obj->position, (char *)offset, obj->position);
+    moby_step_at_own_position_factor(obj, fast_arc_tan(target[0] - obj->position[0], target[1] - obj->position[1]));
     if (index == 5 || index == 15) {
         if (index == 5) {
             moby_transform_joint_to_world(obj, 3, origin);
         } else {
             moby_transform_joint_to_world(obj, 2, origin);
         }
-        FastVecScale((char *)half, obj + 0xC0, 0.5f);
+        FastVecScale((char *)half, obj->rot_rows, 0.5f);
         FastVecAdd((char *)origin, (char *)origin, (char *)half);
         origin[2] -= 0.2f;
         lifetime = 60;

@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef float f32;
+#include "common.h"
+#include "structs/moby.h"
+
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -33,22 +32,22 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int,
 /* Updates an enemy that loses health over time, and makes a small explosion and removes it when its health runs out. */
 void decaying_enemy_update(char *a0)
 {
-    char *self = a0;
+    Moby *self = a0;
     char *ctl;
     unsigned char state;
     char *child;
-    char *obj;
+    Moby *obj;
     f32 vec[4];
     f32 tmp1[4];
     f32 tmp2[4];
     f32 scale;
 
-    ctl = *(char **)(self + 0x68);
-    state = *(unsigned char *)(self + 0x20);
+    ctl = self->pvars;
+    state = self->state;
     switch (state) {
     case 0:
         level_list_add_key((ObjectView *)self);
-        *(unsigned char *)(self + 0x20) = 1;
+        self->state = 1;
     case 1:
         gfx_update_color_fade(self, ctl + 0x50);
         child = (char *)moby_get_hit(self, 1, 0);
@@ -58,7 +57,7 @@ void decaying_enemy_update(char *a0)
             scale = *(f32 *)(child + 0x2C);
             if (*(f32 *)(ctl + 0xF8) != 0.0f) {
                 obj = *(char **)(child + 0x20);
-                if (obj != 0 && *(short *)(self + 0xAA) == *(short *)(obj + 0xAA))
+                if (obj != 0 && self->oclass == obj->oclass)
                     *(f32 *)(child + 0x2C) = scale * *(f32 *)(ctl + 0xF8);
             }
         } else {
@@ -69,23 +68,23 @@ void decaying_enemy_update(char *a0)
                 *(f32 *)(child + 0x2C) = scale;
                 if (*(f32 *)(ctl + 0xF8) != 0.0f) {
                     obj = *(char **)(child + 0x20);
-                    if (obj != 0 && *(short *)(self + 0xAA) == *(short *)(obj + 0xAA))
+                    if (obj != 0 && self->oclass == obj->oclass)
                         *(f32 *)(child + 0x2C) = scale * *(f32 *)(ctl + 0xF8);
                 }
             }
         }
         scale = moby_update_aim_target_strength(self, child);
-        *(unsigned char *)(self + 0xA8) = 0xFF;
+        self->hit_slot = 0xFF;
         *(f32 *)(ctl + 0x20) -= scale;
         part_spawn_damage_debris(self, ctl + 0x100, ctl + 0x20);
         if (*(f32 *)(ctl + 0x20) <= 0.0f) {
             {
             f32 *v = vec;
-            *(TI128 *)v = *(TI128 *)(self + 0x10);
+            *(TI128 *)v = *(TI128 *)self->position;
             }
-            vec_scale_to_length(tmp2, self + 0xD0, -2.0f);
+            vec_scale_to_length(tmp2, self->rot_rows[1], -2.0f);
             FastVecAdd(vec, tmp2, vec);
-            vec_scale_to_length(tmp1, self + 0xC0, 1.5f);
+            vec_scale_to_length(tmp1, self->rot_rows, 1.5f);
             FastVecAdd(vec, tmp1, vec);
             SpawnExplosion(vec, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0,
                           0.75f, 20.0f);

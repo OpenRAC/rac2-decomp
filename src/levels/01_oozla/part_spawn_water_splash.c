@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 #include "common.h"
@@ -20,18 +21,18 @@ extern float g_water_l01_height[];
 
 /* Same body as func_L01_003B4200, with this function's own callees. */
 /* Makes a small water splash with bubbles and drops. It will not repeat for a few frames. */
-void part_spawn_water_splash(char *moby, int bubbles, int drops, int splash)
+void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
 {
     float velocity[4], position[4];
     float height, angle, radius, size;
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
     if (g_oozla_intro_stage - *(int *)(state + 0x6C) < 11)
         return;
     height = level_get_water_height();
     if (splash) {
-        *(OozlaQuad *)velocity = *(OozlaQuad *)(moby + 0x10);
+        *(OozlaQuad *)velocity = *(OozlaQuad *)moby->position;
         velocity[2] = height;
         effect = moby_spawn_scaled_effect(velocity, 2.25f);
         if (effect)
@@ -41,8 +42,8 @@ void part_spawn_water_splash(char *moby, int bubbles, int drops, int splash)
       i = bubbles;
       do {
         --i;
-        velocity[0] = *(float *)(moby + 0x10) + math_random_float_range(-0.3f, 0.3f);
-        velocity[1] = *(float *)(moby + 0x14) + math_random_float_range(-0.3f, 0.3f);
+        velocity[0] = moby->position[0] + math_random_float_range(-0.3f, 0.3f);
+        velocity[1] = moby->position[1] + math_random_float_range(-0.3f, 0.3f);
         velocity[2] = height;
         size = math_random_float_range(0.3f, 0.6f);
         type = ((math_random_int_below(6) + 20) << 24) | 0x5060;
@@ -58,8 +59,8 @@ void part_spawn_water_splash(char *moby, int bubbles, int drops, int splash)
         velocity[0] = FastCos(angle) * radius;
         velocity[1] = FastSin(angle) * radius;
         velocity[2] = math_random_float_range(0.0500000045f, 0.13333334f);
-        position[0] = *(float *)(moby + 0x10) + velocity[0] * 8.0f;
-        position[1] = *(float *)(moby + 0x14) + velocity[0] * 8.0f;
+        position[0] = moby->position[0] + velocity[0] * 8.0f;
+        position[1] = moby->position[1] + velocity[0] * 8.0f;
         position[2] = height - math_random_float_range(0.0f, 0.2f);
         type = math_random_int_below(2);
         lifetime = math_random_int_range(90, 120);

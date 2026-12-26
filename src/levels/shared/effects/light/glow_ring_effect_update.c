@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Glow ring: four pulsing sprites along the actor's facing (no lift). */
 extern unsigned char g_glow_ring_effect_away_point[];
 extern void FastVecSub(float *, void *, float *);
@@ -16,17 +17,17 @@ typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } G
 /* Draws four fading sprites in a row just beyond the object on the line from a reference point
    (probably the camera), 0.1 units apart. Each sprite's angle advances at its own rate and wraps
    at 255, and its color pulses as its own countdown from 255 runs. */
-void glow_ring_effect_update(unsigned char *object)
+void glow_ring_effect_update(Moby *object)
 {
-    GlowState *state = *(GlowState **)(object + 0x68);
+    GlowState *state = object->pvars;
     float sprite_position[4];
     float sprite_step[4];
     int i;
 
-    FastVecSub(sprite_position, g_glow_ring_effect_away_point, (float *)(object + 0x10));
+    FastVecSub(sprite_position, g_glow_ring_effect_away_point, object->position);
     vec_scale_to_length(sprite_position, sprite_position, -0.3f);
     vec_scale_to_length(sprite_step, sprite_position, 0.1f);
-    FastVecAdd(sprite_position, sprite_position, (float *)(object + 0x10));
+    FastVecAdd(sprite_position, sprite_position, object->position);
 
     for (i = 0; i < 4; i++) {
         float v = state->phase[i] + state->rate[i];

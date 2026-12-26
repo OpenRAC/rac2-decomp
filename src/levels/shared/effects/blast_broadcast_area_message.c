@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float v[4];
@@ -22,7 +23,7 @@ extern void ref_L00_003B3AF8_00(void *, void *);
 
 /* Broadcasts an area message from the object, then hands the object to every kind-0x13
    object of the list within the same radius. */
-void blast_broadcast_area_message(char *object)
+void blast_broadcast_area_message(Moby *object)
 {
     AreaMessage msg;
     char *cursor;
@@ -32,12 +33,12 @@ void blast_broadcast_area_message(char *object)
         msg.flags = 0x10000;
         msg.kind = 8;
         msg.sub = 0;
-        msg.id = *(u16 *)(object + 0xAA);
+        msg.id = (u16)object->oclass;
         msg.arg1C = 0;
         vec_clear_128(&msg);
         msg.v[3] = 5627.9248f;
         msg.arg20 = 0;
-        coll_process_hit(object + 0x10, g_blast_message_radius, 0, g_hero_moby[0], &msg);
+        coll_process_hit(object->position, g_blast_message_radius, 0, g_hero_moby[0], &msg);
         if (g_frame_l00_counter & 1) {
             cursor = g_moby_l00_list_head;
             while (cursor) {
@@ -46,7 +47,7 @@ void blast_broadcast_area_message(char *object)
                 if (kind == 0xfd) return;
                 if (cursor && *(char **)(cursor + 0x24) &&
                     *(short *)(*(char **)(cursor + 0x24) + 0x46) == 0x13) {
-                    if (fast_vec_dist(cursor + 0x10, object + 0x10) < g_blast_message_radius)
+                    if (fast_vec_dist(cursor + 0x10, object->position) < g_blast_message_radius)
                         ref_L00_003B3AF8_00(cursor, object);
                 }
                 cursor = *(char **)(cursor + 0x28);

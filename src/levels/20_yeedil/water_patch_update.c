@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 prefix[0x1830];
@@ -44,7 +45,7 @@ typedef struct {
 } WaterContext;
 
 /* Runs a patch of water (moby class 4685). It builds and draws the water tiles and turns on the objects linked to it. */
-void water_patch_update(u8 *object)
+void water_patch_update(Moby *object)
 {
     WaterContext context;
     u8 *state;
@@ -58,7 +59,7 @@ void water_patch_update(u8 *object)
         controller[0x20] != 0xFE && controller[0x20] != 0xFD &&
         g_hero_state.state == 0x31)
         return;
-    state = *(u8 **)(object + 0x68);
+    state = object->pvars;
     if (state == 0)
         return;
     count = 1;
@@ -78,7 +79,7 @@ void water_patch_update(u8 *object)
     context.owner = object;
     context.draw = level_start_fixed_effect;
     context.enqueue = gfx_add_draw_callback_third;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         water_init_object((u8 *)&context);
         water_add_splash_entry((u32)object, *(float *)(state + 0x28));

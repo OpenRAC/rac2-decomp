@@ -2,6 +2,7 @@
  * 0x2F55-0x2F59 become 0xE7A-0xE7E, the hit timer's length is scaled to 50 Hz, the counter is set
  * just before its loop, and the 1/60 frame step becomes 1/50. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     float position[4];
@@ -74,10 +75,10 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char
 }
 
 /* Draws the status gauge and updates its swizzled palette. */
-void hud_draw_health_gauge_pal(char *object)
+void hud_draw_health_gauge_pal(Moby *object)
 {
     char text[16];
-    Hud *state = *(Hud **)(object + 0x68);
+    Hud *state = object->pvars;
     unsigned long test, alpha;
     unsigned long tex;
     float delta, angle;

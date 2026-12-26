@@ -1,6 +1,7 @@
 /* func_PAL_L22_00400420, the PAL copy of func_L22_003FBBF0: the same C, where the slots'
    initial value is an int scaled for 50 Hz, computed in a count-up loop. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI __attribute__((mode(TI)));
 typedef struct {
@@ -25,8 +26,8 @@ extern void FastVecCross(void *, void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* Initialize the particle slots and their direction tables. */
-void part_init_effect_slots_pal(u8 * obj) {
-    Controller * vars = *(Controller **)(obj + 0x68);
+void part_init_effect_slots_pal(Moby *obj) {
+    Controller * vars = obj->pvars;
     int i;
     float angle, pitch;
 
@@ -35,16 +36,16 @@ void part_init_effect_slots_pal(u8 * obj) {
         vars->initialValues[i] = ((s32)(ref_L22_003FBBF0_00) * 5 + 2) / 6;
     for (i = 7; i >= 0; i--) vars->particles[i] = 0;
     if (g_effect_owner_moby == 0) {
-        u8 * axis_x = obj + 0xC0, *axis_y, *axis_z = obj + 0xE0;
+        u8 * axis_x = obj->rot_rows, *axis_y, *axis_z = obj->rot_rows[2];
         u8 * anchors, *anchor_axes;
-        euler_rotation_basis(axis_x, obj + 0xF0);
+        euler_rotation_basis(axis_x, obj->rot);
         g_effect_owner_moby = obj;
-        obj[0x30] = 255;
+        obj->update_dist = 255;
         anchors = g_effect_anchor_table;
         vec_scale_to_length(anchors, axis_x, g_effect_anchor_init_length);
         anchor_axes = g_effect_anchor_axes;
         *(TI *)anchor_axes = *(TI *)axis_z;
-        axis_y = obj + 0xD0;
+        axis_y = obj->rot_rows[1];
         vec_scale_to_length(anchors + 0x10, axis_y, g_effect_anchor_init_length);
         *(TI *)(anchor_axes + 0x10) = *(TI *)axis_x;
         vec_scale_to_length(anchors + 0x20, axis_z, g_effect_anchor_init_length);

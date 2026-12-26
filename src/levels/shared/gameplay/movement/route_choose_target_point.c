@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_compute_opposite_points(u8 *, void *, void *);
 extern s32 route_check_points(u32, u8 *, u8 *);
@@ -8,11 +9,11 @@ extern f32 coll_probe_ground_height_below(void *, s32, f32);
 extern u8 g_hero_position[];
 
 /* Picks one of two candidate points near the object's route and writes it to output, raised a little off the ground. */
-void route_choose_target_point(u8 *object, void *unused, f32 *output)
+void route_choose_target_point(Moby *object, void *unused, f32 *output)
 {
     f32 first[4] __attribute__((aligned(16)));
     f32 second[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(object + 0x68);
+    u8 *vars = object->pvars;
     s32 region;
     f32 distance;
     moby_compute_opposite_points(object, first, second);

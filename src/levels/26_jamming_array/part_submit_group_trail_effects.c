@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
 
 extern u8 *g_entity_base __attribute__((sda));
 
@@ -29,7 +27,7 @@ extern void part_draw_trail_ribbon(void *, int, void *, void *, int, int, int, i
    D_L26_001B047C. */
 void part_submit_group_trail_effects(u8 *object) {
     u16 *groupIds;
-    u8 *entity;
+    Moby *entity;
     u8 *state;
 
     for (groupIds = g_trail_group_id_lists[object[0x21]];
@@ -39,7 +37,7 @@ void part_submit_group_trail_effects(u8 *object) {
         entity = D_L26_001B1C1C_1[0] + ((*groupIds & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        state = *(u8 **)(entity + 0x68);
+        state = entity->pvars;
         part_draw_trail_ribbon(g_trail_ribbon_template, 6, state + 0x80, state + 0x100, *(int *)(state + 0x194),
                       *(int *)(state + 0x190), g_trail_effect_word_a, g_trail_effect_word_b, *(float *)(state + 0x198));
     }
@@ -73,17 +71,17 @@ extern void group_destroy_attached_parts(char *, char *);
 
 /* Sets up a flying creature on its first frame. Each frame after that it reacts to the hero being
    close, updates its movement and returns 1 once it is finished and should be removed. */
-int flying_creature_update_state(unsigned char *object) {
-    char *private = *(char **)(object + 0x68);
+int flying_creature_update_state(Moby *object) {
+    char *private = object->pvars;
     float height;
     float turn;
-    if (object[0x20] == 0) {
+    if (object->state == 0) {
         *(int *)(private + 0x98) = 3;
         *(float *)(private + 0x80) = 1.0f;
         private[0x60] = 7;
         *(float *)(private + 0x84) = 0.8f;
         *(float *)(private + 0x8C) = 0.15f;
-        height = gravity_get_center_distance((char *)object + 0x10) - 1.5f;
+        height = gravity_get_center_distance(object->position) - 1.5f;
         turn = g_flying_creature_turn_degrees;
         *(float *)(private + 0x100) = 1.0f;
         turn *= 0.017453294f;
@@ -98,23 +96,23 @@ int flying_creature_update_state(unsigned char *object) {
         *(unsigned short *)(private + 0x1E2) = g_flying_creature_value_a;
         *(unsigned short *)(private + 0x1E4) = g_flying_creature_value_b;
         private[0x2E] = 1;
-        *(unsigned short *)(object + 0x34) |= 0x100;
+        object->flags |= 0x100;
         if (*(float *)(private + 0x20) == 0.0f) {
             *(short *)(private + 0x24) = 3;
             *(float *)(private + 0x20) = 3.0f;
         }
         enemy_spawn_child_parts((char *)object, (char **)(private + 0x270), 0, 2);
         moby_set_state(object, 1, 0);
-        if (object[0x43]) anim_start_blended(object, 0, 0, 0);
+        if (object->next_seq) anim_start_blended(object, 0, 0, 0);
     }
-    if (object[0x31] && fast_vec_dist(object + 0x10, g_hero_l26_origin) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_hero_l26_origin) < 24.0f) {
         moby_update_ground_check(object);
-        object[0x6F] = 0x16;
+        object->shadow_range = 0x16;
     }
     if (moby_apply_damage_to_object(object, private + 0x50, 0)) moby_l26_set_group_alert_flag(object);
     *(short *)(private + 0x224) = weapon_select_aim_target(object, *(int *)(private + 0x210), 0, 0, 16.0f, 0.0f);
-    matrix_from_basis_rows(private + 0x230, object + 0xC0);
-    gravity_get_up_direction((char *)object + 0x10, private + 0x260, 0);
+    matrix_from_basis_rows(private + 0x230, object->rot_rows);
+    gravity_get_up_direction(object->position, private + 0x260, 0);
     if ((unsigned char)private[0x2E] == 2) {
         group_destroy_attached_parts((char *)object, private + 0x270);
         return 1;

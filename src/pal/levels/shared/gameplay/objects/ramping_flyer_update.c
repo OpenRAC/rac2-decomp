@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern f32 g_flyer_ramp_start __attribute__((sda));
 extern f32 g_flyer_ramp_end __attribute__((sda));
 extern f32 g_flyer_l22_speed __attribute__((sda));
@@ -20,9 +21,9 @@ extern void DeleteMoby(void *);
  * slot of kind 0xFE/0xFD) or points it along the level's direction vector and stores
  * the turn it must make plus the angle it turns at. */
 void ramping_flyer_update_pal(u8 *moby) {
-    u8 *obj = moby;
-    u8 *vars = *(u8 **)(obj + 0x68);
-    u8 *class_data = *(u8 **)(obj + 0x24);
+    Moby *obj = moby;
+    u8 *vars = obj->pvars;
+    u8 *class_data = obj->pclass;
     u8 *slot;
     u8 *dst;
     u8 *buf;
@@ -30,14 +31,14 @@ void ramping_flyer_update_pal(u8 *moby) {
     f32 dist;
     f32 x, y, z, angle, scale, control_speed;
 
-    *(f32 *)(obj + 0x2C) = *(f32 *)(class_data + 0x24)
+    obj->scale = *(f32 *)(class_data + 0x24)
         * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * *(f32 *)(vars + 0x18));
     slot = *(u8 **)(vars + 0x10);
     if (slot == 0 || *(u8 *)(slot + 0x20) == 0xFE || *(u8 *)(slot + 0x20) == 0xFD) {
         DeleteMoby(obj);
         return;
     }
-    dst = obj + 0x10;
+    dst = obj->position;
     control_speed = g_flyer_l22_speed;
     x = g_flyer_offset_x;
     y = g_flyer_offset_y;
@@ -50,11 +51,11 @@ void ramping_flyer_update_pal(u8 *moby) {
     buf = (u8 *)(offset + 4);
     FastVecAdd(buf, (u8 *)offset, g_camera_l22_position);
     qcopy(dst, buf);
-    *(f32 *)(obj + 0xF8) = fast_arc_tan(*(f32 *)(vars + 0x0) - *(f32 *)(obj + 0x10),
-                                         *(f32 *)(vars + 0x4) - *(f32 *)(obj + 0x14));
+    obj->rot[2] = fast_arc_tan(*(f32 *)(vars + 0x0) - obj->position[0],
+                                         *(f32 *)(vars + 0x4) - obj->position[1]);
     dist = vec_distance_xy(dst, vars);
-    angle = -fast_arc_tan(dist, *(f32 *)(vars + 0x8) - *(f32 *)(obj + 0x18));
+    angle = -fast_arc_tan(dist, *(f32 *)(vars + 0x8) - obj->position[2]);
     scale = g_flyer_scale;
-    *(f32 *)(obj + 0xF4) = angle;
-    *(f32 *)(obj + 0xF0) = FastAddRotations(*(f32 *)(obj + 0xF0), scale * 0.0003490659f);
+    obj->rot[1] = angle;
+    obj->rot[0] = FastAddRotations(obj->rot[0], scale * 0.0003490659f);
 }

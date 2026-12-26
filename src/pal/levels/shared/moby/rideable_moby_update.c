@@ -20,6 +20,7 @@
  *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; f32 f[4]; } RideVector __attribute__((aligned(16)));
@@ -134,7 +135,6 @@ extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void make_hit_descriptor(f32, void *, void *, s32, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern s32 coll_process_triangles(void *, f32);
 extern s32 coll_test_point(void *, s32, void *, f32);
@@ -262,7 +262,7 @@ void rideable_moby_update_pal(RideMoby *moby)
     s32 fire;
     RideVars *vars;
     u8 *hit;
-    u8 *other;
+    Moby *other;
 
     vars = (RideVars *)moby->x68;
     if (fast_dec_byte_timer((u8 *)vars + 0x8B) != 0) {
@@ -272,7 +272,7 @@ void rideable_moby_update_pal(RideMoby *moby)
         moby->pos.f[2] = vars->x58;
         hit = moby_get_hit(moby, 1, 0);
         if (hit != 0 && (other = *(u8 **)(hit + 0x20)) != 0) {
-            s16 kind = *(s16 *)(other + 0xAA);
+            s16 kind = other->oclass;
             if (kind != 0x85C && kind != 0x942 && kind != MOBY_CLASS_MUTANT_SANDFLY) {
                 if (other != vars->xA0 || vars->x8B == 0) {
                     vars->x97 = 0xD2;

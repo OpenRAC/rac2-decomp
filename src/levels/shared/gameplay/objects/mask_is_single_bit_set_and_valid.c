@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef float f32;
 
 /* func_L22_003C9880: the level's pulse settings, read as {low, high} pairs.  A pair's
  * first word is a plain small-data symbol (one instruction, so it can take a call's
@@ -88,16 +86,16 @@ int mask_is_single_bit_set_and_valid(f32 maskValue) {
 
 /* shared native body of family cbc1388ebe801e68 */
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. */
-void anim_start_slot(u8 *moby, int slot) {
-    u8 *animState = g_music_stream_state;
-    u8 *vars = *(u8 **)(moby + 104);
+void anim_start_slot(Moby *moby, int slot) {
+    Moby *animState = g_music_stream_state;
+    u8 *vars = moby->pvars;
     int bit;
-    if (*(int *)(animState + 104) != 0) return;
-    if (*(int *)(animState + 36) != -1) return;
+    if ((int)animState->pvars != 0) return;
+    if ((int)animState->pclass != -1) return;
     if (slot == *(int *)(vars + 1256)) return;
     bit = 1 << slot;
-    { u8 *entry = vars + slot * 4; *(int *)(animState + 36) = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
-    *(int *)(animState + 40) = 0;
+    { u8 *entry = vars + slot * 4; *(int *)&animState->pclass = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
+    *(int *)&animState->next = 0;
     *(int *)(vars + 1256) = slot;
     *(int *)(vars + 1252) = 1800;
     *(int *)(vars + 1248) |= bit;
@@ -105,7 +103,7 @@ void anim_start_slot(u8 *moby, int slot) {
 
 extern int math_random_int_below(int a0);
 
-extern void anim_start_free_slot_in_range(u8 *a0, int a1, int a2);
+extern void anim_start_free_slot_in_range(Moby *a0, int a1, int a2);
 
 /* Arm one animation slot in the range [a1, a2]: a random slot of the range is
  * tried first and the next one after it, wrapping around, until a free slot
@@ -114,8 +112,8 @@ extern void anim_start_free_slot_in_range(u8 *a0, int a1, int a2);
  *
  * The mask lives in the controller at +0x4E0 of the object at +0x68.
  */
-void anim_start_free_slot_in_range(u8 *moby, int first, int last) {
-    u8 *ctl = *(u8 **)(moby + 0x68);
+void anim_start_free_slot_in_range(Moby *moby, int first, int last) {
+    u8 *ctl = moby->pvars;
     int count;
     int offset;
     int i;
@@ -147,12 +145,12 @@ void anim_start_free_slot_in_range(u8 *moby, int first, int last) {
  * emits a comparison chain, and the third label is what makes it build the decision tree
  * (`beq` on the high case, then an `slti` guard on the range, then `bne` on the low one). */
 /* Returns a float setting from the object's private data, picked by the object's class. */
-f32 moby_get_class_setting_value(u8 *moby) {
-    switch (*(short *)(moby + 0xAA)) {
-    case 0xE3A /* moby class 3642 */: return *(f32 *)(*(u8 **)(moby + 0x68) + 0x2C);
-    case 0xE3B /* moby class 3643 */: return *(f32 *)(*(u8 **)(moby + 0x68) + 0x44);
+f32 moby_get_class_setting_value(Moby *moby) {
+    switch (moby->oclass) {
+    case 0xE3A /* moby class 3642 */: return *(f32 *)(moby->pvars + 0x2C);
+    case 0xE3B /* moby class 3643 */: return *(f32 *)(moby->pvars + 0x44);
     case 0xE3C /* moby class 3644 */:
-    default: return *(f32 *)(*(u8 **)(moby + 0x68) + 0x44);
+    default: return *(f32 *)(moby->pvars + 0x44);
     }
 }
 
@@ -180,21 +178,21 @@ extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, 
  * the controller's counter also drives the byte at +0x23 (a 127/40 ramp). */
 /* Per-frame update for moby class 1427: rescales the object, fades it in with a timer, places an effect on it and removes it when the timer ends. */
 void fading_scaled_moby_update(u8 *moby) {
-    u8 *obj = moby;
-    u8 *sub = *(u8 **)(obj + 0x24);
-    u8 *ctl = *(u8 **)(obj + 0x68);
+    Moby *obj = moby;
+    u8 *sub = obj->pclass;
+    u8 *ctl = obj->pvars;
     u8 *resident;
     f32 v;
     int n;
 
-    v = *(f32 *)(obj + 0x2C) / *(f32 *)(sub + 0x24) * 0.5f;
+    v = obj->scale / *(f32 *)(sub + 0x24) * 0.5f;
     v += *(f32 *)(ctl + 0x0);
-    *(f32 *)(obj + 0x2C) = v + v;
-    *(f32 *)(obj + 0x2C) = *(f32 *)(obj + 0x2C) * *(f32 *)(sub + 0x24);
+    obj->scale = v + v;
+    obj->scale = obj->scale * *(f32 *)(sub + 0x24);
     n = *(int *)(ctl + 0x8);
-    if (n < 0x28) *(u8 *)(obj + 0x23) = n * 127 / 40;
+    if (n < 0x28) obj->alpha = n * 127 / 40;
     resident = g_hero_state;
-    coll_sweep_from_object(*(void **)(resident + 0x2290), obj + 0x10, 0x30000, v,
+    coll_sweep_from_object(*(void **)(resident + 0x2290), obj->position, 0x30000, v,
                   (f32)FloatToInt(*(f32 *)(ctl + 0xC)), 1.0f, 0, 1, 0);
     if (fast_dec_word_timer(ctl + 0x8))
         DeleteMoby(obj);
@@ -207,16 +205,16 @@ void fading_scaled_moby_update(u8 *moby) {
  * lets cse derive the first one from the position address the distance call
  * took (`addiu $a0,$s1,-0x80`) and rebuild the second, as retail does. */
 /* Per-frame update for moby class 2489: sets up four flickering lanes, reacts to the player being near, throws sparks and pulses its colour. */
-void spark_lane_update(u8 *obj)
+void spark_lane_update(Moby *obj)
 {
-    u8 *ctl = *(u8 **)(obj + 0x68);
-    int state = obj[0x20];
+    u8 *ctl = obj->pvars;
+    int state = obj->state;
     int i;
 
     switch (state) {
     case 0:
         moby_set_state(obj, 1, -1);
-        *(short *)(obj + 0x32) = 255;
+        obj->draw_dist = 255;
         {
             float *offset, *rate, *radius;
             i = 0;
@@ -234,7 +232,7 @@ void spark_lane_update(u8 *obj)
         u8 *player;
         SubtitleHistory *history;
 
-        if (fast_vec_dist(g_hero_state + 0x80, obj + 0x10) < 3.0f)
+        if (fast_vec_dist(g_hero_state + 0x80, obj->position) < 3.0f)
             g_hero_action_float_param[0] = *(float *)ctl;
         player = g_hero_state;
         if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
@@ -267,21 +265,21 @@ void spark_lane_update(u8 *obj)
                 }
             }
         }
-        if (FastVecDot(obj + 0xE0, g_hero_state + 0x2C0) < -0.6f) {
+        if (FastVecDot(obj->rot_rows[2], g_hero_state + 0x2C0) < -0.6f) {
             spark_emit_random((char *)obj);
             gfx_add_draw_callback_first(spark_lane_draw, obj);
         }
         break;
     }
     }
-    if (obj[0x31]) {
+    if (obj->in_view) {
         float f;
         *(float *)(ctl + 4) = FastAddRotations(*(float *)(ctl + 4),
                                             g_spark_angle_scale[0] * 0.0002908882452175021f);
         f = FastSin(*(float *)(ctl + 4));
         f = f * f;
         f = f * f;
-        *(int *)(obj + 0x78) = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], f * f);
+        obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], f * f);
     }
 }
 
@@ -308,7 +306,7 @@ extern void DeleteMoby(void *object);
 
 /* Blows the object up: plays a random sound, adds an effect and a burst of sparks, then removes it. */
 void moby_explode(u8 *moby, int a1, int a2) {
-    u8 *obj = moby;
+    Moby *obj = moby;
     void *target;
     int soundBase;
     int soundId;
@@ -317,7 +315,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
     target = moby_get_hit(moby, -1, 0);
     if (target == 0)
         return;
-    if (*(short *)(obj + 0xAA) == 0x1213 /* moby class 4627 */) {
+    if (obj->oclass == 0x1213 /* moby class 4627 */) {
         soundBase = 0xB;
         soundId = 0xF7F;
     } else {
@@ -325,7 +323,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
         soundId = 0xE0B;
     }
     snd_play_from_class_bank(soundBase + math_random_int_below(3), 0, obj, soundId);
-    part_spawn_explosion_with_sparks(obj, obj + 0x10, -1, 2.0f, 13.0f);
+    part_spawn_explosion_with_sparks(obj, obj->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, obj);
     vec_scale_to_length(offset, target + 0x10, 0.23333335f);
     part_spawn_masked_debris(obj, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
@@ -335,10 +333,10 @@ void moby_explode(u8 *moby, int a1, int a2) {
 extern void moby_explode(u8 *a0, int a1, int a2);
 
 /* Runs the explosion routine for the object and makes it fully visible. */
-void moby_trigger_explosion(u8 *moby) {
-    int vars = *(int *)(moby + 0x68);
+void moby_trigger_explosion(Moby *moby) {
+    int vars = (int)moby->pvars;
     moby_explode(moby, vars, vars);
-    *(u8 *)(moby + 0x30) = 0xFF;
+    moby->update_dist = 0xFF;
 }
 
 /* func_L22_003F45D8 is in L22_003F45D8-g8.c. */

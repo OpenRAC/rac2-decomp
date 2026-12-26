@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L03_003E26C8 reads the starting timer through $gp, and its float tests branch to the
    label on the mtc1 hazard nop: a -G8 unit of its own with -frac2-hazard-labels. */
@@ -48,8 +49,8 @@ extern void path_puzzle_choose_next_node(u8 *);
    0.5, or above -0.1 when none of the node's components is zero); then sets the orientation
    from the angles at +0xF0, builds the path (func_L03_003E2968, func_L03_003E2C08) and the
    choice list, and starts the walk at node 0 with the starting timer. */
-void InitializePathPuzzle(u8 *moby) {
-    PuzzlePath *path_state = *(PuzzlePath **)(moby + 0x68);
+void InitializePathPuzzle(Moby *moby) {
+    PuzzlePath *path_state = moby->pvars;
     u8 *position;
     u8 *rotation;
     PuzzleNode *node;
@@ -61,8 +62,8 @@ void InitializePathPuzzle(u8 *moby) {
         path_state->facing[k] = 255;
     }
     path_state->facing[14] = 255;
-    rotation = moby + 0xC0;
-    position = moby + 0xF0;
+    rotation = moby->rot_rows;
+    position = moby->rot;
 
     for (row = 0; row < 14; row++)
         for (col = 0; col < 6; col++)

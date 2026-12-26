@@ -1,10 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L11_0045EBA0, the PAL copy of func_L11_00458F90: the same C, where scale func_00283CF0(D_L11_001B1FDC / frame_time). */
 
 
-typedef unsigned char u8;
 typedef int TI128 __attribute__((mode(TI)));
-extern void *CreateMoby(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern int FloatToInt(float);
@@ -17,29 +17,29 @@ extern float g_spark_duration __attribute__((sda));
 
 /* Same body as func_L02_004216F0, minus the final call; this level's own data. */
 u8 *joba_spark_create_pal(u8 *position, int owner, u8 *direction, float strength) {
-    u8 *spark = CreateMoby(0xE2D);
+    Moby *spark = CreateMoby(0xE2D);
     u8 *vars;
     int frame_count;
     float frame_time;
 
     if (spark != 0) {
-        *(u8 *)(spark + 0x20) = 0;
-        *(u8 *)(spark + 0x30) = 0xFF;
+        spark->state = 0;
+        spark->update_dist = 0xFF;
         frame_time = g_spark_frame_time_scale * 0.020000001f;
-        vars = *(u8 **)(spark + 0x68);
+        vars = spark->pvars;
         *(float *)(vars + 0x64) = strength;
         vec_scale_to_length(vars + 0x40, direction, frame_time);
-        *(TI128 *)(spark + 0x10) = *(TI128 *)position;
-        *(TI128 *)(spark + 0xC0) = *(TI128 *)(vars + 0x40);
-        FastVecCross(spark + 0xD0, spark + 0xC0, g_hero_state_block);
-        vec_scale_to_length(spark + 0xD0, spark + 0xD0, -1.0f);
-        FastVecCross(spark + 0xE0, spark + 0xD0, spark + 0xC0);
+        *(TI128 *)spark->position = *(TI128 *)position;
+        *(TI128 *)spark->rot_rows = *(TI128 *)(vars + 0x40);
+        FastVecCross(spark->rot_rows[1], spark->rot_rows, g_hero_state_block);
+        vec_scale_to_length(spark->rot_rows[1], spark->rot_rows[1], -1.0f);
+        FastVecCross(spark->rot_rows[2], spark->rot_rows[1], spark->rot_rows);
         frame_time = g_spark_frame_time_scale * 0.020000001f;
         frame_count = (((int)(FloatToInt(g_spark_duration / frame_time)) * 5 + 2) / 6);
         *(int *)(vars + 0x58) = frame_count;
         *(float *)(vars + 0x5C) = 1.0f / IntToFloat(frame_count);
         *(int *)(vars + 0x50) = owner;
-        *(u8 *)(spark + 0x20) = 0;
+        spark->state = 0;
         *(float *)(vars + 0x60) = g_spark_create_speed;
         moby_rebuild_frame_from_transform(spark);
     }

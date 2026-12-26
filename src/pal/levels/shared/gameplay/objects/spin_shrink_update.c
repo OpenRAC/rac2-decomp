@@ -3,6 +3,7 @@
    spin becomes 37 frames (46 becomes 38, 1/45 becomes 1/37), the rotation rates scale by 6/5 and
    ref_L22_003FC870_01 by 1.2. */
 #include "common.h"
+#include "structs/moby.h"
 extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -33,8 +34,8 @@ extern u8 * ref_L22_003FC870_09;
 extern void part_emit_spray_burst_pal(void *, void *, int, int);
 
 /* Updates a spinning-and-shrinking effect moby: spins and scales its matrix, sprays sparks, follows the hero or its target, and occasionally nudges itself out of walls (PAL: 50 Hz timings). */
-void spin_shrink_update_pal(u8 *obj) {
-    u8 *ctl = *(u8 **)(obj + 0x68);
+void spin_shrink_update_pal(Moby *obj) {
+    u8 *ctl = obj->pvars;
     f32 dist;
     int i;
     u8 *basis;
@@ -54,92 +55,92 @@ void spin_shrink_update_pal(u8 *obj) {
             f32 end[4];
         } collision;
     } scratch __attribute__((aligned(16)));
-    if (flag_set_first_pending(obj) && obj[0x20] == 0x10) snd_start_in_slot(0x12, 0, 0);
-    if (obj[0x31]) {
-        dist = fast_vec_dist(g_hero_state + 0x80, obj + 0x10);
+    if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
+    if (obj->in_view) {
+        dist = fast_vec_dist(g_hero_state + 0x80, obj->position);
         *(f32 *)(ctl + 0x44) = dist;
-    if (g_spin_shrink_far_distance <= dist) obj[0x23] = 127;
+    if (g_spin_shrink_far_distance <= dist) obj->alpha = 127;
     } else *(f32 *)(ctl + 0x44) = 2000.0f;
-    if (obj[0x20] == 0) {
+    if (obj->state == 0) {
         qzero_nc(rot);
         rot[2] = 0.022689285f;
         euler_rotation_basis(scratch.transform.mat, rot);
-        multiply_matrix3x3(obj + 0xC0, obj + 0xC0, scratch.transform.mat);
-        gravity_get_up_direction(obj + 0x10, ctl + 0x10, 0);
-        vec_negate_and_forward(obj + 0xC0, ctl + 0x10, 0);
+        multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
+        gravity_get_up_direction(obj->position, ctl + 0x10, 0);
+        vec_negate_and_forward(obj->rot_rows, ctl + 0x10, 0);
     } else {
         qzero_nc(rot);
-        rot[2] = ((37.0f - (f32)*(u16 *)(obj + 0x96)) * 22.0f + 155.0f) * 0.0003490659f;
+        rot[2] = ((37.0f - (f32)obj->state_time) * 22.0f + 155.0f) * 0.0003490659f;
         euler_rotation_basis(scratch.transform.mat, rot);
-        if (flag_set_first_pending(obj)) { obj[0x23] = 127; *(f32 *)(obj + 0x2C) *= 1.2f; }
-        if (obj[0x23] >= 3) obj[0x23]--;
-        if (obj[0x23] >= 11 && obj[0x20] == 0x10) {
-            switch (*(u16 *)(obj + 0x96) & 3) {
+        if (flag_set_first_pending(obj)) { obj->alpha = 127; obj->scale *= 1.2f; }
+        if (obj->alpha >= 3) obj->alpha--;
+        if (obj->alpha >= 11 && obj->state == 0x10) {
+            switch (obj->state_time & 3) {
             case 0:
-                FastVecScale(scratch.transform.start, obj + 0xC0, -g_spin_shrink_spray_offset);
-                FastVecAdd(scratch.transform.start, scratch.transform.start, obj + 0x10);
-                FastVecScale(scratch.transform.end, obj + 0xD0, -(g_spin_shrink_spray_speed * 1.2f));
+                FastVecScale(scratch.transform.start, obj->rot_rows, -g_spin_shrink_spray_offset);
+                FastVecAdd(scratch.transform.start, scratch.transform.start, obj->position);
+                FastVecScale(scratch.transform.end, obj->rot_rows[1], -(g_spin_shrink_spray_speed * 1.2f));
                 break;
             case 1:
-                FastVecScale(scratch.transform.start, obj + 0xC0, g_spin_shrink_spray_offset);
-                FastVecAdd(scratch.transform.start, scratch.transform.start, obj + 0x10);
-                FastVecScale(scratch.transform.end, obj + 0xD0, g_spin_shrink_spray_speed * 1.2f);
+                FastVecScale(scratch.transform.start, obj->rot_rows, g_spin_shrink_spray_offset);
+                FastVecAdd(scratch.transform.start, scratch.transform.start, obj->position);
+                FastVecScale(scratch.transform.end, obj->rot_rows[1], g_spin_shrink_spray_speed * 1.2f);
                 break;
             case 2:
-                FastVecScale(scratch.transform.start, obj + 0xD0, g_spin_shrink_spray_offset);
-                FastVecAdd(scratch.transform.start, scratch.transform.start, obj + 0x10);
-                FastVecScale(scratch.transform.end, obj + 0xC0, g_spin_shrink_spray_speed * 1.2f);
+                FastVecScale(scratch.transform.start, obj->rot_rows[1], g_spin_shrink_spray_offset);
+                FastVecAdd(scratch.transform.start, scratch.transform.start, obj->position);
+                FastVecScale(scratch.transform.end, obj->rot_rows, g_spin_shrink_spray_speed * 1.2f);
                 break;
             case 3:
-                FastVecScale(scratch.transform.start, obj + 0xD0, -g_spin_shrink_spray_offset);
-                FastVecAdd(scratch.transform.start, scratch.transform.start, obj + 0x10);
-                FastVecScale(scratch.transform.end, obj + 0xC0, -(g_spin_shrink_spray_speed * 1.2f));
+                FastVecScale(scratch.transform.start, obj->rot_rows[1], -g_spin_shrink_spray_offset);
+                FastVecAdd(scratch.transform.start, scratch.transform.start, obj->position);
+                FastVecScale(scratch.transform.end, obj->rot_rows, -(g_spin_shrink_spray_speed * 1.2f));
                 break;
             }
             part_emit_spray_burst_pal(scratch.transform.start, scratch.transform.end, g_spin_shrink_spray_count, 0);
         }
         set_identity_rotation_rows(scratch.transform.scale);
-        scratch.transform.scale[0] = scratch.transform.scale[5] = scratch.transform.scale[10] = (37.0f - (f32)*(u16 *)(obj + 0x96) * 0.027027028f) * (g_spin_shrink_scale_rate * 0.027027028f);
+        scratch.transform.scale[0] = scratch.transform.scale[5] = scratch.transform.scale[10] = (37.0f - (f32)obj->state_time * 0.027027028f) * (g_spin_shrink_scale_rate * 0.027027028f);
         multiply_matrix3x3(scratch.transform.mat, scratch.transform.scale, scratch.transform.mat);
-        multiply_matrix3x3(obj + 0xC0, obj + 0xC0, scratch.transform.mat);
+        multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
         
-        if (*(u16 *)(obj + 0x96) >= 38) {
+        if (obj->state_time >= 38) {
             DeleteMoby(obj);
             return;
         }
-        if (obj[0x20] == 0x10) {
-            qcopy(obj + 0x10, g_hero_state + 0x80);
-            gravity_get_up_direction(obj + 0x10, ctl + 0x10, 0);
-            vec_negate_and_forward(obj + 0xC0, ctl + 0x10, 0);
-            vec_scale_to_length(scratch.transform.start, ctl + 0x10, -((f32)*(u16 *)(obj + 0x96) * 0.027027028f) * 7.5f);
-            FastVecAdd(obj + 0x10, obj + 0x10, scratch.transform.start);
+        if (obj->state == 0x10) {
+            qcopy(obj->position, g_hero_state + 0x80);
+            gravity_get_up_direction(obj->position, ctl + 0x10, 0);
+            vec_negate_and_forward(obj->rot_rows, ctl + 0x10, 0);
+            vec_scale_to_length(scratch.transform.start, ctl + 0x10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
+            FastVecAdd(obj->position, obj->position, scratch.transform.start);
         } else {
-            qcopy(obj + 0x10, g_spin_shrink_target_moby + 0x10);
-            gravity_get_up_direction(obj + 0x10, ctl + 0x10, 0);
-            vec_negate_and_forward(obj + 0xC0, ctl + 0x10, 0);
-            vec_scale_to_length(scratch.transform.start, ctl + 0x10, -((f32)*(u16 *)(obj + 0x96) * 0.027027028f) * 7.5f);
-            FastVecAdd(obj + 0x10, obj + 0x10, scratch.transform.start);
+            qcopy(obj->position, g_spin_shrink_target_moby + 0x10);
+            gravity_get_up_direction(obj->position, ctl + 0x10, 0);
+            vec_negate_and_forward(obj->rot_rows, ctl + 0x10, 0);
+            vec_scale_to_length(scratch.transform.start, ctl + 0x10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
+            FastVecAdd(obj->position, obj->position, scratch.transform.start);
         }
     }
-    if (*(u16 *)(obj + 0x96) < 65535) (*(u16 *)(obj + 0x96))++;
-    else *(u16 *)(obj + 0x96) = 0;
-    if (*(s16 *)(ctl + 0x2A) != 0 && (*(u16 *)(obj + 0x96) & 31) == 0) {
+    if (obj->state_time < 65535) (obj->state_time)++;
+    else obj->state_time = 0;
+    if (*(s16 *)(ctl + 0x2A) != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, ctl + 0x10, 6.0f);
         FastVecScale(scratch.collision.mat, ctl + 0x10, -3.0f);
-        FastVecAdd(rot, rot, obj + 0x10);
-        FastVecAdd(scratch.collision.mat, scratch.collision.mat, obj + 0x10);
+        FastVecAdd(rot, rot, obj->position);
+        FastVecAdd(scratch.collision.mat, scratch.collision.mat, obj->position);
         if (CollLine(scratch.collision.mat, rot, 0x12, 0, 0) == 0) {
-            arena_push_point_out(obj + 0x10, 0.0f);
+            arena_push_point_out(obj->position, 0.0f);
             FastVecScale(scratch.collision.move,
-                obj + 0xC0 + math_random_int_below(2) * 16,
+                (u8 *)obj + 0xC0 + math_random_int_below(2) * 16,
                 math_random_int_below(2) ? g_spin_shrink_side_offset_positive : -g_spin_shrink_side_offset_negative);
-            FastVecAdd(obj + 0x10, obj + 0x10, scratch.collision.move);
-            arena_push_point_out(obj + 0x10, 0.0f);
+            FastVecAdd(obj->position, obj->position, scratch.collision.move);
+            arena_push_point_out(obj->position, 0.0f);
             FastVecScale(scratch.collision.start, ctl + 0x10, 3.0f);
             FastVecScale(scratch.collision.end, ctl + 0x10, -3.0f);
-            FastVecAdd(scratch.collision.start, scratch.collision.start, obj + 0x10);
-            FastVecAdd(scratch.collision.end, scratch.collision.end, obj + 0x10);
-            if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj + 0x10, ref_L22_003FC870_08);
+            FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
+            FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
+            if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);
             *(s16 *)(ctl + 0x2A) = 0;
         }
     }

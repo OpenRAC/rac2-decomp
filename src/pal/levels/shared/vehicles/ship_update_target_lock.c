@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0044A970, the PAL copy of func_L05_004445E8: the same C, with the chosen limit scaled to 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
 extern int slot_find_active_in_chain(int);
 extern float *moby_get_private_value_0(void *);
 extern void *ship_find_lock_target(void *,void *,void *);
@@ -14,10 +15,10 @@ extern float g_ship_lock_angle_limit __attribute__((sda));
 extern int g_feltzin_mission_index;
 extern char g_camera_l05_position[];
 /* Updates the ship's missile lock-on: keeps or drops the current target and counts how long it has been locked, up to a limit (PAL: 50 Hz). */
-void ship_update_target_lock_pal(char *object)
+void ship_update_target_lock_pal(Moby *object)
 {
     float delta[4];
-    char *state=*(char **)(object+0x68);
+    char *state=object->pvars;
  int index=slot_find_active_in_chain(1);
     char *table;
     int limit;
@@ -32,9 +33,9 @@ void ship_update_target_lock_pal(char *object)
     target=*(char **)(state+0x18);
     if(!target) {
         char *next_target;
-        *(int *)(object+0x98)=0;
+        object->collision=0;
         next_target=ship_find_lock_target(state+0x20,0,*(void **)(state+0x14));
-        *(int *)(object+0x98)=*(int *)(*(char **)(object+0x24)+0x10);
+        object->collision=*(int *)(object->pclass+0x10);
         if(next_target==*(char **)(state+0x14)) {
             if(++*(int *)(state+0x1c)<=limit) return;
             *(int *)(state+0x1c)=limit;
@@ -50,17 +51,17 @@ void ship_update_target_lock_pal(char *object)
             invalid:
             *(int *)(state+0x1c)=*(int *)(state+0x18)=0; return;
         }
-        FastVecSub(delta,*(char **)(state+0x18)+0x10,object+0x10);
+        FastVecSub(delta,*(char **)(state+0x18)+0x10,object->position);
         length=FastVecLength(delta);
-        dot=FastVecDot(object+0xc0,delta);
+        dot=FastVecDot(object->rot_rows,delta);
         if(length==0.0f) goto zero_length;
         {
-            *(int *)(object+0x98)=0;
+            object->collision=0;
             if(math_fabs(1.5707964f-FastArcSin(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
                (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,*(char **)(state+0x18)+0x10,16,*(void **)(state+0x18),0))) {
                 *(int *)(state+0x18)=0; *(int *)(state+0x14)=0; *(int *)(state+0x1c)=0;
             } else { if(++*(int *)(state+0x1c)>limit) *(int *)(state+0x1c)=limit; }
-            *(int *)(object+0x98)=*(int *)(*(char **)(object+0x24)+0x10);
+            object->collision=*(int *)(object->pclass+0x10);
         }
     }
     goto clamp;

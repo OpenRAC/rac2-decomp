@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *func_003100D8(int id);
 
@@ -7,15 +8,15 @@ extern int g_shot_record_last_alloc __attribute__((sda));
 /* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
 void *shot_alloc_record(int unused)
 {
-    char *p = (char *)func_003100D8(0x1136);
+    Moby *p = (char *)func_003100D8(0x1136);
 
     if (p != 0) {
         int v = 0xFF;
 
         g_shot_record_last_alloc = (int)p;
-        *(unsigned char *)(p + 0x20) = 1;
-        *(unsigned short *)(p + 0x32) = v;
-        *(unsigned char *)(p + 0x30) = v;
+        p->state = 1;
+        p->draw_dist = v;
+        p->update_dist = v;
     }
     return p;
 }
@@ -116,7 +117,6 @@ void shot_init_tables(void) {
 typedef int Quadword __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern char *CreateMoby(int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -332,10 +332,10 @@ extern float g_lightning_strand_jitter __attribute__((sda));
 extern Vector g_lightning_strand_points[][10];
 
 /* Updates four jagged lightning strands: when a strand timer ends it makes a new curve, otherwise it jitters the points a little. */
-void lightning_strands_update(char *object)
+void lightning_strands_update(Moby *object)
 {
     Vector point, delta, out, segments[10];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int strand, i, j, k, l, n;
 
     for (strand = 0; strand < 4; strand++) {

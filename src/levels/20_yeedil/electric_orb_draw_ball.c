@@ -3,6 +3,7 @@
  * position, transforms the 290-vertex mesh into D_L20_0023D8D0 and submits it in three
  * overlapping strips, then draws 32 quads whose corners come from D_L20_0029FD60. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 typedef struct { Vector vertex[4]; unsigned int color[4]; float uv[8]; unsigned long long reserved,texture,state,flags; } QuadPacket;
@@ -31,12 +32,12 @@ extern void part_draw_glint_effect(int,void *,void *,void *,int);
 extern void draw_world_quad(QuadPacket *,void *,int);
 
 /* Draws the glowing ball of the electric orb and the small flares around it. */
-void electric_orb_draw_ball(u8 *object)
+void electric_orb_draw_ball(Moby *object)
 {
     QuadPacket packet;
     Vector basis[4], up, relative, transformed;
     unsigned int colors[290];
-    u8 *state=*(u8 **)(object+0x68);
+    u8 *state=object->pvars;
     short *face;
     float wide,narrow;
     unsigned int rgba;
@@ -47,7 +48,7 @@ void electric_orb_draw_ball(u8 *object)
     packet.reserved=0;
     VU1_addGSregister(0x47,0x53001);
     set_vector_unit_z(&up);
-    basis[3].q=*(Quadword *)(object+0x10);
+    basis[3].q=*(Quadword *)object->position;
     basis[3].f[3]=1.0f;
     FastVecSub(&relative,&g_camera_l20_position,&basis[3]);
     vec_scale_to_length(&basis[0],&relative,1.0f);

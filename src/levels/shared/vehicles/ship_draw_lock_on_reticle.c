@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern void gfx_convert_float_pair_bias_coords(void *,int *,int *,int);
 extern void DrawSpriteRing(u8,u8,float,float,float,float,u8,u8);
 extern float IntToFloat(int),FastAddRotations(float,float);
@@ -10,10 +11,10 @@ extern int g_ship_lock_threshold_alt __attribute__((sda)), g_ship_lock_duration_
 extern int g_ship_lock_threshold_normal __attribute__((sda)), g_ship_lock_duration_normal __attribute__((sda));
 extern char g_sound_state[];
 /* Draws the lock-on mark over the targeted enemy. The mark shrinks and fades as the lock builds, and its sounds are played. */
-void ship_draw_lock_on_reticle(char *object)
+void ship_draw_lock_on_reticle(Moby *object)
 {
  int point[2];
- char *state=*(char **)(object+0x68);
+ char *state=object->pvars;
  if (*(char **)(state+0x14)) {
  int threshold, duration;
  gfx_convert_float_pair_bias_coords(*(char **)(state+0x14)+0x10,&point[0],&point[1],0);

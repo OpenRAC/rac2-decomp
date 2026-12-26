@@ -1,8 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
 typedef int TI128 __attribute__((mode(TI)));
 extern int g_hovering_object_count __attribute__((sda));
 extern float g_breakable_piece_speed_min __attribute__((sda));
@@ -24,19 +22,19 @@ extern void part_spawn_glow_fade_effects_pal(char *, char *, float, int, int, ch
 extern void part_throw_spark_burst_pal(u8 *, float, float);
 
 /* Updates a breakable piece: when it breaks it throws pieces, bolts and a spark burst, then goes to its final state. */
-void breakable_piece_update_pal(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+void breakable_piece_update_pal(Moby *moby) {
+    u8 *state = moby->pvars;
     float pos[4];
     float back[4];
     int anim_count, anim_unused, piece_mask, piece_unused;
     int i;
     float piece_size, piece_spin;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         moby_get_anim_entry_count(moby, &anim_count, &anim_unused);
-        *(u16 *)(moby + 0x7C) = anim_count;
-        *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x1000;
+        moby->parts_left = anim_count;
+        moby->flags = moby->flags | 0x1000;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -46,9 +44,9 @@ void breakable_piece_update_pal(u8 *moby) {
         }
         break;
     case 2:
-        *(u16 *)(moby + 0x7C) = 0;
+        moby->parts_left = 0;
         *(int *)state = 0x64;
-        *(int *)(moby + 0x98) = 0;
+        moby->collision = 0;
         part_spawn_scaled_bolts_pal(moby, 1, 1.0f);
         moby_get_anim_entry_count(moby, &piece_mask, &piece_unused);
         PlayMobySound(0, 0, moby);
@@ -59,20 +57,20 @@ void breakable_piece_update_pal(u8 *moby) {
                 pos[0] = math_random_float_range(g_breakable_piece_speed_min, D_L02_001B2020_1[4]) * 0.020000001f;
                 pos[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * 0.020000001f;
                 pos[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * 0.020000001f;
-                matrix_mul_vec3(pos, pos, moby + 0xC0);
-                cam_moby_create_pal((char *)moby, 2, 0xD0D, i, (char *)(moby + 0x10), (char *)(moby + 0xF0), pos, piece_spin, piece_size, 0xFF);
+                matrix_mul_vec3(pos, pos, moby->rot_rows);
+                cam_moby_create_pal((char *)moby, 2, 0xD0D, i, (char *)moby->position, (char *)moby->rot, pos, piece_spin, piece_size, 0xFF);
             }
         }
         *(TI128 *)pos = 0;
         pos[0] = -0.8f;
         pos[2] = 1.5f;
-        matrix_mul_vec3(pos, pos, moby + 0xC0);
-        FastVecAdd(pos, pos, moby + 0x10);
-        vec_scale_to_length(back, moby + 0xC0, -0.10000001f);
+        matrix_mul_vec3(pos, pos, moby->rot_rows);
+        FastVecAdd(pos, pos, moby->position);
+        vec_scale_to_length(back, moby->rot_rows, -0.10000001f);
         part_spawn_glow_fade_effects_pal((char *)moby, (char *)pos, 0.25f, 4, 1, (char *)back, 5.0f, 0x50404040, 0, 0.5f, 1.0f);
         part_throw_spark_burst_pal(moby, -0.10000001f, -0.3f);
         moby_set_state(moby, 3, -1);
         break;
     }
-    moby[0xA8] = 0xFF;
+    moby->hit_slot = 0xFF;
 }

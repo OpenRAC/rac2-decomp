@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct {
@@ -50,14 +51,14 @@ extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Smooth the steering inputs, update yaw/pitch rates, and limit pitch travel. */
-void UpdateSnivelakSteering(char *object)
+void UpdateSnivelakSteering(Moby *object)
 {
     SteeringWorkspace local;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float acceleration, target, deceleration, newMagnitude;
 
-    qcopy(&local.position, (object + 0x10));
-    qcopy(&local.angles, (object + 0xf0));
+    qcopy(&local.position, object->position);
+    qcopy(&local.angles, object->rot);
     if (math_fabs(g_player_state) < g_steering_filtered_turn)
         g_steering_filtered_turn = math_fabs(g_player_state);
     else if (g_steering_filtered_turn < -math_fabs(g_player_state))
@@ -115,7 +116,7 @@ void UpdateSnivelakSteering(char *object)
             ApproachValue((float *)(state + 0x84), target, acceleration);
     }
     if (*(float *)(state + 0x80) != 0.0f)
-        *(float *)(object + 0xf8) = FastAddRotations(*(float *)(object + 0xf8), *(float *)(state + 0x80));
+        object->rot[2] = FastAddRotations(object->rot[2], *(float *)(state + 0x80));
     if (*(float *)(state + 0x84) != 0.0f) {
         local.limits.high = g_steering_limit_high_deg*0.017453294f;
         local.limits.low = g_steering_angle_settings.minAngle*0.017453294f;
@@ -145,6 +146,6 @@ void UpdateSnivelakSteering(char *object)
         }
         *(int *)(state + 0xa4) = -1;
     }
-    FastVecSub(&local.work.delta, object + 0x10, &local.position);
-    mat_combine_and_store(state + 0x20, &local.work.delta, &local.angles, object + 0xf0);
+    FastVecSub(&local.work.delta, object->position, &local.position);
+    mat_combine_and_store(state + 0x20, &local.work.delta, &local.angles, object->rot);
 }

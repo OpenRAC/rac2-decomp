@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int quad __attribute__((mode(TI)));
 extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
@@ -16,19 +17,19 @@ extern void SweepAndDrawRibbonRing(char *);
 extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
-void fragment_shockwave_update(char *self) {
+void fragment_shockwave_update(Moby *self) {
     quad previous;
-    char *st = *(char **)(self + 0x68);
+    char *st = self->pvars;
 
-    switch (*(u8 *)(self + 0x20)) {
+    switch (self->state) {
     case 0: {
         char *old = (char *)&previous;
-        char *position = self + 16;
+        char *position = self->position;
         qcopy(old,position);
         FastVecAdd(position, position, st);
         *(f32 *)(st + 8) -= *(f32 *)(st + 0x24);
         part_spawn_score_particle(self);
-        if (CollLine(old, position, 0, *(s32 *)(self + 0xB8), 0)) {
+        if (CollLine(old, position, 0, (s32)self->parent, 0)) {
             qcopy(position ,g_aim_target_position);
             if (*(s32 *)(st + 0x20)) moby_set_state(self, 2, -1);
             else moby_set_state(self, 1, -1);
@@ -36,7 +37,7 @@ void fragment_shockwave_update(char *self) {
         break;
     }
     case 1: {
-        char *position = self + 16;
+        char *position = self->position;
         SpawnExplosion(position, 1.0f, 20.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0);
         coll_sweep_from_object(self, position, 2.0f, 6.0f, 0x10001, 0, 1, 0, 1.0f);
         DeleteMoby(self);
@@ -44,10 +45,10 @@ void fragment_shockwave_update(char *self) {
     }
     case 2:
         if (flag_set_first_pending(self)) {
-            SpawnExplosion(self + 16, 0.6660000085830688f, 20.0f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0);
-            *(s32 *)(self + 0x98) = 0;
-            *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
-            *(f32 *)(self + 0x18) += 0.5f;
+            SpawnExplosion(self->position, 0.6660000085830688f, 20.0f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0);
+            self->collision = 0;
+            self->flags = (self->flags | 0x41) & 0xEFFF;
+            self->position[2] += 0.5f;
             *(f32 *)(st + 0x30) = 1.0f;
         }
         *(f32 *)(st + 0x34) += 0.06666667014360428f;

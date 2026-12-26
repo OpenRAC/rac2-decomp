@@ -1,11 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* Clear both entry tables and reset the record state. */
-void wave_line_reset_effect_pal(char *object)
+void wave_line_reset_effect_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int i;
 
     for (i = 0; i < 10; i++) {

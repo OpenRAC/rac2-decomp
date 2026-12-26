@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void *table_find_by_id(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
@@ -54,7 +55,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Draws the challenge menu: the four button icons and the help text at the bottom. The text depends on the controller's state. */
-void menu_draw_challenge(char *moby) {
+void menu_draw_challenge(Moby *moby) {
     char *text;
     int state;
     char *icon;
@@ -80,7 +81,7 @@ void menu_draw_challenge(char *moby) {
     icon_y = one;
     gfx_draw_scaled_object_two_axes(icon, 0x55F0C070, 258.0f, (float)y, icon_y, icon_y, zero);
     VU1_addGSregister(0x47, 0x5360BUL);
-    state = *(unsigned char *)(moby + 0x20);
+    state = moby->state;
     if (state == 7) {
         text = GetLocalizedString(0x2F5C);
         text_draw_centered_large(254, menu_coord2(g_hud_label_scale, 23.0f, rounding), 0x88FFFFFF, text, -1);

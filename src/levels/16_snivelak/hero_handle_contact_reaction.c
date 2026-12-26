@@ -1,5 +1,6 @@
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
@@ -78,7 +79,7 @@ extern void FastVecAdd(void *, void *, void *);
 s32 hero_handle_contact_reaction(s32 apply_reaction) {
     TI16 impulse;
     PlayerContactEntry *entry;
-    u8 *moby;
+    Moby *moby;
     u8 *contact_moby;
     s32 fixed_direction;
 
@@ -96,10 +97,10 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     }
     g_hero_state.f249C = 0;
     moby = g_hero_state.f2290;
-    if (moby[0xA8] == 0xFF) {
+    if (moby->hit_slot == 0xFF) {
         return 0;
     }
-    entry = &g_contact_reaction_table[moby[0xA8]];
+    entry = &g_contact_reaction_table[moby->hit_slot];
     if (entry->f38 != moby) {
         return 0;
     }

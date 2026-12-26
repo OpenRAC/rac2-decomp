@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef int s32;
-typedef unsigned int u32;
 
 /* the level's object-handle table: a pointer global holding the base of 0x100-byte entries */
 typedef struct {
@@ -172,12 +167,12 @@ typedef struct {
 } QueryWork;
 
 /* Looks up the ground height under the object from the level height map, giving -1 when the spot is off the map. */
-float level_get_height_map_ground(void *moby) {
+float level_get_height_map_ground(Moby *moby) {
     QueryWork query;
     float groundHeight;
     s32 positionAddr;
 
-    positionAddr = *(s32 *)((signed char *)moby + 0x68) + 0x10;
+    positionAddr = (s32)moby->pvars + 0x10;
     ref_L08_003F76C0_00(&query, (s32 *)positionAddr, g_height_query_hero_position);
     groundHeight = ref_L08_003F76C0_01(&query, g_height_query_hero_position + 0x230);
     ref_L08_003F76C0_02((s32 *)positionAddr, &query.x, &query.y);

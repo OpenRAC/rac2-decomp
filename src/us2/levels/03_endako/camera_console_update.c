@@ -1,6 +1,7 @@
 /* func_US2_L03_003C8030, the USA v2.00 copy of func_L03_003C6A28: the same C, where rename func_0029B810 becomes func_US2_0029C600; rename func_0029B7C0 becomes func_US2_0029C5B0. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 
@@ -59,7 +60,7 @@ extern AimState6A28 g_hero_l03_state_alias;
 extern char g_str_camera_console_entry[];
 
 /* Updates a camera console. When the player stands in front of it and presses the button, the view switches to a remote camera, and it switches back on the next press. */
-void camera_console_update_us2(char *moby)
+void camera_console_update_us2(Moby *moby)
 {
     char mat[0x40] __attribute__((aligned(16)));
     float local[4] __attribute__((aligned(16)));
@@ -67,31 +68,31 @@ void camera_console_update_us2(char *moby)
     float pos[4] __attribute__((aligned(16)));
     float cam1[4] __attribute__((aligned(16)));
     float cam2[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)vars == -1) {
             DeleteMoby(moby);
             break;
         }
         *(int *)(vars + 0x30) = -1;
-        *(int *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) |= 1;
-        moby[0x31] = 0;
+        moby->collision = 0;
+        moby->flags |= 1;
+        moby->in_view = 0;
         moby_set_state(moby, 1, -1);
         break;
 
     case 1:
     case 2:
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 6.0f && *(int *)(g_hero_position + 0x2C0)) {
-            matrix_from_basis_rows(mat, moby + 0xC0);
-            FastVecSub(local, g_hero_position, moby + 0x10);
+        if (vec_distance_xy(moby->position, g_hero_position) < 6.0f && *(int *)(g_hero_position + 0x2C0)) {
+            matrix_from_basis_rows(mat, moby->rot_rows);
+            FastVecSub(local, g_hero_position, moby->position);
             matrix_mul_vec3(local, local, mat);
-            if (*(u8 *)(moby + 0x20) == 1 && flag_is_third_pending_set(moby))
+            if (moby->state == 1 && flag_is_third_pending_set(moby))
                 moby_set_state(moby, 2, -1);
             if (local[0] < 4.0f && local[0] > 0.0f && local[1] < 2.5f && local[1] > -2.5f) {
-                if (*(u8 *)(moby + 0x20) == 1) {
+                if (moby->state == 1) {
                     TryClaimNotice(8, 0x1310, 1);
                     break;
                 }
@@ -100,10 +101,10 @@ void camera_console_update_us2(char *moby)
                     moby_set_state(moby, 3, -1);
                     *(Quad *)pos = 0;
                     pos[0] = 2.0f;
-                    matrix_mul_vec3(pos, pos, moby + 0xC0);
-                    FastVecAdd(pos, pos, moby + 0x10);
+                    matrix_mul_vec3(pos, pos, moby->rot_rows);
+                    FastVecAdd(pos, pos, moby->position);
                     vec_clear_128(rot);
-                    rot[2] = FastAddRotations(*(float *)(moby + 0xF8), 3.14159f);
+                    rot[2] = FastAddRotations(moby->rot[2], 3.14159f);
                     hero_reset_position_and_direction(pos, rot, 0x31, 1);
                     g_held_object_ptr = g_moby_record_base + (*(int *)vars << 8);
                     camera_select_remote_view(moby, cam1, cam2);

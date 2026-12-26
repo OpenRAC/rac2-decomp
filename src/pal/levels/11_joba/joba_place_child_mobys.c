@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 math_random_int_below(s32 arg0);
 extern s32 arena_get_fighter_count(s32 arg0);
 extern s32 g_joba_max_fighter_count __attribute__((sda));
@@ -29,8 +30,8 @@ extern u8 g_hero_state[];
 /* Places the measured point on the state's three vertices, then walks them: each one gets
    its angle to the shared origin and the class call its identifier names. */
 void joba_place_child_mobys_pal(u8 *moby) {
-    u8 *parent = moby;
-    u8 *vars = *(u8 **)(parent + 0x68);
+    Moby *parent = moby;
+    u8 *vars = parent->pvars;
     u8 *child;
     u8 *hero;
     f32 spawn_point[4];
@@ -41,8 +42,8 @@ void joba_place_child_mobys_pal(u8 *moby) {
     spawn_point[1] = -9.0f;
     spawn_point[2] = -3.0f;
     spawn_point[3] = 0.0f;
-    matrix_mul_vec3(spawn_point, spawn_point, parent + 0xC0);
-    FastVecAdd(spawn_point, spawn_point, parent + 0x10);
+    matrix_mul_vec3(spawn_point, spawn_point, parent->rot_rows);
+    FastVecAdd(spawn_point, spawn_point, parent->position);
 
     if (*(u8 **)(vars + 0x10) != 0) {
         *(f32 *)(*(u8 **)(vars + 0x10) + 0x10) = spawn_point[0] - 2.0f;

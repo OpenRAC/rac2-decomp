@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float g_stick_length;
 extern float g_stick_length_sda __attribute__((sda));
@@ -15,9 +15,9 @@ extern void vehicle_settle_on_ground_pal(void *);
 
 /* Steers and moves the ridden vehicle by the stick: updates its speed, moves it along its forward
    direction, and runs the ground probe and settle steps (PAL: 50 Hz rates). */
-void vehicle_update_speed_and_move_pal(char *object)
+void vehicle_update_speed_and_move_pal(Moby *object)
 {
-    char *vars = *(char **)(object + 0x68);
+    char *vars = object->pvars;
     float speed;
     int steering;
     char step[16];
@@ -33,12 +33,12 @@ void vehicle_update_speed_and_move_pal(char *object)
 
     steering = g_vehicle_steer_active_flag;
     speed = *(float *)(vars + 0x58) * 25.0f;
-    *(float *)(object + 0x48) = speed;
+    object->anim_speed = speed;
     if (steering == 0)
-        *(float *)(object + 0x48) = speed + (g_vehicle_steer_damping + g_vehicle_steer_damping);
+        object->anim_speed = speed + (g_vehicle_steer_damping + g_vehicle_steer_damping);
 
-    vec_scale_to_length(step, object + 0xC0, *(float *)(vars + 0x58));
-    FastVecAdd(object + 0x10, object + 0x10, step);
+    vec_scale_to_length(step, object->rot_rows, *(float *)(vars + 0x58));
+    FastVecAdd(object->position, object->position, step);
     BuildObjectBasisVectors(object);
     SweepMobyArcProbe_pal(object);
     vehicle_settle_on_ground_pal(object);

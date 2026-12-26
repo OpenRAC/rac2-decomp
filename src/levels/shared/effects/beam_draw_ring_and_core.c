@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; long registers[4]; } EffectQuad;
@@ -30,12 +31,12 @@ extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_draw_colored_rectangle(int, int, int, int, int);
 
 /* Draw the beam's ring, crossing core planes and terminal flash. */
-void beam_draw_ring_and_core(char *moby)
+void beam_draw_ring_and_core(Moby *moby)
 {
     EffectQuad quad;
     float position[4], normal[4], view[4], radius[4], center[4], rotation[4];
     float spoke[4], side[4], up[4], horizontal[4], vertical[4], corner[4], temporary[4];
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     float alpha, scale;
     unsigned int color;
     int i;

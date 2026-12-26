@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct YeedilEffectState {
     char pad00[0x30];
@@ -13,14 +14,12 @@ extern YeedilEffectState g_yeedil_state_prefix;
 extern int g_hero_vehicle_mode[] __attribute__((sda));
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern int math_random_int_below(int);
 extern void part_spawn_white_flash(void *, void *, int, float);
 
-extern void *CreateMoby(int);
 
 extern float coll_probe_ground_height_below(void *, int, float);
 
@@ -152,27 +151,27 @@ void cutscene_start_scene(void)
 /* Creates the glowing effect object (moby class 4802) on an owner at a given spot and hands back the new object. */
 char *glow_effect_create(void *owner, void *position, int param1, int param2)
 {
-    char *effect;
+    Moby *effect;
     int pos_addr;
     int zero_addr;
     char *owner_ref;
 
     effect = (char *)CreateMoby(0x12C2 /* moby class 4802 */);
     if (effect) {
-        *(int *)(effect + 0xB8) = (int)owner;
-        *(unsigned char *)(effect + 0x30) = 0xFF;
-        pos_addr = (int)effect + 0x10;
+        *(int *)&effect->parent = (int)owner;
+        effect->update_dist = 0xFF;
+        pos_addr = (int)(char *)effect + 0x10;
         qcopy((void *)pos_addr, position);
         *(int *)(owner + 0x98) = 0;
-        *(float *)(effect + 0x18) = *(float *)(effect + 0x18) + 2.0f;
-        *(float *)(effect + 0x18) = coll_probe_ground_height_below((void *)pos_addr, 0, 0.5f);
-        owner_ref = *(char **)(effect + 0xB8);
+        effect->position[2] = effect->position[2] + 2.0f;
+        effect->position[2] = coll_probe_ground_height_below((void *)pos_addr, 0, 0.5f);
+        owner_ref = effect->parent;
         *(int *)(owner_ref + 0x98) = *(int *)(*(int *)(owner_ref + 0x24) + 0x10);
-        zero_addr = (int)effect + 0xF0;
+        zero_addr = (int)(char *)effect + 0xF0;
         qzero_nc((void *)zero_addr);
-        euler_rotation_basis((void *)((int)effect + 0xC0), (void *)((int)effect + 0xF0));
+        euler_rotation_basis((void *)((int)(char *)effect + 0xC0), (void *)((int)(char *)effect + 0xF0));
         {
-            int *vars = *(int **)(effect + 0x68);
+            int *vars = effect->pvars;
             vars[1] = param1;
             vars[2] = param2;
         }

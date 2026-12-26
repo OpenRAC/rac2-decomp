@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern char *g_moby_record_table __attribute__((sda));
 extern char *D_L09_001B285C_1 MACRO_ADDR;
 extern char *g_dobbo_point_table __attribute__((sda));
@@ -33,9 +34,9 @@ extern s32 coll_point_inside_region(char *, s32);
 #define FIELD(p,o) (*(s32 *)((p)+(o)))
 
 /* Per-frame update of the Dobbo switch controller (moby class 3485): it turns linked lights, doors and lifts on and off as the hero uses it. */
-void switch_controller_update_pal(u8 *obj)
+void switch_controller_update_pal(Moby *obj)
 {
-    char *data = *(char **)(obj + 0x68);
+    char *data = obj->pvars;
     s32 mode, bits;
     u32 id;
     s32 index2;
@@ -47,8 +48,8 @@ void switch_controller_update_pal(u8 *obj)
     s32 index10;
     s32 index11;
     s32 index12;
-    obj[0x30] = 0xFF;
-    switch ((u8)obj[0x20]) {
+    obj->update_dist = 0xFF;
+    switch ((u8)obj->state) {
     case 0:
         if (g_frame_l09_counter == 0) {
             index2 = FIELD(data,0x58);
@@ -192,7 +193,7 @@ after_release:
             dobbo_update_item_indicator(obj);
             moby_set_state(obj,3,-1);
         }
-        if ((u32)((u8)obj[0x20] - 1) < 2) break;
+        if ((u32)((u8)obj->state - 1) < 2) break;
         /* State 3's common follow-up is also reached after the transition. */
     case 3:
         index11 = FIELD(data,0x54);

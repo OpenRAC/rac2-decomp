@@ -7,6 +7,7 @@
  * returns nothing (an unused return value moves local-alloc choices).
  */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } BeastVector;
 typedef struct {
@@ -33,7 +34,6 @@ extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void DeleteMoby(void *);
 extern int linked_part_consume_timer(char *);
-extern u8 *CreateMoby(int);
 extern void func_002A0F48(void *), euler_rotation_basis(void *, void *);
 extern float moby_get_anim_value(char *), coll_probe_ground_height_below(void *, int, float);
 extern float FastCos(float), FastSin(float);
@@ -51,7 +51,6 @@ extern float moby_turn_toward_position(struct family_27f9_object *, float *, flo
 extern int moby_l01_turn_toward_target(char *, char *);
 extern int enemy_walk_toward_target(u8 *, void *, float, float, float, float);
 extern int moby_turn_toward_target_and_step(char *, float *, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
 extern void enemy_tick_timers_blend(char *);
 #define I(o) (*(s32 *)(state + (o)))
@@ -68,7 +67,9 @@ void tribesman_l04_update(u8 *object)
 {
     BeastVector offset, target, lateral;
     u8 *state;
-    u8 *other, *route, *entity, *linked;
+    u8 *other, *route;
+    Moby *entity;
+    u8 *linked;
     u16 *ids;
     float oldHeight = OF(0x18);
     float distance, angle, turn, nearest, firstDistance, lastDistance;
@@ -367,7 +368,7 @@ void tribesman_l04_update(u8 *object)
                 ids = g_moby_l04_group_lists[object[0x21]];
                 for (;;) {
                     entity = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
-                    if (*(s8 *)(entity + 0x20) >= 0 && *(s16 *)(entity + 0xAA) == MOBY_CLASS_TRIBESMAN &&
+                    if ((s8)entity->state >= 0 && entity->oclass == MOBY_CLASS_TRIBESMAN &&
                         *(int *)(*(u8 **)((g_moby_l04_pool + ((*ids & 0x7FFF) << 8)) + 0x68) + 0x564) == 1) {
                         P(0x56C) = g_moby_l04_pool + ((*ids & 0x7FFF) << 8);
                         break;

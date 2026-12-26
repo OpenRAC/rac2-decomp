@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 struct L02ListObj {
     char pad0[0x34];
     unsigned short f34;
@@ -42,9 +43,9 @@ struct L02SpinObj {
 };
 
 /* Measured pointer-list starts are accessed without guessing their capacities. */
-void puzzle_reset_linked_part_group_pal(char *moby)
+void puzzle_reset_linked_part_group_pal(Moby *moby)
 {
-    char *parent = *(char **)(moby + 0x68);
+    char *parent = moby->pvars;
     struct L02ListObj **list;
     struct L02TurnObj **turn;
     struct L02SpinObj **spin;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 typedef int Rac2TI128 __attribute__((mode(TI)));
@@ -117,7 +117,7 @@ static inline Class *Class3BBB68At(int index)
    timer expires the record is released and the owner's count drops. */
 /* Updates every spark slot owned by this effect: it spins them, moves them toward the target,
    deals damage when they arrive, and frees them when their time runs out. */
-void effect_update_spark_slots(char *owner)
+void effect_update_spark_slots(Moby *owner)
 {
     float v[4];
     struct {
@@ -127,7 +127,7 @@ void effect_update_spark_slots(char *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    char *ctx = *(char **)(owner + 0x68);
+    char *ctx = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -137,7 +137,7 @@ void effect_update_spark_slots(char *owner)
         if (g_spark_slot_records[i].owner != owner)
             continue;
         slot = &g_spark_slot_records[i];
-        slot->start = *(Rac2TI128 *)(owner + 0x10);
+        slot->start = *(Rac2TI128 *)owner->position;
         if (slot->time) {
             slot->ang0[0] = func_00283B98_8(slot->ang0[0], slot->rate0[0] * 100.0f);
             slot->ang0[1] = func_00283B98_8(slot->ang0[1], slot->rate0[1] * 100.0f);
@@ -180,9 +180,9 @@ void effect_update_spark_slots(char *owner)
             func_002A8C00_8(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[0x1C])->f74);
             packet.kind = 1;
             packet.mode = 3;
-            packet.id = *(short *)(owner + 0xAA);
+            packet.id = owner->oclass;
             func_002A8E20_8(slot->target, &packet);
-            func_0032D758_8(slot->target, 0x3E, *(int *)(owner + 0xB8));
+            func_0032D758_8(slot->target, 0x3E, (int)owner->parent);
             func_002E5CF8_8(1, 0, owner);
             func_00282F20_2(v, v, -1.0f);
             part_l00_spawn_spark_burst_2(&slot->pos, v, 9, 0xFF0000);

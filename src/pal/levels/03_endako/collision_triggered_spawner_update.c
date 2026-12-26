@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     char position[16];
@@ -46,19 +47,19 @@ extern float math_random_signed_float_range(float, float), math_random_float_ran
 
 /* Initializes the triggered motion, sheds debris while moving, and emits the
  * final twenty-object burst when the collision magnitude reaches its threshold. */
-void collision_triggered_spawner_update_pal(char *obj)
+void collision_triggered_spawner_update_pal(Moby *obj)
 {
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float temporary[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *collision = moby_get_hit(obj, 0x10000, 0);
     int i, dialogue;
     float value;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         break;
@@ -67,21 +68,21 @@ void collision_triggered_spawner_update_pal(char *obj)
             break;
         dialogue = *(int *)(vars + 0x84);
         if (dialogue >= 0) {
-            u16 id = *(u16 *)(obj + 0xB2);
+            u16 id = (u16)obj->uid;
             if (!g_trigger_l03_flags.entries[(s16)id]) {
                 int count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                 if (!((id & 1) ? ((count >> 4) & 7) : (count & 7)))
                     value_set_entry_by_index_pal(dialogue + 0xE77, 0x96);
             }
         }
-        if (*(u16 *)(obj + 0xB2) & 1) {
+        if ((u16)obj->uid & 1) {
             u8 *cell = g_moby_nibble_table +
-                (((short)*(u16 *)(obj + 0xB2) >> 1) + (g_current_map_index << 10));
+                (((short)(u16)obj->uid >> 1) + (g_current_map_index << 10));
             if (((*cell >> 4) & 7) != 7)
                 *cell += 16;
         } else {
             u8 *cell = g_moby_nibble_table +
-                (((short)*(u16 *)(obj + 0xB2) >> 1) + (g_current_map_index << 10));
+                (((short)(u16)obj->uid >> 1) + (g_current_map_index << 10));
             if ((*cell & 7) != 7)
                 ++*cell;
         }
@@ -96,19 +97,19 @@ void collision_triggered_spawner_update_pal(char *obj)
         value = FastSin(g_target_l03_angle_degrees * 0.0003490659f);
         vec_set_direction_with_complement(position, position, value * 0.5f);
         cam_moby_init_tracking_pal(obj, 0, -1, target, position, 255, 15.0f);
-        *(int *)(obj + 0x98) = *(int *)(*(char **)(obj + 0x24) + 0x10);
+        obj->collision = *(int *)(obj->pclass + 0x10);
         moby_set_state(obj, 2, -1);
         break;
     case 2:
         set_vector_unit_z(target);
-        value = FastVecDot(obj + 0xE0, target);
+        value = FastVecDot(obj->rot_rows[2], target);
         if ((g_frame_l03_counter & 3) == (((int)obj >> 8) & 3) && value < 0.9f && value > 0.1f) {
             int kind;
             char *child;
 
             i = math_random_int_below(4);
-            matrix_mul_vec3(position, g_vec4_offset_table + (i << 4), obj + 0xC0);
-            FastVecAdd(position, position, obj + 0x10);
+            matrix_mul_vec3(position, g_vec4_offset_table + (i << 4), obj->rot_rows);
+            FastVecAdd(position, position, obj->position);
             kind = 0x9D7;
             if (math_random_int_below(2))
                 kind = 0x9D4;
@@ -119,7 +120,7 @@ void collision_triggered_spawner_update_pal(char *obj)
             *(Quad *)velocity = *(Quad *)temporary;
             value = FastVecLength(velocity);
             vec_scale_to_length(velocity, velocity, value * 0.020000001f);
-            matrix_mul_vec3(velocity, velocity, obj + 0xC0);
+            matrix_mul_vec3(velocity, velocity, obj->rot_rows);
             *(Quad *)angles = 0;
             angles[0] = math_random_angle();
             angles[1] = math_random_angle();
@@ -142,14 +143,14 @@ void collision_triggered_spawner_update_pal(char *obj)
     }
     if (collision && *(float *)(collision + 0x2C) >= 3.0f) {
         moby_set_state(obj, 4, -1);
-        *(int *)(obj + 0x98) = 0;
-        *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & ~0x1000;
-        mat_get_euler_angles(obj + 0xC0, obj + 0xF0);
+        obj->collision = 0;
+        obj->flags = (obj->flags | 0x41) & ~0x1000;
+        mat_get_euler_angles(obj->rot_rows, obj->rot);
         part_spawn_masked_debris_pal(obj, 0x1FF, g_effect_descriptor_default, 255, 3.0f, 5.0f, 5.0f, 10.0f);
         *(Quad *)target = 0;
         target[2] = 0.5f;
-        matrix_mul_vec3(target, target, obj + 0xC0);
-        FastVecAdd(target, target, obj + 0x10);
+        matrix_mul_vec3(target, target, obj->rot_rows);
+        FastVecAdd(target, target, obj->position);
         for (i = 0x13; i >= 0; --i) {
             int kind;
             char *child;

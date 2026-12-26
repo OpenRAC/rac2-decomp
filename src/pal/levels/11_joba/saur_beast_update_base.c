@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled;
 extern char g_camera_l11_position[];
@@ -24,14 +25,14 @@ extern int hero_check_distance_zones(void *, void *, int, int, float, float, int
 
 /* Runs the Saur-Beast's basic setup and per-frame checks: sets its stats on the first frame,
    keeps it on the ground, and reacts when it is hit (PAL: 50 Hz timings). */
-void saur_beast_update_base_pal(u8 *moby) {
- u8 *d=*(u8 **)(moby+0x68); int hit_state; u8 *target_moby;
- if (!moby[0x20]) {
+void saur_beast_update_base_pal(Moby *moby) {
+ u8 *d=moby->pvars; int hit_state; u8 *target_moby;
+ if (!moby->state) {
   float height;
   g_active_rider_count++;
-  height=coll_probe_ground_height_below(moby+0x10,0,0.5f);
+  height=coll_probe_ground_height_below(moby->position,0,0.5f);
   *(void **)(d+0x18)=d+0x140;
-  *(float *)(moby+0x18)=height;
+  moby->position[2]=height;
   I(0x2a0)=0;
   B(0x48)=FloatToInt(20.0f);
   B(0x4a)=FloatToInt(12.8f);
@@ -44,19 +45,19 @@ void saur_beast_update_base_pal(u8 *moby) {
   F(0x140)=1; F(0x144)=0.25f; F(0x148)=0.6f; F(0x14c)=0.6f; F(0x150)=1.48353004f;
   F(0x170)=1.48353004f; F(0x16c)=0.002f;
   moby_set_controller_speed_limits(moby,0.0032000002f,0.080000006f,0.0016755164f,0.12566373f);
-  qcopy(d+0x110,moby+0x10);
+  qcopy(d+0x110,moby->position);
   F(0x120)=1.25f; F(0x12c)=F(0x290); F(0x130)=10;
   I(0x28c)=math_random_int_range(100,583);
   B(0x28)=3; B(0x29)=1; F(0x2b4)=B(0x34); F(0x2b8)=B(0x36); F(0x30)=0.75f;
   moby_set_state(moby,1,0); anim_play_on_self_and_owner(moby,4,1,0,0);
-  *(float *)(moby+0x48)=math_random_float_range(0.5f,1.25f);
+  moby->anim_speed=math_random_float_range(0.5f,1.25f);
   if (I(0x2bc)!=-1) moby_set_state(moby,2,-1);
  }
- if(moby[0x31] && fast_vec_dist(moby+0x10,g_camera_l11_position)<24.0f) {moby_update_ground_check(moby);moby[0x6f]=22;}
- if(moby[0x95]!=3) {
-  float height=coll_probe_ground_height_below(moby+0x10,0,0.5f);
-  *(float *)(moby+0x18)-=1.3760002f;
-  if(*(float *)(moby+0x18)<height) *(float *)(moby+0x18)=height;
+ if(moby->in_view && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
+ if(moby->behavior!=3) {
+  float height=coll_probe_ground_height_below(moby->position,0,0.5f);
+  moby->position[2]-=1.3760002f;
+  if(moby->position[2]<height) moby->position[2]=height;
  }
  hit_state=moby_apply_damage_to_object_pal(moby,d+0x60,0);
  if(hit_state) {
@@ -73,7 +74,7 @@ void saur_beast_update_base_pal(u8 *moby) {
    }
   }
   saur_beast_flag_id_list(moby);
-  if(!moby[0x95]) {
+  if(!moby->behavior) {
    if(I(0x29c)!=-1) {moby_set_state(moby,12,1);anim_play_on_self_and_owner(moby,4,3,0,10);}
    else {moby_set_state(moby,11,1);*(short *)(d+0x270)=((s32)(math_random_int_range(580,600)) * 5 + 2) / 6;anim_play_on_self_and_owner(moby,6,5,0,8);}
   }

@@ -1,5 +1,6 @@
 /* func_PAL_L05_004495C8, the PAL copy of func_L05_004432E0: the same C. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L05_004495C8 needs -g -frac2-qcopy -frac2-qcopy-barrier besides -G8, so it has a unit
    of its own (config/cflags.txt). */
@@ -53,9 +54,9 @@ void cam_update_chase_position_pal(char *camera)
     Vector motion;
     Vector delta;
     char *record = *(char **)(camera + 0x70);
-    char *moby = g_feltzin_target_mobys
+    Moby *moby = g_feltzin_target_mobys
         + (*(int *)(*(char **)(g_ship_encounter_table + *(short *)(camera + 0x84) * 32 + 0x1C) + 0x20) << 8);
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
     if (g_current_map_index != 20) {
         float goal;
@@ -69,7 +70,7 @@ void cam_update_chase_position_pal(char *camera)
                 *(float *)(state + 0x38), goal, g_cam_chase_spring_rate_b, 0.2f, 0.0f);
         }
     }
-    FastVecScale(&motion, moby + 0xC0, *(float *)(state + 0x38));
+    FastVecScale(&motion, moby->rot_rows, *(float *)(state + 0x38));
     FastVecAdd(camera + 0x30, camera + 0x30, &motion);
     qzero_nc(record + 0x30);
 

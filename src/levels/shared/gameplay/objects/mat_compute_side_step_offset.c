@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* Builds the object matrix and its inverse, brings the offset into the object frame and
    applies a step to the second vector whose sign follows the offset's first component. The
    step size is one of two resident floats. Every callee is a ref_ name: the retail keeps
@@ -14,17 +16,17 @@ extern void ref_L03_003CA148_05(float *, float *, char *);
 
 /* Computes a position a fixed distance to one side of the moby, on whichever side the given
    point lies. Class 3719 mobys use a different distance from the others. */
-void mat_compute_side_step_offset(char *moby, float *point, float *side_position) {
+void mat_compute_side_step_offset(Moby *moby, float *point, float *side_position) {
     float local_point[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));
     float inverse[16] __attribute__((aligned(16)));
     float side_distance;
 
-    ref_L03_003CA148_01(matrix, moby + 0xF0);
+    ref_L03_003CA148_01(matrix, moby->rot);
     ref_L03_003CA148_02(inverse, matrix);
-    ref_L03_003CA148_03(local_point, point, moby + 0x10);
+    ref_L03_003CA148_03(local_point, point, moby->position);
     ref_L03_003CA148_00(moby, local_point, local_point, 0);
-    if (*(short *)(moby + 0xAA) == 0xE87 /* moby class 3719 */) {
+    if (moby->oclass == 0xE87 /* moby class 3719 */) {
         side_distance = g_side_step_distance_a;
     } else {
         side_distance = g_side_step_distance_b;
@@ -33,5 +35,5 @@ void mat_compute_side_step_offset(char *moby, float *point, float *side_position
         side_distance = -side_distance;
     }
     ref_L03_003CA148_04(side_position, matrix, side_distance);
-    ref_L03_003CA148_05(side_position, side_position, moby + 0x10);
+    ref_L03_003CA148_05(side_position, side_position, moby->position);
 }

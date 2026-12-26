@@ -1,5 +1,5 @@
 #include "common.h"
-extern unsigned char *CreateMoby(int type);
+#include "structs/moby.h"
 extern int FloatToInt(float value);
 extern void vec_scale_to_length(void *out, void *in, float scale);
 extern void FastVecCross(void *out, void *a, void *b);
@@ -14,7 +14,7 @@ extern float g_projectile_scale_b __attribute__((sda));
    kind. */
 unsigned char *space_shot_spawn_by_kind(void *position, void *direction, int value, char *owner, int kind)
 {
-    unsigned char *object;
+    Moby *object;
     char *state;
     float speed;
     float duration;
@@ -25,11 +25,11 @@ unsigned char *space_shot_spawn_by_kind(void *position, void *direction, int val
     else
         object = CreateMoby(0x974);
     if (object != 0) {
-        state = *(char **)(object + 0x68);
-        object[0x30] = 255;
-        *(unsigned short *)(object + 0x32) = 511;
-        object[0x31] = 1;
-        object[0x20] = 1;
+        state = object->pvars;
+        object->update_dist = 255;
+        object->draw_dist = 511;
+        object->in_view = 1;
+        object->state = 1;
         speed = (kind ? g_projectile_speed_alt : g_projectile_speed_normal) * 0.01666666753590107f;
         *(int *)(state + 0x24) = kind;
         duration = (kind ? g_projectile_range_alt : g_projectile_range_normal) / speed;
@@ -39,16 +39,16 @@ unsigned char *space_shot_spawn_by_kind(void *position, void *direction, int val
         *(char **)(state + 0x20) = owner;
         *(int *)(state + 0x14) = 0;
         if (kind)
-            *(float *)(object + 0x2C) *= g_projectile_scale_b;
+            object->scale *= g_projectile_scale_b;
         else
-            *(float *)(object + 0x2C) *= g_projectile_scale_a;
-        *(unsigned short *)(object + 0x34) |= 0x100;
-        qcopy(object + 0x10, position);
+            object->scale *= g_projectile_scale_a;
+        object->flags |= 0x100;
+        qcopy(object->position, position);
         vec_scale_to_length(state, direction, speed);
-        vec_scale_to_length(object + 0xC0, state, 1.0f);
-        FastVecCross(object + 0xD0, object + 0xC0, owner + 0xE0);
-        vec_scale_to_length(object + 0xD0, object + 0xD0, 1.0f);
-        FastVecCross(object + 0xE0, object + 0xD0, object + 0xC0);
+        vec_scale_to_length(object->rot_rows, state, 1.0f);
+        FastVecCross(object->rot_rows[1], object->rot_rows, owner + 0xE0);
+        vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1.0f);
+        FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
     }
     return object;
 }

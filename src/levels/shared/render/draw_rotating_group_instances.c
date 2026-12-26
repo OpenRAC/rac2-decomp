@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
@@ -41,7 +42,7 @@ void DrawRotatingGroupInstances(u8 *object)
     L16DrawPacket packets[2];
     float angles[4], projected[4], combined[12];
     u16 *list;
-    u8 *other;
+    Moby *other;
     float phase;
     int count = 0, pass, pair, i, j, k;
     *(Quad *)sphere = 0;
@@ -58,20 +59,20 @@ void DrawRotatingGroupInstances(u8 *object)
         other = g_moby_instance_table[0] + ((*list & 0x7FFF) << 8);
         if (!other)
             break;
-        if (other[0x20] == 1) {
+        if (other->state == 1) {
             float *matrix = matrices[count];
-            copy_matrix_rotation(matrix, other + 0xC0);
-            qcopy(matrix + 12, other + 0x10);
+            copy_matrix_rotation(matrix, other->rot_rows);
+            qcopy(matrix + 12, other->position);
             matrix[15] = 1.0f;
             transform_vector(projected, sphere, matrix);
             projected[3] = 30.0f;
             if (fast_bsphere_check(projected, 512.0f) != -1) {
                 multiply_matrix(matrix, matrix, rotation);
                 {
-                    float scale = *(float *)(other + 0x2C) / (*(float **)(other + 0x24))[9];
+                    float scale = other->scale / (((float *)other->pclass))[9];
                     func_L03_002EFB60(matrix, matrix, scale);
                 }
-                qcopy(matrix + 12, other + 0x10);
+                qcopy(matrix + 12, other->position);
                 matrix[15] = 1.0f;
                 count++;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_path_enemy_rate __attribute__((sda));
 extern float g_path_enemy_scale_factor __attribute__((sda));
@@ -11,19 +12,19 @@ extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(char *);
 
 /* Sets up the path enemy on its first frame and every frame scales it and hides it if the hero is close. */
-void path_enemy_init_scale(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void path_enemy_init_scale(Moby *moby) {
+    char *state = moby->pvars;
     float rate;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x30) = 0xC8;
-        *(u16 *)(moby + 0x32) = 0xC8;
-        qcopy(state + 0x210, moby + 0x10);
-        *(float *)(state + 0x21C) = *(float *)(moby + 0xF8);
-        *(int *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+    if (moby->state == 0) {
+        moby->update_dist = 0xC8;
+        moby->draw_dist = 0xC8;
+        qcopy(state + 0x210, moby->position);
+        *(float *)(state + 0x21C) = moby->rot[2];
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, 0);
-        if (*(u8 *)(moby + 0x43) != 0) {
+        if (moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0);
         }
         {
@@ -46,11 +47,11 @@ void path_enemy_init_scale(char *moby) {
         *(int *)(state + 0x11C) = 0;
         *(int *)(state + 0x258) = 0;
     }
-    *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24) * g_path_enemy_scale_factor;
-    if (*(u8 *)(moby + 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_hero_prev_position) < 24.0f) {
+    moby->scale = *(float *)(moby->pclass + 0x24) * g_path_enemy_scale_factor;
+    if (moby->in_view != 0) {
+        if (fast_vec_dist(moby->position, g_hero_prev_position) < 24.0f) {
             moby_update_ground_check(moby);
-            *(u8 *)(moby + 0x6F) = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
 }

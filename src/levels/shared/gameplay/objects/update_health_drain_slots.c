@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -30,13 +31,13 @@ extern void SpawnHealthDrainSparks(char *);
    moby is dead, gone or finished is released; otherwise the moby is tinted with the colour
    between the slot's two colours at the current pulse, unless the slot is on hold. Then it
    schedules func_L00_003F9040 for the object. */
-void UpdateHealthDrainSlots(char *object)
+void UpdateHealthDrainSlots(Moby *object)
 {
     Vec direction;
     Impact impact;
     int i;
 
-    qcopy(object + 0x10, g_hero_state);
+    qcopy(object->position, g_hero_state);
     for (i = 0; i < 30; i++) {
         if (g_health_l00_drain_slots[i].object != 0) {
             Slot *record = &g_health_l00_drain_slots[i];
@@ -55,7 +56,7 @@ void UpdateHealthDrainSlots(char *object)
                 if (*health <= 0.0f) {
                     FastVecScale(&direction, record->object + 0xC0, -1.0f);
                     vec_scale_to_length(&impact, &impact, 0.0016666668f);
-                    *(int *)(object + 0xB8) = record->owner;
+                    *(int *)&object->parent = record->owner;
                     make_hit_descriptor(&impact, object, 0x810000, 0.001f, &direction);
                     impact.vector.q = direction.q;
                     impact.vector.f[3] = 5627.925f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
@@ -36,7 +37,7 @@ extern void FastVecScale(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 
 /* Builds and submits the two quads for each active effect record. */
-void DrawEffectRecordQuads(char *object)
+void DrawEffectRecordQuads(Moby *object)
 {
     DrawBatch first, second __attribute__((aligned(16)));
     Vector forward, right, up;
@@ -49,7 +50,7 @@ void DrawEffectRecordQuads(char *object)
     *(Quadword *)normal = 0;
     normal[2] = 1.0f;
     normal[3] = 1.0f;
-    base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(*(char **)(object + 104) + 26));
+    base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(object->pvars + 26));
     gfx_init_quad_packet_state(&first, 54, 0, 128);
     gfx_init_quad_packet_state(&second, 54, 1, 128);
     if (g_hero_current_state[0] == 29)

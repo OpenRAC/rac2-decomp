@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern float IntToFloat(int);
 extern u32 D_L04_001B2E84_1 MACRO_ADDR;
 extern int g_particle_life_step MACRO_ADDR;
@@ -11,16 +12,16 @@ extern float g_water_timer_fade_in_scale SDATA(ref_L04_003C6FE8_01);
 extern float g_water_texture_scroll SDATA(ref_L04_003C6FE8_02);
 
 /* Sets up the particle fade timer once (50 frames) and then keeps scrolling its texture offset. */
-void particle_fade_timer_update_pal(u8 *moby)
+void particle_fade_timer_update_pal(Moby *moby)
 {
     int period;
 
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         period = 0x32;
         D_L04_001B2E84_1 = 0;
-        moby[0x20] = 1;
-        moby[0x30] = 0xFF;
+        moby->state = 1;
+        moby->update_dist = 0xFF;
         g_particle_life_step = period;
         g_water_timer_fade_in_frames = period;
         {

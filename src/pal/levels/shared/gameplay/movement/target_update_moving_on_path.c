@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union {
@@ -52,7 +52,7 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
     int seg = *(short *)(path_vars + 0x70);
     float rate = g_target_spin_rate * 0.0003490659f;
     unsigned short *list;
-    unsigned char *moby;
+    Moby *moby;
     unsigned char *moby_vars;
     float prev;
     float height;
@@ -63,22 +63,22 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
         moby = (unsigned char *)(g_moby_l02_pool + ((*list & 0x7FFF) << 8));
         if (moby == 0)
             break;
-        moby_vars = *(unsigned char **)(moby + 0x68);
-        prev = *(float *)(moby + 0xF8);
+        moby_vars = moby->pvars;
+        prev = moby->rot[2];
         height = *(float *)(moby_vars + 0x10) + *(float *)(moby_vars + 0x7C) * FastSin(*(float *)(moby_vars + 0x80));
         if (range <= height)
             height -= range;
         else if (height < 0.0f)
             height += range;
-        path_sample_position(path, seg, moby + 0x10, moby + 0xF0, 0, height);
+        path_sample_position(path, seg, moby->position, moby->rot, 0, height);
         *(float *)(moby_vars + 0x68) = FastAddRotations(*(float *)(moby_vars + 0x68), *(float *)(moby_vars + 0x6C));
-        *(float *)(moby + 0x18) += FastSin(*(float *)(moby_vars + 0x68));
+        moby->position[2] += FastSin(*(float *)(moby_vars + 0x68));
         *(float *)(moby_vars + 0x10) += step;
         if (range <= *(float *)(moby_vars + 0x10))
             *(float *)(moby_vars + 0x10) -= range;
         *(float *)(moby_vars + 0x80) = FastAddRotations(*(float *)(moby_vars + 0x80), *(float *)(moby_vars + 0x84));
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (moby[0x31] != 0) {
+            if (moby->in_view != 0) {
                 Vec4 dir;
                 float pos[4] __attribute__((aligned(16)));
 
@@ -91,27 +91,27 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
                 dir.q = 0;
                 dir.f[2] = 0.060000002f;
                 moby_compute_local_point((char *)moby, pos, 0.0f, 0.0f, 0.0f);
-                if (*(short *)(moby + 0xAA) == 0x1290)
+                if (moby->oclass == 0x1290)
                     PlayMobySound(0, 0, moby);
-                if (*(short *)(moby + 0xAA) == 0x134B)
+                if (moby->oclass == 0x134B)
                     PlayMobySound(0, 0, moby);
-                if (*(short *)(moby + 0xAA) == 0xB15)
+                if (moby->oclass == 0xB15)
                     PlayMobySound(1, 0, moby);
-                if (*(short *)(moby + 0xAA) == 0xB13)
+                if (moby->oclass == 0xB13)
                     PlayMobySound(1, 0, moby);
                 SpawnExplosionEffects_pal(moby, 0.0f, &dir, 0.0f, pos, 5.0f, 0x23, 2.5f, 8, 0x10, 0.0f, 3.0f, -1,
                               15.0f, 1, 10, -1, 0, 0x810001);
             }
         }
-        moby[0xA8] = 0xFF;
-        if (moby[0x31] != 0) {
-            if ((*(unsigned short *)(moby + 0x34) ^ 1) & 1) {
-                height = -fast_subtract_rotations(*(float *)(moby + 0xF8), prev) * 50.0f;
+        moby->hit_slot = 0xFF;
+        if (moby->in_view != 0) {
+            if ((moby->flags ^ 1) & 1) {
+                height = -fast_subtract_rotations(moby->rot[2], prev) * 50.0f;
                 if (0.78539824f < height)
                     height = 0.78539824f;
                 if (height < -0.78539824f)
                     height = -0.78539824f;
-                ApproachValue((float *)(moby + 0xF0), height, rate);
+                ApproachValue(moby->rot, height, rate);
                 if (*(short *)(moby_vars + 0x72) != 0)
                     update_lamp_glow_effects_pal(moby);
                 blinking_lamp_update_pal(moby);

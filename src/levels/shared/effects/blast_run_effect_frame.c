@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_003EFA00 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
@@ -25,18 +25,18 @@ extern void effect_draw_owner_records(char *);
    local copy of its 16-byte block and runs the three update steps. */
 /* Runs one frame of the blast effect while the moby is near the camera, and removes the moby
    when its owner is gone. */
-void blast_run_effect_frame(char *obj)
+void blast_run_effect_frame(Moby *obj)
 {
     char local[16];
     int r;
 
-    r = save_is_record_value(*(short *)(obj + 0xAA), *(int *)(*(int *)(obj + 0x68) + 0x28));
+    r = save_is_record_value(obj->oclass, *(int *)((int)obj->pvars + 0x28));
     if (r == 0) {
         effect_clear_records_and_flag();
         DeleteMoby(obj);
         return;
     }
-    *(TI128 *)local = *(TI128 *)(obj + 0x10);
+    *(TI128 *)local = *(TI128 *)obj->position;
     *(float *)(local + 0xC) = 2.0f;
     r = fast_bsphere_check(local, 100.0f);
     if (r == -1)

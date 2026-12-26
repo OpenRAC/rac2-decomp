@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* Adapted from RAC1's GPL-3.0 moby_ground_collision.c, get_next_moby_in_group. */
 extern unsigned char *g_moby_group_current MACRO_ADDR;
 extern short *g_moby_group_cursor MACRO_ADDR;
@@ -8,17 +9,17 @@ extern int g_moby_group_count MACRO_ADDR;
 extern int g_moby_group_lists[];
 
 /* Advances the group cursor to the next moby accepted by the state filter. */
-int GetNextMobyInGroup(int *out_moby, unsigned char *moby, int includeInactive, int onlyInactive) {
+int GetNextMobyInGroup(int *out_moby, Moby *moby, int includeInactive, int onlyInactive) {
     short *cursor;
     int is_inactive;
 
     *out_moby = 0;
     if (moby != g_moby_group_current) {
-        if (g_moby_group_count < moby[0x21]) {
+        if (g_moby_group_count < moby->group) {
             return -1;
         }
         g_moby_group_current = 0;
-        g_moby_group_cursor = (short *)g_moby_group_lists[moby[0x21]];
+        g_moby_group_cursor = (short *)g_moby_group_lists[moby->group];
         if (g_moby_group_cursor == 0) {
             return -1;
         }

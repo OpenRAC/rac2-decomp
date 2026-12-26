@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern int g_frame_l03_counter;
@@ -13,20 +12,20 @@ extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, in
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 
 /* Advance the warning light and emit its attached effect while it is visible. */
-void sweeper_bot_update_warning_light_pal(u8 *moby)
+void sweeper_bot_update_warning_light_pal(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     unsigned int timer;
     int color;
     EffectVector effect;
 
     FastDecTimer((short *)(state + 0x2D0));
     FastDecTimer((short *)(state + 0x2D2));
-    timer = *(unsigned short *)(moby + 0x96);
-    if (timer <= 0xFFFE) *(unsigned short *)(moby + 0x96) = timer + 1;
-    if (!moby[0x31] && g_frame_l03_counter >= 2) return;
+    timer = moby->state_time;
+    if (timer <= 0xFFFE) moby->state_time = timer + 1;
+    if (!moby->in_view && g_frame_l03_counter >= 2) return;
 
-    switch (moby[0x95]) {
+    switch (moby->behavior) {
     case 2:
         color = PulseColor(0x502020D0, 0x50202070, *(float *)(state + 0x2E8));
         *(float *)(state + 0x2E8) = FastAddRotations(*(float *)(state + 0x2E8), 0.17802362f);
@@ -40,14 +39,14 @@ void sweeper_bot_update_warning_light_pal(u8 *moby)
         *(float *)(state + 0x2E8) = FastAddRotations(*(float *)(state + 0x2E8), 0.08028516f);
         break;
     }
-    if (g_frame_l03_counter < 2) *(int *)(moby + 0x78) = color;
-    else *(int *)(moby + 0x78) = FastTweenColor(*(int *)(moby + 0x78), color, 0.2f);
+    if (g_frame_l03_counter < 2) moby->glow_color = color;
+    else moby->glow_color = FastTweenColor(moby->glow_color, color, 0.2f);
 
-    if (moby && moby[0x20] != 0xFE && moby[0x20] != 0xFD) {
+    if (moby && moby->state != 0xFE && moby->state != 0xFD) {
         effect.bits = 0;
         effect.value[0] = 0.33f;
         effect.value[2] = 0.075f;
-        part_spawn_object_following_effect(effect.value, moby, *(int *)(moby + 0x78),
+        part_spawn_object_following_effect(effect.value, moby, moby->glow_color,
                          0, 1, 2, 0, -1, 94500.0f, 0.1f);
     }
     value_set_and_smooth_pal(moby, (float *)(state + 0x210), 1.8f, 0, 1);

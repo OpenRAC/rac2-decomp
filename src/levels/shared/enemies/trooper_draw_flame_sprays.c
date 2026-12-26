@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
@@ -9,19 +10,18 @@ extern s32 g_frame_l09_counter[];
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
 extern void FastVecAdd(void *, void *, char *);
-extern void moby_transform_joint_to_world(char *, s32, void *);
 extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
-void trooper_draw_flame_sprays(char *moby)
+void trooper_draw_flame_sprays(Moby *moby)
 {
     V4 hand_a, hand_b, offset, temp;
-    char *vars = *(char **)(moby + 0x68);
-    char *target = *(char **)(vars + 0x2F8);
+    char *vars = moby->pvars;
+    Moby *target = *(char **)(vars + 0x2F8);
     s32 big_size, small_size, target_state;
 
-    if (target != 0 && *(short *)(target + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_TORSO) {
-        target_state = *(u8 *)(target + 0x20);
+    if (target != 0 && target->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO) {
+        target_state = target->state;
         if (target_state != 0xFE) {
             if (target_state != 0xFD) {
                 temp.q = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* func_L10_004166E8 needs -fstrict-aliasing and -g (config/cflags.txt). With strict aliasing retail
    can load the table base D_001B251C ahead of the reload at 0x2B0: a pointer load cannot alias the
    int store before it. Accesses through RAC1's Vec4 union have alias set 0, so they keep their order
@@ -44,7 +45,6 @@ extern void FastVecSub(void *,void *,void *);
 extern f32 FastVecLength(void *);
 extern void vec_scale_to_length(void *,void *,f32);
 extern void FastVecCross(void *,void *,void *);
-extern void moby_transform_joint_to_world(u8 *,s32,void *);
 extern void FastVecAdd(void *,void *,void *);
 extern void *CreateEnergyStrip(void *,void *,s32,s32,u32,u32,f32,s32,s32,f32,f32,f32);
 extern void moby_reset_action_state(u8 *);
@@ -56,7 +56,7 @@ extern f32 g_boss_step_rate MACRO_ADDR;
 /* Update of the Hrugis boss moby. It floats and bobs, carries two objects and throws out
    smoke. When it is hit it drops them and sends a child flying along a curve at the player,
    then waits for it to land. */
-void hrugis_boss_update(u8 *moby) {
+void hrugis_boss_update(Moby *moby) {
     Vec4 up;
     Vec4 probe;
     Vec4 oldpos;
@@ -64,7 +64,7 @@ void hrugis_boss_update(u8 *moby) {
     Vec4 tail_a, tail_b;
     Vec4 beam_start_a, beam_start_b;
     Vec4 beam_end_a, beam_end_b;
-    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *pvars = moby->pvars;
     u8 *motion_data, *child;
     s32 hit, i;
     f32 distance, curve_t;
@@ -74,9 +74,9 @@ void hrugis_boss_update(u8 *moby) {
     up.f[2] = 1.0f;
     hit = moby_process_collision_hit(moby, 1, 1, 1);
     moby_check_player_in_view_and_range(moby, 1, 32.0f);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         *(f32 *)(pvars + 0x2E0) = 1.0f;
         if (!state_get_stored_pointer_value())
             return;
@@ -102,12 +102,12 @@ void hrugis_boss_update(u8 *moby) {
             *(u8 **)(motion_data + 0x120) = bank + (*(s32 *)(pvars + 0x2B0) << 8);
         }
         hrugis_update_sway_speed(moby);
-        *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x2CC));
+        moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(pvars + 0x2CC));
         *(f32 *)(pvars + 0x2BC) = FastAddRotations(*(f32 *)(pvars + 0x2BC), *(f32 *)(pvars + 0x2D0));
-        ((Vec4 *)(moby + 0x10))->f[2] = FastSin(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
-        distance = fast_vec_dist(*(u8 **)(motion_data + 0x120) + 0x10, moby + 0x10);
-        qcopy(&probe, moby + 0x10);
-        probe.f[3] = *(f32 *)(moby + 0xC) * 0.000976559997071f;
+        ((Vec4 *)moby->position)->f[2] = FastSin(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
+        distance = fast_vec_dist(*(u8 **)(motion_data + 0x120) + 0x10, moby->position);
+        qcopy(&probe, moby->position);
+        probe.f[3] = moby->bsphere[3] * 0.000976559997071f;
         if (fast_bsphere_check(&probe, 64.0f) != -1 && distance >= 24.0f)
             hrugis_play_carried_flash(moby);
         fast_dec_word_timer(pvars + 0x2E4);
@@ -138,14 +138,14 @@ void hrugis_boss_update(u8 *moby) {
         *(u8 **)(pvars + 0x2C0) = 0;
         *(u8 **)(pvars + 0x2C4) = 0;
         *(s32 *)(pvars + 0x2E0) = 0;
-        moby[0x20] = 2;
+        moby->state = 2;
         hrugis_launch_child_on_curve(moby);
         break;
     case 2:
         hrugis_update_sway_speed(moby);
-        *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x2CC));
+        moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(pvars + 0x2CC));
         *(f32 *)(pvars + 0x2BC) = FastAddRotations(*(f32 *)(pvars + 0x2BC), *(f32 *)(pvars + 0x2D0));
-        ((Vec4 *)(moby + 0x10))->f[2] = FastSin(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
+        ((Vec4 *)moby->position)->f[2] = FastSin(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
         if (*(u8 **)(pvars + 0x2C8)) {
             motion_data = moby_get_motion_data(*(u8 **)(pvars + 0x2C8));
             if (!*(s32 *)(motion_data + 0x110)) {
@@ -193,7 +193,7 @@ void hrugis_boss_update(u8 *moby) {
             }
             if (*(f32 *)(pvars + 0x2E0) >= 1.0f) {
                 *(s32 *)(pvars + 0x2DC) = 0;
-                moby[0x20] = 1;
+                moby->state = 1;
                 moby_reset_action_state(*(u8 **)(pvars + 0x2C8));
                 *(f32 *)(pvars + 0x2E0) = 1.0f;
                 *(u8 **)(pvars + 0x2C8) = 0;

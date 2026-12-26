@@ -1,6 +1,7 @@
 /* func_L00_003FC468 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier).
  * UV and colour stores written in the order sched1 needs: ascending UVs, the colour pair high first. */
 #include "common.h"
+#include "structs/moby.h"
 typedef int EffectVectorWord __attribute__((mode(TI)));
 typedef union { float v[4]; EffectVectorWord word; } EffectVector;
 typedef struct {
@@ -45,13 +46,13 @@ extern u32 g_large_spark_ribbon_edge_color_b __attribute__((sda));
 
 /* Draw three bands of the emitter's camera-facing ribbon. */
 
-void spark_trail_draw_ribbon(char *object) {
+void spark_trail_draw_ribbon(Moby *object) {
     EffectPacket packet;
     EffectVector camera_delta;
     EffectVector segment;
     EffectVector midpoint;
     EffectVector normal;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     char *position;
     float life;
     float alpha;
@@ -82,7 +83,7 @@ void spark_trail_draw_ribbon(char *object) {
     }
     *(float *)(state + 0x30) += 0.1f;
     if (*(float *)(state + 0x30) >= 4.0f) *(float *)(state + 0x30) -= 4.0f;
-    position = object + 0x10;
+    position = object->position;
     FastVecSub(&camera_delta, position, g_camera_l00_position);
     FastVecSub(&segment, state + 0x50, position);
     FastVecScale(&segment, &segment, 0.5f);

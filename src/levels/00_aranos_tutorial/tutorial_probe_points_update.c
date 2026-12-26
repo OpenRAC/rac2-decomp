@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     char pad0[0x30];
@@ -53,9 +54,9 @@ void tutorial_probe_points_update(void) {
 
         found = 0;
         for (i = 0; i < g_tutorial_probe_context.count; i++) {
-            char *obj = g_tutorial_probe_context.objects[i];
+            Moby *obj = g_tutorial_probe_context.objects[i];
 
-            if (*(short *)(obj + 0xAA) == 0xD54 /* moby class 3412 */) {
+            if (obj->oclass == 0xD54 /* moby class 3412 */) {
                 found = obj;
                 break;
             }

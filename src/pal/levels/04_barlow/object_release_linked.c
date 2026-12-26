@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void anim_start_blended(void *, int, int, int);
 
 /* Releases the object linked to this one: plays its release animation and clears the link (PAL). */
-void object_release_linked_pal(char *moby)
+void object_release_linked_pal(Moby *moby)
 {
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
 
     if (*(char **)(state + 0x2AC) != 0) {
         anim_start_blended(*(char **)(state + 0x2AC), 9, 0, 2);

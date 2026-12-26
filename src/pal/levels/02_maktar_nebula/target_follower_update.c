@@ -3,6 +3,7 @@
  * saved Z at 0x1FB4 passed to func_002AEE70 where USA v1.01 passes -1.0f, and 7 for 8 in func_L00_00323448's call.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Rac2TI128 __attribute__((mode(TI)));
 
@@ -49,7 +50,6 @@ extern Vec g_follower_color_vec __attribute__((sda));
 extern s32 g_follower_scatter_params[2] __attribute__((sda));
 extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
-extern u8 *CreateMoby(s32);
 extern void moby_init_child_from_parent(void *, void *);
 extern void BuildObjectAttachmentTransforms(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
@@ -73,9 +73,9 @@ extern float FastAddRotations(float, float);
 extern void moby_update_attached_transforms(void *, void *);
 
 /* A target follower that waits for its tutorial point, then bursts into pieces, bolts and sparks and removes its group of tie objects; before that it spins and follows its parent (PAL: 50 Hz rates). */
-void target_l02_follower_update_pal(u8 *self)
+void target_l02_follower_update_pal(Moby *self)
 {
-    State *vars = *(State **)(self + 0x68);
+    State *vars = self->pvars;
     Vec cols[2];
     Vec here;
     u16 *turn_ref;
@@ -92,13 +92,13 @@ void target_l02_follower_update_pal(u8 *self)
 
     if (vars->gate >= 0 && g_tutorial_points != vars->gate)
         return;
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (*(long long *)&vars->group == -1)
             break;
         {
             u8 stamp = 0xFF;
-            self[0x30] = stamp;
+            self->update_dist = stamp;
         }
         if (vars->spawn != 0) {
             moby = CreateMoby(0xE9B);
@@ -132,10 +132,10 @@ void target_l02_follower_update_pal(u8 *self)
                 }
             }
         }
-        qcopy_nc(vars->home, self + 0x10);
+        qcopy_nc(vars->home, self->position);
         vars->home[3] = vars->x44;
-        vars->base_z = *(f32 *)(self + 0x18);
-        self[0x20] = 1;
+        vars->base_z = self->position[2];
+        self->state = 1;
         break;
     case 1:
         if (vars->moby != 0 && (tie_matrix = vars->target) != 0) {
@@ -154,7 +154,7 @@ void target_l02_follower_update_pal(u8 *self)
                 ScatterObjectPieces_pal(vars->moby, cols, g_follower_scatter_params, g_follower_scatter_params_b, 0, 0, -1, 1, 0xFFFE, 0xFF, 0);
                 part_spawn_bolt_pickups_pal(vars->moby, 30, 50, 2, -1, math_random_int_range(3, 5), 0.0f);
                 snd_play_from_class_bank(0, 0, vars->moby, 0xE9B);
-                here = *(Vec *)(self + 0x10);
+                here = *(Vec *)self->position;
                 part_spawn_random_spark_rays((char *)vars->moby, (char *)&here, 1.5f, 0.14000002f);
                 SpawnExplosion_pal(vars->moby + 0x10, 0, 25, 20, 20, 20, 45, 0, 0.85f, 20.0f, 1, 0, 0, 0);
                 for (hide_ref = g_level_reloc_record[vars->group];
@@ -187,7 +187,7 @@ void target_l02_follower_update_pal(u8 *self)
         if (vars->x3C > 0.0f)
             moby_scale_owner_words_by_angles(self, &vars->x28, &vars->x2C, vars->x38 * 0.017453294f, vars->x3C * 0.0003490659f,
                           0.0069813184f);
-        *(f32 *)(self + 0xF8) = FastAddRotations(*(f32 *)(self + 0xF8), vars->spin * 0.0003490659f);
+        self->rot[2] = FastAddRotations(self->rot[2], vars->spin * 0.0003490659f);
         vars->angle = FastAddRotations(vars->angle, vars->spin * 0.0003490659f);
         moby_update_attached_transforms(self, vars->track);
         break;

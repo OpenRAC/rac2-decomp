@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -19,10 +20,10 @@ extern void QueueMobyImpact(void *, void *);
 extern void laser_bot_emit_beam_particles(u8 *, Vector *, Vector *, int);
 
 /* Traces the entity's beam, applies hit damage and records its endpoints. */
-void laser_bot_trace_beam(u8 *self) {
+void laser_bot_trace_beam(Moby *self) {
     Vector from, to;
     u8 hit[0x30];
-    u8 *st = *(u8 **)(self + 0x68);
+    u8 *st = self->pvars;
     int enabled;
 
     if (g_frame_l03_counter & 1) {
@@ -30,12 +31,12 @@ void laser_bot_trace_beam(u8 *self) {
         if (*(s16 *)(st + 0x336) < 3)
             ++*(s16 *)(st + 0x336);
         g_laser_bot_beam_end.f[0] = *(float *)(st + 0x33C);
-        matrix_mul_vec3(&from, &g_laser_bot_beam_origin, self + 0xC0);
-        FastVecAdd(&from, &from, self + 0x10);
+        matrix_mul_vec3(&from, &g_laser_bot_beam_origin, self->rot_rows);
+        FastVecAdd(&from, &from, self->position);
         enabled = 0;
-        matrix_mul_vec3(&to, &g_laser_bot_beam_end, self + 0xC0);
-        FastVecAdd(&to, &to, self + 0x10);
-        make_hit_descriptor(hit, self, self[0x95] == 2 ? 0x10001 : 1,
+        matrix_mul_vec3(&to, &g_laser_bot_beam_end, self->rot_rows);
+        FastVecAdd(&to, &to, self->position);
+        make_hit_descriptor(hit, self, self->behavior == 2 ? 0x10001 : 1,
                      g_effect_descriptor_default, (float)st[0x34]);
         if (CollLine(&from, &to, 0, self, hit)) {
             u8 *direction = g_collision_direction;
@@ -44,8 +45,8 @@ void laser_bot_trace_beam(u8 *self) {
                 enabled = 1;
             qcopy(&to, direction - 0x20);
             if (*(u8 **)(ctx + 0x18)) {
-                u8 *obj = *(u8 **)(ctx + 0x18);
-                int type = *(s16 *)(obj + 0xAA);
+                Moby *obj = *(u8 **)(ctx + 0x18);
+                int type = obj->oclass;
                 if (type < 0x1F4)
                     goto no_damage;
                 if (type >= 0x209)

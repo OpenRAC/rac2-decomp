@@ -16,6 +16,7 @@
  * table address hoisted there, `spot` is reduced in the first pass, `j` only counts by the second,
  * and the second pass reverses it. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -72,7 +73,8 @@ void UpdateDamoselTimedExplosions_us2(void)
 {
     float position[4] __attribute__((aligned(16)));
     int i, j, k, timer;
-    unsigned char *object, *state;
+    Moby *object;
+    unsigned char *state;
     SceneMoby *moby;
     ExplosionSpot *spot, *spots;
     Scene18 *scene, *timing;
@@ -83,14 +85,14 @@ void UpdateDamoselTimedExplosions_us2(void)
     if (i < g_scene_movables_state.count) do {
         scene = &g_scene_movables_state;
         object = scene->objects[i];
-        if (object && *(short *)(object + 0xAA) == 0xE29) {
-            *(unsigned short *)(object + 0x34) |= 0x800;
+        if (object && object->oclass == 0xE29) {
+            object->flags |= 0x800;
         }
-        if (*(short *)(object + 0xAA) == 0xD54) {
+        if (object->oclass == 0xD54) {
             UpdateEquipmentPieces(object);
         }
-        if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
-            state = *(unsigned char **)(object + 0x68);
+        if (object && object->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
+            state = object->pvars;
             if (state) {
                 math_store_angle_update_result(object, state + 0xC, 0x80AAAAD2, 0x80396464, 0.06108653545379639f);
             }

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -153,21 +154,21 @@ extern void func_002A0488_1(Node24 *a, unsigned char b, unsigned char c, unsigne
 
 /* Family 40487154aa250cc8: fixed-field addend writes into one resource record. */
 /* Makes the object pulse: it scales its three axes by wobbling amounts and eases the wobble values back. */
-void moby_pulse_axis_scale(char *object)
+void moby_pulse_axis_scale(Moby *object)
 {
     char *data;
     float x;
     float y;
     float z;
 
-    data = *(char **)(object + 104);
-    func_002833F0_1(object + 192, object + 240);
+    data = object->pvars;
+    func_002833F0_1(object->rot_rows, object->rot);
     x = func_00283198_1(*(float *)(data + 4)) * 0.15f + 0.35000002f;
     y = func_00283198_1(*(float *)(data + 8)) * 0.15f + 0.35000002f;
     z = func_00283198_1(*(float *)(data + 12)) * 0.15f + 0.35000002f;
-    func_00282D30_3(object + 192, object + 192, x);
-    func_00282D30_3(object + 208, object + 208, y);
-    func_00282D30_3(object + 224, object + 224, z);
+    func_00282D30_3(object->rot_rows, object->rot_rows, x);
+    func_00282D30_3(object->rot_rows[1], object->rot_rows[1], y);
+    func_00282D30_3(object->rot_rows[2], object->rot_rows[2], z);
     *(float *)(data + 4) = func_00283B98_3(*(float *)(data + 4), 0.5f);
     *(float *)(data + 8) = func_00283B98_3(*(float *)(data + 8), 0.5f);
     *(float *)(data + 12) = func_00283B98_3(*(float *)(data + 12), 0.5f);
@@ -619,9 +620,9 @@ extern unsigned char *g_tie_table __attribute__((sda));
    re-binds the handler. The two stores of the byte at +0x30 sit in the arms of the select: the
    record's word at +0x68 either supplies its low byte or the object gets 0xFF. */
 /* Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. */
-void color_l00_fade_update(char *moby)
+void color_l00_fade_update(Moby *moby)
 {
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     int group;
     int prev;
     int stamp;
@@ -632,7 +633,7 @@ void color_l00_fade_update(char *moby)
     unsigned char *entity;
     int red, green, blue;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         group = *(int *)vars;
         if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
@@ -645,13 +646,13 @@ void color_l00_fade_update(char *moby)
         *(int *)(vars + 0x18) = vars[0x25] << 16 | vars[0x24] << 8 | vars[0x23];
         if (*(int *)(vars + 0x68) != 0) {
             stamp = vars[0x68];
-            moby[0x30] = stamp;
+            moby->update_dist = stamp;
         } else {
             stamp = 0xFF;
-            moby[0x30] = stamp;
+            moby->update_dist = stamp;
         }
         if (*(int *)(vars + 0x1C) != 0) {
-            moby[0x20] = 1;
+            moby->state = 1;
             return;
         }
         color_a = vars[0x29] << 24 | vars[0x28] << 16;
@@ -666,7 +667,7 @@ void color_l00_fade_update(char *moby)
             *(float *)(vars + 0x48) == 0.0f)
             *(int *)(vars + 0x6C) = 1;
         ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
-        moby[0x20] = 2;
+        moby->state = 2;
         return;
     case 1:
         if (*(int *)(vars + 0x64) != -1) {
@@ -710,7 +711,7 @@ void color_l00_fade_update(char *moby)
 
 extern void ref_L00_003F37A0_00(void *p, char *obj);
 
-extern void shape_a_draw_fifty_quads(char *object);
+extern void shape_a_draw_fifty_quads(Moby *object);
 
 typedef struct ObjectView {
     unsigned char pad0[0x20];
@@ -749,14 +750,14 @@ extern float g_shape_a_uvs[][2];
    the four corners then take their vertices and UVs from tables, and a corner at
    z = -0.002112 gets a transparent colour. */
 /* Draws the 50 quads of the first shape, fading with the object alpha. */
-void shape_a_draw_fifty_quads(char *object)
+void shape_a_draw_fifty_quads(Moby *object)
 {
     RenderPacket packet;
     struct {
         Frame frame;
         Vector facing, transformed;
     } scratch;
-    int *state = *(int **)(object + 0x68);
+    int *state = object->pvars;
     int face, corner;
     unsigned int color;
     Vector *matrix;
@@ -766,12 +767,12 @@ void shape_a_draw_fifty_quads(char *object)
     packet.f80 = 0xff9000000260LL;
     packet.flags = 0x8000000048LL;
     packet.f70 = 0;
-    qcopy(matrix, object + 0xc0);
-    qcopy(&scratch.frame.row[1], object + 0xd0);
-    qcopy(&scratch.frame.row[2], object + 0xe0);
-    scratch.frame.position.v[0] = *(float *)(object + 0x10);
-    scratch.frame.position.v[1] = *(float *)(object + 0x14);
-    scratch.frame.position.v[2] = *(float *)(object + 0x18);
+    qcopy(matrix, object->rot_rows);
+    qcopy(&scratch.frame.row[1], object->rot_rows[1]);
+    qcopy(&scratch.frame.row[2], object->rot_rows[2]);
+    scratch.frame.position.v[0] = object->position[0];
+    scratch.frame.position.v[1] = object->position[1];
+    scratch.frame.position.v[2] = object->position[2];
     scratch.frame.position.v[3] = 1.0f;
     color = (*state << 24) | 0xff0000;
     packet.color[3] = color;
@@ -800,7 +801,7 @@ void shape_a_draw_fifty_quads(char *object)
     }
 }
 
-extern void shape_b_draw_fifty_quads(char *);
+extern void shape_b_draw_fifty_quads(Moby *);
 
 typedef struct ShapeBMoby {
     unsigned char pad0[0x20];
@@ -832,14 +833,14 @@ extern short g_shape_b_quad_indices[][4][2];
 extern float g_shape_b_uvs[][2];
 
 /* Draws the 50 quads of the second shape, fading with the object alpha. */
-void shape_b_draw_fifty_quads(char *object)
+void shape_b_draw_fifty_quads(Moby *object)
 {
     RenderPacket packet;
     struct {
         Frame frame;
         Vector facing, transformed;
     } scratch;
-    int *state = *(int **)(object + 0x68);
+    int *state = object->pvars;
     int face, corner;
     unsigned int color;
     Vector *matrix;
@@ -849,12 +850,12 @@ void shape_b_draw_fifty_quads(char *object)
     packet.f80 = 0xff9000000260LL;
     packet.flags = 0x8000000048LL;
     packet.f70 = 0;
-    qcopy(matrix, object + 0xc0);
-    qcopy(&scratch.frame.row[1], object + 0xd0);
-    qcopy(&scratch.frame.row[2], object + 0xe0);
-    scratch.frame.position.v[0] = *(float *)(object + 0x10);
-    scratch.frame.position.v[1] = *(float *)(object + 0x14);
-    scratch.frame.position.v[2] = *(float *)(object + 0x18);
+    qcopy(matrix, object->rot_rows);
+    qcopy(&scratch.frame.row[1], object->rot_rows[1]);
+    qcopy(&scratch.frame.row[2], object->rot_rows[2]);
+    scratch.frame.position.v[0] = object->position[0];
+    scratch.frame.position.v[1] = object->position[1];
+    scratch.frame.position.v[2] = object->position[2];
     scratch.frame.position.v[3] = 1.0f;
     color = (*state << 24) | 0xff0000;
     packet.color[3] = color;
@@ -892,16 +893,16 @@ void shape_b_draw_fifty_quads(char *object)
 
 /* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three axis vectors for the object from its direction and a reference vector. */
-void moby_build_axes(char *moby, char *reference)
+void moby_build_axes(Moby *moby, char *reference)
 {
-    char *base = moby + 192;
-    char *other = moby + 208;
+    char *base = moby->rot_rows;
+    char *other = moby->rot_rows[1];
     float one = 1.0f;
 
-    func_00282F20_1(base, (char *)(*(int *)(moby + 104)), one);
+    func_00282F20_1(base, (char *)((int)moby->pvars), one);
     FastVecCross(other, base, reference);
     func_00282F20_1(other, other, one);
-    FastVecCross(moby + 224, other, base);
+    FastVecCross(moby->rot_rows[2], other, base);
 }
 
 /* func_L00_003F5238 is in L00_003F5238-helpers.c. */
@@ -916,21 +917,21 @@ void moby_handler_empty(void)
 extern int vaporizer_update_joint_chain(char *);
 extern int vaporizer_bolt_update_trail_sample(char *);
 extern int vaporizer_update_timed_records(int *);
-extern void vaporizer_draw_effects(char *);
+extern void vaporizer_draw_effects(Moby *);
 extern void ref_L00_003F5660_00(void (*handler)(char *), char *object);
 
 /* Runs the three per-frame passes; when any of them reports work the record is handed to the
    binder with the shared follow-up pass as its handler, otherwise a record in state 2 is
    advanced by the shared state call. */
 /* Updates the Vaporizer by running its three passes; it keeps running while any pass has work and ends when all are done. */
-void vaporizer_update_passes(char *moby)
+void vaporizer_update_passes(Moby *moby)
 {
     int chain_active = vaporizer_update_joint_chain(moby);
     int pass_b = vaporizer_bolt_update_trail_sample(moby);
     int record_count = vaporizer_update_timed_records((int *)moby);
 
     if (chain_active == 0 && pass_b == 0 && record_count == 0) {
-        if (*(unsigned char *)(moby + 0x20) == 2) {
+        if (moby->state == 2) {
             func_0029F338_1(moby);
         }
     } else {
@@ -940,9 +941,9 @@ void vaporizer_update_passes(char *moby)
 
 /* Reads the short at +26 of the object held at +104, calls a callee with (3076, that short), then calls one callee with this when the result is zero or three callees with this when it is non-zero. */
 /* Draws the Vaporizer effects, or removes the object if its table entry is gone. */
-void vaporizer_draw_effects(char *moby)
+void vaporizer_draw_effects(Moby *moby)
 {
-    if (save_is_record_value(MOBY_CLASS_VAPORIZER, *(short *)(*(int *)(moby + 104) + 26)) == 0)
+    if (save_is_record_value(MOBY_CLASS_VAPORIZER, *(short *)((int)moby->pvars + 26)) == 0)
         func_0029F338_1(moby);
     else {
         RenderTwoLayerEffectStrip(moby);
@@ -1007,12 +1008,12 @@ extern void ref_L00_003F71E8_01(void *p, char *obj);
 extern void ref_L00_003F71E8_00(void);
 
 /* Moves an object along with its target and removes it when its timer has run out. */
-void follow_target_update(char *moby)
+void follow_target_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     if (*(char **)(vars + 0x3C) != 0) {
-        moby_transform_point_and_rotation_by_parent(moby, *(char **)(vars + 0x3C), moby + 0x10, moby + 0xF0, moby + 0x10, moby + 0xF0);
+        moby_transform_point_and_rotation_by_parent(moby, *(char **)(vars + 0x3C), moby->position, moby->rot, moby->position, moby->rot);
     }
     if (FastDecTimer(vars) == 0) {
         FastDecTimer(vars + 4);

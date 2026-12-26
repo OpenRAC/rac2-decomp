@@ -1,15 +1,9 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
-typedef int s32;
 
-typedef short s16;
-typedef unsigned short u16;
 typedef struct {
     u8 pad[0x20];
     u8 values[1];
@@ -33,7 +27,6 @@ extern void moby_set_state(u8 *, u8, s32);
 
 extern u32 flag_is_third_pending_set(u8 *);
 
-typedef float f32;
 
 typedef struct {
     u32 field00;
@@ -58,10 +51,6 @@ extern u8 *g_moby_record_base __attribute__((sda));
 /* func_L03_003C5DC8 is defined in L03_003C5B28-g8.c (it reads the group count through $gp). */
 
 /* Copies one 16-byte quadword from src to dst. */
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
 extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern s32 coll_test_point(void *, s32, void *, f32);
@@ -124,43 +113,43 @@ void moby_place_held_object(L03_5EE8Moby *moby) {
 /* func_L03_003C9FB8 lives in L03_003C9FB8.c. */
 
 /* Tells whether the object is in its first state. */
-int moby_is_first_state(unsigned char *moby) { return moby[0x20] == 1; }
+int moby_is_first_state(Moby *moby) { return moby->state == 1; }
 
 /* func_L03_003CA148 is matched in its own unit, L03_003CA148.c. */
 
 /* Sets the height offset stored in the object. */
-void moby_set_height_offset(u8 *moby, f32 height) {
-    *(f32 *)(*(u8 **)(moby + 0x68) + 0xA0) = height;
+void moby_set_height_offset(Moby *moby, f32 height) {
+    *(f32 *)(moby->pvars + 0xA0) = height;
 }
 
 /* func_L03_003CA230 lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x1300. */
 
 /* Tells whether the object is in its first state. */
-int moby_is_in_state_one(unsigned char *moby) { return moby[0x20] == 1; }
+int moby_is_in_state_one(Moby *moby) { return moby->state == 1; }
 
 
 
 /* Updates a toggling object (moby class 2426). It switches between two states as its animation finishes, and sets a flag value while in the second one. */
-void toggling_moby_update(u8 *moby) {
-    switch (moby[0x20]) {
+void toggling_moby_update(Moby *moby) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
-        *(u32 *)(moby + 0x98) = 0;
-        *(unsigned short *)(moby + 0x34) =
-            (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags =
+            (moby->flags | 0x41) & 0xEFFF;
         break;
     case 1:
         if (flag_is_third_pending_set(moby) != 0) {
             moby_set_state(moby, 2, -1);
-            *(u32 *)(moby + 0x98) =
-                *(u32 *)(*(u8 **)(moby + 0x24) + 0x10);
+            moby->collision =
+                *(u32 *)(moby->pclass + 0x10);
         }
         break;
     case 2:
         if (flag_is_third_pending_set(moby) == 0) {
             moby_set_state(moby, 1, -1);
-            *(u32 *)(moby + 0x98) = 0;
+            moby->collision = 0;
         }
         break;
     }
@@ -169,8 +158,8 @@ void toggling_moby_update(u8 *moby) {
 extern int IsPointInCuboid(u8 *, u32);
 
 /* Checks another object against a test value stored in this object. Returns 1 if it passes. */
-u32 moby_check_against_stored_value(u8 *moby, u8 *other) {
-    return IsPointInCuboid(other, *(u32 *)(*(u8 **)(moby + 0x68) + 0x60)) != 0;
+u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
+    return IsPointInCuboid(other, *(u32 *)(moby->pvars + 0x60)) != 0;
 }
 
 /* func_L03_003CAAF0 lives in the -g8 sibling: its first call reads a float
@@ -194,12 +183,12 @@ extern f32 coll_probe_ground_height_below(f32 *, s32, f32);
 extern f32 FastAddRotations(f32, f32);
 
 /* Updates the Blue Swingshot Target. Once active, it turns two of its rotation values toward their goals. */
-void blue_swingshot_target_update(u8 *moby) {
-    if (*(u8 *)(moby + 0x31) == 0)
+void blue_swingshot_target_update(Moby *moby) {
+    if (moby->in_view == 0)
         return;
-    *(f32 *)(moby + 0xF4) = FastAddRotations(*(f32 *)(moby + 0xF4),
+    moby->rot[1] = FastAddRotations(moby->rot[1],
                                         0.10471977293491364f);
-    *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8),
+    moby->rot[2] = FastAddRotations(moby->rot[2],
                                         0.04654212296009064f);
 }
 
@@ -252,8 +241,8 @@ void part_spawn_emitter_pair(u8 *moby, s32 matrix, s32 color) {
 /* func_L03_003E2C08 is defined in L03_003C5B28-g8.c (it reads the step count through $gp). */
 
 /* Picks a random value from a row of the table that is not already in use. Returns -1 if all are used. */
-s32 SelectUnusedTableEntry(u8 *moby, u32 row, s32 usedCount, u32 *extraUsed, s32 extraCount) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s32 extraCount) {
+    u8 *vars = moby->pvars;
     s32 start;
     s32 six;
     s32 i;
@@ -291,8 +280,8 @@ s32 SelectUnusedTableEntry(u8 *moby, u32 row, s32 usedCount, u32 *extraUsed, s32
 }
 
 /* Adds the current choice to the path, or takes back the last one if it was just chosen. Then it rebuilds the list of choices. */
-void UpdateChoicePath(u8 *moby) {
-    L03ChoicePath *path = *(L03ChoicePath **)(moby + 0x68);
+void UpdateChoicePath(Moby *moby) {
+    L03ChoicePath *path = moby->pvars;
     u8 *data = (u8 *)path;
     if (path->current == path->last) {
         *(u8 *)(data + path->previous + 0x10) = 0;
@@ -385,23 +374,22 @@ void choice_list_build(u8 *a0) {
 /* func_L03_003E4148 is defined in L03_003E4148-g8.c. */
 
 
-extern u8 *CreateMoby(s32);
 
 extern void moby_init_child_from_parent(u8 *, u8 *);
 
 extern void euler_rotation_basis(u8 *, u8 *);
 
 /* Creates an Infiltrator Ball, links it to this object and remembers it in this object's data. */
-void infiltrator_ball_spawn_for_moby(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *child = CreateMoby(MOBY_CLASS_INFILTRATOR_BALL);
+void infiltrator_ball_spawn_for_moby(Moby *moby) {
+    u8 *vars = moby->pvars;
+    Moby *child = CreateMoby(MOBY_CLASS_INFILTRATOR_BALL);
 
     if (child == 0)
         return;
     moby_init_child_from_parent(child, moby);
-    euler_rotation_basis(child + 0xC0, child + 0xF0);
-    *(unsigned short *)(child + 0x34) =
-        (*(unsigned short *)(child + 0x34) | 0x100);
+    euler_rotation_basis(child->rot_rows, child->rot);
+    child->flags =
+        (child->flags | 0x100);
     *(u32 *)(vars + 0x58) = (u32)child;
 }
 
@@ -424,8 +412,8 @@ extern f32 g_gadget_approach_value __attribute__((sda));
 
 /* Hands the entity's gadget class id to the active-gadget global, clears the entity's
  * gadget state and releases the resident class it was holding. */
-void gadget_reset_state(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void gadget_reset_state(Moby *moby) {
+    u8 *vars = moby->pvars;
     f32 zero = 0.0f;
     f32 scale = 1.12434113f;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
 
@@ -442,8 +430,8 @@ void gadget_reset_state(u8 *moby) {
 }
 
 /* Turns on a flag in the object's data. */
-void moby_set_flag_on(u8 *moby) {
-    *(u32 *)(*(u8 **)(moby + 0x68) + 0x60) = 1;
+void moby_set_flag_on(Moby *moby) {
+    *(u32 *)(moby->pvars + 0x60) = 1;
 }
 
 
@@ -455,19 +443,19 @@ void moby_set_flag_on(u8 *moby) {
 extern f32 math_fabs(f32);
 
 /* Tells whether the object's height is almost exactly a stored height. */
-int moby_is_at_stored_height(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+int moby_is_at_stored_height(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    return math_fabs(*(f32 *)(moby + 0x18) - *(f32 *)(vars + 0x8)) < 0.01f;
+    return math_fabs(moby->position[2] - *(f32 *)(vars + 0x8)) < 0.01f;
 }
 
 /* func_L03_00419578 lives in L03_00419578-g8.c. */
 
 /* Returns the stored count while the object is in state 2, otherwise 0. */
-u32 moby_get_count_in_state_two(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+u32 moby_get_count_in_state_two(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    if (*(u8 *)(moby + 0x20) == 2)
+    if (moby->state == 2)
         return *(u32 *)(vars + 0x10);
     return 0;
 }
@@ -476,8 +464,8 @@ u32 moby_get_count_in_state_two(u8 *moby) {
    constant through $gp at 0x2AA0. */
 
 /* Saves a value and counts down a stored number. When the count reaches zero, the object moves to state 3. */
-void moby_decrement_count_and_finish(u8 *moby, u32 value) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void moby_decrement_count_and_finish(Moby *moby, u32 value) {
+    u8 *vars = moby->pvars;
     s32 count = *(s32 *)(vars + 0x10);
     *(u32 *)(vars + 0x1C) = value;
     count--;
@@ -492,10 +480,10 @@ extern void DeleteMoby(u8 *);
 extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
 
 /* On the first state, frees the object if it has no data. Otherwise it sets up its route table and moves to state 1. */
-void route_init_pool_record(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void route_init_pool_record(Moby *moby) {
+    u8 *vars = moby->pvars;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         if (vars == 0) {
             DeleteMoby(moby);
         } else {
@@ -510,11 +498,11 @@ void route_init_pool_record(u8 *moby) {
    up first if needed. Enabling the node clears the low bit of its flags at +0x8C; disabling sets
    it. Does nothing if no node holds the point. */
 void route_set_node_enabled_flag(u32 pool_index, u8 *point, s32 enabled) {
-    u8 *moby = (u8 *)g_moby_record_base + (pool_index << 8);
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = (u8 *)g_moby_record_base + (pool_index << 8);
+    u8 *vars = moby->pvars;
     s32 node_index;
 
-    if (*(u8 *)(moby + 0x20) == 0)
+    if (moby->state == 0)
         route_init_pool_record(moby);
     node_index = -1;
     if (path_find_route_node_containing_point(point, &vars[0x80], ((s32 *)vars)[0x120], &node_index) == 0)
@@ -557,7 +545,7 @@ void route_lookup_node_index(u32 poolIndex, u8 *point, u8 *outIndex) {
     path_find_route_node_containing_point(point, vars + 0x80, *(s32 *)(vars + 0x480), (s32 *)outIndex);
 }
 
-s32 route_check_object_points(u8 *, u8 *, u8 *);
+s32 route_check_object_points(Moby *, u8 *, u8 *);
 
 /* Asks the route graph of the indexed moby about two points and returns the result of that
    query, which callers treat as a yes or no. */
@@ -576,10 +564,10 @@ typedef struct {
 
 /* Asks ComputeRegionRouteHeading about the two points on the object's route graph; the
    heading it writes and both node indices stay local. */
-s32 route_check_object_points(u8 *object, u8 *first, u8 *second) {
+s32 route_check_object_points(Moby *object, u8 *first, u8 *second) {
     float angle;
     s32 firstIndex, secondIndex;
-    L03RouteState *record = *(L03RouteState **)(object + 0x68);
+    L03RouteState *record = object->pvars;
     firstIndex = -1;
     secondIndex = -1;
     return ComputeRegionRouteHeading(first, second, &angle, record->nodes,
@@ -606,8 +594,8 @@ void moby_l03_noop(void)
 extern s32 math_random_int_below(s32);
 
 /* Sets up the object's data with random color values and fixed numbers. */
-void moby_init_random_colors(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void moby_init_random_colors(Moby *moby) {
+    u8 *vars = moby->pvars;
     f32 *color = (f32 *)(vars + 0x10);
     s32 i;
 
@@ -644,21 +632,21 @@ extern int g_current_map_index __attribute__((sda));
 extern void moby_init_between_points(u8 *, void *, void *);
 
 extern /* Splits a packed number into its top byte and its lower 24 bits and stores both in the object's data. */
-void moby_set_packed_fields(u8 *, u32);
+void moby_set_packed_fields(Moby *, u32);
 
 /* Allocates the object's record, copies the two source fields into it, hands the record to
    the two setup helpers, and writes into the resident block the size the word at 0x001A79F0
    selects. */
-u8 *moby_create_configured(void *position, void *velocity, u32 packed, u8 *parent, u32 param, u32 keepTimer) {
-    u8 *moby = CreateMoby(0x13BA /* moby class 5050 */);
+u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *parent, u32 param, u32 keepTimer) {
+    Moby *moby = CreateMoby(0x13BA /* moby class 5050 */);
     u8 *vars;
 
     if (moby != 0) {
-        *(unsigned short *)(moby + 0x34) |= 0x100;
-        vars = *(u8 **)(moby + 0x68);
-        *(u8 *)(moby + 0x30) = (parent != 0) ? *(u8 *)(parent + 0x30) : 0x96;
-        *(unsigned short *)(moby + 0x32) = (parent != 0) ? *(unsigned short *)(parent + 0x32) : 0x96;
-        *(u8 *)(moby + 0x20) = 0;
+        moby->flags |= 0x100;
+        vars = moby->pvars;
+        moby->update_dist = (parent != 0) ? parent->update_dist : 0x96;
+        moby->draw_dist = (parent != 0) ? (u16)parent->draw_dist : 0x96;
+        moby->state = 0;
         *(u32 *)(vars + 0x20) = param;
         *(u32 *)(vars + 0x44) = (u32)parent;
         moby_init_between_points(moby, position, velocity);
@@ -682,9 +670,9 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, u8 *paren
 
 /* Splits a packed word into its signed top byte (stored at pvars +0x2C) and its low 24 bits
    (stored at +0x40). Does nothing for a null moby. */
-void moby_set_packed_fields(u8 *moby, u32 packed) {
+void moby_set_packed_fields(Moby *moby, u32 packed) {
     if (moby != 0) {
-        u8 *vars = *(u8 **)(moby + 0x68);
+        u8 *vars = moby->pvars;
         *(u32 *)(vars + 0x2C) = (s32)packed >> 24;
         *(u32 *)(vars + 0x40) = packed & 0xFFFFFF;
     }

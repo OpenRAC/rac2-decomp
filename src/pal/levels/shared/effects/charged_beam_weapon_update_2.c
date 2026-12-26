@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int VectorBits __attribute__((mode(TI)));
 typedef struct {
     char p0[0x760]; float facing[4];
@@ -51,7 +52,6 @@ extern int fast_dec_float_timer(void *);
 extern int effect_is_count_two(void);
 extern int weapon_spend_ammo(int, int);
 extern int PlayMobySound(int, int, char *);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void vec_compute_object_to_target(char *, char *, char *, float);
 extern void *effect_spawn_moby_pal(char *, char *, char *, char *);
@@ -60,10 +60,10 @@ extern void ref_L00_003A0F30_00(void (*)(void *), void *);
 extern float FastAddRotations(float, float), FastSin(float), FastCos(float);
 
 /* Initialize the beam oscillators and update the weapon's charge cycle. */
-void charged_l01_beam_weapon_update_pal(char *moby)
+void charged_l01_beam_weapon_update_pal(Moby *moby)
 {
     float velocity[4], origin[4], query[4];
-    char *state = *(char **)(moby + 0x68);
+    char *state = moby->pvars;
     int ready = 1;
     if (g_hero_state.mode == 29) {
         if (fast_dec_word_timer(&g_hero_state.input_timer) == 0)
@@ -73,22 +73,22 @@ void charged_l01_beam_weapon_update_pal(char *moby)
         g_hero_state.input_timer = 33;
     if (g_hero_state.override_target)
         g_hero_state.aim_target = (char *)g_hero_state.override_target;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0: {
         int i, handle;
         *(float *)state = 0.3666666746f;
-        *(unsigned char *)(moby + 0x20) = 1;
+        moby->state = 1;
         g_charged_beam_state.time = -1.0f;
         g_charged_beam_phase = 0;
         g_charged_beam_init_flag = 0;
-        if (*(unsigned char *)(moby + 0x43) || (*(unsigned char *)(moby + 0x60) & 2))
+        if (moby->next_seq || (moby->anim_flags & 2))
             anim_start_blended_pal(moby, 1, 0, 0);
         *(int *)(state + 0xC) = 0;
         *(int *)(state + 0x10) = 0;
         AttachManipulator((u8 *)moby, 0, (u8 *)state + 0x20);
         handle = AcquireEntitySlot(moby, 0, query);
         *(int *)(state + 4) = handle;
-        *(char **)(state + 8) = level_get_slot_body(*(short *)(moby + 0xAA), handle);
+        *(char **)(state + 8) = level_get_slot_body(moby->oclass, handle);
         for (i = 0; i < 4; i++) {
             BeamOscillator *entry = &g_beam_oscillator_table[i];
             entry->angle0[0] = 0.0f; entry->angle0[1] = 0.0f; entry->angle0[2] = 0.0f;
@@ -184,7 +184,7 @@ update_charge:
             speed = 0.40000004f;
             if (g_hero_state.view_mode == 1) {
                 speed = -speed;
-                vec_scale_to_length(velocity, moby + 0xD0, speed);
+                vec_scale_to_length(velocity, moby->rot_rows[1], speed);
             } else
                 vec_scale_to_length(velocity, g_hero_state.facing, speed);
             if (g_hero_state.aim_target)
@@ -207,7 +207,7 @@ update_charge:
         }
     }
     }
-    if (*(unsigned char *)(moby + 0x31))
+    if (moby->in_view)
         ref_L00_003A0F30_00(weapon_draw_beam_network_pal, moby);
     *(float *)(state + 0x10) = FastAddRotations(*(float *)(state + 0x10), *(float *)(state + 0xC) * 0.37699118f);
     *(float *)(state + 0x30) = FastSin(*(float *)(state + 0x10) * 0.5f);

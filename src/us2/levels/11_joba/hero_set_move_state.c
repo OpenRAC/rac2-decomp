@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef TI128 V4_F6a70b950;
 typedef struct SmallSlotReset128Owner SmallSlotReset128Owner;
@@ -865,7 +866,7 @@ s32 hero_l11_set_move_state_us2(s32 action, s32 animate) {
     case 0x7A:
         WORD(0x229C) = 20; HALF(0x1F0) = 10000; REAL(0x334) = REAL(0x318);
         BITS(0x24A0) = 0; WORD(0x24CC) = 0;
-        { u8 *moby = PTR(0xC18); *(TI128 *)(moby + 0x10) = *(TI128 *)VEC(0x80);
+        { Moby *moby = PTR(0xC18); *(TI128 *)moby->position = *(TI128 *)VEC(0x80);
         PlayMobySound(7, 0, moby); }
         if (!animate) goto finish;
         set_hero_animation(0x11, 0, 8.0f); goto finish;

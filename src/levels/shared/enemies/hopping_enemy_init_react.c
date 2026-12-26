@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define H(p,o) (*(short *)((char *)(p)+(o)))
 #define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
@@ -83,18 +84,18 @@ struct L12Private277 {
 };
 
 /* Sets up the hopping enemy on its first frame, then handles its hit reactions and its distance check to the hero. */
-void hopping_enemy_init_react(char *obj) {
-    struct L12Private277 *vars = *(struct L12Private277 **)(obj+0x68);
+void hopping_enemy_init_react(Moby *obj) {
+    struct L12Private277 *vars = obj->pvars;
     int hit_result;
 
     if (!B(obj,0x20)) {
         if (g_robot_kill_counter[0] == 2 && F(obj,0x18) > 400.0f) {
             if (!g_hero_l12_lock_flag) return;
-            coll_get_ground_distance_below(obj+0x10,obj,obj+0x10);
+            coll_get_ground_distance_below(obj->position,obj,obj->position);
             vars->f358=1;
             W(obj,0x9C)=3;
             U(obj,0x34)|=0x100;
-            vars->f90=fast_vec_dist(obj+0x10,g_hopping_enemy_target_pos)-1.5f;
+            vars->f90=fast_vec_dist(obj->position,g_hopping_enemy_target_pos)-1.5f;
         } else {
             W(obj,0x9C)=12;
             vars->f90=F(obj,0x18)-1.0f;
@@ -137,9 +138,9 @@ void hopping_enemy_init_react(char *obj) {
             moby_set_state(obj,1,0);
             if(B(obj,0x43)) anim_start_blended(obj,0,0,0);
         }
-        qcopy((char *)vars+0x300,obj+0x10);
+        qcopy((char *)vars+0x300,obj->position);
     }
-    if(B(obj,0x31) && fast_vec_dist(obj+0x10,g_hero_prev_position)<24.0f) {
+    if(B(obj,0x31) && fast_vec_dist(obj->position,g_hero_prev_position)<24.0f) {
         moby_update_ground_check(obj); B(obj,0x6F)=22;
     }
     hit_result=moby_apply_damage_to_object(obj,(char *)vars+0x50,0);
@@ -149,5 +150,5 @@ void hopping_enemy_init_react(char *obj) {
     }
     if((unsigned)(B(obj,0x95)-3)>=2)
         vars->f334=weapon_select_aim_target(obj,vars->f230,0,0,16.0f,0.0f);
-    if(vars->f358) gravity_get_up_direction(obj+0x10,(char *)vars+0x320,0);
+    if(vars->f358) gravity_get_up_direction(obj->position,(char *)vars+0x320,0);
 }

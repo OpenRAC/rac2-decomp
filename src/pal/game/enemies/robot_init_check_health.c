@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_00322DA0, the PAL copy of func_003216E8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Camera position used by the facing-vector helpers. */
 /* func_0031F210 is in 0031F210-ribbon.c. */
@@ -10,7 +11,6 @@
 /* func_003202E8 is in 0031F210-g8.c. */
 
 extern void moby_set_state(unsigned char *, unsigned char, int);
-extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(char *);
@@ -18,7 +18,6 @@ extern void vec_clear_128(void *);
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern int CollLine(void *, void *, int, char *, int);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -50,7 +49,7 @@ int robot_init_check_health_pal(char *object)
     int status, special;
     char *child;
     short *list;
-    char *other;
+    Moby *other;
     if (!U(object,0x20)) {
         F(object,0x2c) *= 1.1f;
         U(object,0x7e) |= 1;
@@ -144,11 +143,11 @@ int robot_init_check_health_pal(char *object)
             list=g_moby_group_lists[U(object,0x21)];
             for (;;) {
                 other=(char *)(g_moby_pool_start+((*list & 0x7fff)<<8));
-                if (*(short *)(other+0xaa)==0xb0a) {
-                    char *d=*(char **)(other+0x68);
+                if (other->oclass==0xb0a) {
+                    char *d=other->pvars;
                     if (!I(d,0x294)) {I(d,0x294)=1;break;}
-                } else if (*(short *)(other+0xaa)==0xb0b) {
-                    char *d=*(char **)(other+0x68);
+                } else if (other->oclass==0xb0b) {
+                    char *d=other->pvars;
                     if (!I(d,0x294)) {
                         I(d,0x294)=1;
                         if (!I(data,0x29c)) break;
@@ -193,7 +192,6 @@ extern void moby_set_state(unsigned char *, unsigned char, int);
    nonmatching/game/func_00325A88.c */
 /* func_00325B28 is in the -G8 sibling. */
 
-extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 
 /* func_00325D30 and func_00325DA0 are in 0031F210-group-g8.c. */

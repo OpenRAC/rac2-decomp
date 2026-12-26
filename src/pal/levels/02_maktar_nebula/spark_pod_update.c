@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef signed short s16;
-typedef signed int s32;
 extern void moby_set_state();
 extern void FastVecAdd(void *, void *, void *);
 typedef int TI128 __attribute__((mode(TI)));
@@ -37,8 +33,8 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 
 /* Updates a spark pod: spawns its glow effects, then on destruction explodes into pieces, bolts and sparks. */
-void spark_pod_update_pal(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void spark_pod_update_pal(Moby *moby) {
+    u8 *vars = moby->pvars;
     struct Pair size_a = g_spark_pod_sizes_a;
     struct Pair size_b = g_spark_pod_sizes_b;
     TI128 colors[2];
@@ -48,7 +44,7 @@ void spark_pod_update_pal(u8 *moby) {
 
     colors[0] = g_spark_pod_colors[0];
     colors[1] = g_spark_pod_colors[1];
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         *(TI128 *)offset = 0;
         offset[2] = 4.0f;
@@ -63,7 +59,7 @@ void spark_pod_update_pal(u8 *moby) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, colors, &size_b, &size_a, 0xB, 0, 1, 5, 0xFFFF, 0xFF, 0);
@@ -71,17 +67,17 @@ void spark_pod_update_pal(u8 *moby) {
         *(TI128 *)offset = 0;
         offset[1] = -0.120000005f;
         offset[2] = 0.060000002f;
-        matrix_mul_vec3(offset, offset, moby + 0xC0);
-        cam_moby_create_pal(moby, 1, *(s16 *)(moby + 0xAA), 1, moby + 0x10, moby + 0xF0, offset, 0xFF, 0.0f, 15.0f);
+        matrix_mul_vec3(offset, offset, moby->rot_rows);
+        cam_moby_create_pal(moby, 1, moby->oclass, 1, moby->position, moby->rot, offset, 0xFF, 0.0f, 15.0f);
         *(TI128 *)flare_pos = 0;
         flare_pos[1] = 0.2f;
         flare_pos[2] = 4.3f;
-        matrix_mul_vec3(flare_pos, flare_pos, moby + 0xC0);
-        FastVecAdd(flare_pos, flare_pos, moby + 0x10);
+        matrix_mul_vec3(flare_pos, flare_pos, moby->rot_rows);
+        FastVecAdd(flare_pos, flare_pos, moby->position);
         *(TI128 *)flare_dir = 0;
         flare_dir[1] = 0.060000002f;
         flare_dir[2] = 0.030000001f;
-        matrix_mul_vec3(flare_dir, flare_dir, moby + 0xC0);
+        matrix_mul_vec3(flare_dir, flare_dir, moby->rot_rows);
         part_spawn_glow_fade_effects_pal(moby,flare_pos,4,1,flare_dir,0x50404040,0,0.25f,5.0f,0.5f,1.0f);
         part_throw_spark_fan_pal(moby, 0.020000001f, 0.28000003f);
         DeleteMoby(moby);

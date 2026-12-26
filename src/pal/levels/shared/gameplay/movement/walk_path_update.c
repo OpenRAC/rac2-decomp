@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
@@ -55,21 +56,21 @@ extern void func_00321298(void *, void *, void *, void *);
 extern void func_0032FEB8(void *, void *);
 extern float func_0032A758(void *, void *, int);
 /* Steers the ship along its flight lanes toward a target point. It picks a lane, moves from point to point and goes around anything in the way. (PAL: 50 Hz timings) */
-void WalkPathUpdate_pal(char *obj) {
+void WalkPathUpdate_pal(Moby *obj) {
     char target[16], flat[16], point[16];
     float distances[2];
-    State_2160 *st = *(State_2160 **)(obj + 0x68);
+    State_2160 *st = obj->pvars;
     int hit, active, state, next;
     float distance;
     qcopy_nc(target, st->target);
     qcopy_nc(flat, st->target);
     arena_push_point_out(flat, 0.0f);
     if (st->target == g_hero_position) hit = st->target_hit;
-    else hit = WalkPathIsClear(obj, (Quad_2160 *)(obj + 0x10), (Quad_2160 *)st->target);
+    else hit = WalkPathIsClear(obj, (Quad_2160 *)obj->position, (Quad_2160 *)st->target);
     if (!hit && st->state == 0) st->state = 1;
     active = 1;
     if (st->state == 2) {
-        if (WalkPathIsClear(obj, (Quad_2160 *)(obj + 0x10), (Quad_2160 *)st->waypoint)) {
+        if (WalkPathIsClear(obj, (Quad_2160 *)obj->position, (Quad_2160 *)st->waypoint)) {
             st->avoiding = 0; active = 0;
         }
     } else if (st->state == 4) {
@@ -83,12 +84,12 @@ void WalkPathUpdate_pal(char *obj) {
     }
     if (active) {
         if (st->avoiding && st->f190 < 5) {
-            if (func_002F3C40((obj + 0x10), st->avoidance) < 10.0f) st->avoiding = 0;
+            if (func_002F3C40(obj->position, st->avoidance) < 10.0f) st->avoiding = 0;
             qcopy(target, st->avoidance);
         } else {
             if (space_ship_trace_safe_point_ahead(obj)) {
                 qcopy(target, st->avoidance);
-                qcopy(st->previous, (obj + 0x10));
+                qcopy(st->previous, obj->position);
             }
             st->timer += 1;
         }
@@ -106,7 +107,7 @@ void WalkPathUpdate_pal(char *obj) {
         if (st->point == 0) {
             if (func_002F3C40(rec + 2, st->target) < distance) {
                 st->direction = 1;
-                func_00321298(st->waypoint, point, rec + (st->point + 2), (obj + 0x10));
+                func_00321298(st->waypoint, point, rec + (st->point + 2), obj->position);
             } else {
                 *(Quad_2160 *)st->waypoint = *(Quad_2160 *)point;
                 st->direction = -1;
@@ -114,7 +115,7 @@ void WalkPathUpdate_pal(char *obj) {
         } else if (st->point == rec->count - 1) {
             if (func_002F3C40(rec + (rec->count - 1), st->target) < distance) {
                 st->direction = -1;
-                func_00321298(st->waypoint, point, rec + st->point, (obj + 0x10));
+                func_00321298(st->waypoint, point, rec + st->point, obj->position);
             } else {
                 *(Quad_2160 *)st->waypoint = *(Quad_2160 *)point;
                 st->direction = 1;
@@ -124,13 +125,13 @@ void WalkPathUpdate_pal(char *obj) {
             distances[1] = func_002F3C40(rec + (st->point + 2), st->target);
             if (distances[0] < distances[1]) st->direction = -1;
             else st->direction = 1;
-            func_00321298(st->waypoint, point, rec + (st->direction + 1), (obj + 0x10));
+            func_00321298(st->waypoint, point, rec + (st->direction + 1), obj->position);
         }
         arena_push_point_out(st->waypoint, 0.0f);
         break;
     }
     case 2:
-        if (func_002F3C40((obj + 0x10), st->waypoint) < 2.0f) {
+        if (func_002F3C40(obj->position, st->waypoint) < 2.0f) {
             st->state = 3;
             goto finish;
         }
@@ -140,7 +141,7 @@ void WalkPathUpdate_pal(char *obj) {
         if (func_002F3C40(st->flat, flat) < 20.0f && (st->f418 || hit)) {
             st->state = 4;
         } else {
-            if (func_002F3C40((obj + 0x10), st->waypoint) < 2.0f) {
+            if (func_002F3C40(obj->position, st->waypoint) < 2.0f) {
                 next = st->point + st->direction;
                 if (next < 0) {
                     WalkPathPickNext(obj, 1, 0, ((PathData_2160 *)g_ship_path_table[st->paths[st->path]])->points[0].f[3]);
@@ -163,7 +164,7 @@ void WalkPathUpdate_pal(char *obj) {
     }
 finish:
     func_0032FEB8(obj, target);
-    func_002F3AB0(point, target, (obj + 0x10));
+    func_002F3AB0(point, target, obj->position);
     st->angle = func_0032A758(obj, point, 0);
 }
 

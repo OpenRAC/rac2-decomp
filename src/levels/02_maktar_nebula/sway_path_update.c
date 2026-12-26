@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern char g_hero_position[];
 extern void moby_set_state(char *,int,int);
 extern float ApproachValue(float *,float,float);
@@ -25,13 +26,13 @@ extern void part_spawn_masked_debris(char *,int,void *,u8,float,float,float,floa
 extern void vec_scale_to_length(void *,void *,float);
 extern char *part_spawn_blast_effect_moby(void *,void *,void *,float);
 /* Moves a swaying object along a preset path, drops a spawned item at the end, then lets the object fall apart and disappear. Update handler of moby class 2934. */
-void sway_path_update(char *moby) {
+void sway_path_update(Moby *moby) {
     float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(moby+0x68), *path;
+    char *vars = moby->pvars, *path;
     float x,y,z,t;
     void *spawned;
-    if ((unsigned)(*(u8 *)(moby+0x20)-2)<3) qcopy(&old_pos,moby+0x10);
-    switch (*(u8 *)(moby+0x20)) {
+    if ((unsigned)(moby->state-2)<3) qcopy(&old_pos,moby->position);
+    switch (moby->state) {
     case 0: {
         float inv;
         if (!*(s16 *)(vars+0x24)) { *(s16 *)(vars+0x24)=40; *(float *)(vars+0x20)=40.0f; }
@@ -47,16 +48,16 @@ void sway_path_update(char *moby) {
         *(float *)(vars+0x160)=inv;
         *(int *)(vars+0x150)=0;
         qcopy(vars+0x120,*(char **)(vars+0x164)+0x10);
-        *(int *)(moby+0x98)=0;
-        *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xefff;
+        moby->collision=0;
+        moby->flags=(moby->flags|0x41)&0xefff;
         break; }
     case 1:
         if (IsPointInCuboid(g_hero_position,*(int *)(vars+0x104))) {
             if (!group_find_entity_in_state(*(int *)(vars+0x110))) {DeleteMoby(moby);return;}
             math_step_value_toward_target((float *)(vars+0x14c),(float *)(vars+0x150),(float)**(int **)(vars+0x164)-1.0f,*(float *)(vars+0x15c),*(float *)(vars+0x158),*(float *)(vars+0x15c));
             *(int *)(vars+0x14c)=0; moby_set_state(moby,2,-1);
-            *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)&0xffbe)|0x1000;
-            *(int *)(moby+0x98)=*(int *)(*(char **)(moby+0x24)+0x10);
+            moby->flags=(moby->flags&0xffbe)|0x1000;
+            moby->collision=*(int *)(moby->pclass+0x10);
         }
         break;
     case 2:
@@ -89,25 +90,25 @@ void sway_path_update(char *moby) {
     case 3:
         if(*(int *)(vars+0x110)!=-1 && fast_dec_word_timer(vars+0x168)) {
             spawned=group_find_entity_in_state(*(int *)(vars+0x110));
-            if(spawned){ qcopy(&scratch,moby+0x10); scratch[2]=coll_probe_ground_height_below(&scratch,0,0.5f);PlayMobySound(0,0,moby);actor_reset_pose_register_child(spawned,&scratch);*(int *)(vars+0x168)=120; }
+            if(spawned){ qcopy(&scratch,moby->position); scratch[2]=coll_probe_ground_height_below(&scratch,0,0.5f);PlayMobySound(0,0,moby);actor_reset_pose_register_child(spawned,&scratch);*(int *)(vars+0x168)=120; }
             else if(!moby_count_group_not_in_state(*(int *)(vars+0x110),-1))moby_set_state(moby,4,-1);
         }
         break;
     case 4:
         ApproachValue((float *)(vars+0x11c),0.16666667f,0.0013888889f);
         *(float *)(vars+0x128)+=*(float *)(vars+0x11c);
-        if(!*(u8 *)(moby+0x31)){DeleteMoby(moby);return;}
+        if(!moby->in_view){DeleteMoby(moby);return;}
     }
-    *(float *)(moby+0x2c)=*(float *)(*(char **)(moby+0x24)+0x24)*1.5f;
-    if(*(u8 *)(moby+0x31)||*(u8 *)(moby+0x20)==2||*(u8 *)(moby+0x20)==4)sway_apply_wobble(moby);
-    if(*(u8 *)(moby+0x31)) {
-        if(*(u8 *)(moby+0x20)<2)return;
-        if(*(u8 *)(moby+0x20)<5){FastVecSub(&scratch,moby+0x10,&old_pos);part_spawn_spark_bursts(moby,&scratch);}
+    moby->scale=*(float *)(moby->pclass+0x24)*1.5f;
+    if(moby->in_view||moby->state==2||moby->state==4)sway_apply_wobble(moby);
+    if(moby->in_view) {
+        if(moby->state<2)return;
+        if(moby->state<5){FastVecSub(&scratch,moby->position,&old_pos);part_spawn_spark_bursts(moby,&scratch);}
     }
-    if(*(u8 *)(moby+0x20)>=2){
+    if(moby->state>=2){
         void *hit_moby=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength(moby,hit_moby);
-        ApproachValue((float *)(vars+0x20),0.0f,x); *(u8 *)(moby+0xa8)=255;
-        if(*(float *)(vars+0x20)==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&scratch,g_camera_l02_position,moby+0x10);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby+0x10,&scratch,0.0f);DeleteMoby(moby);}
+        ApproachValue((float *)(vars+0x20),0.0f,x); moby->hit_slot=255;
+        if(*(float *)(vars+0x20)==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&scratch,g_camera_l02_position,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
     }
 }
 

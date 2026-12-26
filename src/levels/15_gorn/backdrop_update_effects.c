@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern char *g_moby_base __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
@@ -17,8 +18,8 @@ extern void hero_apply_damage(float);
    out, spawns one or two effects between heights 800 and 400 around the tracked moby. If that
    moby is then at or above height 565 or at or below 415, it also throws sparks just ahead of
    it, plays a sound and damages the hero by 40. */
-void backdrop_update_effects(char *moby) {
- char *pvars=*(char **)(moby+0x68);
+void backdrop_update_effects(Moby *moby) {
+ char *pvars=moby->pvars;
  char *tracked_moby,*forward,*position,*up;
  float start_point[4],end_point[4],spark_point[4];
  float far_distance;

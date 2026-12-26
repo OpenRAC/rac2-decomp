@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern unsigned char g_gauge_mode_base __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_a __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_b __attribute__((sda));
@@ -52,8 +53,8 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
 }
 
 /* Draws the museum status gauge and updates its swizzled palette. */
-void DrawMuseumStatusGauge_us2(char *obj) {
-    char *s = *(char **)(obj + 0x68);
+void DrawMuseumStatusGauge_us2(Moby *obj) {
+    char *s = obj->pvars;
     unsigned long tex;
     float scale = 0.017453294f, delta, absdelta, angle;
     int n, lo, hi, i, j;

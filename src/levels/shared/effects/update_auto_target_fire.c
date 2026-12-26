@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L00_003EB8E8 has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
@@ -18,7 +19,6 @@ typedef struct { char pad[0x1F]; unsigned char selected; } Selection;
 extern Selection g_item_slot_to_record;
 extern unsigned char *g_effect_param_pointer_b NOT_SDA;
 extern char g_default_vector[] __attribute__((sda));
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
 extern void anim_start_blended(char *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
@@ -48,10 +48,11 @@ typedef struct {
    rejected). It shoots only in animation 2, more than 1.1 units above the hero along its own up
    axis and outside game mode 2: two sparks, a homing shot, a sound, then a new cooldown from the
    weapon's rate plus a random delay of up to 0.17. */
-void UpdateAutoTargetFire(char *moby, State *state)
+void UpdateAutoTargetFire(Moby *moby, State *state)
 {
     float muzzle_position[4], to_player[4], target[4], shot_offset[4];
-    char *found, *spark, *target_info;
+    Moby *found;
+    char *spark, *target_info;
     int spark_rotation;
     float dot;
     char *entry;
@@ -64,23 +65,23 @@ void UpdateAutoTargetFire(char *moby, State *state)
                             g_homing_pitch_degrees * 0.01745329424738884f, g_homing_param,
                             g_homing_yaw_degrees * 0.01745329424738884f, g_homing_pitch_degrees * 0.01745329424738884f);
     if (found) {
-        if ((*(short *)(found + 0xAA) == MOBY_CLASS_RECEIVER_BOT || *(short *)(found + 0xAA) == 0xEC0 /* moby class 3776 */ || *(short *)(found + 0xAA) == 0xED4 /* moby class 3796 */) &&
-            *(unsigned char *)(*(char **)(found + 0x68) + 0x3B1) == 255) {
+        if ((found->oclass == MOBY_CLASS_RECEIVER_BOT || found->oclass == 0xEC0 /* moby class 3776 */ || found->oclass == 0xED4 /* moby class 3796 */) &&
+            *(unsigned char *)(found->pvars + 0x3B1) == 255) {
             state->target = 0;
             return;
         }
-        if (*(short *)(found + 0xAA) == 0xEF4 /* moby class 3828 */) {
+        if (found->oclass == 0xEF4 /* moby class 3828 */) {
             state->target = 0;
             return;
         }
         state->target = found;
-        if (*(unsigned char *)(moby + 0x43) != 2)
+        if (moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 5);
-        FastVecSub(to_player, moby + 0x10, g_hero_position);
-        dot = FastVecDot(to_player, moby + 0xE0);
-        if (g_game_l00_mode[0] != 2 && *(unsigned char *)(moby + 0x42) == *(unsigned char *)(moby + 0x43) &&
-            *(unsigned char *)(moby + 0x42) == 2 && dot > 1.1f) {
-            qcopy_nc(target, found + 0x10);
+        FastVecSub(to_player, moby->position, g_hero_position);
+        dot = FastVecDot(to_player, moby->rot_rows[2]);
+        if (g_game_l00_mode[0] != 2 && moby->seq == moby->next_seq &&
+            moby->seq == 2 && dot > 1.1f) {
+            qcopy_nc(target, found->position);
             target_info = moby_get_private_value_0(found);
             if (target_info)
                 target[2] += *(float *)(target_info + 0x10);

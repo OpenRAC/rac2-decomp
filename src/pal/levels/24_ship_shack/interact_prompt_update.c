@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef struct { float x,y,z,w; } Point;
 typedef struct {
@@ -27,12 +27,12 @@ extern int TryClaimNotice(int, int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Shows the interact prompt for this object: when the hero is close, facing it and free to act, it claims the notice, and a press of the button starts the request. */
-void interact_prompt_update_pal(unsigned char *moby)
+void interact_prompt_update_pal(Moby *moby)
 {
     unsigned int in_range;
     int claimed;
-    float *vars = *(float **)(moby + 0x68);
-    switch (moby[0x20]) {
+    float *vars = moby->pvars;
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -44,22 +44,22 @@ void interact_prompt_update_pal(unsigned char *moby)
         if (((PlayerView *)g_hero_state)->activity && ((PlayerView *)g_hero_state)->mode != 3) {
             if (((PlayerView *)g_hero_state)->activity != 1) in_range = 0;
         }
-        if (vec_distance_xy(moby + 0x10, &((PlayerView *)g_hero_state)->position) > 3.0f ||
-            math_fabs(((PlayerView *)g_hero_state)->position.z - *(float *)(moby + 0x18)) > 0.7f)
+        if (vec_distance_xy(moby->position, &((PlayerView *)g_hero_state)->position) > 3.0f ||
+            math_fabs(((PlayerView *)g_hero_state)->position.z - moby->position[2]) > 0.7f)
             in_range = 0;
         if (FastDiffRots(((PlayerView *)g_hero_state)->heading,
-              fast_arc_tan(*(float *)(moby + 0x10) - ((PlayerView *)g_hero_state)->position.x,
-                            *(float *)(moby + 0x14) - ((PlayerView *)g_hero_state)->position.y)) > 1.5707965f)
+              fast_arc_tan(moby->position[0] - ((PlayerView *)g_hero_state)->position.x,
+                            moby->position[1] - ((PlayerView *)g_hero_state)->position.y)) > 1.5707965f)
             in_range = 0;
         if (((PlayerView *)g_hero_state)->mode == 0x1c || ((PlayerView *)g_hero_state)->mode == 0x31) in_range = 0;
         if (in_range) claimed = TryClaimNotice(1, 0x12EB, 1) != 0;
         if ((g_pad_held_flags & 0x10) && claimed) {
             request_begin_slot(5, 1, (int)moby, 0, 0);
-            moby[0x20] = 2;
+            moby->state = 2;
         }
         break;
     case 2:
-        if (!g_prompt_hidden_flag) moby[0x20] = 1;
+        if (!g_prompt_hidden_flag) moby->state = 1;
         break;
     }
 }

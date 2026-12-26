@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L16_003C6A00, the PAL copy of func_L16_003C2C08: the same C, where rename func_L14_004272D8 becomes func_PAL_L14_0042C988; rename func_00288E18 becomes func_PAL_00289730; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0. */
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     int table_index; u8 pad04[12]; float origin[4];
     float angle, angular_speed; int counter, timer; u8 pad30[16];
@@ -61,23 +62,23 @@ extern int PulseColor(int,int,float);
  * func_L16_003960E8 rises, bursts once that value reaches 1 (effects, shake, a
  * formatted message with a count), then deletes itself when its timer runs out.
  * The idle colour pulses while the object is visible. */
-void moby_state_update_pal(u8 *object)
+void moby_state_update_pal(Moby *object)
 {
     float point[4],step[4],normal[4];
     char message[128];
-    ObjectState *state=*(ObjectState **)(object+0x68);
+    ObjectState *state=object->pvars;
     float amount,rate;
     char *string;
     int count,i;
     u32 timer,old_timer;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0: {
         float speed;
-        if (g_moby_group_flags[object[0xB0]+g_current_map_index*16]&0x80) goto remove;
-        object[0x30]=255;
-        *(u16 *)(object+0x32)=0x113;
-        *(u16 *)(object+0x34)|=0x4000;
-        qcopy_nc(state->origin,object+0x10);
+        if (g_moby_group_flags[object->mission+g_current_map_index*16]&0x80) goto remove;
+        object->update_dist=255;
+        object->draw_dist=0x113;
+        object->flags|=0x4000;
+        qcopy_nc(state->origin,object->position);
         speed=g_moby_pulse_speed_a*0.0003490659f;
         state->amount=0.0f;
         state->sound=-1;
@@ -90,9 +91,9 @@ void moby_state_update_pal(u8 *object)
         amount=moby_get_linked_float(g_moby_instance_table+(state->table_index<<8));
         if (amount!=0.0f || state->amount!=0.0f) {
             part_spawn_spark_side_pal(object);
-            vec_scale_to_length(point,object+0xE0,g_moby_l16_push_scale*amount*(F(object,0x2C)/F(*(u8 **)(object+0x24),0x24)));
-            FastVecAdd(object+0x10,state->origin,point);
-            if (amount<state->amount) coll_sweep_from_object(object,object+0x10,0x10000,0,1,0,2.1f,3.0f,1.0f);
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_l16_push_scale*amount*(F(object,0x2C)/F(object->pclass,0x24)));
+            FastVecAdd(object->position,state->origin,point);
+            if (amount<state->amount) coll_sweep_from_object(object,object->position,0x10000,0,1,0,2.1f,3.0f,1.0f);
         }
         if (amount!=state->amount && amount!=1.0f && amount!=0.0f) {
             u8 *playing_sound=g_sound_state+state->sound*0x70;
@@ -114,20 +115,20 @@ void moby_state_update_pal(u8 *object)
         if (amount>=1.0f) {
             if (moby_get_hit(object,0x10000,0)) {
                 PlayMobySound(0,0,(char *)object);
-                object[0xA8]=255;
+                object->hit_slot=255;
                 moby_set_state(object,2,-1);
                 g_state_update_id=65535;
             }
-        } else object[0xA8]=255;
+        } else object->hit_slot=255;
         break;
     case 2:
-        timer=*(u16 *)(object+0x96);
+        timer=object->state_time;
         old_timer=timer++;
-        *(u16 *)(object+0x96)=timer;
+        object->state_time=timer;
         if (old_timer>=50) {
-            vec_scale_to_length(point,object+0xE0,-2.0f);
-            vec_scale_to_length(step,object+0xE0,5.0f);
-            FastVecAdd(point,point,object+0x10);
+            vec_scale_to_length(point,object->rot_rows[2],-2.0f);
+            vec_scale_to_length(step,object->rot_rows[2],5.0f);
+            FastVecAdd(point,point,object->position);
             coll_sweep_from_object(object,point,0x10000,0,1,0,6.0f,3.0f,1.0f);
             PlayMobySound(1,0,(char *)object);
             for (i=0;i<2;i++) {
@@ -141,14 +142,14 @@ void moby_state_update_pal(u8 *object)
             g_camera_l16_state.strength=0.2f;
             g_camera_l16_state.duration=50;
             g_camera_l16_state.timer=0;
-            mat_get_euler_angles((float *)(object+0xC0),(float *)(object+0xF0));
+            mat_get_euler_angles(object->rot_rows,object->rot);
             part_spawn_masked_debris_pal((char *)object,0xFFF,(float *)g_particle_template,255,2.0f,4.0f,10.0f,20.0f);
             state->counter=0;
             state->timer=150;
             state->flags=0;
             I(object,0x98)=0;
-            *(u16 *)(object+0x34)=(*(u16 *)(object+0x34)|0x41)&0xEFFF;
-            count=moby_count_group_not_in_state(object[0x21],-1)-1;
+            object->flags=(object->flags|0x41)&0xEFFF;
+            count=moby_count_group_not_in_state(object->group,-1)-1;
             if (count!=0) {
                 char *format=g_str_moby_format;
                 char *text=message;
@@ -163,7 +164,7 @@ void moby_state_update_pal(u8 *object)
                 moby_set_state(object,5,-1);
             }
         } else {
-            if (*(u16 *)(object+0x96)%17==8) PlayMobySound(3,0,(char *)object);
+            if (object->state_time%17==8) PlayMobySound(3,0,(char *)object);
         }
         break;
     case 4:
@@ -175,21 +176,21 @@ remove:
         break;
     case 5:
         if (fast_dec_word_timer(&state->timer)) {
-            if (object[0xB0]!=255) moby_mark_table_entry_flagged(object[0xB0]);
+            if (object->mission!=255) moby_mark_table_entry_flagged(object->mission);
             DeleteMoby(object);
             return;
         }
         break;
     }
-    if (object[0x31]) {
-        if (object[0x20]==2) {
+    if (object->in_view) {
+        if (object->state==2) {
             rate=FastAddRotations(state->angle,g_moby_pulse_speed_b*0.0003490659f);
             state->angle=rate;
-            *(u32 *)(object+0x78)=PulseColor(g_moby_pulse_colors[2],g_moby_pulse_colors[3],rate);
+            object->glow_color=PulseColor(g_moby_pulse_colors[2],g_moby_pulse_colors[3],rate);
         } else {
             rate=FastAddRotations(state->angle,g_moby_pulse_speed_a*0.0003490659f);
             state->angle=rate;
-            *(u32 *)(object+0x78)=PulseColor(colorFirst[0],g_moby_pulse_colors[1],rate);
+            object->glow_color=PulseColor(colorFirst[0],g_moby_pulse_colors[1],rate);
         }
     }
 }

@@ -1,13 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef short s16;
 
-typedef int s32;
 
 /* the selected state object, and the two candidate pointers beside it */
 extern u8 *g_mothership_boss_moby __attribute__((sda));
@@ -85,7 +81,7 @@ extern void DeleteMoby(u8 *object);
 void charged_shot_release(s32 key, s32 flag) {
     s32 *slot;
     s32 handle;
-    u8 *obj;
+    Moby *obj;
     u8 *vars;
 
     if (key == g_hero_moby) {
@@ -105,13 +101,13 @@ void charged_shot_release(s32 key, s32 flag) {
     }
     obj = (u8 *)*slot;
     if (obj != 0) {
-        if (*(s16 *)(obj + 0xAA) != 0x1190 /* moby class 4496 */) {
+        if (obj->oclass != 0x1190 /* moby class 4496 */) {
             *slot = 0;
         } else {
-            if (flag == 0 && obj[0x20] != 0) {
+            if (flag == 0 && obj->state != 0) {
                 return;
             }
-            vars = *(u8 **)(obj + 0x68);
+            vars = obj->pvars;
             g_charged_shot_flag[0] = 0;
             g_screen_effect[0] = 0;
             if (*(s16 *)(vars + 0x2C) != -1) {
@@ -154,8 +150,8 @@ void snd_stop_both_looping(void) {
 /* releases the measured handles and seeds the frame */
 /* Per-frame update of the effect controller object. It sets up on the first frame, runs
    the active effect, and stops the looping sounds when they are no longer needed. */
-void effect_controller_update(u8 *moby) {
-    s32 *payload = *(s32 **)(moby + 0x68);
+void effect_controller_update(Moby *moby) {
+    s32 *payload = moby->pvars;
 
     effect_controller_init_link_table(moby);
     if (D_L23_001B1484_2 != 0) {
@@ -295,13 +291,12 @@ extern s32 g_hero_special_mode;
 
 extern s16 gfx_add_point_light(TI16 *, s32, float, float);
 
-extern u8 *CreateMoby(s32);
 
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */
 /* Creates a charged shot object for the hero or the enemy and sets it up. Does nothing if
    that side already has one. */
 u8 *charged_shot_create(u8 *owner, TI16 *position) {
-    u8 *obj;
+    Moby *obj;
     u8 *payload;
     s32 *word;
 
@@ -311,13 +306,13 @@ u8 *charged_shot_create(u8 *owner, TI16 *position) {
         word = &g_hero_charged_shot_moby;
     }
     if (obj != 0 && *word == 0) {
-        *(u8 *)(obj + 0x30) = 0xFF;
-        *(s16 *)(obj + 0x32) = 0xFF;
-        *(u8 *)(obj + 0x31) = 1;
-        *(u8 **)(obj + 0xB8) = owner;
-        *(u8 *)(obj + 0x20) = 0;
-        payload = *(u8 **)(obj + 0x68);
-        *(TI16 *)(obj + 0x10) = *position;
+        obj->update_dist = 0xFF;
+        obj->draw_dist = 0xFF;
+        obj->in_view = 1;
+        obj->parent = owner;
+        obj->state = 0;
+        payload = obj->pvars;
+        *(TI16 *)obj->position = *position;
         *word = (s32)obj;
         g_charged_shot_color_a[0] = 0xFF;
         g_charged_shot_color_b[0] = 0x00FFFFFF;
@@ -329,10 +324,10 @@ u8 *charged_shot_create(u8 *owner, TI16 *position) {
         *(s16 *)(payload + 0x2C) = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_special_mode != 0) {
-        *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 0x100;
-        *(TI16 *)(obj + 0xC0) = *(TI16 *)(owner + 0xC0);
-        *(TI16 *)(obj + 0xD0) = *(TI16 *)(owner + 0xD0);
-        *(TI16 *)(obj + 0xE0) = *(TI16 *)(owner + 0xE0);
+        obj->flags = obj->flags | 0x100;
+        *(TI16 *)obj->rot_rows = *(TI16 *)(owner + 0xC0);
+        *(TI16 *)obj->rot_rows[1] = *(TI16 *)(owner + 0xD0);
+        *(TI16 *)obj->rot_rows[2] = *(TI16 *)(owner + 0xE0);
     }
     return obj;
 }
@@ -345,7 +340,7 @@ void charged_shot_spawn_or_move(u8 *owner, TI16 *position, s32 isHero) {
     s32 *word = &g_enemy_charged_shot_moby;
     TI16 local;
     TI16 *pos = &local;
-    u8 *obj;
+    Moby *obj;
     u8 *payload;
     u8 *found;
 
@@ -365,8 +360,8 @@ void charged_shot_spawn_or_move(u8 *owner, TI16 *position, s32 isHero) {
             return;
         }
         obj = found;
-        payload = *(u8 **)(obj + 0x68);
-        if (*(s16 *)(obj + 0xAA) != 0x1190 /* moby class 4496 */) {
+        payload = obj->pvars;
+        if (obj->oclass != 0x1190 /* moby class 4496 */) {
             return;
         }
         *(s16 *)(payload + 0x40) = isHero;
@@ -374,8 +369,8 @@ void charged_shot_spawn_or_move(u8 *owner, TI16 *position, s32 isHero) {
         *(s32 *)(payload + 0x44) = 0;
     }
     obj = (u8 *)*word;
-    *(TI16 *)(obj + 0x10) = *pos;
-    payload = *(u8 **)(obj + 0x68);
+    *(TI16 *)obj->position = *pos;
+    payload = obj->pvars;
     *(s16 *)(payload + 0x2E) = 1;
 }
 
@@ -389,19 +384,19 @@ extern float g_mothership_max_health __attribute__((sda));
 /* state 0 arms the draw distances and a 2000-tick timer and moves to state 1; state 1 copies the
    shared timer when it is set and moves to state 2; both then run the per-frame handler */
 /* Starts the object's life: sets its health, then runs its hit handler every frame. */
-void boss_part_init_health(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 state = moby[0x20];
+void boss_part_init_health(Moby *moby) {
+    u8 *vars = moby->pvars;
+    u8 state = moby->state;
 
     if (state == 0) {
-        *(u16 *)(moby + 0x32) = 0xFF;
-        moby[0x30] = 0xFF;
-        *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x100;
+        moby->draw_dist = 0xFF;
+        moby->update_dist = 0xFF;
+        moby->flags = moby->flags | 0x100;
         *(float *)(vars + 0x20) = 2000.0f;
         *(s16 *)(vars + 0x24) = 2000;
-        *(u16 *)(moby + 0x7C) = 0x3FF;
+        moby->parts_left = 0x3FF;
         moby_set_state(moby, 1, 0);
-        *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x4000;
+        moby->flags = moby->flags | 0x4000;
     } else if (state == 1) {
         float t = g_mothership_max_health;
 
@@ -432,8 +427,8 @@ extern void DrawColoredRibbonWithHalo(void *obj, s32 a, s32 b, s32 c, float x, f
 
 /* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */
 /* Draws the energy ribbon of a trail object, once normally and once larger as a glow. */
-void trail_draw_ribbon(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void trail_draw_ribbon(Moby *moby) {
+    u8 *vars = moby->pvars;
 
     if (vars[0x2A] == 0) {
         DrawColoredRibbonWithHalo(vars + 0x30, vars[0x28], vars[0x29], 5,

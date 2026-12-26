@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_003C0A60 is a unit of its own: it reads $gp data. */
 
@@ -21,8 +22,8 @@ typedef struct { u8 pad[0x2290]; char *hero; } VisibilityHero;
 extern VisibilityHero g_hero_state;
 
 /* Checks that nothing solid blocks the straight route from the enemy to its target, stepping along it. */
-int IsPathClear(char *moby, TI128 *start_pos, TI128 *target_pos) {
-    char *vars = *(char **)(moby + 0x68);
+int IsPathClear(Moby *moby, TI128 *start_pos, TI128 *target_pos) {
+    char *vars = moby->pvars;
     TI128 loc[6];
     int found;
     char *hit;

@@ -2,6 +2,7 @@
 /* func_PAL_L11_003FCA30, the PAL copy of func_L11_003F8510: the same C, where two func_00283CF0 inputs get the
    50 Hz scale, 10 becomes 8, 120 becomes 100, and the speed and 0.3f passed to func_002AEC48 are scaled by 1.44f. */
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_reset_matching_effects(void *);
 extern void moby_reset_vars_defaults(void *);
 extern int IsPointInCuboid(void *, int);
@@ -58,16 +59,16 @@ extern char g_hero_target_point[];
 
 /* Updates the Joba Deser Rider who talks with the player. It waits until the player is near, plays two
    dialogue scenes, then leaves. While talking it turns its head to follow the player (PAL: 50 Hz timings). */
-void joba_dialogue_actor_update_pal(unsigned char *moby) {
+void joba_dialogue_actor_update_pal(Moby *moby) {
     float target[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    unsigned char *vars = *(unsigned char **)(moby + 0x68);
+    unsigned char *vars = moby->pvars;
     int track;
     float speed, blend, angle, pitch, heading;
 
     moby_reset_matching_effects(moby);
-    switch (moby[0x20]) {
+    switch (moby->state) {
     case 0:
         if (g_action_flag) {
             DeleteMoby(moby);
@@ -93,13 +94,13 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
     case 2:
         g_level_state_flags[2] = 1;
         if (g_arena_state == 2) {
-            moby[0x31] = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_level_state_flags[2] = 0;
-            moby[0x31] = 1;
-            *(u16 *)(moby + 0x34) &= 0xFFFE;
+            moby->in_view = 1;
+            moby->flags &= 0xFFFE;
             moby_set_state(moby, 3, -1);
         }
         break;
@@ -117,20 +118,20 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
     case 4:
         g_level_state_flags[2] = 1;
         if (g_arena_state == 2) {
-            moby[0x31] = 0;
-            *(u16 *)(moby + 0x34) |= 1;
+            moby->in_view = 0;
+            moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
             g_level_state_flags[2] = 0;
-            moby[0x31] = 1;
-            *(u16 *)(moby + 0x34) &= 0xFFFE;
+            moby->in_view = 1;
+            moby->flags &= 0xFFFE;
             if (!g_action_flag) {
                 help_unlock_entry(0x36);
                 moby_handle_request_slot_state(0x36);
                 value_set_entry_by_index_pal(0x1232, -1);
-                if (moby[0xB0] != 255) {
-                    if (!(g_moby_group_flags[g_current_map_index][moby[0xB0]] & 0x80))
-                        moby_mark_table_entry_flagged(moby[0xB0]);
+                if (moby->mission != 255) {
+                    if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
+                        moby_mark_table_entry_flagged(moby->mission);
                     level_capture_checkpoint_state(g_hero_state.position, g_hero_state.rotation);
                 } else {
                     MemcardSave(0, -1);
@@ -142,10 +143,10 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
         break;
     }
 
-    if (moby[0x20] != 0) {
-        if (moby[0x43] == 1 && FastDecTimer(vars + 0x11E)) {
+    if (moby->state != 0) {
+        if (moby->next_seq == 1 && FastDecTimer(vars + 0x11E)) {
             *(u16 *)(vars + 0x11E) = FloatToInt((math_random_float_range(1200.0f, 2400.0f) * 5.0f + 2.0f) * 0.16666667f);
-        } else if ((moby[0x60] & 2) && moby[0x43] != 1) {
+        } else if ((moby->anim_flags & 2) && moby->next_seq != 1) {
             anim_start_blended_pal(moby, 1, 0, 8);
         }
     }
@@ -153,12 +154,12 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
     speed = 0.02f;
     blend = 0.3f;
     track = 0;
-    if (moby[0x43] == 1) {
+    if (moby->next_seq == 1) {
         track = 1;
-        if (vec_distance_xy(moby + 0x10, g_hero_state.position) < 8.0f &&
-            FastDiffRots(*(float *)(moby + 0xF8),
-                fast_arc_tan(g_hero_state.aim[0] - *(float *)(moby + 0x10),
-                              g_hero_state.aim[1] - *(float *)(moby + 0x14))) < 1.5707964897155762f) {
+        if (vec_distance_xy(moby->position, g_hero_state.position) < 8.0f &&
+            FastDiffRots(moby->rot[2],
+                fast_arc_tan(g_hero_state.aim[0] - moby->position[0],
+                              g_hero_state.aim[1] - moby->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(g_hero_state.velocity) > 0.01f)
                 *(int *)(vars + 0x114) = 100;
             else
@@ -169,11 +170,11 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
         }
         if (fast_dec_word_timer(vars + 0x118)) {
             *(int *)(vars + 0x118) = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
-            heading = FastAddRotations(*(float *)(moby + 0xF8),
+            heading = FastAddRotations(moby->rot[2],
                 math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             angle = math_random_float_range(0.0f, 30.0f);
             vec_build_spherical_offset(vars + 0x100, 6.0f, heading, angle * 0.01745329424738884f);
-            FastVecAdd(vars + 0x100, vars + 0x100, moby + 0x10);
+            FastVecAdd(vars + 0x100, vars + 0x100, moby->position);
         }
         if (*(int *)(vars + 0x114)) {
             qcopy(target, g_hero_target_point);
@@ -185,10 +186,10 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
     }
 
     if (track) {
-        qcopy(origin, moby + 0x10);
+        qcopy(origin, moby->position);
         origin[2] += 2.0f;
         FastVecSub(delta, target, origin);
-        angle = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), *(float *)(moby + 0xF8));
+        angle = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (angle > 1.5707964897155762f)
             angle = 1.5707964897155762f;

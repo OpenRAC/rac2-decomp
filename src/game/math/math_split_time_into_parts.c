@@ -1,16 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern float func_00283CE0_6(int a0);
 
 extern int func_00283CF0_9(float x);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 /* func_002EE6A8: owner ABI/declaration review retained. */
-extern char *moby_get_motion_data(unsigned char *owner);
+extern char *moby_get_motion_data(Moby *owner);
 
 /* func_002ED870: owner ABI/declaration review retained. */
 extern unsigned int g_scene_state_word;
@@ -42,9 +40,9 @@ int math_split_time_into_parts(int value, int *outHours, int *outMinutes, int *o
 
 
 /* Returns the object-specific data pointer of an object, or nothing if it has none. */
-char *moby_get_motion_data(u8 *a0) {
- if((*(unsigned short *)(a0+0x34)&0x20)==0) return 0;
- return (*(s32 **)(a0+0x68))[5];
+char *moby_get_motion_data(Moby *a0) {
+ if((a0->flags&0x20)==0) return 0;
+ return (((s32 *)a0->pvars))[5];
 }
 
 /* func_002ED6B0 is in 002ED6B0.c: its call to func_002ED870 has to be an external one. */

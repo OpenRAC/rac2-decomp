@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
-extern char *CreateMoby(int);
 extern void vec_add_transformed_or_copy(char *,char *,char *);
 extern float fast_arc_tan(float,float);
 extern void func_002A0F48(char *);
@@ -70,16 +70,16 @@ extern int PlayMobySound(int,int,void *);
 extern float FastCos(float),math_move_angle_toward_target(float,float,float);
 extern void hero_detach_from_object(int),mat_combine_and_store(void *,void *,void *,void *);
 /* Updates a mover (moby class 4333): it waits for a trigger or a hit, then glides smoothly to its target spot and turn, and flags a linked object when done. */
-void triggered_l18_mover_update(u8 *obj)
+void triggered_l18_mover_update(Moby *obj)
 {
     float oldpos[4] __attribute__((aligned(16)));
     float oldrot[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(obj+0x68);
+    u8 *state = obj->pvars;
     float ease;
-    *(TI128 *)oldpos = *(TI128 *)(obj+0x10);
-    *(TI128 *)oldrot = *(TI128 *)(obj+0xF0);
+    *(TI128 *)oldpos = *(TI128 *)obj->position;
+    *(TI128 *)oldrot = *(TI128 *)obj->rot;
     switch (B(obj,0x20)) {
     case 0:
         if (I(state,0x80)==-1) {
@@ -89,13 +89,13 @@ void triggered_l18_mover_update(u8 *obj)
         }
         I(state,0x88)=0;
         I(state,0x5C)|=1;
-        *(TI128 *)(state+0x60) = *(TI128 *)(obj+0x10);
-        *(TI128 *)(state+0x70) = *(TI128 *)(obj+0xF0);
+        *(TI128 *)(state+0x60) = *(TI128 *)obj->position;
+        *(TI128 *)(state+0x70) = *(TI128 *)obj->rot;
         if (g_trigger_l18_flags.flags[I(state,0x8C)] ||
             (B(obj,0xB0)!=255 && B(state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
             (I(state,0x98)!=-1 && coll_point_inside_region(g_hero_position,I(state,0x98)))) {
-            qcopy_nc(obj+0x10,g_waypoint_table[I(state,0x80)].position);
-            qcopy_nc(obj+0xF0,g_waypoint_table[I(state,0x80)].rotation);
+            qcopy_nc(obj->position,g_waypoint_table[I(state,0x80)].position);
+            qcopy_nc(obj->rot,g_waypoint_table[I(state,0x80)].rotation);
             H(obj,0x34)|=2;
             if (!B(state,0x91)) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
@@ -113,29 +113,29 @@ void triggered_l18_mover_update(u8 *obj)
     effects:
         if (!B(state,0x91) && moby_get_hit(obj,0x40000,0)) {
             if (I(state,0x94)!=-1) B(g_moby_l18_table+I(state,0x94)*256,0xBC)=1;
-            FastVecAdd(delta,obj+0xD0,obj+0xE0);
+            FastVecAdd(delta,obj->rot_rows[1],obj->rot_rows[2]);
             vec_scale_to_length(delta,delta,1.0f/12.0f);
-            FastVecAdd(offset,obj+0x10,obj+0xE0);
+            FastVecAdd(offset,obj->position,obj->rot_rows[2]);
             SpawnExplosionEffects(obj,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris(obj,31,3,6,3,6,delta,255);
             H(obj,0x34)|=1;
             B(obj,0x31)=0;
             I(obj,0x98)=0;
-            if (*(s16 *)(obj+0xAA)==0x10ED /* moby class 4333 */) PlayMobySound(0,0,obj);
+            if (obj->oclass==0x10ED /* moby class 4333 */) PlayMobySound(0,0,obj);
             if (B(state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
             moby_set_state(obj,2,-1);
         }
         B(obj,0xA8)=255;
         break;
     case 2:
-        if (flag_set_first_pending(obj) && (*(s16 *)(obj+0xAA)==0xEDB /* moby class 3803 */ || *(s16 *)(obj+0xAA)==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,obj);
+        if (flag_set_first_pending(obj) && (obj->oclass==0xEDB /* moby class 3803 */ || obj->oclass==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,obj);
         F(state,0x88)+=1.0f/F(state,0x84);
         if (F(state,0x88)>1) F(state,0x88)=1;
         ease=1.0f-FastCos(F(state,0x88)*3.1415927f);
         ease*=0.5f;
         FastVecSub(delta,g_waypoint_table[I(state,0x80)].position,state+0x60);
         FastVecScale(delta,delta,ease);
-        FastVecAdd(obj+0x10,state+0x60,delta);
+        FastVecAdd(obj->position,state+0x60,delta);
         R(obj,0xF8)=math_move_angle_toward_target(F(state,0x78),g_waypoint_table[I(state,0x80)].rotation[2],ease);
         R(obj,0xF4)=math_move_angle_toward_target(F(state,0x74),g_waypoint_table[I(state,0x80)].rotation[1],ease);
         R(obj,0xF0)=math_move_angle_toward_target(F(state,0x70),g_waypoint_table[I(state,0x80)].rotation[0],ease);
@@ -148,7 +148,7 @@ void triggered_l18_mover_update(u8 *obj)
         break;
     }
     if (B(obj,0x20)<3) {
-        FastVecSub(delta,obj+0x10,oldpos);
-        mat_combine_and_store(state+0x20,delta,oldrot,obj+0xF0);
+        FastVecSub(delta,obj->position,oldpos);
+        mat_combine_and_store(state+0x20,delta,oldrot,obj->rot);
     }
 }

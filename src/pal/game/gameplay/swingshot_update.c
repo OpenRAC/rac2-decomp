@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } Hero;
 typedef struct {
@@ -23,14 +24,13 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int PlayMobySound(int, int, char *);
 extern s32 swingshot_hook_spawn_pal(s32 arg0, f32 fparg0);
 extern void gfx_draw_wavy_link_strip(char *);
 
 /* Updates the Swingshot each frame. Its hook follows the hero's target, flies out to it, pulls the hero along, and lets go when the swing ends (PAL build). */
-void swingshot_update_pal(u8 *self)
+void swingshot_update_pal(Moby *self)
 {
     FollowVars *data;
     u8 *vars;
@@ -40,7 +40,7 @@ void swingshot_update_pal(u8 *self)
 
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
         stub_empty_8(0x1D, 1);
-    data = *(FollowVars **)(self + 0x68);
+    data = self->pvars;
     if (data == 0)
         return;
     vars = 0;
@@ -59,21 +59,21 @@ have:
             hud_add_moby_marker(self, 1.4f, 0xFFFF0000, ((Hero *)g_hero_state)->ptr[0xAD0 / 4] + 0x10, 0x24, 0.0f, -1, 90.0f, 4);
     }
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
     case 1:
-        if (self[0x60] & 2) {
-            if (self[0x43] != 1)
+        if (self->anim_flags & 2) {
+            if (self->next_seq != 1)
                 anim_start_blended_pal(self, 1, 0, 8);
-            self[0x20] = 1;
+            self->state = 1;
         }
         if (data->target != 0) {
             u8 *t;
             moby_transform_joint_to_world(self, 0, data->target + 0x10);
             t = data->target;
-            *(TI128 *)(t + 0xC0) = *(TI128 *)(self + 0xC0);
-            *(TI128 *)(t + 0xD0) = *(TI128 *)(self + 0xD0);
-            *(TI128 *)(t + 0xE0) = *(TI128 *)(self + 0xE0);
+            *(TI128 *)(t + 0xC0) = *(TI128 *)self->rot_rows;
+            *(TI128 *)(t + 0xD0) = *(TI128 *)self->rot_rows[1];
+            *(TI128 *)(t + 0xE0) = *(TI128 *)self->rot_rows[2];
         }
         if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x23 || (((Hero *)g_hero_state)->i[0x229C / 4] == 0xF && ((Hero *)g_hero_state)->i[0x684 / 4] != 0)) {
             if (vars != 0) {
@@ -81,10 +81,10 @@ have:
                 data->f1C = 1.0f;
                 data->f18 = 0.0f;
                 *(f32 *)(vars + 4) = 0.96000004f;
-                if (self[0x43] != 3)
+                if (self->next_seq != 3)
                     anim_start_blended_pal(self, 3, 0, 8);
                 PlayMobySound(0, 0, (char *)self);
-                self[0x20] = 2;
+                self->state = 2;
             }
         } else if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x8A) {
             if (vars != 0) {
@@ -92,10 +92,10 @@ have:
                 data->f1C = 1.0f;
                 data->f18 = 0.0f;
                 *(f32 *)(vars + 4) = 0.96000004f;
-                if (self[0x43] != 3)
+                if (self->next_seq != 3)
                     anim_start_blended_pal(self, 3, 0, 8);
                 PlayMobySound(0, 0, (char *)self);
-                self[0x20] = 0xF;
+                self->state = 0xF;
             }
         } else if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x2B) {
             if (vars != 0) {
@@ -107,16 +107,16 @@ have:
                 data->f20 = 0.28f;
                 data->f1C = 1.0f;
                 data->f18 = 0.0f;
-                if (self[0x43] != 3)
+                if (self->next_seq != 3)
                     anim_start_blended_pal(self, 3, 0, 8);
                 PlayMobySound(0, 0, (char *)self);
-                self[0x20] = 9;
+                self->state = 9;
             }
         }
         break;
     case 2:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         FastVecSub(delta, ((Hero *)g_hero_state)->ptr[0xAA4 / 4] + 0x10, data->target + 0x10);
         dist = *(f32 *)(vars + 4);
@@ -135,20 +135,20 @@ have:
                 stub_empty_8(0, 0);
                 stub_empty_12(stub_empty(0), 0, 12.0f);
             }
-            self[0x20] = 6;
+            self->state = 6;
         } else if (dist < fast_vec_dist(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xAA4 / 4] + 0x10)) {
             vec_scale_to_length(delta, delta, dist);
             FastVecAdd(data->target + 0x10, data->target + 0x10, delta);
         } else {
             qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xAA4 / 4] + 0x10);
-            self[0x20] = 3;
+            self->state = 3;
         }
         break;
     case 3:
         PlayMobySound(1, 0, (char *)self);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xAA4 / 4] + 0x10);
-        self[0x20] = 4;
+        self->state = 4;
         break;
     case 4:
         moby_transform_joint_to_world(self, 0, delta);
@@ -160,9 +160,9 @@ have:
             } else {
                 stub_empty_8(0, 1);
             }
-            self[0x20] = 6;
+            self->state = 6;
         } else {
-            if ((self[0x60] & 2) && self[0x43] != 4)
+            if ((self->anim_flags & 2) && self->next_seq != 4)
                 anim_start_blended_pal(self, 4, 0, 8);
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
             data->f20 = data->f20 * 0.88f;
@@ -174,7 +174,7 @@ have:
                         ((Hero *)g_hero_state)->i[0xAC8 / 4] = 1;
                         stub_empty_8(0, 0);
                         stub_empty_12(stub_empty(0), 0, 12.0f);
-                        self[0x20] = 6;
+                        self->state = 6;
                     } else {
                         PlayMobySound(2, 0, (char *)self);
                         if (((Hero *)g_hero_state)->i[0xAB8 / 4] != 0) {
@@ -182,29 +182,29 @@ have:
                         } else {
                             stub_empty_8(0x24, 1);
                         }
-                        self[0x20] = 5;
+                        self->state = 5;
                     }
                 } else {
                     stub_empty_8(0, 1);
-                    self[0x20] = 6;
+                    self->state = 6;
                 }
             }
         }
         break;
     case 5:
         qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xAA4 / 4] + 0x10);
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         data->f20 = data->f20 * 0.88f;
         data->f18 = data->f18 + 0.6981318f;
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         if (((Hero *)g_hero_state)->i[0x2294 / 4] != 0x24 && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x25)
-            self[0x20] = 6;
+            self->state = 6;
         break;
     case 6:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         *(f32 *)(vars + 4) = 1.6000001f;
-        self[0x20] = 7;
+        self->state = 7;
         break;
     case 7:
         moby_transform_joint_to_world(self, 0, hit_pos);
@@ -217,14 +217,14 @@ have:
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         } else {
             qcopy(data->target + 0x10, hit_pos);
-            if (self[0x43] != 1)
+            if (self->next_seq != 1)
                 anim_start_blended_pal(self, 1, 0, 8);
-            self[0x20] = 1;
+            self->state = 1;
         }
         break;
     case 9:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         FastVecSub(delta, ((Hero *)g_hero_state)->ptr[0xAD4 / 4] + 0x10, data->target + 0x10);
         if (*(f32 *)(vars + 4) < FastVecLength(delta)) {
@@ -232,45 +232,45 @@ have:
             FastVecAdd(data->target + 0x10, data->target + 0x10, delta);
         } else {
             qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xAD4 / 4] + 0x10);
-            self[0x20] = 0xB;
+            self->state = 0xB;
             PlayMobySound(1, 0, (char *)self);
         }
         break;
     case 10:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
-        self[0x20] = 0xB;
+        self->state = 0xB;
         break;
     case 11:
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         data->f20 = data->f20 * 0.27999997f;
         data->f18 = data->f18 + 0.6981318f;
         if (data->f20 < 0.16800001f) {
             ((Hero *)g_hero_state)->h[0xADC / 2] = 1;
-            self[0x20] = 0xC;
+            self->state = 0xC;
         }
         break;
     case 12:
         if (((Hero *)g_hero_state)->ptr[0xAD4 / 4] != 0)
             qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xAD4 / 4] + 0x10);
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         data->f20 = data->f20 * 0.27999997f;
         data->f18 = data->f18 + 0.6981318f;
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         if (((Hero *)g_hero_state)->i[0x2294 / 4] != 0x2B)
-            self[0x20] = 0xD;
+            self->state = 0xD;
         break;
     case 13:
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         *(f32 *)(vars + 4) = 1.6000001f;
-        self[0x20] = 0xE;
+        self->state = 0xE;
         break;
     case 14:
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         moby_transform_joint_to_world(self, 0, hit_pos);
         FastVecSub(delta, hit_pos, data->target + 0x10);
@@ -280,23 +280,23 @@ have:
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         } else {
             qcopy(data->target + 0x10, hit_pos);
-            if (self[0x43] != 1)
+            if (self->next_seq != 1)
                 anim_start_blended_pal(self, 1, 0, 8);
-            self[0x20] = 1;
+            self->state = 1;
         }
         if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x2B && vars != 0) {
             *(f32 *)(vars + 4) = fast_vec_dist(((Hero *)g_hero_state)->ptr[0xAD4 / 4] + 0x10, data->target + 0x10) * 0.1f;
             data->f1C = 1.0f;
             data->f20 = 0.0f;
             data->f18 = 0.0f;
-            if (self[0x43] != 3)
+            if (self->next_seq != 3)
                 anim_start_blended_pal(self, 3, 0, 8);
-            self[0x20] = 9;
+            self->state = 9;
         }
         break;
     case 15:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         qcopy(delta, &((Hero *)g_hero_state)->q[0x80 / 16]);
         delta[2] += 0.5f;
@@ -307,7 +307,7 @@ have:
                 stub_empty_8(0, 0);
                 stub_empty_12(stub_empty(0), 0, 12.0f);
             }
-            self[0x20] = 0x13;
+            self->state = 0x13;
         } else {
             FastVecSub(hit_pos, ((Hero *)g_hero_state)->ptr[0xB10 / 4] + 0x10, data->target + 0x10);
             if (*(f32 *)(vars + 4) < FastVecLength(hit_pos)) {
@@ -315,46 +315,46 @@ have:
                 FastVecAdd(data->target + 0x10, data->target + 0x10, hit_pos);
             } else {
                 qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xB10 / 4] + 0x10);
-                self[0x20] = 0x11;
+                self->state = 0x11;
                 PlayMobySound(1, 0, (char *)self);
             }
         }
         break;
     case 16:
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
-        self[0x20] = 0x11;
+        self->state = 0x11;
         break;
     case 17:
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         data->f20 = data->f20 * 0.27999997f;
         data->f18 = data->f18 + 0.6981318f;
         if (data->f20 < 0.16800001f) {
             ((Hero *)g_hero_state)->i[0xB1C / 4] = 1;
-            self[0x20] = 0x12;
+            self->state = 0x12;
         }
         break;
     case 18:
         if (((Hero *)g_hero_state)->ptr[0xB10 / 4] != 0)
             qcopy(data->target + 0x10, ((Hero *)g_hero_state)->ptr[0xB10 / 4] + 0x10);
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         data->f20 = data->f20 * 0.27999997f;
         data->f18 = data->f18 + 0.6981318f;
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         if (((Hero *)g_hero_state)->i[0x229C / 4] != 0x21)
-            self[0x20] = 0x13;
+            self->state = 0x13;
         break;
     case 19:
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         *(f32 *)(vars + 4) = 1.6000001f;
-        self[0x20] = 0x14;
+        self->state = 0x14;
         break;
     case 20:
-        if ((self[0x60] & 2) && self[0x43] != 4)
+        if ((self->anim_flags & 2) && self->next_seq != 4)
             anim_start_blended_pal(self, 4, 0, 8);
         moby_transform_joint_to_world(self, 0, hit_pos);
         FastVecSub(delta, hit_pos, data->target + 0x10);
@@ -364,18 +364,18 @@ have:
             gfx_register_world_draw_callback(gfx_draw_wavy_link_strip, (char *)self);
         } else {
             qcopy(data->target + 0x10, hit_pos);
-            if (self[0x43] != 1)
+            if (self->next_seq != 1)
                 anim_start_blended_pal(self, 1, 0, 8);
-            self[0x20] = 1;
+            self->state = 1;
         }
         if (((Hero *)g_hero_state)->i[0x229C / 4] == 0x21 && vars != 0) {
             *(f32 *)(vars + 4) = fast_vec_dist(((Hero *)g_hero_state)->ptr[0xB10 / 4] + 0x10, data->target + 0x10) * 0.1f;
             data->f1C = 1.0f;
             data->f20 = 0.0f;
             data->f18 = 0.0f;
-            if (self[0x43] != 3)
+            if (self->next_seq != 3)
                 anim_start_blended_pal(self, 3, 0, 8);
-            self[0x20] = 0xF;
+            self->state = 0xF;
         }
         break;
     case 21:

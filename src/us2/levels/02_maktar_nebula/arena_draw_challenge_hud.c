@@ -6,6 +6,7 @@
  * from two-row tables indexed by func_US2_L02_003FF750 (0 or 1). Each table starts where v1.01
  * kept that box's x and keeps its name; the data after each table moved by its 0x10 bytes. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct {
     u16 w[12];
@@ -164,7 +165,7 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
 }
 
 /* Draws the Maktar challenge HUD: its title, score and status boxes. */
-void arena_draw_challenge_hud_us2(u8 *moby)
+void arena_draw_challenge_hud_us2(Moby *moby)
 {
     char buf[0x40];
     Rect r50;
@@ -196,7 +197,7 @@ void arena_draw_challenge_hud_us2(u8 *moby)
     }
     gfx_append_draw_list_packet_c();
     half = 0.5f;
-    data = *(u8 **)(moby + 0x68);
+    data = moby->pvars;
     x = hud_coord((f32)g_hud_panel_d_pos_x, g_hud_label_scale, half, 1);
     y = hud_coord((f32)g_hud_panel_d_pos_y[0], g_hud_label_scale, half, 1);
     h = hud_coord((f32)g_hud_panel_d_height, g_hud_label_scale, half, 1);

@@ -2,6 +2,7 @@
 /* func_PAL_L09_00408290, the PAL copy of func_L09_00403398: the same delta, where 0.033333335f becomes
    0.040000003f; 0.087266475f becomes 0.10471977f; 0.026179943f becomes 0.031415932f. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_max_l09_group_id __attribute__((sda));
 extern u8 *g_moby_record_table MACRO_ADDR;
@@ -24,27 +25,27 @@ extern void math_update_wrapped_angle_offset(u8 *, void *, void *, f32, f32, f32
 extern void moby_scale_owner_words_by_angles(u8 *, void *, void *, f32, f32, f32);
 
 /* Keeps the object at a smooth height above the ground and pushes it away from others in its group (PAL: 50 Hz rates). */
-void dobbo_update_height_separation_pal(u8 *moby)
+void dobbo_update_height_separation_pal(Moby *moby)
 {
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     f32 probe_pos[4] __attribute__((aligned(16)));
     f32 push[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
-    u8 *target_moby;
+    Moby *target_moby;
     u16 *track_ids;
     u8 *other;
     f32 goal_height, cur_height, len, weight;
     f32 height;
 
-    *(f32 *)(state + 0x288) = *(f32 *)(moby + 0x18);
-    if (moby[0x20] != 9 && moby[0x20] != 4) {
+    *(f32 *)(state + 0x288) = moby->position[2];
+    if (moby->state != 9 && moby->state != 4) {
         height = *(f32 *)(state + 0x294) - 0.040000003f;
         *(f32 *)(state + 0x294) = height;
-        qcopy(probe_pos, moby + 0x10);
+        qcopy(probe_pos, moby->position);
         probe_pos[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
         target_moby = *(u8 **)(state + 0x188);
-        if (target_moby == 0 || (target_moby != g_hero_moby && *(s16 *)(target_moby + 0xAA) != 0xD57 &&
-                       *(s16 *)(*(u8 **)(target_moby + 0x24) + 0x46) >= 11)) {
+        if (target_moby == 0 || (target_moby != g_hero_moby && target_moby->oclass != 0xD57 &&
+                       *(s16 *)(target_moby->pclass + 0x46) >= 11)) {
             goal_height = *(f32 *)(state + 0x288) + g_dobbo_height_base_offset;
             cur_height = *(f32 *)(state + 0x294);
             if (cur_height < goal_height)
@@ -54,23 +55,23 @@ void dobbo_update_height_separation_pal(u8 *moby)
         cur_height = *(f32 *)(state + 0x294);
         if (cur_height < goal_height)
             *(f32 *)(state + 0x294) = cur_height + (goal_height - cur_height) * g_dobbo_height_blend_up;
-        if (moby[0x20] >= 6 && moby[0x20] <= 8) {
+        if (moby->state >= 6 && moby->state <= 8) {
             goal_height = *(f32 *)(*(u8 **)(state + 0x230) + 0x18) + g_dobbo_height_limit_offset;
             cur_height = *(f32 *)(state + 0x294);
             if (cur_height < goal_height)
                 *(f32 *)(state + 0x294) = cur_height + (goal_height - cur_height) * g_dobbo_height_blend_down;
         }
-        *(f32 *)(moby + 0x18) = *(f32 *)(state + 0x294);
+        moby->position[2] = *(f32 *)(state + 0x294);
         qzero_nc(push);
-        track_ids = g_track_entry_table[moby[0x21]];
+        track_ids = g_track_entry_table[moby->group];
         for (;
-             moby[0x21] != 0xFF && moby[0x21] <= g_max_l09_group_id && track_ids != 0 &&
-             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_track_entry_table[moby[0x21]]);
+             moby->group != 0xFF && moby->group <= g_max_l09_group_id && track_ids != 0 &&
+             ((track_ids != 0 && (s16)track_ids[-1] >= 0) || track_ids == g_track_entry_table[moby->group]);
              track_ids++) {
             other = g_moby_record_table + ((*track_ids & 0x7FFF) << 8);
             if (other == 0)
                 break;
-            FastVecSub(delta, moby + 0x10, other + 0x10);
+            FastVecSub(delta, moby->position, other + 0x10);
             len = FastVecLength(delta);
             if (len > g_dobbo_separation_range)
                 len = g_dobbo_separation_range;
@@ -81,10 +82,10 @@ void dobbo_update_height_separation_pal(u8 *moby)
             vec_scale_to_length(delta, delta, len * weight);
             FastVecAdd(push, push, delta);
         }
-        FastVecAdd(moby + 0x10, moby + 0x10, push);
-        math_update_wrapped_angle_offset(moby, state + 0x278, state + 0x27C, 0.1f, 0.10471977f, *(f32 *)(moby + 0x18));
+        FastVecAdd(moby->position, moby->position, push);
+        math_update_wrapped_angle_offset(moby, state + 0x278, state + 0x27C, 0.1f, 0.10471977f, moby->position[2]);
         moby_scale_owner_words_by_angles(moby, state + 0x280, state + 0x284, 0.13962635f, 0.031415932f, 0.031415932f);
     } else {
-        *(f32 *)(state + 0x294) = *(f32 *)(moby + 0x18);
+        *(f32 *)(state + 0x294) = moby->position[2];
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* func_US2_L00_002FD818, the USA v2.00 copy of func_L00_002FCBE8: the same C, where the 4000 objects' call also tests D_001A79F0[0] != 0x33. */
 typedef struct {
     char pad0[0x30]; int state, timer; char pad38[12]; short count; char pad46[10]; char *out; char pad54[0x138]; struct StateObject { char pad[0x95]; unsigned char alpha; } *objects[1];
@@ -20,11 +21,11 @@ void tutorial_scene_objects_update_us2(void) {
     anim_start_startup_animations();
     for(i=0;i<g_tutorial_probe_context.count;i++) {
             int offset=i*4+0x18C;
-            char *obj=*(char **)((char *)&g_tutorial_probe_context+offset);
-            if (obj && *(short *)(obj+0xAA)==0xE29) *(unsigned short *)(obj+0x34)|=0x800;
-            if (*(short *)(obj+0xAA)==0xD54) UpdateEquipmentPieces_us2(obj);
-            if (obj && *(short *)(obj+0xAA)==4000 && g_current_map_index[0]!=0x33 && *(char **)(obj+0x68)) {
-                math_store_angle_update_result(obj,*(char **)(obj+0x68)+12,0x80AAAAD2,0x80396464,0.061086535f);
+            Moby *obj=*(char **)((char *)&g_tutorial_probe_context+offset);
+            if (obj && obj->oclass==0xE29) obj->flags|=0x800;
+            if (obj->oclass==0xD54) UpdateEquipmentPieces_us2(obj);
+            if (obj && obj->oclass==4000 && g_current_map_index[0]!=0x33 && obj->pvars) {
+                math_store_angle_update_result(obj,obj->pvars+12,0x80AAAAD2,0x80396464,0.061086535f);
             }
     }
     if(g_current_map_index[0]==0) {

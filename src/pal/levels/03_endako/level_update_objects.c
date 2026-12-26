@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L03_002FFA00, the PAL copy of func_L03_002FDE30: the USA v2.00 C (a level test
    of 0x33 around the 0xFA0 objects' update, the object list read through a local base),
@@ -29,13 +30,12 @@ extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
 extern void math_store_angle_update_result(void *, void *, u32, u32, f32);
 extern void emit_scaled_object_particles_pal(void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 
 /* Per-frame pass over the Endako objects: flags some, spins the 0xFA0 ones, and runs the map 3 sequence for objects 1 to 3. (PAL: 50 Hz timings) */
 void level_update_objects_pal(void)
 {
     EndakoState *state;
-    u8 *object;
+    Moby *object;
     s32 i;
     Quad copy_a, copy_b;
 
@@ -43,12 +43,12 @@ void level_update_objects_pal(void)
     for (i = 0; i < g_endako_state.count; i++) {
         u8 *base = (u8 *)&g_endako_state;
         object = *(u8 **)(base + i * 4 + 0x18C);
-        if (object != 0 && *(s16 *)(object + 0xAA) == 0xE29)
-            *(u16 *)(object + 0x34) |= 0x800;
-        if (*(s16 *)(object + 0xAA) == 0xD54)
+        if (object != 0 && object->oclass == 0xE29)
+            object->flags |= 0x800;
+        if (object->oclass == 0xD54)
             update_equipment_pieces_pal(object);
-        if (object != 0 && *(s16 *)(object + 0xAA) == 0xFA0 && g_current_map_index != 0x33) {
-            u8 *vars = *(u8 **)(object + 0x68);
+        if (object != 0 && object->oclass == 0xFA0 && g_current_map_index != 0x33) {
+            u8 *vars = object->pvars;
             if (vars != 0)
                 math_store_angle_update_result(object, vars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
         }

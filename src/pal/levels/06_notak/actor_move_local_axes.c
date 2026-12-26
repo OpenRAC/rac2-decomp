@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecSub(char *, char *, char *);
 extern void transform_vector(float *, float *, char *);
@@ -10,17 +10,17 @@ extern int moby_move_and_collide(char *, float *, int, float, float, float);
 extern float MobySpringTurn(char *, float, char *, float, float, float);
 
 /* Moves the actor toward its goal using the given side-to-side and forward limits, and turns it to face the yaw; returns 1 when both directions have slowed to a stop (PAL: 50 Hz timings). */
-int actor_move_local_axes_pal(char *obj, char *unused, char *mat, char *inv,
+int actor_move_local_axes_pal(Moby *obj, char *unused, char *mat, char *inv,
                         float yaw, float blend, float pos_speed, float pos_accel,
                         float neg_speed, float neg_accel, float side_speed, float side_accel,
                         float vertical_blend, float vertical_limit)
 {
     float delta[4], vel[4];
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     float accel = 0.0f, speed, value, dist, limit;
     float y_accel, y_speed, y_value, y_dist;
     int done = 0;
-    FastVecSub((char *)delta, state + 0x220, obj + 0x10);
+    FastVecSub((char *)delta, state + 0x220, obj->position);
     transform_vector(delta, delta, inv);
     transform_vector(vel, (float *)(state + 0x230), inv);
     if (delta[0] > 0.0f) {

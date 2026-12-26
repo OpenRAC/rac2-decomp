@@ -1,13 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed char s8;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
 
 
 extern u8 g_barlow_trigger_started;
@@ -75,8 +68,8 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, long long, 
    through the screen centre, faded by distance and by how far off-centre it is
    (RAC1 draw_lens_flare). The base size is read through a pointer: retail
    rematerializes its address inside the loop. */
-void gfx_l04_draw_lens_flare(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void gfx_l04_draw_lens_flare(Moby *object) {
+    u8 *vars = object->pvars;
     f32 scr[4], ctr[4], d[4], off[4], at[4];
     f32 dist, fade, fx, fy, half;
     int i, size, rgba, x, y;
@@ -133,26 +126,26 @@ void gfx_l04_draw_lens_flare(u8 *object) {
 /* func_L04_00423258 is in L04_00423258-g8.c. */
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
-void barlow_lift_update(u8 *object) {
-    u32 *vars = *(u32 **)(object + 0x68);
+void barlow_lift_update(Moby *object) {
+    u32 *vars = object->pvars;
 
-    if (object[0x20] == 0)
-        object[0x20] = 1;
-    if (object[0x20] == 2) {
-        f32 height = *(f32 *)(object + 0x18);
+    if (object->state == 0)
+        object->state = 1;
+    if (object->state == 2) {
+        f32 height = object->position[2];
         if (height >= 30.0f)
-            *(f32 *)(object + 0x18) = height - 0.28333336114883423f;
-        if (*(f32 *)(object + 0x18) < 30.0f)
-            object[0x20] = 4;
+            object->position[2] = height - 0.28333336114883423f;
+        if (object->position[2] < 30.0f)
+            object->state = 4;
     }
-    if (object[0x20] == 3) {
-        math_spring_float_to_goal((f32 *)(object + 0x18), (f32 *)vars, 55.0f,
+    if (object->state == 3) {
+        math_spring_float_to_goal(&object->position[2], (f32 *)vars, 55.0f,
                       0.008333333767950535f, 0.013888888992369175f,
                       0.45000001788139343f);
-        if (55.0f <= *(f32 *)(object + 0x18)) {
+        if (55.0f <= object->position[2]) {
             PlayMobySound(0, 0, (char *)object);
             vars[1] = 0;
-            object[0x20] = 1;
+            object->state = 1;
         }
     }
 }
@@ -166,14 +159,14 @@ extern int moby_count_group_not_in_state(int, int);
 extern void STUB_printf(const char *, ...);
 
 /* Waits for a trigger, then switches on the linked groups of objects, and switches them back off when the trigger ends. */
-void linked_groups_toggle(u8 *object) {
-    int *data = *(int **)(object + 0x68);
+void linked_groups_toggle(Moby *object) {
+    int *data = object->pvars;
     int i;
-    if (object[0x20] == 0) {
+    if (object->state == 0) {
         if (IsPointInCuboid(g_hero_position, data[4]))
-            object[0x20] = 1;
+            object->state = 1;
     }
-    if (object[0x20] == 1) {
+    if (object->state == 1) {
         u16 *ids;
         u8 *entry;
         struct BarlowEntry *base;
@@ -189,13 +182,13 @@ void linked_groups_toggle(u8 *object) {
             }
         }
         STUB_printf(g_str_linked_groups_debug_a);
-        object[0x20] = 2;
+        object->state = 2;
     }
-    if (object[0x20] == 2) {
+    if (object->state == 2) {
         if (!IsPointInCuboid(g_hero_position, data[4]))
-            object[0x20] = 3;
+            object->state = 3;
     }
-    if (object[0x20] == 3) {
+    if (object->state == 3) {
         u16 *ids;
         u8 *entry;
         struct BarlowEntry *base;
@@ -298,23 +291,23 @@ extern f32 func_30FE40(f32 a, f32 b);
 
 /* Counts the object up, turns it towards the hero and keeps the turn inside
    a sixty degree limit, then hands the result to the frame helpers. */
-void enemy_turn_toward_hero(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void enemy_turn_toward_hero(Moby *object) {
+    u8 *vars = object->pvars;
     u8 *target;
     f32 angle, negLimit, deltaX, deltaY, limit;
 
     func_340BB8(object, vars + 0x50);
     func_30E9D8(vars + 0x2FC);
     func_30EA08(vars + 0x302);
-    if (*(u16 *)(object + 0x96) <= 0xFFFE)
-        *(u16 *)(object + 0x96) = *(u16 *)(object + 0x96) + 1;
-    if (object[0x95] == 2) {
+    if (object->state_time <= 0xFFFE)
+        object->state_time = object->state_time + 1;
+    if (object->behavior == 2) {
         target = *(u8 **)(vars + 0x250);
-        deltaX = *(f32 *)(target + 0x10) - *(f32 *)(object + 0x10);
-        deltaY = *(f32 *)(target + 0x14) - *(f32 *)(object + 0x14);
+        deltaX = *(f32 *)(target + 0x10) - object->position[0];
+        deltaY = *(f32 *)(target + 0x14) - object->position[1];
         limit = 1.047197699546814f;
         angle = func_30F468(deltaX, deltaY);
-        angle = func_30FE88(angle, *(f32 *)(object + 0xF8));
+        angle = func_30FE88(angle, object->rot[2]);
         if (limit < angle) {
             angle = limit;
         } else {
@@ -322,7 +315,7 @@ void enemy_turn_toward_hero(u8 *object) {
             if (angle < negLimit)
                 angle = negLimit;
         }
-        if (*(u16 *)(object + 0x34) & 0x8000)
+        if (object->flags & 0x8000)
             angle = -angle;
         angle = func_30FE40(angle, *(f32 *)(vars + 0x2C8));
         *(f32 *)(vars + 0x2C8) = angle;
@@ -339,8 +332,8 @@ void enemy_turn_toward_hero(u8 *object) {
 /* Defined in L04_0044D860-g8.c. */
 
 /* subtracts the sub-structure's field from the owner's timer and reports it */
-int linked_part_consume_timer(char *object) {
-    char *vars = *(char **)(object + 0x68);
+int linked_part_consume_timer(Moby *object) {
+    char *vars = object->pvars;
     char *part = func_33E6B0(*(char **)(vars + 0x290), 0x10000, 0);
 
     if (part != 0) {
@@ -351,8 +344,8 @@ int linked_part_consume_timer(char *object) {
 }
 
 /* Frees up to three linked child objects and clears the links to them. */
-void linked_children_free(char *object) {
-    char *vars = *(char **)(object + 0x68);
+void linked_children_free(Moby *object) {
+    char *vars = object->pvars;
     void *child;
 
     child = *(void **)(vars + 0x2AC);
@@ -384,37 +377,37 @@ extern void FastVecAdd(void *, void *, void *);
 extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int);
 
 /* Walks the object toward a target while turning to face it. Returns 1 when it has arrived and finished turning, or when it has been stuck for too long. */
-int enemy_walk_toward_target(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
+int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frameSpeed = 0.0f;
-    u8 *data = *(u8 **)(object + 0x68);
+    u8 *data = object->pvars;
     int done = 0;
     f32 distance, acceleration;
-    FastVecSub(delta, target, object + 0x10);
+    FastVecSub(delta, target, object->position);
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
     acceleration = speed * 0.0008333333535119891f;
     if (stopDistance < distance) {
         int collision = *(int *)(data + 0x540);
         angle = 0.0f;
-        ComputeRegionRouteHeading(object + 0x10, target, &angle, data + 0x340, collision, data + 0x550, data + 0x554, margin, 0.4f);
-        math_approach_target_with_direction_mode(object + 0xF8, angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, data + 0x28C, 0);
-        if (FastDiffRots(*(f32 *)(object + 0xF8), angle) < 0.523598849773407f) {
+        ComputeRegionRouteHeading(object->position, target, &angle, data + 0x340, collision, data + 0x550, data + 0x554, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, data + 0x28C, 0);
+        if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
             math_step_value_toward_target(&frameSpeed, data + 0x558, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
             *(f32 *)(data + 0x558) = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(object + 0xF8, desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, data + 0x28C, 0);
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, data + 0x28C, 0);
         ApproachValue((f32 *)(data + 0x558), 0.0f, acceleration);
-        if (*(f32 *)(data + 0x558) == 0.0f && FastDiffRots(*(f32 *)(object + 0xF8), desiredHeading) < 0.0872664749622345f) {
+        if (*(f32 *)(data + 0x558) == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
             *(f32 *)(data + 0x28C) = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object + 0xC0, *(f32 *)(data + 0x558));
-    FastVecAdd(destination, displacement, object + 0x10);
-    if (!moby_move_over_ground(object, object + 0x10, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
+    vec_scale_to_length(displacement, object->rot_rows, *(f32 *)(data + 0x558));
+    FastVecAdd(destination, displacement, object->position);
+    if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
         *(int *)(data + 0x55C) += 1;
     if (*(int *)(data + 0x55C) >= 30) {
         *(int *)(data + 0x55C) = 0;
@@ -425,17 +418,17 @@ int enemy_walk_toward_target(u8 *object, void *target, f32 desiredHeading, f32 s
 
 
 /* Counts down the object's timers, ages the object by one tick and updates its animation blending. */
-void enemy_tick_timers_blend(char *object) {
-    char *vars = *(char **)(object + 0x68);
+void enemy_tick_timers_blend(Moby *object) {
+    char *vars = object->pvars;
     u16 age;
 
     func_340BB8(object, vars + 0x50);
     func_30EA08(vars + 0x270);
     func_30EA08(vars + 0x272);
     func_30EA08(vars + 0x26);
-    age = *(u16 *)(object + 0x96);
+    age = object->state_time;
     if (age <= 0xFFFE) {
-        *(u16 *)(object + 0x96) = age + 1;
+        object->state_time = age + 1;
     }
     vars += 0x2C0;
     func_345328(object, vars, 4, 0.03f, 0.3f);
@@ -443,19 +436,19 @@ void enemy_tick_timers_blend(char *object) {
 }
 /* Starts the object's encounter state and, once it is running, hands the level's
    camera table the object's slot and asks the frame helpers to update it. */
-void barlow_encounter_trigger_update(u8 *object) {
-    u32 *links = *(u32 **)(object + 0x68);
+void barlow_encounter_trigger_update(Moby *object) {
+    u32 *links = object->pvars;
 
-    if (object[0x20] == 0) {
-        if (g_moby_group_flags[object[0xB0] + g_current_map_index * 16] & 0x80) {
+    if (object->state == 0) {
+        if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
             DeleteMoby(object);
             return;
         }
-        object[0x20] = 1;
+        object->state = 1;
     }
-    if (object[0x20] == 1) {
+    if (object->state == 1) {
         if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (*links << 8)))) {
-            moby_mark_table_entry_flagged(object[0xB0]);
+            moby_mark_table_entry_flagged(object->mission);
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
             game_set_slowdown_factor();
@@ -469,10 +462,10 @@ void barlow_encounter_trigger_update(u8 *object) {
    call shape); with the item owned and that byte set, hands the object to
    func_3317E8. Later, once func_342228 accepts the hero position (D_00189EA0) for
    the object's volume and the item is still owned, sets the byte and does the same. */
-void barlow_item_pickup_trigger_update(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void barlow_item_pickup_trigger_update(Moby *object) {
+    u8 *vars = object->pvars;
     u8 *record;
-    if (object[0x20] == 0) {
+    if (object->state == 0) {
         if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
             record = g_linked_record_table[0] + (*(s32 *)(vars + 4) << 7);
             func_2DFC18(record + 0x30, record + 0x70, 0, 1);
@@ -480,11 +473,11 @@ void barlow_item_pickup_trigger_update(u8 *object) {
             func_3317E8(object);
             return;
         } else {
-            object[0x20] = 1;
+            object->state = 1;
         }
-        object[0x30] = 0xFF;
+        object->update_dist = 0xFF;
     }
-    if (object[0x20] == 1) {
+    if (object->state == 1) {
         if (func_342228(g_hero_position, *(void **)vars) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;

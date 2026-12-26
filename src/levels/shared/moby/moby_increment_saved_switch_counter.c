@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 
 extern float math_random_float_range(float, float);
@@ -26,9 +27,9 @@ extern void moby_set_state_in_list(int, int);
 extern void moby_set_state(char *, int, int);
 
 /* Counts one more press on the saved switch counter for this moby, then moves it to its next state. */
-void moby_increment_saved_switch_counter(char *moby)
+void moby_increment_saved_switch_counter(Moby *moby)
 {
-    unsigned short index_word = *(unsigned short *)(moby + 0xB2);
+    unsigned short index_word = (u16)moby->uid;
 
     if (index_word & 1) {
         char *counter_ptr = (char *)(((short)index_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
@@ -44,22 +45,22 @@ void moby_increment_saved_switch_counter(char *moby)
             *(unsigned char *)counter_ptr = counter_byte + 1;
     }
 
-    if (*(unsigned char *)(moby + 0x21) != 0xFF)
-        moby_set_state_in_list(*(unsigned char *)(moby + 0x21), 1);
+    if (moby->group != 0xFF)
+        moby_set_state_in_list(moby->group, 1);
     else
         moby_set_state(moby, 1, -1);
 }
 
 /* Hides a moby and its three linked parts. */
-void moby_hide_with_linked_parts(char *moby)
+void moby_hide_with_linked_parts(Moby *moby)
 {
     int i;
     char **part;
 
-    *(unsigned short *)(moby + 0x34) |= 1;
-    *(unsigned char *)(moby + 0x31) = 0;
-    *(unsigned int *)(moby + 0x98) = 0;
-    part = (char **)(*(char **)(moby + 0x68) + 0x14);
+    moby->flags |= 1;
+    moby->in_view = 0;
+    moby->collision = 0;
+    part = (char **)(moby->pvars + 0x14);
     for (i = 2; i >= 0; i--) {
         if (*part != 0) {
             *(unsigned short *)(*part + 0x34) |= 1;
@@ -144,7 +145,7 @@ extern void *moby_get_hit(char *, int, int);
 extern void moby_set_byte_on_group(int, int);
 
 /* revives the round a moby belongs to and drops what it was carrying */
-void moby_release_and_reset_impact_slot(char *moby)
+void moby_release_and_reset_impact_slot(Moby *moby)
 {
     char *owner = (char *)moby_get_hit(moby, 0x10000, 0);
 
@@ -153,13 +154,13 @@ void moby_release_and_reset_impact_slot(char *moby)
 
         if (owner_target != 0) {
             if (*(short *)(owner_target + 0xAA) == MOBY_CLASS_DYNAMO) {
-                if (*(unsigned char *)(moby + 0x21) != 0xFF)
-                    moby_set_byte_on_group(*(unsigned char *)(moby + 0x21), 2);
+                if (moby->group != 0xFF)
+                    moby_set_byte_on_group(moby->group, 2);
             }
         }
     }
 
-    *(unsigned char *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
 }
 
 extern void STUB_printf(void *, int);
@@ -195,38 +196,38 @@ extern char g_activation_trigger_request_queue[];
 extern int g_activation_trigger_scene_launched __attribute__((sda));
 
 /* a trigger moby: reports bad setup, waits to be activated, plays its effects and removes itself */
-void activation_trigger_update(char *moby)
+void activation_trigger_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int active;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)vars == -1)
-            STUB_printf(g_str_activation_trigger_no_region, *(short *)(moby + 0xB2));
+            STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (*(short *)(vars + 4) == -1)
-            STUB_printf(ref_L01_003FFFE8_02, *(short *)(moby + 0xB2));
+            STUB_printf(ref_L01_003FFFE8_02, moby->uid);
         if (*(int *)(vars + 8) == -1)
-            STUB_printf(g_str_activation_trigger_no_scene_chunk, *(short *)(moby + 0xB2));
-        if (*(unsigned char *)(moby + 0xB0) != 255) {
-            if (g_moby_group_flags[*(unsigned char *)(moby + 0xB0) + (g_current_map_index << 4)] & 128) {
+            STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
+        if (moby->mission != 255) {
+            if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
                 DeleteMoby(moby);
                 break;
             }
         } else
-            STUB_printf(g_str_activation_trigger_no_group, *(short *)(moby + 0xB2));
+            STUB_printf(g_str_activation_trigger_no_group, moby->uid);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         active = 0;
-        if (*(unsigned char *)(moby + 0xBC) ||
+        if (moby->unk_BC ||
             (*(int *)vars != -1 && coll_point_inside_region(g_hero_position, *(int *)vars) &&
              (*(int *)(vars + 0x18) || *(int *)(g_hero_position + 0x2C0))))
             active = 1;
         if (active) {
             int ready;
 
-            *(unsigned char *)(moby + 0x30) = 255;
+            moby->update_dist = 255;
             FadeToBlack(20);
             if (*(int *)(vars + 0xC) != -1) {
                 char *entry = g_activation_trigger_cuboid_table + (*(int *)(vars + 0xC) << 7);
@@ -262,12 +263,12 @@ void activation_trigger_update(char *moby)
         }
         break;
     case 4:
-        if (*(unsigned char *)(moby + 0xB0) != 255) {
-            int n = *(unsigned char *)(moby + 0xB0);
+        if (moby->mission != 255) {
+            int n = moby->mission;
 
             if (!(g_moby_group_flags[n + (g_current_map_index << 4)] & 128)) {
                 moby_mark_table_entry_flagged(n);
-                level_capture_checkpoint_state(moby + 0x10, moby + 0xF0);
+                level_capture_checkpoint_state(moby->position, moby->rot);
             }
         }
         hero_start_move_state_walk_or_run(0);
@@ -286,10 +287,10 @@ extern void math_store_angle_update_result(char *, char *, float, int, int);
 extern int g_hero_l01_control_mode __attribute__((sda));
 
 /* Updates a TV Screens moby: starts it, then keeps its screen effect running. */
-void tv_l01_screens_update(char *moby)
+void tv_l01_screens_update(Moby *moby)
 {
-    unsigned char state = *(unsigned char *)(moby + 0x20);
-    char *vars = *(char **)(moby + 0x68);
+    unsigned char state = moby->state;
+    char *vars = moby->pvars;
 
     switch (state) {
     case 0:
@@ -343,7 +344,7 @@ void part_update_attached_glow_effects(char *moby) {
     qcopy_nc(moby + 0x10, g_hero_state);
     for (i = 0; i < 30; i++) {
         char *slot;
-        char *other;
+        Moby *other;
         int dead;
 
         if (!g_particle_l01_effect_slots[i].target)
@@ -365,9 +366,9 @@ void part_update_attached_glow_effects(char *moby) {
             count = coll_process_hit(target + 0x10, 0, target, 0, 8.0f);
             for (j = 0; j < count; j++) {
                 other = g_contact_moby_list[j];
-                if ((*(unsigned short *)(other + 0x34) & 0x1000) && other &&
-                    *(unsigned char *)(other + 0x20) != 254 && *(unsigned char *)(other + 0x20) != 253 &&
-                    *(short *)(*(char **)(other + 0x24) + 0x46) == 5)
+                if ((other->flags & 0x1000) && other &&
+                    other->state != 254 && other->state != 253 &&
+                    *(short *)(other->pclass + 0x46) == 5)
                     goto collide;
             }
         }

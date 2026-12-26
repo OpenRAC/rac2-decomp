@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char *g_moby_record_base[] __attribute__((sda));
 typedef struct {
@@ -25,12 +26,12 @@ typedef struct {
 
 /* Runs the two trigger phases and records completion in the level tables. */
 /* Per-frame update of moby class 2482. */
-void trigger_phase_update(char *obj)
+void trigger_phase_update(Moby *obj)
 {
-    TriggerState *state  =  *(TriggerState **)(obj + 0x68);
-    switch (*(u8 *)(obj + 0x20)) {
+    TriggerState *state  =  obj->pvars;
+    switch (obj->state) {
     case 0: {
-        u16 id = *(u16 *)(obj + 0xb2);
+        u16 id = (u16)obj->uid;
         int bits;
         if (g_trigger_l03_flags.entries[(s16)id] != 0) goto enabled;
         bits = g_moby_nibble_table[((s16)id>>1)+(g_current_map_index[0]<<10)];
@@ -51,7 +52,7 @@ void trigger_phase_update(char *obj)
         break;
     }
     case 2:
-        if (*(u16 *)(obj + 0x96) >= 31) {
+        if (obj->state_time >= 31) {
             moby_set_state(obj, 3, -1);
             if (state->phase == 0) moby_set_group_enabled(state->first, 1);
             else moby_set_group_enabled(state->second, 1);
@@ -59,7 +60,7 @@ void trigger_phase_update(char *obj)
         break;
     case 3: {
         int *handle_ptr, *action_ptr; int i;
-        if (*(u16 *)(obj + 0x96) >= 31) {
+        if (obj->state_time >= 31) {
             if (state->phase) {
                 int invalid = -1;
                 action_ptr = state->actions; handle_ptr = state->handles;
@@ -70,10 +71,10 @@ void trigger_phase_update(char *obj)
                     i--;
                     handle_ptr++;
                 } while (i >= 0);
-                g_trigger_table_state.entries[*(short *)(obj + 0xb2)] = *(u8 *)(obj + 0xb0) + 2;
-                { u32 idx = *(u8 *)(obj + 0xb0);
+                g_trigger_table_state.entries[obj->uid] = obj->mission + 2;
+                { u32 idx = obj->mission;
                 if (idx == 255 || (!(g_trigger_phase_flags[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
-                    g_trigger_l03_flags.entries[*(short *)(obj + 0xb2)] = idx + 2; }
+                    g_trigger_l03_flags.entries[obj->uid] = idx + 2; }
                 moby_set_state(obj, 5, -1);
             } else {
                 int *handles = state->handles;
@@ -91,5 +92,5 @@ void trigger_phase_update(char *obj)
         break;
     }
     }
-    (*(u16 *)(obj + 0x96))++;
+    (obj->state_time)++;
 }

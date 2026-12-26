@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern s32 g_glow_strip_point_count __attribute__((sda));
 extern f32 g_glow_strip_jitter __attribute__((sda));
@@ -21,11 +22,11 @@ extern void ribbon_draw_two_layer(void *, s32, s32, s32, s32, f32, f32);
 
 /* Builds a randomized strip from two control points and two random tangents. */
 /* Draws a randomly shaped glowing strip starting at the object effect point. */
-void gfx_draw_random_glow_strip(char *self) {
+void gfx_draw_random_glow_strip(Moby *self) {
     f32 control[10][4]; /* ten strip slots; only the first four control points are set here */
     s32 count = g_glow_strip_point_count;
     Quad points[count];
-    char *state = *(char **)(self + 0x68);
+    char *state = self->pvars;
     s32 texture;
     f32 width, height;
     qcopy(control[0], (state + 0x90));

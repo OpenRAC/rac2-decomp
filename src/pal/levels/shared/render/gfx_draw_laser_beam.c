@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_0042F4F0, the PAL copy of func_L12_00429ED8 (levels 12 and 17). */
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_laser_beam_width_a __attribute__((sda));
 extern float g_laser_beam_width_b __attribute__((sda));
@@ -69,11 +70,11 @@ typedef struct {
 
 /* Draws a glowing laser beam from flat strips with a scrolling texture and a spinning glow at its end. */
 void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
-                      int unused4, char *obj)
+                      int unused4, Moby *obj)
 {
     RenderQuad quad;
     float delta[4], offset[4], center[4], width[4], base[4], temp[4];
-    BeamState *state = *(BeamState **)(obj + 0x68);
+    BeamState *state = obj->pvars;
     float *vertices;
     float *u;
     float *v;
@@ -114,13 +115,13 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     state->scroll += 0.1f;
     if (state->scroll >= 4.0f)
         state->scroll -= 4.0f;
-    FastVecSub(delta, obj + 0x10, g_hero_prev_position);
+    FastVecSub(delta, obj->position, g_hero_prev_position);
     vec_scale_to_length(offset, state, -g_laser_offset_a);
-    FastVecAdd(center, obj + 0x10, offset);
+    FastVecAdd(center, obj->position, offset);
     FastVecCross(width, delta, offset);
     vec_scale_to_length(width, width, g_laser_beam_width_d);
     vec_scale_to_length(base, state, g_laser_base_length_c[0]);
-    FastVecAdd(base, obj + 0x10, base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(quad.vertices[2], center, width);
@@ -174,7 +175,7 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_laser_beam_width_a);
     vec_scale_to_length(base, state, g_laser_base_length_c[0]);
-    FastVecAdd(base, obj + 0x10, base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -193,7 +194,7 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_laser_beam_width_b);
     vec_scale_to_length(base, state, g_laser_base_length_a);
-    FastVecAdd(base, obj + 0x10, base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -212,7 +213,7 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_laser_beam_width_c);
     vec_scale_to_length(base, state, g_laser_base_length_a);
-    FastVecAdd(base, obj + 0x10, base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     FastVecAdd(center, base, offset);
@@ -231,7 +232,7 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     quad.colors[2] = quad.colors[3];
     vec_scale_to_length(width, width, g_laser_beam_width_a);
     vec_scale_to_length(base, state, g_laser_base_length_b);
-    FastVecAdd(base, obj + 0x10, base);
+    FastVecAdd(base, obj->position, base);
     FastVecAdd(quad.vertices[0], base, width);
     FastVecSub(vertices, base, width);
     vec_scale_to_length(offset, state, -0.6f);
@@ -240,10 +241,10 @@ void gfx_draw_laser_beam_pal(int unused0, int unused1, int unused2, int unused3,
     FastVecAdd(quad.vertices[2], center, width);
     FastVecSub(quad.vertices[3], center, width);
     draw_world_quad(&quad, 0, 0);
-    gfx_draw_billboard_quad(obj + 0x10, g_laser_billboard_texture, g_laser_billboard_color, 1,
+    gfx_draw_billboard_quad(obj->position, g_laser_billboard_texture, g_laser_billboard_color, 1,
                    g_laser_glow_size, 0.08f, math_random_angle());
     glow = g_laser_glow_size;
     glow *= 0.4f;
-    gfx_draw_billboard_quad(obj + 0x10, g_laser_billboard_texture, 0x80808080, 1,
+    gfx_draw_billboard_quad(obj->position, g_laser_billboard_texture, 0x80808080, 1,
                    glow, 0.08f, math_random_angle());
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
 extern s32 g_burst_explode_param_c __attribute__((sda));
@@ -16,12 +17,12 @@ extern char *moby_l00_spawn_child(char *, s32, s32);
 extern void DeleteMoby(char *);
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then plays the burst and retires. */
-void triggered_l20_burst_update_2_pal(char *moby)
+void triggered_l20_burst_update_2_pal(Moby *moby)
 {
     V4 v;
-    s32 *rec = *(s32 **)(moby + 0x68);
+    s32 *rec = moby->pvars;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         v.q = 0;
         v.f[2] = 2.0f;
@@ -31,7 +32,7 @@ void triggered_l20_burst_update_2_pal(char *moby)
     case 1:
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(moby, 2, -1);
-        *(u8 *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         return;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_burst_explode_param_a, &g_burst_explode_param_b, &g_burst_explode_param_c, 0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);

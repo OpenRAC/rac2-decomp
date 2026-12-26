@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
@@ -126,7 +127,7 @@ extern void vec_scale_to_length(void *, void *, float);
 
 /* Samples the leader's path, then positions and turns each linked follower
    relative to the preceding object's transformed attachment point. */
-int UpdatePathFollowerChain_pal(char *obj)
+int UpdatePathFollowerChain_pal(Moby *obj)
 {
     Vec anchor, target, other, desired, delta;
     float *heading, *pitch;
@@ -134,8 +135,8 @@ int UpdatePathFollowerChain_pal(char *obj)
     int flash;
     float fraction, length, phase, angle;
     float low, middle, high;
-    char *ctx = *(char **)(obj + 0x68);
-    char *next = *(char **)(ctx + 0x1C);
+    char *ctx = obj->pvars;
+    Moby *next = *(char **)(ctx + 0x1C);
     char *path, *next_ctx;
 
     if (*(int *)ctx == -1)
@@ -146,62 +147,62 @@ int UpdatePathFollowerChain_pal(char *obj)
     if (length < *(float *)(ctx + 0xC))
         *(float *)(ctx + 0xC) = length - *(float *)(ctx + 0xC);
     anim_sample_key_track(*(float *)(ctx + 0xC), *(float *)(path + 0x1C),
-                 path, &index, &fraction, obj + 0x10);
+                 path, &index, &fraction, obj->position);
     phase = *(float *)(ctx + 0xC) + *(float *)(ctx + 0x28);
     if (length < phase)
         phase -= length;
     anim_sample_key_track(phase, *(float *)(path + 0x1C), path, &index, &fraction, &target);
-    heading = (float *)(obj + 0xF8);
-    pitch = (float *)(obj + 0xF4);
+    heading = &obj->rot[2];
+    pitch = &obj->rot[1];
     low = 0.00062831864f;
     middle = 0.0012566373f;
     high = 0.062831864f;
-    angle = FastAddRotations(fast_arc_tan(target.f[0] - *(float *)(obj + 0x10),
-                                      target.f[1] - *(float *)(obj + 0x14)), 1.5707965f);
+    angle = FastAddRotations(fast_arc_tan(target.f[0] - obj->position[0],
+                                      target.f[1] - obj->position[1]), 1.5707965f);
     math_approach_target_with_direction_mode(heading, angle, ctx + 0x18, 0, low, middle, high);
-    angle = fast_arc_tan(vec_distance_xy(obj + 0x10, &target),
-                         target.f[2] - *(float *)(obj + 0x18));
+    angle = fast_arc_tan(vec_distance_xy(obj->position, &target),
+                         target.f[2] - obj->position[2]);
     math_approach_target_with_direction_mode(pitch, angle, ctx + 0x14, 0, low, middle, high);
     qzero_nc(&anchor);
     anchor.f[1] = *(float *)(ctx + 0x24);
-    matrix_mul_vec3(&anchor, &anchor, obj + 0xC0);
-    FastVecAdd(&anchor, &anchor, obj + 0x10);
+    matrix_mul_vec3(&anchor, &anchor, obj->rot_rows);
+    FastVecAdd(&anchor, &anchor, obj->position);
 
     while (next) {
         float *next_heading, *next_pitch;
         low = 0.0012566373f;
         middle = 0.0025132746f;
         high = 0.12566373f;
-        flash = (g_flash_frame_counter[0] + *(short *)(next + 0xB2)) % 50 < 12;
-        *(int *)(next + 0x78) = flash ? 0x80FFFFFF : 0x80404040;
-        next_ctx = *(char **)(next + 0x68);
+        flash = (g_flash_frame_counter[0] + next->uid) % 50 < 12;
+        next->glow_color = flash ? 0x80FFFFFF : 0x80404040;
+        next_ctx = next->pvars;
         qzero(&other);
         other.f[1] = -*(float *)(ctx + 0x24);
-        next_heading = (float *)(next + 0xF8);
-        next_pitch = (float *)(next + 0xF4);
-        matrix_mul_vec3(&other, &other, next + 0xC0);
-        FastVecAdd(&other, &other, next + 0x10);
+        next_heading = &next->rot[2];
+        next_pitch = &next->rot[1];
+        matrix_mul_vec3(&other, &other, next->rot_rows);
+        FastVecAdd(&other, &other, next->position);
         FastVecSub(&desired, &other, &anchor);
         vec_set_length_xy(&desired, &desired, *(float *)(ctx + 0x20));
         FastVecAdd(&desired, &desired, &anchor);
         desired.f[2] = anchor.f[2];
-        FastVecSub(&delta, &desired, next + 0x10);
+        FastVecSub(&delta, &desired, next->position);
         vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - *(float *)(ctx + 0x24));
-        FastVecAdd(next + 0x10, &delta, next + 0x10);
-        angle = FastAddRotations(fast_arc_tan(desired.f[0] - *(float *)(next + 0x10),
-                                          desired.f[1] - *(float *)(next + 0x14)), 1.5707965f);
+        FastVecAdd(next->position, &delta, next->position);
+        angle = FastAddRotations(fast_arc_tan(desired.f[0] - next->position[0],
+                                          desired.f[1] - next->position[1]), 1.5707965f);
         math_approach_target_with_direction_mode(next_heading, angle, next_ctx + 0x18, 0, low, middle, high);
-        angle = fast_arc_tan(vec_distance_xy(next + 0x10, &desired),
-                             desired.f[2] - *(float *)(next + 0x18));
+        angle = fast_arc_tan(vec_distance_xy(next->position, &desired),
+                             desired.f[2] - next->position[2]);
         func_002AAA00_pitch(next_pitch, angle, next_ctx + 0x14, low, middle, high, 0);
         func_PAL_002A0F68(next);
         func_002A0F48(next);
         *(int *)(next_ctx + 0x34) = 1;
-        *(short *)(next + 0x34) |= 4;
+        (s16)next->flags |= 4;
         qzero_nc(&anchor);
         anchor.f[1] = *(float *)(ctx + 0x24);
-        matrix_mul_vec3(&anchor, &anchor, next + 0xC0);
-        FastVecAdd(&anchor, &anchor, next + 0x10);
+        matrix_mul_vec3(&anchor, &anchor, next->rot_rows);
+        FastVecAdd(&anchor, &anchor, next->position);
         next = *(char **)(next_ctx + 0x1C);
     }
     return 1;

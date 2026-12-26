@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern int g_frame_l18_counter[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
 extern u8 g_hero_position[];
@@ -13,11 +14,11 @@ extern int door_check_close_condition(u8 *,u8 *);
 #define F(p,o) (*(float *)((p)+(o)))
 /* Slides the object along a straight line in one of two directions, switching
    direction when a trigger fires or the hero's presence changes. */
-void sliding_l18_door_update(u8 *moby) {
- u8 *vars=*(u8 **)(moby+0x68);
- switch(moby[0x20]) {
+void sliding_l18_door_update(Moby *moby) {
+ u8 *vars=moby->pvars;
+ switch(moby->state) {
  case 0:
-  qcopy(vars+0x40,moby+0x10);
+  qcopy(vars+0x40,moby->position);
   W(vars,0x6c)=(int)(F(vars,0x60)/(F(vars,0x64)*0.0166666675f));
   vec_scale_to_length(vars+0x50,vars+0x30,F(vars,0x60)/(float)W(vars,0x6c));
   moby_set_state(moby,1,-1);
@@ -25,27 +26,27 @@ void sliding_l18_door_update(u8 *moby) {
   break;
  case 1:
   if(W(vars,0x68)>=2) {
-   FastVecSub(moby+0x10,moby+0x10,vars+0x50);
+   FastVecSub(moby->position,moby->position,vars+0x50);
    W(vars,0x68)--;
   } else if(W(vars,0x68)>0) {
-   qcopy_nc(moby+0x10,vars+0x40); W(vars,0x68)--;
+   qcopy_nc(moby->position,vars+0x40); W(vars,0x68)--;
   }
   if(!(g_frame_l18_counter[0]&15)) {
    if(door_check_open_condition(moby,W(vars,0x70)!=-1?g_moby_l18_table+(W(vars,0x70)<<8)+0x10:g_hero_position))
     moby_set_state(moby,2,-1);
   }
-  if(flag_is_third_pending_set(moby)) { moby[0xbe]&=0xfb; moby_set_state(moby,2,-1); }
+  if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,2,-1); }
   break;
  case 2:
   if(W(vars,0x68)<W(vars,0x6c)) {
-   FastVecAdd(moby+0x10,moby+0x10,vars+0x50); W(vars,0x68)++;
+   FastVecAdd(moby->position,moby->position,vars+0x50); W(vars,0x68)++;
   }
   if(!(g_frame_l18_counter[0]&15)) {
    if(door_check_close_condition(moby,W(vars,0x70)!=-1?g_moby_l18_table+(W(vars,0x70)<<8)+0x10:g_hero_position))
     moby_set_state(moby,1,-1);
   }
-  if(flag_is_third_pending_set(moby)) { moby[0xbe]&=0xfb; moby_set_state(moby,1,-1); }
+  if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,1,-1); }
   break;
  }
- if(*(u16 *)(moby+0x96)<=0xfffe) ++*(u16 *)(moby+0x96);
+ if(moby->state_time<=0xfffe) ++moby->state_time;
 }

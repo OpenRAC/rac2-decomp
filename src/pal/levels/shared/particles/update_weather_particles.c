@@ -3,6 +3,7 @@
    becomes 0.020000001f; 0.033333335070610046f becomes 0.040000003f; func_L01_003993C8 becomes
    func_PAL_L01_0039C7E8; func_L01_00331CA0 becomes func_PAL_L01_00333E88. */
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int WeatherQuad __attribute__((mode(TI)));
 typedef struct {
     char pad[0x140];
@@ -50,14 +51,14 @@ extern void part_l01_spawn_burst_2_pal(void *, int, void *, float);
 
 
 /* Spawns the falling rain or snow particles around the hero and the ground impacts, and follows the wind (PAL: 50 Hz speeds). */
-void update_weather_particles_pal(char *moby)
+void update_weather_particles_pal(Moby *moby)
 {
     float pos[4], delta[4], origin[4], velocity[4], velocity2[4];
     int special, extras, count, i, level;
     float falloff, speed, minimum, jitter;
     char *vars;
 
-    if (!moby_is_in_selected_zone(moby + 0x10))
+    if (!moby_is_in_selected_zone(moby->position))
         return;
     g_weather_hero_ptr = g_weather_saved_word;
     level = g_current_map_index[0];
@@ -78,11 +79,11 @@ void update_weather_particles_pal(char *moby)
     }
     if (g_weather_min_override >= 0.0f)
         minimum = g_weather_min_override;
-    vars = *(char **)(moby + 0x68);
-    switch (*(unsigned char *)(moby + 0x20)) {
+    vars = moby->pvars;
+    switch (moby->state) {
     case 0:
-        *(unsigned char *)(moby + 0x20) = 2;
-        *(unsigned char *)(moby + 0x30) = 255;
+        moby->state = 2;
+        moby->update_dist = 255;
         part_pick_random_wind_and_count_pal(special);
         goto finish;
     case 2: {

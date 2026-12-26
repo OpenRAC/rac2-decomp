@@ -1,17 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 /* func_PAL_L11_00448690, the PAL copy of func_L11_00442E38: the same C. */
 
-typedef int s32;
 
-typedef unsigned int u32;
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef short s16;
 
-typedef float f32;
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern u8 *g_moby_l11_table[3] __attribute__((sda));
@@ -125,8 +121,8 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
    limit of the class record the state names (the halfword at 0x10, at 0x12 for the second
    group), hands the gathered entities, last first, to func_L02_00416720 together with entities
    of the group at state word 0x17C. */
-void arena_assign_fighters_to_spawns_pal(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void arena_assign_fighters_to_spawns_pal(Moby *object) {
+    u8 *state = object->pvars;
     JobaClassTableView *entry =
         ((JobaClassTableView **)&g_arena_challenge_table)[*(s16 *)(state + 0x1F0)];
     u8 *rec = (u8 *)&entry->records[*(s16 *)(state + 0x1F2)];

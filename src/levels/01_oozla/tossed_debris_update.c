@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -37,7 +38,7 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 
 extern void FastVecAdd(char *, char *, char *);
 /* Moves a tossed bit of debris through the air, bounces it off the ground or walls, and makes a splash and sparks when it lands in water. */
-void tossed_debris_update(unsigned char *object) {
+void tossed_debris_update(Moby *object) {
     struct {
         Vec old, velocity, normal;
         struct {
@@ -51,7 +52,7 @@ void tossed_debris_update(unsigned char *object) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = *(char **)(object + 0x68), *position = (char *)object + 0x10;
+    char *vars = object->pvars, *position = object->position;
     int i, lifetime;
     float angle, speed;
 
@@ -78,19 +79,19 @@ void tossed_debris_update(unsigned char *object) {
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
-    frame.packet.class_id = *(unsigned short *)(object + 0xAA);
+    frame.packet.class_id = (u16)object->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, object, &frame.packet)) {
         if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_debris_ripple_x, g_debris_ripple_y, 1,
-                *(float *)(object + 0x10), *(float *)(object + 0x14), 0.5f, -0.35f);
+                object->position[0], object->position[1], 0.5f, -0.35f);
             *(int *)(vars + 0x14) = 1;
             vec_clear_128(vars);
             *(float *)(vars + 8) = -0.025000002f;
-            frame.position.f[0] = *(float *)(object + 0x10);
-            frame.position.f[1] = *(float *)(object + 0x14);
+            frame.position.f[0] = object->position[0];
+            frame.position.f[1] = object->position[1];
             frame.position.f[2] = g_collision_l01_hit.point.f[2];
             effect = moby_spawn_scaled_effect(&frame.position, 2.0f);
             if (effect)
@@ -122,27 +123,27 @@ void tossed_debris_update(unsigned char *object) {
                 model = reread->hit;
                 if (*(int *)(model + 0x64) == g_debris_l01_model_id && *(short *)(model + 0xAA) != 0x336 /* moby class 822 */)
                     goto finish;
-                object[0xBC] = 1;
-                qcopy(object + 0x10, &reread->point);
+                object->unk_BC = 1;
+                qcopy(object->position, &reread->point);
                 reflect_vector(&frame.velocity, vars, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
                 if (collision->count < 1)
                     goto finish;
-                object[0xBC] = 1;
-                qcopy(object + 0x10, &collision->point);
+                object->unk_BC = 1;
+                qcopy(object->position, &collision->point);
                 reflect_vector(&frame.velocity, vars, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
     } else if (fast_dec_word_timer(vars + 0x18)) {
-        object[0xBC] = 1;
+        object->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
-    if (object[0xBC]) {
+    if (object->unk_BC) {
         table_clear_entry_flag(*(int *)(vars + 0x1C));
         part_spawn_big_explosion(object, &frame.velocity, &frame.normal);
     }

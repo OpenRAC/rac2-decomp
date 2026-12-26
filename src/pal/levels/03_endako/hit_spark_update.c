@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern char *moby_get_hit(void *, int, int);
 extern float math_random_angle(void);
@@ -15,19 +16,18 @@ extern void DeleteMoby(void *);
 extern int flag_set_first_pending(void *);
 extern void timer_start_countdown(int, float);
 extern float g_hit_spark_threshold;
-extern char *CreateMoby(int);
 extern char g_camera_pose_buffer[];
 extern int g_hero_allowed_mode, g_hit_spark_timer;
 
 /* Updates the hit spark: waits to be struck, then throws sparks, pieces and an explosion, or starts a countdown and spawns a camera object. (PAL) */
-void hit_spark_update_pal(char *moby)
+void hit_spark_update_pal(Moby *moby)
 {
     float pos[4], vel[4];
     int i;
     char *flash;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(unsigned short *)(moby + 0x34) |= 0x1000;
+        moby->flags |= 0x1000;
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
@@ -39,11 +39,11 @@ void hit_spark_update_pal(char *moby)
                 moby_set_state(moby, 3, -1);
             else moby_set_state(moby, 2, -1);
         }
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     }
     case 2: {
-        char *position = moby + 0x10;
+        char *position = moby->position;
         if (!g_hit_spark_init_flag) {
             g_hit_spark_init_flag = 1;
             qcopy(pos, position);
@@ -78,9 +78,9 @@ void hit_spark_update_pal(char *moby)
             g_hit_spark_timer = 12;
             moby_set_state(moby, 1, -1);
         } else {
-            unsigned int count = *(unsigned short *)(moby + 0x96);
+            unsigned int count = moby->state_time;
             unsigned int old = count++;
-            *(unsigned short *)(moby + 0x96) = count;
+            moby->state_time = count;
             if (old >= 51) moby_set_state(moby, 1, -1);
         }
         break;

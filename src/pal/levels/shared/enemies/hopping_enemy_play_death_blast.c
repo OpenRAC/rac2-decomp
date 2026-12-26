@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern void mat_get_euler_angles(void *, void *);
@@ -15,26 +15,25 @@ extern void vec_scale_to_length(void *, void *, float);
 extern int math_random_int_below(int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, int, float, float, float, float);
 extern void DeleteMoby(void *);
-typedef int s32;
 extern s32 g_moby_list_start __attribute__((sda));
 extern s32 g_hero_l12_lock_flag __attribute__((sda));
 
 /* Plays the death blast of the hopping enemy: sound, sparks and a puff of smoke, then removes it. */
-void hopping_enemy_play_death_blast_pal(char *obj) {
+void hopping_enemy_play_death_blast_pal(Moby *obj) {
     char pos[16];
     union { TI128 q; float f[4]; } offset;
     char dir[16];
     int color;
-    if (*(short *)(*(char **)(obj + 0x68) + 0x358))
-        mat_get_euler_angles(obj + 0xC0, obj + 0xF0);
+    if (*(short *)(obj->pvars + 0x358))
+        mat_get_euler_angles(obj->rot_rows, obj->rot);
     SetDeathBits_pal(obj, 0, 3);
     PlayMobySound(1, 0, obj);
     offset.q = 0;
     offset.f[2] = 0.75f;
-    matrix_mul_vec3(pos, &offset, obj + 0xC0);
-    FastVecAdd(pos, pos, obj + 0x10);
+    matrix_mul_vec3(pos, &offset, obj->rot_rows);
+    FastVecAdd(pos, pos, obj->position);
     part_spawn_explosion_with_sparks_pal(obj, pos, -1, 0.3330000042915344f, 0.0f);
-    FastVecSub(dir, obj + 0x10, g_hero_position);
+    FastVecSub(dir, obj->position, g_hero_position);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, 0.120000005f);
     color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;

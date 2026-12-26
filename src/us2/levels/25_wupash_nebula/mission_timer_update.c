@@ -10,6 +10,7 @@
    func_L05_00379B60: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
    in retail too (its backward branch and padding). */
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct MissionContext {
@@ -94,9 +95,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Updates the mission object: sets up the level, runs the timer and moves on when the mission is done. */
-void mission_timer_update_us2(char *obj)
+void mission_timer_update_us2(Moby *obj)
 {
-    char *state = *(char **)(obj+0x68);
+    char *state = obj->pvars;
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
     float c[4] __attribute__((aligned(16)));
@@ -130,7 +131,7 @@ void mission_timer_update_us2(char *obj)
         active = 1;
         level_select_random_object();
         level_store_pair_with_increment(label_y(obj, -2.3e+02f, g_hud_screen_scale, 0.5f, 1),2);
-        qcopy(obj+0x10,(void *)((I(state,0x20)<<8) + g_mission_entity_base + 0x10));
+        qcopy(obj->position,(void *)((I(state,0x20)<<8) + g_mission_entity_base + 0x10));
         if (g_pad_held_flags&0x10) snd_play_from_class_bank(0,0,obj,0xeee);
         if (g_hud_l25_resource_base && !g_mission_timer_active) {
             level_store_value_pair_us2(0,DrawWupashCombatHud);

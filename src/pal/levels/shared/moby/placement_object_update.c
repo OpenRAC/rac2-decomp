@@ -7,7 +7,6 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_input_lock_state;
 extern int g_hero_action_blocked_flag;
-extern void moby_transform_joint_to_world(void *obj, int a, void *out);
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
 extern int coll_trace_projectile_to_impact_pal(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
 extern int weapon_get_group(int surface);
@@ -125,6 +124,7 @@ void placement_object_update_pal(char *obj)
 }
 
 #include "common.h"
+#include "structs/moby.h"
 extern int g_spider_bot_moby __attribute__((sda));
 extern void linked_object_activate_data(void);
 extern int g_level_data_pointer __attribute__((sda));
@@ -133,17 +133,17 @@ extern int g_level_data_pointer __attribute__((sda));
  * updater run, then writes the caller's value in the object's slot - 10 when it is -1. */
 void global_object_start_pal(int is_active, int frames)
 {
-    char *moby = (char *)g_level_data_pointer;
+    Moby *moby = (char *)g_level_data_pointer;
     int duration = frames;
     char *vars;
 
     if (moby == 0)
         return;
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     if (is_active != 0)
-        moby[0x20] = 5;
+        moby->state = 5;
     else
-        moby[0x20] = 7;
+        moby->state = 7;
     linked_object_activate_data();
     if (duration != -1)
         *(int *)(vars + 0x60) = ((s32)(duration) * 5 + 2) / 6;

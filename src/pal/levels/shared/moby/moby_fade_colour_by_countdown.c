@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad bits; float f[4]; } Vector;
 extern int fast_dec_word_timer(int *);
@@ -9,10 +10,10 @@ extern int FloatToInt(float);
 extern Quad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
 
 /* Fades the object's colour from white toward the base colour as its countdown runs out. */
-void moby_fade_colour_by_countdown_pal(char *object)
+void moby_fade_colour_by_countdown_pal(Moby *object)
 {
     Vector colour;
-    char *data = *(char **)(object + 0x68);
+    char *data = object->pvars;
     float fraction;
     unsigned int r, g, b, c;
     colour.bits = 0;
@@ -27,5 +28,5 @@ void moby_fade_colour_by_countdown_pal(char *object)
     g = FloatToInt((colour.f[1] - 64.0f) * fraction + 64.0f);
     b = FloatToInt((colour.f[2] - 64.0f) * fraction + 64.0f);
     c = (g << 8) | 0xFF000000;
-    *(unsigned int *)(object + 0x78) = ((b << 16) | c) | r;
+    object->glow_color = ((b << 16) | c) | r;
 }

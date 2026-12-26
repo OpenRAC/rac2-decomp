@@ -4,6 +4,7 @@
  * qcopy(), which gives retail's frame (a, b, c, d, e, then the 0x30-byte matrix); one float
  * carries the cosine and then the turn, so it lives in $f20 as retail has it. */
 #include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -28,7 +29,7 @@ extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Steers the object's heading toward the vector stored in its record: builds the aim vector, measures the angle to the current heading and turns the heading by a tenth of the remainder. */
-void moby_steer_heading_to_aim(char *obj)
+void moby_steer_heading_to_aim(Moby *obj)
 {
     float aim[4] __attribute__((aligned(16)));
     float projection[4] __attribute__((aligned(16)));
@@ -36,7 +37,7 @@ void moby_steer_heading_to_aim(char *obj)
     float turn_axis[4] __attribute__((aligned(16)));
     float turn_quat[4] __attribute__((aligned(16)));
     float turn_matrix[12] __attribute__((aligned(16)));
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *heading, *facing;
     float angle_cos;
 
@@ -47,8 +48,8 @@ void moby_steer_heading_to_aim(char *obj)
     aim[3] = 0.0f;
     g_vehicle_steer_active_flag_sda = 0;
     if (FastVecLength(aim) != 0.0f) {
-        heading = obj + 0xE0;
-        facing = obj + 0xC0;
+        heading = obj->rot_rows[2];
+        facing = obj->rot_rows;
         vec_scale_to_length(aim, aim, 1.0f);
         matrix_mul_vec3(aim, aim, g_camera_basis_vectors);
         angle_cos = FastVecDot(aim, heading);
@@ -56,7 +57,7 @@ void moby_steer_heading_to_aim(char *obj)
         FastVecSub(aim, aim, projection);
         vec_scale_to_length(aim, aim, 1.0f);
         vec_scale_to_length(target, aim, 10.0f);
-        FastVecAdd(target, target, obj + 0x10);
+        FastVecAdd(target, target, obj->position);
         FastVecCross(turn_axis, facing, aim);
         if (FastVecLength(turn_axis) == 0.0f)
             qcopy(turn_axis, facing);

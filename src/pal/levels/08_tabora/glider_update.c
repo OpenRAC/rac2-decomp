@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void DeleteMoby(void *);
 extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
@@ -67,43 +68,43 @@ extern f32 FastCos(f32);
 extern f32 FastSin(f32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself (PAL version). */
-void glider_update_pal(u8 *self) {
-    u8 *state = *(u8 **)(self + 0x68);
+void glider_update_pal(Moby *self) {
+    u8 *state = self->pvars;
     u8 *box_entry;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (g_inventory_have_flags[13] != 0) {
             DeleteMoby(self);
             break;
         }
-        *(float *)(self + 0x18) = *(float *)(self + 0x18) + 0.75f;
-        *(float *)(self + 0x2C) = *(float *)(*(u8 **)(self + 0x24) + 0x24) * 1.5f;
+        self->position[2] = self->position[2] + 0.75f;
+        self->scale = *(float *)(self->pclass + 0x24) * 1.5f;
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF8), 0.094247796f);
+        self->rot[2] = FastAddRotations(self->rot[2], 0.094247796f);
         if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 4)) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
-                self[0x20] = 2;
+                self->state = 2;
             }
         }
-        if (self[0x31] != 0)
+        if (self->in_view != 0)
             part_spawn_sparkles_and_glow_rings_pal(self);
         break;
     case 2:
         g_glider_flag_table[10] = 1;
         if (g_cutscene_l08_active_flag[0] == 2) {
-            self[0x31] = 0;
-            *(u16 *)(self + 0x34) |= 1;
+            self->in_view = 0;
+            self->flags |= 1;
         }
         if (game_is_either_mode_two() != 0)
             break;
         g_glider_flag_table[10] = 0;
-        self[0x31] = 1;
+        self->in_view = 1;
         box_entry = g_collision_box_table[0];
-        *(u16 *)(self + 0x34) &= 0xFFFE;
+        self->flags &= 0xFFFE;
         box_entry += *(s32 *)(state + 8) * 0x80;
         hero_reset_position_and_direction_pal(box_entry + 0x30, box_entry + 0x70, 0, 1);
         help_unlock_entry(0x15);

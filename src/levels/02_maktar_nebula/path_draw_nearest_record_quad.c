@@ -1,5 +1,6 @@
 /* Picks the nearest path record during two timed windows and draws its four transformed corners. */
 #include "common.h"
+#include "structs/moby.h"
 
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -16,8 +17,8 @@ extern float vec_distance_xy(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void DrawQuadWithRotatedUVs(void *, int, int, int, int);
 /* Draws a glowing quad on the nearest path record while two timed windows are active, using a fixed target point for each window. */
-void path_draw_nearest_record_quad(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void path_draw_nearest_record_quad(Moby *moby) {
+    u8 *vars = moby->pvars;
     float target_pos[4] __attribute__((aligned(16)));
     float temp_vec[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry30;
 typedef struct { unsigned short id, pad, value; char rest[6]; } SourceEntry30;
@@ -113,63 +114,63 @@ void museum_water_update(char *object) {
    set it folds the shared angle words into the record and the state block instead, and
    counts the frame in the record's halfword at 0x96. */
 /* Updates a museum object (moby class 4942) that picks a random look out of thirteen, turns a little each frame and counts frames. */
-void museum_random_look_update(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void museum_random_look_update(Moby *object) {
+    u8 *state = object->pvars;
     u16 counter;
 
-    if (*(u8 *)(object + 0x20) == 0) {
-        float height = *(float *)(object + 0x18);
+    if (object->state == 0) {
+        float height = object->position[2];
         unsigned int index = *(unsigned int *)state;
 
         *(float *)(state + 0xC) = height;
         if (index >= 13) {
-            short class_id = *(short *)(object + 0xAA);
-            short extra_id = *(short *)(object + 0xB2);
+            short class_id = object->oclass;
+            short extra_id = object->uid;
             unsigned int ticks = T1_COUNT;
 
             STUB_printf(g_str_museum_look_debug, class_id, extra_id);
             func_001163A0(ticks);
             *(int *)state = math_random_int_below(13);
         }
-        *(u16 *)(object + 0x7C) = 1 << *(int *)state;
+        object->parts_left = 1 << *(int *)state;
         moby_set_state(object, 1, -1);
     } else {
         float f0 = g_museum_look_param;
 
         math_update_wrapped_angle_offset(object, state + 4, state + 8, g_museum_look_angle_rate,
                       f0 * 0.000290888245f, *(float *)(state + 0xC));
-        *(float *)(object + 0xF8) =
-            FastAddRotations(*(float *)(object + 0xF8), 0.01745329424738884f);
-        *(u16 *)(object + 0x96) = 0;
+        object->rot[2] =
+            FastAddRotations(object->rot[2], 0.01745329424738884f);
+        object->state_time = 0;
     }
-    counter = *(u16 *)(object + 0x96);
-    *(u16 *)(object + 0x96) = counter + 1;
+    counter = object->state_time;
+    object->state_time = counter + 1;
 }
 
 /* Updates a museum info stand (moby class 2263). When the player stands at it, it shows a message and lets the player press a button to use it. */
-void museum_info_stand_update(char *object) {
+void museum_info_stand_update(Moby *object) {
     char *hero;
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     int id;
 
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
         if (*(int *)(state + 4) != 0) {
-            *(unsigned char *)(object + 0x20) = 1;
-            if (*(unsigned char *)(object + 0x43) != 0)
+            object->state = 1;
+            if (object->next_seq != 0)
                 anim_start_blended(object, 0, 0, 5);
         } else {
-            *(unsigned char *)(object + 0x20) = 3;
-            if (*(unsigned char *)(object + 0x43) != 2)
+            object->state = 3;
+            if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
         }
         break;
     case 1:
         break;
     case 2:
-        if (*(unsigned char *)(object + 0x60) & 2) {
-            *(unsigned char *)(object + 0x20) = 5;
-            if (*(unsigned char *)(object + 0x43) != 2)
+        if (object->anim_flags & 2) {
+            object->state = 5;
+            if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
             if (*(int *)(state + 0xC) != -1)
                 cam_reset_entry(*(int *)(state + 0xC));
@@ -210,7 +211,7 @@ void museum_info_stand_update(char *object) {
             *(unsigned char *)(hero_block + 0x22B5) = 0;
             hero_reset_position_and_direction(hero_block + 0x80, hero_block + 0x90, 0, 0);
         }
-        *(unsigned char *)(object + 0x20) = 3;
+        object->state = 3;
         break;
     }
     }

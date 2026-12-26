@@ -2,6 +2,7 @@
 /* func_PAL_L06_00422184, the PAL copy of func_L06_0041DED8: the same C with its timers and animation
    lengths scaled to 50 Hz, and 0.1666667f becoming 0.20000002f. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int PlayMobySound(int, int, char *);
 extern void moby_set_state(char *, int, int);
@@ -34,7 +35,6 @@ extern char *g_hit_l06_result;
 extern float vec_distance_xy(char *, char *);
 extern float math_random_signed_float_range(float, float);
 extern int math_is_value_within_step_pal(char *, float);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst_pal(float *, int);
 extern char *moby_spawn_child_in_slot_pal(char *, float *, float *, int, float);
@@ -44,9 +44,9 @@ extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, flo
 extern void actor_aim_body_at_target_pal(char *);
 
 /* Updates the actor's alert mode, movement and attack animation states. */
-void patrol_shooter_update_pal(char *obj)
+void patrol_shooter_update_pal(Moby *obj)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     int *sequence;
     int hit;
     float pos[4], target[4], direction[4];
@@ -55,7 +55,7 @@ void patrol_shooter_update_pal(char *obj)
 
     actor_init_and_check_hits_pal(obj);
     sequence = g_path_list[*(int *)(state + 0x23C)];
-    switch (*(unsigned char *)(obj + 0x95)) {
+    switch (obj->behavior) {
     case 0:
         if (*(int *)(state + 0x228) == 1) {
             if (*(int *)(state + 0x5C8)) {
@@ -75,11 +75,11 @@ void patrol_shooter_update_pal(char *obj)
         if (*(int *)(state + 0x228) == 1 || *(int *)(state + 0x22C) == 1)
             actor_choose_idle_anim_pal(obj);
         else if (*(short *)(state + 0x24A) == 0)
-            obj[0x95] = 0;
+            obj->behavior = 0;
         *(int *)(state + 0x258) = 0;
         break;
     case 2:
-        if (*(int *)(state + 0x228) != 1 && *(int *)(state + 0x22C) != 1 && (obj[0x60] & 2)) {
+        if (*(int *)(state + 0x228) != 1 && *(int *)(state + 0x22C) != 1 && ((s8)obj->anim_flags & 2)) {
             if (*(int *)(state + 0x23C) != -1)
                 *(int *)(state + 0x478) = sequence[0] - 1;
             *(float *)(state + 0x494) = 2.0f;
@@ -96,17 +96,17 @@ void patrol_shooter_update_pal(char *obj)
         }
         if (hit & 2) {
             if (*(int *)(state + 0x228) == 1 || *(int *)(state + 0x22C) == 1) {
-                if (FastDiffRots(*(float *)(obj + 0xF8),
-                        fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                                    *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
+                if (FastDiffRots(obj->rot[2],
+                        fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                                    *(float *)(state + 0x204) - obj->position[1])) < 0.4363323450088501f) {
                     moby_set_state(obj, 11, 2);
-                    if (*(unsigned char *)(obj + 0x43) != 9)
+                    if (obj->next_seq != 9)
                         anim_start_blended_pal(obj, 9, 0, 2);
                     state[0x48] = FloatToInt(20.0f);
                     state[0x4A] = FloatToInt(8.0f);
                 } else {
                     moby_set_state(obj, 9, 2);
-                    if (*(unsigned char *)(obj + 0x43) != 18)
+                    if (obj->next_seq != 18)
                         anim_start_blended_pal(obj, 18, 0, 8);
                     state[0x48] = FloatToInt(20.0f);
                     state[0x4A] = FloatToInt(24.0f);
@@ -114,7 +114,7 @@ void patrol_shooter_update_pal(char *obj)
             } else {
                 *(short *)(state + 0x24A) = (math_random_int_range(580, 600) * 5 + 2) / 6;
                 moby_set_state(obj, 5, 1);
-                if (*(unsigned char *)(obj + 0x43) != 18)
+                if (obj->next_seq != 18)
                     anim_start_blended_pal(obj, 18, 0, 17);
                 state[0x48] = FloatToInt(20.0f);
                 state[0x4A] = FloatToInt(24.0f);
@@ -127,7 +127,7 @@ void patrol_shooter_update_pal(char *obj)
             qcopy(state + 0x5B0, state + 0x460);
             *(short *)(state + 0x24C) = 225;
             moby_set_state(obj, 4, -1);
-            if (*(unsigned char *)(obj + 0x43) != 6)
+            if (obj->next_seq != 6)
                 anim_start_blended_pal(obj, 6, 0, 8);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
@@ -135,16 +135,16 @@ void patrol_shooter_update_pal(char *obj)
         }
         break;
     }
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (obj->state) {
     case 1:
         if (FastDecTimer(state + 0x24C) && *(short *)(state + 0x492) == 0) {
-            if (*(unsigned char *)(obj + 0x43) != 2)
+            if (obj->next_seq != 2)
                 anim_start_blended_pal(obj, 2, 0, 17);
             *(short *)(state + 0x24C) = (math_random_int_range(900, 1200) * 5 + 2) / 6;
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
-        } else if ((obj[0x60] & 2) && *(short *)(state + 0x492) == 0) {
-            if (*(unsigned char *)(obj + 0x43) != 1)
+        } else if (((s8)obj->anim_flags & 2) && *(short *)(state + 0x492) == 0) {
+            if (obj->next_seq != 1)
                 anim_start_blended_pal(obj, 1, 0, 4);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(8.0f);
@@ -154,12 +154,12 @@ void patrol_shooter_update_pal(char *obj)
     case 3:
         break;
     case 5:
-        if (obj[0x60] & 2) {
+        if ((s8)obj->anim_flags & 2) {
             *(float *)(state + 0x5A4) = math_random_angle();
             actor_find_path_area_point(obj, state);
             *(short *)(state + 0x24C) = 225;
             moby_set_state(obj, 4, -1);
-            if (*(unsigned char *)(obj + 0x43) != 6)
+            if (obj->next_seq != 6)
                 anim_start_blended_pal(obj, 6, 0, 8);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
@@ -170,56 +170,56 @@ void patrol_shooter_update_pal(char *obj)
                               0.25f, *(float *)(state + 0x47C)) ||
             FastDecTimer(state + 0x24C)) {
             moby_set_state(obj, 5, -1);
-            if (*(unsigned char *)(obj + 0x43) != 7)
+            if (obj->next_seq != 7)
                 anim_start_blended_pal(obj, 7, 0, 8);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(8.0f);
         }
         break;
     case 7:
-        if (obj[0x60] & 2) {
-            obj[0x20] = 9;
-            if (*(unsigned char *)(obj + 0x43) != 18)
+        if ((s8)obj->anim_flags & 2) {
+            obj->state = 9;
+            if (obj->next_seq != 18)
                 anim_start_blended_pal(obj, 18, 0, 17);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
             *(int *)(state + 0x5A0) = 0;
         } else if (*(int *)(state + 0x5C4)) {
             frame = moby_get_anim_value(obj);
-            if ((unsigned char)obj[0x42] == (unsigned char)obj[0x43] &&
+            if ((unsigned char)(s8)obj->seq == (unsigned char)(s8)obj->next_seq &&
                 frame >= 4.0f && frame <= 22.0f) {
-                saved_w = *(float *)(obj + 0x1C);
-                pos[0] = FastCos(*(float *)(obj + 0xF8)) * 0.16f;
-                pos[1] = FastSin(*(float *)(obj + 0xF8)) * 0.16f;
+                saved_w = obj->position[3];
+                pos[0] = FastCos(obj->rot[2]) * 0.16f;
+                pos[1] = FastSin(obj->rot[2]) * 0.16f;
                 pos[2] = 0.0f;
-                FastVecAdd(obj + 0x10, (char *)pos, obj + 0x10);
-                ground = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
-                *(float *)(obj + 0x18) -= 0.20000002f;
-                if (*(float *)(obj + 0x18) < ground)
-                    *(float *)(obj + 0x18) = ground;
-                *(float *)(obj + 0x1C) = saved_w;
+                FastVecAdd(obj->position, (char *)pos, obj->position);
+                ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+                obj->position[2] -= 0.20000002f;
+                if (obj->position[2] < ground)
+                    obj->position[2] = ground;
+                obj->position[3] = saved_w;
             }
-            qcopy(pos, obj + 0x10);
+            qcopy(pos, obj->position);
             pos[2] += 0.6f;
-            target[0] = FastCos(*(float *)(obj + 0xF8));
-            target[1] = FastSin(*(float *)(obj + 0xF8));
+            target[0] = FastCos(obj->rot[2]);
+            target[1] = FastSin(obj->rot[2]);
             target[2] = 0.0f;
             FastVecAdd((char *)pos, (char *)target, (char *)pos);
         } else {
             frame = moby_get_anim_value(obj);
-            if ((unsigned char)obj[0x42] == (unsigned char)obj[0x43] &&
+            if ((unsigned char)(s8)obj->seq == (unsigned char)(s8)obj->next_seq &&
                 frame >= 4.0f && frame <= 22.0f) {
-                saved_w = *(float *)(obj + 0x1C);
-                pos[0] = FastCos(*(float *)(obj + 0xF8)) * 0.16f;
-                pos[1] = FastSin(*(float *)(obj + 0xF8)) * 0.16f;
+                saved_w = obj->position[3];
+                pos[0] = FastCos(obj->rot[2]) * 0.16f;
+                pos[1] = FastSin(obj->rot[2]) * 0.16f;
                 pos[2] = 0.0f;
-                FastVecAdd(obj + 0x10, (char *)pos, obj + 0x10);
-                *(float *)(obj + 0x1C) = saved_w;
+                FastVecAdd(obj->position, (char *)pos, obj->position);
+                obj->position[3] = saved_w;
             }
-            qcopy(pos, obj + 0x10);
+            qcopy(pos, obj->position);
             pos[2] += 0.6f;
-            target[0] = FastCos(*(float *)(obj + 0xF8));
-            target[1] = FastSin(*(float *)(obj + 0xF8));
+            target[0] = FastCos(obj->rot[2]);
+            target[1] = FastSin(obj->rot[2]);
             target[2] = 0.0f;
             FastVecAdd((char *)pos, (char *)target, (char *)pos);
             if (coll_test_point((char *)pos, 0, obj, 0.5f)) {
@@ -230,9 +230,9 @@ void patrol_shooter_update_pal(char *obj)
         }
         break;
     case 6:
-        if (obj[0x60] & 2) {
+        if ((s8)obj->anim_flags & 2) {
             moby_set_state(obj, 9, 2);
-            if (*(unsigned char *)(obj + 0x43) != 18)
+            if (obj->next_seq != 18)
                 anim_start_blended_pal(obj, 18, 0, 17);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
@@ -242,22 +242,22 @@ void patrol_shooter_update_pal(char *obj)
         if (*(int *)(state + 0x23C) != -1) {
             char *waypoint = (char *)(sequence + 4) + *(int *)(state + 0x478) * 16;
             actor_steer_toward_goal_pal(obj, waypoint,
-                fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                            *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
+                fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                            *(float *)(state + 0x204) - obj->position[1]),
                 8.0f, 0.25f, 0.0f);
-            if (vec_distance_xy(obj + 0x10, (char *)(sequence + 4) + *(int *)(state + 0x478) * 16) < 1.5f)
+            if (vec_distance_xy(obj->position, (char *)(sequence + 4) + *(int *)(state + 0x478) * 16) < 1.5f)
                 ++*(int *)(state + 0x478);
             {
                 int count = sequence[0];
                 if (*(int *)(state + 0x478) >= count) {
                     *(int *)(state + 0x5A0) = 0;
                     *(int *)(state + 0x478) = count - 1;
-                    if (FastDiffRots(*(float *)(obj + 0xF8),
-                        fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                                    *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
-                        qcopy(state + 0x460, obj + 0x10);
+                    if (FastDiffRots(obj->rot[2],
+                        fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                                    *(float *)(state + 0x204) - obj->position[1])) < 0.4363323450088501f) {
+                        qcopy(state + 0x460, obj->position);
                         moby_set_state(obj, 10, -1);
-                        if (*(unsigned char *)(obj + 0x43) != 21)
+                        if (obj->next_seq != 21)
                             anim_start_blended_pal(obj, 21, 0, 13);
                         state[0x48] = FloatToInt(20.0f);
                         state[0x4A] = FloatToInt(8.0f);
@@ -269,17 +269,17 @@ void patrol_shooter_update_pal(char *obj)
         }
         break;
     case 9:
-        if (*(unsigned short *)(obj + 0x96) < 2)
+        if (obj->state_time < 2)
             *(float *)(state + 0x47C) = math_random_signed_float_range(10.0f, 25.0f) * 0.01745329424738884f;
         if (actor_steer_toward_goal_pal(obj, state + 0x200,
-            fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                        *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
+            fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                        *(float *)(state + 0x204) - obj->position[1]),
             8.0f, 16.0f, *(float *)(state + 0x47C))) {
-            if (FastDiffRots(*(float *)(obj + 0xF8),
-                fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                            *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
+            if (FastDiffRots(obj->rot[2],
+                fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                            *(float *)(state + 0x204) - obj->position[1])) < 0.4363323450088501f) {
                 moby_set_state(obj, 10, -1);
-                if (*(unsigned char *)(obj + 0x43) != 21)
+                if (obj->next_seq != 21)
                     anim_start_blended_pal(obj, 21, 0, 13);
                 state[0x48] = FloatToInt(20.0f);
                 state[0x4A] = FloatToInt(8.0f);
@@ -287,20 +287,20 @@ void patrol_shooter_update_pal(char *obj)
         }
         break;
     case 10:
-        actor_steer_toward_goal_pal(obj, obj + 0x10,
-            fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                        *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
+        actor_steer_toward_goal_pal(obj, obj->position,
+            fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                        *(float *)(state + 0x204) - obj->position[1]),
             6.0f, 6.0f, 0.0f);
-        if (obj[0x60] & 2) {
-            if (vec_distance_xy(obj + 0x10, state + 0x200) < 3.0f) {
+        if ((s8)obj->anim_flags & 2) {
+            if (vec_distance_xy(obj->position, state + 0x200) < 3.0f) {
                 moby_set_state(obj, 12, -1);
-                if (*(unsigned char *)(obj + 0x43) != 13)
+                if (obj->next_seq != 13)
                     anim_start_blended_pal(obj, 13, 10, 17);
                 state[0x48] = FloatToInt(20.0f);
                 state[0x4A] = FloatToInt(24.0f);
             } else {
                 moby_set_state(obj, 11, -1);
-                if (*(unsigned char *)(obj + 0x43) != 9)
+                if (obj->next_seq != 9)
                     anim_start_blended_pal(obj, 9, 0, 2);
                 state[0x48] = FloatToInt(20.0f);
                 state[0x4A] = FloatToInt(8.0f);
@@ -308,9 +308,9 @@ void patrol_shooter_update_pal(char *obj)
         }
         break;
     case 11:
-        if (obj[0x60] & 2) {
+        if ((s8)obj->anim_flags & 2) {
             moby_set_state(obj, 13, -1);
-            if (*(unsigned char *)(obj + 0x43) != 10)
+            if (obj->next_seq != 10)
                 anim_start_blended_pal(obj, 10, 0, (math_random_int_range(10, 30) * 5 + 2) / 6);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(8.0f);
@@ -337,40 +337,40 @@ void patrol_shooter_update_pal(char *obj)
         break;
     case 12:
         frame = moby_get_anim_value(obj);
-        if ((unsigned char)obj[0x42] == (unsigned char)obj[0x43] && frame >= 17.0f && frame <= 25.0f) {
+        if ((unsigned char)(s8)obj->seq == (unsigned char)(s8)obj->next_seq && frame >= 17.0f && frame <= 25.0f) {
             state[0xD7] = 0;
             moby_transform_joint_to_world(obj, 0, pos);
-            qcopy(target, obj + 0x10);
+            qcopy(target, obj->position);
             target[2] += 2.0f;
             lerp_vector(direction, pos, target, 0.5f);
             direction[3] = fast_vec_dist(direction, target) * 0.75f;
             coll_sweep_from_object(obj, direction, 1, 0, 1, 0, direction[3], *(float *)(state + 0x5AC), 1.0f);
-        } else if (obj[0x60] & 2) {
+        } else if ((s8)obj->anim_flags & 2) {
             moby_set_state(obj, 13, -1);
-            if (*(unsigned char *)(obj + 0x43) != 11)
+            if (obj->next_seq != 11)
                 anim_start_blended_pal(obj, 11, 0, (math_random_int_range(10, 30) * 5 + 2) / 6);
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
         }
         break;
     case 13:
-        if (obj[0x60] & 2) {
-            if ((unsigned char)obj[0x95] == 4) {
+        if ((s8)obj->anim_flags & 2) {
+            if ((unsigned char)(s8)obj->behavior == 4) {
                 *(float *)(state + 0x494) -= 1.0f;
                 moby_set_state(obj, 14, -1);
             } else {
                 moby_set_state(obj, 9, -1);
-                if (*(unsigned char *)(obj + 0x43) != 18)
+                if (obj->next_seq != 18)
                     anim_start_blended_pal(obj, 18, 0, 8);
                 state[0x48] = FloatToInt(20.0f);
                 state[0x4A] = FloatToInt(24.0f);
             }
-            if (vec_distance_xy(obj + 0x10, state + 0x200) < 16.0f) {
-                if (FastDiffRots(*(float *)(obj + 0xF8),
-                    fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
-                                *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
+            if (vec_distance_xy(obj->position, state + 0x200) < 16.0f) {
+                if (FastDiffRots(obj->rot[2],
+                    fast_arc_tan(*(float *)(state + 0x200) - obj->position[0],
+                                *(float *)(state + 0x204) - obj->position[1])) < 0.4363323450088501f) {
                     moby_set_state(obj, 10, -1);
-                    if (*(unsigned char *)(obj + 0x43) != 21)
+                    if (obj->next_seq != 21)
                         anim_start_blended_pal(obj, 21, 0, 13);
                     state[0x48] = FloatToInt(20.0f);
                     state[0x4A] = FloatToInt(8.0f);
@@ -380,7 +380,7 @@ void patrol_shooter_update_pal(char *obj)
         break;
     case 14:
         moby_set_state(obj, 10, -1);
-        if (*(unsigned char *)(obj + 0x43) != 21)
+        if (obj->next_seq != 21)
             anim_start_blended_pal(obj, 21, 0, 13);
         state[0x48] = FloatToInt(20.0f);
         state[0x4A] = FloatToInt(8.0f);

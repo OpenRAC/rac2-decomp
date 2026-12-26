@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Widen the packed high channels before combining the low channel, retaining
  * the original color-expression grouping with the pinned compiler. */
@@ -17,17 +18,17 @@ extern void moby_rotate_about_point(void *, void *, float, float, float);
 extern void euler_rotation_basis(void *, void *);
 
 /* Updates a moby of class 2791: a glowing light that pulses, swings around to a half turn and then settles, carrying a linked object with it. */
-void swinging_glow_update(char *self) {
+void swinging_glow_update(Moby *self) {
     float link_pos[4] __attribute__((aligned(16)));
-    char *vars = *(char **)(self + 0x68);
+    char *vars = self->pvars;
     int glow, base_glow, scaled_glow;
 
-    switch ((unsigned char)self[0x20]) {
+    switch ((unsigned char)(s8)self->state) {
     case 0:
         if (*(int *)vars >= 0) {
             *(char **)(vars + 0x10) = g_moby_l14_pool + (*(int *)vars << 8);
-            *(int *)(self + 0x78) = 0x80404040;
-            *(unsigned short *)(self + 0x34) |= 0x10;
+            self->glow_color = 0x80404040;
+            self->flags |= 0x10;
             *(int *)(vars + 0x14) = 0;
         } else {
             *(int *)(vars + 0x10) = 0;
@@ -36,9 +37,9 @@ void swinging_glow_update(char *self) {
         break;
     case 1:
         glow = *(int *)(vars + 0x18);
-        *(int *)(self + 0x78) = (long long)(int)(0x80000000 | (glow << 16) | (glow << 8)) | glow;
+        self->glow_color = (long long)(int)(0x80000000 | (glow << 16) | (glow << 8)) | glow;
         if (*(int *)(vars + 0xC) == -1) {
-            if (fast_vec_dist(g_hero_position, self + 0x10) < 10.0f) {
+            if (fast_vec_dist(g_hero_position, self->position) < 10.0f) {
                 moby_set_state(self, 2, -1);
             }
         } else if (IsPointInCuboid(g_hero_position, *(int *)(vars + 0xC))) {
@@ -54,16 +55,16 @@ void swinging_glow_update(char *self) {
         }
         base_glow = *(int *)(vars + 0x18);
         scaled_glow = (int)((float)base_glow * (float)*(int *)(vars + 0x1C) * 0.01f);
-        *(int *)(self + 0x78) = (long long)(int)(0x80000000 | (scaled_glow << 16) | (scaled_glow << 8)) | base_glow;
-        if ((*(float *)(self + 0xF8) >= 3.1415927f && !*(int *)(vars + 8)) ||
-            (*(float *)(self + 0xF4) <= -3.1415927f && *(int *)(vars + 8))) {
+        self->glow_color = (long long)(int)(0x80000000 | (scaled_glow << 16) | (scaled_glow << 8)) | base_glow;
+        if ((self->rot[2] >= 3.1415927f && !*(int *)(vars + 8)) ||
+            (self->rot[1] <= -3.1415927f && *(int *)(vars + 8))) {
             moby_set_state(self, 3, -1);
             break;
         }
         if (*(int *)(vars + 8)) {
-            *(float *)(self + 0xF4) -= *(float *)(vars + 4);
+            self->rot[1] -= *(float *)(vars + 4);
         } else {
-            *(float *)(self + 0xF8) += *(float *)(vars + 4);
+            self->rot[2] += *(float *)(vars + 4);
         }
         if (*(char **)(vars + 0x10)) {
             qcopy(link_pos, g_identity_l14_matrix);
@@ -74,12 +75,12 @@ void swinging_glow_update(char *self) {
         break;
     case 3:
         if (flag_set_first_pending(self)) {
-            *(float *)(self + 0xF8) = 3.1415927f;
+            self->rot[2] = 3.1415927f;
             if (*(char **)(vars + 0x10)) {
                 moby_set_flag_bit(*(char **)(vars + 0x10), 1);
             }
         }
-        *(int *)(self + 0x78) = *(int *)(vars + 0x18) | 0x80000000;
+        self->glow_color = *(int *)(vars + 0x18) | 0x80000000;
         break;
     }
     ++*(int *)(vars + 0x14);

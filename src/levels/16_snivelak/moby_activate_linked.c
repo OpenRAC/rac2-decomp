@@ -1,11 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 
 extern char *g_moby_instance_table __attribute__((sda));
 extern char *D_L16_001B2B1C_2;
@@ -13,14 +8,14 @@ extern char g_hero_position[];
 extern s32 func_00319BE8(char *, s32);
 
 /* runs the object's start-up state once and marks the four sub-objects it carries as alive */
-void moby_activate_linked(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void moby_activate_linked(Moby *moby) {
+    char *vars = moby->pvars;
     char *entry;
     u8 entryState;
 
-    if (*(u8 *)(moby + 0x20) == 0)
-        *(u8 *)(moby + 0x20) = 1;
-    if (*(u8 *)(moby + 0x20) != 1)
+    if (moby->state == 0)
+        moby->state = 1;
+    if (moby->state != 1)
         return;
 
     entry = (*(s32 *)vars << 8) + D_L16_001B2B1C_2;
@@ -41,7 +36,7 @@ void moby_activate_linked(char *moby) {
         *(u8 *)(g_moby_instance_table + (*(s32 *)(vars + 0x18) << 8) + 0xBC) = 1;
     if (*(s32 *)(vars + 0x1C) != -1)
         *(u8 *)(g_moby_instance_table + (*(s32 *)(vars + 0x1C) << 8) + 0xBC) = 1;
-    *(u8 *)(moby + 0x20) = 2;
+    moby->state = 2;
 }
 
 extern s32 g_level_l16_word_c __attribute__((sda));
@@ -95,8 +90,8 @@ extern void func_0031C698(char *, char *, char *, f32, f32, f32);
 
 /* submits the sub-object at 0x68 with the level's angle scale */
 void gfx_submit_subobject_angle_scale(char *moby) {
-    char *self = moby;
-    char *st = *(char **)(self + 0x68);
+    Moby *self = moby;
+    char *st = self->pvars;
 
     func_0031C698(self, st + 4, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
 }
@@ -107,12 +102,12 @@ extern void func_002E7968(char *, s32 *, char *);
 extern void func_002E7488(char *, char *, char *);
 
 /* installs the two level matrices on the shared render object */
-void turret_set_camera_matrices(char *moby) {
+void turret_set_camera_matrices(Moby *moby) {
     char *obj = g_hero_position;
 
-    func_002E7968(obj, &g_turret_local_offset, moby + 0xC0);
-    func_002E7488(obj, obj, moby + 0x10);
-    *(f32 *)(obj + 0x18) = *(f32 *)(moby + 0xF8);
+    func_002E7968(obj, &g_turret_local_offset, moby->rot_rows);
+    func_002E7488(obj, obj, moby->position);
+    *(f32 *)(obj + 0x18) = moby->rot[2];
 }
 
 extern f32 g_quad_packet_value_first __attribute__((sda));
@@ -173,34 +168,34 @@ extern void euler_rotation_basis(char *, char *);
    the object's group (byte 0x21): derives buf1 from buf0 and the entity's position, has
    func_002AFDD8 fill buf2, stores the argument at +0xF4 (negated for class 0x125D) and rewrites
    the entity's +0x10 block from its +0xC0 frame and the two buffers. */
-void moby_spin_group_entities(char *self, f32 spin) {
+void moby_spin_group_entities(Moby *self, f32 spin) {
     char buf0[0x10];
     char buf1[0x10];
     char buf2[0x10];
     char buf3[0x10];
     unsigned short *idList;
-    char *entity;
+    Moby *entity;
     f32 spinValue;
 
-    matrix_mul_vec3(buf0, (char *)&g_moby_spin_offset_vec, self + 0xC0);
-    FastVecAdd(buf0, buf0, self + 0x10);
-    for (idList = g_group_l16_id_lists[*(u8 *)(self + 0x21)];
-         *(u8 *)(self + 0x21) != 0xFF && *(u8 *)(self + 0x21) <= g_group_id_limit && idList != 0 &&
-         ((idList != 0 && (short)idList[-1] >= 0) || idList == g_group_l16_id_lists[*(u8 *)(self + 0x21)]);
+    matrix_mul_vec3(buf0, (char *)&g_moby_spin_offset_vec, self->rot_rows);
+    FastVecAdd(buf0, buf0, self->position);
+    for (idList = g_group_l16_id_lists[self->group];
+         self->group != 0xFF && self->group <= g_group_id_limit && idList != 0 &&
+         ((idList != 0 && (short)idList[-1] >= 0) || idList == g_group_l16_id_lists[self->group]);
          idList++) {
         entity = (char *)D_L16_001B2B1C_base[0] + ((*idList & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        FastVecSub(buf1, buf0, entity + 0x10);
+        FastVecSub(buf1, buf0, entity->position);
         vec_transform_by_object_or_given(entity, buf2, buf1, 0);
         spinValue = spin;
-        if (*(short *)(entity + 0xAA) == 0x125D)
+        if (entity->oclass == 0x125D)
             spinValue = -spinValue;
-        *(f32 *)(entity + 0xF4) = spinValue;
-        euler_rotation_basis(entity + 0xC0, entity + 0xF0);
-        matrix_mul_vec3(buf2, buf2, entity + 0xC0);
+        entity->rot[1] = spinValue;
+        euler_rotation_basis(entity->rot_rows, entity->rot);
+        matrix_mul_vec3(buf2, buf2, entity->rot_rows);
         FastVecSub(buf3, buf2, buf1);
-        FastVecSub(entity + 0x10, entity + 0x10, buf3);
+        FastVecSub(entity->position, entity->position, buf3);
     }
 }
 
@@ -211,18 +206,18 @@ extern void func_00315728(char *, char *, s32, char *, f32);
 extern void func_00315948(char *, char *);
 
 /* next frame: arms the object once the shared render state names it, then hands its box to the collision pass */
-void trigger_box_update(char *moby) {
+void trigger_box_update(Moby *moby) {
     char buf[0x30];
     char extent[0x10];
     char *hero;
     char *lockedTarget;
 
-    if (*(u8 *)(moby + 0x20) == 0) {
-        *(u8 *)(moby + 0x20) = 1;
-        *(u8 *)(moby + 0x31) = 0;
-        *(u16 *)(moby + 0x34) |= 1;
+    if (moby->state == 0) {
+        moby->state = 1;
+        moby->in_view = 0;
+        moby->flags |= 1;
     }
-    if (*(u8 *)(moby + 0x20) != 1)
+    if (moby->state != 1)
         return;
     hero = g_hero_state;
     lockedTarget = *(char **)(hero + 0x33C);
@@ -236,6 +231,6 @@ void trigger_box_update(char *moby) {
     *(f32 *)(extent + 0xC) = 1.0f;
     func_002E7788(extent, extent, 10.0f);
     func_00315728(buf, moby, 1, extent, (f32)(g_player_stats * 200));
-    *(u16 *)(buf + 0x1A) = *(u16 *)(moby + 0xAA);
+    *(u16 *)(buf + 0x1A) = (u16)moby->oclass;
     func_00315948(*(char **)(hero + 0x2290), buf);
 }

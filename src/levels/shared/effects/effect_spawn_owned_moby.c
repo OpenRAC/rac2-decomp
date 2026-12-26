@@ -1,12 +1,12 @@
 /* Creates an owned effect with a scaled lifetime and an orientation from its velocity. */
 #include "common.h"
+#include "structs/moby.h"
 #define FIELD_F32(p,o) (*(float *)((char *)(p)+(o)))
 #define FIELD_S32(p,o) (*(int *)((char *)(p)+(o)))
 #define FIELD_S16(p,o) (*(short *)((char *)(p)+(o)))
 #define FIELD_U8(p,o) (*(unsigned char *)((char *)(p)+(o)))
 extern void gravity_get_up_direction(void *,void *,int);
 extern void vec_scale_to_length(void *,void *,float);
-extern char *CreateMoby(int);
 extern unsigned char g_seeker_weapon_index;
 typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } EffectTiming;
 extern EffectTiming g_weapon_l00_table[];
@@ -24,12 +24,13 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
 {
  float view_direction[4];
  int r,g,b;
- char *moby=CreateMoby(0xD01 /* moby class 3329 */),*vars;
+ Moby *moby=CreateMoby(0xD01 /* moby class 3329 */);
+ char *vars;
  float flight_frames, inverse, speed_per_frame;
  int lifetime_ticks;
  if(moby) {
  FIELD_U8(moby,0x30)=255; FIELD_S16(moby,0x32)=255; FIELD_U8(moby,0x31)=1; FIELD_U8(moby,0x20)=0;
- vars=*(char **)(moby+0x68);
+ vars=moby->pvars;
  speed_per_frame=((EffectTiming *)((char *)g_weapon_l00_table+g_seeker_weapon_index*sizeof(EffectTiming)))->speed*(1.0f/60.0f);
  flight_frames=40.0f/speed_per_frame;
  lifetime_ticks=FloatToInt(flight_frames);
@@ -41,14 +42,14 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
  get_moby_color(moby,&r,&g,&b);
  FIELD_S32(vars,0x38)=(b<<16)|(g<<8)|r;
  FIELD_F32(moby,0x2C)*=1.5f;
- qcopy(moby+0x10,position);
+ qcopy(moby->position,position);
  qcopy(vars,velocity);
  FIELD_S16(moby,0x34)|=0x100;
- gravity_get_up_direction(moby+0x10,view_direction,1);
- vec_scale_to_length(moby+0xC0,vars,1.0f);
- FastVecCross(moby+0xD0,moby+0xC0,view_direction);
- vec_scale_to_length(moby+0xD0,moby+0xD0,1.0f);
- FastVecCross(moby+0xE0,moby+0xD0,moby+0xC0);
+ gravity_get_up_direction(moby->position,view_direction,1);
+ vec_scale_to_length(moby->rot_rows,vars,1.0f);
+ FastVecCross(moby->rot_rows[1],moby->rot_rows,view_direction);
+ vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
+ FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
  anim_start_immediate(moby,2,0);
  FIELD_S32(vars,0x70)=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
  }

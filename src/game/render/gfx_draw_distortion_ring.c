@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_00327D50 is a unit of its own: it reads small data (-G8), and retail
    reloads its 16-byte clear as one register (the compiler's default since
@@ -49,7 +49,7 @@ extern float g_random_angle_pairs[][2];
    state's size, with each corner's UV taken from its screen position and
    pushed along a rotating angle; the push weakens as the size nears
    D_001B00F4. Then advances every angle. */
-void gfx_draw_distortion_ring(char *moby)
+void gfx_draw_distortion_ring(Moby *moby)
 {
     RenderPacket packet;
     RenderVec matrix[4];
@@ -60,7 +60,7 @@ void gfx_draw_distortion_ring(char *moby)
     float *u_coord, *v_coord, *first_u;
     float uv_shift, strength, wobble_cos, wobble_sin;
 
-    pvars = *(char **)(moby + 0x68);
+    pvars = moby->pvars;
     up.word = 0;
     up.v[2] = 1.0f;
     packet.tag[1] = GetEffectTextureDescriptor(g_distortion_ring_texture_id);
@@ -72,14 +72,14 @@ void gfx_draw_distortion_ring(char *moby)
     gs_flags |= (long long)g_distortion_ring_bits_high << 32;
     packet.tag[3] = gs_flags;
     packet.tag[0] = 0;
-    FastVecSub(&matrix[0], &g_camera_eye_state, moby + 0x10);
+    FastVecSub(&matrix[0], &g_camera_eye_state, moby->position);
     vec_scale_to_length(&matrix[0], &matrix[0], 1.0f);
     FastVecCross(&matrix[1], &matrix[0], &up);
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
     FastVecCross(&matrix[2], &matrix[1], &matrix[0]);
-    matrix[3].x = *(float *)(moby + 0x10);
-    matrix[3].y = *(float *)(moby + 0x14);
-    matrix[3].z = *(float *)(moby + 0x18);
+    matrix[3].x = moby->position[0];
+    matrix[3].y = moby->position[1];
+    matrix[3].z = moby->position[2];
     matrix[3].w = 1.0f;
     packet.color[3] = g_distortion_ring_color;
     packet.color[2] = g_distortion_ring_color;

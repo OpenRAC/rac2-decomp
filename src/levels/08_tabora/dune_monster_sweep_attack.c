@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float coll_probe_ground_height_below(void *, float, int);
 extern float FastAddRotations(float, float);
 extern float FastCos(float);
@@ -16,11 +17,11 @@ extern char *g_hero_moby_target;
 extern volatile float g_ground_probe_height_offset[] __attribute__((sda));
 
 /* Aims the Desert Dune Monster's sweeping attack at its target and hurts whatever it hits on the way. */
-void dune_monster_sweep_attack(char *actor) {
+void dune_monster_sweep_attack(Moby *actor) {
     float target[4], origin[4], desired[4], matrix[16];
     char hit[48];
     float start[4], end[4];
-    char *vars = *(char **)(actor + 0x68);
+    char *vars = actor->pvars;
     float speed = *(float *)(vars + 0x21C) * 20.0f;
     float distance;
     qcopy(origin, vars + 0x120);
@@ -28,7 +29,7 @@ void dune_monster_sweep_attack(char *actor) {
     desired[0] = FastCos(FastAddRotations(*(float *)(vars + 0x208), *(float *)(vars + 0x1F4))) * 8.0f;
     desired[1] = FastSin(FastAddRotations(*(float *)(vars + 0x208), *(float *)(vars + 0x1F4))) * 8.0f;
     desired[2] = 0.0f;
-    FastVecAdd(desired, desired, actor + 0x10);
+    FastVecAdd(desired, desired, actor->position);
     desired[2] = coll_probe_ground_height_below(desired, 0.5f, 0) + 0.6f;
     if (*(s16 *)(vars + 0x1B8)) *(float *)(vars + 0x1CC) += 0.05f;
     else *(float *)(vars + 0x1CC) -= 0.05f;
@@ -55,10 +56,10 @@ void dune_monster_sweep_attack(char *actor) {
         *(int *)(hit + 20) = 1;
         *(float *)(hit + 28) = (float)*(u8 *)(vars + 0x34);
         *(int *)(hit + 32) = 1;
-        *(float *)(hit + 0) = FastCos(*(float *)(actor + 0xF8));
-        *(float *)(hit + 4) = FastSin(*(float *)(actor + 0xF8));
+        *(float *)(hit + 0) = FastCos(actor->rot[2]);
+        *(float *)(hit + 4) = FastSin(actor->rot[2]);
         *(u8 *)(hit + 25) = 1;
-        *(u16 *)(hit + 26) = *(u16 *)(actor + 0xAA);
+        *(u16 *)(hit + 26) = (u16)actor->oclass;
         *(float *)(hit + 12) = 5627.9248046875f;
         *(float *)(hit + 8) = 1.0f;
         *(u8 *)(hit + 24) = 0;

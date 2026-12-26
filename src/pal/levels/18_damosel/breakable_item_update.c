@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef int s32;
+#include "common.h"
+#include "structs/moby.h"
+
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, s32, s32);
 extern void DeleteMoby(void *);
@@ -14,9 +13,9 @@ extern float g_item_piece_speed_range __attribute__((sda));
 extern float g_item_piece_spread_range __attribute__((sda));
 
 /* Breakable item: when its effect slot is hit, breaks into pieces and explodes (PAL: 50 Hz speeds). */
-void breakable_item_update_pal(u8 *moby) {
-    s32 state = moby[0x20];
-    u8 *vars = *(u8 **)(moby + 0x68);
+void breakable_item_update_pal(Moby *moby) {
+    s32 state = moby->state;
+    u8 *vars = moby->pvars;
     s32 one = 1;
     switch (state) {
     case 0:
@@ -26,14 +25,14 @@ void breakable_item_update_pal(u8 *moby) {
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
         }
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 2: {
         s32 v = 0xFFFF;
         part_explode_object_into_pieces(moby, &g_item_piece_spread_range, &g_item_piece_speed_range,
                           &g_item_piece_offset, 0xFFFF, 0, -1, 0, v, 0xFF, 0);
-        SpawnExplosion(moby + 0x10, 0, 5, 5, 5, 5, 5, 0,
-                      *(float *)(moby + 0x2C) * 10.0f, 20.0f, one, 0, one, 0);
+        SpawnExplosion(moby->position, 0, 5, 5, 5, 5, 5, 0,
+                      moby->scale * 10.0f, 20.0f, one, 0, one, 0);
         DeleteMoby(moby);
         break;
     }

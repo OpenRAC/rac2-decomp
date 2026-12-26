@@ -1,8 +1,5 @@
-#include "names.h"
-typedef float f32;
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned char u8;
+#include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_enemy_freeze_flag;
 
@@ -37,8 +34,8 @@ extern void script_queue_keyed_request(void *, void *);
 /* Restarts the actor's state machine, releases the level's helper objects and hands
    the state's slots to the two level handlers. */
 /* Puts the arena back to its starting state after a challenge ends. */
-void arena_reset_encounter(u8 *obj) {
-    u8 *state = *(u8 **)(obj + 0x68);
+void arena_reset_encounter(Moby *obj) {
+    u8 *state = obj->pvars;
     f32 position[4];
 
     arena_queue_voice_line(obj, 0x20);

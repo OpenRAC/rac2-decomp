@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern float IntToFloat(int);
 /* Partial view of the shared screen/render state. */
@@ -265,7 +266,7 @@ void path_apply_move_step_copy(ObjectView *obj)
 /* Tips the moby over its held touch point, or over the edge between two of them: adds a torque,
    probably from gravity, to the spin stored in pvars, rotates the moby by it and shifts it so
    the contact point stays put. */
-void moby_slide_along_hit_points(char *moby)
+void moby_slide_along_hit_points(Moby *moby)
 {
     float contact_local[4] __attribute__((aligned(16)));
     float contact_before[4] __attribute__((aligned(16)));
@@ -276,20 +277,20 @@ void moby_slide_along_hit_points(char *moby)
     float lever[4] __attribute__((aligned(16)));
     float torque[4] __attribute__((aligned(16)));
     float spin_matrix[3][4] __attribute__((aligned(16)));
-    unsigned char *pvars = *(unsigned char **)(moby + 0x68);
+    unsigned char *pvars = moby->pvars;
     float *rotation;
 
     if (pvars[0x5C] >= 2) {
         lerp_vector(contact_local, (float *)(*(char **)(pvars + 0x30) + pvars[0x59] * 16), (float *)(*(char **)(pvars + 0x30) + pvars[0x5A] * 16), 0.5f);
         FastVecSub(edge_axis, (float *)(*(char **)(pvars + 0x30) + pvars[0x59] * 16), (float *)(*(char **)(pvars + 0x30) + pvars[0x5A] * 16));
-        matrix_mul_vec3(edge_axis, edge_axis, (float *)(moby + 0xC0));
-        rotation = (float *)(moby + 0xC0);
+        matrix_mul_vec3(edge_axis, edge_axis, moby->rot_rows);
+        rotation = moby->rot_rows;
     } else {
         qcopy(contact_local, *(char **)(pvars + 0x30) + pvars[0x59] * 16);
-        rotation = (float *)(moby + 0xC0);
+        rotation = moby->rot_rows;
     }
     matrix_mul_vec3(contact_before, contact_local, rotation);
-    gravity_get_up_direction((float *)(moby + 0x10), down_dir, 1);
+    gravity_get_up_direction(moby->position, down_dir, 1);
     FastVecSub(lever, contact_local, (float *)(pvars + 0x20));
     matrix_mul_vec3(lever, lever, rotation);
     vec_scale_to_length(lever, lever, 1.0f);
@@ -302,7 +303,7 @@ void moby_slide_along_hit_points(char *moby)
     multiply_matrix3x3(rotation, spin_matrix[0], rotation);
     matrix_mul_vec3(contact_after, contact_local, rotation);
     FastVecSub(drift, contact_after, contact_before);
-    FastVecSub((float *)(moby + 0x10), (float *)(moby + 0x10), drift);
+    FastVecSub(moby->position, moby->position, drift);
 }
 
 /* When the sphere around the moby's center touches something, tests the segment from the center
@@ -421,9 +422,9 @@ int vec_shorten_by_dot(void *vec, void *other, void *compare, float scale, float
 }
 
 /* Copies up to a limit of stored points into a list of vectors, converting them to real numbers and scaling them. Returns how many were copied. */
-int coll_convert_packed_points_to_vectors(char *object, float *output, int limit)
+int coll_convert_packed_points_to_vectors(Moby *object, float *output, int limit)
 {
-    char *data = *(char **)(*(char **)(object + 0x24) + 0x10);
+    char *data = *(char **)(object->pclass + 0x10);
     char *entry, *base;
     float scale;
     int count, remaining;
@@ -432,7 +433,7 @@ int coll_convert_packed_points_to_vectors(char *object, float *output, int limit
         return 0;
     count = *(int *)(data + 0xC) / 8;
     base = data + *(int *)(data + 4);
-    scale = *(float *)(object + 0x2C) * (1.0f / 1024.0f);
+    scale = object->scale * (1.0f / 1024.0f);
     if (limit < count)
         count = limit;
     entry = base + 16;

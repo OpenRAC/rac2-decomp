@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned char u8;
-typedef float f32;
-typedef int s32;
 
 /* func_PAL_L22_003CD550, the PAL copy of func_L22_003C9880: the same C, where the rate
  * becomes 1/50, the phase step 0.0003490659f, the 1080 window 900, and every read of the
@@ -40,16 +37,16 @@ extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *a0, void *a1);
 
 /* Per-frame update for moby class 2489: sets up four flickering lanes, reacts to the player being near, throws sparks and pulses its colour. (PAL: 50 Hz timings) */
-void spark_lane_update_pal(u8 *obj)
+void spark_lane_update_pal(Moby *obj)
 {
-    u8 *vars = *(u8 **)(obj + 0x68);
-    int state = obj[0x20];
+    u8 *vars = obj->pvars;
+    int state = obj->state;
     int i;
 
     switch (state) {
     case 0:
         moby_set_state(obj, 1, -1);
-        *(short *)(obj + 0x32) = 255;
+        obj->draw_dist = 255;
         {
             float *offset, *rate, *radius;
             i = 0;
@@ -67,7 +64,7 @@ void spark_lane_update_pal(u8 *obj)
         u8 *player;
         SubtitleHistory *history;
 
-        if (fast_vec_dist(g_hero_state + 0x80, obj + 0x10) < 3.0f)
+        if (fast_vec_dist(g_hero_state + 0x80, obj->position) < 3.0f)
             g_hero_action_float_param[0] = *(float *)vars;
         player = g_hero_state;
         if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
@@ -99,21 +96,21 @@ void spark_lane_update_pal(u8 *obj)
                 }
             }
         }
-        if (FastVecDot(obj + 0xE0, g_hero_state + 0x2C0) < -0.6f) {
+        if (FastVecDot(obj->rot_rows[2], g_hero_state + 0x2C0) < -0.6f) {
             spark_emit_random_pal((char *)obj);
             gfx_add_draw_callback_first(spark_lane_draw, obj);
         }
         break;
     }
     }
-    if (obj[0x31]) {
+    if (obj->in_view) {
         float pulse;
         *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4),
                                             g_spark_angle_scale[0] * 0.0003490659f);
         pulse = FastSin(*(float *)(vars + 4));
         pulse = pulse * pulse;
         pulse = pulse * pulse;
-        *(int *)(obj + 0x78) = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);
+        obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);
     }
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* Adapted from RAC1 draw_beam_anchor_camera_facing_quads (OpenRAC, GPL-3.0). */
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
@@ -18,10 +19,10 @@ extern u32 g_beam_halo_color __attribute__((sda));
 extern float g_anchor_glow_size_small __attribute__((sda));
 extern float g_anchor_glow_size_large __attribute__((sda));
 /* Draws two camera-facing glow squares at the end of the beam. */
-void beam_draw_anchor_glow(char *moby) {
+void beam_draw_anchor_glow(Moby *moby) {
     Packet quad;
     Vec basis[4];
-    Vec *vars = *(Vec **)(moby + 0x68);
+    Vec *vars = moby->pvars;
     float size;
     int i;
     quad.texture = GetEffectTextureDescriptor(11);

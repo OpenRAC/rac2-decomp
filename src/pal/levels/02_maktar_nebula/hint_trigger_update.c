@@ -17,6 +17,7 @@
    load above the countF0 store (an array element, D_001A7390[0], is in-struct and stays
    behind it). */
 #include "common.h"
+#include "structs/moby.h"
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 extern char g_hero_position[], g_hero_state_ptr[];
@@ -92,8 +93,8 @@ extern void hud_queue_hint_message(int,int), trigger_subtitle_in_cuboid_pal(int,
 extern int subtitle_request_voice_line_pal(int,int);
 extern int arena_is_challenge_running(void *),fast_dec_word_timer(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
 extern void state_set_flag_one(void),hero_reset_position_and_direction_pal(void *,void *,int,int);
-void hint_trigger_update_pal(char *moby) {
-    HintState *s=*(HintState **)(moby+0x68);
+void hint_trigger_update_pal(Moby *moby) {
+    HintState *s=moby->pvars;
 
     switch(B(moby,0x20)) { default: return; case 0: {
         B(moby,0x30)=255; s->value60=0;s->value64=0;s->value50=0;s->value90=0;

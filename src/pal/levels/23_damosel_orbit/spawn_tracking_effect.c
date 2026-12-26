@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI16 __attribute__((mode(TI)));
 typedef struct View {
     u8 pad0[0x188C];
@@ -15,7 +16,6 @@ extern float g_shot_min_aim_dot __attribute__((sda));
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_boss_effect_position;
 extern TI16 g_hero_back_dir MACRO_ADDR;
-extern u8 *CreateMoby(s32);
 extern void moby_init_child_from_parent(u8 *, u8 *);
 extern void mothership_project_point_onto_surface(void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -32,7 +32,7 @@ extern s32 PlayMobySound(s32, s32, u8 *);
    the pose rows, fills the state, and when it has a live target works out the direction, the distance and
    the aim test, dropping the target when the aim, the range or the helper says so. */
 u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 chase_flag) {
-    u8 *follower;
+    Moby *follower;
     u8 *vars;
     TI16 path_pts[4];
     float target_height;
@@ -48,21 +48,21 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
 
     follower = CreateMoby(0x118F);
     if (follower != 0) {
-        vars = *(u8 **)(follower + 0x68);
+        vars = follower->pvars;
         moby_init_child_from_parent(follower, src);
-        *(float *)(follower + 0x2C) = *(float *)(follower + 0x2C) * g_shot_l23_speed_scale;
-        *(u16 *)(follower + 0x34) = *(u16 *)(follower + 0x34) | 0x100;
+        follower->scale = follower->scale * g_shot_l23_speed_scale;
+        follower->flags = follower->flags | 0x100;
         *(float *)(vars + 0x1C) = 0.40000004f;
         row0 = *(TI16 *)(src + 0xC0);
-        *(TI16 *)(follower + 0xC0) = row0;
+        *(TI16 *)follower->rot_rows = row0;
         row1 = *(TI16 *)(src + 0xD0);
-        *(TI16 *)(follower + 0xD0) = row1;
+        *(TI16 *)follower->rot_rows[1] = row1;
         row2 = *(TI16 *)(src + 0xE0);
-        *(TI16 *)(follower + 0xE0) = row2;
+        *(TI16 *)follower->rot_rows[2] = row2;
         *(u8 **)(vars + 0x10) = src;
-        qcopy(follower + 0x10, pos);
+        qcopy(follower->position, pos);
         *(s32 *)(vars + 0x14) = 0x7D;
-        *(float *)(follower + 0x2C) = *(float *)(follower + 0x2C) + *(float *)(follower + 0x2C);
+        follower->scale = follower->scale + follower->scale;
         vars[0x28] = track_flag;
         vars[0x29] = chase_flag;
         hero = g_mothership_boss_moby;
@@ -91,8 +91,8 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
         if (vars[0x28] == 0 && *(s32 *)(vars + 0x18) != 0) {
             qcopy(&path_pts[0], *(void **)(vars + 0x2C));
             mothership_project_point_onto_surface(&path_pts[0], 0.0f);
-            FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), follower + 0x10);
-            qcopy(&path_pts[1], follower + 0x10);
+            FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), follower->position);
+            qcopy(&path_pts[1], follower->position);
             mothership_project_point_onto_surface(&path_pts[1], 0.0f);
             FastVecSub(&path_pts[2], &path_pts[0], &path_pts[1]);
             too_far_up = 0;
@@ -106,7 +106,7 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
                     too_far_up = 1;
                 }
             }
-            qcopy(&path_pts[3], follower + 0xC0);
+            qcopy(&path_pts[3], follower->rot_rows);
             dot = FastVecDot(&path_pts[2], &path_pts[3]);
             if ((src == g_hero_state.f2290 && *(*(u8 **)(vars + 0x18) + 0x31) == 0) ||
                 dot < g_shot_min_aim_dot || 50.0f < target_dist || too_far_up != 0 || mothership_is_held() != 0) {
@@ -129,8 +129,8 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
         }
         *(s32 *)(vars + 0x20) = 0;
         PlayMobySound(1, 0, follower);
-        *(u16 *)(follower + 0x34) = *(u16 *)(follower + 0x34) | 0x41;
-        follower[0xBC] = 0;
+        follower->flags = follower->flags | 0x41;
+        follower->unk_BC = 0;
     }
     return follower;
 }
@@ -181,7 +181,7 @@ extern int coll_process_hit(void *, s32, s32, void *, float);
 extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
 extern void *part_spawn_gravity_fade(void *, void *, s32, s32, s32, s32, s32, float, float, float, s32);
 
-void homing_l23_shot_update_pal(u8 *shot) {
+void homing_l23_shot_update_pal(Moby *shot) {
     float up[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float basis[12] __attribute__((aligned(16)));
@@ -200,43 +200,43 @@ void homing_l23_shot_update_pal(u8 *shot) {
     s32 hit_special;
     u16 hit_class;
 
-    *(u16 *)(shot + 0x34) &= 0xFFBE;
-    vars = *(u8 **)(shot + 0x68);
-    gravity_get_up_direction(shot + 0x10, up, 0);
+    shot->flags &= 0xFFBE;
+    vars = shot->pvars;
+    gravity_get_up_direction(shot->position, up, 0);
     ApproachValue((float *)(vars + 0x1C), 2.8000002f, 0.080000006f);
-    vec_scale_to_length(vel, shot + 0xC0, *(float *)(vars + 0x1C));
+    vec_scale_to_length(vel, shot->rot_rows, *(float *)(vars + 0x1C));
     vec_scale_to_length(axis, up, 1.0f);
-    FastVecCross(quat, shot + 0xE0, axis);
+    FastVecCross(quat, shot->rot_rows[2], axis);
     FastVecScale(quat, quat, g_homing_l23_shot_quat_scale * 0.5f);
     quat_len = FastVecLength(quat);
     quat[3] = -square_root(1.0f - quat_len * quat_len);
     quaternion_to_rotation_basis(quat, basis);
-    multiply_matrix3x3(shot + 0xC0, basis, shot + 0xC0);
+    multiply_matrix3x3(shot->rot_rows, basis, shot->rot_rows);
     if (*(u8 **)(vars + 0x18) != 0) {
         if (vars[0x28] != 0) {
             FastVecScale(vec_c, *(u8 **)(vars + 0x18) + 0xE0, g_homing_shot_vec_scale);
             FastVecAdd(vec_b, *(u8 **)(vars + 0x18) + 0x10, vec_c);
-            vec_turn_toward_target(shot + 0x10, shot + 0xC0, vec_b, vars + 0x20, up, vec_a,
+            vec_turn_toward_target(shot->position, shot->rot_rows, vec_b, vars + 0x20, up, vec_a,
                               g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_d);
-            vec_scale_to_length(shot + 0xC0, shot + 0xC0, 1.0f);
-            FastVecScale(vel, shot + 0xC0, *(float *)(vars + 0x1C));
+            vec_scale_to_length(shot->rot_rows, shot->rot_rows, 1.0f);
+            FastVecScale(vel, shot->rot_rows, *(float *)(vars + 0x1C));
         } else if (vars[0x29] != 0) {
             if (*(s32 *)(vars + 0x14) < 0x79) {
-                FastVecSub(vec_a, shot + 0x10, *(u8 **)(vars + 0x2C));
+                FastVecSub(vec_a, shot->position, *(u8 **)(vars + 0x2C));
                 if (FastVecDot(vec_a, vel) < 0.0f) {
-                    vec_turn_toward_target(shot + 0x10, shot + 0xC0, *(u8 **)(vars + 0x2C), vars + 0x20, up, vec_b,
+                    vec_turn_toward_target(shot->position, shot->rot_rows, *(u8 **)(vars + 0x2C), vars + 0x20, up, vec_b,
                                       g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_c);
-                    vec_scale_to_length(shot + 0xC0, shot + 0xC0, 1.0f);
-                    FastVecScale(vel, shot + 0xC0, *(float *)(vars + 0x1C));
+                    vec_scale_to_length(shot->rot_rows, shot->rot_rows, 1.0f);
+                    FastVecScale(vel, shot->rot_rows, *(float *)(vars + 0x1C));
                 }
             }
         } else {
             FastVecScale(vel, vars + 0x30, *(float *)(vars + 0x1C));
             vec_scale_to_length(vec_a, vel, 1.0f);
-            qcopy(shot + 0xC0, vec_a);
+            qcopy(shot->rot_rows, vec_a);
         }
     }
-    qcopy(vec_b, shot + 0x10);
+    qcopy(vec_b, shot->position);
     FastVecScale(vec_c, vel, 0.7f);
     rand_scale = math_random_float_range(0.1f, 0.3f);
     rand_color = math_random_int_below(0xFF);
@@ -244,9 +244,9 @@ void homing_l23_shot_update_pal(u8 *shot) {
     FastVecAdd(vec_a, vec_a, vec_b);
     part_spawn_gravity_fade(vec_a, g_zero_l23_vec, 0xC, 0x808080, rand_color, 0x20, 0, rand_scale * 210000.0f, rand_scale * 42000.0f, 0.0f, 0);
     FastVecAdd(vec_b, vec_b, vec_c);
-    qcopy(vec_a, shot + 0x10);
-    FastVecAdd(shot + 0x10, shot + 0x10, vel);
-    if (*(float *)(shot + 0x10) < 0.0f || *(float *)(shot + 0x14) < 0.0f || *(float *)(shot + 0x18) < 0.0f) {
+    qcopy(vec_a, shot->position);
+    FastVecAdd(shot->position, shot->position, vel);
+    if (shot->position[0] < 0.0f || shot->position[1] < 0.0f || shot->position[2] < 0.0f) {
         DeleteMoby(shot);
         return;
     }
@@ -256,17 +256,17 @@ void homing_l23_shot_update_pal(u8 *shot) {
     rec.f20 = 0;
     rec.b18 = 3;
     rec.b19 = 3;
-    rec.h1A = *(u16 *)(shot + 0xAA);
-    if (shot[0xBC] == 0 && CollLine(vec_a, shot + 0x10, 0x10, *(s32 *)(vars + 0x10), &rec) != 0) {
+    rec.h1A = (u16)shot->oclass;
+    if (shot->unk_BC == 0 && CollLine(vec_a, shot->position, 0x10, *(s32 *)(vars + 0x10), &rec) != 0) {
         ray_hit = g_last_ray_hit.f18;
         if (ray_hit != 0) {
-            if (ray_hit != *(u8 **)(shot + 0xB8)) {
-                shot[0xBC] = 2;
-                qcopy(shot + 0x10, &g_last_ray_hit.f20);
+            if (ray_hit != shot->parent) {
+                shot->unk_BC = 2;
+                qcopy(shot->position, &g_last_ray_hit.f20);
             }
         } else if (g_last_ray_hit.f1C > 0) {
-            shot[0xBC] = 1;
-            qcopy(shot + 0x10, &g_last_ray_hit.f20);
+            shot->unk_BC = 1;
+            qcopy(shot->position, &g_last_ray_hit.f20);
         }
         hit_special = 0;
         hit_target = g_last_ray_hit.f18;
@@ -284,10 +284,10 @@ void homing_l23_shot_update_pal(u8 *shot) {
         DeleteMoby(shot);
         return;
     }
-    if (shot[0xBC] != 0) {
+    if (shot->unk_BC != 0) {
         SpawnExplosionEffects_pal(shot, g_zero_l23_vec, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
                       0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
-        coll_process_hit(shot + 0x10, 0, *(s32 *)(vars + 0x10), &rec, 2.0f);
+        coll_process_hit(shot->position, 0, *(s32 *)(vars + 0x10), &rec, 2.0f);
         DeleteMoby(shot);
     }
 }

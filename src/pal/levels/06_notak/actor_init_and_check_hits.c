@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L06_00423250, the PAL copy of func_L06_0041EF08: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int FloatToInt(float);
 extern int math_random_int_range(int, int);
@@ -50,16 +51,16 @@ extern void DeleteMoby(void *);
 #define I(o) (((int *)v)[(o) / 4])
 #define F(o) (((float *)v)[(o) / 4])
 
-void actor_init_and_check_hits_pal(u8 *moby)
+void actor_init_and_check_hits_pal(Moby *moby)
 {
-    u8 *v = *(u8 **)(moby + 0x68);
+    u8 *v = moby->pvars;
     int hit;
 
-    if (moby[0x20] == 0) {
+    if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
         STUB_printf(g_str_actor_hit_debug, I(0x480));
-        qcopy(v + 0x460, moby + 0x10);
-        F(0x46C) = *(float *)(moby + 0xF8);
+        qcopy(v + 0x460, moby->position);
+        F(0x46C) = moby->rot[2];
         B(0x70) = 15;
         I(0xA8) = 3;
         B(0x71) = 12;
@@ -93,20 +94,20 @@ void actor_init_and_check_hits_pal(u8 *moby)
         I(0x5A0) = H(0x490);
         qzero_nc(v + 0x5B0);
         moby_set_state(moby, 1, 0);
-        if (moby[0x43] != 1)
+        if (moby->next_seq != 1)
             anim_start_blended_pal(moby, 1, 0, 0);
         B(0x48) = FloatToInt(20.0f);
         B(0x4A) = FloatToInt(8.0f);
         if (H(0x492) != 0) {
-            if (moby[0x43] != 3)
+            if (moby->next_seq != 3)
                 anim_start_blended_pal(moby, 3, 0, 0);
             B(0x48) = FloatToInt(20.0f);
             B(0x4A) = FloatToInt(24.0f);
         }
     }
-    if (moby[0x31] != 0 && fast_vec_dist(moby + 0x10, g_hero_l06_position) < 24.0f) {
+    if (moby->in_view != 0 && fast_vec_dist(moby->position, g_hero_l06_position) < 24.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 0x16;
+        moby->shadow_range = 0x16;
     }
     hit = moby_apply_damage_to_object_pal(moby, v + 0x60, 0);
     if (hit != 0) {
@@ -117,13 +118,13 @@ void actor_init_and_check_hits_pal(u8 *moby)
             F(0xF4) = 1.0053098f;
         }
         actor_alert_group(moby);
-        moby[0xA8] = 0xFF;
+        moby->hit_slot = 0xFF;
     }
     I(0x228) = weapon_select_aim_target(moby, I(0x220), F(0x240), 10.0f, 0, 0);
     I(0x22C) = weapon_select_aim_target(moby, I(0x224), F(0x244), 10.0f, 0, 0);
-    if (*(float *)(moby + 0x18) < 48.0f) {
+    if (moby->position[2] < 48.0f) {
         SetDeathBits_pal(moby, 0, 3);
-        part_spawn_explosion_with_sparks_pal(moby, moby + 0x10, -1, 1.0f, 13.0f);
+        part_spawn_explosion_with_sparks_pal(moby, moby->position, -1, 1.0f, 13.0f);
         DeleteMoby(moby);
     }
 }

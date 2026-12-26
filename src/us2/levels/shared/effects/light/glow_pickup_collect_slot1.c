@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 extern int g_current_map_index;
 extern float fast_vec_dist(void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
@@ -12,31 +13,31 @@ extern int g_glow_ring_target_moby __attribute__((sda));
 extern void glow_l05_ring_draw_3(char *);
 
 /* Flies the pickup toward the player; on arrival adds 10 to value slot 1 and plays a sound. */
-void glow_pickup_collect_slot1_us2(char *object)
+void glow_pickup_collect_slot1_us2(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float scale;
 
     if (g_glow_ring_target_moby != 0) {
-        scale = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), object + 0x10);
+        scale = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), object->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(object + 0x10, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
             goto check_scale;
         }
         if (scale < 60.0f) {
-            float *class_data = *(float **)(object + 0x24);
+            float *class_data = object->pclass;
             float scaled = class_data[9] * 0.02222222276031971f * scale;
 
-            *(float *)(object + 0x2C) = scaled;
+            object->scale = scaled;
             {
                 float cap = class_data[9] * 0.30000001192092896f;
 
                 if (scaled < cap)
-                    *(float *)(object + 0x2C) = cap;
+                    object->scale = cap;
             }
-            vec_spring_to_target(object + 0x10, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_glow_ring_target_moby + 0x10), state + 0x40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
     check_scale:
@@ -48,6 +49,6 @@ void glow_pickup_collect_slot1_us2(char *object)
             return;
         }
     }
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.04f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.04f);
     glow_l05_ring_draw_3(object);
 }

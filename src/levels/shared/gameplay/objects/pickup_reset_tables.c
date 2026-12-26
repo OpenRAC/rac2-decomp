@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 g_pickup_spawn_budget __attribute__((sda));
 extern s32 g_pickup_counts[3] __attribute__((sda));
@@ -8,8 +9,8 @@ extern s32 g_pickup_entry_table[4];
 extern s32 *g_space_ship_pickup_slots __attribute__((sda));
 
 /* Clears the counts and rows of spawned pickups and sets the starting limits from the ship. */
-void pickup_reset_tables(char *moby) {
-    char *pvars = *(char **)(moby + 0x68);
+void pickup_reset_tables(Moby *moby) {
+    char *pvars = moby->pvars;
     s32 i, j;
     s32 *ship_entries;
     s32 start_entry_2, start_entry_3;

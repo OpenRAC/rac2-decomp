@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern char *CreateMoby(int id);
 extern void moby_init_child_from_parent(void *, void *);
 extern float math_random_angle(void);
 extern void euler_rotation_basis(void *, void *);
@@ -119,20 +119,20 @@ extern u8 *g_hit_object_list[];
 
 /* Advances the object's own state: three step kinds by the 0x20 flag, then the shared
    spin and the two sampled vectors. */
-void beam_update_pal(u8 *moby)
+void beam_update_pal(Moby *moby)
 {
-    u8 *beam = moby;
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 state = *(u8 *)(moby + 0x20);
+    Moby *beam = moby;
+    u8 *vars = moby->pvars;
+    u8 state = moby->state;
     f32 start[4];
     f32 end[4];
 
     switch (state) {
     case 0:
         {
-            u32 n = *(u16 *)(beam + 0x96) + 1;
+            u32 n = beam->state_time + 1;
 
-            *(u16 *)(beam + 0x96) = n;
+            beam->state_time = n;
             if ((u16)n == 1) {
                 break;
             }
@@ -154,6 +154,6 @@ void beam_update_pal(u8 *moby)
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam);
     if (0.333f < *(f32 *)(vars + 0x24)) {
         beam_get_end_points(beam, start, end);
-        coll_cast_object_line(*(u32 *)(beam + 0xB8), start, end, 1, *(f32 *)(vars + 0x2C), 1.0f, 0, 1, 0);
+        coll_cast_object_line((u32)beam->parent, start, end, 1, *(f32 *)(vars + 0x2C), 1.0f, 0, 1, 0);
     }
 }

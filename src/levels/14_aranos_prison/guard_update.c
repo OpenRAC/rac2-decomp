@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 #define H(p,o) (*(s16 *)((char *)(p)+(o)))
 #define U(p,o) (*(u16 *)((char *)(p)+(o)))
@@ -47,8 +48,8 @@ extern void moby_reset_turn_place(void *);
 extern void group_marker_update_pulse(void *);
 
 /* Updates the prison guard: it idles, wanders, walks toward the player, gets alerted and reacts to being hit. */
-void guard_l14_update(char *obj) {
-    char *vars = *(char **)(obj+0x68);
+void guard_l14_update(Moby *obj) {
+    char *vars = obj->pvars;
     typedef int Quad __attribute__((mode(TI)));
     Quad vec;
     int flags;
@@ -141,7 +142,7 @@ void guard_l14_update(char *obj) {
         if (flag_set_first_pending(obj)) {
             if (B(obj,0x43)!=math_random_int_below(2)+4) anim_start_blended(obj,math_random_int_below(2)+4,0,10);
         }
-        if (fast_vec_dist(obj+0x10,g_hero_position)<D_L14_001B18B8_gp[0]) moby_set_state(obj,4,-1);
+        if (fast_vec_dist(obj->position,g_hero_position)<D_L14_001B18B8_gp[0]) moby_set_state(obj,4,-1);
         else if (B(obj,0x60)&2) {
             switch (math_random_int_below(3)) {
             case 0:moby_set_state(obj,6,-1);break;
@@ -167,7 +168,7 @@ void guard_l14_update(char *obj) {
             if (B(obj,0x43)!=6) anim_start_blended(obj,6,0,10);
             F(vars,0x334)=math_random_float_range(D_L14_001B18B8_gp[0],g_guard_random_range[1])+0.5f;
         }
-        if ((moby_run_entry_hook_by_mode(obj,vars+0x2E0,0)&128) || vec_distance_xy(obj+0x10,g_hero_position)>F(vars,0x334)) {
+        if ((moby_run_entry_hook_by_mode(obj,vars+0x2E0,0)&128) || vec_distance_xy(obj->position,g_hero_position)>F(vars,0x334)) {
             if (math_random_int_below(2)) moby_set_state(obj,6,-1);
             else moby_set_state(obj,7,-1);
         }
@@ -213,7 +214,7 @@ void guard_l14_update(char *obj) {
             if (target && H(target,0xAA)==MOBY_CLASS_GADGEBOT && U(obj,0x96)<=59) play=0;
             if (play) coll_test_hit_at_bone(obj,1,0.75f,1.0f,0x4000001,1.0f,0,1,0);
         }
-        if ((B(obj,0x60)&2) && vec_distance_xy(obj+0x10,vars+0x1F0)>1.25f) moby_set_state(obj,9,-1);
+        if ((B(obj,0x60)&2) && vec_distance_xy(obj->position,vars+0x1F0)>1.25f) moby_set_state(obj,9,-1);
         break;
     case 14:
         if (flag_set_first_pending(obj)) {
@@ -223,7 +224,7 @@ void guard_l14_update(char *obj) {
         vec_scale_to_length(&vec,vars+0x1A0,1.0f);
         moby_run_entry_hook_by_mode(obj,&vec,0);
         part_spawn_falling_puff(obj);
-        coll_sweep_from_object(obj,obj+0x10,0.6f,1.0f,0x4000000,1.0f,0,1,0);
+        coll_sweep_from_object(obj,obj->position,0.6f,1.0f,0x4000000,1.0f,0,1,0);
         if (F(vars,0x190)>=F(obj,0x18)) {
             if (H(vars,0x314)==1) moby_set_state(obj,8,2);
             else moby_set_state(obj,2,0);

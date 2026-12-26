@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The three effect tables are small-data pointers; this unit requires -G8. */
 typedef int EffectVectorBits __attribute__((mode(TI)));
@@ -25,7 +26,6 @@ extern int AcquireEntitySlot(char *, int, int *);
 extern char *level_get_slot_body(int, int);
 extern unsigned char *mem_align_up_sixteen_alt(int);
 extern void snd_stop_voice(int);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void anim_start_blended_with_flags(char *, int, int, int, int);
 extern int fast_dec_word_timer(int *);
 extern int get_ammo(int);
@@ -58,20 +58,20 @@ extern void ref_L00_00419C98_01(void *, char *);
 
 /* Initializes the effect tables on first update, processes nearby targets while active,
    and advances the emission vector and scrolling phases. */
-void lava_l24_gun_update_pal(char *moby)
+void lava_l24_gun_update_pal(Moby *moby)
 {
     float emit_vec[4];
     union { EffectVectorBits word; float v[4]; } direction;
     struct { union { EffectVectorBits word; float position[4]; } u; char pad[8]; unsigned char a,b; short id; int pad3c; int flags; } packet;
     int slot_out, i = 0, hit_count, enabled;
-    char *vars = *(char **)(moby+0x68);
+    char *vars = moby->pvars;
     char **hit_target;
     if (g_hero_state.i[0x1244/4]==3 && g_lava_gun_ring_entries) {
         for (;i<35;i++) { char *ring_entry=g_lava_gun_ring_entries+i*64; if (*(int *)(ring_entry+0x38)>=0) { table_clear_entry_flag(*(int *)(ring_entry+0x38)); *(int *)(ring_entry+0x38)=-1; } }
     }
     if (!((unsigned char *)moby)[0x20]) {
         *(int *)(vars+0x34)=AcquireEntitySlot(moby,0,&slot_out);
-        g_lava_gun_beam_slots=level_get_slot_body(*(short *)(moby+0xaa),*(int *)(vars+0x34));
+        g_lava_gun_beam_slots=level_get_slot_body(moby->oclass,*(int *)(vars+0x34));
         g_lava_gun_particle_slots=(char *)mem_align_up_sixteen_alt((int)g_lava_gun_beam_slots+0x33e0);
         g_lava_gun_ring_entries=(char *)mem_align_up_sixteen_alt((int)g_lava_gun_particle_slots+0x1f40);
         for (i=124;i>=0;i--) ((EffectParticleSlot *)g_lava_gun_particle_slots)[i].active=1;
@@ -101,7 +101,7 @@ void lava_l24_gun_update_pal(char *moby)
         hit_count=coll_process_hit(0.5f,vars,16,moby,0);
         if (hit_count>0) { int targets_left; hit_target=g_area_hit_targets; targets_left=hit_count; do {
             if (*hit_target!=g_hero_state.p[0x2290/4]) {
-            FastVecSub(&direction,*hit_target+0x10,moby+0x10);
+            FastVecSub(&direction,*hit_target+0x10,moby->position);
             vec_scale_to_length(&direction,&direction,1.0f);
             vec_scale_to_length(&packet,&packet,1.0f);
             make_hit_descriptor(&packet,moby,0x910000,&direction,((EffectClassEntry *)((unsigned int)g_weapon_l00_table+g_item_slot_to_record[29]*0xe0))->value);
@@ -123,13 +123,13 @@ void lava_l24_gun_update_pal(char *moby)
     if (g_hero_state.i[0x2294/4]==1) hero_l00_set_move_state(29,1);
     moby_transform_joint_to_world(moby,0,vars);
     vec_clear_128(emit_vec); emit_vec[1]=-1;
-    matrix_mul_vec3(emit_vec,emit_vec,moby+0xc0);
+    matrix_mul_vec3(emit_vec,emit_vec,moby->rot_rows);
     emit_vec[2]+=0.02f;
     vec_scale_to_length(emit_vec,emit_vec,*(float *)(vars+0x50)*0.05f);
     if (g_hero_state.p[0x1450/4]) {
         g_hero_state.p[0xbf8/4]=g_hero_state.p[0x1450/4];
         vec_compute_object_to_target(g_hero_state.p[0x1450/4],vars,emit_vec,*(float *)(vars+0x50)*0.05f);
-        if (g_hero_locked_flag) { FastVecScale(&direction,moby+0xe0,0.02f); FastVecAdd(emit_vec,emit_vec,&direction); }
+        if (g_hero_locked_flag) { FastVecScale(&direction,moby->rot_rows[2],0.02f); FastVecAdd(emit_vec,emit_vec,&direction); }
         else emit_vec[2]+=0.02f;
     }
     qcopy(vars+0x10,vars);

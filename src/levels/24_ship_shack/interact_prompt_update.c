@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
 typedef struct { float x,y,z,w; } Point;
 typedef struct {
     unsigned char pad0[0x80];
@@ -25,12 +26,12 @@ extern float FastDiffRots(float, float);
 extern int TryClaimNotice(int, int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 /* Interaction prompt moby: when the player stands close and faces it, a button press starts the action. */
-void interact_prompt_update(unsigned char *moby)
+void interact_prompt_update(Moby *moby)
 {
     unsigned int permitted;
     int selected;
-    float *pathState = *(float **)(moby + 0x68);
-    switch (moby[0x20]) {
+    float *pathState = moby->pvars;
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -42,22 +43,22 @@ void interact_prompt_update(unsigned char *moby)
         if (((PlayerView *)g_hero_state)->activity && ((PlayerView *)g_hero_state)->mode != 3) {
             if (((PlayerView *)g_hero_state)->activity != 1) permitted = 0;
         }
-        if (vec_distance_xy(moby + 0x10, &((PlayerView *)g_hero_state)->position) > 3.0f ||
-            math_fabs(((PlayerView *)g_hero_state)->position.z - *(float *)(moby + 0x18)) > 0.7f)
+        if (vec_distance_xy(moby->position, &((PlayerView *)g_hero_state)->position) > 3.0f ||
+            math_fabs(((PlayerView *)g_hero_state)->position.z - moby->position[2]) > 0.7f)
             permitted = 0;
         if (FastDiffRots(((PlayerView *)g_hero_state)->heading,
-              fast_arc_tan(*(float *)(moby + 0x10) - ((PlayerView *)g_hero_state)->position.x,
-                            *(float *)(moby + 0x14) - ((PlayerView *)g_hero_state)->position.y)) > 1.5707965f)
+              fast_arc_tan(moby->position[0] - ((PlayerView *)g_hero_state)->position.x,
+                            moby->position[1] - ((PlayerView *)g_hero_state)->position.y)) > 1.5707965f)
             permitted = 0;
         if (((PlayerView *)g_hero_state)->mode == 0x1c || ((PlayerView *)g_hero_state)->mode == 0x31) permitted = 0;
         if (permitted) selected = TryClaimNotice(1, 0x2799, 1) != 0;
         if ((g_pad_held_flags & 0x10) && selected) {
             request_begin_slot(5, 1, (int)moby, 0, 0);
-            moby[0x20] = 2;
+            moby->state = 2;
         }
         break;
     case 2:
-        if (!g_prompt_hidden_flag) moby[0x20] = 1;
+        if (!g_prompt_hidden_flag) moby->state = 1;
         break;
     }
 }

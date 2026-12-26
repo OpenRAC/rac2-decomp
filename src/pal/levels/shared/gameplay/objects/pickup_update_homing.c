@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index;
 extern float fast_vec_dist(void *, void *);
@@ -25,31 +25,31 @@ extern void pickup_draw_glow_sprites_pal(char *);
 
 /* A pickup that homes on the active effect moby and, once close, adds to its slot's value, shows a
    message and removes itself; otherwise it spins and draws its glow (PAL). */
-void pickup_update_homing_pal(char *object)
+void pickup_update_homing_pal(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float scale;
 
     if (g_active_effect_moby != 0) {
-        scale = fast_vec_dist((void *)(g_active_effect_moby + 0x10), object + 0x10);
+        scale = fast_vec_dist((void *)(g_active_effect_moby + 0x10), object->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(object + 0x10, (void *)(g_active_effect_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
                          0.012800001f, 0.0048f, 1.2800001f);
             goto check_scale;
         }
         if (scale < 6e+01f) {
-            float *p = *(float **)(object + 0x24);
+            float *p = object->pclass;
             float v = p[9] * 0.02222222276031971f * scale;
 
-            *(float *)(object + 0x2C) = v;
+            object->scale = v;
             {
                 float cap = p[9] * 0.3f;
 
                 if (v < cap)
-                    *(float *)(object + 0x2C) = cap;
+                    object->scale = cap;
             }
-            vec_spring_to_target(object + 0x10, (void *)(g_active_effect_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
                          0.008f, 0.0024f, 0.6f);
         }
     check_scale:
@@ -71,6 +71,6 @@ void pickup_update_homing_pal(char *object)
             return;
         }
     }
-    *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), 0.03f);
+    object->rot[2] = FastAddRotations(object->rot[2], 0.03f);
     pickup_draw_glow_sprites_pal(object);
 }

@@ -5,9 +5,9 @@
    frame count and rate, its fade, and a slot from a three-way counter; mode 1 aims it at the camera,
    mode 2 first steps it once and flags a hit. Needs -g (pre-div.s nop pair). */
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern int save_is_record_value(int,int);
-extern char *CreateMoby(int);
 extern void vec_add_transformed_or_copy(void *,void *,void *);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
@@ -44,7 +44,8 @@ typedef struct {
 char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
 {
     TI128 direction, previous;
-    char *object,*location;
+    Moby *object;
+    char *location;
     BoltState *state;
     float frames;
     HeaderView *header;
@@ -53,13 +54,13 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
     if (id == -1 || save_is_record_value(0xc04,id) == 0) return 0;
     object=CreateMoby(0xcf7);
     if (object != 0) {
-        *(unsigned char *)(object + 0x30) = 0xFF;
-        *(unsigned short *)(object + 0x32) = 0xFF;
-        *(unsigned char *)(object + 0x31) = 1;
-        location=object+0x10;
-        state=*(BoltState **)(object+0x68);
+        object->update_dist = 0xFF;
+        object->draw_dist = 0xFF;
+        object->in_view = 1;
+        location=object->position;
+        state=object->pvars;
         qcopy(location,position);
-        object[0x20]=0;
+        object->state=0;
         vec_add_transformed_or_copy(state,velocity,position);
         frames=0.020000001f * (g_weapon_l00_table + g_beam_weapon_index[0])->speed;
         state->frames=(FloatToInt(128.0f / frames) * 5 + 2) / 6;
@@ -86,7 +87,7 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
         if (mode == 2) {
             qcopy(&previous,position);
             FastVecAdd(location,position,velocity);
-            if (vaporizer_bolt_test_hit_pal(object,(char *)&previous) != 0) object[0x20]=2;
+            if (vaporizer_bolt_test_hit_pal(object,(char *)&previous) != 0) object->state=2;
         }
     }
     return object;

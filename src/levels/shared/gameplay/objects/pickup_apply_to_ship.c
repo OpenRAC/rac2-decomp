@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern char g_hero_state[];
 
@@ -22,8 +22,8 @@ extern char g_ship_pickup_table[];
  * does too (gcse otherwise keeps the earlier load across those stores). The stores through
  * $gp and through $at are retail's two forms of the same globals. */
 /* Gives the ship the effect of a pickup: more health, more ammo for one side, or more of the third value. Returns 1 when something was raised. */
-int pickup_apply_to_ship(char *obj, int unused, int mode, int flag) {
-    char *state = *(char **)(obj + 0x68);
+int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
+    char *state = obj->pvars;
     char *entry = g_ship_pickup_table + flag * 16;
     int result = 0;
 

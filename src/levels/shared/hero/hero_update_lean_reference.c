@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 #ifndef RAC2_T_TI_F41EB487E
 #define RAC2_T_TI_F41EB487E
@@ -532,7 +533,8 @@ void hero_setup_attached_object_transform(void)
 {
     float scratch[4];
     u8 transform[48], level_transform[48], composed[64];
-    char *object, *record, *matrix;
+    Moby *object;
+    char *record, *matrix;
     int special;
 
     if (D_00189E20_A508.b123A)
@@ -559,8 +561,8 @@ void hero_setup_attached_object_transform(void)
     if (special)
         hero_play_sound(17, 0);
 
-    *(u8 *)(object + 0x20) = 10;
-    record = *(char **)(object + 0x68);
+    object->state = 10;
+    record = object->pvars;
     if (D_00189E20_A508.f278 < 1.2f && D_00189E20_A508.f280 > 0.6632251739501953f
         && !D_00189E20_A508.b284)
         *(short *)(record + 0x76) = 1;
@@ -584,7 +586,7 @@ void hero_setup_attached_object_transform(void)
         multiply_matrix3x3(transform, D_00189E20_A508.p2290 + 0xC0, transform);
     }
     copy_matrix_rotation(composed, transform);
-    mat_get_euler_angles(composed, object + 0xF0);
+    mat_get_euler_angles(composed, object->rot);
 
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.38333335518836975f;

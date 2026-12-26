@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void func_2E4DD8(void *,void *);
 extern u8 *func_306498(s32);
@@ -19,16 +20,18 @@ extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
 typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} State;
 /* Creates the two side parts and the top attachment of a Siberius ship and keeps them attached to its body every frame. */
-void ship_update_attached_parts(u8 *moby)
+void ship_update_attached_parts(Moby *moby)
 {
  f32 mat[16],oldpos[4],oldrot[4],delta[4],rot[4];
- u8 *vars=*(u8 **)(moby+0x68),*child,*part_vars,*sound;
+ u8 *vars=moby->pvars;
+ Moby *child;
+ u8 *part_vars,*sound;
  s32 i,sound_id,side;
- u8 *attachment;
+ Moby *attachment;
  u8 *new_part_vars;
  State *parts=(State *)vars;
- func_2E4DD8(mat,moby+0xc0);
- qcopy(mat+12,moby+0x10);
+ func_2E4DD8(mat,moby->rot_rows);
+ qcopy(mat+12,moby->position);
  mat[15]=1.0f;
  for(i=0;i<2;i++) {
   child=parts->children[i];
@@ -36,27 +39,27 @@ void ship_update_attached_parts(u8 *moby)
    child=func_306498(i?0x11e2 /* moby class 4578 */:0x11e1 /* moby class 4577 */);
    if(child) {
     func_31F9E0(child,moby);
-    *(u16 *)(child+0x34)|=0x120;
-    new_part_vars=*(u8 **)(child+0x68);
+    child->flags|=0x120;
+    new_part_vars=child->pvars;
     *(u8 **)(new_part_vars+8)=new_part_vars+0x20;
     *(u32 *)(new_part_vars+0x5c)|=2;
-    func_2E4B70(child+0xc0,child+0xf0);
+    func_2E4B70(child->rot_rows,child->rot);
    }
    parts->children[i]=child;
    parts->angles[i]=i?1.2f:-1.2f;
   } else {
-   qcopy_nc(oldpos,child+0x10);
-   qcopy_nc(oldrot,child+0xf0);
-   func_2E47F8(child+0x10,&g_ship_attach_offsets_left[i],mat);
+   qcopy_nc(oldpos,child->position);
+   qcopy_nc(oldrot,child->rot);
+   func_2E47F8(child->position,&g_ship_attach_offsets_left[i],mat);
    qzero_nc(rot);
    rot[1]=parts->angles[i];
-   func_2E4B70(child+0xc0,rot);
-   func_2E4EB8(child+0xc0,mat,child+0xc0);
+   func_2E4B70(child->rot_rows,rot);
+   func_2E4EB8(child->rot_rows,mat,child->rot_rows);
    func_308EE8(child);
-   part_vars=*(u8 **)(child+0x68);
-   func_2E4340(delta,child+0x10,oldpos);
-   func_3152C0(child+0xc0,child+0xf0);
-   func_317618(part_vars+0x20,delta,oldrot,child+0xf0);
+   part_vars=child->pvars;
+   func_2E4340(delta,child->position,oldpos);
+   func_3152C0(child->rot_rows,child->rot);
+   func_317618(part_vars+0x20,delta,oldrot,child->rot);
   }
  }
  attachment=*(u8 **)(vars+0x16c0);
@@ -64,11 +67,11 @@ void ship_update_attached_parts(u8 *moby)
   attachment=func_306498(0xd3b /* moby class 3387 */);
   if(attachment) {
    func_31F9E0(attachment,moby);
-   *(f32 *)(attachment+0x2c)=*(f32 *)(*(u8 **)(attachment+0x24)+0x24)*1.1f;
-   *(u16 *)(attachment+0x34)=(*(u16 *)(attachment+0x34)&0xffdf)|0x102;
+   attachment->scale=*(f32 *)(attachment->pclass+0x24)*1.1f;
+   attachment->flags=(attachment->flags&0xffdf)|0x102;
    *(u8 **)(vars+0x16c0)=attachment;
   }
- } else if((*(u16 *)(attachment+0x34)^1)&1) {
+ } else if((attachment->flags^1)&1) {
   if(*(f32 *)(vars+0x16c8)!=0.0f) {
    func_313DD8(vars+0x16c4,*(f32 *)(vars+0x16c8),1.0f/30.0f);
    if(*(f32 *)(vars+0x16c4)>=*(f32 *)(vars+0x16c8)) {
@@ -78,18 +81,18 @@ void ship_update_attached_parts(u8 *moby)
      if(*(u8 **)(sound+0x88)==moby && sound[0x74]) func_355188(sound_id);
     }
     *(s32 *)(vars+0x16cc)=-1;
-    attachment[0x31]=0;
-    *(u16 *)(attachment+0x34)|=1;
+    attachment->in_view=0;
+    attachment->flags|=1;
    }
   }
-  side=*(s16 *)(moby+0xaa)!=0x11d9 /* moby class 4569 */;
-  qcopy(attachment+0x10,&g_ship_attach_offsets_right[side]);
-  *(f32 *)(attachment+0x18)+=*(f32 *)(vars+0x16c4);
-  func_2E47F8(attachment+0x10,attachment+0x10,mat);
+  side=moby->oclass!=0x11d9 /* moby class 4569 */;
+  qcopy(attachment->position,&g_ship_attach_offsets_right[side]);
+  attachment->position[2]+=*(f32 *)(vars+0x16c4);
+  func_2E47F8(attachment->position,attachment->position,mat);
   *(TI128 *)oldpos=0;
   oldpos[2]=1.5707964f;
-  func_2E4B70(attachment+0xc0,oldpos);
-  func_2E4EB8(attachment+0xc0,mat,attachment+0xc0);
+  func_2E4B70(attachment->rot_rows,oldpos);
+  func_2E4EB8(attachment->rot_rows,mat,attachment->rot_rows);
   func_308EE8(attachment);
  }
 }

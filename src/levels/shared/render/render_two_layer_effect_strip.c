@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) StripVector;
 typedef struct {
     StripVector vertices[4];
@@ -41,9 +42,9 @@ extern StripVector g_camera_l00_position __attribute__((nosda));
    Each point uses the view direction to face the strip towards the camera;
    its stored width scales the inner strip, then the shared factor widens the
    outer strip. Endpoint colors fade with the state and interpolate along it. */
-void RenderTwoLayerEffectStrip(char *object)
+void RenderTwoLayerEffectStrip(Moby *object)
 {
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     StripPacket inner, outer;
     StripVector normal, offset, view, direction;
     char *base, *point;

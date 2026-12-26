@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L14_003E3E84, the PAL copy of func_L00_003D1D28: the same C, with its frame counts at 50 Hz. */
 
@@ -92,7 +93,6 @@ extern void QueueMobyImpact(u8 *, Hit *);
 extern int StartAttachedEffect_pal(u8 *, int, u8 *);
 extern void euler_to_matrix(void *, void *);
 extern void copy_matrix3x4(void *, void *);
-extern void moby_transform_joint_to_world(u8 *, int, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern float math_random_float_range(float, float);
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -111,16 +111,16 @@ static inline void SetShake(float amount)
 }
 
 /* Per-frame update of the spread-shot weapon (PAL copy of UpdateSpreadWeapon, 50 Hz timings): charges, fires a shot and the damage rays. */
-void spread_weapon_update_pal(u8 *self)
+void spread_weapon_update_pal(Moby *self)
 {
     Vec4 a;
     Vec4 b;
-    TurretState *st = *(TurretState **)(self + 0x68);
+    TurretState *st = self->pvars;
     int ready;
     u8 *p;
 
-    if (self[0x20] == 0) {
-        self[0x20] = 1;
+    if (self->state == 0) {
+        self->state = 1;
         st->handle = -1;
         st->t8 = 0;
         st->tA = 0;
@@ -128,9 +128,9 @@ void spread_weapon_update_pal(u8 *self)
         st->t44 = 0;
         st->t4C = 0;
     }
-    if (self[0x20] == 6) {
+    if (self->state == 6) {
         if (FastDecTimer(&st->t4))
-            self[0x20] = 1;
+            self->state = 1;
     }
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
         hero_l00_set_move_state_pal(0x1D, 1);
@@ -145,7 +145,7 @@ void spread_weapon_update_pal(u8 *self)
     }
     if (st->t4C != 0 && fast_dec_word_timer(&st->t4C))
         cancel_hero_item_animation_pal();
-    if (self[0x42] == self[0x43] && (self[0x60] & 2))
+    if (self->seq == self->next_seq && (self->anim_flags & 2))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
     /* moby/state and turret/shot are copies, and large and small are named constants, that gcse's cprop folds back:
      * they keep the insn count and the PRE expression numbers that give retail's spill slots at 0x23C-0x270. */
@@ -162,7 +162,7 @@ void spread_weapon_update_pal(u8 *self)
         } else {
             ((Hero *)g_hero_state)->i[0x2534 / 4] = (0x28 * 5 + 2) / 6;
         }
-        if (self[0x20] == 1 && ((Hero *)g_hero_state)->b[0x22BC] == 0 && st->timer == 0.0f && ((Hero *)g_hero_state)->i[0x1240 / 4] >= (0x17 * 5 + 2) / 6 && ready) {
+        if (self->state == 1 && ((Hero *)g_hero_state)->b[0x22BC] == 0 && st->timer == 0.0f && ((Hero *)g_hero_state)->i[0x1240 / 4] >= (0x17 * 5 + 2) / 6 && ready) {
             if ((((Hero *)g_pad_state)->i[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) && weapon_spend_ammo(-1, 1)) {
                 if (((Hero *)g_hero_state)->ptr[0x2290 / 4][0x43] == ((WeaponEntry *)((u8 *)g_weapon_l00_table + g_hero_weapon_id_index * 0xE0))->id || ((Hero *)g_hero_state)->i[0x229C / 4] != 0 || ((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
                     delay = ((s32)(g_effect_state_param_a) * 5 + 2) / 6;
@@ -176,7 +176,7 @@ void spread_weapon_update_pal(u8 *self)
                 st->handle = actuator_play_waves(g_spread_weapon_rumble_waves);
                 anim_start_blended_with_flags(self, 2, 0, 2, 0);
                 st->t4C = ((s32)(g_effect_state_param) * 5 + 2) / 6;
-                self[0x20] = 2;
+                self->state = 2;
                 st->fC = math_random_angle();
                 st->t8 = ((s32)(g_effect_state_param_b) * 5 + 2) / 6;
                 st->f20 = 1.0f / IntToFloat(st->t8);
@@ -207,7 +207,7 @@ void spread_weapon_update_pal(u8 *self)
                 gfx_add_draw_callback_third(RenderRadialRingAndQuad_pal, self);
             lightning_update_arcs_pal(self);
         }
-        if (self[0x20] == 2 || self[0x20] == 3) {
+        if (self->state == 2 || self->state == 3) {
             u8 *turret = moby;
             TurretState *shot = state;
             if (FastDecTimer(&shot->t6)) {

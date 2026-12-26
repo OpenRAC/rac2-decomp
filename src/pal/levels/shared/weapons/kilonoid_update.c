@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L00_003D8AB8, the PAL copy of func_L00_003D4A20: the same C, with
  * two 50 Hz scales, the 10 > 8 and 20 > 17 frame counts, and the two floats
@@ -83,7 +84,7 @@ typedef struct {
     float w2;
 } KilonoidObjectView;
 
-void kilonoid_update_pal(unsigned char *object)
+void kilonoid_update_pal(Moby *object)
 {
     float temp[4];
     KilonoidQuad zero;
@@ -92,7 +93,7 @@ void kilonoid_update_pal(unsigned char *object)
     float f;
     if (!object)
         return;
-    state = *(char **)(object+0x68);
+    state = object->pvars;
     if (!state)
         return;
     if (g_game_l00_mode) {
@@ -101,16 +102,16 @@ void kilonoid_update_pal(unsigned char *object)
         return;
     }
     if (*(short *)(state+0x46) == 1) ((KilonoidObjectView *)object)->flags &= 0xffbe;
-    *(float *)(object+0x2c) += (*(float *)(*(char **)(object+0x24)+0x24)-*(float *)(object+0x2c))*0.1f;
-    switch (object[0x20]) {
+    object->scale += (*(float *)(object->pclass+0x24)-object->scale)*0.1f;
+    switch (object->state) {
     case 0:
         qzero_nc(state);
         qzero_nc(state+0x10);
         state[0x26] = 0;
         *(int *)(state+0x20) = 0;
         *(short *)(state+0x46) = 0;
-        if (object[0x43]) anim_start_blended_pal(object, 0, 0, 8);
-        object[0x30] = 255;
+        if (object->next_seq) anim_start_blended_pal(object, 0, 0, 8);
+        object->update_dist = 255;
         ((short *)object)[0x32/2] = 255;
         state[0x25] = 0;
         ((int *)state)[0x30/4] = 0;
@@ -130,10 +131,10 @@ void kilonoid_update_pal(unsigned char *object)
         *(float *)(state+0x4c) = ref_L00_003D4A20_02();
         *(float *)(state+0x54) = ref_L00_003D4A20_02();
         *(int *)(state+0x50) = 0;
-        object[0x20] = 1;
+        object->state = 1;
         break;
     case 1:
-        if ((object[0x60]&2) && object[0x43] != 1) anim_start_blended_pal(object, 1, 0, 10);
+        if ((object->anim_flags&2) && object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 10);
         {
             unsigned char *current = g_sound_state + (signed char)state[0x27] * 0x70;
             if (*(unsigned char **)(current+0x88) != object || !current[0x74]) {
@@ -148,19 +149,19 @@ void kilonoid_update_pal(unsigned char *object)
         if (displaced) {
             if (g_current_map_index == 7 && g_hero_state.attached && *(short *)(g_hero_state.attached+0xaa) == 0x11d9) {
                 ref_L00_003D4A20_04(temp, g_hero_state.position, state+0x60);
-                ref_L00_003D4A20_05(object+0x10, object+0x10, temp);
+                ref_L00_003D4A20_05(object->position, object->position, temp);
             } else {
                 ReleaseSound((signed char)state[0x27], object);
                 state[0x27] = -1;
-                object[0x23] = 128;
+                object->alpha = 128;
                 qzero_nc(state+0x10);
                 goto destroy;
             }
         }
         *(KilonoidQuad *)(state+0x60) = *(KilonoidQuad *)g_hero_state.position;
-        if (*(int *)(state+0x20)>17 && (object[0x60]&2)) {
-            if (object[0x43] != 1) anim_start_blended_pal(object, 1, 0, ((s32)(ref_L00_003D4A20_07(7, 12)) * 5 + 2) / 6);
-            *(float *)(object+0x48) = ref_L00_003D4A20_08(0.95f, 1.05f);
+        if (*(int *)(state+0x20)>17 && (object->anim_flags&2)) {
+            if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, ((s32)(ref_L00_003D4A20_07(7, 12)) * 5 + 2) / 6);
+            object->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
         }
         if ((unsigned char)state[0x25]<*(int *)(state+0x40) && g_hero_state.mode != 22 && g_hero_state.mode != 20 && !g_hero_state.flag) {
             ref_L00_003D4A20_09(object, state);
@@ -171,7 +172,7 @@ void kilonoid_update_pal(unsigned char *object)
             ReleaseSound((signed char)state[0x27], object);
             state[0x27] = -1;
             ref_L00_003D4A20_01(2, 0, object);
-            object[0x20] = 2;
+            object->state = 2;
         }
         kilonoid_fire_shot_pal(object, state);
         break;
@@ -181,7 +182,7 @@ void kilonoid_update_pal(unsigned char *object)
         if (ref_L00_003D4A20_12(state+0x20)) {
             ReleaseSound((signed char)state[0x27], object);
             state[0x27] = -1;
-            object[0x23] = 128;
+            object->alpha = 128;
             qzero_nc(state+0x10);
 destroy:
             ((KilonoidObjectView *)object)->flags &= 0xfdff;
@@ -191,7 +192,7 @@ destroy:
             return;
         }
         zero = 0;
-        qcopy(temp, object+0x10);
+        qcopy(temp, object->position);
         ref_L00_003D4A20_14(temp, g_kilonoid_vector_scale);
         r = (func_001163B0()+48)&63;
         g = (func_001163B0()+32)&63;
@@ -205,13 +206,13 @@ destroy:
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);
         ref_L00_003D4A20_15(temp, n, color, 2, flip, &zero, 0, f, 0.001f, g_kilonoid_effect_size*0.00040000002f);
         ((KilonoidObjectView *)object)->flags |= 0x200;
-        object[0x23] -= 128/g_kilonoid_fade_frames;
-        *(float *)(object+0xf8) = ref_L00_003D4A20_16(*(float *)(object+0xf8), 0.5026549f);
+        object->alpha -= 128/g_kilonoid_fade_frames;
+        object->rot[2] = ref_L00_003D4A20_16(object->rot[2], 0.5026549f);
         break;
     }
-    if (!object[0x20]) goto basis;
+    if (!object->state) goto basis;
     {
-        unsigned char *position = object+0x10;
+        unsigned char *position = object->position;
         if (!g_active_tether_object) {
             if (g_hero_state.state == 39) ref_L00_003D4A20_05(position, position, g_hero_state.displacement);
             else {
@@ -226,30 +227,30 @@ destroy:
     }
 basis:
     hero_moby = g_hero_state.moby;
-    qcopy(object+0xc0, hero_moby+0xc0);
-    qcopy(object+0xd0, hero_moby+0xd0);
-    qcopy(object+0xe0, hero_moby+0xe0);
+    qcopy(object->rot_rows, hero_moby+0xc0);
+    qcopy(object->rot_rows[1], hero_moby+0xd0);
+    qcopy(object->rot_rows[2], hero_moby+0xe0);
     if (g_hero_state.mode == 15) {
-        qcopy(object+0xc0, hero_moby+0xd0);
-        ref_L00_003D4A20_22(object+0xd0, hero_moby+0xc0, -1.0f);
+        qcopy(object->rot_rows, hero_moby+0xd0);
+        ref_L00_003D4A20_22(object->rot_rows[1], hero_moby+0xc0, -1.0f);
     }
-    f = *(float *)(object+0xf8);
+    f = object->rot[2];
     if (ref_L00_003D4A20_23(f)>0.00001f) {
-        ref_L00_003D4A20_24(temp, object+0xe0, f);
-        ref_L00_003D4A20_25(object+0xc0, object+0xc0, temp);
-        ref_L00_003D4A20_25(object+0xd0, object+0xd0, temp);
+        ref_L00_003D4A20_24(temp, object->rot_rows[2], f);
+        ref_L00_003D4A20_25(object->rot_rows, object->rot_rows, temp);
+        ref_L00_003D4A20_25(object->rot_rows[1], object->rot_rows[1], temp);
     }
-    f = *(float *)(object+0xf4);
+    f = object->rot[1];
     if (ref_L00_003D4A20_23(f)>0.00001f) {
-        ref_L00_003D4A20_24(temp, object+0xd0, f);
-        ref_L00_003D4A20_25(object+0xc0, object+0xc0, temp);
-        ref_L00_003D4A20_25(object+0xe0, object+0xe0, temp);
+        ref_L00_003D4A20_24(temp, object->rot_rows[1], f);
+        ref_L00_003D4A20_25(object->rot_rows, object->rot_rows, temp);
+        ref_L00_003D4A20_25(object->rot_rows[2], object->rot_rows[2], temp);
     }
-    f = *(float *)(object+0xf0);
+    f = object->rot[0];
     if (ref_L00_003D4A20_23(f)>0.00001f) {
-        ref_L00_003D4A20_24(temp, object+0xc0, f);
-        ref_L00_003D4A20_25(object+0xd0, object+0xd0, temp);
-        ref_L00_003D4A20_25(object+0xe0, object+0xe0, temp);
+        ref_L00_003D4A20_24(temp, object->rot_rows, f);
+        ref_L00_003D4A20_25(object->rot_rows[1], object->rot_rows[1], temp);
+        ref_L00_003D4A20_25(object->rot_rows[2], object->rot_rows[2], temp);
     }
     ((KilonoidObjectView *)object)->w0 = ((KilonoidObjectView *)object)->w1 = ((KilonoidObjectView *)object)->w2 = 0.0f;
     return;

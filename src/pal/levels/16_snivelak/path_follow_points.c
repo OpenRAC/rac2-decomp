@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 func_313EA0(s32);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -22,24 +23,24 @@ extern s32 coll_test_point(void *, s32, void *, float);
 
 /* Steers the object toward the next point of its path (the state's table and cursor at
    0x294/0x2A4); advances the cursor once within half a unit, and returns 1 when the path is done. */
-s32 path_follow_points_pal(u8 *moby)
+s32 path_follow_points_pal(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    u8 *state = *(u8 **)(moby + 0x68);
+    u8 *state = moby->pvars;
     u8 *path = g_path_l16_table[*(s32 *)(state + 0x294)];
 
     if (*(s32 *)(state + 0x2A4) >= *(s32 *)path)
         return 1;
     qcopy(point, path + 16 + *(s32 *)(state + 0x2A4) * 16);
-    FastVecSub(step, point, moby + 0x10);
+    FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, 0.24000001f);
     hero_set_control_motion_and_step(moby, step);
     if (*(s32 *)(state + 0x2AC) != 0) {
-        if (fast_vec_dist(moby + 0x10, point) < 0.5f)
+        if (fast_vec_dist(moby->position, point) < 0.5f)
             (*(s32 *)(state + 0x2A4))++;
     } else {
-        if (vec_distance_xy(moby + 0x10, point) < 0.5f)
+        if (vec_distance_xy(moby->position, point) < 0.5f)
             (*(s32 *)(state + 0x2A4))++;
     }
     return 0;

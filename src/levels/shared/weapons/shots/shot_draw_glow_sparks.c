@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 extern float FastAddRotations(float,float),math_random_angle(void);
 extern int math_random_int_range(int,int);
 extern void gfx_draw_billboard_quad(void *,int,unsigned int,int,float,float,float);
@@ -14,11 +15,11 @@ extern float g_glow_spark_main_size __attribute__((sda));
 extern float g_glow_spark_alt_size __attribute__((sda));
 
 /* Draws the sparkling glow and sparks around a flying shot. */
-void shot_draw_glow_sparks(char *obj)
+void shot_draw_glow_sparks(Moby *obj)
 {
     float tmp[4];
-    char *ctx=*(char **)(obj+104);
-    char *pos=obj+16;
+    char *ctx=obj->pvars;
+    char *pos=obj->position;
     unsigned int color;
     *(float *)(ctx+28)=FastAddRotations(*(float *)(ctx+28),g_glow_spark_spin_rate*0.017453294f);
     color=math_random_int_range(g_glow_spark_color_min,g_glow_spark_color_max);

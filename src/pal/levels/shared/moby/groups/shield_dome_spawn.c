@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int L04_FBD80Quad __attribute__((mode(TI)));
 typedef struct {
@@ -20,10 +20,10 @@ extern int g_shield_dome_sound_handle __attribute__((sda));
    +0xF4 replaced by the entity state's +0x284 when its +0x274 is set), and its state
    points back at the entity with a 0.5 scale and a jitter table of 28 random floats in
    [-10, 10] / 75, the first and last zero. Returns the object, or 0. */
-unsigned char *shield_dome_spawn_pal(unsigned char *entity, L04_FBD80Quad *position)
+unsigned char *shield_dome_spawn_pal(Moby *entity, L04_FBD80Quad *position)
 {
     float pos[4] __attribute__((aligned(16)));
-    unsigned char *object;
+    Moby *object;
     unsigned char *state;
     L04_FBD80Vars *vars;
     int result;
@@ -31,24 +31,24 @@ unsigned char *shield_dome_spawn_pal(unsigned char *entity, L04_FBD80Quad *posit
     int i;
 
     *(L04_FBD80Quad *)pos = *position;
-    if (entity == 0 || *(short *)(entity + 0xAA) != 0xBBC)
+    if (entity == 0 || entity->oclass != 0xBBC)
         return 0;
     object = ref_L04_003FBD80_00(0xABE);
     if (object != 0) {
-        state = *(unsigned char **)(entity + 0x68);
-        object[0x30] = 0x7F;
-        *(short *)(object + 0x32) = 0x7F;
-        object[0x31] = 1;
-        vars = *(L04_FBD80Vars **)(object + 0x68);
+        state = entity->pvars;
+        object->update_dist = 0x7F;
+        object->draw_dist = 0x7F;
+        object->in_view = 1;
+        vars = object->pvars;
         result = ref_L04_003FBD80_01(9, 0, entity);
-        word = *(long *)(entity + 0x38);
+        word = entity->light;
         g_shield_dome_sound_handle = result;
-        *(long *)(object + 0x38) = word;
-        *(L04_FBD80Quad *)(object + 0x10) = *(L04_FBD80Quad *)pos;
-        *(float *)(object + 0x18) += 0.2f;
-        *(L04_FBD80Quad *)(object + 0xF0) = *(L04_FBD80Quad *)(entity + 0xF0);
+        object->light = word;
+        *(L04_FBD80Quad *)object->position = *(L04_FBD80Quad *)pos;
+        object->position[2] += 0.2f;
+        *(L04_FBD80Quad *)object->rot = *(L04_FBD80Quad *)entity->rot;
         if (*(short *)(state + 0x274) != 0)
-            *(float *)(object + 0xF4) = *(float *)(state + 0x284);
+            object->rot[1] = *(float *)(state + 0x284);
         vars->owner = entity;
         vars->scale = 0.6f;
         vars->timer = 0;

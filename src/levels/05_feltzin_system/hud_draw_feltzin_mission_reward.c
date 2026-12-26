@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_L05_00420360: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped text
    box, the count line (its own text when the count is zero) and two option labels. The same code as
@@ -132,9 +133,9 @@ extern s32 g_feltzin_failure_flag __attribute__((sda));
 
 /* Either shuts the level's spawn state down and marks the reset flag, or asks the shared
    gadget lookup for one of the two fixed item strings and forwards it to the dispatcher. */
-void feltzin_mission_handle_failure(u8 *actor, s32 mission)
+void feltzin_mission_handle_failure(Moby *actor, s32 mission)
 {
-    u8 *vars = *(u8 **)(actor + 0x68);
+    u8 *vars = actor->pvars;
 
     if (func_003062A0(vars + 0x48) == 0) {
         if (mission == 1)

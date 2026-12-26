@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
@@ -28,7 +29,7 @@ typedef struct {
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
    object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
-void projectile_apply_impact_sparks(char *object, char *state, float *position)
+void projectile_apply_impact_sparks(Moby *object, char *state, float *position)
 {
     ImpactParams impact;
     ImpactVector origin, direction;
@@ -50,14 +51,14 @@ void projectile_apply_impact_sparks(char *object, char *state, float *position)
     impact.pos.f[3] = 5627.925f;
     impact.type = 3;
     impact.subtype = 2;
-    impact.id = *(unsigned short *)(object + 0xAA);
+    impact.id = (u16)object->oclass;
     coll_process_hit(position, *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
                   1, *(char **)(state + 0x20), &impact);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
         count = 20.0f;
         speed = 3.0f;
         spread = 2.0f;
-        qcopy(&origin, object + 0x10);
+        qcopy(&origin, object->position);
         for (i = 0; (float)i < count; i++) {
             position[0] = origin.f[0] + math_random_signed_float_range(0.0f, spread);
             position[1] = origin.f[1] + math_random_signed_float_range(0.0f, spread);

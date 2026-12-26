@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned short u16;
 
 extern int FastDecTimer(void *);
 extern void set_moby_color(void *, int, int, int);
@@ -11,7 +10,6 @@ extern void gfx_add_draw_callback_first(void *);
 extern void render_water_grids(void *, int);
 extern char g_water_l04_grid_data[];
 
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float FastCos(float);
 extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
@@ -47,8 +45,8 @@ extern char *g_linked_record_table __attribute__((sda));
 /* Draws the beam effect from the linked object's attachment point. */
 void object_draw_linked_beam(char *mobyArg)
 {
-    char *moby = mobyArg;
-    char *vars = *(char **)(moby + 0x68);
+    Moby *moby = mobyArg;
+    char *vars = moby->pvars;
     char *linked = *(char **)(vars + 0x2AC);
     Buffer start;
 
@@ -56,8 +54,8 @@ void object_draw_linked_beam(char *mobyArg)
         char *linkedVars = *(char **)(linked + 0x68);
 
         moby_transform_joint_to_world(*(char **)(linkedVars + 0x288), 0, &start);
-        start.f[4] = FastCos(*(float *)(moby + 0xF8)) * 0.1f;
-        start.f[5] = FastSin(*(float *)(moby + 0xF8)) * 0.1f;
+        start.f[4] = FastCos(moby->rot[2]) * 0.1f;
+        start.f[5] = FastSin(moby->rot[2]) * 0.1f;
         start.z = 0;
         FastVecAdd(&start, &start, start.f + 4);
         start.f[2] = start.f[2] - 0.05f;
@@ -67,24 +65,24 @@ void object_draw_linked_beam(char *mobyArg)
 }
 
 /* Does the per-frame upkeep of the object and counts up its age, stopping at the maximum. */
-void object_update_age_timer(char *moby)
+void object_update_age_timer(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     u16 age;
 
     gfx_update_color_fade(moby, vars + 0x50);
     FastDecTimer(vars + 0x2A0);
     FastDecTimer(vars + 0x2A2);
-    age = *(u16 *)(moby + 0x96);
+    age = moby->state_time;
     if (age <= 0xFFFE) {
-        *(u16 *)(moby + 0x96) = age + 1;
+        moby->state_time = age + 1;
     }
 }
 
 /* Releases the linked object and clears the link to it. */
-void object_release_linked(char *moby)
+void object_release_linked(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     if (*(char **)(vars + 0x2AC) != 0) {
         anim_start_blended(*(char **)(vars + 0x2AC), 9, 0, 3);
@@ -99,9 +97,6 @@ void group_run_shared_routine(void)
     render_water_grids(g_water_l04_grid_data, 10);
 }
 
-typedef unsigned char u8;
-typedef int s32;
-typedef float f32;
 extern u8 g_sound_state[];
 extern char g_hero_position[];
 extern s32 func_00342228(void *, s32);
@@ -112,9 +107,9 @@ extern void func_003317E8(void *);
 extern f32 func_0030EFA8(void *, void *);
 
 /* Keeps a sound playing for the object while the player is close, and stops it when the player moves away or the object ends. */
-void proximity_loop_sound_update(u8 *moby)
+void proximity_loop_sound_update(Moby *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *vars = moby->pvars;
 
     if (func_00342228(g_hero_position, *(s32 *)vars) != 0) {
         u8 *sound = g_sound_state + *(s32 *)(vars + 8) * 0x70;
@@ -134,7 +129,7 @@ void proximity_loop_sound_update(u8 *moby)
     } else {
         u8 *sound = g_sound_state + *(s32 *)(vars + 8) * 0x70;
         if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0) {
-            if (func_0030EFA8(moby + 0x10, g_hero_position) > 50.0f) {
+            if (func_0030EFA8(moby->position, g_hero_position) > 50.0f) {
                 s32 soundId = *(s32 *)(vars + 8);
                 if (soundId != -1) {
                     u8 *sound = g_sound_state + soundId * 0x70;
@@ -150,22 +145,22 @@ void proximity_loop_sound_update(u8 *moby)
 
 
 /* Switches the object, and its linked object if it has one, to new states. */
-void object_set_linked_states(char *moby, int stateA, int stateB, int arg3, int arg4)
+void object_set_linked_states(Moby *moby, int stateA, int stateB, int arg3, int arg4)
 {
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
 
     if (*(char **)(vars + 0x2AC) != 0) {
         anim_start_blended(moby, stateA, arg3, arg4);
         anim_start_blended(*(char **)(vars + 0x2AC), stateB, arg3, arg4);
-    } else if (*(unsigned char *)(moby + 0x43) != stateA) {
+    } else if (moby->next_seq != stateA) {
         anim_start_blended(moby, stateA, arg3, arg4);
     }
 }
 
 /* Picks a random other slot that is in use and moves the object to that slot's position. */
-void SelectRandomOtherLiveSlot(char *moby)
+void SelectRandomOtherLiveSlot(Moby *moby)
 {
-    Private2338 *vars = *(Private2338 **)(moby + 0x68);
+    Private2338 *vars = moby->pvars;
     int values[3];
     int slotIndex;
     int count = 0;

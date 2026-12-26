@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
@@ -20,22 +20,22 @@ extern Pad g_pad_state;
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */
-void path_l02_follower_update_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void path_l02_follower_update_pal(Moby *moby) {
+    char *state = moby->pvars;
     int alpha;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         if (*(int *)state == -1) {
             DeleteMoby(moby);
             return;
         }
         path_init_bounds(moby);
-        *(TI128 *)(moby + 0x10) = *(TI128 *)(state + 0x20);
+        *(TI128 *)moby->position = *(TI128 *)(state + 0x20);
         alpha = FloatToInt(*(float *)(state + 0x2C) * 1.5f);
         if (alpha >= 256)
             alpha = 255;
-        *(unsigned char *)(moby + 0x30) = alpha;
+        moby->update_dist = alpha;
         moby_set_state(moby, 1, -1);
         return;
     case 1:

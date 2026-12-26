@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
@@ -46,30 +47,30 @@ typedef struct State_2160 {
 } State_2160;
 extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
-extern int WalkPathIsClear(char *, Quad_2160 *, Quad_2160 *);
+extern int WalkPathIsClear(Moby *, Quad_2160 *, Quad_2160 *);
 extern int space_ship_trace_safe_point_ahead(void *);
 extern void arena_push_point_out(void *, float);
 extern void lane_store_nearest_point_as_current(void *, int);
-extern void WalkPathPickNext(char *, int, int, float);
+extern void WalkPathPickNext(Moby *, int, int, float);
 extern void func_00321298(void *, void *, void *, void *);
 extern void func_0032FEB8(void *, void *);
 extern float func_0032A758(void *, void *, int);
 /* Steers the ship along its flight lanes toward a target point. It picks a lane, moves from point to point and goes around anything in the way. */
-void WalkPathUpdate(char *moby) {
+void WalkPathUpdate(Moby *moby) {
     char target[16], flat[16], point[16];
     float neighbor_distances[2];
-    State_2160 *ship = *(State_2160 **)(moby + 0x68);
+    State_2160 *ship = moby->pvars;
     int path_clear, avoid_active, path_mode, next_point;
     float target_distance;
     qcopy_nc(target, ship->target);
     qcopy_nc(flat, ship->target);
     arena_push_point_out(flat, 0.0f);
     if (ship->target == g_hero_position) path_clear = ship->target_hit;
-    else path_clear = WalkPathIsClear(moby, (Quad_2160 *)(moby + 0x10), (Quad_2160 *)ship->target);
+    else path_clear = WalkPathIsClear(moby, (Quad_2160 *)moby->position, (Quad_2160 *)ship->target);
     if (!path_clear && ship->state == 0) ship->state = 1;
     avoid_active = 1;
     if (ship->state == 2) {
-        if (WalkPathIsClear(moby, (Quad_2160 *)(moby + 0x10), (Quad_2160 *)ship->waypoint)) {
+        if (WalkPathIsClear(moby, (Quad_2160 *)moby->position, (Quad_2160 *)ship->waypoint)) {
             ship->avoiding = 0; avoid_active = 0;
         }
     } else if (ship->state == 4) {
@@ -83,12 +84,12 @@ void WalkPathUpdate(char *moby) {
     }
     if (avoid_active) {
         if (ship->avoiding && ship->f190 < 5) {
-            if (func_002F3C40((moby + 0x10), ship->avoidance) < 10.0f) ship->avoiding = 0;
+            if (func_002F3C40(moby->position, ship->avoidance) < 10.0f) ship->avoiding = 0;
             qcopy(target, ship->avoidance);
         } else {
             if (space_ship_trace_safe_point_ahead(moby)) {
                 qcopy(target, ship->avoidance);
-                qcopy(ship->previous, (moby + 0x10));
+                qcopy(ship->previous, moby->position);
             }
             ship->timer += 1;
         }
@@ -106,7 +107,7 @@ void WalkPathUpdate(char *moby) {
         if (ship->point == 0) {
             if (func_002F3C40(lane_path + 2, ship->target) < target_distance) {
                 ship->direction = 1;
-                func_00321298(ship->waypoint, point, lane_path + (ship->point + 2), (moby + 0x10));
+                func_00321298(ship->waypoint, point, lane_path + (ship->point + 2), moby->position);
             } else {
                 *(Quad_2160 *)ship->waypoint = *(Quad_2160 *)point;
                 ship->direction = -1;
@@ -114,7 +115,7 @@ void WalkPathUpdate(char *moby) {
         } else if (ship->point == lane_path->count - 1) {
             if (func_002F3C40(lane_path + (lane_path->count - 1), ship->target) < target_distance) {
                 ship->direction = -1;
-                func_00321298(ship->waypoint, point, lane_path + ship->point, (moby + 0x10));
+                func_00321298(ship->waypoint, point, lane_path + ship->point, moby->position);
             } else {
                 *(Quad_2160 *)ship->waypoint = *(Quad_2160 *)point;
                 ship->direction = 1;
@@ -124,13 +125,13 @@ void WalkPathUpdate(char *moby) {
             neighbor_distances[1] = func_002F3C40(lane_path + (ship->point + 2), ship->target);
             if (neighbor_distances[0] < neighbor_distances[1]) ship->direction = -1;
             else ship->direction = 1;
-            func_00321298(ship->waypoint, point, lane_path + (ship->direction + 1), (moby + 0x10));
+            func_00321298(ship->waypoint, point, lane_path + (ship->direction + 1), moby->position);
         }
         arena_push_point_out(ship->waypoint, 0.0f);
         break;
     }
     case 2:
-        if (func_002F3C40((moby + 0x10), ship->waypoint) < 2.0f) {
+        if (func_002F3C40(moby->position, ship->waypoint) < 2.0f) {
             ship->state = 3;
             goto finish;
         }
@@ -140,7 +141,7 @@ void WalkPathUpdate(char *moby) {
         if (func_002F3C40(ship->flat, flat) < 20.0f && (ship->f418 || path_clear)) {
             ship->state = 4;
         } else {
-            if (func_002F3C40((moby + 0x10), ship->waypoint) < 2.0f) {
+            if (func_002F3C40(moby->position, ship->waypoint) < 2.0f) {
                 next_point = ship->point + ship->direction;
                 if (next_point < 0) {
                     WalkPathPickNext(moby, 1, 0, ((PathData_2160 *)g_ship_path_table[ship->paths[ship->path]])->points[0].f[3]);
@@ -163,7 +164,7 @@ void WalkPathUpdate(char *moby) {
     }
 finish:
     func_0032FEB8(moby, target);
-    func_002F3AB0(point, target, (moby + 0x10));
+    func_002F3AB0(point, target, moby->position);
     ship->angle = func_0032A758(moby, point, 0);
 }
 
@@ -178,9 +179,9 @@ extern void arena_push_point_out(void *, float);
 /* Walks from FROM to TO in steps of 8 units, each point dropped by the placement helper, and
  * returns 1 when no segment of the walk hits anything. Points over 50 units apart fail. */
 /* Checks that nothing blocks the straight way between two points. */
-int WalkPathIsClear(char *moby, Quadword *from, Quadword *to) {
+int WalkPathIsClear(Moby *moby, Quadword *from, Quadword *to) {
     struct { Quadword end, step, previous, next, cursor, scaled; } points;
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int last_step;
     float remaining;
 
@@ -245,8 +246,8 @@ int lane_list_enabled_from_mask(float mask_value, int unused, int *lanes_out, in
 }
 
 /* Tells which end of a lane is the entry end for the given mask bit. Returns 0 for the start or the last point number. */
-int lane_get_entry_end(char *obj, int lane_slot, int bit) {
-    char *lane_ids = *(char **)(obj + 0x68) + 0x2A0;
+int lane_get_entry_end(Moby *obj, int lane_slot, int bit) {
+    char *lane_ids = obj->pvars + 0x2A0;
     int *slot = (int *)(lane_ids + lane_slot * 4);
     RecordView *rec;
     int last_point;
@@ -268,8 +269,8 @@ int math_get_float_bit(int bit, float value) {
 }
 
 /* Remembers the lane the ship just chose and keeps a short history of the last three lanes. */
-void lane_remember_chosen(char *obj, int lane_id) {
-    char *vars = *(char **)(obj + 0x68);
+void lane_remember_chosen(Moby *obj, int lane_id) {
+    char *vars = obj->pvars;
     unsigned short previous_lane = *(unsigned short *)(vars + 0x354);
     int i = (short)*(short *)(vars + 0x35E);
     char *history_slot;
@@ -295,12 +296,12 @@ struct PathIds {
     int ids[32];
 };
 /* Chooses the next lane for the ship at a junction. Depending on the mode it picks randomly, the nearest lane or the one that fits the ship's heading best. */
-void WalkPathPickNext(char *moby, int mode, int skip_flagged, float lane_mask) {
+void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     int lane_slots[4];
     char *entry_points[4];
     union Endpoint { int value; unsigned short half[2]; } entry_ends[4];
     char to_first[16], to_second[16], first_direction[16], second_direction[16], first_basis[48], second_basis[48];
-    char *vars = *(char **)(moby + 0x68);
+    char *vars = moby->pvars;
     int count, i, chosen_index, blocked, entry_end, lane_slot;
     char *lane_path;
     float best, score;
@@ -347,8 +348,8 @@ void WalkPathPickNext(char *moby, int mode, int skip_flagged, float lane_mask) {
         for (k = 0; k < count; k++) {
             rejected = 0;
             if (skip_flagged) rejected = mask_is_single_bit_set_and_valid(*(float *)(entry_points[k] + 12));
-            func_002F3AB0(to_first, g_hero_position, moby + 0x10);
-            func_002F3AB0(to_second, entry_points[k], moby + 0x10);
+            func_002F3AB0(to_first, g_hero_position, moby->position);
+            func_002F3AB0(to_second, entry_points[k], moby->position);
             score = func_002F3B88(to_first, to_second);
             if ((best < score && !rejected) || count == 1) {
                 chosen_index = k;
@@ -371,8 +372,8 @@ void WalkPathPickNext(char *moby, int mode, int skip_flagged, float lane_mask) {
             func_002F3D60(second_direction, to_second, 1.0f);
             qcopy(first_basis, first_direction);
             qcopy(second_basis, second_direction);
-            qcopy_nc(first_basis + 32, moby + 0xE0);
-            qcopy_nc(second_basis + 32, moby + 0xE0);
+            qcopy_nc(first_basis + 32, moby->rot_rows[2]);
+            qcopy_nc(second_basis + 32, moby->rot_rows[2]);
             func_002F3BB0(first_basis + 16, first_basis + 32, first_basis);
             func_002F3BB0(second_basis + 16, second_basis + 32, second_basis);
             func_0032A5F8(first_basis, vars + 0x200, 0);
@@ -424,13 +425,13 @@ extern void FastVecScale(void *, void *, float);
  * `% 3` results are unused: retail keeps only their zero-divisor guards (divisor 3, `beql`,
  * `break 0,7`), so the dividend is a reconstruction. */
 /* Spawns the first pickups around the arena. Seven are placed at random spots on the lanes and some more along one special lane. */
-void pickup_spawn_initial(char *moby) {
+void pickup_spawn_initial(Moby *moby) {
     struct {
         int cumulative[32];
         int selected[7];
         Quadword point, low, normal;
     } work;
-    PathState *vars = *(PathState **)(moby + 0x68);
+    PathState *vars = moby->pvars;
     PathRec *special_path;
     int segment_total = 0, i, j, next, unused, segment, duplicate, point_count, spawn_count;
     Quadword *path_point;
@@ -509,8 +510,8 @@ extern void func_0039CDC0(void *, void *, int, int, int);
 
 /* Runs the two optional child passes while the controller's counter lasts. */
 /* Runs the effect for the ship's attached part once for each side, then counts one use down. */
-void space_ship_run_attached_part_effect(char *moby, int side_mask, int target, int a3, int force) {
-    char *vars = *(char **)(moby + 0x68);
+void space_ship_run_attached_part_effect(Moby *moby, int side_mask, int target, int a3, int force) {
+    char *vars = moby->pvars;
     char point[16];
     if (g_space_ship_pickup_slots[0]->f8 == 0) return;
     if (side_mask & 1) {
@@ -540,12 +541,12 @@ extern void arena_push_point_out(void *, float);
 /* Builds the sub-object's three local matrices around its fixed offset and
  * hands the result to the placement helper. */
 /* Works out a point just ahead of the ship and finds the nearest lane point to it, to aim at. */
-void lane_find_point_ahead_of_ship(char *moby) {
+void lane_find_point_ahead_of_ship(Moby *moby) {
     char ahead[16];
     char back[16];
     char aim[16];
-    char *vars = *(char **)(moby + 0x68);
-    func_002F3AB0(ahead, moby + 0x10, vars + 0x3F0);
+    char *vars = moby->pvars;
+    func_002F3AB0(ahead, moby->position, vars + 0x3F0);
     func_002F3D60(ahead, ahead, g_planet_radius * 4.0f);
     func_002F3AF0(back, g_hero_moby + 0xE0, -g_planet_radius * 4.0f);
     func_002F3A80(aim, ahead, back);

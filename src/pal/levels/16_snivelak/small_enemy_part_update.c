@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 func_313EA0(s32);
 extern void moby_set_state(void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
@@ -25,12 +26,12 @@ extern s32 coll_test_point(void *, s32, void *, float);
    rates; then, with +0x31 set and the object within 32 units of D_L16_001B9B00, runs
    func_002A93B0 and sets +0x6F to 30; marks the group when func_PAL_002B1A50 reports, and
    runs func_002B3BA8 on the state's two slots, keeping the object's +0x18 across them. */
-void small_enemy_part_update_pal(u8 *moby)
+void small_enemy_part_update_pal(Moby *moby)
 {
     u8 *state;
 
-    state = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
+    state = moby->pvars;
+    if (moby->state == 0) {
         *(s32 *)(state + 0x54) = 0;
         *(s32 *)(state + 0x7C) = 0;
         state[0x150] = 5;
@@ -50,19 +51,19 @@ void small_enemy_part_update_pal(u8 *moby)
             *(float *)(state + 0x20) = 1.0f;
         }
         moby_set_state(moby, 1, 0);
-        if (moby[0x43])
+        if (moby->next_seq)
             anim_start_blended_pal(moby, 0, 0, 0);
         state[0x48] = FloatToInt(18.0f);
         state[0x4A] = FloatToInt(16.0f);
-        *(float *)(state + 0x358) = *(float *)(moby + 0x18);
+        *(float *)(state + 0x358) = moby->position[2];
     }
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l16_position) < 32.0f) {
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
-        moby[0x6F] = 30;
+        moby->shadow_range = 30;
     }
     if (moby_apply_damage_to_object_pal(moby, state + 0x140, 0))
         group_wake_members(moby);
     *(s32 *)(state + 0x240) = weapon_select_aim_target(moby, *(s32 *)(state + 0x230), *(float *)(state + 0x234), 0.0f, 0, 0);
     *(s32 *)(state + 0x354) = weapon_select_aim_target(moby, *(s32 *)(state + 0x350), 0.0f, 0.0f, 0, 0);
-    *(float *)(moby + 0x18) = *(float *)(state + 0x358);
+    moby->position[2] = *(float *)(state + 0x358);
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u8 *g_moby_list_start __attribute__((sda));
 extern u16 *g_moby_l12_group_lists[];
 extern s32 g_tourist_wait_counter __attribute__((sda));
@@ -28,24 +29,24 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern int g_hero_current_state NOT_SDA;
 
 /* Arms the measured sub-object on the first entry. */
-void sub_object_start_move_pal(u8 *moby, u8 *target_pos, u8 *target_rot, s32 release) {
+void sub_object_start_move_pal(Moby *moby, u8 *target_pos, u8 *target_rot, s32 release) {
     f32 offset[4];
     u16 flags;
 
-    if (*(u8 *)(moby + 0x43) != 0xA)
+    if (moby->next_seq != 0xA)
         anim_start_blended_pal(moby, 0xA, 0, 5);
-    if (*(u8 *)(moby + 0xBC) != 8)
+    if (moby->unk_BC != 8)
         moby_set_state(moby, 8, 1);
-    FastVecSub(offset, target_pos, moby + 0x10);
+    FastVecSub(offset, target_pos, moby->position);
     vec_clamp_length(offset, 0.20000002f);
-    FastVecAdd(moby + 0x10, moby + 0x10, offset);
-    StepAngleTowardTarget(moby + 0xF8, 0, *(f32 *)(target_rot + 8), 0.25132746f);
+    FastVecAdd(moby->position, moby->position, offset);
+    StepAngleTowardTarget(&moby->rot[2], 0, *(f32 *)(target_rot + 8), 0.25132746f);
     if (release != 0) {
-        flags = *(u16 *)(moby + 0x34);
+        flags = moby->flags;
         g_tourist_wait_counter = g_tourist_wait_counter + 1;
-        *(s32 *)(moby + 0x98) = 0;
-        *(u16 *)(moby + 0x34) = (flags | 0x41) & 0xEFFF;
-        part_spawn_explosion_with_sparks_pal(moby, moby + 0x10, -1, 1.0f, 0.0f);
+        moby->collision = 0;
+        moby->flags = (flags | 0x41) & 0xEFFF;
+        part_spawn_explosion_with_sparks_pal(moby, moby->position, -1, 1.0f, 0.0f);
         moby_set_state(moby, 1, 0);
     }
 }

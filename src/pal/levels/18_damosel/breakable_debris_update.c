@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -20,12 +21,12 @@ extern void matrix_mul_vec3(void *,void *,void *);
 extern void *part_spawn_spark_moby_pal(void *,void *,void *,int,float,float);
 
 /* Breakable debris: when its effect slot is hit, breaks into pieces and shoots out lower few sparks (PAL: 50 Hz speeds). */
-void breakable_l18_debris_update_pal(u8 *moby) {
-    u8 *vars=*(u8 **)(moby+0x68), *hit;
+void breakable_l18_debris_update_pal(Moby *moby) {
+    u8 *vars=moby->pvars, *hit;
     int spark_count, i;
     float lower[4] __attribute__((aligned(16))), upper[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
-    switch(moby[0x20]) {
+    switch(moby->state) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
@@ -41,7 +42,7 @@ void breakable_l18_debris_update_pal(u8 *moby) {
             part_explode_object_into_pieces_pal(moby,lower,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,-1,g_debris_piece_lifetime,9,2,255,0);
             moby_set_state(moby,2,-1);
         }
-        moby[0xA8]=255;
+        moby->hit_slot=255;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,&g_debris_piece_offset,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,0,g_debris_piece_lifetime,6,61,255,0);
@@ -52,7 +53,7 @@ void breakable_l18_debris_update_pal(u8 *moby) {
             upper[0]=math_random_float_range(8.0f,12.0f)*(0.020000001f);
             upper[1]=(2*i-spark_count+1)*(0.080000006f);
             upper[2]=math_random_float_range(0.0f,2.0f)*(0.020000001f);
-            matrix_mul_vec3(upper,upper,moby+0xC0);
+            matrix_mul_vec3(upper,upper,moby->rot_rows);
             x=math_random_float_range(0.75f,1.25f);
             y=math_random_float_range(0.75f,1.25f);
             part_spawn_spark_moby_pal(moby,lower,upper,1,x,y);

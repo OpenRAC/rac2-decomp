@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern int fast_dec_word_timer(char *);
 extern int math_random_int_below(int);
 extern int FloatToInt(float);
@@ -11,22 +12,22 @@ extern char *part_spawn_spinning_spark_pal(char *, float, float, float, int, cha
 /* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Counts down the actor's timers and puffs out a few dust particles each frame (PAL: 50 Hz timings). */
-void actor_tick_timers_spawn_dust_pal(unsigned char *obj)
+void actor_tick_timers_spawn_dust_pal(Moby *obj)
 {
-    char *data = *(char **)(obj + 0x68);
+    char *data = obj->pvars;
     float velocity[4], position[4];
     int count;
     unsigned char *first, *particle;
     gfx_update_color_fade_pal(obj, data + 0x50);
-    if (obj[0xBC]) {
-        obj[0xBC] = 0;
+    if (obj->unk_BC) {
+        obj->unk_BC = 0;
         if (*(int *)(data + 0x248) < 250)
             *(int *)(data + 0x248) = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
     }
     if (fast_dec_word_timer(data + 0x24C) && *(int *)(data + 0x204) != 2)
         fast_dec_word_timer(data + 0x248);
     fast_dec_word_timer(data + 0x240);
-    if (*(unsigned short *)(obj + 0x96) < 65534) ++*(unsigned short *)(obj + 0x96);
+    if (obj->state_time < 65534) ++obj->state_time;
     if (fast_dec_word_timer(data + 0x250)) *(float *)(data + 0x290) = *(float *)(data + 0x298);
     velocity[0] = 0;
     velocity[2] = -0.05f;
@@ -34,7 +35,7 @@ void actor_tick_timers_spawn_dust_pal(unsigned char *obj)
     velocity[1] = 0;
     count = math_random_int_below(16);
     if (math_random_int_below(2)) count = -count;
-    qcopy(position, obj + 0x10);
+    qcopy(position, obj->position);
     position[2] -= 0.2f;
     first = part_spawn_spinning_spark_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
     if (first) {

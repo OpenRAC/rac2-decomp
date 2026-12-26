@@ -1,23 +1,22 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 
-typedef unsigned char u8;
 extern u8 g_music_stream_state[];
 extern u8 g_hero_state[];
 
 /* shared native body of family cbc1388ebe801e68 */
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. (PAL: 50 Hz timings) */
-void anim_start_slot_pal(u8 *moby, int slot) {
-    u8 *state = g_music_stream_state;
-    u8 *vars = *(u8 **)(moby + 104);
+void anim_start_slot_pal(Moby *moby, int slot) {
+    Moby *state = g_music_stream_state;
+    u8 *vars = moby->pvars;
     int bit;
-    if (*(int *)(state + 104) != 0) return;
-    if (*(int *)(state + 36) != -1) return;
+    if ((int)state->pvars != 0) return;
+    if ((int)state->pclass != -1) return;
     if (slot == *(int *)(vars + 1256)) return;
     bit = 1 << slot;
-    { u8 *entry = vars + slot * 4; *(int *)(state + 36) = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
-    *(int *)(state + 40) = 0;
+    { u8 *entry = vars + slot * 4; *(int *)&state->pclass = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
+    *(int *)&state->next = 0;
     *(int *)(vars + 1256) = slot;
     *(int *)(vars + 1252) = 1500;
     *(int *)(vars + 1248) |= bit;
@@ -34,8 +33,8 @@ extern int math_random_int_below(int a0);
  *
  * The mask lives in the controller at +0x4E0 of the object at +0x68.
  */
-void anim_start_free_slot_in_range_pal(u8 *moby, int first, int last) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
+    u8 *vars = moby->pvars;
     int count;
     int offset;
     int i;

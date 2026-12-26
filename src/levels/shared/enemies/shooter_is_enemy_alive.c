@@ -23,15 +23,16 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 /* Returns 1 when this object is a live enemy of one of the three shooter classes. */
-s32 shooter_is_enemy_alive(s8 *moby) {
+s32 shooter_is_enemy_alive(Moby *moby) {
     s32 result = 0;
     if (moby != 0) {
-        u8 state_id = *(u8 *)(moby + 0x20);
+        u8 state_id = moby->state;
         if (state_id != 0xFE) {
             if (state_id != 0xFD) {
-                s16 class_id = *(s16 *)(moby + 0xAA);
+                s16 class_id = moby->oclass;
                 if (class_id == 0xEC0 /* moby class 3776 */ || class_id == 0xED4 /* moby class 3796 */ || class_id == MOBY_CLASS_RECEIVER_BOT) {
                     result = 1;
                 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern void moby_set_state(void *, s32, s32);
 extern u8 *moby_get_hit(void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *);
@@ -23,13 +24,13 @@ extern f32 g_spark_burst_saved_value __attribute__((sda));
 extern f32 g_spark_burst_scale __attribute__((sda));
 
 /* Updates a Siberius trigger object: waits for a touch, plays an effect and sound once, then removes itself after a timer (USA v2.00). */
-void siberius_trigger_update_us2(u8 *obj)
+void siberius_trigger_update_us2(Moby *obj)
 {
     f32 obj_pos[4], source_pos[4];
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *state = obj->pvars;
     u8 *hit;
     s32 blocked;
-    switch (obj[0x20]) {
+    switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
         break;
@@ -37,7 +38,7 @@ void siberius_trigger_update_us2(u8 *obj)
         if (!*(s32 *)state) {
             hit = moby_get_hit(obj, 0x4010000, 0);
             if (hit) {
-                qcopy(obj_pos, obj + 0x10);
+                qcopy(obj_pos, obj->position);
                 obj_pos[2] += 0.5f;
                 blocked = 1;
                 if (*(u8 **)(hit + 0x20)) {
@@ -51,7 +52,7 @@ void siberius_trigger_update_us2(u8 *obj)
                 if (blocked) moby_set_state(obj, 2, -1);
             }
         }
-        obj[0xA8] = 0xFF;
+        obj->hit_slot = 0xFF;
         break;
     case 2:
         PlayMobySound(0, 0, obj);
@@ -64,8 +65,8 @@ void siberius_trigger_update_us2(u8 *obj)
             value_set_entry_by_index_us2(0x1233, -1);
             g_siberius_trigger_flags[0] = 1;
         }
-        if (g_trigger_explode_sound_slot >= 0) *(u16 *)(obj + 0x7C) = (1 << g_trigger_explode_sound_slot) | 0x8000;
-        else *(u16 *)(obj + 0x34) |= 0x41;
+        if (g_trigger_explode_sound_slot >= 0) obj->parts_left = (1 << g_trigger_explode_sound_slot) | 0x8000;
+        else obj->flags |= 0x41;
         moby_set_state(obj, 3, -1);
         break;
     case 3:

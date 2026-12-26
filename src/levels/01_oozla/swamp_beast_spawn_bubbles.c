@@ -5,6 +5,7 @@
    so the unit holds this function alone. */
 
 #include "common.h"
+#include "structs/moby.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 typedef int V4 __attribute__((mode(TI)));
@@ -23,18 +24,18 @@ extern void part_spawn_water_splash_effects(void *a0, int a1, int a2, int a3);
 extern f32 g_water_l01_height[];
 
 /* Makes bubbles rise from the object when the game is in the right mode, and a splash when the object is moving fast. */
-void swamp_beast_spawn_bubbles(u8 *object)
+void swamp_beast_spawn_bubbles(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     float bubble_pos[4];
     float value;
     int i;
 
-    coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
+    coll_probe_ground_height_below(object->position, 0, 0.5f);
     if (GetCollHitMaterial() != 3)
         return;
     {
-        u8 *src_pos = object + 0x10;
+        u8 *src_pos = object->position;
         u8 *speed_vec = state + 0xE0;
         i = 0;
         while (i >= 0) {

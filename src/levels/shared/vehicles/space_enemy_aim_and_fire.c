@@ -3,6 +3,7 @@
    sub-object's fields are struct members, so its stores do not order the object table's load
    (retail loads the table pointer before the index). */
 #include "common.h"
+#include "structs/moby.h"
 
 /* The record func_002ED688 hands back for an object (func_L05_0037B948 sets 0x104 and 0x108
    from its tests on the target). */
@@ -50,15 +51,15 @@ extern void space_draw_exhaust_trails(char *);
    active, it aims at the object its state names (with a chance of a sound when close), turns
    its two vectors, may take its next step, and keeps its looping sound playing. */
 /* Runs the object each frame, aiming at its target, firing and keeping its looping sound alive. */
-void space_enemy_aim_and_fire(char *obj)
+void space_enemy_aim_and_fire(Moby *obj)
 {
-    char *state = *(char **)(obj + 0x68);
+    char *state = obj->pvars;
     struct Sub *sub;
     float tmp[4];
     int one, mode;
 
-    if (!*(unsigned char *)(obj + 0x20)) {
-        *(unsigned char *)(obj + 0x30) = 0xff;
+    if (!obj->state) {
+        obj->update_dist = 0xff;
         if (!state_get_stored_pointer_value(obj))
             return;
         moby_init_state_and_position(obj);
@@ -81,7 +82,7 @@ void space_enemy_aim_and_fire(char *obj)
         if (*(int *)(state + 0x260) != -1) {
             sub->targetMode = mode;
             sub->target = g_feltzin_target_mobys + (*(int *)(state + 0x260) << 8);
-            if (fast_vec_dist(sub->target + 0x10, obj + 0x10) < 10.0f) {
+            if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
                 char *sound1 = g_sound_state + *(int *)(state + 0x2f4) * 0x70;
 
                 if ((*(char **)(sound1 + 0x88) != obj || !*(unsigned char *)(sound1 + 0x74))

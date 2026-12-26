@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern s32 moby_l01_turn_toward_target(void *, void *);
 extern f32 func_310648();
 extern f32 func_310580(f32 x, f32 y);
@@ -17,15 +18,15 @@ extern u8 *g_camera_path_configs __attribute__((sda));
 extern s32 cam_is_hero_in_trigger(void *);
 
 /* Ticks the Muckdweller's colour fade, age counter and countdown timers (PAL copy). */
-void muckdweller_tick_timers_pal(u8 *moby)
+void muckdweller_tick_timers_pal(Moby *moby)
 {
     u32 value;
-    u8 *p = *(u8 **)(moby + 0x68);
+    u8 *p = moby->pvars;
 
     gfx_update_color_fade(moby, p + 0x100);
-    value = *(u16 *)(moby + 0x96);
+    value = moby->state_time;
     if (value <= 0xFFFE) {
-        *(u16 *)(moby + 0x96) = value + 1;
+        moby->state_time = value + 1;
     }
     FastDecTimer(p + 0x3D8);
     fast_dec_word_timer(p + 0x404);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -32,9 +33,9 @@ extern void joba_enemy_update_orbit(u8 *arg0);
 
 extern void joba_enemy_update_effects(u8 *arg0);
 
-extern s32 joba_enemy_is_active(u8 *arg0);
+extern s32 joba_enemy_is_active(Moby *arg0);
 
-extern void joba_enemy_reset(u8 *arg0);
+extern void joba_enemy_reset(Moby *arg0);
 
 extern void joba_enemy_clear_counters(u8 *arg0);
 
@@ -86,16 +87,16 @@ extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 /* Per-frame update for the Joba enemy. On the first frame it sets itself up; after that it
    runs damage, its state machine, its movement and its effects. */
 void arachnoid_update(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    if (*(u8 *)(moby + 0x20) == 0) {
+    Moby *moby = moby_arg;
+    if (moby->state == 0) {
         joba_enemy_init();
     } else {
         if (joba_enemy_is_active(moby) != 0)
             return;
-        if (*(u8 *)(moby + 0x31) != 0
-            && fast_vec_dist(moby + 0x10, g_camera_l11_position) < 48.0f) {
+        if (moby->in_view != 0
+            && fast_vec_dist(moby->position, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(moby);
-            *(u8 *)(moby + 0x6F) = 0x2D;
+            moby->shadow_range = 0x2D;
         }
         joba_enemy_apply_damage(moby);
         joba_enemy_update_state_machine(moby);
@@ -105,15 +106,15 @@ void arachnoid_update(u8 *moby_arg) {
 }
 /* Sets up a new Joba enemy: fills in its starting values and puts it in its idle state. */
 void joba_enemy_init(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     *(u8 *)(vars + 0x48) = FloatToInt(15.0f);
     *(u8 *)(vars + 0x4A) = FloatToInt(16.0f);
     get_moby_color(moby, vars + 0x280, vars + 0x284, vars + 0x288);
     *(u8 *)(vars + 0x28) = 3;
     *(f32 *)(vars + 0x30) = 1.5f;
     *(u8 *)(vars + 0x29) = 1;
-    *(u16 *)(moby + 0x34) |= 0x100;
+    moby->flags |= 0x100;
     joba_enemy_reset(moby);
     *(s32 *)(vars + 0x290) = -1;
 }
@@ -128,11 +129,11 @@ void joba_enemy_init(u8 *moby_arg) {
 
 
 /* True when the engine's two global gates are both clear and the stage byte is not nine. */
-s32 joba_enemy_is_active(u8 *moby) {
+s32 joba_enemy_is_active(Moby *moby) {
     s32 result = 0;
 
     if (g_hero_control_locked == 0 || g_hero_l11_input_blocked == 0)
-        result = *(u8 *)(moby + 0x20) != 9;
+        result = moby->state != 9;
     return result;
 }
 
@@ -143,11 +144,11 @@ void joba_enemy_return_state(u8 *moby) {
 
 /* Remembers the enemy's current state, then switches it to its hit reaction state. */
 void joba_enemy_enter_hit_reaction(u8 *moby_arg) {
-    u8 *moby = moby_arg;
-    s32 vars = *(s32 *)(moby + 0x68);
-    u8 old_state = *(u8 *)(moby + 0x20);
-    u8 saved_value = *(u8 *)(moby + 0x95);
-    *(u8 *)(moby + 0x94) = old_state;
+    Moby *moby = moby_arg;
+    s32 vars = (s32)moby->pvars;
+    u8 old_state = moby->state;
+    u8 saved_value = moby->behavior;
+    moby->prev_state = old_state;
     *(u16 *)(vars + 0x294) = saved_value;
     moby_set_state(moby_arg, 3, -1);
 }
@@ -160,20 +161,20 @@ f32 math_signed_triangle_area(f32 *point_a, f32 *point_b, f32 *point_c) {
 
 
 /* Resets the enemy to its idle look and clears its counters. */
-void joba_enemy_reset(u8 *moby) {
+void joba_enemy_reset(Moby *moby) {
     joba_enemy_clear_counters(moby);
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
-    *(u8 *)(moby + 0x31) = 0;
-    *(s32 *)(moby + 0x98) = 0;
-    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 1) & 0xEFFF;
+    moby->in_view = 0;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 1) & 0xEFFF;
 }
 
 /* Clears one pair of the enemy's counters and sets the other pair to 1. */
-void joba_enemy_set_counters_one(u8 *moby) {
+void joba_enemy_set_counters_one(Moby *moby) {
     s32 i = 1;
-    u16 *counters = (u16 *)(*(u8 **)(moby + 0x68) + 0x278);
+    u16 *counters = (u16 *)(moby->pvars + 0x278);
     do {
         counters[-2] = 0;
         counters[0] = 1;
@@ -186,8 +187,8 @@ void joba_enemy_set_counters_one(u8 *moby) {
    effect if it has none. */
 void joba_enemy_set_counters_two(u8 *moby_arg) {
     s32 i = 1;
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     u16 *counters = (u16 *)(vars + 0x278);
     do {
         counters[-2] = 0;
@@ -203,8 +204,8 @@ void joba_enemy_set_counters_two(u8 *moby_arg) {
 /* Clears the enemy's counters and stops its sound effect. */
 void joba_enemy_clear_counters(u8 *moby_arg) {
     s32 i = 1;
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     u16 *counters = (u16 *)(vars + 0x278);
     s32 sound_index;
     do {
@@ -257,12 +258,12 @@ void joba_enemy_clear_counters(u8 *moby_arg) {
    front of it. */
 void swinging_linked_moby_update(u8 *moby_arg) {
     f32 front_offset[4], side_offset[4];
-    u8 *moby = moby_arg;
-    u8 *vars = *(u8 **)(moby + 0x68);
+    Moby *moby = moby_arg;
+    u8 *vars = moby->pvars;
     u8 *linked = g_moby_l11_table[0] + *(s32 *)vars * 256;
     u8 *pos;
 
-    switch (*(u8 *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
@@ -271,49 +272,49 @@ void swinging_linked_moby_update(u8 *moby_arg) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
-        if (g_moby_group_flags[g_current_map_index[0]][*(u8 *)(moby + 0xB0)] & 0x80) {
-            *(f32 *)(moby + 0xF0) = fast_subtract_rotations(*(f32 *)(moby + 0xF0), 1.5707964897155762f);
+        if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) {
+            moby->rot[0] = fast_subtract_rotations(moby->rot[0], 1.5707964897155762f);
             moby_set_state(moby, 6, -1);
         }
         break;
     case 2:
-        math_step_value_toward_target(moby + 0xF0, vars + 4, -1.5707964897155762f, 0.0005332950968295336f,
+        math_step_value_toward_target(moby->rot, vars + 4, -1.5707964897155762f, 0.0005332950968295336f,
                       174.53294372558594f, 290.8882751464844f);
-        if (*(f32 *)(moby + 0xF0) <= -1.5707964897155762f) {
+        if (moby->rot[0] <= -1.5707964897155762f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(moby, 3, -1);
             PlayMobySound(1, 0, moby);
         }
         break;
     case 3:
-        math_step_value_toward_target(moby + 0xF0, vars + 4, -1.3089970350265503f, 0.01745329424738884f,
+        math_step_value_toward_target(moby->rot, vars + 4, -1.3089970350265503f, 0.01745329424738884f,
                       0.0004363323678262532f, 0.872664749622345f);
-        if (*(f32 *)(moby + 0xF0) >= -1.3089970350265503f) {
+        if (moby->rot[0] >= -1.3089970350265503f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(moby + 0xF0, vars + 4, -1.5707964897155762f, 0.0004363323678262532f,
+        math_step_value_toward_target(moby->rot, vars + 4, -1.5707964897155762f, 0.0004363323678262532f,
                       0.174532949924469f, 2.9088826179504395f);
-        if (*(f32 *)(moby + 0xF0) <= -1.5707964897155762f) {
+        if (moby->rot[0] <= -1.5707964897155762f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(moby, 5, -1);
             PlayMobySound(1, 0, moby);
         }
         break;
     case 5:
-        math_step_value_toward_target(moby + 0xF0, vars + 4, -1.483530044555664f, 0.01745329424738884f,
+        math_step_value_toward_target(moby->rot, vars + 4, -1.483530044555664f, 0.01745329424738884f,
                       0.0004363323678262532f, 0.872664749622345f);
-        if (*(f32 *)(moby + 0xF0) >= -1.483530044555664f) {
+        if (moby->rot[0] >= -1.483530044555664f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(moby, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(moby + 0xF0, vars + 4, -1.5707964897155762f, 0.0004363323678262532f,
+        math_step_value_toward_target(moby->rot, vars + 4, -1.5707964897155762f, 0.0004363323678262532f,
                       0.174532949924469f, 2.9088826179504395f);
-        if (*(f32 *)(moby + 0xF0) <= -1.5707964897155762f) {
+        if (moby->rot[0] <= -1.5707964897155762f) {
             *(s32 *)(vars + 4) = 0;
             moby_set_state(moby, 7, -1);
             PlayMobySound(1, 0, moby);
@@ -321,10 +322,10 @@ void swinging_linked_moby_update(u8 *moby_arg) {
         break;
     }
     pos = linked + 0x10;
-    qcopy(pos, moby + 0x10);
-    vec_scale_to_length(front_offset, moby + 0xE0, 5.7f);
+    qcopy(pos, moby->position);
+    vec_scale_to_length(front_offset, moby->rot_rows[2], 5.7f);
     FastVecAdd(pos, pos, front_offset);
-    vec_scale_to_length(side_offset, moby + 0xD0, 0.35f);
+    vec_scale_to_length(side_offset, moby->rot_rows[1], 0.35f);
     FastVecAdd(pos, pos, side_offset);
 }
 

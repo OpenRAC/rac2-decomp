@@ -3,6 +3,7 @@
  * each arm stores take PAL's 50 Hz scale. Those stores use struct members: as a fixed scalar
  * cannot alias a member, the scheduler moves each arm's second load above its first store. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L07_003F8908_00(s32 a0);
 extern s32 ref_L07_003F8908_01(s32 a0, s32 a1);
@@ -31,14 +32,14 @@ typedef struct {
 } Vars;
 
 /* Picks the enemy's next action from its current phase and a random roll, and sets up the timer and handlers for it. Returns the chosen action number (PAL: 50 Hz timings). */
-s32 enemy_choose_action_pal(void *moby) {
+s32 enemy_choose_action_pal(Moby *moby) {
     s32 one = 1;
     Vars *vars;
     s32 action;
     s32 value;
     s32 roll;
 
-    vars = *(Vars **)((u8 *)moby + 0x68);
+    vars = moby->pvars;
     value = vars->x420;
     action = 7;
     if (value != one) {
